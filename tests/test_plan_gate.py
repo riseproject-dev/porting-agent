@@ -12,11 +12,11 @@ from pathlib import Path
 
 import collect
 import commit_rules
-import controller
 import plan_gate
 import schemas
 import tasks
 from common import sha256_text
+from controller.steps import decide as controller
 from tests.helpers import NOW, SHA_A, contribution, policy, task_node
 
 ISSUE_URL = "https://github.com/riseproject-dev/porting-agent/issues/12"

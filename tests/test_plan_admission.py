@@ -19,10 +19,10 @@ import collect
 import commands
 import engine
 import lifecycle
-import reconcile
 import schemas
 import status_ledger
 import tasks
+from controller import reconcile
 from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
 
 POLICY = policy(read_only=False)

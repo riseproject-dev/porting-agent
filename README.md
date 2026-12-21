@@ -37,7 +37,7 @@ python -m state check-diff BASE CANDIDATE
 python -m lifecycle check
 python -m triggers audit
 python -m commands parse FILE
-python -m reconcile --offline
+python -m controller tick --offline
 ```
 
 ## Documentation

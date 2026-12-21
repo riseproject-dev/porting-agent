@@ -18,11 +18,11 @@ import unittest
 from pathlib import Path
 
 import engine
-import reconcile
 import state
 import task_history
 import worker_report
 from common import canonical_json
+from controller import reconcile
 from tests import test_development_table as dev
 from tests import test_upstream_review_table as up
 from tests.helpers import NOW, SHA_A, SHA_B, policy

@@ -12,14 +12,14 @@ from datetime import datetime
 from pathlib import Path
 
 import collect
-import controller
 import engine
 import intake
 import issue_links
 import issue_status
 import lifecycle
-import reconcile
 from common import ABANDONED_LABEL, INTAKE_LABEL, PARKED_LABEL
+from controller import reconcile
+from controller.steps import decide as controller
 from scripts import audit_repository_settings
 from tests.helpers import NOW, OWNER, awaiting_submission, comment, contribution, policy
 

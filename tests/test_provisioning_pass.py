@@ -18,11 +18,10 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 import app_token
 import collect
-import effects
 import provisioning
-import reconcile
 import status_ledger
 from common import CONTROL_REPO, FORK_ORG
+from controller import effects, reconcile
 from tests.helpers import NOW, SHA_B, SHA_C, contribution, policy
 from tests.test_provisioning import FORK, UP, Api, recorded, request
 
@@ -315,7 +314,7 @@ class TestReconcilerPass(unittest.TestCase):
             self.assertEqual(issue_api, ("issues", "issue") if issue_token else None)
 
     def test_the_reconcile_command_takes_its_credentials_out_of_the_environment(self):
-        source = (ROOT / "reconcile.py").read_text()
+        source = (ROOT / "controller/reconcile.py").read_text()
         command = source[source.index("def cmd_reconcile("):]
         self.assertEqual(command.count("fork_minter()"), 1)
         self.assertEqual(command.count('os.environ.get("GH_TOKEN", "")'), 1)

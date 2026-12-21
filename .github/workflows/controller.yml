@@ -17,6 +17,7 @@ on:
     branches: [main]
     paths:
       - '*.py'
+      - 'controller/**'
       - 'policy.yaml'
       - 'pyproject.toml'
       - 'schemas/**'
@@ -319,7 +320,7 @@ jobs:
               if [ ! -f "publications/$run/outcome.json" ]; then
                 if [ "$task" = planning ] && [ -f "publications/$run/result.json" ] \
                     && [ -f "publications/$run/proposal.json" ] && [ -f "publications/$run/plan.json" ]; then
-                  uv run --locked python -m planning_recovery \
+                  uv run --locked python -m controller.planning_recovery \
                     --directory "publications/$run" --run-id "$worker_run" \
                     || { echo "trusted planning recovery rejected $run" >&2; rm -rf "publications/$run"; uncollected "$run" rejected; continue; }
                 else
@@ -331,7 +332,7 @@ jobs:
               fi
               if [ "$task" != planning ] && [ -f "publications/$run/outcome.json" ] \
                   && [ -f "publications/$run/proposal.json" ] && [ -f "publications/$run/result.json" ]; then
-                uv run --locked python -m worker_recovery \
+                uv run --locked python -m controller.worker_recovery \
                   --directory "publications/$run" --run-id "$worker_run" \
                   || { echo "trusted worker recovery rejected $run" >&2; rm -rf "publications/$run"; uncollected "$run" rejected; continue; }
               fi
@@ -362,7 +363,7 @@ jobs:
           RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
         run: |
           set -euo pipefail
-          uv run --locked python -m reconcile --publications publications \
+          uv run --locked python -m controller tick --publications publications \
             --report report.json \
             ${MANUAL:+--manual}
           {
@@ -429,7 +430,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m command_reactions --out command-reactions/receipts.json
+        run: uv run --locked python -m controller.command_reactions --out command-reactions/receipts.json
       - name: Append lifecycle entries to tracking issues
         if: steps.policy.outputs.read_only == 'false'
         continue-on-error: true
@@ -450,7 +451,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m command_feedback --out command-feedback/receipts.json
+        run: uv run --locked python -m controller.command_feedback --out command-feedback/receipts.json
       - name: Launch the planner and worker runs of the committed tasks
         # One run per task, after the state commit that records the task
         # file and the launch (`active_task.launched_at`): a run reads its
@@ -465,7 +466,7 @@ jobs:
           steps.state-commit.outputs.committed == 'true'
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m task_launch launch --report report.json
+        run: uv run --locked python -m controller.steps.launch launch --report report.json
       - name: Record the run ids of the launched runs in the state
         # Published as every state commit is: the identity of the App, its
         # token on the remote, and a commit sha printed by `state_commit`.

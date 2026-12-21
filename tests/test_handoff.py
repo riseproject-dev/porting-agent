@@ -34,15 +34,14 @@ from unittest import mock
 import app_token
 import ci_rerun
 import collect
-import controller
-import effects
 import engine
 import handoff
 import lifecycle
-import reconcile
 import status_ledger
 import submission
 from common import CONTROL_REPO
+from controller import effects, reconcile
+from controller.steps import decide as controller
 from tests.helpers import OWNER, STRANGER, description, policy, refusal, steering_list, take
 from tests.test_live_submission_gate import (
     CI_EVIDENCE,
@@ -3096,7 +3095,7 @@ class TestEffectRows(unittest.TestCase):
         for verb in ("confirm_clean_head", "require_branch_intervention",
                      "exhaust_github_failures", "expire_submission_rewrite",
                      "confirm_submission_package", "exhaust_github_failures"):
-            self.assertEqual(engine.PIPELINE_VERBS[verb], "controller", verb)
+            self.assertEqual(engine.PIPELINE_VERBS[verb], "controller.steps.decide", verb)
             self.assertIn(verb, controller.EFFECT_ROWS + controller.EFFECT_EXHAUSTIONS
                           + ("expire_submission_rewrite",))
         for verb in ("submit_upstream", "retract_submission", "accept_clean_head_ci",
@@ -3104,7 +3103,7 @@ class TestEffectRows(unittest.TestCase):
                      "accept_submission_rewrite", "reject_submission_rewrite"):
             self.assertIn(verb, engine.PIPELINE_VERBS)
         for verb in ("rerun_interrupted_ci", "exhaust_test_reruns"):
-            self.assertEqual(engine.PIPELINE_VERBS[verb], "observe_ci")
+            self.assertEqual(engine.PIPELINE_VERBS[verb], "controller.observe_ci")
         self.assertEqual(engine.HELD_COMMANDS, {})
 
     def test_a_failed_call_of_a_handoff_effect_is_counted_in_the_one_budget(self):
@@ -3147,13 +3146,13 @@ class TestEffectRows(unittest.TestCase):
         }
         for name, env in untrusted.items():
             with self.subTest(run=name), mock.patch.dict("os.environ", env, clear=True), \
-                    mock.patch("effects.run", side_effect=AssertionError("an effect")):
+                    mock.patch("controller.effects.run", side_effect=AssertionError("an effect")):
                 self.assertFalse(reconcile.trusted_run())
                 self.assertEqual(reconcile.effects_pass(
                     snap, world.policy, lambda *_a: self.fail("minted"), "issue-token",
                     at(2)), {})
         with mock.patch.dict("os.environ", trusted, clear=True), \
-                mock.patch("effects.run", return_value={CID: {"status": "confirmed"}}) as run:
+                mock.patch("controller.effects.run", return_value={CID: {"status": "confirmed"}}) as run:
             self.assertTrue(reconcile.trusted_run())
             mint = object()
             self.assertEqual(reconcile.effects_pass(snap, world.policy, mint, "issue-token",

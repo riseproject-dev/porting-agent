@@ -240,8 +240,8 @@ class Taken:
 
 def taken(record: dict, outcome) -> Taken:
     """The test view of an outcome of the engine or of a command."""
-    import controller
     import engine
+    from controller.steps import decide as controller
 
     if isinstance(outcome, engine.Applied):
         return Taken(outcome.record, True, None, outcome.event, outcome.verb, outcome.charged,
@@ -298,7 +298,7 @@ def apply_command(record, cmd, *, command_id="c", actor=OWNER, now=NOW, policy_=
                   operations=None, upstream_pr=None):
     """A command applied as the controller applies it: through the engine
     where the table defines it, through the compatibility layer otherwise."""
-    import controller
+    from controller.steps import decide as controller
 
     receipt = {"command_id": command_id, "actor": dict(actor)}
     return taken(record, controller.apply_command(record, cmd, receipt,

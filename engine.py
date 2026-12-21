@@ -1054,154 +1054,154 @@ PIPELINE_VERBS: dict[str, str] = {
     # Entering and leaving the submission gate, by observation, and the
     # review comments observed at the gate; an explanation is recorded on
     # the upstream PR only.
-    "nominate_for_handoff": "observe_ci",
-    "return_for_repair": "observe_ci",
-    "record_actionable_review": "observe_ci",
-    "record_explanation": "observe_ci",
-    "record_head_change": "observe_ci",
+    "nominate_for_handoff": "controller.observe_ci",
+    "return_for_repair": "controller.observe_ci",
+    "record_actionable_review": "controller.observe_ci",
+    "record_explanation": "controller.observe_ci",
+    "record_head_change": "controller.observe_ci",
     # Observation of the published development head: a CI failure, and a
     # development PR that does not match the record.
-    "record_ci_failure": "observe_ci",
+    "record_ci_failure": "controller.observe_ci",
     # A required job cancelled for a cause the repair worker handles.
-    "record_ci_cancelled": "observe_ci",
-    "return_for_feedback": "observe_ci",
-    "record_pr_mismatch": "observe_ci",
+    "record_ci_cancelled": "controller.observe_ci",
+    "return_for_feedback": "controller.observe_ci",
+    "record_pr_mismatch": "controller.observe_ci",
     # A required job that was cancelled or lost its runner (in development,
     # only one that lost its runner): a rerun within `test_reruns`, and the
     # wait once it is spent.
-    "rerun_interrupted_ci": "observe_ci",
-    "exhaust_test_reruns": "observe_ci",
+    "rerun_interrupted_ci": "controller.observe_ci",
+    "exhaust_test_reruns": "controller.observe_ci",
     # CI on the exact head that is complete and establishes no verdict.
-    "require_head_ci": "observe_ci",
+    "require_head_ci": "controller.observe_ci",
     # The Result of a patch task: pushed and accepted, pushed and rejected by
     # a check made after the push, rejected with nothing pushed, or no longer
     # applicable to the fork head.
-    "record_pushed_patch": "reconcile",
-    "reject_pushed_patch": "reconcile",
-    "reject_patch_proposal": "reconcile",
-    "discard_stale_patch": "reconcile",
+    "record_pushed_patch": "controller.reconcile",
+    "reject_pushed_patch": "controller.reconcile",
+    "reject_patch_proposal": "controller.reconcile",
+    "discard_stale_patch": "controller.reconcile",
     # A failure the repair worker reports not caused by the patch, once the
     # worker run reran the failed jobs on the exact head and read the new
     # attempt back (or found nothing to rerun).
-    "request_ci_rerun": "reconcile",
+    "request_ci_rerun": "controller.reconcile",
     # The worker answered every question its task carried, changed nothing,
     # and its run posted the answers on the development PR.
-    "answer_feedback": "reconcile",
+    "answer_feedback": "controller.reconcile",
     # The wait for a human once `failed_tasks` is spent: where a task is
     # due, and for a task whose run ended without a usable Result.
-    "exhaust_failed_tasks": "controller",
+    "exhaust_failed_tasks": "controller.steps.decide",
     # A worker Result that matches no request of the record, in any state.
-    "record_late_effect": "reconcile",
+    "record_late_effect": "controller.reconcile",
     # Task allocation, by the table's rows, and the exhaustion of its budgets
     # where a task is due.
-    "begin_provisioning": "controller",
-    "dispatch_planning": "controller",
-    "request_patch": "controller",
-    "request_repair": "controller",
-    "request_upstream_revision": "controller",
-    "request_review_revision": "controller",
-    "exhaust_task_total": "controller",
+    "begin_provisioning": "controller.steps.decide",
+    "dispatch_planning": "controller.steps.decide",
+    "request_patch": "controller.steps.decide",
+    "request_repair": "controller.steps.decide",
+    "request_upstream_revision": "controller.steps.decide",
+    "request_review_revision": "controller.steps.decide",
+    "exhaust_task_total": "controller.steps.decide",
     # A task whose run ended without a usable Result (taken by
     # `controller.terminal_task` for the reconciler and for an allocation
     # that names a spent task), and a planning run Result without a
     # usable plan.
-    "allocate_task_retry": "controller",
+    "allocate_task_retry": "controller.steps.decide",
     # A fresh task for a task whose run failed before its agent for a
     # failure of the pipeline, once the pipeline code changed (or a human
     # launched the controller): nothing is charged.
-    "reallocate_after_pipeline_failure": "controller",
-    "reject_plan": "reconcile",
+    "reallocate_after_pipeline_failure": "controller.steps.decide",
+    "reject_plan": "controller.reconcile",
     # The verified plan decides: development on a new fork or on the
     # recorded one, a park, or a close.
-    "admit_development": "reconcile",
-    "park_planning": "reconcile",
-    "close_planning": "reconcile",
+    "admit_development": "controller.reconcile",
+    "park_planning": "controller.reconcile",
+    "close_planning": "controller.reconcile",
     # The submission command, the stop and resume commands, and refresh, on a
     # record in a state of the table, and the controller's own stops.
-    "submit_upstream": "controller",
-    "retract_submission": "controller",
-    "abandon": "controller",
-    "pause": "controller",
-    "resume_pause": "controller",
-    "park_contribution": "controller",
-    "refresh_planning": "controller",
-    "restart_generation": "controller",
-    "pause_on_identity_change": "controller",
+    "submit_upstream": "controller.steps.decide",
+    "retract_submission": "controller.steps.decide",
+    "abandon": "controller.steps.decide",
+    "pause": "controller.steps.decide",
+    "resume_pause": "controller.steps.decide",
+    "park_contribution": "controller.steps.decide",
+    "refresh_planning": "controller.steps.decide",
+    "restart_generation": "controller.steps.decide",
+    "pause_on_identity_change": "controller.steps.decide",
     # The resumes of the human waits of the table.
-    "resume_planning": "controller",
-    "resume_provisioning": "controller",
-    "resume_ci": "controller",
-    "resume_development": "controller",
-    "resume_handoff": "controller",
-    "resume_upstream_review": "controller",
-    "resume_upstream_revision": "controller",
-    "resume_release_observation": "controller",
+    "resume_planning": "controller.steps.decide",
+    "resume_provisioning": "controller.steps.decide",
+    "resume_ci": "controller.steps.decide",
+    "resume_development": "controller.steps.decide",
+    "resume_handoff": "controller.steps.decide",
+    "resume_upstream_review": "controller.steps.decide",
+    "resume_upstream_revision": "controller.steps.decide",
+    "resume_release_observation": "controller.steps.decide",
     # The reminder of a pending human step.
-    "record_reminder": "controller",
+    "record_reminder": "controller.steps.decide",
     # The stop after an unexpected error while one contribution was processed.
-    "pause_on_processing_error": "reconcile",
+    "pause_on_processing_error": "controller.reconcile",
     # The intake label removed from a request that has not started.
-    "withdraw_request": "controller",
-    "withdraw_deleted_issue": "controller",
+    "withdraw_request": "controller.steps.decide",
+    "withdraw_deleted_issue": "controller.steps.decide",
     # The upstream base branch, read where a task or provisioning is due: a
     # failed read within `github_failures`, and the human wait once the
     # upstream answers that the branch is missing. The wait once
     # `github_failures` is spent, for failed reads and for the failed calls
     # of an effect the controller makes itself.
-    "record_source_unavailable": "controller",
-    "require_base_branch": "controller",
-    "exhaust_github_failures": "controller",
+    "record_source_unavailable": "controller.steps.decide",
+    "require_base_branch": "controller.steps.decide",
+    "exhaust_github_failures": "controller.steps.decide",
     # A base branch the upstream renamed while the upstream PR is open: the
     # record follows the rename the verified PR shows.
-    "follow_renamed_base": "controller",
-    "resume_renamed_base": "controller",
+    "follow_renamed_base": "controller.steps.decide",
+    "resume_renamed_base": "controller.steps.decide",
     # The wait that failed reads caused ends once the upstream is read again.
-    "resume_upstream_read": "controller",
+    "resume_upstream_read": "controller.steps.decide",
     # The fork and the development branch, which the controller creates
     # itself before planning: the outcome of its pass, the retries within
     # `github_failures`, and the wait once the failure is definite.
-    "provision_fork": "controller",
-    "record_provisioning_failure": "controller",
-    "require_provisioning_intervention": "controller",
+    "provision_fork": "controller.steps.decide",
+    "record_provisioning_failure": "controller.steps.decide",
+    "require_provisioning_intervention": "controller.steps.decide",
     # The development PR of a published head, which the controller opens
     # itself (``effects``): the row taken on its read-back.
-    "open_development_pr": "controller",
+    "open_development_pr": "controller.steps.decide",
     # The submission rewrite task: its allocation and the exhaustion of
     # `task_total` where it is due, its Results, which the trusted checks
     # decide, and a rewrite whose artifact expired.
-    "request_submission_rewrite": "controller",
-    "accept_submission_rewrite": "reconcile",
-    "reject_submission_rewrite": "reconcile",
-    "expire_submission_rewrite": "controller",
+    "request_submission_rewrite": "controller.steps.decide",
+    "accept_submission_rewrite": "controller.reconcile",
+    "reject_submission_rewrite": "controller.reconcile",
+    "expire_submission_rewrite": "controller.steps.decide",
     # The handoff effects the controller makes itself (``effects``): the
     # upstream branch and the submission package, each taken on its
     # read-back, and the wait once a human is needed.
-    "confirm_clean_head": "controller",
-    "require_branch_intervention": "controller",
-    "confirm_submission_package": "controller",
+    "confirm_clean_head": "controller.steps.decide",
+    "require_branch_intervention": "controller.steps.decide",
+    "confirm_submission_package": "controller.steps.decide",
     # CI on the clean head, and the locked wait for the upstream PR, by
     # observation.
-    "accept_clean_head_ci": "observe_ci",
-    "require_clean_head_ci": "observe_ci",
-    "verify_upstream_pr": "observe_ci",
-    "record_audit_observation": "observe_ci",
+    "accept_clean_head_ci": "controller.observe_ci",
+    "require_clean_head_ci": "controller.observe_ci",
+    "verify_upstream_pr": "controller.observe_ci",
+    "record_audit_observation": "controller.observe_ci",
     # Upstream review, by observation of the upstream PR: a CI failure on its
     # head once per head and run, its merge, and its closure without merge
     # (its head change and review comments are the verbs above); the Result
     # of a revision task.
-    "record_upstream_ci_failure": "observe_ci",
-    "record_upstream_ci_pass": "observe_ci",
-    "record_merge": "observe_ci",
-    "record_pr_closed_unmerged": "observe_ci",
-    "record_pushed_revision": "reconcile",
-    "reject_pushed_revision": "reconcile",
-    "replan_revision": "reconcile",
-    "require_reviewer_answer": "reconcile",
-    "require_clarification": "reconcile",
+    "record_upstream_ci_failure": "controller.observe_ci",
+    "record_upstream_ci_pass": "controller.observe_ci",
+    "record_merge": "controller.observe_ci",
+    "record_pr_closed_unmerged": "controller.observe_ci",
+    "record_pushed_revision": "controller.reconcile",
+    "reject_pushed_revision": "controller.reconcile",
+    "replan_revision": "controller.reconcile",
+    "require_reviewer_answer": "controller.reconcile",
+    "require_clarification": "controller.reconcile",
     # The official release, by observation (`release.decide` decides the row).
-    "record_release_incomplete": "observe_ci",
-    "require_release_intervention": "observe_ci",
-    "verify_release": "observe_ci",
+    "record_release_incomplete": "controller.observe_ci",
+    "require_release_intervention": "controller.observe_ci",
+    "verify_release": "controller.observe_ci",
 }
 
 def table_commands() -> frozenset[str]:
@@ -2145,7 +2145,7 @@ handles("engine", "record_late_effect", "record_late_effect", _ALL_BUG)
 handles("observe_ci", "_observe_clean_head_ci", "return_for_repair", _OBS_STRICT)
 # The outcome of an effect of the controller that returns the submission to
 # development: left for the next pass when the record changed in this tick.
-handles("controller", "_take_effect_row", "return_for_repair", D_OBS,
+handles("decide", "_take_effect_row", "return_for_repair", D_OBS,
         NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, FACT_MISSING=SKIP)
 handles("observe_ci", "_observe_clean_head_ci", ("require_clean_head_ci", "accept_clean_head_ci"),
         D_OBS)
@@ -2201,51 +2201,51 @@ handles("reconcile", "_heal_invariant", "record_pr_mismatch", D_OBS)
 handles("reconcile", "_heal_invariant", "pause_on_processing_error", _ALL_BUG,
         PAUSED=SKIP, GUARD_UNMET=SKIP)
 # controller: the tick, the commands, and the rows of its own effects.
-handles("controller", "_bind_source", "pause_on_identity_change", D_OBS)
-handles("controller", "_follow_renamed_base", ("follow_renamed_base", "resume_renamed_base"),
+handles("decide", "_bind_source", "pause_on_identity_change", D_OBS)
+handles("decide", "_follow_renamed_base", ("follow_renamed_base", "resume_renamed_base"),
         D_OBS, FACT_MISSING=SKIP)
-handles("controller", "_resume_upstream_read", "resume_upstream_read", D_TICK)
-handles("controller", "_source_unavailable",
+handles("decide", "_resume_upstream_read", "resume_upstream_read", D_TICK)
+handles("decide", "_source_unavailable",
         ("record_source_unavailable", "require_base_branch", "exhaust_github_failures"), D_TICK)
-handles("controller", "tick", "withdraw_request", D_OBS, FACT_MISSING=SKIP)
-handles("controller", "tick", "withdraw_deleted_issue", D_OBS, FACT_MISSING=SKIP)
-handles("controller", "tick", "record_reminder", D_TICK)
-handles("controller", "tick",
+handles("decide", "tick", "withdraw_request", D_OBS, FACT_MISSING=SKIP)
+handles("decide", "tick", "withdraw_deleted_issue", D_OBS, FACT_MISSING=SKIP)
+handles("decide", "tick", "record_reminder", D_TICK)
+handles("decide", "tick",
         ("exhaust_task_total", "exhaust_task_total|exhaust_failed_tasks",
          "exhaust_failed_tasks"), D_TICK, BUDGET_EXHAUSTED=SKIP)
-handles("controller", "_due_allocation",
+handles("decide", "_due_allocation",
         ("dispatch_planning", "request_repair|request_patch",
          "request_submission_rewrite",
          "request_upstream_revision|request_review_revision"), D_TICK, BUDGET_EXHAUSTED=SKIP)
 # A paused request does not begin provisioning, and the outcome of a
 # provisioning pass is not folded for one.
-handles("controller", "tick", "begin_provisioning", D_TICK)
-handles("controller", "_fold_provisioning", "provision_fork", D_TICK)
-handles("controller", "_fold_provisioning", "record_provisioning_failure", D_TICK,
+handles("decide", "tick", "begin_provisioning", D_TICK)
+handles("decide", "_fold_provisioning", "provision_fork", D_TICK)
+handles("decide", "_fold_provisioning", "record_provisioning_failure", D_TICK,
         BUDGET_EXHAUSTED=TAKE("exhaust_github_failures"))
-handles("controller", "_fold_provisioning",
+handles("decide", "_fold_provisioning",
         ("require_provisioning_intervention", "exhaust_github_failures"), D_TICK)
-handles("controller", "tick",
+handles("decide", "tick",
         ("dispatch_planning", "request_repair", "request_patch",
          "request_submission_rewrite",
          "request_upstream_revision", "request_review_revision"), _ALL_BUG)
 # A record that breaks its state is left to the heal of its tick (nothing is
 # decided for its task).
-handles("controller", "terminal_task", "allocate_task_retry", D_TICK,
+handles("decide", "terminal_task", "allocate_task_retry", D_TICK,
         BUDGET_EXHAUSTED=TAKE("exhaust_failed_tasks"), SOURCE_INVALID=SKIP)
-handles("controller", "terminal_task", "reallocate_after_pipeline_failure", D_TICK,
+handles("decide", "terminal_task", "reallocate_after_pipeline_failure", D_TICK,
         SOURCE_INVALID=SKIP)
-handles("controller", "terminal_task", "exhaust_failed_tasks", _ALL_BUG)
+handles("decide", "terminal_task", "exhaust_failed_tasks", _ALL_BUG)
 # The effects the controller makes itself: the row of a read-back, the row
 # of what the effect read instead, and the wait once `github_failures` is
 # exhausted or the rewrite expired. A row the table does not take now (the
 # record changed in this tick) is left for the next pass, which reads again.
-handles("controller", "_take_effect_row",
+handles("decide", "_take_effect_row",
         ("open_development_pr", "confirm_clean_head", "confirm_submission_package",
          "require_branch_intervention", "expire_submission_rewrite",
          "exhaust_github_failures"),
         D_TICK, NOT_APPLICABLE=SKIP, GUARD_UNMET=SKIP, BUDGET_EXHAUSTED=SKIP)
-handles("controller", "_apply_table_command", "command", D_COMMAND)
+handles("decide", "_apply_table_command", "command", D_COMMAND)
 
 
 # --------------------------------------------------------------------------

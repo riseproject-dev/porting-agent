@@ -19,11 +19,10 @@ from unittest import mock
 
 import engine
 import lifecycle
-import observe_ci
-import reconcile
 import schemas
 import state
 import tasks
+from controller import observe_ci, reconcile
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, ci_record, contribution, policy
 from tests.test_late_results import ci_snapshot
@@ -55,9 +54,9 @@ class World:
         now = T0 + timedelta(minutes=10 * self.n)
         self.n += 1
         head = self.rec["fork"]["head_sha"]
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-                mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-                mock.patch("observe_ci.collect.ci_snapshot",
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
+                mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+                mock.patch("controller.observe_ci.collect.ci_snapshot",
                            return_value=ci_snapshot(head, verdict)), \
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(helpers.NoReadApi(), copy.deepcopy(self.snap), policy=P, now=now,
@@ -228,10 +227,10 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
         from tests.test_late_results import FEEDBACK
         record = self.record()
         world = World(record, {"ci-0": ci_record("ci-0", SHA_A, failing=FAILING)})
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": "f" * 40}), \
-                mock.patch("observe_ci.collect.development_review_feedback",
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": "f" * 40}), \
+                mock.patch("controller.observe_ci.collect.development_review_feedback",
                            return_value=FEEDBACK), \
-                mock.patch("observe_ci.collect.ci_snapshot",
+                mock.patch("controller.observe_ci.collect.ci_snapshot",
                            return_value=ci_snapshot("f" * 40, "passed")):
             obs = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=P, now=record["updated_at"],
                                      evidence=world.snap.evidence)

@@ -12,15 +12,13 @@ import unittest
 import branches
 import ci_rerun
 import collect
-import dev_pr
 import engine
 import handoff
 import lifecycle
-import observe_ci
 import provisioning
 import publisher
-import reconcile
 import schemas
+from controller import dev_pr, observe_ci, reconcile
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
 

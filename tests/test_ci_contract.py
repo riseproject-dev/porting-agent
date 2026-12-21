@@ -23,7 +23,7 @@ import collect
 import commands
 import engine
 import lifecycle
-import observe_ci
+from controller import observe_ci
 from tests.helpers import apply_command
 from tests.test_development_table import POLICY, T, final, kinds, tick
 

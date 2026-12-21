@@ -13,11 +13,11 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-import reconcile
 import run_result
 import schemas
 import task_file
 import tasks
+from controller import reconcile
 from tests.helpers import NOW, committed_history, contribution, holding_task, policy
 
 POLICY = policy()

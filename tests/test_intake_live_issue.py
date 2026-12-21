@@ -11,8 +11,8 @@ from pathlib import Path
 
 import canary
 import intake
-import reconcile
 import state
+from controller import reconcile
 from tests.helpers import NOW, OWNER, SHA_C, STRANGER, policy
 
 ROOT = Path(__file__).parents[1]

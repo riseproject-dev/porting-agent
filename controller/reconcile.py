@@ -39,15 +39,12 @@ import branches
 import ci_logs
 import ci_rerun
 import collect
-import controller
 import conversation
-import effects
 import engine
 import handoff
 import isolation
 import lifecycle
 import migrate
-import observe_ci
 import pipeline_failure
 import plan_gate
 import provisioning
@@ -69,6 +66,8 @@ from common import (
     scope_covers,
     widen_scope,
 )
+from controller import effects, observe_ci
+from controller.steps import decide
 
 
 @dataclass
@@ -135,7 +134,7 @@ def task_run_recovery(contributions: dict[str, dict], *, runs: list[dict] | None
       usable Result (``_result_missing``), ends the task.
 
     A task that ends this way takes the table's row
-    (``controller.terminal_task``): `allocate_task_retry` within
+    (``decide.terminal_task``): `allocate_task_retry` within
     `failed_tasks` and `task_total`, `exhaust_failed_tasks` once they are
     spent, or, for a run that failed before its agent for a failure of the
     pipeline (or that no runner ever picked up), `reallocate_after_pipeline_failure`
@@ -614,9 +613,9 @@ def _terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
                    policy: dict, details: dict | None = None
                    ) -> tuple[dict | None, dict | None, str]:
     """The table's row for a requested task whose run ended, or never
-    started, without a usable Result (``controller.terminal_task``);
+    started, without a usable Result (``decide.terminal_task``);
     ``details`` say why."""
-    return controller.terminal_task(c, aw, run_state, now=now, policy=policy, details=details)
+    return decide.terminal_task(c, aw, run_state, now=now, policy=policy, details=details)
 
 
 def _may_hold_task(rec: dict) -> bool:
@@ -2029,7 +2028,7 @@ def _heal_invariant(record: dict, name: str, why: str, *, policy: dict, now: str
     state = engine.state_key(record)
     reason = f"invariant_violation: {state} requires {name}: {why}"[:2000]
     if name == "dev_pr" and not record.get("paused"):
-        head = controller.pushed_head_without_pr(record, None, None)
+        head = decide.pushed_head_without_pr(record, None, None)
         if head:
             return f"{HEALING}: the controller opens the development PR of {head} in its next pass"
     verb = heal_verb(record, name)
@@ -2325,9 +2324,9 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # is never allocated again under the same id.
     spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
                                                if isinstance(r.get("name"), str)])
-    res = controller.tick(contributions=contributions, consumed=snap.consumed,
+    res = decide.tick(contributions=contributions, consumed=snap.consumed,
                           projects=snap.projects, policy=policy,
-                          inputs=controller.Inputs(now=now, issues=issues or [], comments=comments or [],
+                          inputs=decide.Inputs(now=now, issues=issues or [], comments=comments or [],
                                                    handoff_observations=handoff_observations,
                                                    upstream_pr_observations=upstream_pr_observations,
                                                    observed_dev_heads=observed_dev_heads,

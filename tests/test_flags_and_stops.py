@@ -19,14 +19,13 @@ import itertools
 import unittest
 from datetime import datetime, timedelta
 
-import command_feedback
 import commands
-import controller
 import engine
 import lifecycle as lc
-import reconcile
 import schemas
 import status_ledger
+from controller import command_feedback, reconcile
+from controller.steps import decide as controller
 from tests import test_live_submission_gate as live_handoff
 from tests.helpers import (
     NOW,
@@ -459,7 +458,7 @@ class TestReminders(unittest.TestCase):
         from unittest import mock
 
         record = table_record("development.waiting_human", pending="task_failed")
-        with mock.patch("controller.reminder_details", side_effect=RuntimeError("injected")):
+        with mock.patch("controller.steps.decide.reminder_details", side_effect=RuntimeError("injected")):
             after, evs = self.ticks(record, "2026-12-30T10:00:00+00:00")
         self.assertEqual([e["kind"] for e in evs], ["pause_on_processing_error"])
         self.assertEqual(evs[0]["details"]["step"], "reminder")

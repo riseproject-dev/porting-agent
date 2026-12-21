@@ -23,17 +23,15 @@ from unittest import mock
 import app_token
 import ci_rerun
 import collect
-import controller
-import dev_pr
-import effects
 import engine
 import handoff
 import lifecycle
 import provisioning
-import reconcile
 import schemas
 import status_ledger
 from common import CONTROL_REPO
+from controller import dev_pr, effects, reconcile
+from controller.steps import decide as controller
 from tests.helpers import (
     NOW,
     OWNER,
@@ -1496,7 +1494,7 @@ class TestTrustedRun(unittest.TestCase):
 
     def test_the_pass_reads_no_workflow_token(self):
         root = Path(__file__).resolve().parents[1]
-        for name in ("effects.py", "dev_pr.py", "app_token.py"):
+        for name in ("controller/effects.py", "controller/dev_pr.py", "app_token.py"):
             source = (root / name).read_text()
             for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
                 self.assertNotIn(token, source, name)

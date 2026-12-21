@@ -256,7 +256,7 @@ class TestTableIsExercised(unittest.TestCase):
         self.assertEqual(set(engine.PIPELINE_VERBS) | engine.UNWIRED_VERBS, verbs)
         self.assertEqual(set(engine.PIPELINE_VERBS) & engine.UNWIRED_VERBS, set())
         for verb, module in engine.PIPELINE_VERBS.items():
-            source = (ROOT / f"{module}.py").read_text()
+            source = (ROOT / f"{module.replace('.', '/')}.py").read_text()
             with self.subTest(verb=verb):
                 self.assertIn("engine.", source)
                 command = any(t.command for _s, v, t, _t in all_rows() if v == verb)
@@ -1208,7 +1208,8 @@ def fenced_writes(path: Path) -> list[str]:
 
 
 def pipeline_modules() -> list[Path]:
-    return sorted(p for p in (*ROOT.glob("*.py"), *ROOT.glob("scripts/*.py")))
+    return sorted(p for p in (*ROOT.glob("*.py"), *ROOT.glob("controller/**/*.py"),
+                               *ROOT.glob("scripts/*.py")))
 
 
 class TestSingleWritePath(unittest.TestCase):

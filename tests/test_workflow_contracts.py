@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 import provisioning
-import reconcile
+from controller import reconcile
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -292,7 +292,7 @@ class TestWorkflowContracts(unittest.TestCase):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
         self.assertEqual({k: v for k, v in step["env"].items() if k in credentials}, credentials)
-        self.assertIn("python -m reconcile", step["run"])
+        self.assertIn("python -m controller tick", step["run"])
         # A failed mint fails the step, and with it the run.
         self.assertNotIn("continue-on-error", step)
 
@@ -558,7 +558,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertGreater(steps.index(launch), steps.index(commit))
         self.assertIn("steps.state-commit.outputs.committed == 'true'", launch["if"])
         self.assertIn("steps.policy.outputs.read_only == 'false'", launch["if"])
-        self.assertEqual(launch["run"], "uv run --locked python -m task_launch launch "
+        self.assertEqual(launch["run"], "uv run --locked python -m controller.steps.launch launch "
                                         "--report report.json")
         # The run ids the launch wrote into the checkout are published as a
         # second state commit, even when a launch failed.
@@ -693,7 +693,7 @@ class TestWorkflowContracts(unittest.TestCase):
             if step.get("name") == "Explain rejected commands on their tracking issues"
         )
         self.assertEqual(feedback["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertIn("python -m command_feedback", feedback["run"])
+        self.assertIn("python -m controller.command_feedback", feedback["run"])
 
     def test_controller_reconciles_current_main_not_stale_event_sha(self):
         controller = workflow("controller.yml")
@@ -728,7 +728,7 @@ class TestWorkflowContracts(unittest.TestCase):
             for step in reconcile["steps"]
             if step.get("name") == "Mark command receipts complete"
         )
-        self.assertIn("python -m command_reactions", complete["run"])
+        self.assertIn("python -m controller.command_reactions", complete["run"])
         publish_index = next(
             index
             for index, step in enumerate(reconcile["steps"])
@@ -1143,7 +1143,7 @@ class TestHistoryAndReports(unittest.TestCase):
                               if s.get("with", {}).get("name") == "porting-publication")
                 self.assertIn("in/report.json", upload["with"]["path"].split())
         self.assertIn('worker_report.read(path.parent / "report.json")',
-                      (ROOT / "reconcile.py").read_text())
+                      (ROOT / "controller/reconcile.py").read_text())
 
     def test_the_push_job_answers_addressed_feedback_with_a_pull_request_token(self):
         for name in ("worker.lock.yml",):
@@ -1293,7 +1293,7 @@ class TestWorkerRunBound(unittest.TestCase):
                 self.assertEqual(errors, [])
 
     def test_the_task_deadline_covers_a_run(self):
-        import controller
+        from controller.steps import decide as controller
 
         job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
         self.assertGreaterEqual(controller.TASK_DEADLINE_HOURS * 60, job)

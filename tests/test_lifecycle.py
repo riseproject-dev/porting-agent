@@ -7,10 +7,10 @@ import re
 import unittest
 
 import commands
-import controller
 import engine
 import lifecycle
 import schemas
+from controller.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,

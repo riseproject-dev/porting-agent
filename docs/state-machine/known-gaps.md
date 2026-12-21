@@ -25,7 +25,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## Release acceptance has no recorded PyPI contract
 
-- **Where:** `release_wait.idle`; `release.acceptance_contract` and the release observation in `observe_ci.py`.
+- **Where:** `release_wait.idle`; `release.acceptance_contract` and the release observation in `controller/observe_ci.py`.
 - **Today:** the PyPI acceptance contract (frozen matrix rows) is read from the target contract the record names (`target_contract_id`), but nothing records a target contract. A record without one is decided on its own channel: the PyPI release of its `distributions` (a linux riscv64 wheel of the first release that contains the merge), else the GitHub release of its upstream repository. The matrix of interpreters, ABIs, and libc floors is therefore never checked for a live contribution. A named contract with no distribution or row takes `require_release_intervention` with `release_contract_missing`, whose resume returns to `release_wait.idle` and asks again.
 - **Table:** `verify_release` requires verified release coverage that satisfies the acceptance contract; `release_wait.*` has no other exit.
 - **Required:** a producer of the frozen release matrix (the target contract's distributions and rows) for a project that releases to PyPI, and a table decision on how a contribution leaves `release_wait` when the release can never be verified (today only `/upstreaming` commands close it).
@@ -39,7 +39,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## Release coverage is read from PyPI and GitHub releases only
 
-- **Where:** `release_wait.idle` (`verify_release`, `require_release_intervention`, `record_release_incomplete`); `release.py`.
+- **Where:** `release_wait.idle` (`verify_release`, `require_release_intervention`, `record_release_incomplete`); `controller/release.py`.
 - **Today:** the release observation reads PyPI for a record that names a target contract or lists distributions, and the GitHub releases of the upstream repository for one that does neither. A project that releases only through another channel (crates.io, npm, Go modules, Maven, container images, distribution packages) is never verified from that channel, and a GitHub release is accepted on the name of an asset (`linux` and `riscv64`), and a PyPI release without a contract on the platform tag of a wheel, not on its content.
 - **Table:** `verify_release` requires verified release coverage that satisfies the acceptance contract, whatever channel the project releases through.
 - **Required:** a trusted reader of the other release channels the plan records in `project.release_channels`, and a check of the artifact itself (download and run, or its checksum).
@@ -115,21 +115,21 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## Failed GitHub calls are counted across effects
 
-- **Where:** `controller._count_failed_call`, `controller._effect_waits`, `effects.calls_spent`, the budget `github_failures` of `lifecycle.BUDGETS`.
+- **Where:** `decide._count_failed_call`, `decide._effect_waits`, `effects.calls_spent`, the budget `github_failures` of `lifecycle.BUDGETS`.
 - **Today:** `budget.github_failures` is started again only by the row that confirms an effect (`provision_fork`, `open_development_pr`, `confirm_clean_head`, `confirm_submission_package`), by a tick that reads the upstream while every counted failure is a failed read, and by the resume that names it. A record that leaves the state of an effect by another row (`return_for_repair`, `expire_submission_rewrite`) keeps the count, so the next effect of the contribution, also another kind of effect, starts with the failed calls of the earlier one and reaches its human wait after fewer failed passes. The counter also holds the failed reads of the upstream of the same step: in `development.fix_needed`, failed reads can bring the count to the limit before any call of the development PR failed, and `effects.calls_spent` then reports the calls as spent, so the wait `development_pr_not_opened` can be entered for reads that failed. A successful read does not start a count that holds a failed call again.
 - **Table:** `github_failures` counts the failed GitHub calls and reads in a row of the step the contribution is in, starts again on the first success, and its exhaustion names what kept failing.
 - **Required:** start the count again when the step it counted stops being due, and decide the exhaustion of a failed call from the failed calls alone (`budget.github_failures.count` minus `reads`), or a decision that one count per contribution is meant.
 
 ## The observed development head never reaches the tick
 
-- **Where:** `reconcile._tick` (`observed_dev_heads`), `controller.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
+- **Where:** `reconcile._tick` (`observed_dev_heads`), `decide.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
 - **Today:** `reconcile._tick` takes the observed head of the development branch from the observation entries that carry `development: true`, and no observation writes that key, so the tick always gets an empty map. In `development.fix_needed` the controller uses the recorded head: it opens the development PR for the recorded head, and it does not defer a task because the branch is at another head than the recorded one.
 - **Table:** a head on the development branch that differs from the recorded one is recorded (`record_head_change`) before a task is requested, and the development PR is opened for the head on the branch.
 - **Required:** have the CI observation mark its development entries, or read the observed head from the entries the observation writes today.
 
 ## A review written while a worker runs is lost when the worker pushes
 
-- **Where:** `conversation.feedback_for_head`, `collect._review_feedback`, the observation of `development.agent_running` and `upstream_review.agent_running` in `observe_ci.py`.
+- **Where:** `conversation.feedback_for_head`, `collect._review_feedback`, the observation of `development.agent_running` and `upstream_review.agent_running` in `controller/observe_ci.py`.
 - **Today:** review feedback is bound to the recorded head by the commit it names or by the time it was written, compared with the committer date of the head. The running states are not observed, so a comment written on the head a task started from, while its worker runs, is not read then; once the worker pushes, the new head was committed after the comment, the comment and its review name the earlier head, and the comment is never read. The committer date also stands for the time the head reached the branch: a comment on an earlier head written between the commit and the push of the current head is read as feedback on it.
 - **Table:** `record_actionable_review` records authorized actionable review feedback on the development PR and the upstream PR; no row drops such feedback unread.
 - **Required:** bind a comment to the head the branch held when it was written (the time the head was recorded or observed, `record_head_change` and `record_pushed_patch`), so a comment written during a run is read on the next head.
@@ -171,7 +171,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The fork resources of a contribution withdrawn for a deleted tracking issue are kept
 
-- **Where:** `withdraw_deleted_issue`, `controller.tick`.
+- **Where:** `withdraw_deleted_issue`, `decide.tick`.
 - **Today:** the withdrawal closes the record and releases its task; the fork, `riscv64-dev`, and an open development PR are left as they are, like those of every other withdrawal.
 - **Table:** `withdraw_deleted_issue` ends the contribution from every non-terminal state and names no cleanup.
 - **Required:** none for the lifecycle; a person closes the development PR and deletes the fork resources if they are not wanted.

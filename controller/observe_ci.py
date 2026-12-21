@@ -85,10 +85,10 @@ import engine
 import handoff
 import isolation
 import lifecycle
-import release
 import schemas
 from branches import DEV_REF, UPSTREAM_REF
 from common import safe_id
+from controller import release
 
 WATCH_PHASES = {"development", "handoff", "upstream_review"}
 # The states that watch `riscv64`, the upstream branch: the locked wait for

@@ -766,9 +766,9 @@ class TestEngineWiring(unittest.TestCase):
     def test_every_rerun_verb_is_taken(self):
         self.assertEqual(engine.OPEN_DECISIONS, {})
         self.assertEqual(engine.UNWIRED_VERBS, frozenset())
-        for verb, module in (("request_ci_rerun", "reconcile"),
-                             ("rerun_interrupted_ci", "observe_ci"),
-                             ("exhaust_test_reruns", "observe_ci")):
+        for verb, module in (("request_ci_rerun", "controller.reconcile"),
+                             ("rerun_interrupted_ci", "controller.observe_ci"),
+                             ("exhaust_test_reruns", "controller.observe_ci")):
             self.assertEqual(engine.PIPELINE_VERBS[verb], module)
         self.assertNotIn("answered_ci_run", engine.BESIDE_ROW)
         self.assertEqual(engine.BESIDE_ROW["ci_rerun_recorded"], ("ci_rerun",))

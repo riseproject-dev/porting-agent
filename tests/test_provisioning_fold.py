@@ -14,11 +14,11 @@ from datetime import datetime, timedelta
 
 import collect
 import commands
-import controller
 import engine
 import lifecycle as lc
-import reconcile
 import schemas
+from controller import reconcile
+from controller.steps import decide as controller
 from tests.helpers import (
     NOW,
     OWNER,

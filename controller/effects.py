@@ -56,12 +56,12 @@ from typing import Any, Callable
 import app_token
 import ci_rerun
 import collect
-import dev_pr
 import engine
 import handoff
 import isolation
 import lifecycle
 from branches import DEV_REF
+from controller import dev_pr
 
 # The permissions of the fork token of an effect, restricted to the one
 # fork: it pushes the upstream branch (contents, and workflows when the

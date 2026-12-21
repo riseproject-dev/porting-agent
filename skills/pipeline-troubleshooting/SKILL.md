@@ -32,7 +32,7 @@ Commit on `main` and push straight to `main` without asking (`git push origin HE
 |---|---|
 | Lifecycle state of a contribution | `.state/contributions/<owner>--<repo>--<issue>.json` (`phase`, `activity`, `revision`, `active_task`, `pending_human_action`, `fork`, `budget`) |
 | What happened and why | `.state/events/<id>/NNNNNNNN.json`, newest last; `details.reason` / `why` / `charged` |
-| Remote effects on a fork (development PR, CI start and rerun, upstream branch, submission package) | the reconcile step of the `Controller` run (`effects.py`): its log, and `effects[]` of `report.json` (`contribution`, `effect`, `status`, `reason`, `folded`, `verb`, `github_failures`); failed calls are counted in `budget.github_failures.count` of the record |
+| Remote effects on a fork (development PR, CI start and rerun, upstream branch, submission package) | the reconcile step of the `Controller` run (`controller/effects.py`): its log, and `effects[]` of `report.json` (`contribution`, `effect`, `status`, `reason`, `folded`, `verb`, `github_failures`); failed calls are counted in `budget.github_failures.count` of the record |
 | What the controller observed and decided in a run | artifact `porting-control-receipts` → `report.json` (`observation[]` with `ci.state` and `problems`, `task_recovery`, `task_launches`, `task_launch_deferred`, `intake`, `provisioning`, `effects`): `gh run download <run> --repo riseproject-dev/porting-agent -n porting-control-receipts -D <dir>` |
 | Rules and verbs | `lifecycle.py`; generated `docs/state-machine/table.md`; `docs/state-machine/engine.md`; `docs/operations/recovery.md` |
 

@@ -11,8 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 import lifecycle
-import reconcile
-import worker_recovery
+from controller import reconcile, worker_recovery
 from tests.helpers import contribution, policy
 
 ROOT = Path(__file__).parents[1]
@@ -99,7 +98,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         self.assertFalse(any(kind == "events" for kind, _item in repeated.staged))
 
     def test_blocked_outcomes_charge_failed_tasks_and_its_exhaustion_waits_for_a_human(self):
-        import controller
+        from controller.steps import decide as controller
 
         record = contribution(phase="development", activity="agent_running")
         proposal = json.loads((FIXTURE / "proposal.json").read_text())

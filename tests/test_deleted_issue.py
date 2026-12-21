@@ -8,11 +8,11 @@ from datetime import datetime
 from pathlib import Path
 
 import collect
-import command_feedback
-import controller
 import issue_status
 import lifecycle
 import status_ledger
+from controller import command_feedback
+from controller.steps import decide as controller
 from tests.helpers import NOW, contribution, policy
 
 T = datetime.fromisoformat(NOW)

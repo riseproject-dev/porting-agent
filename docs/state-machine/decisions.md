@@ -2386,7 +2386,7 @@ flowchart TB
 
 What a record whose `last_ci_evidence_id` names evidence missing from the store does.
 
-**Change.** Evidence is never removed from the store. A record in a state where a task is allocated or its exhaustion decided, whose `last_ci_evidence_id` names missing evidence, is never deferred silently and never read as "no failing job": `controller.MissingEvidence` in step `task_selection` takes `pause_on_processing_error`, with the missing id in `paused_reason`. States that allocate no task (gates and waits, such as `handoff.awaiting_submission`) do not read it.
+**Change.** Evidence is never removed from the store. A record in a state where a task is allocated or its exhaustion decided, whose `last_ci_evidence_id` names missing evidence, is never deferred silently and never read as "no failing job": `decide.MissingEvidence` in step `task_selection` takes `pause_on_processing_error`, with the missing id in `paused_reason`. States that allocate no task (gates and waits, such as `handoff.awaiting_submission`) do not read it.
 
 ```mermaid
 flowchart TB
@@ -2425,7 +2425,7 @@ flowchart TB
 
 What a recorded admission override that names a class without paths, or paths without a class, does against the plan's decision.
 
-**Change.** An override applies against a decision park only when it names a class and 1 to 64 safe paths. `/upstreaming refresh` refuses any other form (`controller.PARTIAL_OVERRIDE`), so only a record written before that refusal can hold a partial one. Such a record is neither admitted nor parked (the guard of `park_planning` is "no admission_override recorded"): the Result takes `reject_plan` within `failed_tasks`, with the override and the refresh kept, then `exhaust_failed_tasks` waits for a human. The exit from that wait is `/upstreaming park` followed by `/upstreaming refresh class=... paths=...`. With a decision develop the plan's class and paths are admitted and the override is cleared (event detail `admission_override_cleared`). With a decision close the override is not applied. This completes O11.
+**Change.** An override applies against a decision park only when it names a class and 1 to 64 safe paths. `/upstreaming refresh` refuses any other form (`decide.PARTIAL_OVERRIDE`), so only a record written before that refusal can hold a partial one. Such a record is neither admitted nor parked (the guard of `park_planning` is "no admission_override recorded"): the Result takes `reject_plan` within `failed_tasks`, with the override and the refresh kept, then `exhaust_failed_tasks` waits for a human. The exit from that wait is `/upstreaming park` followed by `/upstreaming refresh class=... paths=...`. With a decision develop the plan's class and paths are admitted and the override is cleared (event detail `admission_override_cleared`). With a decision close the override is not applied. This completes O11.
 
 ```mermaid
 flowchart TB

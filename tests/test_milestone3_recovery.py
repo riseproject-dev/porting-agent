@@ -12,9 +12,9 @@ from pathlib import Path
 import yaml
 
 import collect
-import controller
 import triggers
 from common import CONTROL_REPO
+from controller.steps import decide as controller
 from scripts import generate_doc
 from tests.helpers import NOW, contribution, policy
 
@@ -95,7 +95,7 @@ class TestTriggerIsolation(unittest.TestCase):
         )
 
     def test_code_and_workflow_deployment_wake_controller_not_status_recursion(self):
-        code = self.workflows_for(["controller.py"])
+        code = self.workflows_for(["controller/steps/decide.py"])
         self.assertIn("controller.yml", code)
         self.assertIn("validate.yml", code)
         self.assertNotIn("website.yml", code)

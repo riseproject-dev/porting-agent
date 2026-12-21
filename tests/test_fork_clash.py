@@ -16,12 +16,12 @@ from datetime import datetime
 from pathlib import Path
 
 import comment_links
-import controller
 import engine
 import provisioning
-import reconcile
 import schemas
 import status_ledger
+from controller import reconcile
+from controller.steps import decide as controller
 from tests.helpers import policy
 
 DIRECTORY = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"

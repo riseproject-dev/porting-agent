@@ -23,10 +23,10 @@ from pathlib import Path
 
 import collect
 import commands
-import effects
 import engine
 import lifecycle
 import status_ledger
+from controller import effects
 from tests import helpers
 from tests.test_development_table import T, final, kinds, record, tick
 

@@ -168,8 +168,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         upstream branch: the reconcile step of the controller makes the
         call (`effects.run`), so there is nothing to launch and no receipt
         to collect."""
-        import dev_pr
-        import effects
+        from controller import dev_pr, effects
 
         for removed in ("dev-pr.yml", "handoff.yml", "provision.yml", "publish-retry.yml"):
             self.assertFalse((WORKFLOWS / removed).exists(), removed)

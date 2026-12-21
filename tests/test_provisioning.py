@@ -13,11 +13,11 @@ from datetime import datetime
 from pathlib import Path
 
 import collect
-import controller
 import engine
 import lifecycle
 import provisioning
-import reconcile
+from controller import reconcile
+from controller.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,

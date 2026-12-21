@@ -1224,7 +1224,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "Evidence is never removed from the store. A record in a state where a task is "
         "allocated or its exhaustion decided, whose `last_ci_evidence_id` names missing "
         "evidence, is never deferred silently and never read as \"no failing job\": "
-        "`controller.MissingEvidence` in step `task_selection` takes "
+        "`decide.MissingEvidence` in step `task_selection` takes "
         "`pause_on_processing_error`, with the missing id in `paused_reason`. States that "
         "allocate no task (gates and waits, such as `handoff.awaiting_submission`) do not read "
         "it.",
@@ -1256,7 +1256,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "without a class, does against the plan's decision.",
         "An override applies against a decision park only when it names a class and 1 to 64 "
         "safe paths. `/upstreaming refresh` refuses any other form "
-        "(`controller.PARTIAL_OVERRIDE`), so only a record written before that refusal can "
+        "(`decide.PARTIAL_OVERRIDE`), so only a record written before that refusal can "
         "hold a partial one. Such a record is neither admitted nor parked (the guard of "
         "`park_planning` is \"no admission_override recorded\"): the Result takes `reject_plan` "
         "within `failed_tasks`, with the override and the refresh kept, then "

@@ -12,9 +12,9 @@ from pathlib import Path
 import yaml
 
 import capacity
-import reconcile
 import schemas
 import worker_gate
+from controller import reconcile
 from tests import helpers
 from tests.helpers import contribution, policy
 

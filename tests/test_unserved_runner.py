@@ -11,7 +11,7 @@ from unittest import mock
 
 import ci_evidence
 import collect
-import observe_ci
+from controller import observe_ci
 from tests.helpers import NOW, contribution, policy, runner_loss
 
 HEAD = "b29a8f49374004d650cf312e9c31848953e5ae60"
@@ -83,10 +83,10 @@ class TestDevelopmentObservation(unittest.TestCase):
         return rec
 
     def observe(self, snapshot):
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": HEAD}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot), \
-             mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": HEAD}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=snapshot), \
+             mock.patch("controller.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
             return observe_ci.observe(object(), contributions={"c": self.record()}, contracts={},
                                       policy=policy(), now=NOW, evidence={})
 

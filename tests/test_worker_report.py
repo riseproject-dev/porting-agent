@@ -118,7 +118,7 @@ class TestCheck(unittest.TestCase):
         self.assertIsNone(worker_report.check(task(history=False), nested))
 
     def test_the_controller_loader_keeps_the_bytes_of_the_report(self):
-        import reconcile
+        from controller import reconcile
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root) / "9001"
             directory.mkdir()
@@ -227,7 +227,7 @@ class TestGates(unittest.TestCase):
 
 class TestRecovery(unittest.TestCase):
     def test_the_recovery_gate_reads_the_report_of_the_run(self):
-        import worker_recovery
+        from controller import worker_recovery
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root)
             (directory / "record.json").write_text("{}")

@@ -24,7 +24,6 @@ import branches
 import ci_rerun
 import collect
 import commands
-import effects
 import engine
 import handoff
 import intake
@@ -41,6 +40,7 @@ from common import (
     contribution_file_id,
     validate_scope_paths,
 )
+from controller import effects
 
 
 @dataclass
@@ -212,14 +212,14 @@ def _bind_source(c: dict, inputs: Inputs, by_id: dict[str, dict], res: TickResul
         cause = f"upstream-identity-{snapshot['repository_id']}"
         match engine.dispatch(engine.try_apply_transition(
                 c, "pause_on_identity_change", policy=policy, now=now, cause_id=cause,
-                facts={"upstream_identity_changed"}), ("controller", "_bind_source")):
+                facts={"upstream_identity_changed"}), ("decide", "_bind_source")):
             case engine.Applied() as out:
                 _stage(res, by_id, out)
             case engine.Skip():
                 # Already paused or terminal: not paused again.
                 pass
             case engine.Bug(refused):
-                raise engine.TransitionRefused(refused, ("controller", "_bind_source"))
+                raise engine.TransitionRefused(refused, ("decide", "_bind_source"))
         return
     if c["upstream"].get("base_sha") is None \
             and c["upstream"].get("base_ref") not in (None, snapshot["base_ref"]):
@@ -278,13 +278,13 @@ def _follow_renamed_base(c: dict, snapshot: dict, by_id: dict[str, dict],
             values={"upstream.base_ref": pr_base["base_ref"],
                     "upstream_pr.base_ref": pr_base["base_ref"]},
             cause_id=f"base-renamed-{pr_base['base_ref'][:100]}", details=details),
-            ("controller", "_follow_renamed_base")):
+            ("decide", "_follow_renamed_base")):
         case engine.Applied() as out:
             _stage(res, by_id, out)
         case engine.Skip():
             return False
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_follow_renamed_base"))
+            raise engine.TransitionRefused(refused, ("decide", "_follow_renamed_base"))
     res.report.setdefault("base_branch_renamed", []).append(
         {"contribution": c["contribution_id"], **details})
     return True
@@ -326,14 +326,14 @@ def _resume_upstream_read(c: dict, snapshot: dict, by_id: dict[str, dict],
     match engine.dispatch(engine.try_apply_transition(
             c, verb, policy=policy, now=now, facts={"upstream_read_again"},
             cause_id=f"upstream-read-r{c['revision']}", details=details),
-            ("controller", "_resume_upstream_read")):
+            ("decide", "_resume_upstream_read")):
         case engine.Applied() as out:
             _stage(res, by_id, out)
         case engine.Skip():
             # Paused: the wait is kept.
             return
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_resume_upstream_read"))
+            raise engine.TransitionRefused(refused, ("decide", "_resume_upstream_read"))
     res.report.setdefault("upstream_read_again", []).append(
         {"contribution": c["contribution_id"], **details})
 
@@ -410,14 +410,14 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
     match engine.dispatch(engine.try_apply_transition(
             c, verb, policy=policy, now=now, facts=facts,
             cause_id=f"source-r{c['revision']}", details=details),
-            ("controller", "_source_unavailable")):
+            ("decide", "_source_unavailable")):
         case engine.Applied() as out:
             _stage(res, by_id, out)
         case engine.Skip(refused):
             _defer(res, cid, f"upstream read failed; {verb} is not taken: {refused.detail}")
             return
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_source_unavailable"))
+            raise engine.TransitionRefused(refused, ("decide", "_source_unavailable"))
     if verb != "record_source_unavailable":
         res.report.setdefault("base_branch_unavailable", []).append(
             {"contribution": cid, "verb": verb,
@@ -529,14 +529,14 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             match engine.dispatch(engine.try_apply_transition(
                     c, "withdraw_request", policy=policy, now=now,
                     cause_id=f"issue-{c['tracking_issue']['id']}",
-                    facts={"intake_label_removed"}), ("controller", "tick")):
+                    facts={"intake_label_removed"}), ("decide", "tick")):
                 case engine.Applied() as out:
                     changed = out.record
                 case engine.Skip():
                     # A task, a plan or a fork exists: only commands stop it.
                     continue
                 case engine.Bug(refused):
-                    raise engine.TransitionRefused(refused, ("controller", "tick"))
+                    raise engine.TransitionRefused(refused, ("decide", "tick"))
             by_id[cid] = changed
             active.pop(c["upstream"]["full_name"], None)
             res.stage("contributions", changed)
@@ -559,13 +559,13 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             match engine.dispatch(engine.try_apply_transition(
                     c, "withdraw_deleted_issue", policy=policy, now=now,
                     cause_id=f"issue-{c['tracking_issue']['id']}",
-                    facts={"tracking_issue_deleted"}), ("controller", "tick")):
+                    facts={"tracking_issue_deleted"}), ("decide", "tick")):
                 case engine.Applied() as out:
                     changed = out.record
                 case engine.Skip():
                     continue
                 case engine.Bug(refused):
-                    raise engine.TransitionRefused(refused, ("controller", "tick"))
+                    raise engine.TransitionRefused(refused, ("decide", "tick"))
             by_id[cid] = changed
             active.pop(c["upstream"]["full_name"], None)
             res.stage("contributions", changed)
@@ -679,14 +679,14 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                     cause_id=f"reminder-{c['revision']}",
                     prepare=lambda _verb, c=c, cid=cid: {"details": reminder_details(
                         c, inputs.handoff_observations.get(cid), policy)}),
-                    ("controller", "tick"), "record_reminder"):
+                    ("decide", "tick"), "record_reminder"):
                 case engine.Applied() as out:
                     _stage(res, by_id, out)
                 case engine.Skip():
                     # Not due yet, or suppressed while paused.
                     continue
                 case engine.Bug(refused):
-                    raise engine.TransitionRefused(refused, ("controller", "tick"))
+                    raise engine.TransitionRefused(refused, ("decide", "tick"))
             reminders.append({"contribution": cid, "state": engine.state_key(c),
                               "pending_human_action": c["pending_human_action"]["kind"]})
     if reminders:
@@ -738,7 +738,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
         with isolation.contribution(cid, "begin_provisioning"):
             match engine.dispatch(engine.try_apply_transition(
                     c, "begin_provisioning", policy=policy, now=now,
-                    cause_id=f"tick-r{c['revision']}",), ("controller", "tick")):
+                    cause_id=f"tick-r{c['revision']}",), ("decide", "tick")):
                 case engine.Applied() as out:
                     _stage(res, by_id, out)
                     begun.add(cid)
@@ -747,7 +747,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                     res.report.setdefault("deferred", []).append(
                         {"contribution": cid, "why": refused.detail})
                 case engine.Bug(refused):
-                    raise engine.TransitionRefused(refused, ("controller", "tick"))
+                    raise engine.TransitionRefused(refused, ("decide", "tick"))
     candidates = []
     for c in by_id.values():
         if c["contribution_id"] in skip:
@@ -792,7 +792,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                         due, exhaustions, policy=policy, now=now, ci_evidence=ci, cause_id=f"tick-r{due['revision']}",
                         prepare=lambda verb, due=due, ci=ci: _exhaustion_kwargs(
                             due, verb, ci, policy, now)),
-                        ("controller", "tick"), "|".join(exhaustions)):
+                        ("decide", "tick"), "|".join(exhaustions)):
                     case engine.Applied() as out:
                         _exhaust(due, out, ci, by_id, res, policy, now)
                         continue
@@ -800,7 +800,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                         # Every budget remains: the task is allocated below.
                         pass
                     case engine.Bug(refused):
-                        raise engine.TransitionRefused(refused, ("controller", "tick"))
+                        raise engine.TransitionRefused(refused, ("decide", "tick"))
             allocations = ALLOCATIONS.get(state, ())
             if not allocations:
                 rep["deferred"].append({"contribution": c["contribution_id"],
@@ -851,7 +851,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                 facts=ALLOCATION_FACTS,
                 values={"active_task": request}, ci_evidence=ci,
                 details={"task": kind, "work": request["dedupe_key"],
-                         **({"cluster": cluster} if cluster else {})}), ("controller", "tick")))
+                         **({"cluster": cluster} if cluster else {})}), ("decide", "tick")))
             # Only the rows that request patch or revision task carry the
             # pending feedback (`active_task.feedback_evidence_ids`); a
             # planning task carries none and keeps it pending. The submission
@@ -938,7 +938,7 @@ def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
                 cause_id=f"run-{run_state}",
                 facts=facts | {"pipeline_failure", "pipeline_failure_cleared"},
                 values={"active_task": fresh}, details=details),
-                ("controller", "terminal_task")):
+                ("decide", "terminal_task")):
             case engine.Applied() as out:
                 return (out.record, out.event,
                         "new revision for a task whose run failed before its agent for a "
@@ -946,7 +946,7 @@ def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
             case engine.Skip(refused):
                 return None, None, f"A terminal task: {refused.detail}"
             case engine.Bug(refused):
-                raise engine.TransitionRefused(refused, ("controller", "terminal_task"))
+                raise engine.TransitionRefused(refused, ("decide", "terminal_task"))
     # `allocate_task_retry` is guarded by the bound upstream identity. A
     # record without it never reaches this point: it holds a task only once a
     # row guarded by the same identity allocated it, the identity is cleared
@@ -956,7 +956,7 @@ def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
     match engine.dispatch(engine.try_apply_transition(
             c, "allocate_task_retry", policy=policy, now=iso, cause_id=f"run-{run_state}",
             facts=facts, values={"active_task": fresh}, details=details),
-            ("controller", "terminal_task")):
+            ("decide", "terminal_task")):
         case engine.Applied() as out:
             failed = out.record["budget"]["failed_tasks"]
             limit = lifecycle.budget_limit("failed_tasks", policy)
@@ -968,12 +968,12 @@ def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
             out = engine.applied(engine.try_apply_transition(
                 c, "exhaust_failed_tasks", policy=policy, now=iso, cause_id=f"run-{run_state}",
                 facts=facts, details=details | {"exhausted": spent}),
-                ("controller", "terminal_task"))
+                ("decide", "terminal_task"))
             return out.record, out.event, "automatic task recovery exhausted; waiting for a human"
         case engine.Skip(refused):
             return None, None, f"A terminal task: {refused.detail}"
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "terminal_task"))
+            raise engine.TransitionRefused(refused, ("decide", "terminal_task"))
 
 
 def _fresh_task(c: dict, aw: dict, now: datetime) -> dict:
@@ -1080,13 +1080,13 @@ def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, c
             due, allocations, policy=policy, now=now, facts=facts, ci_evidence=ci,
             prepare=lambda verb: {"values": {"active_task": _task_request(
                 due, task_for(verb, due), inputs, now)}}),
-            ("controller", "_due_allocation"), "|".join(allocations)):
+            ("decide", "_due_allocation"), "|".join(allocations)):
         case engine.Applied() as allocation:
             return allocation.verb, None, allocation.record
         case engine.Skip(refused):
             return None, refused.detail, None
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_due_allocation"))
+            raise engine.TransitionRefused(refused, ("decide", "_due_allocation"))
 
 
 def _exhaustion_kwargs(record: dict, verb: str, ci: dict | None, policy: dict,
@@ -1226,7 +1226,7 @@ def _take_effect_row(c: dict, verbs: tuple[str, ...], by_id: dict, res: TickResu
     verb = present[0]
     match engine.dispatch(engine.try_apply_transition(
             c, verb, policy=policy, now=now, cause_id=cause_id, facts=facts, values=values,
-            details=details), ("controller", "_take_effect_row")):
+            details=details), ("decide", "_take_effect_row")):
         case engine.Applied() as out:
             _stage(res, by_id, out)
             return out.verb
@@ -1235,7 +1235,7 @@ def _take_effect_row(c: dict, verbs: tuple[str, ...], by_id: dict, res: TickResu
                 {"contribution": c["contribution_id"], "why": refused.detail})
             return None
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_take_effect_row"))
+            raise engine.TransitionRefused(refused, ("decide", "_take_effect_row"))
 
 
 # The rows an outcome of an effect takes on its read-back, or for what it
@@ -1512,7 +1512,7 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
             details["why"] = provisioning.clash_why(clash, c["upstream"]["full_name"])
     match engine.dispatch(engine.try_apply_transition(
             c, verb, facts=facts, values=values, details=details, **common),
-            ("controller", "_fold_provisioning")):
+            ("decide", "_fold_provisioning")):
         case engine.Applied() as out:
             _stage(res, by_id, out)
             report["folded"] = True
@@ -1521,7 +1521,7 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
             match engine.dispatch(engine.try_apply_transition(
                     c, "exhaust_github_failures", facts=facts,
                     details={"failure": failure, "attempts": tried - 1}, **common),
-                    ("controller", "_fold_provisioning")):
+                    ("decide", "_fold_provisioning")):
                 case engine.Applied() as out:
                     _stage(res, by_id, out)
                     report["folded"] = True
@@ -1530,13 +1530,13 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
                     res.report.setdefault("deferred", []).append(
                         {"contribution": cid, "why": refused.detail})
                 case engine.Bug(refused):
-                    raise engine.TransitionRefused(refused, ("controller", "_fold_provisioning"))
+                    raise engine.TransitionRefused(refused, ("decide", "_fold_provisioning"))
         case engine.Skip(refused):
             report["folded"] = False
             res.report.setdefault("deferred", []).append({"contribution": cid,
                                                           "why": refused.detail})
         case engine.Bug(refused):
-            raise engine.TransitionRefused(refused, ("controller", "_fold_provisioning"))
+            raise engine.TransitionRefused(refused, ("decide", "_fold_provisioning"))
 
 
 def _command_target(decision, by_id: dict) -> str | None:
@@ -1759,7 +1759,7 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
             actor=receipt["actor"])
     except _NotTaken as error:
         return Rejected(str(error))
-    match engine.dispatch(outcome, ("controller", "_apply_table_command"), "command"):
+    match engine.dispatch(outcome, ("decide", "_apply_table_command"), "command"):
         case engine.Applied() as out:
             return out
         case engine.Reply(refused):

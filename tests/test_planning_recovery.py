@@ -10,8 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import plan_gate
-import planning_recovery
-import reconcile
+from controller import planning_recovery, reconcile
 from tests.helpers import policy, without_slots
 from tests.test_plan_gate import guidelines, project
 
@@ -165,7 +164,7 @@ class TestPlanningRecordRecovery(unittest.TestCase):
 
     def test_controller_recovery_is_bounded_to_trusted_planner_artifacts(self):
         text = (ROOT / ".github/workflows/controller.yml").read_text()
-        self.assertIn("python -m planning_recovery", text)
+        self.assertIn("python -m controller.planning_recovery", text)
         self.assertIn("trusted planning recovery rejected", text)
         self.assertIn("publications/*/recovered-planning", text)
         self.assertIn("PORTING_PLAN_RECOVERY: '1'", text)

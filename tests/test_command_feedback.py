@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import command_feedback
+from controller import command_feedback
 
 
 class FakeApi:
@@ -122,7 +122,7 @@ class TestCommandFeedback(unittest.TestCase):
             root = Path(td); directory = root / ".state/commands"; directory.mkdir(parents=True)
             (directory / "comment-42.json").write_text(json.dumps(receipt))
             api = FakeApi()
-            with patch("command_feedback.Api", return_value=api):
+            with patch("controller.command_feedback.Api", return_value=api):
                 out = command_feedback.publish(root, "token")
         self.assertEqual(out[0]["status"], "created")
         self.assertIn("@luhenry, this command was rejected", api.created["body"])
@@ -181,7 +181,7 @@ class TestCommandFeedback(unittest.TestCase):
             receipts.mkdir(parents=True)
             (receipts / "comment-42.json").write_text(json.dumps(receipt))
             api = FakeApi(existing)
-            with patch("command_feedback.Api", return_value=api):
+            with patch("controller.command_feedback.Api", return_value=api):
                 result = command_feedback.publish(root, "token")
         self.assertEqual(result[0], {"command_id": "comment-42", "comment_id": 77,
                                      "status": "updated"})

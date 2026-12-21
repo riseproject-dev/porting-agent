@@ -4856,7 +4856,7 @@ def private_engine_uses(root) -> list[str]:
     from pathlib import Path
 
     found = []
-    for path in sorted(Path(root).glob("*.py")):
+    for path in sorted((*Path(root).glob("*.py"), *Path(root).glob("controller/**/*.py"))):
         if path.name == "engine.py":
             continue
         for lineno, what in private_engine_names_in(ast.parse(path.read_text())):

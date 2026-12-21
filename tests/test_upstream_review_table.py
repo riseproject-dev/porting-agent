@@ -24,11 +24,10 @@ import collect
 import commands
 import engine
 import lifecycle
-import reconcile
-import release
 import review_response
 import schemas
 import status_ledger
+from controller import reconcile, release
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, SHA_B, SHA_C, apply_command, contribution, policy
 from tests.test_late_results import WORK, ci_snapshot, publication
@@ -87,20 +86,20 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
         return copy.deepcopy(pr or pull())
 
     head = {"head": branch, "tree": "t" * 40, "parents": [SHA_C]} if branch else None
-    with mock.patch("observe_ci.collect.branch_head", return_value=head), \
-            mock.patch("observe_ci.collect.upstream_pull", side_effect=upstream_pull), \
-            mock.patch("observe_ci.collect.upstream_review_feedback",
+    with mock.patch("controller.observe_ci.collect.branch_head", return_value=head), \
+            mock.patch("controller.observe_ci.collect.upstream_pull", side_effect=upstream_pull), \
+            mock.patch("controller.observe_ci.collect.upstream_review_feedback",
                        return_value=copy.deepcopy(feedback)), \
-            mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-            mock.patch("observe_ci.collect.ci_snapshot",
+            mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+            mock.patch("controller.observe_ci.collect.ci_snapshot",
                        return_value=snap or ci_snapshot((pr or pull())["head_sha"], verdict)), \
-            mock.patch("observe_ci.collect.pypi_project",
+            mock.patch("controller.observe_ci.collect.pypi_project",
                        side_effect=lambda name: copy.deepcopy((pypi or {}).get(name))), \
-            mock.patch("observe_ci.collect.github_releases",
+            mock.patch("controller.observe_ci.collect.github_releases",
                        side_effect=lambda _api, _repo: _read(github)), \
-            mock.patch("observe_ci.collect.tag_contains",
+            mock.patch("controller.observe_ci.collect.tag_contains",
                        side_effect=lambda _api, _repo, tag, _sha: (contains or {}).get(tag)), \
-            mock.patch("observe_ci.collect.release_contains",
+            mock.patch("controller.observe_ci.collect.release_contains",
                        side_effect=lambda _api, _repo, version, _sha: (contains or {}).get(version)), \
             contextlib.redirect_stderr(io.StringIO()):
         out = reconcile.tick(helpers.NoReadApi(), snapshot,
@@ -401,7 +400,7 @@ class TestObservation(unittest.TestCase):
         snapshot = reconcile.Snapshot({"c": copy.deepcopy(parked)}, {}, {}, {})
         abandon = {"issue_number": 12, "comment": {"id": 902, "user": dict(OWNER),
                                                    "body": '/upstreaming abandon reason="gone"'}}
-        with mock.patch("observe_ci.collect.upstream_pull",
+        with mock.patch("controller.observe_ci.collect.upstream_pull",
                         side_effect=collect.CollectError("GET pulls/9: HTTP 404")), \
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(helpers.NoReadApi(), snapshot, policy=POLICY, now=T, publications=[],

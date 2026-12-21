@@ -12,7 +12,7 @@ from unittest import mock
 import yaml
 
 import lifecycle as lc
-import reconcile
+from controller import reconcile
 from scripts import generate_state_machine_doc as gen
 from scripts.state_machine_decisions import (
     DECISIONS,

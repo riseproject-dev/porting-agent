@@ -18,14 +18,13 @@ from pathlib import Path
 from unittest import mock
 
 import artifact
-import controller
 import fork_push
 import lifecycle
-import observe_ci
-import reconcile
 import run_result
 import schemas
 import tasks
+from controller import observe_ci, reconcile
+from controller.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
     NOW,
@@ -261,7 +260,7 @@ class TestPushResults(unittest.TestCase):
         snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
         # The controller reads the branch for a pushed, failed or stale push:
         # here it is still at the head the task started from.
-        with mock.patch("reconcile.collect.branch_head",
+        with mock.patch("controller.reconcile.collect.branch_head",
                         return_value={"head": self.task.get("expected_head")}):
             return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
                                   publications=pubs,

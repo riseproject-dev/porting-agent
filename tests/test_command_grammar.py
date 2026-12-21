@@ -8,9 +8,9 @@ import copy
 import unittest
 
 import commands
-import controller
 import engine
 import lifecycle as lc
+from controller.steps import decide as controller
 from tests.helpers import NOW, SHA_A, SHA_B, apply_command, contribution
 
 UPSTREAM_PR = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",

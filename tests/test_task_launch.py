@@ -8,11 +8,11 @@ import io
 import json
 import unittest
 
-import reconcile
 import schemas
 import task_build
-import task_launch
 import tasks
+from controller import reconcile
+from controller.steps import launch as task_launch
 from tests.helpers import NOW, contribution, holding_task
 
 

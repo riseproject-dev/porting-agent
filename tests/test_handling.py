@@ -29,7 +29,8 @@ DISPOSITIONS = {engine.Skip: "Skip", engine.LateEffect: "LateEffect", engine.Rep
 
 
 def modules() -> list[Path]:
-    return sorted(p for p in ROOT.glob("*.py") if p.name != "engine.py")
+    return sorted(p for p in (*ROOT.glob("*.py"), *ROOT.glob("controller/**/*.py"))
+                  if p.name != "engine.py")
 
 
 def declared(value) -> str:

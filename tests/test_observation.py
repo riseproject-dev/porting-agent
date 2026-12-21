@@ -11,13 +11,12 @@ from unittest import mock
 import ci_evidence
 import collect
 import commands
-import controller
 import engine
 import isolation
 import lifecycle
-import observe_ci
-import release
 import triggers
+from controller import observe_ci, release
+from controller.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
     NOW,
@@ -420,10 +419,10 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         return rec
 
     def observe(self, rec, snapshot, evidence=None, contracts=None):
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": self.HEAD}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot), \
-             mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": self.HEAD}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=snapshot), \
+             mock.patch("controller.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
             return observe_ci.observe(object(), contributions={"c": rec}, contracts=contracts or {}, policy=policy(), now=NOW,
                                       evidence=evidence or {})
 
@@ -499,12 +498,12 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         for label, rec in (("A requested task", self.undispatched_repair()),):
             with self.subTest(case=label):
                 self.assertNotEqual(rec["fork"]["head_sha"], moved)
-                with mock.patch("observe_ci.collect.branch_head", return_value={"head": moved}), \
-                     mock.patch("observe_ci.collect.development_review_feedback",
+                with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": moved}), \
+                     mock.patch("controller.observe_ci.collect.development_review_feedback",
                                 return_value=None), \
-                     mock.patch("observe_ci.collect.ci_snapshot",
+                     mock.patch("controller.observe_ci.collect.ci_snapshot",
                                 return_value=self.snapshot(pending=False)), \
-                     mock.patch("observe_ci.collect.classify_interruptions",
+                     mock.patch("controller.observe_ci.collect.classify_interruptions",
                                 side_effect=runner_loss()):
                     observation = observe_ci.observe(
                         object(), contributions={"c": rec}, contracts={},
@@ -541,9 +540,9 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         snapshot.head_sha = new_head
         for r in snapshot.runs:
             r["head_sha"] = new_head
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": new_head}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot):
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": new_head}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=snapshot):
             observation = observe_ci.observe(object(), contributions={"c": handoff}, contracts={}, policy=policy(), now=NOW, evidence={})
         final = self.final(observation, handoff)
         self.assertTrue(observation.report[0].get("head_changed"))
@@ -612,15 +611,15 @@ class TestExactHeadCiReconciliation(unittest.TestCase):
         """reconcile.tick -> observe_ci -> durable state -> status_ledger.publish."""
         import tempfile
 
-        import reconcile
         import state
         import status_ledger
+        from controller import reconcile
         from tests.test_status_ledger import FakeApi
 
         rec = self.record()
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": self.HEAD}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=self.snapshot(pending=False)), \
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": self.HEAD}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=self.snapshot(pending=False)), \
              mock.patch("conversation.read", return_value={
                  "items": [], "lists": {}, "places": [], "unreadable": [], "failed": {}}):
             output = reconcile.tick(
@@ -750,11 +749,11 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         head an actionable review takes `record_actionable_review` and keeps
         the state; a moved head takes `record_head_change` to
         `development.waiting_ci`. CI is never read on the recorded head."""
-        import observe_ci
+        from controller import observe_ci
         rec = contribution(phase="development", activity="fix_needed", revision=8)
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": rec["fork"]["head_sha"]}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=None) as feedback, \
-             mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": rec["fork"]["head_sha"]}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None) as feedback, \
+             mock.patch("controller.observe_ci.collect.ci_snapshot") as snapshot:
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(observed.staged, [])
         feedback.assert_called_once()
@@ -763,9 +762,9 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         moved = SHA_B if rec["fork"]["head_sha"] != SHA_B else SHA_A
         pending_ci = collect.CiSnapshot(repository={"id": 2, "full_name": "riseproject-upstreaming/proj"},
                                         head_sha=moved, runs=[], jobs_by_run={})
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": moved}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=pending_ci):
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": moved}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=pending_ci):
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         events = [item["kind"] for kind, item in observed.staged if kind == "events"]
         final = [item for kind, item in observed.staged if kind == "contributions"][-1]
@@ -774,11 +773,11 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
                          ("waiting_ci", 9, moved))
 
     def test_a_review_while_development_task_is_due_is_recorded_once(self):
-        import observe_ci
+        from controller import observe_ci
         rec = contribution(phase="development", activity="fix_needed", revision=8,
                            last_ci_evidence_id="ci-2-777-1")
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-             mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot") as snapshot:
             observed = observe_ci.observe(self.Api(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         snapshot.assert_not_called()
         events = [item for kind, item in observed.staged if kind == "events"]
@@ -798,7 +797,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         self.assertFalse(any(set(lifecycle._PROCESSED_IDS) & set(fields)
                              for fields in engine.BESIDE_ROW.values()))
         # The fences keep the same comments from being recorded again.
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}):
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}):
             again = observe_ci.observe(self.Api(), contributions={"c": final}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(again.staged, [])
 
@@ -807,7 +806,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
         for interrupted or missing CI the way a resume does: the review is
         pending feedback in `development.fix_needed`, `test_reruns` and
         `failed_tasks` start again, and CI is not read."""
-        import observe_ci
+        from controller import observe_ci
         for kind in ("ci_interrupted", "head_ci_missing"):
             with self.subTest(kind=kind):
                 pending = {"kind": kind, "requested_at": NOW, "reminded_at": None,
@@ -818,8 +817,8 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
                                    last_ci_evidence_id="ci-2-777-1", pending_human_action=pending)
                 rec["budget"].update(failed_tasks=2,
                                      reruns={"head_sha": SHA_A, "count": 3})
-                with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-                     mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+                with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+                     mock.patch("controller.observe_ci.collect.ci_snapshot") as snapshot:
                     observed = observe_ci.observe(self.Api(), contributions={"c": rec}, contracts={},
                                                   policy=policy(), now=NOW)
                 snapshot.assert_not_called()
@@ -838,7 +837,7 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
 
     def test_other_human_waits_in_development_are_not_observed(self):
         """Any other pending action, and a head that moved, read nothing."""
-        import observe_ci
+        from controller import observe_ci
         cases = (("task_budget_exhausted", SHA_A), ("ci_interrupted", SHA_B))
         for kind, head in cases:
             with self.subTest(kind=kind, head=head):
@@ -846,9 +845,9 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
                                    pending_human_action={"kind": kind, "requested_at": NOW,
                                                          "reminded_at": None, "escalated_at": None,
                                                          "counter": "task_total"})
-                with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-                     mock.patch("observe_ci.collect.development_review_feedback") as feedback, \
-                     mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+                with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
+                     mock.patch("controller.observe_ci.collect.development_review_feedback") as feedback, \
+                     mock.patch("controller.observe_ci.collect.ci_snapshot") as snapshot:
                     observed = observe_ci.observe(self.Api(), contributions={"c": rec}, contracts={},
                                                   policy=policy(), now=NOW)
                 self.assertEqual(observed.staged, [])
@@ -856,27 +855,27 @@ class TestDevelopmentReviewFeedback(unittest.TestCase):
                 snapshot.assert_not_called()
 
     def test_an_inquiry_while_development_task_is_due_is_not_recorded(self):
-        import observe_ci
+        from controller import observe_ci
         rec = contribution(phase="development", activity="fix_needed", revision=8)
         inquiry = {"reviews": [], "comments": [], "conversation_comments": [],
                    "review_ids": [], "comment_ids": [], "conversation_comment_ids": [],
                    "inquiry_comments": [],
                    "inquiry_conversation_comments": [{"id": 32, "body": "Why riscv64 only?"}],
                    "inquiry_comment_ids": [], "inquiry_conversation_comment_ids": [32]}
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=inquiry), \
-             mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=inquiry), \
+             mock.patch("controller.observe_ci.collect.ci_snapshot") as snapshot:
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(observed.staged, [])
         snapshot.assert_not_called()
 
     def test_no_feedback_is_read_while_task_is_due_without_a_development_pr(self):
-        import observe_ci
+        from controller import observe_ci
         rec = contribution(phase="development", activity="fix_needed", revision=8)
         rec["fork"] = dict(rec["fork"], pr_number=None)
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-             mock.patch("observe_ci.collect.development_review_feedback") as feedback, \
-             mock.patch("observe_ci.collect.ci_snapshot") as snapshot:
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+             mock.patch("controller.observe_ci.collect.development_review_feedback") as feedback, \
+             mock.patch("controller.observe_ci.collect.ci_snapshot") as snapshot:
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual(observed.staged, [])
         feedback.assert_not_called()
@@ -1088,7 +1087,7 @@ class TestTick(unittest.TestCase):
     def test_dispatch_once_per_task_and_no_deadline(self):
         from datetime import timedelta
 
-        import reconcile
+        from controller import reconcile
         rec = contribution(phase="planning", activity="idle", plan_evidence_id=None,
                            admission_class=None)
         contribs = {"c": rec}
@@ -1115,7 +1114,7 @@ class TestTick(unittest.TestCase):
         self.assertEqual([r for k, r in out.staged if k == "contributions"], [])
 
     def test_planning_outcome_auto_admits_development(self):
-        import reconcile
+        from controller import reconcile
         from tests.test_plan_gate import plan
         rec = contribution(phase="planning", activity="agent_running")
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
@@ -1162,7 +1161,7 @@ class TestTick(unittest.TestCase):
 
     def test_refresh_plan_returns_to_existing_pr_and_requires_worker_pass(self):
         import commands
-        import reconcile
+        from controller import reconcile
         from tests.test_plan_gate import plan
         rec = contribution(activity="waiting_ci", revision=7, plan_evidence_id="old-plan",
                            scope_paths=[".github/workflows/wheels.yml"],
@@ -1199,7 +1198,7 @@ class TestTick(unittest.TestCase):
         self.assertEqual(out.report["provisioning"], [])
 
     def test_planning_can_park_without_human_gate(self):
-        import reconcile
+        from controller import reconcile
         from tests.test_plan_gate import plan
         rec = contribution(phase="planning", activity="agent_running")
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 0,
@@ -2736,12 +2735,12 @@ class TestEntryPointsPassCommandsToTheCollector(unittest.TestCase):
     def test_reconcile(self):
         from types import SimpleNamespace
 
-        import reconcile
+        from controller import reconcile
         self.run_entry(reconcile.cmd_reconcile,
                        SimpleNamespace(root=str(self.root), report=None, publications=None,
                                        provisions=None, development_prs=None, since=None,
                                        offline=False, gh_aw=None),
-                       "reconcile.load_policy")
+                       "controller.reconcile.load_policy")
 
 
 if __name__ == "__main__":

@@ -14,9 +14,9 @@ import unittest
 
 import collect
 import conversation as conversation_
-import observe_ci
 import task_history
 import tasks
+from controller import observe_ci
 from tests.helpers import NOW, OWNER, SHA_A, policy
 from tests.test_upstream_review_table import record
 

@@ -17,11 +17,11 @@ from pathlib import Path
 
 import ci_logs
 import collect
-import reconcile
 import state
 import task_history
 import worker_report
 from common import canonical_json
+from controller import reconcile
 from tests import test_development_table as dev
 from tests import test_late_results as late
 from tests import test_task_history as th

@@ -25,11 +25,10 @@ from pathlib import Path
 from unittest import mock
 
 import commands
-import controller
 import lifecycle
-import reconcile
 import worker_gate
-import worker_recovery
+from controller import reconcile, worker_recovery
+from controller.steps import decide as controller
 from tests import helpers
 from tests.helpers import apply_command, policy, runner_loss
 from tests.test_observation import TestExactHeadCiReconciliation
@@ -98,10 +97,10 @@ def collected(temporary, artifact_ids):
 
 def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00"):
     observed = TestExactHeadCiReconciliation.snapshot(pending=False)
-    with mock.patch("observe_ci.collect.branch_head", return_value={"head": HEAD}), \
-         mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-         mock.patch("observe_ci.collect.ci_snapshot", return_value=observed), \
-         mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
+    with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": HEAD}), \
+         mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+         mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=observed), \
+         mock.patch("controller.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
         return reconcile.tick(
             helpers.NoReadApi(), reconcile.Snapshot(
                 {"c": copy.deepcopy(record)}, {}, {},

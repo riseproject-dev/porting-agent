@@ -20,8 +20,8 @@ from unittest import mock
 import collect
 import engine
 import lifecycle as lc
-import reconcile
 import tasks
+from controller import reconcile
 from tests.helpers import OWNER, SHA_A, contribution
 from tests.test_task_identity import POLICY, T, requested, result
 
@@ -225,7 +225,7 @@ class TestCompletedWorkWaitsForItsResult(unittest.TestCase):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
             # The controller reads the branch at the head the Result names.
             with contextlib.redirect_stderr(io.StringIO()), mock.patch(
-                    "reconcile.collect.branch_head",
+                    "controller.reconcile.collect.branch_head",
                     return_value={"head": publications[0]["head"]} if publications else None):
                 return reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                       publications=publications,
@@ -276,13 +276,13 @@ class TestTaskRunReadings(unittest.TestCase):
                 raise collect.CollectError("boom")
             return reading(run_id=run_id)
 
-        with mock.patch("reconcile.collect.worker_run_result", side_effect=read), \
+        with mock.patch("controller.reconcile.collect.worker_run_result", side_effect=read), \
                 contextlib.redirect_stderr(io.StringIO()):
             got = reconcile.task_run_readings(None, contributions, runs)
         self.assertEqual(sorted(calls), ["11", "22"])
         self.assertEqual(list(got), [graph(two)])
         # A run that has not completed is not read.
-        with mock.patch("reconcile.collect.worker_run_result", side_effect=read):
+        with mock.patch("controller.reconcile.collect.worker_run_result", side_effect=read):
             got = reconcile.task_run_readings(
                 None, contributions, [dict(runs[0], status="in_progress"), runs[1]])
         self.assertEqual(list(got), [graph(two)])
@@ -303,7 +303,7 @@ class TestTaskRunReadings(unittest.TestCase):
                 ({}, frozenset({"4242"}), before, None),
                 ({}, None, before, None)):
             with self.subTest(uncollected=uncollected, inventory=inventory, created=created):
-                with mock.patch("reconcile.collect.worker_run_result",
+                with mock.patch("controller.reconcile.collect.worker_run_result",
                                 return_value=dict(reading(publication=True), created_at=created)):
                     got = reconcile.task_run_readings(
                         None, {"a": record}, runs, (uncollected, inventory, listed_at))
@@ -316,7 +316,7 @@ class TestTaskRunReadings(unittest.TestCase):
         wait for a download that never comes."""
         record = held(*STATES[1])
         ended = dict(reading(publication=True), created_at=(T - timedelta(minutes=5)).isoformat())
-        with mock.patch("reconcile.collect.worker_run_result", return_value=ended):
+        with mock.patch("controller.reconcile.collect.worker_run_result", return_value=ended):
             got = reconcile.task_run_readings(
                 None, {"a": record}, listed(record), ({}, frozenset({"1"}), T),
                 frozenset({"4242"}))

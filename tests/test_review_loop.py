@@ -18,12 +18,11 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import controller
-import effects
 import engine
-import reconcile
 import review_loop
 import worker_gate
+from controller import effects, reconcile
+from controller.steps import decide as controller
 from tests.helpers import NOW, SHA_A, contribution, policy
 from tests.test_worker_report import CID, HISTORY, report
 
@@ -486,7 +485,7 @@ def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
     from unittest import mock
 
     snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
-    with mock.patch("reconcile.collect.branch_head", return_value={"head": branch}):
+    with mock.patch("controller.reconcile.collect.branch_head", return_value={"head": branch}):
         return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                               publications=list(pubs),
                               observe=False, effect_outcomes=effect_outcomes)
@@ -713,7 +712,7 @@ class TestOldWork(unittest.TestCase):
 
 
     def test_the_gate_of_a_failure_before_the_agent_keeps_the_review_count(self):
-        import controller
+        from controller.steps import decide as controller
         aw = dict(running()["active_task"], review_free=2)
         new, _event, _why = controller.terminal_task(
             dict(running(), active_task=aw), aw, "cancelled", now=datetime.fromisoformat(NOW),

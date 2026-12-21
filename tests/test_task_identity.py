@@ -19,13 +19,13 @@ from pathlib import Path
 
 import ci_evidence
 import commands
-import controller
 import engine
 import isolation
 import lifecycle as lc
-import reconcile
 import schemas
 import tasks
+from controller import reconcile
+from controller.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,

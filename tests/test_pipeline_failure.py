@@ -21,7 +21,7 @@ import yaml
 
 import collect
 import pipeline_failure
-import reconcile
+from controller import reconcile
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-widget-gateway"

@@ -15,8 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 import collect
-import dev_pr
 import provisioning
+from controller import dev_pr
 from tests.test_collect_read_errors import Response, Session
 
 

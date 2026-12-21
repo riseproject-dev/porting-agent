@@ -16,11 +16,10 @@ from datetime import datetime
 from unittest.mock import patch
 
 import commands
-import controller
-import dev_pr
-import effects
 import engine
 import lifecycle
+from controller import dev_pr, effects
+from controller.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,
@@ -145,14 +144,14 @@ class FakeApi:
 def open_pr(api, rec=None, head=SHA_B):
     """``dev_pr.open_pr`` against ``api``, with the workflows of the fork
     configured through the same fake."""
-    with patch("dev_pr.Api", side_effect=AssertionError("the API is given")), \
-            patch("dev_pr.provisioning.WriteApi", return_value=api):
+    with patch("controller.dev_pr.Api", side_effect=AssertionError("the API is given")), \
+            patch("controller.dev_pr.provisioning.WriteApi", return_value=api):
         return dev_pr.open_pr(rec or api.rec, head, "token", api=api)
 
 
 def bootstrap(api, rec=None):
-    with patch("dev_pr.Api", side_effect=AssertionError("the API is given")), \
-            patch("dev_pr.provisioning.WriteApi", return_value=api):
+    with patch("controller.dev_pr.Api", side_effect=AssertionError("the API is given")), \
+            patch("controller.dev_pr.provisioning.WriteApi", return_value=api):
         return dev_pr.bootstrap_ci(rec or api.rec, "token", api=api)
 
 
@@ -484,8 +483,8 @@ def confirmed(rec, api=None):
         def get(self, path):
             return api.get(path)
 
-    with patch("dev_pr.Api", return_value=api), \
-            patch("dev_pr.provisioning.WriteApi", return_value=api):
+    with patch("controller.dev_pr.Api", return_value=api), \
+            patch("controller.dev_pr.provisioning.WriteApi", return_value=api):
         return effects.run_one(rec, effects.DEVELOPMENT_PR, reader=Reader(), evidence={},
                                mint=lambda _permissions, _repositories: "token")
 
@@ -657,8 +656,8 @@ class TestBootstrapThroughThePass(unittest.TestCase):
             def get(self, path):
                 return api.get(path)
 
-        with patch("dev_pr.Api", return_value=api), \
-                patch("dev_pr.provisioning.WriteApi", return_value=api):
+        with patch("controller.dev_pr.Api", return_value=api), \
+                patch("controller.dev_pr.provisioning.WriteApi", return_value=api):
             return effects.run_one(rec, effects.CI_BOOTSTRAP, reader=Reader(), evidence={},
                                    mint=lambda _permissions, _repositories: "token")
 

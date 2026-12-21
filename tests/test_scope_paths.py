@@ -17,9 +17,9 @@ import json
 import unittest
 
 import common
-import reconcile
 import schemas
 from common import SCOPE_PATH_MAX_LENGTH, SCOPE_PATHS_MAX, validate_scope_paths, widen_scope
+from controller import reconcile
 from tests import helpers
 from tests.test_development_table import NOW, POLICY, publication
 from tests.test_development_table import running as _running

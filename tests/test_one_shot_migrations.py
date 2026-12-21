@@ -10,10 +10,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import migrate
-import reconcile
 import state
 import state_commit
 from common import canonical_json
+from controller import reconcile
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
 # A one-shot migration that parks nothing and pauses every record.

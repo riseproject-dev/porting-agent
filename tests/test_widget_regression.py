@@ -34,12 +34,11 @@ from unittest import mock
 
 import commands
 import common
-import controller
-import effects
 import engine
 import lifecycle as lc
-import reconcile
 import status_ledger
+from controller import effects, reconcile
+from controller.steps import decide as controller
 from tests import helpers
 from tests.helpers import OWNER, apply_command, policy
 from tests.test_late_results import ci_snapshot
@@ -67,9 +66,9 @@ BASE = live()["upstream"]["base_sha"]
 def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, effect_outcomes=None):
     snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {},
                                   {report()["evidence_id"]: report()})
-    with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-            mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-            mock.patch("observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, "pending")), \
+    with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
+            mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+            mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, "pending")), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
                               now=now, publications=[],
@@ -294,7 +293,7 @@ class TestTheAutomaticResume(unittest.TestCase):
             snapshot = lambda: reconcile.Snapshot(
                 {k: copy.deepcopy(records[k]) for k in names}, {}, {},
                 {report()["evidence_id"]: report()})
-            with mock.patch("reconcile._heal_invariant", broken), \
+            with mock.patch("controller.reconcile._heal_invariant", broken), \
                     contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot(), policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)

@@ -24,14 +24,12 @@ import ci_rerun
 import collect
 import commands
 import common
-import controller
-import effects
 import engine
 import lifecycle
-import observe_ci
-import reconcile
 import schemas
 import task_history
+from controller import effects, observe_ci, reconcile
+from controller.steps import decide as controller
 from tests import helpers, test_ci_rerun
 from tests.helpers import (
     NOW,
@@ -95,13 +93,13 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
             return {"pr_mismatch": pull}
         return copy.deepcopy(feedback)
 
-    with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-            mock.patch("observe_ci.collect.development_review_feedback",
+    with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
+            mock.patch("controller.observe_ci.collect.development_review_feedback",
                        side_effect=review_feedback), \
-            mock.patch("observe_ci.collect.ci_snapshot",
+            mock.patch("controller.observe_ci.collect.ci_snapshot",
                        return_value=ci or ci_snapshot(head, verdict)), \
-            mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
-            mock.patch("reconcile.read_provision",
+            mock.patch("controller.observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
+            mock.patch("controller.reconcile.read_provision",
                        side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
@@ -385,7 +383,7 @@ class TestPushedResults(unittest.TestCase):
         out = tick(rec, [result], head="e" * 40, observe=False)
         self.assertEqual(kinds(out)[:1], ["discard_stale_patch"])
         # A branch that cannot be read decides nothing.
-        with mock.patch("reconcile.collect.branch_head",
+        with mock.patch("controller.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
@@ -397,7 +395,7 @@ class TestPushedResults(unittest.TestCase):
         rec = running()
         result = pushed(rec)
         result.pop("branch_head")
-        with mock.patch("reconcile.collect.branch_head",
+        with mock.patch("controller.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
@@ -643,9 +641,9 @@ class TestObservation(unittest.TestCase):
         rec = record()
         snapshot = ci_snapshot(SHA_A, "passed")
         snapshot.runs[0]["conclusion"] = "action_required"
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-                mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-                mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot):
+        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+                mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
+                mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=snapshot):
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=POLICY, now=NOW)
         self.assertEqual(observed.staged, [])
         self.assertEqual(observed.report[0]["ci"]["state"], "access_wait")
@@ -791,7 +789,7 @@ class TestObservation(unittest.TestCase):
         contract = {"required_job_patterns": ["riscv64"], "expected_wheels": [],
                     "required_runner_label": "other-label"}
         rec = record()
-        with mock.patch("observe_ci.contract_for", return_value=contract):
+        with mock.patch("controller.observe_ci.contract_for", return_value=contract):
             # An executed job on a runner without the label is a failure.
             out = tick(rec, verdict="passed")
             self.assertEqual(kinds(out)[0], "record_ci_failure")
