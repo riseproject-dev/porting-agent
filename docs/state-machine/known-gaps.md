@@ -122,8 +122,8 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The observed development head never reaches the tick
 
-- **Where:** `reconcile._tick` (`observed_dev_heads`), `decide.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
-- **Today:** `reconcile._tick` takes the observed head of the development branch from the observation entries that carry `development: true`, and no observation writes that key, so the tick always gets an empty map. In `development.fix_needed` the controller uses the recorded head: it opens the development PR for the recorded head, and it does not defer a task because the branch is at another head than the recorded one.
+- **Where:** `reconcile._tick_issue` (`observed_dev_heads`), `decide.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
+- **Today:** `reconcile._tick_issue` takes the observed head of the development branch from the observation entries that carry `development: true`, and no observation writes that key, so the tick always gets an empty map. In `development.fix_needed` the controller uses the recorded head: it opens the development PR for the recorded head, and it does not defer a task because the branch is at another head than the recorded one.
 - **Table:** a head on the development branch that differs from the recorded one is recorded (`record_head_change`) before a task is requested, and the development PR is opened for the head on the branch.
 - **Required:** have the CI observation mark its development entries, or read the observed head from the entries the observation writes today.
 

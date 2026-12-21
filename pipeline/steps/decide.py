@@ -16,6 +16,7 @@ allocated, notifications). Nothing is executed here.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -432,30 +433,43 @@ def _source_unavailable(c: dict, snapshot: dict, by_id: dict[str, dict],
              **{k: v for k, v in details.items() if k != "why"}})
 
 
+def new_report(policy: dict, now: str) -> dict[str, Any]:
+    """The report of the controller before anything is decided."""
+    return {"at": now, "policy_version": policy["policy_version"],
+            "read_only": policy["read_only"], "commands": [], "intake": [],
+            "selected": [], "deferred": [], "alerts": [], "provisioning": [], "effects": []}
+
+
 def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
          policy: dict, inputs: Inputs,
-         skip: frozenset[str] = frozenset(), evidence: dict[str, dict] | None = None) -> TickResult:
+         skip: frozenset[str] = frozenset(), evidence: dict[str, dict] | None = None,
+         others: Iterable[dict] = ()) -> TickResult:
     """``evidence`` is the store's evidence by id, from which the failing CI
     job of a head is decided when a task is due. ``skip`` names the
     contributions this tick does not process: nothing
     is staged or requested for them, and a command on their tracking issue
     is left unconsumed for the next tick. They still count as existing
     contributions.
+    ``others`` are the records of the contributions of the other tracking
+    issues, as the tick has left them so far (``reconcile._tick`` decides one
+    tracking issue at a time). Nothing is decided for them: only intake (a
+    parked upstream, an issue that is already a contribution) and the fork
+    clash of a provisioning outcome read them.
     Every step that works on one contribution runs in an
     ``isolation.contribution`` block."""
     res = TickResult()
     now = _iso(inputs.now)
     by_id = {c["contribution_id"]: c for c in contributions.values()}
+    others = list(others)
     rep = res.report
-    rep.update({"at": now, "policy_version": policy["policy_version"],
-                "read_only": policy["read_only"], "commands": [], "intake": [],
-                "selected": [], "deferred": [], "alerts": []})
+    rep.update(new_report(policy, now))
 
     # 1. Intake first, so a command posted on a brand-new request applies to it.
     # A project is parked while a contribution for its upstream is parked: a
     # new request cannot restart it, a refresh on that tracking issue does.
-    parked = [c["upstream"]["full_name"] for c in by_id.values() if c["phase"] == "parked"]
-    known = [c["tracking_issue"]["id"] for c in by_id.values()]
+    parked = [c["upstream"]["full_name"] for c in [*by_id.values(), *others]
+              if c["phase"] == "parked"]
+    known = [c["tracking_issue"]["id"] for c in [*by_id.values(), *others]]
     for issue in inputs.issues:
         if issue.get("id") in known:
             continue      # already a contribution; the form is not re-read
@@ -679,13 +693,12 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     # The fork and the development branch, which the controller creates
     # itself before planning: the outcome of the pass of this run is folded
     # for the request in `queued.provisioning` it names.
-    res.report["provisioning"] = []
     for cid, outcome in inputs.provisions.items():
         if cid in skip or cid not in by_id:
             continue
         with isolation.contribution(cid, "provisioning"):
             _fold_provisioning(by_id[cid], outcome, by_id, res, now, policy,
-                               blocked=cid in source_blocked)
+                               blocked=cid in source_blocked, others=others)
 
     # The remote effects the controller made itself in the pass of this run
     # (``effects.run``): the development PR of a published head, CI started
@@ -693,7 +706,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     # Each outcome is folded for the contribution it names: the row of a
     # read-back, a write beside the table, or, for a failed call, no row and
     # one count of `github_failures`.
-    res.report["effects"] = []
     for cid, outcome in inputs.effects.items():
         if cid in skip or cid not in by_id:
             continue
@@ -1436,7 +1448,8 @@ def _provisioned_fork(c: dict, outcome: dict) -> dict | None:
 
 
 def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
-                       now: str, policy: dict, *, blocked: bool = False) -> None:
+                       now: str, policy: dict, *, blocked: bool = False,
+                       others: Iterable[dict] = ()) -> None:
     """Fold the outcome of the provisioning pass of this run for the request
     it names: `provision_fork` once the fork and the branch are read back,
     `record_provisioning_failure` for a temporary failure within
@@ -1489,7 +1502,7 @@ def _fold_provisioning(c: dict, outcome: dict, by_id: dict, res: TickResult,
         clash = provisioning.clean_clash(outcome.get("clash")) \
             if failure == "fork_mismatch" else None
         if clash:
-            used = provisioning.fork_user(clash["fork"], cid, by_id.values()) \
+            used = provisioning.fork_user(clash["fork"], cid, [*by_id.values(), *others]) \
                 if clash.get("fork") else None
             if used:
                 clash = provisioning.clean_clash(dict(clash, used_by=used)) or clash

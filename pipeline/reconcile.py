@@ -28,7 +28,7 @@ import logging
 import re
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -2059,19 +2059,160 @@ def development_branch_problem(record: dict) -> str | None:
     return f"{problem}; no row of the table handles it" if problem else None
 
 
+def newest_publications(publications: list[dict]) -> list[dict]:
+    """The publications of a tick, the newest artifact of each contribution
+    revision unmarked and every older one marked ``superseded``. A
+    development reset or an infrastructure retry can leave multiple
+    artifacts for the same immutable contribution revision. Only the newest
+    is folded; an older one no longer matches anything once the newest is
+    folded, so it takes `record_late_effect` like every other Result that
+    matches nothing."""
+    latest: dict[tuple[str, int], tuple[tuple[int, int], dict]] = {}
+    superseded = []
+    for pub in publications:
+        task = pub.get("task") or {}
+        cid, revision = task.get("contribution_id"), task.get("revision")
+        if not isinstance(cid, str) or not isinstance(revision, int):
+            continue
+        def numeric(value):
+            try:
+                return int(value or 0)
+            except (TypeError, ValueError):
+                return 0
+        rank = (numeric(pub.get("publication_artifact_id")), numeric(pub.get("worker_run_id")))
+        key = (cid, revision)
+        prior = latest.get(key)
+        if prior is None or rank > prior[0]:
+            if prior is not None:
+                superseded.append(prior[1])
+            latest[key] = (rank, pub)
+        else:
+            superseded.append(pub)
+    return [item[1] for item in latest.values()] + [
+        dict(pub, superseded=True) for pub in superseded]
+
+
+def issue_order(contributions: dict[str, dict], *, issues: list[dict],
+                comments: list[dict]) -> list[tuple[int, list[str]]]:
+    """The tracking issues of a tick in the order ``_tick`` processes them,
+    each with the keys of its contributions: first every issue that tracks a
+    contribution, by number, then every intake issue or issue with a command
+    comment that tracks none, by number. An issue that tracks no
+    contribution yet comes last, so that its intake reads every other
+    contribution as this tick left it."""
+    tracked: dict[int, list[str]] = {}
+    for key, c in sorted(contributions.items()):
+        tracked.setdefault(c["tracking_issue"]["number"], []).append(key)
+    untracked = ({i["number"] for i in issues} | {c["issue_number"] for c in comments}) \
+        - set(tracked)
+    return sorted(tracked.items()) + [(number, []) for number in sorted(untracked)]
+
+
+def merge_report(into: dict, part: dict) -> None:
+    """Merge the report of one tracking issue into the report of the tick:
+    a list is extended and a mapping merged, key by key. An alert that names
+    no contribution is a fact of the tick, kept once."""
+    for key, value in part.items():
+        if key not in into:
+            into[key] = value
+        elif isinstance(value, list):
+            if key == "alerts":
+                value = [a for a in value if "contribution" in a or a not in into[key]]
+            into[key].extend(value)
+        elif isinstance(value, dict):
+            merge_report(into[key], value)
+
+
 def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
-         publications: list[dict],
-         issues: list[dict] | None = None, comments: list[dict] | None = None,
-         acceptances: dict[int, int] | None = None,
-         observe: bool = True, task_runs: list[dict] | None = None,
-         tracking_issues: dict | None = None,
-         deleted_issues: frozenset[int] = frozenset(),
-         run_readings: dict[str, dict] | None = None, manual: bool = False,
-         upstream_snapshots: dict | None = None, provision: dict | None = None,
-         effect_outcomes: dict[str, dict] | None = None,
-         skip: frozenset[str] = frozenset(), pypi=None,
-         pipeline: str | None = None, durable: bool = True) -> TickOutput:
-    """One attempt at the tick. ``skip`` names the contributions it does not
+          publications: list[dict],
+          issues: list[dict] | None = None, comments: list[dict] | None = None,
+          observe: bool = True, task_runs: list[dict] | None = None,
+          provision: dict | None = None, effect_outcomes: dict[str, dict] | None = None,
+          **inputs: Any) -> TickOutput:
+    """One attempt at the tick, one tracking issue after another
+    (``issue_order``): every step of the tick runs for the contributions of
+    one issue (``_tick_issue``) before the next issue is processed. The
+    issues of a tick are independent: what one issue decides reads no other
+    contribution, but intake and the fork clash of a provisioning outcome
+    (``decide.tick``, ``others``), which read the other records as the tick
+    has left them so far. ``inputs`` are passed to ``_tick_issue``."""
+    iso = now.isoformat()
+    out = TickOutput(report={"publications": [], "task_recovery": [],
+                             **({"observation": []} if observe else {}),
+                             "controller": decide.new_report(policy, iso),
+                             "requested_effects": [],
+                             **({"conversation": [], "work_history": [], "work_task": []}
+                                if observe else {}),
+                             "task_launches": []})
+    publications = newest_publications(publications)
+    known = {c["contribution_id"] for c in snap.contributions.values()}
+    out.report["publications"].extend(
+        {"ignored": "unknown contribution"} for pub in publications
+        if (pub.get("task") or {}).get("contribution_id") not in known)
+    # A task whose Result a publication of this tick names, or that has a
+    # run already, is never allocated again under the same id.
+    collected = frozenset(key for key in (
+        (pub.get("task") or {}).get("dedupe_key") for pub in publications)
+        if isinstance(key, str))
+    spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
+                                               if isinstance(r.get("name"), str)])
+    latest = {c["contribution_id"]: c for c in snap.contributions.values()}
+    staged_evidence: dict[str, dict] = {}
+    for number, keys in issue_order(snap.contributions, issues=issues or [],
+                                    comments=comments or []):
+        group = {key: snap.contributions[key] for key in keys}
+        cids = {c["contribution_id"] for c in group.values()}
+        with collect.step(f"tracking issue #{number}", LOG):
+            part = _tick_issue(
+                api, replace(snap, contributions=group), policy=policy, now=now,
+                publications=[pub for pub in publications
+                              if (pub.get("task") or {}).get("contribution_id") in cids],
+                issues=[i for i in issues or [] if i.get("number") == number],
+                comments=[c for c in comments or [] if c.get("issue_number") == number],
+                others=[r for cid, r in latest.items() if cid not in cids],
+                prior_evidence=dict(staged_evidence), collected=collected,
+                spent_tasks=spent_tasks, observe=observe, task_runs=task_runs,
+                provision={cid: o for cid, o in (provision or {}).items() if cid in cids},
+                effect_outcomes={cid: o for cid, o in (effect_outcomes or {}).items()
+                                 if cid in cids},
+                **inputs)
+        for kind, r in part.staged:
+            if kind == "contributions":
+                latest[r["contribution_id"]] = r
+            elif kind == "evidence":
+                staged_evidence[r["evidence_id"]] = r
+        out.staged.extend(part.staged)
+        merge_report(out.report, part.report)
+    out.report["provisioning"] = out.report["controller"]["provisioning"]
+    out.report["effects"] = out.report["controller"]["effects"]
+    # The run ids a tick launched and did not publish.
+    out.staged.extend(listed_run_ids(snap.evidence, task_runs if observe else None))
+    out.staged = observe_ci.dedupe(out.staged)
+    out.report["http_cache"] = collect.http_cache_report()
+    return out
+
+
+def _tick_issue(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
+                publications: list[dict], others: list[dict],
+                prior_evidence: dict[str, dict], collected: frozenset[str],
+                spent_tasks: frozenset[str],
+                issues: list[dict], comments: list[dict],
+                acceptances: dict[int, int] | None = None,
+                observe: bool = True, task_runs: list[dict] | None = None,
+                tracking_issues: dict | None = None,
+                deleted_issues: frozenset[int] = frozenset(),
+                run_readings: dict[str, dict] | None = None, manual: bool = False,
+                upstream_snapshots: dict | None = None, provision: dict | None = None,
+                effect_outcomes: dict[str, dict] | None = None,
+                skip: frozenset[str] = frozenset(), pypi=None,
+                pipeline: str | None = None, durable: bool = True) -> TickOutput:
+    """Every step of the tick for the contributions of one tracking issue
+    (``snap.contributions``), with the publications, intake issues and
+    comments of that issue. ``others`` are the records of every other
+    contribution as the tick has left them so far, ``prior_evidence`` the
+    evidence the issues processed before staged, ``collected`` the task ids
+    a publication of this tick names, and ``spent_tasks`` the task ids never
+    allocated again. ``skip`` names the contributions the tick does not
     process. Every step that works on one contribution runs in an
     ``isolation.contribution`` block; an exception that leaves such a block
     reaches ``tick`` attributed to that contribution. ``pypi`` reads PyPI
@@ -2151,34 +2292,8 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
         with isolation.contribution(cid, "provisioning_readback"):
             provisions[cid] = read_provision(api, made, contributions[by_cid[cid]])
 
-    # 1. Publication outcomes from finished workers. A development reset or an
-    # infrastructure retry can leave multiple artifacts for the same immutable
-    # contribution revision. Fold only the newest artifact; an older one no
-    # longer matches anything once the newest is folded, so it takes
-    # `record_late_effect` like every other Result that matches nothing.
-    latest: dict[tuple[str, int], tuple[tuple[int, int], dict]] = {}
-    superseded = []
-    for pub in publications:
-        task = pub.get("task") or {}
-        cid, revision = task.get("contribution_id"), task.get("revision")
-        if not isinstance(cid, str) or not isinstance(revision, int):
-            continue
-        def numeric(value):
-            try:
-                return int(value or 0)
-            except (TypeError, ValueError):
-                return 0
-        rank = (numeric(pub.get("publication_artifact_id")), numeric(pub.get("worker_run_id")))
-        key = (cid, revision)
-        prior = latest.get(key)
-        if prior is None or rank > prior[0]:
-            if prior is not None:
-                superseded.append(prior[1])
-            latest[key] = (rank, pub)
-        else:
-            superseded.append(pub)
-    publications = [item[1] for item in latest.values()] + [
-        dict(pub, superseded=True) for pub in superseded]
+    # 1. Publication outcomes from finished workers, the newest artifact of
+    # each revision folded (``newest_publications``).
     pubs_report = []
     # Contributions whose Result was deferred in this tick: its task is not
     # missing, the artifact is read again once the development PR is open,
@@ -2189,10 +2304,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     pushed_heads: dict[str, str] = {}
     for pub in publications:
         cid = (pub.get("task") or {}).get("contribution_id")
-        if cid not in by_cid:
-            pubs_report.append({"ignored": "unknown contribution"})
-            continue
-        if cid in skip:
+        if cid not in by_cid or cid in skip:
             continue
         with isolation.contribution(cid, "publication"):
             key = by_cid[cid]
@@ -2268,9 +2380,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # usable Result is recovered by the table's rows; no deadline applies.
     # A completed run is without a usable Result once a publication of this
     # tick names its task, or once it ended without one (``run_readings``).
-    collected = frozenset(key for key in (
-        (pub.get("task") or {}).get("dedupe_key") for pub in publications)
-        if isinstance(key, str))
     staged, rep = task_run_recovery(contributions, runs=task_runs, readings=run_readings,
                                     now=now, policy=policy,
                                     skip=frozenset(skip) | deferred_cids,
@@ -2284,10 +2393,9 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # 2. Live branch and CI observation.
     if observe:
         contracts = {e["evidence_id"]: e for e in snap.evidence.values() if e.get("kind") == "target_contract"}
-        with collect.step("observe the branches and CI", LOG):
-            obs = observe_ci.observe(api, contributions=contributions,
-                                     contracts=contracts, policy=policy, now=iso,
-                                     evidence=snap.evidence, skip=skip, audited=snap.audited)
+        obs = observe_ci.observe(api, contributions=contributions,
+                                 contracts=contracts, policy=policy, now=iso,
+                                 evidence=snap.evidence, skip=skip, audited=snap.audited)
         for kind, r in obs.staged:
             if kind == "contributions":
                 contributions[by_cid[r["contribution_id"]]] = r
@@ -2297,7 +2405,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # 3. Commands, intake and work selection (controller). The failing CI job
     # of a head is decided from the evidence the record names, including the
     # evidence this tick recorded.
-    evidence = dict(snap.evidence)
+    evidence = dict(snap.evidence) | prior_evidence
     evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
     handoff_observations = {item["contribution"]: item["handoff"]
                             for item in out.report.get("observation") or []
@@ -2312,26 +2420,21 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
                           for item in out.report.get("observation") or []
                           if item.get("development") is True
                           and isinstance(item.get("observed_head"), str)}
-    # A task that returned a Result in this tick, or that has a run already,
-    # is never allocated again under the same id.
-    spent_tasks = frozenset(list(collected) + [r["name"] for r in task_runs or []
-                                               if isinstance(r.get("name"), str)])
-    with collect.step("decide", LOG):
-        res = decide.tick(contributions=contributions, consumed=snap.consumed, policy=policy,
-                              inputs=decide.Inputs(now=now, issues=issues or [], comments=comments or [],
-                                                       handoff_observations=handoff_observations,
-                                                       upstream_pr_observations=upstream_pr_observations,
-                                                       upstream_branch_pulls=upstream_branch_pulls,
-                                                       observed_dev_heads=observed_dev_heads,
-                                                       pushed_heads=pushed_heads,
-                                                       tracking_issues=tracking_issues or {},
-                                                       deleted_issues=deleted_issues,
-                                                       upstream_snapshots=upstream_snapshots or {},
-                                                       acceptances=acceptances or {},
-                                                       spent_tasks=spent_tasks,
-                                                       provisions=provisions,
-                                                       effects=effect_outcomes or {}),
-                              skip=skip, evidence=evidence)
+    res = decide.tick(contributions=contributions, consumed=snap.consumed, policy=policy,
+                      inputs=decide.Inputs(now=now, issues=issues, comments=comments,
+                                           handoff_observations=handoff_observations,
+                                           upstream_pr_observations=upstream_pr_observations,
+                                           upstream_branch_pulls=upstream_branch_pulls,
+                                           observed_dev_heads=observed_dev_heads,
+                                           pushed_heads=pushed_heads,
+                                           tracking_issues=tracking_issues or {},
+                                           deleted_issues=deleted_issues,
+                                           upstream_snapshots=upstream_snapshots or {},
+                                           acceptances=acceptances or {},
+                                           spent_tasks=spent_tasks,
+                                           provisions=provisions,
+                                           effects=effect_outcomes or {}),
+                      skip=skip, evidence=evidence, others=others)
     out.staged.extend(res.staged)
     # The steps below write beside the records as the controller left them,
     # never over what it staged.
@@ -2342,8 +2445,6 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     res.report["alerts"][:0] = load_alerts
     res.report["alerts"].extend(held_alerts)
     out.report["requested_effects"] = res.requested_effects
-    out.report["provisioning"] = res.report["provisioning"]
-    out.report["effects"] = res.report["effects"]
     # 4b. The conversation ledger of every contribution that is not ended:
     # every list of the tracking issue, the development PR and the upstream
     # PR is read in full (through the HTTP cache), and what is new or
@@ -2358,26 +2459,19 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # CI run the task repairs is waited for the same way.
     reads: dict[str, dict] = {}
     if observe:
-        with collect.step("record the conversations", LOG):
-            out.report["conversation"] = conversation_ledger(
-                api, contributions, out, snap, policy=policy, now=iso,
-                tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
-        with collect.step("record the task histories", LOG):
-            out.report["work_history"] = task_histories(
-                api, contributions, out, snap, policy=policy, now=iso,
-                tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
-        with collect.step("record the task files", LOG):
-            out.report["work_task"] = task_files(
-                contributions, out, snap, policy=policy, now=iso, skip=skip)
+        out.report["conversation"] = conversation_ledger(
+            api, contributions, out, snap, policy=policy, now=iso,
+            tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
+        out.report["work_history"] = task_histories(
+            api, contributions, out, snap, policy=policy, now=iso,
+            tracking_issues=tracking_issues or {}, skip=skip, reads=reads)
+        out.report["work_task"] = task_files(
+            contributions, out, snap, policy=policy, now=iso, skip=skip)
     # 6. The runs of the tasks whose task file is committed with this tick,
     # within the cap on runs in flight; launched after the state commit.
     out.report["task_launches"] = task_launches(
         contributions, out, snap.evidence, runs=task_runs if observe else None,
         policy=policy, now=iso, skip=skip, durable=durable) if observe else []
-    # 7. The run ids a tick launched and did not publish.
-    out.staged.extend(listed_run_ids(snap.evidence, task_runs if observe else None))
-    out.staged = observe_ci.dedupe(out.staged)
-    out.report["http_cache"] = collect.http_cache_report()
     return out
 
 
