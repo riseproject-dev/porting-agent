@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T23:49:08.872898+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "approved_head": "06ce013b004d53914ea64057cd438a319b68ce59",
+    "artifact": {
+      "artifact_id": 17490504943,
+      "expires_at": "2027-01-20T23:48:25Z",
+      "run_id": "50926248557"
+    },
+    "base_sha": "e4777a04fce8677aa816f6fc016f2848fe8ccaf5",
+    "body": "## Summary\n- Add `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) targets to the Linux wheel matrices in `.github/workflows/python-build-artifacts.yml` and `.github/workflows/release-candidate-validation.yml`, cross-compiled on `ubuntu-latest` via `PyO3/maturin-action@v1`.\n- Enable QEMU and add Linux container runtime smoke cases using `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` in both workflows.\n- Restrict `auditwheel` installation and inspection in the `wheel-target-validation` job of `.github/workflows/release-candidate-validation.yml` to `x86_64-unknown-linux-gnu` to match `.github/workflows/python-build-artifacts.yml` (cross-compiled non-x86_64 and musllinux wheels cannot be inspected by host x86_64 `auditwheel`).\n- Update the supported Linux wheel target lists in `README.rst` (`Rust Portability`) and `RELEASE.md` (Section 7 `Publish`) to stay in sync with the workflow matrices.\n\n## Validation\n- Built and runtime-smoke-tested both `riscv64gc-unknown-linux-gnu` (`manylinux_2_31`) and `riscv64gc-unknown-linux-musl` (`musllinux_1_2`) wheels in GitHub Actions `wheel-target-validation` alongside the existing Linux x86_64/aarch64 and Windows wheel targets.\n- Built and installed the `cp39-abi3` wheel in a QEMU-emulated `linux/riscv64` Ubuntu 24.04 container, ran the wheel runtime smoke check, and ran `pytest` (91 tests passed; `tests/test_tz_gettz.py` is unrelated to riscv64 and fails separately under `python-dateutil` 4.0.0).",
+    "candidate_tree": "e9e185930b122cd3c30ba340d379635af6e2a9ea",
+    "clean_tree": "df8f2cf514a1d314035283fe04ccfd123df235f5",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel targets and documentation\n\nAdd riscv64gc-unknown-linux-gnu (manylinux_2_31) and\nriscv64gc-unknown-linux-musl (musllinux_1_2) wheel targets to the\nrelease build and release-candidate validation matrices on\nubuntu-latest using PyO3/maturin-action, along with QEMU container\nruntime smoke tests in quay.io/pypa/manylinux_2_39_riscv64 and\nquay.io/pypa/musllinux_1_2_riscv64.\n\nRestrict auditwheel inspection in release-candidate-validation.yml\nto x86_64-unknown-linux-gnu to match python-build-artifacts.yml,\nand document the new riscv64 wheel targets in README.rst and\nRELEASE.md.",
+        "tree": "df8f2cf514a1d314035283fe04ccfd123df235f5"
+      }
+    ],
+    "head": "8995ef4b1a2ea7370a6e9e5b60ceed5db8f0450f",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227",
+    "text_digest": "9a53a976f04a33b795f1401cd5cafe25c76f1110a0974c992a1055498e7cc325",
+    "title": "Add Linux riscv64 wheel targets",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227"
+  },
+  "evidence_id": "submission-rewrite-akoumjian--datefinder--152-r4-50926248557",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

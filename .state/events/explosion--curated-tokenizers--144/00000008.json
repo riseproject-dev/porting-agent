@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T23:49:08.872898+00:00",
+  "cause": {
+    "id": "branch:042ed8c6039b",
+    "type": "observation"
+  },
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "042ed8c6039b58800994e147b17360170ae06c73",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50928469586
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

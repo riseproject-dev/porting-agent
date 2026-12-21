@@ -1,0 +1,192 @@
+{
+  "collected_at": "2026-12-21T23:49:08.872898+00:00",
+  "contribution_id": "chia-network--clvm_tools_rs/114",
+  "data": {
+    "artifact": {
+      "artifact_id": 17493202115,
+      "run_id": "50891382756"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "the Result was not folded: it arrived after the record had left its task",
+      "stage": "stale"
+    },
+    "head_after": null,
+    "head_before": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "changed_files": [
+          ".github/workflows/build-riscv.yml"
+        ],
+        "diagnosis": "Modernized `.github/workflows/build-riscv.yml` in `Chia-Network/chialisp` (formerly `Chia-Network/clvm_tools_rs`, repository ID 405151288) to build, test, and publish `linux/riscv64` `cp310-abi3` manylinux wheels natively on `ubuntu-24.04-riscv`, following the project's established dedicated native-per-architecture workflow topology (`.github/workflows/build-arm64-wheels.yml` on `ubuntu-24.04-arm`, migrated in https://github.com/Chia-Network/chialisp/pull/432, and `.github/workflows/build-m1-wheel.yml` on `macos-15`).\n\n### Mandatory Change-History Research\n- `.github/workflows/build-riscv.yml` was introduced in https://github.com/Chia-Network/chialisp/pull/50 (commit `09b7d98`, authored by `@emlowe`, approved by `@hoffmang9`) using `ubuntu-latest` + QEMU (`docker/setup-qemu-action@v4`) + `chianetwork/ubuntu-22.04-risc-builder:latest` and `maturin==1.5.0` without `--manylinux`, wheel testing, or PyPI publication, and is currently `disabled_manually` upstream.\n- `.github/workflows/build-arm64-wheels.yml` was migrated to GitHub-hosted `ubuntu-24.04-arm` in https://github.com/Chia-Network/chialisp/pull/432 (commit `d5a1e31`, approved by `@cmmarslender`) and updated to Python 3.12 / `maturin==1.10.2` / Rust `1.97.1` in https://github.com/Chia-Network/chialisp/pull/589 (commit `e2b8aa4`, approved by `@arvidn` and `@Quexington`).\n- https://github.com/Chia-Network/chialisp/pull/590 (commit `9d16044`, approved by `@arvidn`) established building each ABI3 wheel once on Python 3.12 and testing the downloaded wheel across Python 3.11-3.14 with `--no-index --only-binary=:all: --find-links target/wheels/`.\n- `CHANGELOG.md` and `README.md` contain no Linux architecture matrix and CI-only PRs (`#50`, `#432`, `#589`, `#590`, `#606`) do not touch them.\n\n### Plan & Reviewer Checklist\n- [x] Native `ubuntu-24.04-riscv` runner: replaced `ubuntu-latest`, `docker/setup-qemu-action@v4`, and `chianetwork/ubuntu-22.04-risc-builder:latest` in both `build_crate` and `build_wheels` with `runs-on [truncated: 2595 more characters]",
+        "expected_head": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+        "head": "7fd332dc27982c07d65e0006d270601421355f24",
+        "operation": "append",
+        "outcome": "patch",
+        "patch_digest": "0223f105042c32ace085cd9c1296419955c640441112476c710ebea16566064e",
+        "progress": "requirement_fixed",
+        "proposed_tree": "d7f0e34d404d64fa9e1957b07b044634dc260e60",
+        "validation_not_performed": [
+          "Full `cargo test --release` under QEMU user-mode emulation was bounded and stopped after >90 minutes while running combinatorial `tests::compiler::library::shapes` tests; native `ubuntu-24.04-riscv` CI will execute the full `cargo test --release` suite.",
+          "End-to-end GitHub Actions workflow execution (including `quay.io/pypa/manylinux_2_39_riscv64:latest`, `actions/setup-python@v7.1.0` mirror, and `publish_wheels`) was not run via `gh act` and will be verified by fork PR CI.",
+          "PyPI / Test PyPI / AWS S3 publication steps cannot execute on the credentialless fork and are verified by release/secret guards."
+        ],
+        "validation_performed": [
+          "Verified YAML syntax and structure of fork/.github/workflows/build-riscv.yml with Python yaml.safe_load (exit 0).",
+          "Verified in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (uname -m: riscv64) that rustup installs 1.97.1 --profile minimal, pip installs maturin==1.10.2 from public PyPI as maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl, maturin builds chialisp-0.7.0-cp310-abi3-manylinux_2_34_riscv64.whl, upgraded pip installs it with --no-index --only-binary=:all:, both resources/tests/test_clvm_step.py and resources/tests/test_compile_from_string.py pass, and cargo test --lib tests::util passes (exit 0).",
+          "Verified release-mode maturin build --release --strip on riscv64 builds chialisp-0.7.0-cp310-abi3-manylinux_2_34_riscv64.whl (2.28 MB) cleanly.",
+          "Verified quay.io/pypa/manylinux_2_39_riscv64:latest exists on quay.io (while quay.io/pypa/manylinux_2_34_riscv64 does not) and riseproject-dev/python-versions versions-manifest.json provides linux 24.04 riscv64 builds for Python 3.11, 3.12, 3.13, and 3.14.",
+          "Completed 2 rounds of independent 3-reviewer subagent review loop; Round 2 returned OK from all 3 reviewers with zero findings."
+        ]
+      },
+      "series": {
+        "bytes": 7962,
+        "sha256": "0223f105042c32ace085cd9c1296419955c640441112476c710ebea16566064e",
+        "text": "From 7fd332dc27982c07d65e0006d270601421355f24 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 23:37:17 +0000\nSubject: [PATCH] Update riscv64 workflow to use ubuntu-24.04-riscv and publish\n wheels\n\nMigrate .github/workflows/build-riscv.yml from QEMU emulation with\nchianetwork/ubuntu-22.04-risc-builder:latest and maturin 1.5.0 to native\nRISC-V GitHub Runners [1] (ubuntu-24.04-riscv), matching the\nbuild-arm64-wheels.yml topology:\n\n- Run cargo test --release natively on ubuntu-24.04-riscv with Rust 1.97.1.\n- Build the cp310-abi3 manylinux_2_39_riscv64 wheel inside\n  quay.io/pypa/manylinux_2_39_riscv64:latest with Rust 1.97.1 and\n  maturin==1.10.2.\n- Test the downloaded wheel artifact across Python 3.11-3.14 using\n  --no-index --only-binary=:all: with the self-contained Python API tests\n  (test_clvm_step.py and test_compile_from_string.py).\n- Add permissions and a publish_wheels job on ubuntu-latest mirroring\n  build-arm64-wheels.yml for PyPI, Test PyPI, and dev S3 publication.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build-riscv.yml | 178 +++++++++++++++++++++++-------\n 1 file changed, 137 insertions(+), 41 deletions(-)\n\ndiff --git a/.github/workflows/build-riscv.yml b/.github/workflows/build-riscv.yml\nindex dadf87e..546b2a5 100644\n--- a/.github/workflows/build-riscv.yml\n+++ b/.github/workflows/build-riscv.yml\n@@ -1,25 +1,23 @@\n-name: QEMU Build and test riscv64 crate\n+name: Build and test riscv64\n \n on:\n   push:\n     branches:\n       - main\n       - dev\n-    tags:\n-        - '**'\n   release:\n     types: [published]\n   pull_request:\n     branches:\n       - '**'\n \n+permissions:\n+  contents: read\n+\n jobs:\n   build_crate:\n     name: Build riscv64 crate and run tests\n-    runs-on: ${{ matrix.os }}\n-    strategy:\n-      matrix:\n-        os: [ ubuntu-latest ]\n+    runs-on: ubuntu-24.04-riscv\n \n     steps:\n     - name: Checkout repository\n@@ -27,27 +25,58 @@ jobs:\n       with:\n         fetch-depth: 1\n \n-    - name: Set up QEMU on x86_64\n-      id: qemu\n-      uses: docker/setup-qemu-action@v4\n+    - name: Set up rust\n+      uses: dtolnay/rust-toolchain@stable\n       with:\n-        platforms: riscv64\n+        toolchain: 1.97.1\n \n     - name: Build and Test\n-      run: |\n-        docker run --rm --platform linux/riscv64 \\\n-          -v ${{ github.workspace }}:/ws --workdir=/ws \\\n-          chianetwork/ubuntu-22.04-risc-builder:latest \\\n-          bash -exc '\\\n-          cargo test --release\n-          '\n+      env:\n+        RUSTUP_TOOLCHAIN: \"1.97.1\"\n+      run: cargo test --release\n \n   build_wheels:\n-    name: QEMU riscv64 wheel\n-    runs-on: ${{ matrix.os }}\n+    name: Build riscv64 Python Wheels\n+    runs-on: ubuntu-24.04-riscv\n+    container:\n+      image: quay.io/pypa/manylinux_2_39_riscv64:latest\n+\n+    steps:\n+    - name: Checkout repository\n+      uses: actions/checkout@v7\n+      with:\n+        fetch-depth: 1\n+\n+    - name: Set up rust\n+      run: |\n+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.97.1 --profile minimal\n+        echo \"$HOME/.cargo/bin\" >> \"$GITHUB_PATH\"\n+\n+    - name: Build Python wheels\n+      env:\n+        RUSTUP_TOOLCHAIN: \"1.97.1\"\n+      run: |\n+        /opt/python/cp312-cp312/bin/python -m venv venv\n+        . venv/bin/activate\n+        python -m pip install --upgrade pip\n+        python -m pip install maturin==1.10.2\n+        CC=gcc maturin build --release --strip --manylinux 2_39\n+\n+    - name: Upload artifacts\n+      uses: actions/upload-artifact@v7\n+      with:\n+        name: wheels\n+        path: target/wheels/\n+        if-no-files-found: error\n+\n+  test_wheels:\n+    name: Test riscv64 wheel on Python ${{ matrix.python }}\n+    needs: build_wheels\n+    runs-on: ubuntu-24.04-riscv\n     strategy:\n+      fail-fast: false\n       matrix:\n-        os: [ ubuntu-latest ]\n+        python: ['3.11', '3.12', '3.13', '3.14']\n \n     steps:\n     - name: Checkout repository\n@@ -55,29 +84,96 @@ jobs:\n       with:\n         fetch-depth: 1\n \n-    - name: Set up QEMU on x86_64\n-      id: qemu\n-      uses: docker/setup-qemu-action@v4\n+    - name: Set up Python ${{ matrix.python }}\n+      uses: actions/setup-python@v7.1.0\n       with:\n-        platforms: riscv64\n+        python-version: ${{ matrix.python }}\n+        mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main\n \n-    - name: Build\n+    - name: Download the release wheel artifact\n+      uses: actions/download-artifact@v8\n+      with:\n+        name: wheels\n+        path: target/wheels/\n+\n+    - name: Install the downloaded release wheel\n       run: |\n-        docker run --rm --platform linux/riscv64 \\\n-          -v ${{ github.workspace }}:/ws --workdir=/ws \\\n-          chianetwork/ubuntu-22.04-risc-builder:latest \\\n-          bash -exc '\\\n-          pyenv global 3.11\n-          python -m venv venv && \\\n-          source ./venv/bin/activate && \\\n-          pip install --upgrade pip && \\\n-          pip install --extra-index-url https://pypi.chia.net/simple/ maturin==1.5.0 && \\\n-          maturin build -i python --release --strip \\\n-          '\n+        python -m venv venv\n+        . venv/bin/activate\n+        python -m pip install --upgrade pip\n+        python -m pip install --no-index --only-binary=:all: --find-links target/wheels/ chialisp\n \n-    - name: Upload artifacts\n-      uses: actions/upload-artifact@v7\n+    - name: Test Python APIs from the release wheel\n+      run: |\n+        . venv/bin/activate\n+        cd resources/tests\n+        python test_clvm_step.py\n+        python test_compile_from_string.py\n+\n+  publish_wheels:\n+    name: Publish riscv64 Python Wheels\n+    runs-on: ubuntu-latest\n+    needs: [build_crate, build_wheels, test_wheels]\n+    permissions:\n+      id-token: write\n+      contents: read\n+    steps:\n+    - name: Fetch wheels from previous job\n+      uses: actions/download-artifact@v8\n       with:\n-        name: packages\n-        path: ./target/wheels/\n+        name: wheels\n+        path: target/wheels/\n+\n+    - name: Check for incompatible wheels and bail if found\n+      run: |\n+        set -e\n+        find target/wheels -name '*-linux_riscv64.whl' -exec /bin/false '{}' '+'\n+\n+    - name: Test for secrets access\n+      id: check_secrets\n+      shell: bash\n+      run: |\n+        unset HAS_AWS_SECRET\n \n+        if [ -n \"$AWS_SECRET\" ]; then HAS_AWS_SECRET='true' ; fi\n+        echo HAS_AWS_SECRET=${HAS_AWS_SECRET} >>$GITHUB_OUTPUT\n+      env:\n+        AWS_SECRET: \"${{ secrets.CHIA_AWS_ACCOUNT_ID }}\"\n+\n+    - name: Set Env\n+      uses: Chia-Network/actions/setjobenv@main\n+      env:\n+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n+\n+    - name: publish (PyPi)\n+      if: env.RELEASE == 'true'\n+      uses: pypa/gh-action-pypi-publish@release/v1\n+      with:\n+        packages-dir: target/wheels/\n+        skip-existing: true\n+\n+    - name: publish (Test PyPi)\n+      if: env.PRE_RELEASE == 'true'\n+      uses: pypa/gh-action-pypi-publish@release/v1\n+      with:\n+        repository-url: https://test.pypi.org/legacy/\n+        packages-dir: target/wheels/\n+        skip-existing: true\n+\n+    - name: Configure AWS credentials\n+      if: steps.check_secrets.outputs.HAS_AWS_SECRET && github.ref == 'refs/heads/dev'\n+      uses: aws-actions/configure-aws-credentials@v6.3.0\n+      with:\n+        role-to-assume: arn:aws:iam::${{ secrets.CHIA_AWS_ACCOUNT_ID }}:role/installer-upload\n+        aws-region: us-west-2\n+\n+    - name: Publish Dev\n+      if: steps.check_secrets.outputs.HAS_AWS_SECRET && github.ref == 'refs/heads/dev'\n+      shell: bash\n+      working-directory: ./target/wheels\n+      run: |\n+        FILES=$(find . -type f -name '*.whl')\n+        while IFS= read -r file; do\n+          filename=$(basename \"$file\")\n+          aws --no-progress s3 cp \"$file\" \"s3://download.chia.net/simple-dev/clvm-tools-rs/$filename\"\n+        done <<< \"$FILES\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced QEMU + chianetwork/ubuntu-22.04-risc-builder:latest in .github/workflows/build-riscv.yml with native ubuntu-24.04-riscv jobs: build_crate (Rust 1.97.1, cargo test --release), build_wheels (quay.io/pypa/manylinux_2_39_riscv64:latest, Rust 1.97.1 minimal, maturin==1.10.2, --manylinux 2_39), test_wheels (Python 3.11-3.14 via actions/setup-python@v7.1.0 + RISE mirror, upgraded pip, --no-index --only-binary=:all:, test_clvm_step.py and test_compile_from_string.py), and publish_wheels on ubuntu-latest with job-scoped id-token: write.",
+          "evidence": "riscv64 reproduction log sha256 d30d1d94c645a54e5a0db9e2d9b0e4de162540bc4ce77bef019d3c033c0918c7 (exit 0); quay.io API confirmed manylinux_2_39_riscv64 exists (manylinux_2_34_riscv64 returns 401); Round 2 review loop returned 3/3 OK.",
+          "lesson": "Upgrade pip before installing manylinux_*_riscv64 wheels (pip 24.0 rejects them), set RUSTUP_TOOLCHAIN=1.97.1 to bypass rust-toolchain.toml IDE components, and omit test_binutils_api.py (imports clvm_rs).",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv workflow with manylinux_2_39_riscv64 and Python 3.11-3.14 wheel tests"
+        },
+        {
+          "description": "Attempted to run the entire cargo test --release test suite inside the riscv64 reproduction container under QEMU emulation.",
+          "evidence": "Compiled all crates in ~40m and passed hundreds of tests, then spent >70m in combinatorial tests::compiler::library::shapes tests under QEMU before being stopped to preserve time budget.",
+          "lesson": "Under QEMU emulation, combinatorial compiler tests are too slow; validate wheel build, wheel smoke tests, and targeted cargo unit tests in QEMU while leaving the full cargo test --release suite to native ubuntu-24.04-riscv CI.",
+          "outcome": "abandoned",
+          "title": "Running full cargo test --release under QEMU user-mode emulation"
+        },
+        {
+          "description": "Created a fresh venv with system python3 (pip 24.0) without upgrading pip and ran pip install --no-index --only-binary=:all: --find-links /tmp/wheels chialisp.",
+          "evidence": "repro-wheel.log sha256 454bb4dcb9ac7490e30ec66a70ce3fc970b05c05713e8a5c3de5f8a1c101c577: pip 24.0 only recognized linux_riscv64 tags and returned No matching distribution found for chialisp.",
+          "lesson": "Upgrading pip (`python -m pip install --upgrade pip`) before installing the wheel resolves manylinux_*_riscv64 tag recognition cleanly.",
+          "outcome": "failed",
+          "title": "Installing built manylinux_2_34_riscv64 wheel using Ubuntu 24.04 default pip 24.0"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched Chia-Network/chialisp workflow history, quay.io PyPA riscv64 manylinux images, riseproject-dev/python-versions manifest, and resources/tests/ dependencies, then reproduced wheel build and tests in the riscv64 image.",
+          "why": "Verify the exact manylinux container tag, self-contained wheel test scripts, pip upgrade behavior on riscv64, and Rust 1.97.1 minimal toolchain interaction with rust-toolchain.toml before editing .github/workflows/build-riscv.yml."
+        },
+        {
+          "what": "Updated .github/workflows/build-riscv.yml to native ubuntu-24.04-riscv with build_crate, build_wheels, test_wheels, and publish_wheels, then ran a 2-round independent 3-reviewer review loop.",
+          "why": "Align riscv64 CI and PyPI wheel release with the project's build-arm64-wheels.yml and build-test.yml precedents while resolving all security, trigger, and simplicity findings."
+        }
+      ],
+      "contribution_id": "chia-network--clvm_tools_rs/114",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Container 643574d68135 compiled chialisp and passed tests through tests::util, then remained in tests::compiler::library::shapes at 258% CPU under qemu-riscv64; stopped after ~110 minutes.",
+          "what": "Full cargo test --release under QEMU emulation timed out on combinatorial shapes tests."
+        },
+        {
+          "evidence": "repro-wheel.log sha256 454bb4dcb9ac7490e30ec66a70ce3fc970b05c05713e8a5c3de5f8a1c101c577; fixed by running pip install --upgrade pip before wheel installation.",
+          "what": "System pip 24.0 rejected manylinux_2_34_riscv64 wheel in fresh Ubuntu 24.04 venv."
+        }
+      ],
+      "history_digest": "bce474d888194296f1b73259d88e0328e1d5ac124db9c506d8be7d03d615b1d3",
+      "open_items": [
+        "Upstream maintainers will need to re-enable .github/workflows/build-riscv.yml in GitHub Actions (currently disabled_manually) when merging the upstream PR.",
+        "Fork PR CI will verify full cargo test --release, quay.io/pypa/manylinux_2_39_riscv64:latest build, and Python 3.11-3.14 wheel tests natively on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Workflow-level permissions granted id-token: write to build_crate, build_wheels, and test_wheels instead of only publish_wheels.",
+            "resolution": "Set workflow-level permissions to contents: read and scoped id-token: write (with contents: read) exclusively to publish_wheels; confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overly broad workflow-level id-token: write permission"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Keeping push.tags: ['**'] caused duplicate workflow runs on release publication unlike build-arm64-wheels.yml and build-test.yml.",
+            "resolution": "Removed tags under on.push to match build-arm64-wheels.yml; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Redundant on.push.tags trigger alongside release: [published]"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Configure AWS credentials checked only HAS_AWS_SECRET even though Publish Dev only runs on refs/heads/dev.",
+            "resolution": "Narrowed Configure AWS credentials if condition to steps.check_secrets.outputs.HAS_AWS_SECRET && github.ref == 'refs/heads/dev'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Configure AWS credentials ran on non-dev refs"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "rm -rf venv and rm -rf dist at the end of build_wheels is unnecessary on ephemeral GitHub-hosted containers.",
+            "resolution": "Removed the unused Clean up step; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Unused Clean up step at end of build_wheels"
+          }
+        ],
+        "round_digests": [
+          "ddd851b6c1e38cbae51aee743358319edbaf8195f4a0f870b7753e35780a4e6c",
+          "0223f105042c32ace085cd9c1296419955c640441112476c710ebea16566064e"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds with 3 fresh independent reviewers per round (correctness/regressions, tests/validation/security, simplicity/scope/conventions). Round 1 raised 1 P1 (least-privilege id-token: write scoping) and 3 P2 notes (redundant push.tags trigger, AWS credentials guard, unused cleanup step). All 4 were fixed and amended into the commit; Round 2 returned OK from all 3 reviewers with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Modernized .github/workflows/build-riscv.yml to run natively on ubuntu-24.04-riscv, build cp310-abi3 manylinux_2_39_riscv64 wheels in quay.io/pypa/manylinux_2_39_riscv64:latest with Rust 1.97.1 and maturin==1.10.2, test downloaded wheels across Python 3.11-3.14 via actions/setup-python@v7.1.0 with the RISE mirror, and publish wheels via publish_wheels mirroring build-arm64-wheels.yml.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build, --no-index --only-binary=:all: install, Python API tests, and cargo unit test in reproduction image",
+          "evidence": "exit 0, log sha256 d30d1d94c645a54e5a0db9e2d9b0e4de162540bc4ce77bef019d3c033c0918c7 (uname -m=riscv64, rustc 1.97.1, maturin 1.10.2 wheel, test_clvm_step.py, test_compile_from_string.py, cargo test --lib tests::util).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and structure check on fork/.github/workflows/build-riscv.yml",
+          "evidence": "python3 yaml.safe_load exit 0; jobs=[build_crate, build_wheels, test_wheels, publish_wheels], top perms={contents: read}, publish_wheels perms={id-token: write, contents: read}.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cargo test --release under QEMU emulation",
+          "evidence": "Bounded and stopped during slow combinatorial shapes tests under QEMU; full suite runs natively in build_crate on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "rejected",
+    "verb": "record_late_effect",
+    "work": {
+      "dedupe_key": "chia-network--clvm_tools_rs/114@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T20:06:22.652333+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50891382756"
+    }
+  },
+  "digests": {
+    "report": "13444a6a5bf8722536bffef650402c2d3a202bc643a04e8accf185fbbf27857a"
+  },
+  "evidence_id": "report-chia-network--clvm_tools_rs--114-r1-50891382756",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Modernized .github/workflows/build-riscv.yml to run natively on ubuntu-24.04-riscv, build cp310-abi3 manylinux_2_39_riscv64 wheels in quay.io/pypa/manylinux_2_39_riscv64:latest with Rust 1.97.1 and maturin==1.10.2, test downloaded wheels across Python 3.11-3.14 via actions/setup-python@v7.1.0 with the RISE mirror, and publish wheels via publish_wheels mirroring build-arm64-wheels.yml."
+}

@@ -1,0 +1,885 @@
+{
+  "collected_at": "2026-12-21T23:49:08.872898+00:00",
+  "contribution_id": "chia-network--build-images/637",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "Chia-Network/actions/.github/workflows/docker-build.yaml",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-centos-pypa-rust-riscv64.yml",
+          "proposed_change": "Add new workflow `.github/workflows/build-centos-pypa-rust-riscv64.yml` mirroring `.github/workflows/build-centos-pypa-rust-aarch64.yml` with `runs-on: 'ubuntu-24.04-riscv'`, `docker-platforms: linux/riscv64`, `docker-context: ./centos-pypa-rust-riscv64`, `dockerfile: ./centos-pypa-rust-riscv64/Dockerfile`, `image_subpath: centos-pypa-rust-riscv64`, `alternate-latest-mode: true`, and `push: ${{ github.event_name != 'pull_request' }}`.",
+          "runners": [
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "docker/setup-qemu-action@v4 (via docker-build.yaml)",
+            "docker/setup-buildx-action@v4.3.0 (via docker-build.yaml)",
+            "docker/build-push-action@v7 (via docker-build.yaml)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "Chia-Network/actions/.github/workflows/docker-build.yaml",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-centos-pypa-rust-aarch64.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "docker/setup-qemu-action@v4 (via docker-build.yaml)",
+            "docker/setup-buildx-action@v4.3.0 (via docker-build.yaml)",
+            "docker/build-push-action@v7 (via docker-build.yaml)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v3"
+            },
+            {
+              "name": "github/super-linter",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/super-linter.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Ubuntu 24.04 risc builder",
+          "Add pgbouncer image",
+          "Use arm runners for the pure arm images (#95)",
+          "Update base image for the pypa-rust images (#77)",
+          "Split centos pypa rust to workflows with docker action"
+        ],
+        "observations": "Recent non-merge commits use plain, concise imperative titles without conventional-commit prefixes (0/120 prefixed; 83 capitalized, 34 lowercase; only 1/120 had a trailing period; 14/120 included a body; 0/120 used `Signed-off-by:`). PRs adding a single image or workflow are typically merged as one concise commit or squash-merged with the PR number appended.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "d06d9e2aaf19..b418f6da3fb3 (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the latest 120 non-merge commits on `main` (`d06d9e2aaf19..b418f6da3fb3`): short imperative/descriptive titles (median 26 chars, p90 48 chars, max 115 chars), no conventional-commit prefix required, no `Signed-off-by` trailer required.",
+            "url": "https://github.com/Chia-Network/build-images/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 115,
+          "median": 26,
+          "p90": 48
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Do not manually edit `.github/dependabot.yml`; `repo-content-updater` (`ChiaAutomation`) updates its directory list automatically.",
+          "Ensure all new Dockerfiles and workflow YAML files pass `.github/workflows/super-linter.yaml` (including `.github/linters/.dockerfilelintrc` rules).",
+          "Set `push: ${{ github.event_name != 'pull_request' }}` on every `docker-build.yaml@main` job so PRs validate builds without attempting to push."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "readme.md",
+          "Chia-Network/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only image directories, `.github/`, `.gitignore`, `LICENSE`, and `readme.md` (`# Build Images`); no `CONTRIBUTING` or `DEVELOPMENT` document exists.",
+            "url": "https://github.com/Chia-Network/build-images/tree/main"
+          },
+          {
+            "finding": "Header instructs contributors not to manually edit `.github/dependabot.yml` because `repo-content-updater` manages it.",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/.github/dependabot.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "Chia-Network/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml`, `linters/`, and `workflows/`; no PR template exists at root, `.github/`, `docs/`, or `Chia-Network/.github` (404).",
+            "url": "https://github.com/Chia-Network/build-images/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Mirror the structure and naming of `centos-pypa-rust-aarch64/Dockerfile` and `.github/workflows/build-centos-pypa-rust-aarch64.yml`.",
+          "Verify the `rustup-init` binary with `sha256sum -c checksum.txt` and run `rustc --version && cargo --version` in the Dockerfile.",
+          "Call `Chia-Network/actions/.github/workflows/docker-build.yaml@main` with `push: ${{ github.event_name != 'pull_request' }}` and `alternate-latest-mode: true`.",
+          "Pass both the new image build workflow (on `pull_request` with `push: false`) and `.github/workflows/super-linter.yaml`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "centos-pypa-rust-riscv64/Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Keep per-architecture Dockerfiles separate, match base image architecture and libc to the `rustup-init` target triple, verify `rustup-init` via `sha256sum -c`, and pass `super-linter`.",
+                "login": "Starttoaster",
+                "review_urls": [
+                  "https://github.com/Chia-Network/build-images/pull/28#pullrequestreview-1353158127",
+                  "https://github.com/Chia-Network/build-images/pull/28#discussion_r1142949336"
+                ],
+                "role": "Maintainer and reviewer of centos-pypa-rust Dockerfiles"
+              },
+              {
+                "expectations": "Keep the Dockerfile clean and consistent with `centos-pypa-rust-aarch64/Dockerfile` and `centos-pypa-rust-x86_64/Dockerfile`.",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/build-images/pull/77#pullrequestreview-2154514274"
+                ],
+                "role": "Maintainer and reviewer of pypa-rust base image updates"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-centos-pypa-rust-riscv64.yml",
+            "reviewers": [
+              {
+                "expectations": "Invoke `Chia-Network/actions/.github/workflows/docker-build.yaml@main`, use native GitHub-hosted architecture runners where available, include path filters, Friday cron schedule, `workflow_dispatch`, `concurrency`, and `alternate-latest-mode: true`.",
+                "login": "cmmarslender",
+                "review_urls": [
+                  "https://github.com/Chia-Network/build-images/pull/111#pullrequestreview-3799736294",
+                  "https://github.com/Chia-Network/build-images/pull/95"
+                ],
+                "role": "Maintainer and primary author/reviewer of build-images workflows"
+              },
+              {
+                "expectations": "Include `push: ${{ github.event_name != 'pull_request' }}` and ensure PR builds succeed without attempting to push.",
+                "login": "Starttoaster",
+                "review_urls": [
+                  "https://github.com/Chia-Network/build-images/pull/63#pullrequestreview-1828250505",
+                  "https://github.com/Chia-Network/build-images/pull/95#pullrequestreview-2594301098"
+                ],
+                "role": "Maintainer and reviewer of build-centos-pypa-rust workflows"
+              },
+              {
+                "expectations": "Ensure workflow YAML is clean and passes `actionlint` and `super-linter`.",
+                "login": "wallentx",
+                "review_urls": [
+                  "https://github.com/Chia-Network/build-images/pull/28#pullrequestreview-1327668731"
+                ],
+                "role": "Workflow syntax reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews for centos-pypa-rust-* and .github/workflows/build-centos-pypa-rust-*.yml (#28, #63, #77, #95, #111)"
+        ],
+        "sources": [
+          {
+            "finding": "`@Starttoaster` and `@wallentx` reviewed the initial `centos-pypa-rust` Dockerfiles and workflow.",
+            "url": "https://github.com/Chia-Network/build-images/pull/28"
+          },
+          {
+            "finding": "`@Starttoaster` reviewed and approved `@cmmarslender`'s update to `.github/workflows/build-centos-pypa-rust-aarch64.yml`.",
+            "url": "https://github.com/Chia-Network/build-images/pull/95"
+          },
+          {
+            "finding": "`@emlowe` reviewed and approved `@cmmarslender`'s base image update to `centos-pypa-rust-{aarch64,x86_64}`.",
+            "url": "https://github.com/Chia-Network/build-images/pull/77"
+          },
+          {
+            "finding": "`@cmmarslender` reviewed and approved `@Starttoaster`'s addition of `ubuntu-24.04-risc`.",
+            "url": "https://github.com/Chia-Network/build-images/pull/111"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "chia-network--build-images/637",
+    "dependency_graph": {
+      "assessment": "`Chia-Network/build-images` is a container-image repository absent from PackageGraph, while its primary downstream consumer `chia-rs` is indexed with reverse dependents `clvm` (`0.9.15`) and `chia-base` (`0.1.7`).\n\nBecause this repository builds Docker images rather than publishing a PyPI, Cargo, or npm package, its build dependencies are the base container image and downloaded toolchain binaries: `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10.3, glibc 2.39, CPython 3.9-3.15), `https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init` (and `.sha256`), and the CI action stack in `Chia-Network/actions/.github/workflows/docker-build.yaml@main` (including `tonistiigi/binfmt:latest`, which ships a `linux/riscv64` manifest). All of these are available and verified on `linux/riscv64`.",
+      "canonical_project": "Chia-Network/build-images",
+      "query": {
+        "build_images_lookup": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?s ?label WHERE { ?s rdfs:label ?label . FILTER(CONTAINS(LCASE(?label), \"build-images\")) } LIMIT 20",
+        "consumer_chia_rs_lookup": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/chia-rs> ?p ?o } LIMIT 50"
+      },
+      "result": {
+        "build_images_bindings": [],
+        "consumer_chia_rs_reverse_dependents": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm/0.9.15",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/chia-base/0.1.7"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`Chia-Network/build-images` builds and publishes container images to GHCR and Docker Hub for Chia Network CI and release pipelines.",
+      "`ghcr.io/chia-network/build-images/centos-pypa-rust-{x86_64,aarch64}` exist today, while `centos-pypa-rust-riscv64` is absent.",
+      "`quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10.3, `yum`, CPython 3.9-3.15) and `riscv64gc-unknown-linux-gnu` `rustup-init` verified on `linux/riscv64`.",
+      "Decision: `develop` (`configuration_integration`) to add `centos-pypa-rust-riscv64/Dockerfile` and `.github/workflows/build-centos-pypa-rust-riscv64.yml`.",
+      "Workflow follows `#95` native-runner precedent (`ubuntu-24.04-riscv`) via `docker-build.yaml@main`, unblocking `riseproject-dev/porting-agent#32`."
+    ],
+    "history": [
+      {
+        "decision": "Added the initial `ubuntu-22.04-risc` builder image (`FROM riscv64/ubuntu:focal`) and `.github/workflows/build-ubuntu-22.04-risc.yml` publishing `linux/riscv64` to GHCR and Docker Hub via `Chia-Network/actions/.github/workflows/docker-build.yaml@main`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/41#pullrequestreview-1636466502"
+        ],
+        "reviewers": [
+          "justinengland"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/41"
+      },
+      {
+        "decision": "Added Python 3.12 to `ubuntu-22.04-risc/Dockerfile` via `pyenv`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/64#pullrequestreview-1840123137"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/64"
+      },
+      {
+        "decision": "Built and installed binutils `ld` 2.38 in `ubuntu-22.04-risc/Dockerfile` to work around `rust-lang/rust#117101` on Ubuntu focal riscv64.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/68#pullrequestreview-1906674337"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/68"
+      },
+      {
+        "decision": "Switched `ubuntu-22.04-risc/Dockerfile` to install the default stable Rust toolchain via `rustup`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/69#pullrequestreview-1906683723"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/69"
+      },
+      {
+        "decision": "Built custom SQLite 3.40.1 with `SQLITE_MAX_VARIABLE_NUMBER=500000` for `pyenv` Python installs in `ubuntu-22.04-risc/Dockerfile`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/70#pullrequestreview-2292772119"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/70"
+      },
+      {
+        "decision": "Installed `sccache` in `ubuntu-22.04-risc/Dockerfile` to speed up RISC-V Rust builds.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/71#pullrequestreview-1914540877"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/71"
+      },
+      {
+        "decision": "Diagnostic experiment by `@altendky` testing binutils 2.43.1 in `ubuntu-22.04-risc/Dockerfile`; closed unmerged after keeping binutils 2.38.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/Chia-Network/build-images/pull/81"
+      },
+      {
+        "decision": "Raised the QEMU build timeout for `.github/workflows/build-ubuntu-22.04-risc.yml` to 240 minutes (subsequently wired properly in `#87`).",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/83#pullrequestreview-2319360839"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/83"
+      },
+      {
+        "decision": "Temporary test PR by `@altendky` isolating Rust installation on riscv64; closed unmerged after debugging.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/Chia-Network/build-images/pull/85"
+      },
+      {
+        "decision": "Fixed the `timeout-minutes: 240` input syntax in `.github/workflows/build-ubuntu-22.04-risc.yml`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/87#pullrequestreview-2355174853",
+          "https://github.com/Chia-Network/build-images/pull/87#pullrequestreview-2355400084"
+        ],
+        "reviewers": [
+          "cmmarslender",
+          "emlowe"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/87"
+      },
+      {
+        "decision": "Added Python 3.13 to `ubuntu-22.04-risc/Dockerfile`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/91#pullrequestreview-2550047138"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/91"
+      },
+      {
+        "decision": "Added `ubuntu-24.04-risc/Dockerfile` (`FROM riscv64/ubuntu:noble`, dropping the custom binutils stage) and `.github/workflows/build-ubuntu-24.04-risc.yml`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/build-images/pull/111#pullrequestreview-3799736294"
+        ],
+        "reviewers": [
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/build-images/pull/111"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Chris Marslender (`@cmmarslender`)",
+        "role": "Primary maintainer and reviewer of build-images workflows, centos-pypa-rust images, and RISC-V builder PRs",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/63",
+          "https://github.com/Chia-Network/build-images/pull/95",
+          "https://github.com/Chia-Network/build-images/pull/111#pullrequestreview-3799736294"
+        ]
+      },
+      {
+        "name": "Starttoaster (`@Starttoaster`)",
+        "role": "Active maintainer and reviewer of Dockerfiles, centos-pypa-rust images, and Ubuntu 24.04 RISC-V builder",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/28#pullrequestreview-1353158127",
+          "https://github.com/Chia-Network/build-images/pull/95#pullrequestreview-2594301098",
+          "https://github.com/Chia-Network/build-images/pull/111"
+        ]
+      },
+      {
+        "name": "Earle Lowe (`@emlowe`)",
+        "role": "Maintainer and reviewer of build-images workflows and pypa-rust base image updates",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/77#pullrequestreview-2154514274",
+          "https://github.com/Chia-Network/build-images/pull/87#pullrequestreview-2355400084",
+          "https://github.com/Chia-Network/build-images/pull/118"
+        ]
+      },
+      {
+        "name": "Kyle Altendorf (`@altendky`)",
+        "role": "Maintainer and primary contributor to RISC-V builder Dockerfiles and Python wheel infrastructure",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/68",
+          "https://github.com/Chia-Network/build-images/pull/91"
+        ]
+      },
+      {
+        "name": "Gene Hoffman (`@hoffmang9`)",
+        "role": "Chia Network maintainer and reviewer on build-images PRs including RISC-V Python updates",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/64",
+          "https://github.com/Chia-Network/build-images/pull/118#pullrequestreview-6381270925"
+        ]
+      },
+      {
+        "name": "Peter Maslana (`@pmaslana`)",
+        "role": "Original author of centos-pypa-rust images and reviewer of workflow changes",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/28",
+          "https://github.com/Chia-Network/build-images/pull/109#pullrequestreview-3311508511"
+        ]
+      },
+      {
+        "name": "wallentx (`@wallentx`)",
+        "role": "Reviewer of GitHub Actions workflow syntax and build-image CI",
+        "sources": [
+          "https://github.com/Chia-Network/build-images/pull/28#pullrequestreview-1327668731",
+          "https://github.com/Chia-Network/build-images/pull/94"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Each container image directory contains a `Dockerfile` paired with a per-image workflow in `.github/workflows/build-*.yml` that invokes the reusable workflow `Chia-Network/actions/.github/workflows/docker-build.yaml@main`. That reusable workflow sets up QEMU (`docker/setup-qemu-action@v4`), Docker Buildx (`docker/setup-buildx-action@v4.3.0`), logs into `ghcr.io` (and Docker Hub when secrets are supplied), builds with `docker/build-push-action@v7`, and pushes on `main` pushes, Friday cron schedules (`30 12 * * 5`), and `workflow_dispatch` while running build-only validation (`push: false`) on `pull_request`.\n\nCodebase linting runs on every PR via `.github/workflows/super-linter.yaml` (`github/super-linter@v4` with `VALIDATE_ALL_CODEBASE: true`, `VALIDATE_DOCKERFILE_HADOLINT: false`, `VALIDATE_GITHUB_ACTIONS: false`, and `.github/linters/.dockerfilelintrc`).\n\nLocal `linux/riscv64` Docker verification confirmed that `quay.io/pypa/manylinux_2_39_riscv64:latest` (`sha256:33535984735d92989ee93dc22acdced448d1991fe53ec17b4542c326af9f3998`) is Rocky Linux 10.3 with `yum`, `dnf`, `curl`, `awk`, `sha256sum`, `gcc`, and `/usr/local/bin/python3.9` through `python3.15`, and that downloading, SHA-256 verifying, and running `https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init -y` succeeds and produces working `rustc 1.100.1` and `cargo 1.100.1`.",
+      "build_systems": [
+        "Docker Buildx",
+        "GitHub Actions (Chia-Network/actions/.github/workflows/docker-build.yaml@main)"
+      ],
+      "languages": [
+        "Dockerfile",
+        "YAML",
+        "Shell"
+      ],
+      "release_channels": [
+        {
+          "evidence": "`docker manifest inspect` confirmed `ghcr.io/chia-network/build-images/centos-pypa-rust-aarch64:latest` (`linux/arm64`, `sha256:4be3323bcdbb31f4e81483701f6ce53ce1760e0710a0d2b3bb85bc6fccaf4deb`) and `centos-pypa-rust-x86_64:latest` (`linux/amd64`, `sha256:82d6f3a593077c83da2471fbbdbaa848f8dc8dcc42ae3766b3c2962bb1614d4c`) exist, while `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64:latest` returns `denied` (not published).",
+          "kind": "container_image",
+          "name": "ghcr.io/chia-network/build-images/centos-pypa-rust-*",
+          "riscv64": "absent",
+          "url": "https://github.com/Chia-Network/build-images/pkgs/container/build-images%2Fcentos-pypa-rust-aarch64"
+        },
+        {
+          "evidence": "`docker manifest inspect ghcr.io/chia-network/build-images/ubuntu-24.04-risc-builder:latest` returned an OCI index containing a `linux/riscv64` manifest (`sha256:d3201f7a64553df7d5e4b662787cb530576ecb404607e31f214dab7bf21300bd`).",
+          "kind": "container_image",
+          "name": "ghcr.io/chia-network/build-images/ubuntu-24.04-risc-builder",
+          "riscv64": "published",
+          "url": "https://github.com/Chia-Network/build-images/blob/main/.github/workflows/build-ubuntu-24.04-risc.yml"
+        },
+        {
+          "evidence": "`.github/workflows/build-ubuntu-24.04-risc.yml` publishes `dockerhub_imagename: \"chianetwork/ubuntu-24.04-risc-builder\"` for `linux/riscv64` alongside GHCR; recent scheduled run `50296166852` (2026-12-18) succeeded.",
+          "kind": "container_image",
+          "name": "chianetwork/ubuntu-24.04-risc-builder (Docker Hub)",
+          "riscv64": "published",
+          "url": "https://hub.docker.com/r/chianetwork/ubuntu-24.04-risc-builder"
+        }
+      ],
+      "riscv64_toolchain": "PyPA does not publish `quay.io/pypa/manylinux_2_28_riscv64` (Quay API returns 401/non-existent), because `manylinux_2_39_riscv64` is the first official PyPA manylinux image for `riscv64`. `quay.io/pypa/manylinux_2_39_riscv64:latest` (active tag `2026.12.19-1`, digest `sha256:33535984735d92989ee93dc22acdced448d1991fe53ec17b4542c326af9f3998`) is based on Rocky Linux 10.3 (`ID_LIKE=\"rhel centos fedora\"`, glibc 2.39) with `yum`, `dnf`, `gcc`, `curl`, `awk`, `sha256sum`, and CPython 3.9 through 3.15 preinstalled in `/opt/python/` and symlinked in `/usr/local/bin/python3.*`.\n\nRust provides official Tier 2 host tools for `riscv64gc-unknown-linux-gnu`: `https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init` and its `.sha256` checksum (`a9a62c079b69cfe52bbd7cf24f0632235bdf05ea9137f4e50b475c453be85be2`) are published on `static.rust-lang.org` and install `stable-riscv64gc-unknown-linux-gnu` (`rustc 1.100.1`, `cargo 1.100.1`) cleanly inside `quay.io/pypa/manylinux_2_39_riscv64`.\n\nFor CI execution on `ubuntu-24.04-riscv`, `tonistiigi/binfmt:latest` (pulled by `docker/setup-qemu-action@v4` inside `Chia-Network/actions/.github/workflows/docker-build.yaml@main`) publishes a native `linux/riscv64` manifest, so the shared reusable workflow runs natively without modification."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        "centos-pypa-rust-riscv64/Dockerfile",
+        ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Create `centos-pypa-rust-riscv64/Dockerfile` and `.github/workflows/build-centos-pypa-rust-riscv64.yml` on branch `riscv64-dev`.",
+        "Verify both `Build Centos Pypa riscv64 Rust Image` (on `ubuntu-24.04-riscv` with `push: false`) and `Lint Code Base` (`super-linter.yaml`) pass in fork CI.",
+        "After upstream merge and GHCR publication of `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64:latest`, resume `riseproject-dev/porting-agent#32` (`Chia-Network/chia_rs`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Building the container image requires the new `centos-pypa-rust-riscv64/Dockerfile` (from `quay.io/pypa/manylinux_2_39_riscv64` with `riscv64gc-unknown-linux-gnu` `rustup-init`) and its paired workflow `.github/workflows/build-centos-pypa-rust-riscv64.yml` calling `Chia-Network/actions/.github/workflows/docker-build.yaml@main` on `ubuntu-24.04-riscv`.",
+          "paths": [
+            "centos-pypa-rust-riscv64/Dockerfile",
+            ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Validation consists of the in-Dockerfile `sha256sum -c checksum.txt` and `rustc --version && cargo --version` checks executed during the PR `docker-build.yaml@main` run (`push: false`), plus existing `.github/workflows/super-linter.yaml` which automatically lints the entire codebase without modification.",
+          "paths": [
+            "centos-pypa-rust-riscv64/Dockerfile",
+            ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/build-centos-pypa-rust-riscv64.yml` handles GHCR publication to `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` (`latest`, `main`, and SHA tags) via `Chia-Network/actions/.github/workflows/docker-build.yaml@main` on `main` pushes, Friday cron schedule, and `workflow_dispatch`.",
+          "paths": [
+            ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No package manifest changes are needed. `.github/dependabot.yml` lists Docker image directories, but its header explicitly warns it is managed by `repo-content-updater` (`ChiaAutomation`) and prior new-image PRs (`#111`, `#113`) did not edit it.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`readme.md` contains only `# Build Images` with no list of images or supported architectures, and no other documentation files exist in the repository.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "This repository contains only Dockerfiles, shell helper scripts, and GitHub Actions workflows; there are no compiled native sources.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded two-file `configuration_integration` patch can add official `linux/riscv64` builds and GHCR publication for `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64`, matching the existing `centos-pypa-rust-aarch64` and `centos-pypa-rust-x86_64` images.\n\n- **Release coverage**: GHCR currently publishes `ghcr.io/chia-network/build-images/centos-pypa-rust-x86_64:latest` (`linux/amd64`) and `centos-pypa-rust-aarch64:latest` (`linux/arm64`), but `centos-pypa-rust-riscv64:latest` does not exist (`denied`). Downstream `Chia-Network/chia_rs` (`riseproject-dev/porting-agent#32`) and `Chia-Network/clvm_rs` consume these images and expect `yum`, `python3.11`-`python3.14`, and `rustup`/`cargo`.\n- **Base image and toolchain availability**: PyPA does not publish `manylinux_2_28_riscv64`; its first riscv64 image is `quay.io/pypa/manylinux_2_39_riscv64`. Live `linux/riscv64` Docker testing confirmed `quay.io/pypa/manylinux_2_39_riscv64:latest` is Rocky Linux 10.3 (`ID_LIKE=\"rhel centos fedora\"`, glibc 2.39) with `yum`, `dnf`, `curl`, `awk`, `sha256sum`, `gcc`, and `/usr/local/bin/python3.9` through `python3.15`. Downloading `https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init` and `.sha256`, verifying with `sha256sum -c`, and running `./rustup-init -y` installed `rustc 1.100.1` and `cargo 1.100.1` cleanly.\n- **Architecture precedent and runner topology**: In `#95`, upstream migrated pure-architecture images (`build-centos-pypa-rust-aarch64.yml` and `build-manylinux-cuda-aarch64.yml`) to dedicated native GitHub-hosted runners (`runs-on: 'ubuntu-24.04-arm'`), contrasting with the older self-hosted QEMU `k8s-public` runner used by `ubuntu-*-risc`. Using `runs-on: 'ubuntu-24.04-riscv'` with `docker-platforms: linux/riscv64` follows the established native-per-architecture precedent for `centos-pypa-rust-*`, avoids QEMU emulation overhead, and works with `Chia-Network/actions/.github/workflows/docker-build.yaml@main` because `tonistiigi/binfmt:latest` publishes a native `linux/riscv64` image.\n- **Release graph and fork guards**: `.github/workflows/build-centos-pypa-rust-riscv64.yml` triggers on `push` to `main`, `pull_request` (path-filtered to `centos-pypa-rust-riscv64/*` and the workflow file), `workflow_dispatch`, and weekly Friday `schedule` (`30 12 * * 5`). `docker-build.yaml@main` has no fork guard; `push: ${{ github.event_name != 'pull_request' }}` ensures fork PR CI builds and validates the image without attempting a push, while merges to `main` publish `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64:latest` and `:main`.\n- **Contribution rules and risks**: No `CONTRIBUTING.md`, `CODEOWNERS`, PR template, or CLA/DCO exists. `.github/dependabot.yml` is managed by `repo-content-updater` (`ChiaAutomation`) and must not be edited manually. Risks are low: if upstream prefers `ubuntu-latest` with QEMU instead of `ubuntu-24.04-riscv` (or prefers naming the directory `manylinux_2_39` rather than `centos-pypa-rust-riscv64`), that is a one-line adjustment during upstream review; however, the tracking issue (`#637`) specifically requests `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64`.",
+      "required_changes": [
+        "Add `centos-pypa-rust-riscv64/Dockerfile` based on `quay.io/pypa/manylinux_2_39_riscv64`, downloading and SHA-256 verifying `https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init`, installing Rust with `./rustup-init -y`, setting `PATH=\"/root/.cargo/bin:${PATH}\"` and `RUST_BACKTRACE=1`, verifying `rustc --version && cargo --version`, and ending with `CMD [\"cargo\", \"run\"]`.",
+        "Add `.github/workflows/build-centos-pypa-rust-riscv64.yml` mirroring `.github/workflows/build-centos-pypa-rust-aarch64.yml` with `runs-on: 'ubuntu-24.04-riscv'`, `docker-platforms: linux/riscv64`, `docker-context: ./centos-pypa-rust-riscv64`, `dockerfile: ./centos-pypa-rust-riscv64/Dockerfile`, `image_subpath: centos-pypa-rust-riscv64`, `alternate-latest-mode: true`, and `push: ${{ github.event_name != 'pull_request' }}`."
+      ],
+      "why": [
+        "`ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` is absent from GHCR while `x86_64` and `aarch64` counterparts exist and are actively rebuilt weekly.",
+        "`quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10.3 with `yum`/`dnf` and CPython 3.9-3.15) plus `riscv64gc-unknown-linux-gnu` `rustup-init` were verified on `linux/riscv64`.",
+        "Adding a native `ubuntu-24.04-riscv` workflow matches `#95`'s dedicated per-architecture runner precedent (`ubuntu-24.04-arm`) and uses `docker-build.yaml@main` with no fork guards.",
+        "Publishing this image directly unblocks `riseproject-dev/porting-agent#32` (`Chia-Network/chia_rs`) and benefits `Chia-Network/clvm_rs`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official Chia Network blog (https://www.chia.net/blog/) and searched it for riscv posts."
+        },
+        "findings": "The official Chia Network blog (`https://www.chia.net/blog/`) focuses on blockchain releases, protocol updates, and company news, with no posts covering `Chia-Network/build-images` or RISC-V CI container policies.",
+        "queries": [
+          "pi-web-access fetch_content https://www.chia.net/blog/",
+          "pi-web-access fetch_content https://www.chia.net/blog/?s=riscv"
+        ],
+        "sources": [
+          {
+            "finding": "Recent posts cover PoS2, Chia 2.7.6, and company updates; no posts discuss `build-images` or RISC-V container policy.",
+            "url": "https://www.chia.net/blog/"
+          },
+          {
+            "finding": "No RISC-V or `build-images` specific posts returned on the Chia Network blog.",
+            "url": "https://www.chia.net/blog/?s=riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 24 active workflows in Chia-Network/build-images, recent runs of the centos-pypa-rust, ubuntu-24.04-risc, and super-linter workflows, the full reusable workflow Chia-Network/actions/.github/workflows/docker-build.yaml, and executed live linux/riscv64 container verification."
+        },
+        "findings": "All `centos-pypa-rust-*` workflows are healthy (5/5 recent scheduled runs succeeded) and use `Chia-Network/actions/.github/workflows/docker-build.yaml@main` with no fork guards: on pull requests (including from forks), `push: ${{ github.event_name != 'pull_request' }}` evaluates to `false`, so the image is built and verified without attempting to push.\n\nWe verified `docker manifest inspect tonistiigi/binfmt:latest` includes `linux/riscv64`, so `docker/setup-qemu-action@v4` inside `docker-build.yaml@main` is compatible with native `ubuntu-24.04-riscv` runners. We also ran `docker run --rm --platform linux/riscv64 quay.io/pypa/manylinux_2_39_riscv64` locally and confirmed the image is Rocky Linux 10.3 with `yum`/`dnf` and CPython 3.9-3.15, and that the exact `curl` + `sha256sum -c` + `./rustup-init -y` installation steps for `riscv64gc-unknown-linux-gnu` succeed and produce `rustc 1.100.1` and `cargo 1.100.1`.",
+        "queries": [
+          "github-authenticated actions_list list_workflows owner=Chia-Network repo=build-images",
+          "github-authenticated actions_list list_workflow_runs for build-centos-pypa-rust-aarch64.yml, build-centos-pypa-rust-x86_64.yml, build-ubuntu-24.04-risc.yml, super-linter.yaml",
+          "github-authenticated get_file_contents Chia-Network/actions .github/workflows/docker-build.yaml",
+          "docker run --rm --platform linux/riscv64 quay.io/pypa/manylinux_2_39_riscv64 (verify OS, yum/dnf, python3.9-3.15, rustup-init)"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `Chia-Network/actions/.github/workflows/docker-build.yaml@main` on `ubuntu-24.04-arm` with `docker-platforms: linux/arm64`, `image_subpath: centos-pypa-rust-aarch64`, `alternate-latest-mode: true`, and `push: ${{ github.event_name != 'pull_request' }}`.",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/.github/workflows/build-centos-pypa-rust-aarch64.yml"
+          },
+          {
+            "finding": "Reusable workflow accepts `runs-on`, `docker-platforms`, `docker-context`, `dockerfile`, `image_subpath`, `alternate-latest-mode`, and `push`. Runs `docker/setup-qemu-action@v4`, `docker/setup-buildx-action@v4.3.0`, logs into `ghcr.io` with `github.token` (no fork guard), and builds with `docker/build-push-action@v7`.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/.github/workflows/docker-build.yaml"
+          },
+          {
+            "finding": "Latest scheduled run of `build-centos-pypa-rust-aarch64.yml` (2026-12-18) succeeded; all 5 recent weekly runs passed.",
+            "url": "https://github.com/Chia-Network/build-images/actions/runs/50296391388"
+          },
+          {
+            "finding": "Latest scheduled run of `build-ubuntu-24.04-risc.yml` (2026-12-18) succeeded, confirming `linux/riscv64` GHCR publishing works end to end.",
+            "url": "https://github.com/Chia-Network/build-images/actions/runs/50296166852"
+          },
+          {
+            "finding": "Runs `github/super-linter@v4` with `VALIDATE_ALL_CODEBASE: true` on PRs to `main` and pushes to non-`main` branches (`VALIDATE_DOCKERFILE_HADOLINT: false`, `VALIDATE_GITHUB_ACTIONS: false`).",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/.github/workflows/super-linter.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and linter configuration file in Chia-Network/build-images, checked Chia-Network/.github (404), read Chia-Network/chia-blockchain/CONTRIBUTING.md, and fetched https://docs.chia.net/."
+        },
+        "findings": "`Chia-Network/build-images` has minimal in-repo documentation (`readme.md` contains only `# Build Images`) and no `CONTRIBUTING.md`, `CODEOWNERS`, or PR template. `.github/dependabot.yml` explicitly warns that it is managed by `repo-content-updater` (`ChiaAutomation`) and should not be edited manually (confirmed by `#111` and `#113` not touching it, and `#116` updating it automatically). `.github/linters/.dockerfilelintrc` defines the Dockerfile lint rules checked by `super-linter.yaml`.",
+        "highlights": [
+          "`readme.md` contains only `# Build Images` with no image catalog or architecture table to update.",
+          "`.github/dependabot.yml` is managed by `repo-content-updater` (`ChiaAutomation`), so new image PRs (`#111`, `#113`) do not edit it manually.",
+          "`.github/workflows/super-linter.yaml` lints all Dockerfiles and YAML files on PRs using `.github/linters/.dockerfilelintrc`."
+        ],
+        "queries": [
+          "read ./fork/readme.md, ./fork/.github/dependabot.yml, ./fork/.github/linters/.hadolint.yaml, ./fork/.github/linters/.dockerfilelintrc",
+          "github-authenticated get_file_contents Chia-Network/chia-blockchain CONTRIBUTING.md",
+          "pi-web-access fetch_content https://docs.chia.net/"
+        ],
+        "sources": [
+          {
+            "finding": "Contains only `# Build Images` (15 bytes); no image index, architecture matrix, or contributing section to update.",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/readme.md"
+          },
+          {
+            "finding": "Header states it is managed by `repo-content-updater` (`ChiaAutomation`) and manual edits will be overwritten by automation.",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/.github/dependabot.yml"
+          },
+          {
+            "finding": "Configures `dockerfilelint` rules enforced by `super-linter.yaml` (`uppercase_commands: on`, `from_first: on`, `invalid_line: on`, `apt-get_missing_rm: on`).",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/.github/linters/.dockerfilelintrc"
+          },
+          {
+            "finding": "Org-level contributing guidance directs contributors to GitHub PRs and the official Chia Discord server (`https://discord.gg/chia`); no CLA or DCO requirement.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire 182KB projects.yml for 'chia' or 'build-images'."
+        },
+        "findings": "No ecosystem report exists for `Chia-Network/build-images` (or any Chia project) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and searching all 182,680 bytes of riseproject-dev/sw-ecosystem/projects.yml for 'chia' and 'build-images' with zero matches.",
+        "queries": [
+          "github-authenticated get_file_contents owner=riseproject-dev repo=sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents owner=riseproject-dev repo=sw-ecosystem path=projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 files contains zero reports matching `chia` or `build-images`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` returned 0 matching lines for `chia` or `build-images`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official Chia Network documentation (https://docs.chia.net/) and Chia-Network/chia-blockchain CONTRIBUTING.md for developer communication channels."
+        },
+        "findings": "Chia Network does not maintain a developer mailing list; official developer communication takes place on GitHub and Discord (`https://discord.gg/chia`).",
+        "justification": "Both https://docs.chia.net/ and Chia-Network/chia-blockchain/CONTRIBUTING.md list GitHub and Discord (https://discord.gg/chia) as Chia Network's developer channels and confirm no project mailing list exists.",
+        "queries": [
+          "pi-web-access fetch_content https://docs.chia.net/",
+          "github-authenticated get_file_contents Chia-Network/chia-blockchain CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Discord (`https://discord.gg/chia`) and X as official community channels; no mailing list exists.",
+            "url": "https://docs.chia.net/"
+          },
+          {
+            "finding": "Directs contributors to GitHub and Discord (`https://discord.gg/chia`), confirming Chia Network does not operate a developer mailing list.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments across 20 architecture, RISC-V, and centos-pypa-rust PRs in Chia-Network/build-images."
+        },
+        "findings": "Active maintainers of `Chia-Network/build-images` are `@cmmarslender`, `@Starttoaster`, `@emlowe`, `@hoffmang9`, `@altendky`, `@pmaslana`, and `@wallentx`. Reviews consistently expect: (1) separate per-architecture directories and workflows matching the `centos-pypa-rust-<arch>` naming convention (`#28`, `#63`), (2) SHA-256 checksum verification of `rustup-init` and matching libc/target tuple (`#28`), (3) calling `Chia-Network/actions/.github/workflows/docker-build.yaml@main` with `push: ${{ github.event_name != 'pull_request' }}` (`#63`, `#109`) and native runners when available (`#95`), and (4) passing `super-linter.yaml` and `actionlint` checks (`#28`, `#101`).",
+        "highlights": [
+          "`@Starttoaster` explicitly preferred separate per-architecture `centos-pypa-rust-*` Dockerfiles with SHA-256 verified `rustup-init` (`#28`).",
+          "`@cmmarslender` and `@Starttoaster` established native GitHub-hosted runners (`ubuntu-24.04-arm`) for pure-architecture `centos-pypa-rust-*` workflows (`#95`).",
+          "All image workflows must call `Chia-Network/actions/.github/workflows/docker-build.yaml@main` with `push: ${{ github.event_name != 'pull_request' }}` (`#109`) and pass `super-linter.yaml`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_review_comments/get_comments for PRs #28, #31, #41, #63, #64, #68, #69, #70, #71, #77, #81, #83, #85, #87, #91, #95, #109, #111, #113, #118"
+        ],
+        "sources": [
+          {
+            "finding": "`@Starttoaster` explicitly endorsed keeping per-architecture `centos-pypa-rust-*` Dockerfiles separate rather than templating them, so per-architecture dependencies can evolve independently.",
+            "url": "https://github.com/Chia-Network/build-images/pull/28#discussion_r1142949336"
+          },
+          {
+            "finding": "`@wallentx` reviewed workflow syntax with `actionlint` and requested modern `$GITHUB_OUTPUT` syntax and clean workflow naming.",
+            "url": "https://github.com/Chia-Network/build-images/pull/28#pullrequestreview-1327668731"
+          },
+          {
+            "finding": "`@Starttoaster` approved `@cmmarslender`'s migration of `build-centos-pypa-rust-aarch64.yml` to native `ubuntu-24.04-arm` runners.",
+            "url": "https://github.com/Chia-Network/build-images/pull/95#pullrequestreview-2594301098"
+          },
+          {
+            "finding": "`@cmmarslender` approved `@Starttoaster`'s addition of `ubuntu-24.04-risc` as a self-contained Dockerfile + workflow pair.",
+            "url": "https://github.com/Chia-Network/build-images/pull/111#pullrequestreview-3799736294"
+          },
+          {
+            "finding": "`@emlowe` approved updating `centos-pypa-rust-{aarch64,x86_64}` to newer PyPA manylinux base images.",
+            "url": "https://github.com/Chia-Network/build-images/pull/77#pullrequestreview-2154514274"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub tags/releases (0), inspected live GHCR OCI manifests for centos-pypa-rust-* and ubuntu-24.04-risc-builder, and searched all Chia-Network org repositories for consumers of centos-pypa-rust."
+        },
+        "findings": "`Chia-Network/build-images` publishes no GitHub Releases or git tags; all artifacts are container images published directly to GHCR (`ghcr.io/chia-network/build-images/<image_subpath>`) and (for selected images) Docker Hub. `centos-pypa-rust-aarch64` (`linux/arm64`) and `centos-pypa-rust-x86_64` (`linux/amd64`) are published on GHCR, whereas `centos-pypa-rust-riscv64` is absent (`denied`). Org-wide code search confirmed `Chia-Network/chia_rs` and `Chia-Network/clvm_rs` consume `centos-pypa-rust-*` and invoke `yum` and `python3.XX`, both of which are present in `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10.3).",
+        "queries": [
+          "docker manifest inspect ghcr.io/chia-network/build-images/{centos-pypa-rust-aarch64,centos-pypa-rust-x86_64,centos-pypa-rust-riscv64,ubuntu-24.04-risc-builder}:latest",
+          "github-authenticated search_code query='\"centos-pypa-rust\" org:Chia-Network'",
+          "github-authenticated list_tags and list_releases owner=Chia-Network repo=build-images"
+        ],
+        "sources": [
+          {
+            "finding": "Primary consumer of `ghcr.io/chia-network/build-images/centos-pypa-rust-{aarch64,x86_64}`: runs `yum -y install openssl-devel && yum -y install perl-IPC-Cmd && source $HOME/.cargo/env && ... python3.XX -m venv /venv && ... maturin build`.",
+            "url": "https://github.com/Chia-Network/chia_rs/blob/main/.github/workflows/build-wheels.yml"
+          },
+          {
+            "finding": "Secondary consumer of `ghcr.io/chia-network/build-images/centos-pypa-rust-aarch64`: runs `yum -y install perl-IPC-Cmd` and builds Python wheels with Rust.",
+            "url": "https://github.com/Chia-Network/clvm_rs/blob/main/.github/workflows/build-arm64-wheels.yml"
+          },
+          {
+            "finding": "Upstream base image `quay.io/pypa/manylinux_2_39_riscv64:latest` (`2026.12.19-1`) is actively published and based on Rocky Linux 10.3 with `yum`/`dnf` and CPython 3.9-3.15, matching `chia_rs` and `clvm_rs` expectations.",
+            "url": "https://quay.io/repository/pypa/manylinux_2_39_riscv64"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable description, history conversation, and comments of riseproject-dev/porting-agent#637 (0 comments) and the cross-referenced tracking issue riseproject-dev/porting-agent#32 (all 7 comments)."
+        },
+        "findings": "The owner (`@luhenry`) explicitly requested `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` in `Chia-Network/build-images` so that `Chia-Network/chia_rs` (`riseproject-dev/porting-agent#32`) can consume an official Chia-maintained `centos-pypa-rust-riscv64` image matching `centos-pypa-rust-x86_64` and `centos-pypa-rust-aarch64`. There are no earlier plans or attempts on `#637` (`generation: 0`, `revision: 0`).",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#637",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#637",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#32"
+        ],
+        "sources": [
+          {
+            "finding": "Command authority (`@luhenry`) requested building `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` in `Chia-Network/build-images` for use in `Chia-Network/chia_rs` (`riseproject-dev/porting-agent#32`). No comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/637"
+          },
+          {
+            "finding": "`@luhenry` parked `Chia-Network/chia_rs` on 2026-12-21 with reason `depends on https://github.com/riseproject-dev/porting-agent/issues/637`, so `chia_rs` can use `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` in its existing matrix instead of installing Rust ad-hoc inside `quay.io/pypa/manylinux_2_39_riscv64`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/32"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues (open and closed) in Chia-Network/build-images; repository has 0 total issues (pageInfo.hasNextPage=false)."
+        },
+        "findings": "`Chia-Network/build-images` has 0 issues (open or closed). All image additions, architecture changes, and RISC-V builder work have been proposed and discussed directly in pull requests.",
+        "queries": [
+          "github-authenticated list_issues owner=Chia-Network repo=build-images perPage=100 (all states)"
+        ],
+        "sources": [
+          {
+            "finding": "Zero issues exist in `Chia-Network/build-images` (all work is tracked through pull requests directly).",
+            "url": "https://github.com/Chia-Network/build-images/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the full PR corpus of Chia-Network/build-images (134 PRs total across 2 pages), ran targeted RISC-V and centos/pypa/manylinux PR searches, and inspected full metadata, changed files, reviews, and comments for 20 relevant PRs."
+        },
+        "findings": "Upstream has extensive positive precedent for both RISC-V builder images (`#41`, `#64`, `#68`, `#69`, `#70`, `#71`, `#82`, `#83`, `#84`, `#87`, `#91`, `#111`) and per-architecture `centos-pypa-rust-*` images (`#28`, `#31`, `#63`, `#77`, `#95`). No PR has previously proposed `centos-pypa-rust-riscv64`, and no objections to RISC-V images exist. Unmerged RISC-V PRs (`#79`, `#80`, `#81`, `#85`) were diagnostic experiments by `@altendky` for Ubuntu 20.04/22.04 binutils/sqlite issues rather than rejections of RISC-V support. PR `#95` established using native GitHub-hosted per-architecture runners (`ubuntu-24.04-arm`) for pure-architecture `centos-pypa-rust-*` images, while `#109` ensured every workflow sets `push: ${{ github.event_name != 'pull_request' }}`.",
+        "queries": [
+          "github-authenticated list_pull_requests owner=Chia-Network repo=build-images state=all perPage=100 page=1..2",
+          "github-authenticated search_pull_requests owner=Chia-Network repo=build-images query='risc OR riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner=Chia-Network repo=build-images query='centos OR pypa OR manylinux'"
+        ],
+        "sources": [
+          {
+            "finding": "Created `centos-pypa-rust-aarch64/Dockerfile` and `centos-pypa-rust-x86_64/Dockerfile` with SHA-256 verified `rustup-init`; `@Starttoaster` decided separate per-architecture Dockerfiles are preferable to templated build-args.",
+            "url": "https://github.com/Chia-Network/build-images/pull/28"
+          },
+          {
+            "finding": "Split `centos-pypa-rust` into separate per-architecture workflows (`.github/workflows/build-centos-pypa-rust-aarch64.yml` and `build-centos-pypa-rust-x86_64.yml`) calling `Chia-Network/actions/.github/workflows/docker-build.yaml@main`.",
+            "url": "https://github.com/Chia-Network/build-images/pull/63"
+          },
+          {
+            "finding": "Updated `centos-pypa-rust-{aarch64,x86_64}` base images from `manylinux2014` to `quay.io/pypa/manylinux_2_28_{aarch64,x86_64}` (approved by `@emlowe`).",
+            "url": "https://github.com/Chia-Network/build-images/pull/77"
+          },
+          {
+            "finding": "Switched `build-centos-pypa-rust-aarch64.yml` and `build-manylinux-cuda-aarch64.yml` to dedicated native GitHub-hosted `ubuntu-24.04-arm` runners (authored by `@cmmarslender`, approved by `@Starttoaster`).",
+            "url": "https://github.com/Chia-Network/build-images/pull/95"
+          },
+          {
+            "finding": "Added the initial `ubuntu-22.04-risc` builder image and workflow (`linux/riscv64` via QEMU on `k8s-public`).",
+            "url": "https://github.com/Chia-Network/build-images/pull/41"
+          },
+          {
+            "finding": "Added `ubuntu-24.04-risc/Dockerfile` and `.github/workflows/build-ubuntu-24.04-risc.yml` (`@Starttoaster`, approved by `@cmmarslender`) without modifying `.github/dependabot.yml`.",
+            "url": "https://github.com/Chia-Network/build-images/pull/111"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Chia Network's official documentation portal (https://docs.chia.net/) and attempted https://www.chia.net/ to discover official developer channels and any architecture support statements."
+        },
+        "findings": "Chia Network's official web documentation (`https://docs.chia.net/`) covers the Chia blockchain, Chialisp, and community channels (Discord and X) and does not document or restrict `Chia-Network/build-images` target architectures.",
+        "queries": [
+          "pi-web-access fetch_content https://docs.chia.net/",
+          "pi-web-access fetch_content https://www.chia.net/"
+        ],
+        "sources": [
+          {
+            "finding": "Official Chia documentation hub links to Chia Docs, Chialisp, Chia Academy, Chia Discord (`https://discord.gg/chia`), and X (`https://x.com/chia_project`); contains no architecture policy restricting `build-images`.",
+            "url": "https://docs.chia.net/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Chia-Network/build-images` maintains Dockerfiles and GitHub Actions workflows that build and publish CI and release builder images to GitHub Container Registry (`ghcr.io/chia-network/build-images/*`) and Docker Hub (`chianetwork/*`) using the shared reusable workflow `Chia-Network/actions/.github/workflows/docker-build.yaml@main`.\n\nFor Python/Rust manylinux wheel builds (consumed by `Chia-Network/chia_rs` and `Chia-Network/clvm_rs`), upstream publishes `ghcr.io/chia-network/build-images/centos-pypa-rust-x86_64` and `ghcr.io/chia-network/build-images/centos-pypa-rust-aarch64`, both built from `quay.io/pypa/manylinux_2_28_*` with `rustup-init` installed and verified by SHA-256. No `centos-pypa-rust-riscv64` image exists yet on GHCR, which blocks `riseproject-dev/porting-agent#32` (`Chia-Network/chia_rs`).\n\nUpstream already builds and publishes `linux/riscv64` Ubuntu builder images (`ubuntu-22.04-risc` and `ubuntu-24.04-risc`) using QEMU on self-hosted `k8s-public` runners, and switched pure-architecture images like `build-centos-pypa-rust-aarch64.yml` to dedicated native GitHub-hosted runners (`ubuntu-24.04-arm` in `#95`). Because PyPA does not publish `manylinux_2_28_riscv64`, the riscv64 counterpart uses `quay.io/pypa/manylinux_2_39_riscv64`, which we verified on `linux/riscv64` is Rocky Linux 10.3 (`ID_LIKE=\"rhel centos fedora\"`) with `yum`, `dnf`, `/usr/local/bin/python3.9` through `python3.15`, and working `rustup-init` (`riscv64gc-unknown-linux-gnu`) installing `rustc 1.100.1` and `cargo 1.100.1`. We recommend `develop` under `configuration_integration` to add `centos-pypa-rust-riscv64/Dockerfile` and `.github/workflows/build-centos-pypa-rust-riscv64.yml` running on `ubuntu-24.04-riscv`.",
+    "tracking_issue_description_digest": "b28bccadf4bd5a2563769b84798ce689e1e3ae7fca752f232cc73ed4a979e0cc"
+  },
+  "digests": {
+    "artifact": "sha256:994cb21b606b9b9eebce1b609355e2da164ea5c5df36bdf823c940da0948c570"
+  },
+  "evidence_id": "plan-chia-network--build-images--637-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a bounded configuration_integration contribution to add centos-pypa-rust-riscv64/Dockerfile (FROM quay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified riscv64gc-unknown-linux-gnu rustup-init, verified locally on linux/riscv64) and .github/workflows/build-centos-pypa-rust-riscv64.yml (calling Chia-Network/actions/.github/workflows/docker-build.yaml@main on ubuntu-24.04-riscv, matching #95 native-runner precedent) to publish ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64 and unblock riseproject-dev/porting-agent#32."
+}

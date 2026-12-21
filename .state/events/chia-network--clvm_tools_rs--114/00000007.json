@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-21T23:49:08.872898+00:00",
+  "cause": {
+    "id": "50891382756",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--clvm_tools_rs/114",
+  "details": {
+    "from_state": "development.waiting_human",
+    "report_evidence_id": "report-chia-network--clvm_tools_rs--114-r1-50891382756",
+    "result_status": "rejected",
+    "task_generation": 0,
+    "task_revision": 1,
+    "task_work": "chia-network--clvm_tools_rs/114@g0.r1:development_patch",
+    "to_state": "development.waiting_human",
+    "verb": "record_late_effect",
+    "why": "late Result while the contribution waits for a human"
+  },
+  "from": {},
+  "kind": "record_late_effect",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50928469586
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {}
+}

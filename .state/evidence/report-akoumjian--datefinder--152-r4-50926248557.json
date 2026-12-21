@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-21T23:49:08.872898+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490504943,
+      "run_id": "50926248557"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "06ce013b004d53914ea64057cd438a319b68ce59",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "06ce013b004d53914ea64057cd438a319b68ce59"
+      },
+      "series": {
+        "bytes": 9003,
+        "sha256": "46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227",
+        "text": "From e7834253286ff94ee9d600d1517041c6548cba94 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 16:46:33 +0000\nSubject: [PATCH] Add Linux riscv64 wheel targets and documentation\n\nAdd riscv64gc-unknown-linux-gnu (manylinux_2_31) and\nriscv64gc-unknown-linux-musl (musllinux_1_2) wheel targets to the\nrelease build and release-candidate validation matrices on\nubuntu-latest using PyO3/maturin-action, along with QEMU container\nruntime smoke tests in quay.io/pypa/manylinux_2_39_riscv64 and\nquay.io/pypa/musllinux_1_2_riscv64.\n\nRestrict auditwheel inspection in release-candidate-validation.yml\nto x86_64-unknown-linux-gnu to match python-build-artifacts.yml,\nand document the new riscv64 wheel targets in README.rst and\nRELEASE.md.\n---\n .github/workflows/python-build-artifacts.yml     | 12 ++++++++++--\n .../workflows/release-candidate-validation.yml   | 16 ++++++++++++----\n README.rst                                       |  4 ++--\n RELEASE.md                                       |  5 +++--\n 4 files changed, 27 insertions(+), 10 deletions(-)\n\ndiff --git a/.github/workflows/python-build-artifacts.yml b/.github/workflows/python-build-artifacts.yml\nindex 9b102da..c5847d6 100644\n--- a/.github/workflows/python-build-artifacts.yml\n+++ b/.github/workflows/python-build-artifacts.yml\n@@ -29,6 +29,9 @@ jobs:\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-gnu\n             manylinux: manylinux2014\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-gnu\n+            manylinux: manylinux_2_31\n           # Linux (musl / Alpine)\n           - runner: ubuntu-latest\n             target: x86_64-unknown-linux-musl\n@@ -36,6 +39,9 @@ jobs:\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-musl\n             manylinux: musllinux_1_2\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-musl\n+            manylinux: musllinux_1_2\n           # macOS\n           - runner: macos-14\n             target: x86_64-apple-darwin\n@@ -88,8 +94,8 @@ jobs:\n       - name: Inspect wheel dependencies (Windows)\n         if: ${{ startsWith(matrix.runner, 'windows') }}\n         run: delvewheel show dist/*.whl\n-      - name: Set up QEMU for Linux aarch64 smoke\n-        if: ${{ startsWith(matrix.runner, 'ubuntu') && contains(matrix.target, 'aarch64') }}\n+      - name: Set up QEMU for non-x86_64 Linux smoke\n+        if: ${{ startsWith(matrix.runner, 'ubuntu') && (contains(matrix.target, 'aarch64') || contains(matrix.target, 'riscv64')) }}\n         uses: docker/setup-qemu-action@v3\n       - name: Wheel runtime smoke (Linux container target)\n         if: ${{ startsWith(matrix.runner, 'ubuntu') }}\n@@ -99,8 +105,10 @@ jobs:\n           case \"${{ matrix.manylinux }}-${{ matrix.target }}\" in\n             manylinux2014-x86_64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_x86_64\" ;;\n             manylinux2014-aarch64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_aarch64\" ;;\n+            manylinux_2_31-riscv64gc-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux_2_39_riscv64\" ;;\n             musllinux_1_2-x86_64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_x86_64\" ;;\n             musllinux_1_2-aarch64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_aarch64\" ;;\n+            musllinux_1_2-riscv64gc-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_riscv64\" ;;\n             *) echo \"Unsupported Linux target: ${{ matrix.target }} / ${{ matrix.manylinux }}\"; exit 1 ;;\n           esac\n           docker run --rm -v \"$PWD/dist:/dist\" \"$IMAGE\" sh -lc '\ndiff --git a/.github/workflows/release-candidate-validation.yml b/.github/workflows/release-candidate-validation.yml\nindex bc3deb0..f1d14c8 100644\n--- a/.github/workflows/release-candidate-validation.yml\n+++ b/.github/workflows/release-candidate-validation.yml\n@@ -100,12 +100,18 @@ jobs:\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-gnu\n             manylinux: manylinux2014\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-gnu\n+            manylinux: manylinux_2_31\n           - runner: ubuntu-latest\n             target: x86_64-unknown-linux-musl\n             manylinux: musllinux_1_2\n           - runner: ubuntu-latest\n             target: aarch64-unknown-linux-musl\n             manylinux: musllinux_1_2\n+          - runner: ubuntu-latest\n+            target: riscv64gc-unknown-linux-musl\n+            manylinux: musllinux_1_2\n           - runner: macos-13\n             target: x86_64-apple-darwin\n             manylinux: off\n@@ -137,7 +143,7 @@ jobs:\n           args: --release --out dist --manifest-path rust/datefinder-kernel/Cargo.toml\n           rust-toolchain: stable\n       - name: Install wheel inspection tools (Linux)\n-        if: ${{ startsWith(matrix.runner, 'ubuntu') }}\n+        if: ${{ matrix.target == 'x86_64-unknown-linux-gnu' }}\n         run: python -m pip install --upgrade pip auditwheel\n       - name: Install wheel inspection tools (macOS)\n         if: ${{ startsWith(matrix.runner, 'macos') }}\n@@ -146,7 +152,7 @@ jobs:\n         if: ${{ startsWith(matrix.runner, 'windows') }}\n         run: python -m pip install --upgrade pip delvewheel\n       - name: Inspect wheel dependencies (Linux)\n-        if: ${{ startsWith(matrix.runner, 'ubuntu') }}\n+        if: ${{ matrix.target == 'x86_64-unknown-linux-gnu' }}\n         run: auditwheel show dist/*.whl\n       - name: Inspect wheel dependencies (macOS)\n         if: ${{ startsWith(matrix.runner, 'macos') }}\n@@ -154,8 +160,8 @@ jobs:\n       - name: Inspect wheel dependencies (Windows)\n         if: ${{ startsWith(matrix.runner, 'windows') }}\n         run: delvewheel show dist/*.whl\n-      - name: Set up QEMU for Linux aarch64 smoke\n-        if: ${{ startsWith(matrix.runner, 'ubuntu') && contains(matrix.target, 'aarch64') }}\n+      - name: Set up QEMU for non-x86_64 Linux smoke\n+        if: ${{ startsWith(matrix.runner, 'ubuntu') && (contains(matrix.target, 'aarch64') || contains(matrix.target, 'riscv64')) }}\n         uses: docker/setup-qemu-action@v3\n       - name: Wheel runtime smoke (Linux container target)\n         if: ${{ startsWith(matrix.runner, 'ubuntu') }}\n@@ -165,8 +171,10 @@ jobs:\n           case \"${{ matrix.manylinux }}-${{ matrix.target }}\" in\n             manylinux2014-x86_64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_x86_64\" ;;\n             manylinux2014-aarch64-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux2014_aarch64\" ;;\n+            manylinux_2_31-riscv64gc-unknown-linux-gnu) IMAGE=\"quay.io/pypa/manylinux_2_39_riscv64\" ;;\n             musllinux_1_2-x86_64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_x86_64\" ;;\n             musllinux_1_2-aarch64-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_aarch64\" ;;\n+            musllinux_1_2-riscv64gc-unknown-linux-musl) IMAGE=\"quay.io/pypa/musllinux_1_2_riscv64\" ;;\n             *) echo \"Unsupported Linux target: ${{ matrix.target }} / ${{ matrix.manylinux }}\"; exit 1 ;;\n           esac\n           docker run --rm -v \"$PWD/dist:/dist\" \"$IMAGE\" sh -lc '\ndiff --git a/README.rst b/README.rst\nindex b1b3fd5..d3ca2d3 100755\n--- a/README.rst\n+++ b/README.rst\n@@ -214,8 +214,8 @@ Rust Portability\n \n - Compiled Rust extensions are platform-specific, they do not run on every system by default.\n - Release wheel targets:\n-  - Linux glibc: ``x86_64`` and ``aarch64`` (manylinux2014)\n-  - Linux musl: ``x86_64`` and ``aarch64`` (musllinux_1_2)\n+  - Linux glibc: ``x86_64`` and ``aarch64`` (manylinux2014), ``riscv64`` (manylinux_2_31)\n+  - Linux musl: ``x86_64``, ``aarch64``, and ``riscv64`` (musllinux_1_2)\n   - macOS: ``x86_64`` and ``arm64``\n   - Windows: ``x86_64``\n - If no compatible wheel is available, ``pip`` builds from source and requires a Rust toolchain.\ndiff --git a/RELEASE.md b/RELEASE.md\nindex 13be2c0..5aea939 100644\n--- a/RELEASE.md\n+++ b/RELEASE.md\n@@ -112,14 +112,15 @@ deactivate\n   - benchmark gate\n   - rust wheel artifact build target matrix:\n     - manylinux2014: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`\n-    - musllinux_1_2: `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`\n+    - manylinux_2_31: `riscv64gc-unknown-linux-gnu`\n+    - musllinux_1_2: `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, `riscv64gc-unknown-linux-musl`\n     - macOS: `x86_64-apple-darwin`, `aarch64-apple-darwin`\n     - Windows: `x86_64-pc-windows-msvc`\n   - artifact inspection + smoke checks:\n     - Linux: `auditwheel show`\n     - macOS: `delocate-listdeps`\n     - Windows: `delvewheel show`\n-    - wheel install smoke (`--only-binary=:all:`), including Linux target-container runtime smoke (QEMU for `aarch64`)\n+    - wheel install smoke (`--only-binary=:all:`), including Linux target-container runtime smoke (QEMU for `aarch64` and `riscv64`)\n     - sdist source-build smoke (`--no-binary=datefinder`)\n   - PyPI publish job\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked the sole non-debug commit 6759a664fdc82014a69184bb65340b8294a1c3fd onto base_sha e4777a04fce8677aa816f6fc016f2848fe8ccaf5 (creating e7834253286ff94ee9d600d1517041c6548cba94), keeping its compliant commit message unchanged, and drafted a Summary/Validation PR body matching upstream PR #205 style.",
+          "evidence": "rewrite^{tree} == 6759a664^{tree} == df8f2cf514a1d314035283fe04ccfd123df235f5; series.mbox sha256 46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227; Round 2 returned 3/3 OK verdicts.",
+          "lesson": "Clarify QEMU-emulated container execution explicitly in PR validation notes rather than writing 'natively', and qualify workflow job names when multiple jobs use the same tool.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick onto base_sha and concise PR summary"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug series on base_sha (e4777a04fce8677aa816f6fc016f2848fe8ccaf5) on branch rewrite",
+          "why": "Remove the three fork-only {debug} commits (3359fe1a, f0ff0b3a, 06ce013b) while preserving the exact approved non-debug tree (df8f2cf514a1d314035283fe04ccfd123df235f5)."
+        },
+        {
+          "what": "Drafted upstream PR title and description and verified against CONTRIBUTING.md, RELEASE.md, README.rst, plan contribution_guidelines, and recent upstream PRs",
+          "why": "Ensure the upstream submission matches project conventions, reviewer expectations, and factual validation evidence without mentioning people or AI tools."
+        },
+        {
+          "what": "Ran 2 rounds of independent review (3 fresh read-only reviewers per round) on series.mbox and text.md",
+          "why": "Validate commit conventions, attribution, tree integrity, PR description accuracy, and technical alignment before delivery."
+        }
+      ],
+      "contribution_id": "akoumjian--datefinder/152",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "fc96b0dc1c6ad4e1f08e6fe53aa5f5ac717d0c10fb8f66aeaec80429aabbbac2",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 11 said 'natively in a linux/riscv64 Ubuntu 24.04 container', whereas history.json and plan.json record docker run --platform linux/riscv64 under QEMU emulation.",
+            "resolution": "Updated text.md line 11 to 'in a QEMU-emulated linux/riscv64 Ubuntu 24.04 container'; confirmed fixed by all Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR validation bullet misstated QEMU container execution as native"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 6 did not specify that the auditwheel restriction in release-candidate-validation.yml applies to wheel-target-validation (package-install-smoke is unchanged).",
+            "resolution": "Qualified text.md line 6 with 'in the wheel-target-validation job of .github/workflows/release-candidate-validation.yml'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Summary bullet for auditwheel restriction omitted job name"
+          }
+        ],
+        "round_digests": [
+          "46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227",
+          "46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh read-only reviewers per round. Round 1 confirmed series.mbox clean (0 findings) and raised 1 P1 and 1 P2 on text.md (QEMU vs native wording and missing wheel-target-validation job name). Both were fixed in text.md and Round 2 returned 3/3 OK verdicts with 0 open findings.",
+        "text_digest": "9a53a976f04a33b795f1401cd5cafe25c76f1110a0974c992a1055498e7cc325"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for akoumjian/datefinder by cherry-picking the single approved non-debug commit (6759a664) onto base_sha (e4777a04) on branch rewrite, dropping all three fork-only {debug} commits, and drafting the upstream PR title and description. Completed 2 independent review-loop rounds (3 fresh reviewers per round) and resolved both Round 1 PR-text findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit",
+          "evidence": "git -C fork rev-parse rewrite^{tree} and 6759a664fdc82014a69184bb65340b8294a1c3fd^{tree} both equal df8f2cf514a1d314035283fe04ccfd123df235f5; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template and contributing guidelines check in ./fork and upstream PRs",
+          "evidence": "find confirmed no PR template; read fork/CONTRIBUTING.md and checked upstream PRs #205 and #209 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 fresh reviewers per round)",
+          "evidence": "Round 1 raised 1 P1 and 1 P2 on text.md (0 findings on series.mbox); both fixed; Round 2 returned 3/3 OK verdicts on series sha256 46b8e7f931e1c4e85496e8ee71cdfd82b4d0798235c15bb2f631d8824b387227 and text sha256 9a53a976f04a33b795f1401cd5cafe25c76f1110a0974c992a1055498e7cc325.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "akoumjian--datefinder/152@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:18:28.277401+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50926248557"
+    }
+  },
+  "digests": {
+    "report": "d53ff9d1026f2b27d6dd6472f34c27d5a268870b3953d99054dfc6c908010bf8"
+  },
+  "evidence_id": "report-akoumjian--datefinder--152-r4-50926248557",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for akoumjian/datefinder by cherry-picking the single approved non-debug commit (6759a664) onto base_sha (e4777a04) on branch rewrite, dropping all three fork-only {debug} commits, and drafting the upstream PR title and description. Completed 2 independent review-loop rounds (3 fresh reviewers per round) and resolved both Round 1 PR-text findings."
+}

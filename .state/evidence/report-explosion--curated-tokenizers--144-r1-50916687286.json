@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-21T23:49:08.872898+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "artifact": {
+      "artifact_id": 17492620655,
+      "run_id": "50916687286"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml",
+      ".github/workflows/test.yml"
+    ],
+    "head_after": "042ed8c6039b58800994e147b17360170ae06c73",
+    "head_before": "e11413cfb56ddf1c42cc6c003d1e1f3b6a3e7993",
+    "patch": {
+      "base": "e11413cfb56ddf1c42cc6c003d1e1f3b6a3e7993",
+      "head": "042ed8c6039b58800994e147b17360170ae06c73",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/curated-tokenizers"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Split the actions/setup-python@v7.1.0 upgrade into its own commit before adding ubuntu-24.04-riscv to test.yml (excluding Python 3.9, setting mirror conditionally for riscv64) and passing os-matrix with ubuntu-24.04-riscv in cibuildwheel.yml.",
+          "evidence": "Commits e17125c4 and d71a0ba3; riscv64 container build + mypy + pytest passed (exit 0, log sha256 55b75f16a6289d1be26563519127ec5cbb39266ebe600ad3542fed7c6e5e41c9); all 3 Round 2 reviewers returned OK.",
+          "lesson": "All dependencies resolve as wheels from public PyPI on riscv64 and mypy passes, so neither pyproject.toml nor requirements.txt needs modification.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv runner integration with actions/setup-python@v7.1.0 mirror"
+        },
+        {
+          "description": "Initially added pull_request: and create-release: false to the existing build_wheels job in .github/workflows/cibuildwheel.yml.",
+          "evidence": "Round 1 reviewer flagged P0: leaving permissions: contents: write on an ungated build_wheels job with on: pull_request causes pipeline provisioning.workflow_problem() to disable cibuildwheel.yml on the fork.",
+          "lesson": "Tag-gate the writing build_wheels job and run a separate read-only pull_request validation job in the {debug} commit.",
+          "outcome": "abandoned",
+          "title": "{debug} PR trigger directly on build_wheels with create-release: false"
+        },
+        {
+          "description": "Gated build_wheels with if: startsWith(github.ref, 'refs/tags/') and added a contents: read build_wheels_riscv64_debug job on pull_request mirroring explosion/gha-cibuildwheel's pinned checkout and pypa/cibuildwheel v4.3.3 settings.",
+          "evidence": "Commit 042ed8c6; YAML and JSON validated; Round 2 reviewers confirmed Round 1 P0 resolved and returned OK.",
+          "lesson": "Mirrors explosion/gha-cibuildwheel's exact build[uv] cibuildwheel setup on fork PRs without triggering workflow_problem().",
+          "outcome": "adopted",
+          "title": "{debug} tag-gated build_wheels plus read-only ubuntu-24.04-riscv cibuildwheel job"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced full sdist build, mypy typecheck, sdist wheel build/install, and pytest suite in the linux/riscv64 container image.",
+          "why": "Verify that curated-tokenizers, its vendored sentencepiece submodule, and all public PyPI dependencies build and pass tests unpatched on riscv64."
+        },
+        {
+          "what": "Upgraded actions/setup-python to v7.1.0 in .github/workflows/test.yml and added ubuntu-24.04-riscv to test.yml and cibuildwheel.yml, plus a {debug} PR validation job in cibuildwheel.yml.",
+          "why": "Enable native riscv64 CI testing (with the riseproject-dev/python-versions mirror for Python 3.12-3.14) and release wheel builds via explosion/gha-cibuildwheel os-matrix, while validating cibuildwheel on fork PRs."
+        }
+      ],
+      "contribution_id": "explosion--curated-tokenizers/144",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "First run hit bash 900s timeout during pip install dist/curated_tokenizers-2.0.1.tar.gz; re-running with 2400s timeout completed cleanly with exit 0 (29 passed, 1 skipped).",
+          "what": "First riscv64 container build attempt timed out at 900s during sequential C++ compilation of sentencepiece under QEMU."
+        }
+      ],
+      "history_digest": "0d48f34268445f5d69d3da64f7a108764272b7f3b1584b81be9b4468ad8ff325",
+      "open_items": [
+        "Observe fork PR CI on ubuntu-24.04-riscv for both test.yml (Python 3.12-3.14 via actions/setup-python@v7.1.0 mirror) and cibuildwheel.yml (manylinux_2_39_riscv64 and musllinux_1_2_riscv64 with build[uv] across cp39-cp315t)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Adding pull_request: to .github/workflows/cibuildwheel.yml while build_wheels kept permissions: contents: write without a tag gate would cause provisioning.workflow_problem() to disable the workflow on the fork.",
+            "resolution": "Amended {debug} commit to gate build_wheels with if: startsWith(github.ref, 'refs/tags/') and add a read-only build_wheels_riscv64_debug job on pull_request; confirmed resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Ungated contents: write on build_wheels with pull_request trigger disables cibuildwheel.yml"
+          }
+        ],
+        "round_digests": [
+          "6be5ce0977422d1bdcee1c9f7bcec71908003d9a31c840b64008de51c2ca99a0",
+          "a70acb296569b753cc55643af3261360a73f7cecae5067ce3311de1a0597c788"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds with 3 fresh reviewers each (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions). Round 1 identified 1 P0 on the {debug} commit's write-permission gating in cibuildwheel.yml; after amending the {debug} commit, all 3 Round 2 reviewers confirmed the P0 resolved and returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv CI testing and cibuildwheel wheel-build configuration for explosion/curated-tokenizers in 2 non-debug commits plus 1 {debug} commit for fork PR wheel validation, validated in the linux/riscv64 container image and cleared by a 2-round independent review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, python3, g++)",
+          "evidence": "exit 0; riscv64, Python 3.12.3, g++ 13.3.0; log sha256 6e72b28e9756bcd81f8d29c2975759ba83775730b5da39584bec36e2b87d41d8",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 sdist build, mypy, sdist install, and pytest --pyargs curated_tokenizers",
+          "evidence": "exit 0; mypy 0 issues in 9 files; built curated_tokenizers-2.0.1-cp312-cp312-linux_riscv64.whl; 29 passed, 1 skipped; log sha256 55b75f16a6289d1be26563519127ec5cbb39266ebe600ad3542fed7c6e5e41c9",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and os-matrix JSON syntax validation",
+          "evidence": "PyYAML parsed test.yml and cibuildwheel.yml cleanly; os-matrix JSON parsed 7 runners including ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions CI run on ubuntu-24.04-riscv",
+          "evidence": "Will execute after trusted push of series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916687286"
+    }
+  },
+  "digests": {
+    "report": "20ac8e83b60550b69e91e374f149fd5e2769b4a0ea0661dba756c6b8c4113514"
+  },
+  "evidence_id": "report-explosion--curated-tokenizers--144-r1-50916687286",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv CI testing and cibuildwheel wheel-build configuration for explosion/curated-tokenizers in 2 non-debug commits plus 1 {debug} commit for fork PR wheel validation, validated in the linux/riscv64 container image and cleared by a 2-round independent review loop."
+}
