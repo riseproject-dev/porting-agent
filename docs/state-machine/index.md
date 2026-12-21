@@ -749,6 +749,9 @@ flowchart TB
         handoff_waiting_human["handoff.waiting_human"]
         handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
     end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
 
     start_1(( )) --> handoff_preparing
     handoff_preparing -->|exhaust_task_total| handoff_waiting_human
@@ -766,9 +769,10 @@ flowchart TB
     handoff_preparing -->|require_clean_head_ci| handoff_waiting_human
     handoff_preparing -->|accept_clean_head_ci| handoff_preparing
     handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
 ```
 
-The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package are each tried again within their budget (a failed call of the controller takes no row and is counted in `github_failures`) and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the cause, and the one resume, `resume_handoff`, returns to `handoff.preparing`, where the step to do again follows from what the record holds. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. Recovery does not need another `submit-upstream`.
+The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package are each tried again within their budget (a failed call of the controller takes no row and is counted in `github_failures`) and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the cause, and the one resume, `resume_handoff`, returns to `handoff.preparing`, where the step to do again follows from what the record holds. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. When the series itself must change (CI cannot run on a clean head that differs from the candidate head in more than workflow files), `/upstreaming refresh` leaves the wait for complete planning instead. Recovery does not need another `submit-upstream`.
 
 ### Success case 2: upstream review, merge, and release
 
@@ -989,7 +993,7 @@ Every `/upstreaming` command that the tables accept, with the transitions it tri
 | `/upstreaming abandon` | `abandon` | every state in which `park_contribution` applies, and `parked.idle` | `closed.idle` |
 | `/upstreaming park` | `park_contribution` | every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, `release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human` | `parked.idle` |
 | `/upstreaming pause` | `pause` | every non-terminal state | same state |
-| `/upstreaming refresh` | `refresh_planning` | `development.waiting_ci`, `development.fix_needed`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_upstream_pr` | `queued.idle` |
+| `/upstreaming refresh` | `refresh_planning` | `development.waiting_ci`, `development.fix_needed`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_human`, `handoff.waiting_upstream_pr` | `queued.idle` |
 | `/upstreaming refresh` | `restart_generation` | `parked.idle` | `queued.idle` |
 | `/upstreaming resume` | `resume_ci` | `development.waiting_human` | `development.waiting_ci` |
 | `/upstreaming resume` | `resume_development` | `development.waiting_human` | `development.fix_needed` |

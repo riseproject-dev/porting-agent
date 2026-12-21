@@ -1805,7 +1805,8 @@ LIFECYCLE: dict[str, State] = {
         "A step of `handoff.preparing` failed repeatedly or needs a human: the submission rewrite task, writing the upstream branch (also while "
         "an upstream PR is open from it), CI on the clean head, or posting the submission package. A human corrects it and resumes. The resume "
         "returns to `handoff.preparing`, where the step to do again follows from what the record holds, and starts again the counter named in "
-        "`pending_human_action.counter`.",
+        "`pending_human_action.counter`. When the series itself must change (a clean head whose CI cannot run because a debug commit changed "
+        "more than workflow files), `/upstreaming refresh` returns to complete planning instead, keeping the fork and the development PR.",
         transitions={
             ("resume_handoff", "handoff.preparing"): Transition(
                 _C, RESUME, (EXACT_REVISION,),
@@ -1817,6 +1818,7 @@ LIFECYCLE: dict[str, State] = {
                             "clean head is observed again, its bounded wait starts again (`clean_head_ci_since`, set when a clean head is "
                             "recorded), and the first observation reruns interrupted jobs through `rerun_interrupted_ci`; after a failed "
                             "package comment it is read and posted again. " + _RESTART_NOTE),
+            ("refresh_planning", "queued.idle"): _REFRESH,
         }),
     "handoff.waiting_upstream_pr": State(
         "locked", False, False,
@@ -3215,7 +3217,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "`retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch."),
             Diagram(
                 "Failure case 2: a handoff step fails repeatedly or needs a human",
-                ("handoff.preparing", "handoff.waiting_human", "handoff.waiting_upstream_pr"),
+                ("handoff.preparing", "handoff.waiting_human", "handoff.waiting_upstream_pr", "queued.idle"),
                 (("handoff.preparing", "exhaust_task_total"),
                  ("handoff.preparing", "exhaust_failed_tasks"),
                  ("handoff.preparing", "allocate_task_retry"),
@@ -3230,7 +3232,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.preparing", "exhaust_test_reruns"),
                  ("handoff.preparing", "require_clean_head_ci"),
                  ("handoff.preparing", "accept_clean_head_ci"),
-                 ("handoff.preparing", "confirm_submission_package")),
+                 ("handoff.preparing", "confirm_submission_package"),
+                 ("handoff.waiting_human", "refresh_planning")),
                 start="handoff.preparing",
                 text="The rewrite task, the lease write of the upstream branch, the reruns of "
                      "interrupted CI, and the package are each tried again within their budget "
@@ -3243,7 +3246,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "the one resume, `resume_handoff`, returns to `handoff.preparing`, where the step to do again "
                      "follows from what the record holds. CI that "
                      "never runs on the clean head of the upstream branch waits there too, after a bounded "
-                     "wait. "
+                     "wait. When the series itself must change (CI cannot run on a clean head that differs from the candidate "
+                     "head in more than workflow files), `/upstreaming refresh` leaves the wait for complete planning instead. "
                      "Recovery does not need another `submit-upstream`."),
             Diagram(
                 "Success case 2: upstream review, merge, and release", ("upstream_review.waiting_ci_or_review", "release_wait.idle", "released.idle"),

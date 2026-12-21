@@ -192,7 +192,8 @@ class TestCommandsApplyWhereTheTableSays(unittest.TestCase):
         rows = set(engine.command_states("refresh"))
         self.assertEqual(rows, {"development.fix_needed", "development.waiting_ci",
                                 "development.waiting_human", "handoff.awaiting_submission",
-                                "handoff.waiting_upstream_pr", "parked.idle"})
+                                "handoff.waiting_human", "handoff.waiting_upstream_pr",
+                                "parked.idle"})
         for state, rec in admitted_states():
             head = f" head={SHA_A}" if state == "handoff.waiting_upstream_pr" else ""
             with self.subTest(state=state):

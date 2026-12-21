@@ -553,6 +553,13 @@ class TestWordingIsTheTable(unittest.TestCase):
                 text = " ".join(t for t, _verb in action.choices)
                 self.assertIn("Read the failed controller runs", text)
                 self.assertNotIn("handoff runs", text)
+        # CI that cannot run on the clean head names both ways out of the wait,
+        # and each is a command the table accepts there.
+        _what, action = status_ledger.PENDING_ENTRIES["clean_head_ci_missing"]
+        verbs = [verb for _t, verb in action.choices]
+        self.assertEqual(verbs, ["resume", "refresh"])
+        for verb in verbs:
+            self.assertIn("handoff.waiting_human", engine.command_states(verb))
         # The words of the counters are those of the four the table has.
         self.assertEqual(set(status_ledger.BUDGET_WORDS), set(lifecycle.BUDGETS))
         self.assertEqual(status_ledger.BUDGET_WORDS["github_failures"],

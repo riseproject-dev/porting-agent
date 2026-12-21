@@ -590,7 +590,7 @@ class TestLifecycleTable(unittest.TestCase):
         self.assertEqual([e.source for e in lc.table_edges() if e.verb == "refresh_planning"],
                          ["development.waiting_ci", "development.fix_needed",
                           "development.waiting_human", "handoff.awaiting_submission",
-                          "handoff.waiting_upstream_pr"])
+                          "handoff.waiting_human", "handoff.waiting_upstream_pr"])
 
     def test_resumes_of_a_human_wait_are_mutually_exclusive(self):
         waits = {k for k, s in lc.LIFECYCLE.items() if s.kind == "human_wait"}

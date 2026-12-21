@@ -804,7 +804,9 @@ PENDING_ENTRIES = {
                                _one("Read the failed controller runs, fix the cause, then post "
                                     "this command:", "resume")),
     "clean_head_ci_missing": ("CI did not run on the upstream branch.",
-                              _one("Check the CI of the fork, then post this command:", "resume")),
+                              Steps("Check the CI of the fork.",
+                                    (("Once CI can run on the upstream branch, post:", "resume"),
+                                     ("Or, when the series itself must change, post:", "refresh")))),
     "submission_comment_failed": ("The submission package could not be posted.",
                                   _one("Read the failed controller runs, fix the cause, then post "
                                        "this command:", "resume")),
