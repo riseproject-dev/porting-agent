@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "approved_head": "69ab0d4ab01d0d7ecde44be5beb89d902ec69064",
+    "artifact": {
+      "artifact_id": 17487986597,
+      "expires_at": "2027-01-20T22:40:58Z",
+      "run_id": "50914713678"
+    },
+    "base_sha": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+    "body": "Add `riscv64` to the `linux` (`manylinux: auto`) and `musllinux` (`manylinux: musllinux_1_2`) wheel-build matrices in `.github/workflows/distribute.yml`.\n\n### Summary\n\n- Adds `runner: ubuntu-22.04` / `target: riscv64` to `jobs.linux` and `jobs.musllinux` using `PyO3/maturin-action@v1`, matching the existing non-x86 Linux cross-compilation targets (`aarch64`, `armv7`, `s390x`, `ppc64le`).\n- Produces `wheels-linux-riscv64` and `wheels-musllinux-riscv64` artifacts that are picked up automatically by the `release` job (`wheels-*/*`).\n- Makes no changes to Rust or Python source code, dependencies, or existing matrix targets.\n\n### Validation\n\n- Verified that both `linux (ubuntu-22.04, riscv64)` and `musllinux (ubuntu-22.04, riscv64)` wheel builds succeed via `PyO3/maturin-action@v1`.\n- Built the release wheel and ran `pytest` (42/42), `mypy.stubtest`, Sphinx doctests (78/78), and the Sphinx HTML docs build on `linux/riscv64`.",
+    "candidate_tree": "30d7ddf7c1df87cdadbbdc9164a1fa2141c8b187",
+    "clean_tree": "0557acec968a86b64a4519989d59b72669ca0c33",
+    "commits": [
+      {
+        "message": "ci: build riscv64 wheels for manylinux and musllinux\n\nAdd riscv64 to the linux and musllinux build matrices in\n.github/workflows/distribute.yml using PyO3/maturin-action@v1 on\nubuntu-22.04, matching the existing non-x86 Linux cross-compilation\ntargets (aarch64, armv7, s390x, ppc64le).",
+        "tree": "0557acec968a86b64a4519989d59b72669ca0c33"
+      }
+    ],
+    "head": "445b1da3a4c298d4da0f3e5d3df8529b1dec36d2",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "c11fb2e65da6b62527c472d3e64456f1aac81a257d85a0c687c257fa963ebf17",
+    "text_digest": "8fc3b897e18b712753bdcc62c2113d23b5f96afe370f8145bfe7871162b1e439",
+    "title": "ci: build riscv64 wheels for manylinux and musllinux",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "c11fb2e65da6b62527c472d3e64456f1aac81a257d85a0c687c257fa963ebf17"
+  },
+  "evidence_id": "submission-rewrite-biscuit-auth--biscuit-python--89-r4-50914713678",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

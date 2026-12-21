@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "chia-network--chia_rs/32",
+  "data": {
+    "artifact": {
+      "artifact_id": 17486453032,
+      "run_id": "50914707248"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7ea4bdd098582a331f39bb34b1882e7b962e0e3d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Review comment 5008523737 (https://github.com/riseproject-upstreaming/chia_rs/pull/1#discussion_r5008523737) from `@luhenry` (`authority`): question asking whether integrating `build-wheels-riscv64` into `build-wheels` requires `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` first. Answered in `feedback_responses` with no code change.\n- CI run 50880853013 (https://github.com/riseproject-upstreaming/chia_rs/actions/runs/50880853013, `ci-1499392622-50880853013-1`): `.github/workflows/build-wheels.yml` passed on exact head `7ea4bdd098582a331f39bb34b1882e7b962e0e3d`. No repair required.\n\nResearch findings:\n- Inspected https://github.com/Chia-Network/build-images (`centos-pypa-rust-aarch64/Dockerfile` and `centos-pypa-rust-x86_64/Dockerfile`): each image is `FROM quay.io/pypa/manylinux_2_28_<arch>` plus `rustup-init` installed into `/root/.cargo/bin`. No `centos-pypa-rust-riscv64` directory or workflow exists, and `manylinux_2_28` does not exist for `riscv64`, so a `riscv64` equivalent would be based on `quay.io/pypa/manylinux_2_39_riscv64`.\n- Inspected `fork/.github/workflows/build-wheels.yml`: the `Build Linux with maturin` step runs `source $HOME/.cargo/env` and `rustup target add` inside `docker-url`, which assumes `rustup` is preinstalled in the image. After `docker run`, `build-wheels` runs `Chia-Network/actions/create-venv@main`, `activate-venv@main`, and `Install chia_rs wheel` on the host runner using Python from `Chia-Network/actions/setup-python@main`.\n- Inspected https://github.com/Chia-Network/actions (`setup-python/action.yml`): it invokes `actions/setup-python@v7` without a `mirror` input on GitHub-hosted/Blacksmith runners and falls back to building CPython from source with `pyenv` otherwise, so `ubuntu-24.04-riscv` either fails on `actions/python-versions` or builds Python from source.\n- `build-wheels` only install-tests the built wheel and does not run `pytest tests`, whereas `build-wheels-riscv64` runs `pytest tests` inside th [truncated: 54 more characters]",
+        "expected_head": "7ea4bdd098582a331f39bb34b1882e7b962e0e3d",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "No code change was made (question-only review feedback with passing CI run 50880853013), so no riscv64 reproduction or review loop was run."
+        ],
+        "validation_performed": [
+          "Inspected /tmp/gh-aw/agent/history.json, /tmp/gh-aw/agent/plan.json, and fork/.github/workflows/build-wheels.yml",
+          "Inspected Chia-Network/build-images (root, .github/workflows, centos-pypa-rust-aarch64/Dockerfile, centos-pypa-rust-x86_64/Dockerfile) via github-authenticated",
+          "Inspected Chia-Network/actions (setup-python/action.yml, clean-workspace/action.yml, create-venv/action.yml) via github-authenticated"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Confirmed CI run 50880853013 passed on 7ea4bdd098582a331f39bb34b1882e7b962e0e3d and the sole review feedback item (5008523737) is a technical question. Researched Chia-Network/build-images and Chia-Network/actions and returned a factual answer in feedback_responses with outcome no_change.",
+          "evidence": "Chia-Network/build-images centos-pypa-rust-{aarch64,x86_64}/Dockerfile (SHA fd27e341546b7647a21b29a2d40d94c540457d50, 71738618c0262fd69c67b17fc41c5b58dd18835a); Chia-Network/actions setup-python/action.yml (SHA 8b9f9f533cbccd12a35ce5bbdfd4074c64b30b40); CI run 50880853013 passed.",
+          "lesson": "Integrating riscv64 into build-wheels cleanly requires both a manylinux_2_39_riscv64+rustup image and riscv64 support in Chia-Network/actions/setup-python@main.",
+          "outcome": "adopted",
+          "title": "Answer owner question with no_change outcome"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task history, verified plan, development PR conversation, and fork/.github/workflows/build-wheels.yml",
+          "why": "Determine whether review comment 5008523737 asks for a code change or an answer, and confirm CI status."
+        },
+        {
+          "what": "Inspect Chia-Network/build-images and Chia-Network/actions via github-authenticated",
+          "why": "Verify what centos-pypa-rust-* images provide and what build-wheels requires on the host runner before answering."
+        }
+      ],
+      "contribution_id": "chia-network--chia_rs/32",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "b48e4447d69c6a7aa903457a7653ad5c65e0973680424ea69bdcb50de0f89ce4",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Answered owner question on development PR #1 (comment 5008523737) about integrating build-wheels-riscv64 into build-wheels and the need for centos-pypa-rust-riscv64; CI passed on head 7ea4bdd098582a331f39bb34b1882e7b962e0e3d, so delivered no_change.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Verify Chia-Network/build-images centos-pypa-rust-* contents and absence of riscv64 image",
+          "evidence": "Read root directory, .github/workflows, and both centos-pypa-rust Dockerfiles via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify Chia-Network/actions/setup-python@main behavior on riscv64 runners",
+          "evidence": "Read setup-python/action.yml via github-authenticated; uses actions/setup-python@v7 without mirror or pyenv fallback.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction and review loop",
+          "evidence": "Question-only no_change response with passing CI; no code change made.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "answered",
+    "verb": "answer_feedback",
+    "work": {
+      "dedupe_key": "chia-network--chia_rs/32@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:52:57.334794+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "50914707248"
+    }
+  },
+  "digests": {
+    "report": "eaceaa97cd17e361ba8163377d49e1aca87824108f9e9c5438b7ff861df5afb6"
+  },
+  "evidence_id": "report-chia-network--chia_rs--32-r6-50914707248",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Answered owner question on development PR #1 (comment 5008523737) about integrating build-wheels-riscv64 into build-wheels and the need for centos-pypa-rust-riscv64; CI passed on head 7ea4bdd098582a331f39bb34b1882e7b962e0e3d, so delivered no_change."
+}

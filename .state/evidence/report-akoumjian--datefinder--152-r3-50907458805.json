@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "artifact": {
+      "artifact_id": 17488805690,
+      "run_id": "50907458805"
+    },
+    "changed_files": [
+      ".github/workflows/release-candidate-validation.yml"
+    ],
+    "head_after": "06ce013b004d53914ea64057cd438a319b68ce59",
+    "head_before": "3359fe1a42d1644f0ed01844cb1b7112b28ff9d0",
+    "patch": {
+      "base": "3359fe1a42d1644f0ed01844cb1b7112b28ff9d0",
+      "head": "06ce013b004d53914ea64057cd438a319b68ce59",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/datefinder"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit f0ff0b3a to remove cancelled macos-latest and macos-14 entries from release-candidate-validation.yml, and commit 06ce013b to exclude (ubuntu-latest, 3.9) from package-install-smoke and set if: false on jobs.build in python-package.yml.",
+          "evidence": "YAML validation exited 0; linux/riscv64 wheel build + smoke + 91/91 non-tz_gettz pytest passed (log sha256 217e00c6d8e57b2231573fb0c285b11a4685f0b9e82557007a16242524cfb8b4); 3/3 independent reviewers returned OK.",
+          "lesson": "Separating Rule 3 cancelled-runner {debug} edits from owner-authorized pre-existing failure {debug} edits keeps the fork-only workflow diff minimal and cleanly droppable at submission rewrite.",
+          "outcome": "adopted",
+          "title": "Two separate fork-only {debug} workflow commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited history.json, owner decision on issue #152 (option 1), and all jobs of fork CI runs 50854129745 and 50854129363.",
+          "why": "Confirm the exact set of cancelled macOS runners and pre-existing failing jobs to disable on the fork without touching any riscv64 or passing jobs."
+        },
+        {
+          "what": "Appended {debug} commit f0ff0b3a disabling macos-latest and macos-14 in .github/workflows/release-candidate-validation.yml, and {debug} commit 06ce013b excluding (ubuntu-latest, 3.9) in release-candidate-validation.yml and setting if: false on build in python-package.yml.",
+          "why": "Implement Rule 3 and owner option 1 cleanly in separate workflow-only {debug} commits that are dropped at submission rewrite."
+        },
+        {
+          "what": "Built and tested the linux/riscv64 wheel in the pinned ubuntu-24.04-riscv container and ran a 1-round independent review loop with 3 fresh reviewers.",
+          "why": "Verify native riscv64 build/test health and satisfy the mandatory reproduction and review loop gates."
+        }
+      ],
+      "contribution_id": "akoumjian--datefinder/152",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "f94fb26f17324c6c87e0e775d28ed04a162a80cae27dddf11ce0c72dbc58ee5e",
+      "open_items": [
+        "Observe GitHub Actions development PR CI on head 06ce013b004d53914ea64057cd438a319b68ce59 after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9c31daa19b5a6c80f0383b6364e6ac0624e43df7706b38ac6ce8602224c4ed01"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/Rule 3). All 3 reviewers returned OK with no findings on series sha256 9c31daa19b5a6c80f0383b6364e6ac0624e43df7706b38ac6ce8602224c4ed01."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} workflow commits per owner authorization (option 1 on issue #152): f0ff0b3a disables the two cancelled macOS runners in release-candidate-validation.yml, and 06ce013b disables the five pre-existing failing jobs in release-candidate-validation.yml and python-package.yml while preserving all riscv64 and passing jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, wheel smoke test, and pytest (91/91 non-tz_gettz tests)",
+          "evidence": "docker run --platform linux/riscv64 exited 0; built datefinder-1.0.0-cp39-abi3-manylinux_2_34_riscv64.whl; riscv64 wheel smoke ok 2 1; 91 passed (log sha256 217e00c6d8e57b2231573fb0c285b11a4685f0b9e82557007a16242524cfb8b4).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on workflow files",
+          "evidence": "python3 yaml.safe_load passed on .github/workflows/python-package.yml, .github/workflows/release-candidate-validation.yml, and .github/workflows/python-build-artifacts.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 1-round review loop (3 fresh read-only reviewers)",
+          "evidence": "All 3 reviewers returned OK with 0 findings on series sha256 9c31daa19b5a6c80f0383b6364e6ac0624e43df7706b38ac6ce8602224c4ed01.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "akoumjian--datefinder/152@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50907458805"
+    }
+  },
+  "digests": {
+    "report": "a30a8ee6c883338a9578ab485e532096805c1b8a8d942ac4afb218efa31d9e8b"
+  },
+  "evidence_id": "report-akoumjian--datefinder--152-r3-50907458805",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} workflow commits per owner authorization (option 1 on issue #152): f0ff0b3a disables the two cancelled macOS runners in release-candidate-validation.yml, and 06ce013b disables the five pre-existing failing jobs in release-candidate-validation.yml and python-package.yml while preserving all riscv64 and passing jobs."
+}

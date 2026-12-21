@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17487818514,
+      "run_id": "50914703741"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "6ca2b31d8b45f4e314958c36a7e424b14fa39276",
+    "head_before": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+    "patch": {
+      "base": "d65bbd18bca3379057d1435fcd68abd04e91a5b7",
+      "head": "6ca2b31d8b45f4e314958c36a7e424b14fa39276",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a two-line YAML comment directly above CIBW_TEST_ENVIRONMENT_LINUX in .github/workflows/wheels.yml noting that the pypi.riseproject.dev extra index is temporary for riscv64 test wheels not yet on PyPI (currently NumPy: https://github.com/numpy/numpy/issues/30216), matching the comment style in .github/workflows/backport.yml.",
+          "evidence": "Verified pyproject.toml tests extras via github-authenticated (numpy/numpy#30216 open; cython/cython#7646 closed not_planned with pure-Python wheels on PyPI; HypothesisWorks/hypothesis#4815 closed completed with riscv64 wheels). PyYAML validation in pinned ubuntu-24.04-riscv container exited 0 (log SHA-256 829570af15aead08d98653b8bc97bb200e97b23fbf692ec5c5eb3cce6db8f684). 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "Confirming each test extra against upstream issues verified that NumPy is the sole dependency blocking removal of the temporary extra-index override.",
+          "outcome": "adopted",
+          "title": "Document NumPy issue reference above CIBW_TEST_ENVIRONMENT_LINUX"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified all gmpy2 test extras against upstream riscv64 PyPI wheel status and added a YAML comment above CIBW_TEST_ENVIRONMENT_LINUX in .github/workflows/wheels.yml.",
+          "why": "Upstream maintainer @skirpichev accepted Option 2 (keeping the pypi.riseproject.dev extra index for now) on gmpy2/gmpy2#739#issuecomment-7927771137 on condition that commentary with relevant project/issue references be added on that line."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 13,
+      "failures": [],
+      "history_digest": "de0a4853de6c4bfd2690f99b6d9b06174f1927fc2082aaf4fee2909ac95d8181",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7d750bb83afbf51d6b9d52d14f0ed720d80ad623b6561a2a501d7a60cc17f2cc"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed commit 6ca2b31d8b45f4e314958c36a7e424b14fa39276 (series SHA-256 7d750bb83afbf51d6b9d52d14f0ed720d80ad623b6561a2a501d7a60cc17f2cc) with 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions); all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended commit 6ca2b31d8b45f4e314958c36a7e424b14fa39276 to .github/workflows/wheels.yml on branch riscv64 adding a two-line comment above CIBW_TEST_ENVIRONMENT_LINUX referencing NumPy (https://github.com/numpy/numpy/issues/30216), addressing @skirpichev's feedback on gmpy2/gmpy2#739 (comment 7927771137). Validated YAML in the pinned ubuntu-24.04-riscv container and passed a 3-reviewer independent review loop cleanly.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream issue verification for test extras",
+          "evidence": "Checked numpy/numpy#30216 (open), cython/cython#7646 (closed not_planned; pure-Python wheel on PyPI), HypothesisWorks/hypothesis#4815 (closed completed; riscv64 wheels on PyPI).",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML validation of .github/workflows/wheels.yml in pinned ubuntu-24.04-riscv container",
+          "evidence": "docker run --platform linux/riscv64 exited 0: uname -m = riscv64, YAML parsed cleanly, matrix.os contains ubuntu-24.04-riscv, CIBW_TEST_ENVIRONMENT_LINUX intact (log SHA-256 829570af15aead08d98653b8bc97bb200e97b23fbf692ec5c5eb3cce6db8f684).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 on series SHA-256 7d750bb83afbf51d6b9d52d14f0ed720d80ad623b6561a2a501d7a60cc17f2cc: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR CI run on gmpy2/gmpy2#739",
+          "evidence": "Runs automatically on upstream PR after trusted push now that RISC-V GitHub Runners is installed on the gmpy2 organization.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r13:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:52:57.334794+00:00",
+      "revision": 13,
+      "task": "upstream_revision",
+      "worker_run_id": "50914703741"
+    }
+  },
+  "digests": {
+    "report": "51a00a9fa2b497c6bd3daaf106b985b4fef86402da9d65fcfe9f0d56b47bd76d"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r13-50914703741",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended commit 6ca2b31d8b45f4e314958c36a7e424b14fa39276 to .github/workflows/wheels.yml on branch riscv64 adding a two-line comment above CIBW_TEST_ENVIRONMENT_LINUX referencing NumPy (https://github.com/numpy/numpy/issues/30216), addressing @skirpichev's feedback on gmpy2/gmpy2#739 (comment 7927771137). Validated YAML in the pinned ubuntu-24.04-riscv container and passed a 3-reviewer independent review loop cleanly."
+}

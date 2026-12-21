@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T22:42:11.350280+00:00",
+  "cause": {
+    "id": "ci-1505798024-50873985810-1",
+    "type": "observation"
+  },
+  "contribution_id": "agronholm--cbor2/100",
+  "details": {
+    "clean_head": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "evidence_id": "ci-1505798024-50873985810-1",
+    "from_state": "handoff.preparing",
+    "head": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50916982038
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}

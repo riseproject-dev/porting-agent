@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "artifact": {
+      "artifact_id": 17487986597,
+      "run_id": "50914713678"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "69ab0d4ab01d0d7ecde44be5beb89d902ec69064",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "69ab0d4ab01d0d7ecde44be5beb89d902ec69064"
+      },
+      "series": {
+        "bytes": 1324,
+        "sha256": "c11fb2e65da6b62527c472d3e64456f1aac81a257d85a0c687c257fa963ebf17",
+        "text": "From 95304f922c7c20d4a55b1e8fa695161ce2ba7276 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 18:23:40 +0000\nSubject: [PATCH] ci: build riscv64 wheels for manylinux and musllinux\n\nAdd riscv64 to the linux and musllinux build matrices in\n.github/workflows/distribute.yml using PyO3/maturin-action@v1 on\nubuntu-22.04, matching the existing non-x86 Linux cross-compilation\ntargets (aarch64, armv7, s390x, ppc64le).\n---\n .github/workflows/distribute.yml | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/.github/workflows/distribute.yml b/.github/workflows/distribute.yml\nindex cf3463a..fe3242a 100644\n--- a/.github/workflows/distribute.yml\n+++ b/.github/workflows/distribute.yml\n@@ -35,6 +35,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-22.04\n             target: ppc64le\n+          - runner: ubuntu-22.04\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@v6\n       - uses: actions/setup-python@v6\n@@ -66,6 +68,8 @@ jobs:\n             target: aarch64\n           - runner: ubuntu-22.04\n             target: armv7\n+          - runner: ubuntu-22.04\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@v6\n       - uses: actions/setup-python@v6\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha b96271ebd3190a7a1674a20dabc0d5c8608a8c02 and cherry-picked the sole non-debug commit 9087c4ef1fc632290aad9481e0d40d4e10088331, dropping both fork-only {debug} commits (a525b3bc80624f483e54e01166a6fe7a739fcfb0 and 69ab0d4ab01d0d7ecde44be5beb89d902ec69064). Kept the commit subject and body (already compliant with commit_rules and commit_conventions) and drafted a concise PR title/body matching recent CI PRs (#26, #42, #57, #67).",
+          "evidence": "rewrite HEAD 95304f922c7c20d4a55b1e8fa695161ce2ba7276 tree 0557acec968a86b64a55b1e8fa695161ce2ba7276 == 9087c4ef1fc632290aad9481e0d40d4e10088331^{tree}; patches.mbox sha256 c11fb2e65da6b62527c472d3e64456f1aac81a257d85a0c687c257fa963ebf17; text_digest 8fc3b897e18b712753bdcc62c2113d23b5f96afe370f8145bfe7871162b1e439; 3/3 reviewers OK/OK with notes.",
+          "lesson": "Keeping the approved non-debug commit message and verifying tree hash equality guarantees zero unintended diffs while meeting all commit rules.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshape non-debug commits on base_sha into branch rewrite and prepare upstream PR text",
+          "why": "Prepare an upstream-ready single-commit series and PR description for eclipse-biscuit/biscuit-python with fork-only {debug} commits removed and exact tree fidelity preserved."
+        }
+      ],
+      "contribution_id": "biscuit-auth--biscuit-python/89",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "c606a6287396b9b2c799c8e327c68973e6ac3b3734874f8d73b0f759dfbb502b",
+      "open_items": [
+        "Upstream eclipse-biscuit/biscuit-python enforces Eclipse Contributor Agreement (ECA) verification matching the commit author email (CONTRIBUTING.md); the publishing operator should ensure the submitting identity and commit author email satisfy ECA requirements."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "CONTRIBUTING.md requires matching the Eclipse account email with the Git commit author email; the commit author email is 359135081+riseproject-upstreaming[bot]@users.noreply.github.com.",
+            "resolution": "No rewrite change needed (honest attribution preserved); noted in open_items and proposal expectations for the publishing operator.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Eclipse Contributor Agreement (ECA) author-email requirement for upstream publication"
+          }
+        ],
+        "round_digests": [
+          "c11fb2e65da6b62527c472d3e64456f1aac81a257d85a0c687c257fa963ebf17"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers covering commit conventions, PR title/description accuracy, and tree/scope fidelity. Two returned OK with no findings and one returned OK with notes (1 P2 operational note about ECA verification). Zero P0 or P1 findings; series and PR text delivered unchanged.",
+        "text_digest": "8fc3b897e18b712753bdcc62c2113d23b5f96afe370f8145bfe7871162b1e439"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the single non-debug commit from the approved riscv64 series on base_sha (dropping both fork-only {debug} commits), drafted the upstream PR title and description matching eclipse-biscuit/biscuit-python conventions, and passed 1 round of 3-reviewer review loop with zero P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree hash equality between rewrite HEAD and approved non-debug commit",
+          "evidence": "git -C fork rev-parse rewrite^{tree} and 9087c4ef1fc632290aad9481e0d40d4e10088331^{tree} both equal 0557acec968a86b64a55b1e8fa695161ce2ba7276.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit count, format-patch digest, and text_digest consistency",
+          "evidence": "1 commit in porting-out/patches.mbox (sha256 c11fb2e65da6b62527c472d3e64456f1aac81a257d85a0c687c257fa963ebf17); proposal title+body sha256 matches text.md (8fc3b897e18b712753bdcc62c2113d23b5f96afe370f8145bfe7871162b1e439).",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent submission_rewrite review loop (Round 1)",
+          "evidence": "All 3 fresh reviewers completed (2 OK, 1 OK with notes; 0 P0, 0 P1, 1 P2 operator note on ECA).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "biscuit-auth--biscuit-python/89@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:52:57.334794+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "50914713678"
+    }
+  },
+  "digests": {
+    "report": "cb175834fafb26baa06f0a8035830528b4391d5483624a67595bd5671f651ade"
+  },
+  "evidence_id": "report-biscuit-auth--biscuit-python--89-r4-50914713678",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the single non-debug commit from the approved riscv64 series on base_sha (dropping both fork-only {debug} commits), drafted the upstream PR title and description matching eclipse-biscuit/biscuit-python conventions, and passed 1 round of 3-reviewer review loop with zero P0/P1 findings."
+}

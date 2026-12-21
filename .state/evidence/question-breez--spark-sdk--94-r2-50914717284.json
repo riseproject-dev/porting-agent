@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the three secret-dependent integration test jobs failing on the credentialless fork `riseproject-upstreaming/spark-sdk`?\n\nOn https://github.com/riseproject-upstreaming/spark-sdk/commit/76a4f96c30859ea3d16936bc0e81e327a06be57d, `Build riscv64gc-unknown-linux-gnu` passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587876, and `Lint`, `Clippy`, `Test`, `WASM binding tests`, `Wasm clippy`, `Wasm test`, `Flutter (ubuntu-latest)`, and all Linux `Docs` jobs passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953.\n\nTwo unrelated failure classes remain on the fork:\n- Four `macos-latest` jobs cancelled (`no_runner`: `Flutter (macos-latest)`, `iOS CocoaPods compile`, `Docs / swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953; `swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587758), which Rule 3 allows disabling in a `{debug}` commit.\n- Three secret-dependent jobs that pass upstream (https://github.com/breez/spark-sdk/actions/runs/50882088947, https://github.com/breez/spark-sdk/actions/runs/50897970497) but fail without `FAUCET_*`/`RECOVERY_TEST_*` secrets: `Breez integration tests` and `Rust CLI binding tests` (`401 Unauthorized`; unset secrets expand to `\"\"` and `engine.rs` skips only when unset) in `ci.yaml`, plus `kotlin-multiplatform` in `cli-ci.yml`. Rule 3/Rule 5 forbid disabling them without authorization.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `macos-latest` jobs plus `breez-test`, `cli-itest`, and `Run binding scenarios` (`cli-ci.yml`) so fork CI passes.\n2. Accept https://github.com/riseproject-upstreaming/spark-sdk/commit/213678774abad1bb5877ca65cbc93c7edcb50b26 without green fork integration tests.\n3. Park the contribution.\n\nRecommendation: Option 1. `{debug}` commits are dropped before submission and let fork PR CI validate all remaining checks.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "breez--spark-sdk/94@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50914717284"
+    }
+  },
+  "evidence_id": "question-breez--spark-sdk--94-r2-50914717284",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the three secret-dependent integration test jobs failing on the credentialless fork `riseproject-upstreaming/spark-sdk`?\n\nOn https://github.com/riseproject-upstreaming/spark-sdk/commit/76a4f96c30859ea3d16936bc0e81e327a06be57d, `Build riscv64gc-unknown-linux-gnu` passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587876, and `Lint`, `Clippy`, `Test`, `WASM binding tests`, `Wasm clippy`, `Wasm test`, `Flutter (ubuntu-latest)`, and all Linux `Docs` jobs passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953.\n\nTwo unrelated failure classes remain on the fork:\n- Four `macos-latest` jobs cancelled (`no_runner`: `Flutter (macos-latest)`, `iOS CocoaPods compile`, `Docs / swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953; `swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587758), which Rule 3 allows disabling in a `{debug}` commit.\n- Three secret-dependent jobs that pass upstream (https://github.com/breez/spark-sdk/actions/runs/50882088947, https://github.com/breez/spark-sdk/actions/runs/50897970497) but fail without `FAUCET_*`/`RECOVERY_TEST_*` secrets: `Breez integration tests` and `Rust CLI binding tests` (`401 Unauthorized`; unset secrets expand to `\"\"` and `engine.rs` skips only when unset) in `ci.yaml`, plus `kotlin-multiplatform` in `cli-ci.yml`. Rule 3/Rule 5 forbid disabling them without authorization.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `macos-latest` jobs plus `breez-test`, `cli-itest`, and `Run binding scenarios` (`cli-ci.yml`) so fork CI passes.\n2. Accept https://github.com/riseproject-upstreaming/spark-sdk/commit/213678774abad1bb5877ca65cbc93c7edcb50b26 without green fork integration tests.\n3. Park the contribution.\n\nRecommendation: Option 1. `{debug}` commits are dropped before submission and let fork PR CI validate all remaining checks."
+}

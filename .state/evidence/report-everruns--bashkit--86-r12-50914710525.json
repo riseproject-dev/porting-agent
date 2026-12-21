@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "artifact": {
+      "artifact_id": 17486899473,
+      "run_id": "50914710525"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of reason_ids constraints:\n\n1. `review-1146339724-3156-7928134159` (https://github.com/everruns/bashkit/pull/3156#issuecomment-7928134159, authored by `@chaliy`, `trust: untrusted_upstream_maintainer`): Upstream maintainer `@chaliy` answered `@luhenry`'s question from https://github.com/everruns/bashkit/pull/3156#issuecomment-7910866553, stating: \"Thanks! No need, we write the CHANGELOG during release prep. Pinning looks good.\" Both earlier asks from https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451 are now resolved: (a) commit https://github.com/riseproject-upstreaming/bashkit/commit/0a615fed4a668a0b35373b224cf4442cf4a33f13 already pinned the `actions/setup-python` mirror URL for `ubuntu-24.04-riscv` in `.github/workflows/publish-python.yml` to commit SHA `39e9573011622553eeb2c0a791602ab3b551d5d8`, which `@chaliy` explicitly approved; and (b) `@chaliy` waived the `CHANGELOG.md` entry. No change is requested. Verified by reading `/tmp/gh-aw/agent/history.json` and live comments, reviews, review comments, and check runs on https://github.com/everruns/bashkit/pull/3156 via `github-authenticated` (3 comments total, 0 reviews, 0 review threads, 80/82 check runs succeeded, 1 skipped, 1 in progress, 0 failed).\n\n2. `ci-1499901076-50121345415-1` (`.github/workflows/windows-signing.yml` run 50121345415 attempt 1): Passed; no CI failure to repair.\n\n3. `plan-everruns--bashkit--86-r0` (https://raw.githubusercontent.com/riseproject-dev/porting-agent/82afb919409bc39100fe755bcac5ba671e4119d5/.state/evidence/plan-everruns--bashkit--86-r0.json): The committed series `8a7f29ac306c39c9e981ab259b8f9d243923a89a..0a615fed4a668a0b35373b224cf4442cf4a33f13` on `riscv64` already satisfies the plan's path coverage (`.github/workflows/publish-python.yml`, `knowledge/runtimes/python-package.md`, `crates/bashkit-python/README.md`) and passes workflow parity, OKF, doc-link, and CI/release unit tests in the `linux/riscv64` reproduction container.\n\nBecause no code or d [truncated: 223 more characters]",
+        "expected_head": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full Rust/maturin wheel build and pytest suite were not re-run because no files were modified since accepted commit 0a615fed4a668a0b35373b224cf4442cf4a33f13.",
+          "Review loop was not run because operation is none and no series is delivered."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/history.json, and /tmp/gh-aw/agent/reproduction-image.",
+          "Verified comments, reviews, review threads, and all 82 check runs on https://github.com/everruns/bashkit/pull/3156 via github-authenticated (3 comments ending at 7928134159, 0 reviews, 0 review threads, 80 succeeded, 1 skipped, 1 in progress, 0 failed).",
+          "Verified ./fork HEAD is 0a615fed4a668a0b35373b224cf4442cf4a33f13 with a clean working tree.",
+          "Ran uname -m, scripts/check_workflow_parity.py, scripts/check_okf.py, and scripts/check_doc_links.py in the linux/riscv64 reproduction container (exit 0, log sha256 dda3956b1eafd20592de9e970ec705c6aa25b7eb18ed6e69fc915f9f09ae0f60).",
+          "Ran 47 unit tests in scripts/tests/test_ci_supply_chain.py, test_check_workflow_parity.py, test_release_security.py, and test_release_workflow.py in the linux/riscv64 reproduction container (exit 0, 47/47 OK, log sha256 fc238980e29872a1b0865d8eadc5e007103d59fefe76ee67453e7966ca265973)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Did not modify ./fork because comment 7928134159 on everruns/bashkit#3156 from upstream maintainer chaliy explicitly waived the CHANGELOG.md entry ('No need, we write the CHANGELOG during release prep') and approved the mirror commit SHA pinning from 0a615fed ('Pinning looks good').",
+          "evidence": "everruns/bashkit#3156 has 3 comments (latest 7928134159), 0 reviews, 0 review threads, 80/82 check runs succeeded (1 skipped, 1 in_progress, 0 failed); linux/riscv64 container checks exit 0 (sha256 dda3956b1eafd20592de9e970ec705c6aa25b7eb18ed6e69fc915f9f09ae0f60) and 47/47 CI/release unit tests exit 0 (sha256 fc238980e29872a1b0865d8eadc5e007103d59fefe76ee67453e7966ca265973).",
+          "lesson": "When upstream maintainer feedback confirms all prior review items are satisfied and requests no further changes, return no_change with verified riscv64 reproduction evidence.",
+          "outcome": "adopted",
+          "title": "Return no_change because upstream maintainer confirmed no further changes are needed"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, ./fork HEAD (0a615fed4a668a0b35373b224cf4442cf4a33f13), and live comments, reviews, review threads, and all 82 check runs on everruns/bashkit#3156.",
+          "why": "Confirm whether triggering comment 7928134159 or any newer upstream activity or CI failure requires a code change."
+        },
+        {
+          "what": "Validated the unchanged riscv64 branch in the linux/riscv64 reproduction container (workflow parity, OKF, doc links, and 47 CI/release unit tests).",
+          "why": "Confirm the branch remains healthy and satisfy the mandatory linux/riscv64 reproduction gate for a no_change Result."
+        }
+      ],
+      "contribution_id": "everruns--bashkit/86",
+      "expected_revision": 12,
+      "failures": [],
+      "history_digest": "17170f0a130da771c13f231de048435e9f18a85abf3af33b89d0f7495082b5a2",
+      "open_items": [
+        "Upstream PR https://github.com/everruns/bashkit/pull/3156 has all maintainer review feedback resolved and awaits maintainer approval and merge."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Returned no_change with operation none on branch riscv64 (head 0a615fed4a668a0b35373b224cf4442cf4a33f13). Upstream maintainer chaliy confirmed in everruns/bashkit#3156 comment 7928134159 that no CHANGELOG.md entry is needed and that the mirror commit SHA pinning in 0a615fed looks good; no code changes are requested and no CI checks failed.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "GitHub API read of PR details, comments, reviews, review threads, and 82 check runs on everruns/bashkit#3156",
+          "evidence": "3 comments ending at 7928134159 (chaliy), 0 reviews, 0 review threads, 80 succeeded, 1 skipped, 1 in_progress, 0 failed",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container uname -m, check_workflow_parity.py, check_okf.py, check_doc_links.py",
+          "evidence": "exit 0, uname=riscv64, log sha256 dda3956b1eafd20592de9e970ec705c6aa25b7eb18ed6e69fc915f9f09ae0f60",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container CI supply-chain, workflow parity, and release security/workflow unit tests (47 tests)",
+          "evidence": "exit 0, 47/47 OK, log sha256 fc238980e29872a1b0865d8eadc5e007103d59fefe76ee67453e7966ca265973",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "everruns--bashkit/86@g0.r12:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:52:57.334794+00:00",
+      "revision": 12,
+      "task": "upstream_revision",
+      "worker_run_id": "50914710525"
+    }
+  },
+  "digests": {
+    "report": "0cb91c0e6c7f01893ab8150de14b94c1a0052f25d67962ef27d9cedcdc943418"
+  },
+  "evidence_id": "report-everruns--bashkit--86-r12-50914710525",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Returned no_change with operation none on branch riscv64 (head 0a615fed4a668a0b35373b224cf4442cf4a33f13). Upstream maintainer chaliy confirmed in everruns/bashkit#3156 comment 7928134159 that no CHANGELOG.md entry is needed and that the mirror commit SHA pinning in 0a615fed looks good; no code changes are requested and no CI checks failed."
+}

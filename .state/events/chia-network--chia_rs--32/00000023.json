@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T22:42:11.350280+00:00",
+  "cause": {
+    "id": "50914707248",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--chia_rs/32",
+  "details": {
+    "answered": [
+      5008523737
+    ],
+    "from_state": "development.agent_running",
+    "reason": "Checklist:\n- Review comment 5008523737 (https://github.com/riseproject-upstreaming/chia_rs/pull/1#discussion_r5008523737) from `@luhenry` (`authority`): question asking whether integrating `build-wheels-riscv64` into `build-wheels` requires `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` first. Answered in `feedback_responses` with no code change.\n- CI run 50880853013 (https://github.com/riseproject-upstreaming/chia_rs/actions/runs/50880853013, `ci-1499392622-50880853013-1`): `.gith",
+    "report_evidence_id": "report-chia-network--chia_rs--32-r6-50914707248",
+    "result_status": "answered",
+    "to_state": "development.waiting_ci",
+    "verb": "answer_feedback"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "answer_feedback",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50916982038
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

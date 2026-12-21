@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-21T22:42:11.350280+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "artifact": {
+      "artifact_id": 17487213019,
+      "run_id": "50914717284"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the three secret-dependent integration test jobs failing on the credentialless fork `riseproject-upstreaming/spark-sdk`?\n\nOn https://github.com/riseproject-upstreaming/spark-sdk/commit/76a4f96c30859ea3d16936bc0e81e327a06be57d, `Build riscv64gc-unknown-linux-gnu` passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587876, and `Lint`, `Clippy`, `Test`, `WASM binding tests`, `Wasm clippy`, `Wasm test`, `Flutter (ubuntu-latest)`, and all Linux `Docs` jobs passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953.\n\nTwo unrelated failure classes remain on the fork:\n- Four `macos-latest` jobs cancelled (`no_runner`: `Flutter (macos-latest)`, `iOS CocoaPods compile`, `Docs / swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953; `swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587758), which Rule 3 allows disabling in a `{debug}` commit.\n- Three secret-dependent jobs that pass upstream (https://github.com/breez/spark-sdk/actions/runs/50882088947, https://github.com/breez/spark-sdk/actions/runs/50897970497) but fail without `FAUCET_*`/`RECOVERY_TEST_*` secrets: `Breez integration tests` and `Rust CLI binding tests` (`401 Unauthorized`; unset secrets expand to `\"\"` and `engine.rs` skips only when unset) in `ci.yaml`, plus `kotlin-multiplatform` in `cli-ci.yml`. Rule 3/Rule 5 forbid disabling them without authorization.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `macos-latest` jobs plus `breez-test`, `cli-itest`, and `Run binding scenarios` (`cli-ci.yml`) so fork CI passes.\n2. Accept https://github.com/riseproject-upstreaming/spark-sdk/commit/213678774abad1bb5877ca65cbc93c7edcb50b26 without green fork integration tests.\n3. Park the contribution.\n\nRecommendation: Option 1. `{debug}` commits are dropped before submission and let fork PR CI validate all remaining checks.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Fork repository riseproject-upstreaming/spark-sdk has no repository secrets (FAUCET_USERNAME, FAUCET_PASSWORD, RECOVERY_TEST_MNEMONIC_V2, RECOVERY_TEST_EXPECTED_PAYMENTS_V2), causing Breez integration tests, Rust CLI binding tests, and kotlin-multiplatform to fail with 401 Unauthorized / missing credentials while passing upstream.",
+          "Four macos-latest jobs (Flutter (macos-latest), iOS CocoaPods compile, Docs / swift, swift) were cancelled with cause no_runner on the fork."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the three secret-dependent integration test jobs failing on the credentialless fork `riseproject-upstreaming/spark-sdk`?\n\nOn https://github.com/riseproject-upstreaming/spark-sdk/commit/76a4f96c30859ea3d16936bc0e81e327a06be57d, `Build riscv64gc-unknown-linux-gnu` passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587876, and `Lint`, `Clippy`, `Test`, `WASM binding tests`, `Wasm clippy`, `Wasm test`, `Flutter (ubuntu-latest)`, and all Linux `Docs` jobs passed in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953.\n\nTwo unrelated failure classes remain on the fork:\n- Four `macos-latest` jobs cancelled (`no_runner`: `Flutter (macos-latest)`, `iOS CocoaPods compile`, `Docs / swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953; `swift` in https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587758), which Rule 3 allows disabling in a `{debug}` commit.\n- Three secret-dependent jobs that pass upstream (https://github.com/breez/spark-sdk/actions/runs/50882088947, https://github.com/breez/spark-sdk/actions/runs/50897970497) but fail without `FAUCET_*`/`RECOVERY_TEST_*` secrets: `Breez integration tests` and `Rust CLI binding tests` (`401 Unauthorized`; unset secrets expand to `\"\"` and `engine.rs` skips only when unset) in `ci.yaml`, plus `kotlin-multiplatform` in `cli-ci.yml`. Rule 3/Rule 5 forbid disabling them without authorization.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `macos-latest` jobs plus `breez-test`, `cli-itest`, and `Run binding scenarios` (`cli-ci.yml`) so fork CI passes.\n2. Accept https://github.com/riseproject-upstreaming/spark-sdk/commit/213678774abad1bb5877ca65cbc93c7edcb50b26 without green fork integration tests.\n3. Park the contribution.\n\nRecommendation: Option 1. `{debug}` commits are dropped before submission and let fork PR CI validate all remaining checks.",
+        "expected_head": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push a {debug} commit disabling macos-latest runners alone, because fork PR CI would still fail on the three secret-dependent integration test jobs without human authorization.",
+          "Did not run authenticated regtest faucet integration tests (breez-itest, cli-itest, kotlin-itest), which require upstream-only repository secrets."
+        ],
+        "validation_performed": [
+          "Verified build-bindings-linux.yml run https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587876 passed all 3 Linux targets including Build riscv64gc-unknown-linux-gnu (artifact bindings-riscv64gc-unknown-linux-gnu, 15.76 MB).",
+          "Inspected ci.yaml run https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953, cli-ci.yml run https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587758, and upstream passing runs https://github.com/breez/spark-sdk/actions/runs/50882088947 and https://github.com/breez/spark-sdk/actions/runs/50897970497.",
+          "Confirmed in fork/crates/breez-sdk/cli/tests/harness/engine.rs:40 that FAUCET_USERNAME is only skipped on Err (unset), whereas GitHub Actions passes unset secrets as empty string '', causing 401 Unauthorized on fork PRs; confirmed breez-test requires FAUCET_USERNAME/FAUCET_PASSWORD and RECOVERY_TEST_* secrets.",
+          "Verified linux/riscv64 reproduction container (uname -m == riscv64) and YAML syntax of all five workflow files (exit 0, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-breez--spark-sdk--94-r2-50914717284",
+    "report": {
+      "approaches": [
+        {
+          "description": "Checked all three fork workflow runs on 76a4f96c against upstream ci.yaml (50882088947) and cli-ci.yml (50897970497) and inspected ci.yaml, cli-ci.yml, docs-ci.yml, Makefile, and crates/breez-sdk/cli/tests/harness/engine.rs.",
+          "evidence": "build-bindings-linux.yml run 50893587876 passed all 3 Linux targets including riscv64gc-unknown-linux-gnu. The 4 cancelled macos-latest jobs have cause no_runner. The 3 failing jobs (Breez integration tests, Rust CLI binding tests, kotlin-multiplatform) pass upstream but fail on the credentialless fork due to missing FAUCET_USERNAME/FAUCET_PASSWORD and RECOVERY_TEST_* secrets (401 Unauthorized; engine.rs:40 checks is_err() rather than non-empty).",
+          "lesson": "Disabling only macos-latest runners would still leave fork PR CI red on secret-dependent jobs that Rule 3/Rule 5 forbid disabling without human authorization; escalate with needs_clarification.",
+          "outcome": "adopted",
+          "title": "Causal triage of fork CI failures and upstream comparison"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing and cancelled jobs in fork CI runs 50893587953 (ci.yaml), 50893587758 (cli-ci.yml), and 50893587876 (build-bindings-linux.yml)",
+          "why": "Determine whether any failure is caused by the riscv64 series or can be resolved under Rule 3 within scope"
+        },
+        {
+          "what": "Cross-check failing jobs against upstream breez/spark-sdk CI runs and test harness source code",
+          "why": "Verify whether the failing jobs pass upstream and why Rust CLI scenarios did not soft-skip on the fork"
+        }
+      ],
+      "contribution_id": "breez--spark-sdk/94",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "ci.yaml run 50893587953 and cli-ci.yml run 50893587758 failed with faucet request 401 Unauthorized / missing recovery mnemonic because riseproject-upstreaming/spark-sdk has no secrets; same jobs pass upstream (runs 50882088947 and 50897970497).",
+          "what": "Breez integration tests, Rust CLI binding tests, and kotlin-multiplatform failed on credentialless fork"
+        },
+        {
+          "evidence": "Flutter (macos-latest), iOS CocoaPods compile, Docs / swift in run 50893587953, and swift in run 50893587758.",
+          "what": "Four macos-latest jobs cancelled with cause no_runner"
+        }
+      ],
+      "history_digest": "e7692ec6f4ec11ca38cb3b84bcbaa6e9c3da8478ed94c46415759f6d39902e60",
+      "open_items": [
+        "Await human decision on whether to authorize a fork-only {debug} commit disabling both the macos-latest jobs and the three secret-dependent integration test jobs/steps, or proceed directly with the validated series."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI failures on head 76a4f96c: Build riscv64gc-unknown-linux-gnu and all non-secret Linux jobs passed, while 4 macos-latest jobs cancelled (no_runner) and 3 secret-dependent integration test jobs failed with 401 Unauthorized / missing secrets. Requested human decision via needs_clarification.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork build-bindings-linux.yml cross-compilation on ubuntu-22.04",
+          "evidence": "https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587876 (Build riscv64gc-unknown-linux-gnu succeeded, artifact bindings-riscv64gc-unknown-linux-gnu 15.76 MB)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork ci.yaml non-secret Linux jobs (Lint, Clippy, Test, WASM, Flutter ubuntu-latest, Docs Linux)",
+          "evidence": "https://github.com/riseproject-upstreaming/spark-sdk/actions/runs/50893587953",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of workflow files in linux/riscv64 reproduction container",
+          "evidence": "uname -m == riscv64, exit 0, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "breez--spark-sdk/94@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:52:57.334794+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50914717284"
+    }
+  },
+  "digests": {
+    "report": "f19936cf75e136402d070f22b31da65563769f586489e0923cbfaeedd2bf5916"
+  },
+  "evidence_id": "report-breez--spark-sdk--94-r2-50914717284",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI failures on head 76a4f96c: Build riscv64gc-unknown-linux-gnu and all non-secret Linux jobs passed, while 4 macos-latest jobs cancelled (no_runner) and 3 secret-dependent integration test jobs failed with 401 Unauthorized / missing secrets. Requested human decision via needs_clarification."
+}

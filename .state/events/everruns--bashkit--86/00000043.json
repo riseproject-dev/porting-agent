@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T22:42:11.350280+00:00",
+  "cause": {
+    "id": "50914710525",
+    "type": "result"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of reason_ids constraints:\n\n1. `review-1146339724-3156-7928134159` (https://github.com/everruns/bashkit/pull/3156#issuecomment-7928134159, authored by `@chaliy`, `trust: untrusted_upstream_maintainer`): Upstream maintainer `@chaliy` answered `@luhenry`'s question from https://github.com/everruns/bashkit/pull/3156#issuecomment-7910866553, stating: \"Thanks! No need, we write the CHANGELOG during release prep. Pinning looks good.\" Both earlier asks from https://github.com/everruns/bashkit",
+    "report_evidence_id": "report-everruns--bashkit--86-r12-50914710525",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50916982038
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
