@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-21T18:01:25.039136+00:00",
+  "cause": {
+    "id": "ci-1505758542-50837714638-1",
+    "type": "observation"
+  },
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build unicode wheels  auto64 on macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Build unicode wheels  universal2 on macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.10 on macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.12 on macos-15"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.15 on macos-15"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.13 on macos-15"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.10 on macos-15"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.14 on macos-15"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.11 on macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests 3.14 on macos-26"
+      }
+    ],
+    "evidence_id": "ci-1505758542-50837714638-1",
+    "from_state": "development.waiting_ci",
+    "head": "460a242926374b9028e2242601fd22c548fd9e03",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50863890810
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

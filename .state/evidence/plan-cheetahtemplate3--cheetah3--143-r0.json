@@ -1,0 +1,745 @@
+{
+  "collected_at": "2026-12-21T18:01:25.039136+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "conda-incubator/setup-miniconda",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v5"
+            },
+            {
+              "name": "uraimo/run-on-arch-action",
+              "version": "v3"
+            },
+            {
+              "name": "ncipollo/release-action",
+              "version": "v1"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    env:\n      not_in_conda: \"['3.15']\"\n      not_in_aarch64: \"['=3.9[build=*_pypy]']\"\n\n    strategy:\n      matrix:\n        os: [ubuntu-latest, macos-latest, windows-latest]\n        python-version: [\"2.7\", \"3.6\", \"3.7\", \"3.8\", \"3.9\", \"3.10\", \"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\", \"=3.9[build=*_pypy]\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/test-publish.yaml",
+          "proposed_change": "--- a/.github/workflows/test-publish.yaml\n+++ b/.github/workflows/test-publish.yaml\n@@ -10,6 +10,7 @@ jobs:\n     env:\n       not_in_conda: \"['3.15']\"\n       not_in_aarch64: \"['=3.9[build=*_pypy]']\"\n+      not_in_riscv64: \"['2.7', '3.6', '3.7', '3.8', '3.15', '=3.9[build=*_pypy]']\"\n@@ -161,6 +162,25 @@ jobs:\n+      - name: Build and test wheel on Linux/riscv64\n+        uses: uraimo/run-on-arch-action@v3\n+        with:\n+          arch: riscv64\n+          distro: ubuntu22.04\n+          env: |\n+            PY_VER: \"${{ matrix.python-version }}\"\n+            RUNNER_OS: ${{ runner.os }}\n+            NO_UPLOAD: \"1\"\n+          install: |\n+            apt-get update -q -y && apt-get install -q -y curl gcc patchelf\n+          run: |\n+            # Install Miniforge3-Linux-riscv64.sh, create py$pyv env, test & run devscripts/CI/ghactions-release\n+        if: ${{ !contains(fromJSON(env.not_in_riscv64), matrix.python-version) && runner.os == 'Linux' }}\n+      - name: Publish Linux/riscv64 wheel to PyPI\n+        run: twine upload --disable-progress-bar --skip-existing dist/*riscv64*.whl\n+        env:\n+          TWINE_USERNAME: ${{ secrets.TWINE_USERNAME }}\n+          TWINE_PASSWORD: ${{ secrets.TWINE_PASSWORD }}\n+        if: ${{ !contains(fromJSON(env.not_in_riscv64), matrix.python-version) && runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/') }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "conda-incubator/setup-miniconda",
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI(GHActions): Build and publish wheels on Linux/aarch64",
+          "CI(GHActions): Install Python 3.15 using `setup-python`",
+          "Build(release): Fix `auditwheel` calls",
+          "Tests(GHActions): Skip tests under PyPy on w32",
+          "Docs(news): Minor restructure"
+        ],
+        "observations": "Commits strongly favor Title-Cased category prefixes with optional parenthesized scope (`CI(GHActions):`, `Build(release):`, `Docs(news):`, `Tests(GHActions):`), followed by a capitalized imperative summary without a trailing period (98/100 capitalized, 99/100 no trailing period, 1/100 `Signed-off-by:`, 60/100 include a short explanatory body). `@phdru` merges PRs as regular merge commits into `next` (`Merge branch 'pr/N' into next`) and then merges `next` into `master`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 75,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI(GHActions):",
+            "Build(release):",
+            "Build(devscripts):",
+            "Build:",
+            "Tests(GHActions):",
+            "Docs(news):",
+            "Docs:",
+            "Fix(...):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "54b30781ec..832fabdef3 (100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`54b30781ec..832fabdef3`) on `master`, including 15 commits touching `.github/workflows/test-publish.yaml` and `devscripts/CI/ghactions-release`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/commits/832fabdef3d337e692e1d3a22d9630d3d02a2d91"
+          }
+        ],
+        "title_lengths": {
+          "max": 74,
+          "median": 42,
+          "p90": 61
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/developers.rst",
+            "summary": "Explains that development happens on `next` (with bugfix backports on `maint`) before merging to `master`, that all tests must pass in GitHub Actions, and that bugs/PRs are tracked on GitHub.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/developers.rst"
+          },
+          {
+            "path": "docs/dev_guide/patching.rst",
+            "summary": "Describes Cheetah's module layout, running `cheetah test` and `tox`, writing regression tests, and updating `docs/news.rst` with changes.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/dev_guide/patching.rst"
+          }
+        ],
+        "instructions": [
+          "Run the test suite (`cheetah test` / `tox`) and ensure all supported Python versions pass.",
+          "Update `docs/news.rst` under `Development (master)` with a concise bullet describing the change.",
+          "Note the `next` vs `master` branch model when opening upstream PRs (PR `#89` targeted `master` with an explanation when `master` had a CI fix ahead of `next`).",
+          "Keep flake8 clean (`setup.cfg` ignores W503, W605); no CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "docs/developers.rst",
+          "docs/dev_guide/patching.rst",
+          "devscripts/RELEASE-CHECKLIST"
+        ],
+        "sources": [
+          {
+            "finding": "Documents GitHub PR workflow, `next`/`maint`/`master` branch model, and GitHub Actions test gating.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/developers.rst"
+          },
+          {
+            "finding": "Documents running `cheetah test` / `tox`, adding tests, and updating `docs/news.rst`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/dev_guide/patching.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "CheetahTemplate3/.github/"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only the `workflows/` directory; no pull request template exists in the repository or in `CheetahTemplate3/.github`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/tree/832fabdef3d337e692e1d3a22d9630d3d02a2d91/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Preserve all existing CI jobs across Python 2.7, 3.6-3.15, PyPy, Linux, macOS, and Windows without regressions.",
+          "Verify that `auditwheel` produces proper `manylinux_*_riscv64` wheel tags and does not break `x86_64` or `aarch64` repair.",
+          "Include a `CI:` bullet in `docs/news.rst` under `Development (master)`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test-publish.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep existing Python 2.7 and 3.6-3.15 jobs green, match the established workflow structure, and produce valid manylinux-tagged wheels.",
+                "login": "phdru",
+                "review_urls": [
+                  "https://github.com/CheetahTemplate3/cheetah3/pull/36",
+                  "https://github.com/CheetahTemplate3/cheetah3/pull/89"
+                ],
+                "role": "Sole active maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "devscripts/CI/ghactions-release",
+            "reviewers": [
+              {
+                "expectations": "Preserve Python 2.7 and Linux/x86_64/aarch64/macOS release behavior (including `setuptools<77`, `twine<6`, and `auditwheel<5.2` on older environments) while enabling valid `auditwheel` repair on `riscv64`.",
+                "login": "phdru",
+                "review_urls": [
+                  "https://github.com/CheetahTemplate3/cheetah3/commit/ed20801",
+                  "https://github.com/CheetahTemplate3/cheetah3/commit/57ef0711"
+                ],
+                "role": "Sole active maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/news.rst",
+            "reviewers": [
+              {
+                "expectations": "Add a concise bullet under `Development (master)` -> `CI:` matching `GHActions: Build and publish wheels on Linux/riscv64.`.",
+                "login": "phdru",
+                "review_urls": [
+                  "https://github.com/CheetahTemplate3/cheetah3/commit/b13750d819b0ffa646a20af9bea16d1c1b473165",
+                  "https://github.com/CheetahTemplate3/cheetah3/pull/89"
+                ],
+                "role": "Sole active maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent commits and PRs touching .github/workflows/test-publish.yaml, devscripts/CI/ghactions-release, docs/news.rst"
+        ],
+        "sources": [
+          {
+            "finding": "`@phdru` reviewed and merged Linux aarch64 wheel support, verifying `auditwheel` manylinux wheel tags and Python version coverage.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/36"
+          },
+          {
+            "finding": "`@phdru` responded to Windows ARM64 CI PR touching `.github/workflows/test-publish.yaml` and `docs/news.rst`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/89"
+          },
+          {
+            "finding": "`@phdru` authored the GitHub Actions `Linux/aarch64` wheel build step and corresponding `docs/news.rst` bullet.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/commit/b13750d819b0ffa646a20af9bea16d1c1b473165"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a CI bullet for Linux/riscv64 wheel support under Development (master) in docs/news.rst.",
+          "id": "news-entry",
+          "paths": [
+            "docs/news.rst"
+          ],
+          "source_url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/dev_guide/patching.rst"
+        }
+      ]
+    },
+    "contribution_id": "cheetahtemplate3--cheetah3/143",
+    "dependency_graph": {
+      "assessment": "`ct3` has zero required runtime dependencies (only optional extra `markdown`) and 4 direct reverse dependencies in the graph (`galaxy`, `galaxy-util`, `galaxy-web-apps`, `spatial-graph`). Comparing the graph with `SetupConfig.py` and PyPI metadata for `ct3 3.4.0.post5`: the graph records `markdown` via `core:directlyDependsOn` without distinguishing that it is an optional extra (`markdown; extra == \"filters\"` / `extra == \"markdown\"`). The graph does not capture build (`setuptools<77`, `wheel`) or test (`Markdown`, `pygments`, `tox<4`, `flake8`) dependencies, all of which were independently verified as pure-Python `none-any` wheels on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ct3",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?kind ?entity ?rel ?target WHERE {\n  {\n    BIND(\"identity\" AS ?kind)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ct3> AS ?entity)\n    ?entity ?rel ?target .\n    FILTER(?rel != core:hasPackage)\n  } UNION {\n    BIND(\"latest_pkg\" AS ?kind)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ct3/3.4.0.post5> AS ?entity)\n    ?entity ?rel ?target .\n  } UNION {\n    BIND(\"revdep\" AS ?kind)\n    ?entity core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/ct3> .\n    BIND(core:directlyDependsOn AS ?rel)\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ct3> AS ?target)\n  }\n} LIMIT 200"
+      },
+      "result": {
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/ct3",
+        "direct_dependencies": [
+          {
+            "dependency_type": "https://purl.org/packagegraph/ontology/core#dependsOn",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/markdown"
+          }
+        ],
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/ct3/3.4.0.post5",
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy-util/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy-web-apps/26.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/spatial-graph/0.1.1"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`CheetahTemplate3/cheetah3` (`ct3`) is a Python template engine with one portable C extension (`Cheetah/c/_namemapper.c`).",
+      "PyPI `ct3 3.4.0.post5` ships x86_64, aarch64, macOS arm64 and Windows amd64 wheels, with no `linux/riscv64` wheel.",
+      "Decision: `develop` (`configuration_integration`) to add `linux/riscv64` wheel building, testing and publishing in GitHub Actions.",
+      "Next: update `.github/workflows/test-publish.yaml`, `devscripts/CI/ghactions-release` (`auditwheel>=6` and host upload), and `docs/news.rst`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Oleg Broytman (`@phdru`)",
+        "role": "Sole active maintainer, reviewer, and release owner of CheetahTemplate3/cheetah3 (`SetupConfig.py`, `docs/authors.rst`, PR `#74`).",
+        "sources": [
+          "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/SetupConfig.py",
+          "https://github.com/CheetahTemplate3/cheetah3/pull/74#issuecomment-5468409409",
+          "https://github.com/CheetahTemplate3/cheetah3/pull/36"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Built with `setuptools` (`setup.py` + `SetupConfig.py` + `SetupTools.py`), compiling a single CPython C API extension `Cheetah._namemapper` from `Cheetah/c/_namemapper.c`. Tests are executed via `tox` (`tox.ini`), running `Cheetah/Tests/Test.py` (compiled C extension), `Cheetah/Tests/Test.py --namemapper-pure` (pure-Python fallback), `Cheetah/Tests/test_abs_import.py`, and `flake8 .` on POSIX. GitHub Actions workflow `.github/workflows/test-publish.yaml` runs tests on `ubuntu-latest`, `macos-latest`, and `windows-latest` across Python 2.7, 3.6-3.15, and PyPy 3.9, and on `refs/tags/*` invokes `devscripts/CI/ghactions-release` to build, repair (`auditwheel`/`delocate`), and upload wheels to PyPI and GitHub Releases.",
+      "build_systems": [
+        "setuptools",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 3.4.0.post5 (2025-11-29) publishes 39 files: 1 sdist and 38 wheels for manylinux_2_5_x86_64/manylinux1_x86_64 (cp27, cp35-cp314), manylinux_2_17_aarch64 (cp27, cp36-cp314), macosx_11_0_arm64 (cp38-cp314), and win_amd64 (cp35-cp314). Zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "ct3",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ct3/3.4.0.post5/"
+        },
+        {
+          "evidence": "Workflow `.github/workflows/test-publish.yaml` publishes `dist/*` via `ncipollo/release-action@v1` on tags; release 3.4.0.post5 has no riscv64 artifacts.",
+          "kind": "github_release",
+          "name": "CheetahTemplate3/cheetah3 GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/CheetahTemplate3/cheetah3/releases/tag/3.4.0.post5"
+        },
+        {
+          "evidence": "Downstream recipe `riseproject-dev/python-wheels/.github/workflows/build-ct3.yml` publishes `ct3-3.4.0.post5-cp312/cp313/cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ct3/"
+        }
+      ],
+      "riscv64_toolchain": "Standard CPython and GCC (`riscv64-linux-gnu-gcc`) support `linux/riscv64` cleanly. `Cheetah/c/_namemapper.c` uses only portable CPython C API calls with no assembly or architecture-specific macros. `conda-forge/miniforge` publishes `Miniforge3-Linux-riscv64.sh` (glibc >= 2.29) and `conda-forge/python-feedstock` builds `linux-riscv64` CPython packages, while `uraimo/run-on-arch-action@v3` provides `Dockerfile.riscv64.ubuntu22.04` and `Dockerfile.riscv64.ubuntu24.04`. All direct build and test dependencies (`setuptools<77`, `wheel`, `Markdown`, `pygments`, `tox<4`, `virtualenv`, `flake8`, `auditwheel>=6`) ship as pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI. Verified in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` (Python 3.12.3, GCC): `Cheetah._namemapper` builds cleanly, `NameMapper.py` and `test_abs_import.py` pass, and `auditwheel 6.8.2` repairs the wheel to `manylinux_2_31_riscv64`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/test-publish.yaml",
+        "devscripts/CI/ghactions-release",
+        "docs/news.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `devscripts/CI/ghactions-release`, `.github/workflows/test-publish.yaml`, and `docs/news.rst` changes on the fork branch `riscv64-dev`.",
+        "Verify on fork CI that `linux/riscv64` builds `Cheetah._namemapper`, passes tests, and produces a valid `manylinux_2_31_riscv64` wheel without regressing any existing matrix job.",
+        "Prepare a clean PR series following `@phdru`'s `CI(GHActions):` / `Build(release):` / `Docs(news):` commit style."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/test-publish.yaml` adds the `Linux/riscv64` `uraimo/run-on-arch-action@v3` build step and `not_in_riscv64` exclusion list following the `Linux/aarch64` precedent. `devscripts/CI/ghactions-release` must install `auditwheel>=6` on `riscv64` (because `auditwheel<5.2` has no `riscv64` manylinux policy) and support deferring `twine` installation/upload to the `ubuntu-latest` host.",
+          "paths": [
+            ".github/workflows/test-publish.yaml",
+            "devscripts/CI/ghactions-release"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`tox.ini` requires no `riscv64` changes (all test dependencies `Markdown`, `pygments`, `flake8` are pure-Python wheels on PyPI). `.github/workflows/test-publish.yaml` should verify the compiled `Cheetah._namemapper` extension and core tests on `linux/riscv64` (also on PRs, not only tags) while keeping QEMU runtime bounded.",
+          "paths": [
+            ".github/workflows/test-publish.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Tag pushes trigger PyPI upload (`twine upload`) and GitHub Releases upload (`ncipollo/release-action@v1` publishing `dist/*`). Deferring `twine upload` of `dist/*riscv64*.whl` to the `ubuntu-latest` host after the `riscv64` container finishes ensures both PyPI and GitHub Releases receive the repaired `manylinux_2_31_riscv64` wheels without needing `cryptography`/`cffi` wheels on `riscv64`.",
+          "paths": [
+            ".github/workflows/test-publish.yaml",
+            "devscripts/CI/ghactions-release"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `SetupConfig.py`, `SetupTools.py`, `setup.cfg`, and `MANIFEST.in` are architecture-independent (`platforms = \"Any\"`, single C extension with no architecture flags). Verified by building `ct3-3.4.1a1-cp312-cp312-linux_riscv64.whl` cleanly on `linux/riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/dev_guide/patching.rst` instructs contributors to update `docs/news.rst`, and both the `Linux/aarch64` commit (`b13750d8`) and open Windows ARM64 PR (`#89`) add a `CI:` bullet under `Development (master)`.",
+          "paths": [
+            "docs/news.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`Cheetah/c/_namemapper.c` (and `_namemapper.h`; other `.c` files are unused) contains only portable CPython C API code with zero architecture-specific macros or assembly. Compiled cleanly with `riscv64-linux-gnu-gcc` and passed `Cheetah/Tests/NameMapper.py` on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream `CheetahTemplate3/cheetah3` (`ct3`) is an ideal `configuration_integration` target for official `linux/riscv64` wheel support:\n\n- **Release gap**: `ct3 3.4.0.post5` on PyPI publishes 38 wheels across `manylinux_2_5_x86_64`, `manylinux_2_17_aarch64`, `macosx_11_0_arm64`, and `win_amd64`, with zero `riscv64` wheels. Downstream RISE builds (`riseproject-dev/python-wheels`) already produce `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for CPython 3.12-3.14.\n- **Native code portability**: `Cheetah/c/_namemapper.c` has no architecture-specific code. In our `linux/riscv64` Docker verification (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`, Python 3.12.3), it compiled cleanly, passed `NameMapper.py` and `test_abs_import.py`, and repaired with `auditwheel 6.8.2` to `manylinux_2_31_riscv64` (only `GLIBC_2.27` symbols from `libc.so.6`).\n- **Existing Linux architecture precedent**: Upstream uses a **shared `ubuntu-latest` host with QEMU** (`uraimo/run-on-arch-action@v3`, `distro: ubuntu22.04`, `Miniforge3-$(uname)-$(uname -m).sh`) for `Linux/aarch64` (commit `b13750d8`), NOT a dedicated native Linux runner row. Both `uraimo/run-on-arch-action@v3` (`arch: riscv64`) and `conda-forge/miniforge` (`Miniforge3-Linux-riscv64.sh`) support `riscv64`, so we recommend following that exact precedent (with `not_in_riscv64` excluding Python versions not packaged on `conda-forge` `linux-riscv64`, such as 2.7, 3.6-3.8, 3.15, and PyPy, and verifying the built wheel in CI so PR runs also exercise `riscv64`).\n- **Required release-script adjustments**: `devscripts/CI/ghactions-release` currently pins `auditwheel<5.2` (which lacks `riscv64` manylinux policies) and runs `pip install \"twine<6\"` + `twine upload` inside the build container (pulling `cryptography`/`cffi`, which lack public PyPI `riscv64` wheels). Updating `devscripts/CI/ghactions-release` to install `auditwheel>=6` when `$(uname -m) = riscv64` and to support skipping `twine` installation/upload (e.g., via `NO_UPLOAD=1`) so the `ubuntu-latest` host runs `twine upload --skip-existing dist/*riscv64*.whl` keeps upstream CI 100% self-contained on public PyPI with zero `pypi.riseproject.dev` dependency.\n- **Maintainer alignment**: Sole maintainer `@phdru` has welcomed architecture wheel contributions (`#36`, `#89`), and there are no fork guards in `.github/workflows/test-publish.yaml`.",
+      "required_changes": [
+        "Update `devscripts/CI/ghactions-release` to install `auditwheel>=6` when `$(uname -m) = riscv64` and to skip `twine`/`readme-renderer` installation and upload when `NO_UPLOAD=1` is set.",
+        "Update `.github/workflows/test-publish.yaml` to add `not_in_riscv64`, a `Linux/riscv64` `uraimo/run-on-arch-action@v3` build/test step (running tests on PRs and building/repairing wheels with `NO_UPLOAD=1` on tags), and a host-side `twine upload` step for `dist/*riscv64*.whl` on tags.",
+        "Add a `CI:` bullet for Linux/riscv64 wheels under `Development (master)` in `docs/news.rst`."
+      ],
+      "risks": [
+        "QEMU emulation under `uraimo/run-on-arch-action@v3` makes running the full ~2,200-test `Test.py` suite twice slow (~5+ minutes per Python version); PR verification should test the compiled `_namemapper` extension and core suites or limit PR matrix versions to avoid CI timeouts.",
+        "`conda-forge` `linux-riscv64` Python version availability (currently 3.9-3.14, experimental in Miniforge) must be verified on fork CI to set `not_in_riscv64` accurately.",
+        "Upstream development normally targets `next`, though PR `#89` targeted `master`; confirm whether `next` and `master` have diverged before upstream submission."
+      ],
+      "why": [
+        "`ct3 3.4.0.post5` on PyPI has no `linux/riscv64` wheel, while `Cheetah._namemapper` compiles and passes tests cleanly on `linux/riscv64`.",
+        "Upstream already builds `Linux/aarch64` wheels on `ubuntu-latest` via `uraimo/run-on-arch-action@v3` and Miniforge, both of which support `riscv64`.",
+        "A bounded `configuration_integration` patch to `.github/workflows/test-publish.yaml`, `devscripts/CI/ghactions-release`, and `docs/news.rst` adds official `riscv64` wheels without needing `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project links in `README.rst`, `SetupConfig.py`, the official website, and the `CheetahTemplate3` GitHub organization."
+        },
+        "findings": "No official project blog exists; release announcements go to `docs/news.rst` (`https://cheetahtemplate.org/news.html`), GitHub Releases, and the SourceForge mailing lists.",
+        "justification": "Authoritative project sources (`README.rst`, `SetupConfig.py`, `https://cheetahtemplate.org/`, and `org:CheetahTemplate3`) list no official blog; all announcements are published via `docs/news.rst`, GitHub Releases, and the SourceForge mailing lists.",
+        "queries": [
+          "Checked README.rst, SetupConfig.py project_urls, https://cheetahtemplate.org/, and org:CheetahTemplate3 repositories for an official blog"
+        ],
+        "sources": [
+          {
+            "finding": "`project_urls` lists Homepage, Documentation, Download, Github repo, Issue tracker, and Wikipedia; no official blog exists.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/SetupConfig.py"
+          },
+          {
+            "finding": "Official site publishes release updates only via `news.html` (generated from `docs/news.rst`) and has no blog section.",
+            "url": "https://cheetahtemplate.org/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow `.github/workflows/test-publish.yaml`, `devscripts/CI/ghactions-release`, the last 30 commits touching `.github/workflows/test-publish.yaml`, the last 15 workflow runs, and verified build, test, and `auditwheel` repair inside the `linux/riscv64` Docker reproduction image."
+        },
+        "findings": "Upstream has one Actions workflow, `.github/workflows/test-publish.yaml`, with no `github.repository` fork guards. Publishing steps are gated only on `startsWith(github.ref, 'refs/tags/')`.\n\nTwo critical release-script findings affect `riscv64`:\n\n- `devscripts/CI/ghactions-release` pins `auditwheel<5.2`, which lacks `riscv64` manylinux policies (`auditwheel 5.1.4` verified to omit `riscv64`). On `riscv64`, `auditwheel>=6` is required (and Ubuntu 22.04/24.04 ship `patchelf >= 0.14`).\n- `devscripts/CI/ghactions-release` runs `pip install ... \"twine<6\"` inside the build environment. On Linux, `twine<6` -> `keyring` -> `SecretStorage` -> `cryptography` -> `cffi`, and neither `cryptography` nor `cffi` has `riscv64` wheels on public PyPI (though RISE hosts them on `pypi.riseproject.dev/simple`). Running `twine upload` on the `ubuntu-latest` (`x86_64`) host after the `riscv64` container builds and repairs the wheel into `dist/` avoids installing `twine`/`cryptography` on `riscv64` entirely.\n\nDocker verification on `linux/riscv64` (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3): compiled `Cheetah._namemapper` cleanly with `riscv64-linux-gnu-gcc`, passed `Cheetah/Tests/NameMapper.py` and `Cheetah/Tests/test_abs_import.py` (full `Test.py` ran hundreds of passing tests before hitting the 300s QEMU timeout), built `ct3-3.4.1a1-cp312-cp312-linux_riscv64.whl`, and `auditwheel 6.8.2` repaired it to `ct3-3.4.1a1-cp312-cp312-manylinux_2_31_riscv64.whl` (requiring only `GLIBC_2.27` from `libc.so.6`).",
+        "queries": [
+          "actions_list(CheetahTemplate3/cheetah3, method=list_workflows)",
+          "list_commits(CheetahTemplate3/cheetah3, path=.github/workflows/test-publish.yaml, perPage=30)",
+          "get_commit(CheetahTemplate3/cheetah3, sha=b13750d8 & ed20801)",
+          "actions_list(CheetahTemplate3/cheetah3, method=list_workflow_runs, perPage=15)",
+          "docker run --rm --platform linux/riscv64 ... (build_ext, NameMapper.py, test_abs_import.py, bdist_wheel, auditwheel repair)"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow runs `tox` on `ubuntu-latest`, `macos-latest`, and `windows-latest` using `conda-incubator/setup-miniconda@v4` (and `actions/setup-python@v7` for Python 3.15). On tags (`startsWith(github.ref, 'refs/tags/')`), builds and publishes wheels on Unix/w32 plus Linux/aarch64 via `uraimo/run-on-arch-action@v3` on `ubuntu-latest`. No `github.repository` fork guards.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/.github/workflows/test-publish.yaml"
+          },
+          {
+            "finding": "Release script installs `setuptools<77`, `readme-renderer`, `twine<6`, `wheel`, builds sdist and wheel, installs `auditwheel<5.2` on Linux to repair `dist/ct3-*-cp$v-*-linux*.whl`, and runs `twine upload`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/devscripts/CI/ghactions-release"
+          },
+          {
+            "finding": "`@phdru` added `Linux/aarch64` wheel publishing using `uraimo/run-on-arch-action` (`arch: aarch64`, `distro: ubuntu22.04`) with `Miniforge3-$(uname)-$(uname -m).sh` and added a `CI:` bullet to `docs/news.rst`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/commit/b13750d819b0ffa646a20af9bea16d1c1b473165"
+          },
+          {
+            "finding": "`auditwheel 5.1.4` (`<5.2`, pinned in `devscripts/CI/ghactions-release`) has no `riscv64` manylinux policy; `auditwheel>=6` supports `manylinux_2_31_riscv64` (verified with `auditwheel 6.8.2` in Docker).",
+            "url": "https://github.com/pypa/auditwheel/blob/5.1.4/src/auditwheel/policy/manylinux-policy.json"
+          },
+          {
+            "finding": "`uraimo/run-on-arch-action@v3` supports `arch: riscv64` and ships `Dockerfile.riscv64.ubuntu22.04` and `Dockerfile.riscv64.ubuntu24.04`.",
+            "url": "https://github.com/uraimo/run-on-arch-action/blob/v3/action.yml"
+          },
+          {
+            "finding": "Miniforge publishes `Miniforge3-Linux-riscv64.sh` (glibc >= 2.29) and `conda-forge/python-feedstock` builds `linux-riscv64` CPython packages.",
+            "url": "https://github.com/conda-forge/miniforge/blob/main/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contribution, developer, release-checklist, news, download, and author documentation in the repository checkout."
+        },
+        "findings": "Repository documentation (`README.rst`, `docs/developers.rst`, `docs/dev_guide/patching.rst`, `devscripts/RELEASE-CHECKLIST`, `docs/download.rst`) documents the development and release process cleanly. Releases are triggered by pushing a git tag via `devscripts/prerelease-tag`, which causes `.github/workflows/test-publish.yaml` to build and publish wheels to PyPI and GitHub Releases. Contributors are asked to pass `tox` and update `docs/news.rst`; no CLA or DCO is required.",
+        "highlights": [
+          "`docs/developers.rst` describes a `next`/`maint`/`master` branch model where feature work normally lands on `next` before merging to `master`.",
+          "`docs/dev_guide/patching.rst` requires running `tox` and updating `docs/news.rst` (confirmed by commit `b13750d8` and PR `#89`).",
+          "No CLA, DCO (`Signed-off-by:`), `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists in the repository."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/docs/developers.rst, fork/docs/dev_guide/patching.rst, fork/docs/authors.rst, fork/docs/news.rst, fork/docs/download.rst, fork/devscripts/RELEASE-CHECKLIST"
+        ],
+        "sources": [
+          {
+            "finding": "Describes the `maint` / `next` / `master` branch workflow: new development lands on `next` and merges to `master` before releases; all tests must pass.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/developers.rst"
+          },
+          {
+            "finding": "Instructs contributors to run `cheetah test` / `tox`, add regression tests for changes, and update `docs/news.rst`.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/docs/dev_guide/patching.rst"
+          },
+          {
+            "finding": "Documents the maintainer release flow: `devscripts/prerelease`, `devscripts/prerelease-tag` pushing a tag to trigger GitHub Actions test/build/publish, doc rebuild, and announcements.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/devscripts/RELEASE-CHECKLIST"
+          },
+          {
+            "finding": "Lists official channels: website `https://cheetahtemplate.org/`, PyPI `ct3`, SourceForge mailing lists, StackOverflow, and GitHub.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/blob/832fabdef3d337e692e1d3a22d9630d3d02a2d91/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries under `riseproject-dev/sw-ecosystem/project-reports` and scanned all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `cheetah` and `ct3` (0 matches)."
+        },
+        "findings": "No ecosystem report exists for `CheetahTemplate3/cheetah3` or `ct3` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `projects.yml`: neither `cheetah`/`cheetah3` nor `ct3` is present.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, path=project-reports)",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero entries matching `cheetah`, `cheetah3`, or `ct3`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line catalog contains zero entries matching `cheetah`, `cheetah3`, or `ct3`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered both official SourceForge mailing lists (`cheetahtemplate-announce` and `cheetahtemplate-discuss`) from `README.rst` and searched all lists for `riscv`."
+        },
+        "findings": "The project's official mailing lists on SourceForge (`cheetahtemplate-announce` and `cheetahtemplate-discuss`, linked from `README.rst` and `devscripts/RELEASE-CHECKLIST`) contain zero messages mentioning `riscv`.",
+        "queries": [
+          "fetch_content(https://sourceforge.net/p/cheetahtemplate/mailman/)",
+          "fetch_content(https://sourceforge.net/p/cheetahtemplate/mailman/cheetahtemplate-discuss/)",
+          "fetch_content(https://sourceforge.net/p/cheetahtemplate/mailman/search/?q=riscv&mail_list=all)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists the two official mailing lists: `cheetahtemplate-announce` and `cheetahtemplate-discuss`.",
+            "url": "https://sourceforge.net/p/cheetahtemplate/mailman/"
+          },
+          {
+            "finding": "Archive search across all Cheetah mailing lists returned 0 results for `riscv`.",
+            "url": "https://sourceforge.net/p/cheetahtemplate/mailman/search/?q=riscv&mail_list=all"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer review comments across architecture PRs (`#36`, `#89`) and recent merged/open PRs (`#73`, `#74`, `#85`, `#87`, `#88`) plus the full recent commit history of `.github/workflows/test-publish.yaml`."
+        },
+        "findings": "Oleg Broytman (`@phdru`) is the sole active maintainer and reviewer of `CheetahTemplate3/cheetah3`. Reviews are direct, pragmatic, and test-driven: `@phdru` welcomes architecture wheel contributions (`#36`, `#89`), cares about covering as many supported Python versions as upstream binaries permit, inspects `auditwheel` manylinux tags carefully, merges PRs into `next` (and then `master`), and expects `docs/news.rst` to record user-visible or CI changes.",
+        "highlights": [
+          "Oleg Broytman (`@phdru`) is the sole active maintainer, reviewer, and release owner (`#74`).",
+          "`@phdru` welcomes new platform wheel builds (`#36`, `#89`), checks `auditwheel` manylinux tags, and expects `docs/news.rst` updates.",
+          "Preserve full compatibility with all existing matrix entries (including Python 2.7 and 3.6-3.15) without regressing current jobs (`#88`)."
+        ],
+        "queries": [
+          "pull_request_read(CheetahTemplate3/cheetah3#36, #73, #74, #85, #87, #88, #89)",
+          "list_commits(CheetahTemplate3/cheetah3, path=.github/workflows/test-publish.yaml, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Oleg Broytman (`@phdru`) explicitly stated: \"I'm afraid I'm the only reviewer here.\"",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/74#issuecomment-5468409409"
+          },
+          {
+            "finding": "`@phdru` welcomed Linux aarch64 wheel builds, asked to cover as many supported Python versions as binaries allow, and verified `auditwheel` manylinux wheel tags.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/36#issuecomment-819473298"
+          },
+          {
+            "finding": "`@phdru` tests PRs across all supported Python versions including Python 2.7 and reports concrete failing tracebacks.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/88#issuecomment-7708893637"
+          },
+          {
+            "finding": "`@phdru` thanked `@ndabas` for the Windows ARM64 CI PR (which modifies `.github/workflows/test-publish.yaml` and `docs/news.rst`).",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/89#issuecomment-7007363847"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 5 repositories in `org:CheetahTemplate3`, inspected all 39 files of `ct3 3.4.0.post5` on PyPI, inspected GitHub Release `3.4.0.post5`, and audited all direct and transitive build/test/release dependencies against both public PyPI and `https://pypi.riseproject.dev/simple/`."
+        },
+        "findings": "All `ct3` releases are built and published directly from `CheetahTemplate3/cheetah3` via `.github/workflows/test-publish.yaml` and `devscripts/CI/ghactions-release` to PyPI (`ct3`) and GitHub Releases; there is no separate release repository.\n\nDependency audit on public PyPI vs `pypi.riseproject.dev/simple`:\n\n- Build & test dependencies: `setuptools==76.1.0`, `wheel==0.48.0`, `Markdown==3.11.4`, `pygments==2.21.0`, `tox==3.28.0`, `virtualenv==21.19.0`, `flake8==7.5.0`, `auditwheel==6.8.2` (`pyelftools`, `packaging`), and `certifi` are all pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI.\n- Release upload dependencies: `twine==5.1.1` and `readme-renderer==46.0` are pure-Python (`nh3==0.3.8` has `cp39-abi3-manylinux_2_31_riscv64.whl` on public PyPI), but on Linux `twine` -> `keyring` -> `SecretStorage` -> `cryptography` -> `cffi`, which have no public PyPI `riscv64` wheels (only RISE `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels). Moving `twine upload` to the `ubuntu-latest` (`x86_64`) host eliminates any need for `cryptography`/`cffi` or `pypi.riseproject.dev` on `riscv64`.",
+        "queries": [
+          "search_repositories(query='org:CheetahTemplate3')",
+          "fetch PyPI JSON https://pypi.org/pypi/ct3/3.4.0.post5/json",
+          "get_release_by_tag(CheetahTemplate3/cheetah3, tag=3.4.0.post5)",
+          "fetch_content(https://pypi.riseproject.dev/simple/ct3/)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `3.4.0.post5` has 39 files (sdist + x86_64, aarch64, macosx_11_0_arm64, win_amd64 wheels) and zero riscv64 wheels.",
+            "url": "https://pypi.org/project/ct3/3.4.0.post5/"
+          },
+          {
+            "finding": "GitHub Releases are populated directly by `.github/workflows/test-publish.yaml` (`ncipollo/release-action@v1`) from `dist/*`; no separate release repository exists (`CheetahTemplate3/CT3` is archived).",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/releases/tag/3.4.0.post5"
+          },
+          {
+            "finding": "RISE hosts downstream `ct3 3.4.0.post5` wheels for cp312, cp313, and cp314 (`manylinux_2_31_riscv64.manylinux_2_39_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/ct3/"
+          },
+          {
+            "finding": "Transitive `twine` dependencies `cryptography` and `cffi` lack public PyPI riscv64 wheels (RISE hosts `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels), so `twine upload` should run on the `ubuntu-latest` host rather than inside the `riscv64` container.",
+            "url": "https://pypi.riseproject.dev/simple/cryptography/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, complete work history (generation 0, revision 0, 5 conversation items, 0 earlier plans or attempts), verified 0 comments on `riseproject-dev/porting-agent#143`, and read the linked downstream recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#143` (opened by command authority `@luhenry`, 0 comments, 0 prior plans or attempts) identifies `CheetahTemplate3/cheetah3` (`ct3`) as a Level-0 riscv64 upstreaming candidate whose build (`setuptools>=40.8.0`), runtime (none), and test (`Markdown`, `pygments`) dependencies are all on public PyPI without requiring `pypi.riseproject.dev`.\n\nThe downstream recipe `riseproject-dev/python-wheels/.github/workflows/build-ct3.yml` confirms `ct3 3.4.0.post5` builds and passes the full test suite on `linux/riscv64` for CPython 3.12-3.14, producing `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "issue_read(riseproject-dev/porting-agent#143, method=get_comments)",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-ct3.yml)",
+          "get_file_contents(riseproject-dev/python-wheels, docs/packages/ct3.yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` requesting riscv64 upstreaming for `CheetahTemplate3/cheetah3` (`ct3`), noting version 3.4.0.post5 lacks PyPI riscv64 wheels and all runtime/build/test dependencies are available on public PyPI; 0 comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/143"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `ct3` via `cibuildwheel` on riscv64 and tests with `Markdown` and `pygments` using `Cheetah.Tests.Test`, `Cheetah.Tests.Test --namemapper-pure`, and `Cheetah.Tests.test_abs_import`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ct3.yml"
+          },
+          {
+            "finding": "Downstream manifest records built `ct3 3.4.0.post5` wheels for cp312, cp313, and cp314 tagged `manylinux_2_31_riscv64.manylinux_2_39_riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ct3.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 48 issues in `CheetahTemplate3/cheetah3` across all states (open and closed) in a single complete page, ran semantic search for RISC-V terms (0 matches), and read architecture and packaging issues `#35` and `#49` in full."
+        },
+        "findings": "Across the entire 48-issue corpus of `CheetahTemplate3/cheetah3`, there are zero issues mentioning RISC-V, `riscv64`, `rv64`, or RVV.\n\nIssue `#35` provides the direct Linux architecture precedent: `@odidev` requested `aarch64` wheels, and maintainer `@phdru` actively implemented and later restored `Linux/aarch64` wheel publishing on GitHub Actions (commit `b13750d8`). Issue `#49` documents the switch from `Cheetah3` to `ct3` on PyPI and confirms releases are published automatically via GitHub Actions using PyPI API tokens.",
+        "queries": [
+          "list_issues(CheetahTemplate3/cheetah3, perPage=100, orderBy=UPDATED_AT, direction=DESC)",
+          "search_issues(CheetahTemplate3/cheetah3, query='riscv riscv64 rv64 RVV')",
+          "issue_read(CheetahTemplate3/cheetah3#35, method=get & get_comments)",
+          "issue_read(CheetahTemplate3/cheetah3#49, method=get & get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue requesting Linux aarch64 wheels; `@phdru` commented on 2024-02-28 confirming restoration of Linux/aarch64 wheel builds in commit `b13750d` and linking the published `CT3 3.3.4a3` PyPI files.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/issues/35"
+          },
+          {
+            "finding": "Closed issue explaining why `@phdru` switched PyPI distribution name from `Cheetah3` to `ct3` (due to PyPI 2FA policy on critical projects) and confirming `@phdru` publishes `ct3` via PyPI API tokens in GitHub Actions.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/issues/49"
+          },
+          {
+            "finding": "Complete 48-issue corpus contains zero issues mentioning RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 43 pull requests in `CheetahTemplate3/cheetah3` across all states in a single complete page, ran targeted PR searches for RISC-V and architecture/wheel terms, and read PR `#36`, `#89`, and recent merged/open PRs in full."
+        },
+        "findings": "Across all 43 pull requests in `CheetahTemplate3/cheetah3`, there are zero PRs for `riscv64`. Two architecture-support PRs establish clear maintainer receptiveness and conventions:\n\n- PR `#36` (`Add linux aarch64 wheel support`, merged): `@phdru` welcomed Linux aarch64 wheels, verified the `auditwheel`-repaired manylinux tags, and asked to cover as many supported Python versions as binaries allow.\n- PR `#89` (`Add Windows ARM64 builds`, open): `@ndabas` updated `.github/workflows/test-publish.yaml` and added a `CI:` bullet in `docs/news.rst`; `@phdru` responded positively.",
+        "queries": [
+          "list_pull_requests(CheetahTemplate3/cheetah3, state=all, perPage=100)",
+          "search_pull_requests(CheetahTemplate3/cheetah3, query='riscv OR riscv64 OR rv64 OR RVV')",
+          "search_pull_requests(CheetahTemplate3/cheetah3, query='aarch64 OR arm64 OR wheel')",
+          "pull_request_read(CheetahTemplate3/cheetah3#36, #89, #87, #85, #74, #73, #88, #91)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@odidev` adding Linux aarch64 wheel support (originally on Travis CI); `@phdru` welcomed the contribution, asked whether older Python versions could also be built, and checked `auditwheel` manylinux tagging carefully.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/36"
+          },
+          {
+            "finding": "Open PR by `@ndabas` adding `windows-11-arm` to `.github/workflows/test-publish.yaml` (using `actions/setup-python@v7` where `conda-forge` lacks older Python builds) plus a `CI:` entry in `docs/news.rst`; `@phdru` thanked the author positively.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pull/89"
+          },
+          {
+            "finding": "Complete 43-PR corpus contains zero PRs mentioning RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/CheetahTemplate3/cheetah3/pulls"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official website homepage, news page, and developer page linked from `README.rst` and `SetupConfig.py`, and confirmed it is published from `CheetahTemplate3/cheetahtemplate3.github.io`."
+        },
+        "findings": "The official website (`https://cheetahtemplate.org/`, hosted via `CheetahTemplate3/cheetahtemplate3.github.io`) is generated directly from `docs/` using `devscripts/build-all-docs` and `devscripts/publish-docs`. It mirrors `docs/news.rst` and `docs/developers.rst` and contains no RISC-V statements or platform exclusions.",
+        "queries": [
+          "fetch_content(https://cheetahtemplate.org/)",
+          "fetch_content(https://cheetahtemplate.org/news.html)",
+          "fetch_content(https://cheetahtemplate.org/developers.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official Cheetah3 website built from `docs/` in `CheetahTemplate3/cheetah3`; contains no architecture-support restriction or RISC-V discussion.",
+            "url": "https://cheetahtemplate.org/"
+          },
+          {
+            "finding": "Mirrors `docs/news.rst`, showing `3.4.0.post5` (2025-11-29) as the latest published release with no RISC-V entries.",
+            "url": "https://cheetahtemplate.org/news.html"
+          },
+          {
+            "finding": "Mirrors `docs/developers.rst`, confirming GitHub issues/PRs and GitHub Actions as the active contribution channels.",
+            "url": "https://cheetahtemplate.org/developers.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`CheetahTemplate3/cheetah3` publishes the `ct3` Python distribution on PyPI (`3.4.0.post5` latest) with one optional-fallback C extension (`Cheetah._namemapper`, built from `Cheetah/c/_namemapper.c`) and zero required runtime dependencies. Public PyPI currently ships `manylinux_2_5_x86_64`, `manylinux_2_17_aarch64`, `macosx_11_0_arm64`, and `win_amd64` wheels, while RISE maintains downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for CPython 3.12-3.14 on `pypi.riseproject.dev`.\n\nNo upstream `riscv64` issue or PR exists yet. Verification in the `linux/riscv64` Docker reproduction image confirmed that `Cheetah._namemapper` compiles cleanly with `riscv64-linux-gnu-gcc`, passes `Cheetah/Tests/NameMapper.py` and `Cheetah/Tests/test_abs_import.py`, and repairs with `auditwheel 6.8.2` to `manylinux_2_31_riscv64` (referencing only `GLIBC_2.27` in `libc.so.6`). Upstream CI already builds `Linux/aarch64` wheels on the shared `ubuntu-latest` host via `uraimo/run-on-arch-action@v3` and `Miniforge3-Linux-<arch>.sh`, both of which support `riscv64`. A bounded `configuration_integration` patch touching `.github/workflows/test-publish.yaml`, `devscripts/CI/ghactions-release` (to use `auditwheel>=6` on `riscv64` and avoid installing `twine`/`cryptography` inside the `riscv64` container), and `docs/news.rst` can deliver official `riscv64` support.",
+    "tracking_issue_description_digest": "09a38898454c662abc5629ae0429a8058bc9af902791cc109a7ece32465dfeb9"
+  },
+  "digests": {
+    "artifact": "sha256:9b2a445f225dfe5c8c419a65f05083775e79a4c302819dfd34161c71fd1fdbe7"
+  },
+  "evidence_id": "plan-cheetahtemplate3--cheetah3--143-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research and linux/riscv64 Docker verification for CheetahTemplate3/cheetah3 (ct3). Recommending develop (configuration_integration) across .github/workflows/test-publish.yaml, devscripts/CI/ghactions-release, and docs/news.rst: Cheetah._namemapper builds cleanly and repairs to manylinux_2_31_riscv64 with auditwheel>=6, upstream already uses uraimo/run-on-arch-action@v3 + Miniforge on ubuntu-latest for Linux/aarch64 (both support riscv64), and running twine upload on the ubuntu-latest host avoids pulling cryptography/cffi inside the riscv64 container."
+}

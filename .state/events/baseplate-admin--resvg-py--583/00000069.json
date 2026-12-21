@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T18:01:25.039136+00:00",
+  "cause": {
+    "id": "50860557717",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Owner steering (command authority `@luhenry`) in https://github.com/riseproject-dev/porting-agent/issues/583#issuecomment-7920264352 and https://github.com/riseproject-dev/porting-agent/issues/583#issuecomment-7920264948 explicitly directs: keep `a485c2a780894b57f65fefeab03e3f726972e7e4` as-is on https://github.com/baseplate-admin/resvg-py/pull/212, make no change, push nothing, and report `no_change`.\n\nChecklist of `reason_ids` and review constraints:\n1. `review-762566657-212-7852932300`:\n   - ",
+    "report_evidence_id": "report-baseplate-admin--resvg-py--583-r14-50860557717",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50863890810
+  },
+  "schema_version": 1,
+  "sequence": 69,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
