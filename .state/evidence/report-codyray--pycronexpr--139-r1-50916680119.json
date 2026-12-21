@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-21T23:26:39.268822+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490023533,
+      "run_id": "50916680119"
+    },
+    "changed_files": [
+      ".github/workflows/deploy.yaml"
+    ],
+    "head_after": "5fd7f1eea73f945d860285ded34964677e886520",
+    "head_before": "e39f8f550e3f8f130d6f62a3cc2a46609f160b1d",
+    "patch": {
+      "base": "e39f8f550e3f8f130d6f62a3cc2a46609f160b1d",
+      "head": "5fd7f1eea73f945d860285ded34964677e886520",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pycronexpr"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Upgraded pypa/cibuildwheel@v2.20.0 to v4.4.0, added ubuntu-24.04-riscv to matrix.os, set CIBW_ENVIRONMENT=\"CMAKE_POLICY_VERSION_MINIMUM=3.5\" (all OSes), and added a stdlib-only CIBW_TEST_COMMAND smoke test in a single commit.",
+          "evidence": "Local linux/riscv64 Docker build produced cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl and passed smoke tests (exit 0, log sha256 e633978822b7ac9747da976a46b8a42fb35d3ab33593925fe8c4bf308c4df689); YAML parsed cleanly; 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Using cross-platform CIBW_ENVIRONMENT avoids CMake 4+ breakage on Windows/macOS as well as Linux, and keeping all changes in 1 commit satisfies commit_rules.max_commits=1.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with cibuildwheel v4.4.0, cross-platform CIBW_ENVIRONMENT, and CIBW_TEST_COMMAND"
+        },
+        {
+          "description": "Installed cmake-4.5.1 and ninja-1.13.2 riscv64 wheels from public PyPI inside the emulated riscv64 container to test CMake 4.5.1 configure under QEMU.",
+          "evidence": "Confirmed cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl and ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl resolve from public PyPI after upgrading pip, but CMake 4.5.1 CXX ABI detection timed out after 300s under QEMU emulation.",
+          "lesson": "System CMake 3.28.3 validates the native riscv64 compile and wheel smoke tests quickly under QEMU; CMake 4+ cibuildwheel execution is validated natively on the ubuntu-24.04-riscv GitHub runner.",
+          "outcome": "inconclusive",
+          "title": "Local QEMU test of PyPI CMake 4.5.1 wheel inside ubuntu-24.04-riscv container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Updated .github/workflows/deploy.yaml to upgrade pypa/cibuildwheel from v2.20.0 to v4.4.0, add ubuntu-24.04-riscv to build_wheels.strategy.matrix.os, set CIBW_ENVIRONMENT=\"CMAKE_POLICY_VERSION_MINIMUM=3.5\", and add a cross-platform CIBW_TEST_COMMAND smoke test.",
+          "why": "Follows the verified plan (plan-codyray--pycronexpr--139-r0) and existing native-per-architecture runner matrix while keeping within task.context.commit_rules.max_commits=1 and ensuring CMake 4+ compatibility and wheel testing across all runners."
+        }
+      ],
+      "contribution_id": "codyray--pycronexpr/139",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "4ab6ffb9f903d4ef655004667ba15a7348c813d804b0216e7b46c337938e64ff",
+      "open_items": [
+        "Monitor live fork CI on the development PR, including pre-existing retired runner macos-13 (left untouched in this initial patch per Rule 1 and Rule 3)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0e6bea746db3a1f96e4723c2dc40914d1b5c101add993314a827e3a832218ebc"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security) on series.mbox (sha256 0e6bea746db3a1f96e4723c2dc40914d1b5c101add993314a827e3a832218ebc). All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds and smoke tests to .github/workflows/deploy.yaml in a single commit (5fd7f1e) by upgrading pypa/cibuildwheel to v4.4.0, adding ubuntu-24.04-riscv to matrix.os, setting CIBW_ENVIRONMENT=CMAKE_POLICY_VERSION_MINIMUM=3.5, and adding a cross-platform CIBW_TEST_COMMAND. Verified wheel build and smoke test in the riscv64 Docker image and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and smoke test",
+          "evidence": "docker run --platform linux/riscv64 ... exit 0; built cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl and passed _ccronexpr/next_fire/prev_fire/ValueError checks (log sha256 e633978822b7ac9747da976a46b8a42fb35d3ab33593925fe8c4bf308c4df689).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and env extraction for .github/workflows/deploy.yaml",
+          "evidence": "python3 yaml.safe_load parsed matrix.os, uses: pypa/cibuildwheel@v4.4.0, CIBW_ENVIRONMENT, and folded CIBW_TEST_COMMAND cleanly.",
+          "result": "passed"
+        },
+        {
+          "check": "PyPI riscv64 wheel availability for cmake and ninja",
+          "evidence": "pip 26.3.1 in linux/riscv64 container downloaded cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl and ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl from public PyPI.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution of .github/workflows/deploy.yaml",
+          "evidence": "Runs after push on the fork development PR.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "codyray--pycronexpr/139@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916680119"
+    }
+  },
+  "digests": {
+    "report": "cbdd30d49c47347d10a25fa4fc877856983e0df541d0e10ed6775b241b3cd7ae"
+  },
+  "evidence_id": "report-codyray--pycronexpr--139-r1-50916680119",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds and smoke tests to .github/workflows/deploy.yaml in a single commit (5fd7f1e) by upgrading pypa/cibuildwheel to v4.4.0, adding ubuntu-24.04-riscv to matrix.os, setting CIBW_ENVIRONMENT=CMAKE_POLICY_VERSION_MINIMUM=3.5, and adding a cross-platform CIBW_TEST_COMMAND. Verified wheel build and smoke test in the riscv64 Docker image and passed 1 round of 3-reviewer independent review cleanly."
+}

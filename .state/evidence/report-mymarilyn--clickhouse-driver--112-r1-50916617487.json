@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-21T23:26:39.268822+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490837510,
+      "run_id": "50916617487"
+    },
+    "changed_files": [
+      ".github/workflows/actions.yml"
+    ],
+    "head_after": "b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230",
+    "head_before": "b26f18bc01e1527b6e8759dbd40efd5fdc5787cd",
+    "patch": {
+      "base": "b26f18bc01e1527b6e8759dbd40efd5fdc5787cd",
+      "head": "b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/clickhouse-driver"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added - riscv64 to jobs.wheels-linux-non-x86.strategy.matrix.arch in .github/workflows/actions.yml without adding a separate native runner job or debug commits.",
+          "evidence": "Commit b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230; YAML validated; linux/riscv64 Docker wheel build, --only-binary=:all: install, .so import check, flake8, and 45/45 pytest unit tests passed (exit 0, log sha256 441d9c7c4461d9b1710fdecd970b95c4441697b4f19389f45d322bd60ae30878); 3/3 reviewers returned OK.",
+          "lesson": "cibuildwheel==3.2.1 and pure-Python PyPI dependencies (cython, setuptools, wheel, pytz, tzlocal) support riscv64 cleanly with a 1-line matrix addition and no fork guards.",
+          "outcome": "adopted",
+          "title": "Extend wheels-linux-non-x86 QEMU matrix with riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add - riscv64 to jobs.wheels-linux-non-x86.strategy.matrix.arch in .github/workflows/actions.yml",
+          "why": "Follows the verified plan (plan-mymarilyn--clickhouse-driver--112-r0) and existing non-x86 Linux wheel matrix (aarch64, ppc64le, s390x) using cibuildwheel==3.2.1 and QEMU, which automatically feeds publish-pypi on tags."
+        }
+      ],
+      "contribution_id": "mymarilyn--clickhouse-driver/112",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "731f6dba84e0a46ce90447581d598346e5af82d44a8fc11da78f900e218ba12f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "52ae4f1919704d81bb99d9f98f82a10305d545fc8bf2f45a7e8f894308da755b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers on series.mbox (sha256 52ae4f1919704d81bb99d9f98f82a10305d545fc8bf2f45a7e8f894308da755b) covering correctness/regressions/security, tests/CI/validation, and simplicity/scope/conventions. All three returned verdict OK with zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the wheels-linux-non-x86 matrix in .github/workflows/actions.yml (commit b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230), validated wheel build/install, flake8, and 45 unit tests in ubuntu-24.04-riscv, and passed round 1 of the review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix arch list in .github/workflows/actions.yml",
+          "evidence": "PyYAML safe_load confirmed jobs.wheels-linux-non-x86.strategy.matrix.arch == ['aarch64', 'ppc64le', 's390x', 'riscv64'].",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker wheel build, install, flake8, .so imports, and 45 unit tests",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; built cp312-linux_riscv64 wheel, installed --only-binary=:all:, 45 passed in 6.02s (log sha256 441d9c7c4461d9b1710fdecd970b95c4441697b4f19389f45d322bd60ae30878).",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions CI (tests, valgrind, wheels-linux-non-x86 riscv64)",
+          "evidence": "Deferred to fork PR CI after push; ClickHouse server Docker images are unavailable for riscv64 locally and Docker-in-Docker is unsupported.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mymarilyn--clickhouse-driver/112@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916617487"
+    }
+  },
+  "digests": {
+    "report": "52906ce501c2f45d2e15949ff6bdd81bcb1c3d3a21fdd0a5315ea1b4e651c273"
+  },
+  "evidence_id": "report-mymarilyn--clickhouse-driver--112-r1-50916617487",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the wheels-linux-non-x86 matrix in .github/workflows/actions.yml (commit b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230), validated wheel build/install, flake8, and 45 unit tests in ubuntu-24.04-riscv, and passed round 1 of the review loop cleanly."
+}

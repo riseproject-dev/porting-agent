@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T23:26:39.268822+00:00",
+  "cause": {
+    "id": "50916703688",
+    "type": "result"
+  },
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "details": {
+    "branch_head": "08acc18d6f8af21102547588d11258869276d2cb",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "08acc18d6f8af21102547588d11258869276d2cb",
+    "previous_head": "322e4c59b2b7b5058f315fda27fa0a007f9088b2",
+    "report_evidence_id": "report-dbt-labs--dbt-extractor--153-r1-50916703688",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50924731164
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

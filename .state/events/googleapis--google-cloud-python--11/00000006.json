@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T23:26:39.268822+00:00",
+  "cause": {
+    "id": "development-pr-1-53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "type": "tick"
+  },
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/main.yml",
+      ".github/workflows/prerelease-deps.yml",
+      ".github/workflows/regenerate-all.yml",
+      ".github/workflows/version_scanner.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50924731164
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-21T23:26:39.268822+00:00",
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489888364,
+      "run_id": "50916588887"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml",
+      "CLAUDE.md"
+    ],
+    "head_after": "98aa9901a0291f13154ca733f871c0b1878ed163",
+    "head_before": "26c5a775a3dee149356e4667af9686748888b524",
+    "patch": {
+      "base": "26c5a775a3dee149356e4667af9686748888b524",
+      "head": "98aa9901a0291f13154ca733f871c0b1878ed163",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/capstone6pwndbg"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 35de3d45 adds pull_request trigger, CIBW_TEST_COMMAND using bytes.fromhex (no backslash escaping issues), and a dedicated publish job with environment: pypi and id-token: write gated to non-PR runs. Commit 98aa9901 adds ubuntu-24.04-riscv to matrix.os and updates CLAUDE.md.",
+          "evidence": "Built capstone6pwndbg-8.0.0-cp38-abi3-linux_riscv64.whl and sdist in riscv64 Docker image (exit 0, log sha256 a84e1daa87340350debaf67fe343041f56f627a6cb6d981e12af330129bf556a), smoke test passed ('capstone6pwndbg smoke test ok: 8.0.0 6.0.0'), 3 independent reviewers returned OK / OK with notes.",
+          "lesson": "Separating build/test jobs from the OIDC publish job lets PRs and forks run the full wheel/sdist build and smoke test cleanly without environment or credential failures, while keeping tag-push release behavior intact.",
+          "outcome": "adopted",
+          "title": "Two-commit series: PR build/test + publish split, then ubuntu-24.04-riscv matrix row and CLAUDE.md"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Split build/smoke-test from PyPI publish in .github/workflows/publish.yml and add pull_request trigger",
+          "why": "Upstream publish.yml previously ran only on v* tag pushes and workflow_dispatch with unconditional twine/uv publish inside environment: pypi, preventing PR and fork CI validation."
+        },
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.wheels.strategy.matrix.os and update CLAUDE.md",
+          "why": "Follow the existing native-per-architecture runner topology (ubuntu-24.04-arm) to build manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels and keep repo documentation accurate."
+        },
+        {
+          "what": "Build capstone6pwndbg 8.0.0 sdist and cp38-abi3 riscv64 wheel and run disassembly smoke test in riscv64 Docker image",
+          "why": "Verify native riscv64 C compilation, python-rename.patch packaging, and x86_64/riscv64 disassembly with register access details."
+        }
+      ],
+      "contribution_id": "pwndbg--capstone6pwndbg/98",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Log /tmp/gh-aw/agent/repro-build.log showed 'Successfully built capstone6pwndbg-8.0.0.tar.gz and capstone6pwndbg-8.0.0-cp38-abi3-linux_riscv64.whl'; rerunning with THREADS=$(nproc) and 1200s timeout completed cleanly with exit 0.",
+          "what": "Initial riscv64 Docker build with THREADS=4 timed out at 600s right after building the wheel and sdist, just before pip install and smoke test"
+        }
+      ],
+      "history_digest": "9003e9169fc14c0fdda904743dd6683e813f82a6d09d1f30949178af212341b9",
+      "open_items": [
+        "Fork CI will verify full cibuildwheel==3.3.1 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds on ubuntu-24.04-riscv and existing runners; if GitHub cancels macos-* jobs due to no_runner on the fork, handle in repair via a {debug} commit per Rule 3."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Moving permissions: id-token: write to jobs.publish left jobs.wheels and jobs.sdist without an explicit permissions block, inheriting repository default GITHUB_TOKEN permissions.",
+            "resolution": "Deferred as optional hardening; fork PRs already receive read-only GITHUB_TOKEN and the workflow introduces no write operations.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional workflow-level permissions: contents: read"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit 2/2 updates CLAUDE.md with both riscv64 support and commit 1/2's PR smoke-test/publish-job split.",
+            "resolution": "Deferred; final tree and documentation are accurate and no code or workflow change is needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CLAUDE.md workflow-restructuring doc update bundled in commit 2/2"
+          }
+        ],
+        "round_digests": [
+          "242b802e1568b23482eb3d52aaaa62ec975f11bb7c3f5d74e07fb84b1221b33d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel fresh reviewers (correctness/security, tests/CI, simplicity/scope) against series digest 242b802e1568b23482eb3d52aaaa62ec975f11bb7c3f5d74e07fb84b1221b33d. Verdicts: OK with notes, OK, OK with notes. Zero P0 or P1 findings; 2 optional P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/publish.yml, added pull_request trigger and CIBW_TEST_COMMAND smoke testing while splitting PyPI OIDC publishing into a dedicated non-PR publish job, and updated CLAUDE.md. Verified riscv64 wheel/sdist build and smoke test in the exact riscv64 reproduction image and completed 1 review round with 0 P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 architecture and toolchain check in reproduction image",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, cmake 3.28.3, log sha256 6a8b96092e6c6c34d4379e0e4858a2f53a85bd457225864c06edf606f0a8a154",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel + sdist build and x86_64/riscv64 disassembly smoke test in reproduction image",
+          "evidence": "exit 0, built capstone6pwndbg-8.0.0.tar.gz and capstone6pwndbg-8.0.0-cp38-abi3-linux_riscv64.whl, smoke test printed 'capstone6pwndbg smoke test ok: 8.0.0 6.0.0', log sha256 a84e1daa87340350debaf67fe343041f56f627a6cb6d981e12af330129bf556a",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and commit message rules",
+          "evidence": "PyYAML parsed .github/workflows/publish.yml cleanly; commit titles/bodies <= 71 chars, no trailing period, Rule 8 reference line present",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel nested Docker build via gh act",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; covered by fork PR CI on ubuntu-24.04-riscv",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pwndbg--capstone6pwndbg/98@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916588887"
+    }
+  },
+  "digests": {
+    "report": "9db6034a3cab34eee08900a5af4f5c97ed133fa2989513236e9fe194b8f52971"
+  },
+  "evidence_id": "report-pwndbg--capstone6pwndbg--98-r1-50916588887",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel builds to .github/workflows/publish.yml, added pull_request trigger and CIBW_TEST_COMMAND smoke testing while splitting PyPI OIDC publishing into a dedicated non-PR publish job, and updated CLAUDE.md. Verified riscv64 wheel/sdist build and smoke test in the exact riscv64 reproduction image and completed 1 review round with 0 P0/P1 findings."
+}

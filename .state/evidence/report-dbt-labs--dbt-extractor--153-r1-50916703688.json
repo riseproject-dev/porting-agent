@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-21T23:26:39.268822+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490337199,
+      "run_id": "50916703688"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "08acc18d6f8af21102547588d11258869276d2cb",
+    "head_before": "322e4c59b2b7b5058f315fda27fa0a007f9088b2",
+    "patch": {
+      "base": "322e4c59b2b7b5058f315fda27fa0a007f9088b2",
+      "head": "08acc18d6f8af21102547588d11258869276d2cb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dbt-extractor"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64gc-unknown-linux-gnu to jobs.linux-cross.strategy.matrix.target in commit 48f6a14926fc796c347f945e3ddcb1786f5a6bd6, and added on: pull_request with publish-test restricted to workflow_dispatch in {debug} commit 08acc18d6f8af21102547588d11258869276d2cb.",
+          "evidence": "Verified PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 src/index.ts maps riscv64gc-unknown-linux-gnu to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64; cargo test --locked (62 tests) and pip wheel + py_extract_from_source smoke test passed on linux/riscv64 (exit 0); 3 reviewers returned OK.",
+          "lesson": "Using the full Rust triple riscv64gc-unknown-linux-gnu avoids bumping SHA-pinned PyO3/maturin-action v1.49.4, and guarding publish-test to workflow_dispatch in the {debug} commit lets fork PR CI validate wheel builds safely.",
+          "outcome": "adopted",
+          "title": "Add riscv64gc-unknown-linux-gnu to linux-cross with {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64gc-unknown-linux-gnu to linux-cross matrix in .github/workflows/release.yml",
+          "why": "Follow the verified plan and existing ubuntu-latest PyO3/maturin-action cross-compilation topology to produce cp39-abi3-manylinux_2_31_riscv64 wheels without bumping SHA-pinned actions."
+        },
+        {
+          "what": "Add separate {debug} commit triggering release.yml on pull_request with publish-test guarded to workflow_dispatch",
+          "why": "release.yml only had workflow_dispatch, so fork PR CI would otherwise run only ci.yml and not validate the new riscv64 wheel build; guarding publish-test ensures validation only without publishing."
+        },
+        {
+          "what": "Build and test Rust crates and Python wheel natively inside the linux/riscv64 reproduction image",
+          "why": "Confirm dbt-extractor builds, passes all Rust unit/integration tests, and produces a working cp39-abi3 riscv64 Python wheel."
+        }
+      ],
+      "contribution_id": "dbt-labs--dbt-extractor/153",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "ace32bf4e67d0f26ca11f6387673e142d81bade69275179b2a6e973afea1c8dc",
+      "open_items": [
+        "Observe fork PR CI execution of .github/workflows/release.yml (especially linux-cross riscv64gc-unknown-linux-gnu and macos/windows runner availability) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b90afc8fdb6a548b3f243b3cbc9929fdd865c9fe2ed36e177ab9a7c9cde3dbd4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer subagents (correctness/regressions, tests/validation/CI, simplicity/scope/security/conventions) against series digest b90afc8fdb6a548b3f243b3cbc9929fdd865c9fe2ed36e177ab9a7c9cde3dbd4; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64gc-unknown-linux-gnu to linux-cross in .github/workflows/release.yml and a separate {debug} commit enabling pull_request wheel-build validation on the fork without publishing. Validated Rust tests and Python wheel build/import on linux/riscv64; 3 independent reviewers returned OK.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, rustc, cargo, python3)",
+          "evidence": "exit 0, log sha256 aa0ea9c426a31bb16e6df81d1eb773f77f1a04162636921c7968375d889549a4 (riscv64, rustc 1.100.1, Python 3.12.3)",
+          "result": "passed"
+        },
+        {
+          "check": "cargo test --locked on linux/riscv64",
+          "evidence": "exit 0, log sha256 5c1a1d6bf2b18b5248fa6c67b11d517c68f6634b3c2cf0937002094473922aff (27 lib + 27 bin + 8 integration tests passed)",
+          "result": "passed"
+        },
+        {
+          "check": "pip wheel + offline install + dbt_extractor.py_extract_from_source() on linux/riscv64",
+          "evidence": "exit 0, log sha256 35900815e61549c3b4f3c4f73df73e28b36d7e5eca193a864fecc277ccc6cdef (built dbt_extractor-0.6.0-cp39-abi3-linux_riscv64.whl)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0 with all 8 jobs and 6 linux-cross targets",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions release.yml execution",
+          "evidence": "Will run automatically on the fork development PR once trusted code pushes riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dbt-labs--dbt-extractor/153@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916703688"
+    }
+  },
+  "digests": {
+    "report": "0ce1aec38e39ed78b31c04ddfb65c18990f5d53265f8aec001d9359142a17a9e"
+  },
+  "evidence_id": "report-dbt-labs--dbt-extractor--153-r1-50916703688",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64gc-unknown-linux-gnu to linux-cross in .github/workflows/release.yml and a separate {debug} commit enabling pull_request wheel-build validation on the fork without publishing. Validated Rust tests and Python wheel build/import on linux/riscv64; 3 independent reviewers returned OK."
+}
