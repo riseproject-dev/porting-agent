@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T23:34:25.092867+00:00",
+  "cause": {
+    "id": "upstream-pr-5963321560",
+    "type": "observation"
+  },
+  "contribution_id": "apache--tvm-ffi/19",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "d90266166af32eb4fefe5c06af6d0f9755fd8bf8",
+    "pr_number": 993,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/apache/tvm-ffi/pull/993",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50926216506
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

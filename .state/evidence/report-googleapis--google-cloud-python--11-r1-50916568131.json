@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-21T23:34:25.092867+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490557296,
+      "run_id": "50916568131"
+    },
+    "changed_files": [
+      ".github/workflows/google-crc32c-riscv64-wheels.yml",
+      "packages/google-crc32c/README.md",
+      "packages/google-crc32c/scripts/manylinux/build.sh",
+      "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+      "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh"
+    ],
+    "head_after": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "head_before": "460cb7f1eb60917472c97ea826b26b8ebf6a020d",
+    "patch": {
+      "base": "460cb7f1eb60917472c97ea826b26b8ebf6a020d",
+      "head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/google-cloud-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced hypriot/qemu-register with tonistiigi/binfmt --install arm64,riscv64 in build.sh, added a quay.io/pypa/manylinux_2_39_riscv64 container invocation with CRC32C_PURE_PYTHON=0, made build_on_centos.sh support dnf/yum + explicit ${MAIN_PYTHON_BIN}/cmake + ldconfig, added riscv64 to publish_python_wheel.sh, updated README.md, and added .github/workflows/google-crc32c-riscv64-wheels.yml running twine check on ubuntu-latest.",
+          "evidence": "Commit 53a69883e5fd712aedd8b4dccb098691b7f8e265; bash -n + YAML check exit 0 (log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e); linux/riscv64 Docker build and pytest 184 passed, 4 skipped, exit 0 (log sha256 b4777d67141b8eb648c52f78a7b6d04037dfcafdc5af9a0f340fe82f4f58b672); 3-reviewer loop OK.",
+          "lesson": "Running twine check on x86_64 (ubuntu-latest / manylinux2014_x86_64) avoids building nh3 (Rust) from sdist inside riscv64 while build_on_centos.sh dependencies are all available as wheels on public PyPI.",
+          "outcome": "adopted",
+          "title": "QEMU binfmt + quay.io/pypa/manylinux_2_39_riscv64 in build.sh and GitHub Actions"
+        },
+        {
+          "description": "Initial local Docker reproduction attempt installed twine inside the linux/riscv64 container alongside setuptools and wheel.",
+          "evidence": "Command timed out after 600s while pip built nh3-0.3.8.tar.gz (transitive dependency of twine via readme-renderer) from source under QEMU.",
+          "lesson": "Do not install twine inside riscv64; build_on_centos.sh does not install twine, and both build.sh (publish_python_wheel.sh) and google-crc32c-riscv64-wheels.yml run twine check on x86_64.",
+          "outcome": "abandoned",
+          "title": "Installing twine inside riscv64 container during local reproduction"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Extended packages/google-crc32c/scripts/manylinux/{build.sh,build_on_centos.sh,publish_python_wheel.sh}, updated packages/google-crc32c/README.md, and added .github/workflows/google-crc32c-riscv64-wheels.yml",
+          "why": "Follow verified plan plan-googleapis--google-cloud-python--11-r0 to build, test, and validate manylinux_2_39_riscv64 wheels for google-crc32c in Kokoro release scripts and fork/PR GitHub Actions CI"
+        },
+        {
+          "what": "Reproduced libcrc32c C++ build, CRC32C_PURE_PYTHON=0 wheel build, check_crc32c_extension.py, and pytest in linux/riscv64 Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction and verify C extension builds and passes all tests on riscv64 without pypi.riseproject.dev"
+        }
+      ],
+      "contribution_id": "googleapis--google-cloud-python/11",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "First attempt stalled building nh3-0.3.8.tar.gz; second attempt spent 379.7s configuring third_party/glog and timed out during pip upgrade. Passing -DCRC32C_USE_GLOG=0 and omitting twine/pip-upgrade succeeded in exit 0.",
+          "what": "Local riscv64 reproduction timed out when installing twine (nh3 sdist build) and when configuring third_party/glog + upgrading pip 24.0 under QEMU within 600s"
+        }
+      ],
+      "history_digest": "d6391e79d5e1a1f9dc4d55d812220e8de24413940e0a024e268e4bc04875d273",
+      "open_items": [
+        "Verify .github/workflows/google-crc32c-riscv64-wheels.yml completes end-to-end across CPython 3.11-3.15 in fork PR CI."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0ebc4db9492f54096e4c452473335d5663021308477877adec1e19bdf409caf2"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (sha256 0ebc4db9492f54096e4c452473335d5663021308477877adec1e19bdf409caf2). All 3 reviewers returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux_2_39 wheel builds, validation, README documentation, and a path-filtered GitHub Actions workflow for google-crc32c. Verified C++ library build, C extension wheel compilation (CRC32C_PURE_PYTHON=0), and 184 passing tests directly in linux/riscv64 Docker, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Shell syntax (bash -n) and workflow YAML validation in linux/riscv64 Docker",
+          "evidence": "exit 0, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e",
+          "result": "passed"
+        },
+        {
+          "check": "CMake build of google/crc32c, CRC32C_PURE_PYTHON=0 wheel build, check_crc32c_extension.py, and pytest in linux/riscv64 Docker",
+          "evidence": "exit 0, implementation: c, 184 passed, 4 skipped; log sha256 b4777d67141b8eb648c52f78a7b6d04037dfcafdc5af9a0f340fe82f4f58b672",
+          "result": "passed"
+        },
+        {
+          "check": "Full quay.io/pypa/manylinux_2_39_riscv64 multi-CPython (3.11-3.15) workflow run",
+          "evidence": "Deferred to GitHub Actions fork PR CI (.github/workflows/google-crc32c-riscv64-wheels.yml)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "googleapis--google-cloud-python/11@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916568131"
+    }
+  },
+  "digests": {
+    "report": "f70c2eb8b650c01b55074bfd137e7fdbe060e137cc7d24f4d890c02d4afb8047"
+  },
+  "evidence_id": "report-googleapis--google-cloud-python--11-r1-50916568131",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux_2_39 wheel builds, validation, README documentation, and a path-filtered GitHub Actions workflow for google-crc32c. Verified C++ library build, C extension wheel compilation (CRC32C_PURE_PYTHON=0), and 184 passing tests directly in linux/riscv64 Docker, and passed a 3-reviewer independent review loop cleanly."
+}

@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-21T23:34:25.092867+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "data": {
+    "artifact": {
+      "artifact_id": 17491725362,
+      "run_id": "50916697406"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml",
+      "pyproject.toml",
+      "tools/wheel-requirements.txt"
+    ],
+    "head_after": "12eb6b9ffd9570d5ca57aa66c91eea4dce78fefc",
+    "head_before": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",
+    "patch": {
+      "base": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",
+      "head": "12eb6b9ffd9570d5ca57aa66c91eea4dce78fefc",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cyksuid"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Separated the cibuildwheel 4.4.0 / cython 3.3.2 / pyproject.toml image upgrade into Commit 1 and added manylinux-riscv64 and musllinux-riscv64 matrix rows plus docker/setup-qemu-action@v3 (gated on matrix.cibw.arch == 'riscv64') into Commit 2.",
+          "evidence": "Native riscv64 wheel build and 33/33 pytest pass (log sha256 1d822aafc14037419c816d8d5c7cf1dc5ff189b1da20fc8199d6458cddb1c244); cibuildwheel 4.4.0 identifier validation across Linux/macOS/Windows (898e69eb8701, 62f0ae5906b4); Python 3.11 dry-run pass (0a6ecb8b63f7).",
+          "lesson": "Keeping upgrades and riscv64 additions in separate commits satisfies Rule 9 and validates cleanly across all target platforms without touching retired runner rows.",
+          "outcome": "adopted",
+          "title": "Two-commit upgrade + riscv64 matrix rows on default ubuntu-22.04 runner with QEMU"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Upgrade cibuildwheel and cython in tools/wheel-requirements.txt and update EOL image aliases in pyproject.toml (commit c3f435f80cef).",
+          "why": "cibuildwheel >= 3.1.2 is required for official Linux riscv64 wheel support, cibuildwheel >= 3.0.0 rejects bare musllinux_1_1 and manylinux2010 shortnames, and cython 3.3.2 is required for CPython 3.13/3.14/free-threaded targets built by cibuildwheel 4.4.0."
+        },
+        {
+          "what": "Add manylinux-riscv64 and musllinux-riscv64 matrix rows and docker/setup-qemu-action@v3 step to .github/workflows/wheels.yml (commit 12eb6b9ffd95).",
+          "why": "Follows the project's existing per-target Linux matrix topology on ubuntu-22.04 to build, test via pytest, upload, and publish Linux riscv64 wheels."
+        }
+      ],
+      "contribution_id": "timonwong--cyksuid/147",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "d0196f811625dc0bc210265bddd27fbd2747601cfb3bec5b9616bd662818d61b",
+      "open_items": [
+        "Observe fork CI for .github/workflows/wheels.yml and .github/workflows/test.yml; if retired GitHub-hosted runners (macos-12, windows-2019, ubuntu-20.04, macos-13) cancel on fork CI, disable them in a fork-only {debug} commit per Rule 3.",
+        "Note in upstream PR description that .circleci/config.yml (outside allowed_paths) shares tools/wheel-requirements.txt, where cibuildwheel >= 3.0.0 requires Python >= 3.11 and CIBW_PRERELEASE_PYTHONS=1 is now a no-op (superseded by CIBW_ENABLE=cpython-prerelease)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer hypothesized that upgrading cibuildwheel to 4.4.0 would fail option validation in .circleci/config.yml:53 due to removed CIBW_PRERELEASE_PYTHONS.",
+            "resolution": "Disproven by running cibuildwheel 4.4.0 with CIBW_PRERELEASE_PYTHONS=1 (exit 0, log sha256 916d71e72055); both Round 2 reviewers explicitly withdrew this P0.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "CIBW_PRERELEASE_PYTHONS=1 in .circleci/config.yml with cibuildwheel 4.4.0"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer noted that cibuildwheel==4.4.0 and cython==3.3.2 had only been tested on Python 3.12 while wheels.yml uses Python 3.11.",
+            "resolution": "Verified via pip --dry-run --python-version 3.11 (exit 0, log sha256 0a6ecb8b63f7); Round 2 reviewers confirmed resolved/withdrawn for wheels.yml.",
+            "round": 1,
+            "severity": "P1",
+            "status": "withdrawn",
+            "title": "Verify Requires-Python of tools/wheel-requirements.txt on Python 3.11"
+          },
+          {
+            "closed_in_round": null,
+            "detail": ".circleci/config.yml (outside allowed_paths) shares tools/wheel-requirements.txt; cibuildwheel >= 3.0.0 requires Python >= 3.11 and ignores CIBW_PRERELEASE_PYTHONS=1.",
+            "resolution": "Deferred as out of allowed_paths; recorded in open_items to note in the upstream PR description.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CircleCI ubuntu-2204:2023.07.1 Python version and CIBW_PRERELEASE_PYTHONS no-op"
+          }
+        ],
+        "round_digests": [
+          "e72caa1fd679d7598830dfad510b62b80550c882444a03d56520ab64f412ff7e",
+          "e72caa1fd679d7598830dfad510b62b80550c882444a03d56520ab64f412ff7e"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Two review rounds ran against series digest e72caa1fd679d7598830dfad510b62b80550c882444a03d56520ab64f412ff7e. Round 1 raised a P0 (CircleCI CIBW_PRERELEASE_PYTHONS=1) and P1 (Python 3.11 compatibility); both were empirically disproven/verified and withdrawn by fresh Round 2 reviewers, leaving only a deferred P2 note about out-of-scope .circleci/config.yml."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upgraded cibuildwheel to 4.4.0 and cython to 3.3.2, updated EOL image aliases in pyproject.toml, and added manylinux-riscv64 and musllinux-riscv64 wheel build rows to .github/workflows/wheels.yml with QEMU setup.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Native linux/riscv64 baseline build_ext and pytest with cython==3.3.2",
+          "evidence": "exit 0, 33/33 pytest passed in 1.06s, log sha256 3949da87fa28cbda064fdffc131de3c103d4f5e8a9c4501f54d576200fa6172f",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel 4.4.0 --print-build-identifiers across Linux, macOS, and Windows",
+          "evidence": "exit 0, cp39-cp315t for manylinux_riscv64 and musllinux_riscv64, log sha256 898e69eb870172caf9e6415d1bdd0e773c0b59aacbb790167bf98f659aa9eaba",
+          "result": "passed"
+        },
+        {
+          "check": "Native linux/riscv64 wheel build, install, .so verification, and pytest",
+          "evidence": "exit 0, built cyksuid-2.1.0-cp312-cp312-linux_riscv64.whl, 33/33 pytest passed in 1.09s, log sha256 1d822aafc14037419c816d8d5c7cf1dc5ff189b1da20fc8199d6458cddb1c244",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel 4.4.0 option parsing with CIBW_PRERELEASE_PYTHONS=1 and Python 3.11 dry-run install",
+          "evidence": "exit 0 on both checks, log sha256 916d71e72055b6e8a64a963ffd9ae55024c4ce27255b2d3caaa18776f5003c44 and 0a6ecb8b63f7bcc9ed78e19dd88706a3b54e93749cf137d83c9643ca483f2bc8",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "timonwong--cyksuid/147@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916697406"
+    }
+  },
+  "digests": {
+    "report": "4b8b89b27b2424745a297b5092edd65470abed6e778edd2f76abeecc1c10ccd8"
+  },
+  "evidence_id": "report-timonwong--cyksuid--147-r1-50916697406",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upgraded cibuildwheel to 4.4.0 and cython to 3.3.2, updated EOL image aliases in pyproject.toml, and added manylinux-riscv64 and musllinux-riscv64 wheel build rows to .github/workflows/wheels.yml with QEMU setup."
+}

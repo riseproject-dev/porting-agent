@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T23:34:25.092867+00:00",
+  "cause": {
+    "id": "branch:53a69883e5fd",
+    "type": "observation"
+  },
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50926216506
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

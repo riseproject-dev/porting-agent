@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T23:34:25.092867+00:00",
+  "cause": {
+    "id": "package-comment-7930469264",
+    "type": "tick"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "024f186d2fb7d6913a8428814c1d05b8c08435fb",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/625#issuecomment-7930469264",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50926216506
+  },
+  "schema_version": 1,
+  "sequence": 67,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

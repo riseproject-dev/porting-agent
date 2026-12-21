@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T23:18:28.277401+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-apache--tvm-ffi--19-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -134,12 +128,24 @@
     "number": 19,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/19"
   },
-  "updated_at": "2026-12-21T23:18:28.277401+00:00",
+  "updated_at": "2026-12-21T23:34:25.092867+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
     "full_name": "apache/tvm-ffi",
     "repository_id": 1056345548
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499384209,
+    "head_sha": "d90266166af32eb4fefe5c06af6d0f9755fd8bf8",
+    "id": 5963321560,
+    "number": 993,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/apache/tvm-ffi/pull/993"
+  }
 }
