@@ -1,0 +1,844 @@
+{
+  "collected_at": "2026-12-21T16:31:15.464838+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/attest",
+              "version": "v4"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v7"
+            }
+          ],
+          "generator": "maturin generate-ci github (maturin v1.15.0)",
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "  linux:\n    runs-on: ${{ matrix.platform.runner }}\n    strategy:\n      matrix:\n        platform:\n          - runner: ubuntu-22.04\n            target: x86_64\n          - runner: ubuntu-22.04\n            target: x86\n          - runner: ubuntu-22.04\n            target: aarch64\n          - runner: ubuntu-22.04\n            target: armv7\n          - runner: ubuntu-22.04\n            target: s390x\n          - runner: ubuntu-22.04\n            target: ppc64le",
+          "origin": "generated",
+          "path": ".github/workflows/distribute.yml",
+          "proposed_change": "--- a/.github/workflows/distribute.yml\n+++ b/.github/workflows/distribute.yml\n@@ -30,6 +30,8 @@ jobs:\n           - runner: ubuntu-22.04\n             target: s390x\n           - runner: ubuntu-22.04\n             target: ppc64le\n+          - runner: ubuntu-22.04\n+            target: riscv64\n@@ -57,6 +59,8 @@ jobs:\n           - runner: ubuntu-22.04\n             target: aarch64\n           - runner: ubuntu-22.04\n             target: armv7\n+          - runner: ubuntu-22.04\n+            target: riscv64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "PyO3/maturin-action@v1",
+            "astral-sh/setup-uv@v7 (release job only)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "jpetrucciani/mypy-check",
+              "sha": "a33bdbb3d3b6133ec6b9a69178f65aa46751d50b",
+              "version": "master"
+            },
+            {
+              "name": "actions-rust-lang/setup-rust-toolchain",
+              "version": "v1"
+            },
+            {
+              "name": "actions/setup-java",
+              "version": "v4"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "actions-rust-lang/setup-rust-toolchain@v1 (licenses job)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: run licenses vetting",
+          "chore: update maturin-generated CI config",
+          "chore: bump macos github actions image",
+          "ci: update maturin builds",
+          "ci: cleanup supported versions and build all versions in PRs",
+          "Add musl build"
+        ],
+        "observations": "Across all 119 non-merge commits on `main`, titles are short (median 33 chars, p90 58 chars, max 88 chars) and avoid trailing periods (118/119). Conventional-commit-style prefixes (`ci:`, `chore:`, `feat:`, `fix:`, `doc:`) are common on recent CI changes (`ci: run licenses vetting`, `chore: update maturin-generated CI config`) but not strictly required. Bodies are optional (25/119 commits have a body) and `Signed-off-by:` is rarely used (1/119) because Eclipse ECA verification uses the commit author email rather than a DCO trailer. `@divarvel` requested squashing commits on `#51` for easier review, so a single clean commit is preferred.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "chore:",
+            "feat:",
+            "fix:",
+            "doc:",
+            "docs:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 119,
+          "range": "152c90b1212d03104003037b554331ba3b0d9fde..071e0761ca4b9c76728e860885e52d8d29862a91"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 119 non-merge commits in `main` history (`152c90b1..071e0761`) plus all 20 non-merge commits touching `.github/workflows/`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 88,
+          "median": 33,
+          "p90": 58
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains that `biscuit-python` is part of Eclipse Biscuit under Apache-2.0, requires signing the Eclipse Contributor Agreement (ECA) with the exact same email address on the Eclipse account and Git commit author, recommends opening an issue for non-trivial changes, and links the Matrix chat rooms.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "release-checklist.md",
+            "summary": "Describes Eclipse release review validity, copyright/license headers on source files, Eclipse Dash license vetting on Rust dependencies (run in CI `test.yml`), and suggests updating `CHANGELOG.md` in PRs when convenient.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/release-checklist.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Eclipse Contributor Agreement (ECA) on dev.eclipse.org, link your GitHub ID, and use the exact same email address for your Eclipse account and Git commit author.",
+          "Ensure all CI workflows (`.github/workflows/test.yml` and `.github/workflows/distribute.yml`) pass cleanly.",
+          "Keep commits focused and squashed cleanly without unrelated formatting changes.",
+          "Note that `release-checklist.md` suggests updating `CHANGELOG.md` in PRs when appropriate, though CI-only PRs (`#56`, `#57`, `#67`) do not touch `CHANGELOG.md`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "release-checklist.md"
+        ],
+        "sources": [
+          {
+            "finding": "Defines Apache-2.0 licensing, Eclipse Contributor Agreement (ECA) requirement with matching commit author email, specification discussion rule, and Matrix channels.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents release governance, Dash license vetting for Rust dependencies, and optional per-PR `CHANGELOG.md` updates.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/release-checklist.md"
+          },
+          {
+            "finding": "Points contributors to the Code of Conduct, `eclipse-biscuit` GitHub organization, and Matrix rooms.",
+            "url": "https://www.biscuitsec.org/docs/contributing/how-to-contribute/"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "eclipse-biscuit/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/`; no `PULL_REQUEST_TEMPLATE.md` or `PULL_REQUEST_TEMPLATE/` directory exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/tree/main/.github"
+          },
+          {
+            "finding": "Organization `.github` repository contains only a 9-byte `README.md` with no org-wide PR template.",
+            "url": "https://github.com/eclipse-biscuit/.github/blob/main/README.md"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `@divarvel` reviews and merges all CI and packaging PRs.",
+          "Sign the Eclipse Contributor Agreement (ECA) and match the Eclipse account email with the Git commit author email.",
+          "Keep the PR minimal, squashed to a clean commit, and consistent with `maturin`'s `PyO3/maturin-action@v1` cross-compilation pattern.",
+          "Verify the PR CI run builds the new `riscv64` wheel artifacts without breaking any existing matrix target."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/distribute.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `.github/workflows/distribute.yml` aligned with `maturin generate-ci github` and `PyO3/maturin-action@v1` conventions, verify all wheel matrix jobs succeed on the PR run, and ensure the commit author has signed the Eclipse Contributor Agreement (ECA).",
+                "login": "divarvel",
+                "review_urls": [
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/26",
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/42",
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/57"
+                ],
+                "role": "Eclipse Biscuit Project Lead and sole active reviewer/merger of CI wheel-distribution changes"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep CI steps concise, avoid unrelated formatting edits, and ensure `pytest`, `mypy.stubtest`, Sphinx doctest/html, and `mypy` stay green.",
+                "login": "divarvel",
+                "review_urls": [
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/14#issuecomment-1925456321",
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/57",
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/67"
+                ],
+                "role": "Eclipse Biscuit Project Lead and primary reviewer of test CI changes"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `pyproject.toml` minimal and standard for `maturin` builds; if adding `[tool.maturin.generate-ci.github]`, ensure `maturin generate-ci github` reproduces `.github/workflows/distribute.yml` cleanly.",
+                "login": "divarvel",
+                "review_urls": [
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/4",
+                  "https://github.com/eclipse-biscuit/biscuit-python/pull/42"
+                ],
+                "role": "Eclipse Biscuit Project Lead and maintainer of Python packaging metadata"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/distribute.yml, .github/workflows/test.yml, and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "`@divarvel` merged external `musllinux` wheel build PR touching `.github/workflows/distribute.yml`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/26"
+          },
+          {
+            "finding": "`@divarvel` authored and merged the latest `maturin v1.15.0` CI update touching `.github/workflows/distribute.yml` and `.github/workflows/test.yml`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/57"
+          },
+          {
+            "finding": "`@divarvel` authored and merged license vetting CI in `.github/workflows/test.yml`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/67"
+          },
+          {
+            "finding": "`@divarvel` authored and merged `pyproject.toml` packaging metadata cleanup.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/4"
+          },
+          {
+            "finding": "`@divarvel` enforced Eclipse Contributor Agreement (ECA) sign-off on external PRs.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/46#issuecomment-3031511627"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "biscuit-auth--biscuit-python/89",
+    "dependency_graph": {
+      "assessment": "`biscuit-python` is a leaf PyPI package with zero Python runtime dependencies and zero recorded reverse dependencies in the graph, and lacks `riscv64` binaries in both `0.4.0` and `0.5.0rc1`.\n\nThe graph's architecture sets for `0.4.0` and `0.5.0rc1` (`aarch64`, `armv7l`, `i686`, `ppc64le`, `s390x`, `x86_64`) match the live PyPI JSON metadata and `.github/workflows/distribute.yml` exactly. Build-time (`maturin>=1.0,<2.0`) and dev/test dependencies (`pytest`, `mypy`, `sphinx`, `sphinx-rtd-theme`) from `pyproject.toml`, `requirements-dev.txt`, and `.github/workflows/test.yml` are not represented as runtime edges in the PyPI graph and were audited separately against public PyPI: all have `riscv64` or pure-Python wheels on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/biscuit-python",
+      "query": {
+        "package_and_versions": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?ver (GROUP_CONCAT(DISTINCT STR(?arch); separator=\", \") AS ?archs) WHERE { VALUES ?ver { <https://packagegraph.github.io/d/pkg/pypi/index/any/biscuit-python/0.4.0> <https://packagegraph.github.io/d/pkg/pypi/index/any/biscuit-python/0.5.0rc1> } ?ver core:producedBinary ?bin . ?bin core:targetArchitecture ?arch . } GROUP BY ?ver",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?dep ?p ?pkg WHERE { ?dep ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/biscuit-python> . FILTER(?p != core:isVersionOf) OPTIONAL { ?pkg ?p2 ?dep . } } LIMIT 50"
+      },
+      "result": {
+        "architectures_by_version": {
+          "0.4.0": [
+            "aarch64",
+            "armv7l",
+            "i686",
+            "ppc64le",
+            "s390x",
+            "x86_64"
+          ],
+          "0.5.0rc1": [
+            "aarch64",
+            "armv7l",
+            "i686",
+            "ppc64le",
+            "s390x",
+            "x86_64"
+          ]
+        },
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/biscuit-python",
+        "direct_runtime_dependencies": [],
+        "reverse_dependencies": [],
+        "versions_recorded": [
+          "0.1.0",
+          "0.2.0",
+          "0.2.1",
+          "0.3.0",
+          "0.3.1",
+          "0.3.2",
+          "0.4.0b1",
+          "0.4.0b2",
+          "0.4.0b3",
+          "0.4.0",
+          "0.5.0rc1"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`biscuit-python` provides Rust/PyO3 Python bindings for Eclipse Biscuit (`biscuit-auth`), built with `maturin` and published on PyPI.",
+      "PyPI releases `0.4.0` and `0.5.0rc1` ship wheels for `x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, and `s390x`, with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `.github/workflows/distribute.yml` using `PyO3/maturin-action@v1` cross-compilation.",
+      "All Rust and Python build/test dependencies support `linux/riscv64` on public PyPI without `pypi.riseproject.dev`, and no source changes are needed.",
+      "Upstream is an Eclipse Foundation project (`eclipse-biscuit/biscuit-python`) requiring the Eclipse Contributor Agreement (ECA) on upstream submission."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Clément Delafargue (`@divarvel`)",
+        "role": "Eclipse Biscuit Project Lead and primary maintainer/reviewer/releaser of `eclipse-biscuit/biscuit-python`.",
+        "sources": [
+          "https://projects.eclipse.org/projects/technology.biscuit/who",
+          "https://github.com/eclipse-biscuit/biscuit-python/pull/57",
+          "https://github.com/eclipse-biscuit/biscuit-python/pull/46#pullrequestreview-3246944279"
+        ]
+      },
+      {
+        "name": "Geoffroy Couprie (`@Geal`)",
+        "role": "Eclipse Biscuit Committer and co-author of the Biscuit specification and `biscuit-rust`.",
+        "sources": [
+          "https://projects.eclipse.org/projects/technology.biscuit/who",
+          "https://www.biscuitsec.org/blog/joining-eclipse/",
+          "https://github.com/eclipse-biscuit/biscuit-python/issues/21"
+        ]
+      },
+      {
+        "name": "Cédric Corbière (`@cedriccorbiere`)",
+        "role": "Eclipse Biscuit Committer (primarily maintaining `biscuit-java`).",
+        "sources": [
+          "https://projects.eclipse.org/projects/technology.biscuit/who",
+          "https://www.biscuitsec.org/blog/joining-eclipse/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built with `maturin` (`pyproject.toml` specifies `requires = [\"maturin>=1.0,<2.0\"]`, `build-backend = \"maturin\"`) over the Rust `cdylib` crate defined in `Cargo.toml` (`biscuit_auth`, edition 2021, `pyo3 = 0.28.2`, `biscuit-auth = 7.0.0`).\n\nCI runs three workflows:\n- `.github/workflows/test.yml` (`Build & test` on `ubuntu-24.04`, Python 3.13): installs `requirements-dev.txt` (`maturin`, `pytest`, `mypy`), runs `maturin build && pip install target/wheels/*.whl`, `pytest`, `python -m mypy.stubtest biscuit_auth --allowlist stubtest-allowlist.txt`, `make -C docs doctest`, `make -C docs html`, and `jpetrucciani/mypy-check`, plus a non-blocking `licenses` job running Eclipse Dash license vetting on `cargo tree`.\n- `.github/workflows/distribute.yml` (`CI`, autogenerated by `maturin v1.15.0`): builds `linux` (`manylinux: auto`), `musllinux` (`manylinux: musllinux_1_2`), `windows`, `macos`, and `sdist` artifacts on every PR and push to `main` via `PyO3/maturin-action@v1`, then attests and publishes `'wheels-*/*'` to PyPI with `uv publish` on tag pushes.\n- `.github/workflows/publish-documentation.yaml`: builds and deploys Sphinx HTML docs to Netlify on pushes to `main`.",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/biscuit-python/json on 2026-12-21: latest stable 0.4.0 has 115 files (0 riscv64) and latest prerelease 0.5.0rc1 has 145 files (0 riscv64); Linux wheels cover x86_64, i686, aarch64, armv7l, ppc64le, and s390x only.",
+          "kind": "pypi",
+          "name": "biscuit-python",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/biscuit-python/"
+        },
+        {
+          "evidence": "GitHub Releases only contain source tarballs/zips for tags 0.4.0 and 0.2.0; binary wheel distribution is exclusively on PyPI via .github/workflows/distribute.yml.",
+          "kind": "github_release",
+          "name": "eclipse-biscuit/biscuit-python GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/eclipse-biscuit/biscuit-python/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl` as Tier 2 targets with host tools. `PyO3/maturin-action@v1` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` on `x64` hosts for `manylinux: auto`) and `riscv64gc-unknown-linux-musl` (`ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` on `x64` hosts for `musllinux_1_2`). On public PyPI, `maturin==1.16.0` ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`, while `pytest==9.2.0`, `mypy==2.5.0`, `sphinx==9.2.0`, and `sphinx-rtd-theme==3.1.1` all ship pure-Python `py3-none-any` wheels. All Linux crates in `Cargo.lock` (`biscuit-auth`, `biscuit-parser`, `pyo3`, `ed25519-dalek`, `curve25519-dalek`, `p256`, `p384`, `prost`) are pure Rust with no Linux C `-sys` crates."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/distribute.yml",
+        ".github/workflows/test.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Open a development patch adding `riscv64` to `.github/workflows/distribute.yml` and verify the `linux (ubuntu-22.04, riscv64)` and `musllinux (ubuntu-22.04, riscv64)` CI jobs succeed on the fork.",
+        "Verify the produced `manylinux_2_31_riscv64` (and `musllinux_1_2_riscv64`) wheels install and pass `pytest` on `linux/riscv64` in the reproduction container.",
+        "Before upstream submission to `eclipse-biscuit/biscuit-python`, ensure the commit author email matches an account that has signed the Eclipse Contributor Agreement (ECA)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/distribute.yml` defines the `linux` (`manylinux: auto`) and `musllinux` (`manylinux: musllinux_1_2`) wheel-build matrices on `ubuntu-22.04` via `PyO3/maturin-action@v1`; adding `target: riscv64` there builds `manylinux_2_31_riscv64` (and `musllinux_1_2_riscv64`) wheels. `pyproject.toml` is included in case `[tool.maturin.generate-ci.github]` is used to preserve `riscv64` across future `maturin generate-ci github` regenerations.",
+          "paths": [
+            ".github/workflows/distribute.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test.yml` runs `pytest`, `mypy.stubtest`, `sphinx` doctests, and `mypy` on `ubuntu-24.04` (`x86_64`). Existing non-x86 targets (`aarch64`, `armv7`, `s390x`, `ppc64le`) are built in `distribute.yml` without separate test jobs, so `test.yml` likely needs no edits, but is included in scope if riscv64 wheel smoke-testing is needed.",
+          "paths": [
+            ".github/workflows/test.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/distribute.yml` depends on `[linux, musllinux, windows, macos, sdist]` and attests/publishes `'wheels-*/*'` via `uv publish` on tag pushes, so new `wheels-linux-riscv64` (and `wheels-musllinux-riscv64`) artifacts are automatically included in PyPI releases.",
+          "paths": [
+            ".github/workflows/distribute.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` declares `maturin>=1.0,<2.0` as the build backend with no Python runtime dependencies and no architecture restrictions; it only needs modification if `[tool.maturin.generate-ci.github]` is added to keep `distribute.yml` regenerable.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `docs/installation.rst`, and `https://python.biscuitsec.org` only document `pip install biscuit-python` and do not list supported CPU architectures, so no documentation changes are required.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs`, `src/errors.rs`, and `src/limits.rs` contain pure Rust PyO3 bindings with no `target_arch`, `asm!`, or architecture-specific `cfg(...)` code, and `Cargo.lock` contains no Linux C `-sys` crates; `0.4.0` already compiles and passes tests on `linux/riscv64` downstream.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` wheel builds to `eclipse-biscuit/biscuit-python` is a clean, low-risk `configuration_integration` change.\n\n- **Release coverage**: PyPI `0.4.0` (115 files) and `0.5.0rc1` (145 files) publish `manylinux` wheels for `x86_64`, `i686`, `aarch64`, `armv7l`, `s390x`, and `ppc64le` plus `musllinux_1_2` wheels for `x86_64`, `i686`, `aarch64`, and `armv7l`, with zero `riscv64` wheels.\n- **Architecture precedent**: `.github/workflows/distribute.yml` (autogenerated by `maturin v1.15.0`) uses a shared `ubuntu-22.04` cross-compilation topology via `PyO3/maturin-action@v1` for every non-x86 Linux architecture (`aarch64`, `armv7`, `s390x`, `ppc64le`). `PyO3/maturin-action@v1` natively maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` under `manylinux: auto`) and `riscv64gc-unknown-linux-musl` (`ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` under `manylinux: musllinux_1_2`). Following this precedent avoids introducing a custom `ubuntu-24.04-riscv` runner.\n- **Release graph and fork guards**: `.github/workflows/distribute.yml` has no fork guards; `linux` and `musllinux` run on every PR, and the `release` job automatically attests and publishes `'wheels-*/*'` to PyPI on tag pushes.\n- **Build/test dependencies and native sources**: `src/*.rs` has no architecture-specific code, `Cargo.lock` has no Linux C `-sys` crates, `biscuit-python` has zero Python runtime dependencies, and `maturin`, `pytest`, `mypy`, `sphinx`, and `sphinx-rtd-theme` are all available on public PyPI for `riscv64` without `pypi.riseproject.dev`. `riseproject-dev/python-wheels` already builds and passes `pytest` and `sphinx` doctests for `0.4.0` on `linux/riscv64`.\n- **Contribution rules and risks**: Main risk is upstream Eclipse Contributor Agreement (ECA) verification on submission, which requires the submitting Git author email to match an ECA-signed Eclipse account. Because `.github/workflows/distribute.yml` carries a `maturin generate-ci github` header, adding `[tool.maturin.generate-ci.github]` in `pyproject.toml` (or keeping the minimal 2-to-4-line matrix addition in `distribute.yml`) should be weighed cleanly during development.",
+      "required_changes": [
+        "Add `{ runner: ubuntu-22.04, target: riscv64 }` to `jobs.linux.strategy.matrix.platform` (and `jobs.musllinux.strategy.matrix.platform`) in `.github/workflows/distribute.yml`.",
+        "Optionally configure `[tool.maturin.generate-ci.github]` in `pyproject.toml` if regenerating `.github/workflows/distribute.yml` via `maturin generate-ci github` preserves the existing workflow cleanly."
+      ],
+      "why": [
+        "`biscuit-python` `0.4.0` and `0.5.0rc1` on PyPI lack `riscv64` wheels despite shipping 6 other Linux architectures.",
+        "`PyO3/maturin-action@v1` already supports `target: riscv64` on `ubuntu-22.04` for both `manylinux: auto` and `musllinux_1_2`.",
+        "The Rust extension is pure Rust on Linux with zero Python runtime dependencies and already builds and passes tests on `riscv64` downstream.",
+        "All build and test dependencies (`maturin`, `pytest`, `mypy`, `sphinx`) have public PyPI `riscv64` or pure-Python wheels, requiring no custom index."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 15 blog posts from https://www.biscuitsec.org/sitemap.xml and read the Python release and Eclipse Foundation transition posts."
+        },
+        "findings": "All 15 posts on the official Biscuit blog (`https://www.biscuitsec.org/blog/`) were checked via the site sitemap. None discuss `riscv64`; the `joining-eclipse` post confirms the repository transfer to `eclipse-biscuit` and the ECA requirement for external contributors.",
+        "queries": [
+          "fetch_content https://www.biscuitsec.org/sitemap.xml",
+          "fetch_content https://www.biscuitsec.org/blog/biscuit-python-0-2-0/",
+          "fetch_content https://www.biscuitsec.org/blog/joining-eclipse/"
+        ],
+        "sources": [
+          {
+            "finding": "Lists all 15 blog posts on `www.biscuitsec.org/blog/`; none are about RISC-V or Linux architecture support.",
+            "url": "https://www.biscuitsec.org/sitemap.xml"
+          },
+          {
+            "finding": "Announced `biscuit-python` on PyPI with pre-compiled wheels for GNU/Linux, macOS, and Windows plus sdist.",
+            "url": "https://www.biscuitsec.org/blog/biscuit-python-0-2-0/"
+          },
+          {
+            "finding": "Explained the 2025 move from `biscuit-auth` to `eclipse-biscuit` under Eclipse Foundation governance with the same maintainers and the ECA requirement.",
+            "url": "https://www.biscuitsec.org/blog/joining-eclipse/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 active workflows in checkout and GitHub Actions API, recent workflow runs for distribute.yml and test.yml, full git history of .github/workflows/, and PyO3/maturin-action and PyO3/maturin CI source files."
+        },
+        "findings": "Current CI in `.github/workflows/distribute.yml` uses a shared `ubuntu-22.04` cross-compilation topology via `PyO3/maturin-action@v1` for all non-x86 Linux targets (`aarch64`, `armv7`, `s390x`, `ppc64le`) with no fork guards. Recent runs on `main` (`b96271e`) are green. `PyO3/maturin-action@v1` already supports `target: riscv64` on `ubuntu-22.04` out of the box for both `manylinux: auto` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) and `manylinux: musllinux_1_2` (`ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl`).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) for distribute.yml and test.yml",
+          "git -C fork log --no-merges -- .github/workflows/",
+          "github-authenticated get_file_contents on PyO3/maturin-action/src/containers.ts, PyO3/maturin-action/src/index.ts, and PyO3/maturin/src/ci/mod.rs"
+        ],
+        "sources": [
+          {
+            "finding": "Autogenerated by `maturin v1.15.0`. Builds `linux` (`x86_64`, `x86`, `aarch64`, `armv7`, `s390x`, `ppc64le`) and `musllinux` (`x86_64`, `x86`, `aarch64`, `armv7`) on `ubuntu-22.04` via `PyO3/maturin-action@v1`; no fork guards; `release` job attests and publishes `'wheels-*/*'` via `uv publish` on tag pushes.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/.github/workflows/distribute.yml"
+          },
+          {
+            "finding": "Latest `distribute.yml` push run on `b96271e` succeeded.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895530"
+          },
+          {
+            "finding": "Latest `test.yml` push run on `b96271e` succeeded.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512"
+          },
+          {
+            "finding": "`PyO3/maturin-action@v1` includes built-in cross-compilation images on `x64` hosts for `riscv64gc-unknown-linux-gnu` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `auto`/`2_31`, `manylinux_2_39-cross:riscv64` for `2_39`) and `riscv64gc-unknown-linux-musl` (`ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl`).",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/containers.ts"
+          },
+          {
+            "finding": "`TARGET_ALIASES` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` under `manylinux` and `riscv64gc-unknown-linux-musl` under `musllinux`.",
+            "url": "https://github.com/PyO3/maturin-action/blob/main/src/index.ts"
+          },
+          {
+            "finding": "`maturin generate-ci github` defaults to `[\"x86_64\", \"x86\", \"aarch64\", \"armv7\", \"s390x\", \"ppc64le\"]` for ManyLinux and `[\"x86_64\", \"x86\", \"aarch64\", \"armv7\"]` for Musllinux; `riscv64` is not in the default list but can be added directly or via `[tool.maturin.generate-ci.github]` in `pyproject.toml`.",
+            "url": "https://github.com/PyO3/maturin/blob/main/src/ci/mod.rs"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository root documentation, Sphinx docs installation page, hosted documentation index, and Eclipse Biscuit contributor documentation."
+        },
+        "findings": "`CONTRIBUTING.md` establishes that `eclipse-biscuit/biscuit-python` is an Eclipse Foundation project requiring the Eclipse Contributor Agreement (ECA) with matching commit author email. `README.md`, `docs/installation.rst`, and `https://python.biscuitsec.org` do not enumerate supported CPU architectures, so no documentation updates are required when adding `riscv64` wheels.",
+        "highlights": [
+          "Contributors must sign the Eclipse Contributor Agreement (ECA) and match their Eclipse account email with the Git commit author email.",
+          "Repository and Sphinx docs (`docs/installation.rst`, `https://python.biscuitsec.org`) do not list supported CPU architectures, so no doc edits are needed.",
+          "`release-checklist.md` confirms zero Python runtime dependencies and notes Eclipse Dash license vetting applies only to Rust dependencies."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/release-checklist.md, fork/CHANGELOG.md, fork/docs/installation.rst",
+          "fetch_content https://python.biscuitsec.org",
+          "fetch_content https://www.biscuitsec.org/docs/contributing/how-to-contribute/"
+        ],
+        "sources": [
+          {
+            "finding": "States repository is part of Eclipse Biscuit (`Apache-2.0`) and requires signing the Eclipse Contributor Agreement (ECA) with matching Eclipse account and commit author email; links Matrix chat channels.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents Eclipse release review and Dash license vetting requirements, confirms Python library has zero runtime dependencies, and notes updating `CHANGELOG.md` per PR is helpful (not mandatory).",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/release-checklist.md"
+          },
+          {
+            "finding": "Only instructs `pip install biscuit-python` from PyPI with no architecture table.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/blob/main/docs/installation.rst"
+          },
+          {
+            "finding": "Hosted Sphinx documentation mirrors `docs/` and lists no platform/architecture matrix.",
+            "url": "https://python.biscuitsec.org"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and searched riseproject-dev/sw-ecosystem/projects.yml for 'biscuit' and 'eclipse'."
+        },
+        "findings": "No RISE software-ecosystem report exists for `biscuit-python` or `eclipse-biscuit` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified the complete listing of all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and the full contents of `projects.yml`; neither contains any entry matching `biscuit`, `biscuit-python`, `biscuit-auth`, or `eclipse-biscuit`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='project-reports')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no report for `biscuit-python`, `biscuit-auth`, or `eclipse-biscuit` (only `eclipse-ditto.md`, `eclipse-hawkbit.md`, `eclipse-threadx.md`, `eclipse-zenoh.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Zero entries matching `biscuit` in `projects.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovered the official Eclipse Foundation mailing list biscuit-dev@eclipse.org and read its complete RSS archive (1 total message)."
+        },
+        "findings": "The Eclipse Foundation `biscuit-dev` mailing list exists (`biscuit-dev@eclipse.org`) but is inactive, containing only the initial welcome message from January 2025. Active project discussions occur on GitHub and Matrix rather than the mailing list.",
+        "queries": [
+          "web_search site:accounts.eclipse.org 'technology.biscuit' OR 'biscuit-dev'",
+          "fetch_content https://accounts.eclipse.org/mailing-list/biscuit-dev",
+          "fetch_content https://www.eclipse.org/lists/biscuit-dev/maillist.rss"
+        ],
+        "sources": [
+          {
+            "finding": "Official Eclipse Biscuit developer mailing list (`biscuit-dev@eclipse.org`) has 2 subscribers.",
+            "url": "https://accounts.eclipse.org/mailing-list/biscuit-dev"
+          },
+          {
+            "finding": "Complete archive contains only the single automated welcome message from 2025-01-31 (`Welcome to biscuit-dev`); zero RISC-V or packaging discussions.",
+            "url": "https://www.eclipse.org/lists/biscuit-dev/maillist.rss"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all review verdicts and conversation comments across external and CI PRs in eclipse-biscuit/biscuit-python."
+        },
+        "findings": "Clément Delafargue (`@divarvel`) is the active maintainer reviewing and merging virtually all PRs in `eclipse-biscuit/biscuit-python`. Review comments consistently emphasize: (1) signing the Eclipse Contributor Agreement (ECA) with a matching commit author email, (2) keeping PRs focused without unrelated formatting changes, (3) squashing messy commit histories for easier review, and (4) ensuring CI passes cleanly. External wheel/CI PRs (`#26`, `#28`) were merged smoothly without objection.",
+        "highlights": [
+          "`@divarvel` is the primary reviewer and merger for `.github/workflows/*` and packaging PRs, and merged prior wheel-target PRs (`#26`, `#28`) cleanly.",
+          "Every external PR must satisfy the Eclipse Contributor Agreement (ECA) with matching Eclipse account and commit author email (`#46`, `#53`).",
+          "Keep commits squashed/clean with no unrelated formatting changes (`#14`, `#51`) and ensure CI passes on `main`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on external and CI PRs #14, #15, #16, #26, #28, #30, #33, #34, #46, #52, #53, #63, #64, #67"
+        ],
+        "sources": [
+          {
+            "finding": "`@divarvel` reminded external contributor `@Naccomy` to sign the Eclipse Contributor Agreement before merge.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/46#issuecomment-3031511627"
+          },
+          {
+            "finding": "`@divarvel` confirmed external contributors must sign the Eclipse ECA/DCO (per `CONTRIBUTING.md`) and that CI must pass on `main`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/53#issuecomment-4311709340"
+          },
+          {
+            "finding": "`@divarvel` asked to drop unrelated formatting commits and to include a CI check when adding new functionality.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/14#issuecomment-1925456321"
+          },
+          {
+            "finding": "`@divarvel` approved and merged external PyO3/Python 3.14 PR after commits were squashed (requested on `#51`) and `pytest` passed.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/52#pullrequestreview-4163701078"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON API for biscuit-python (0.4.0 and 0.5.0rc1), RISE wheel index, GitHub Releases/tags, and all direct build/test dependencies on both PyPI and pypi.riseproject.dev."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/distribute.yml` builds all wheels and publishes directly to PyPI (`https://pypi.org/project/biscuit-python/`) on tag pushes. Neither `0.4.0` nor `0.5.0rc1` on PyPI includes `riscv64` wheels. Every build and test dependency (`maturin`, `pytest`, `mypy`, `sphinx`, `sphinx-rtd-theme`) is available for `riscv64` directly on public PyPI, so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` pointing to `pypi.riseproject.dev` is needed.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/biscuit-python/json",
+          "Fetch https://pypi.riseproject.dev/simple/biscuit-python/",
+          "Fetch PyPI JSON and RISE simple index for maturin, pytest, mypy, sphinx, sphinx-rtd-theme",
+          "github-authenticated list_releases & list_tags on eclipse-biscuit/biscuit-python"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable release `0.4.0` (115 files) and prerelease `0.5.0rc1` (145 files) have zero `riscv64` wheels; `requires_dist` is `None`.",
+            "url": "https://pypi.org/pypi/biscuit-python/json"
+          },
+          {
+            "finding": "RISE downstream index hosts `biscuit_python-0.4.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `cp313` wheel built by `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/biscuit-python/"
+          },
+          {
+            "finding": "`maturin==1.16.0` publishes `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/maturin/json"
+          },
+          {
+            "finding": "`pytest==9.2.0` publishes pure-Python `pytest-9.2.0-py3-none-any.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/pytest/json"
+          },
+          {
+            "finding": "`mypy==2.5.0` publishes pure-Python `mypy-2.5.0-py3-none-any.whl` on public PyPI (RISE also hosts compiled mypyc `riscv64` wheels up to `2.4.1`, not required).",
+            "url": "https://pypi.org/pypi/mypy/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full frozen tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior timeline entries), live GitHub issue comments (0 comments), and the linked downstream python-wheels recipe."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#89` opened by `@luhenry` identifies `biscuit-python` as a Level-0 riscv64 upstreaming candidate whose build, runtime, and test dependencies are all available on public PyPI without `pypi.riseproject.dev`. Although the issue description cites the former URL `https://github.com/biscuit-auth/biscuit-python`, GitHub redirects it to the canonical Eclipse Foundation repository `eclipse-biscuit/biscuit-python`. There are no prior plans, attempts, or comments on `riseproject-dev/porting-agent#89`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#89",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-biscuit-python.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (authority) as a Level-0 riscv64 upstreaming candidate for `biscuit-python` (version analysed 0.4.0, no riscv64 wheel on pypi.org, no runtime dependencies, build requirement `maturin<2.0,>=1.0`, downstream test requirements `pytest` and `sphinx`). Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/89"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `biscuit-python` for `riscv64` with `cibuildwheel`, installing `rustup` and running `pytest` on `biscuit_test.py` and `sphinx -M doctest docs docs/_build` without `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-biscuit-python.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 16 issues (15 open, 1 closed) in eclipse-biscuit/biscuit-python in full without pagination truncation, and searched both eclipse-biscuit/biscuit-python and upstream crate repo eclipse-biscuit/biscuit-rust for RISC-V/architecture/wheel issues."
+        },
+        "findings": "Neither `eclipse-biscuit/biscuit-python` (16 issues total across all states) nor its underlying Rust library `eclipse-biscuit/biscuit-rust` has any open or closed issue requesting, rejecting, or discussing `riscv64` support. Packaging-related issues are limited to Python version support (`#51`) and license packaging (`#32`).",
+        "queries": [
+          "github-authenticated list_issues(eclipse-biscuit/biscuit-python, perPage=100) [all states]",
+          "github-authenticated search_issues(eclipse-biscuit/biscuit-python, query='riscv riscv64 rv64 architecture wheel')",
+          "github-authenticated search_issues(eclipse-biscuit/biscuit-rust, query='riscv riscv64 rv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Full corpus contains 16 issues total (15 open, 1 closed); zero issues mention RISC-V, riscv64, rv64, or architecture-specific build blockers.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/issues"
+          },
+          {
+            "finding": "Python 3.14 support request; `@divarvel` asked contributor `@ensignavenger` to squash commits before opening a PR for easier review.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/issues/51"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 55 pull requests (all states: open, closed, merged) in eclipse-biscuit/biscuit-python in full and inspected metadata, files, comments, and reviews for all CI, wheel-packaging, and recent external PRs."
+        },
+        "findings": "Across all 55 pull requests in `eclipse-biscuit/biscuit-python`, there have been zero `riscv64` PRs. Wheel-distribution history (`#26`, `#28`, `#39`, `#42`, `#56`, `#57`) shows that `@divarvel` accepts external packaging PRs, runs the full wheel matrix on pull requests, and prefers `maturin`'s standard `PyO3/maturin-action@v1` workflow over bespoke manual CI scripts.",
+        "queries": [
+          "github-authenticated list_pull_requests(eclipse-biscuit/biscuit-python, state='all', perPage=100)",
+          "github-authenticated search_pull_requests(eclipse-biscuit/biscuit-python, query='riscv OR riscv64 OR rv64 OR wheel OR manylinux')",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments, get_files) on PRs #26, #28, #39, #42, #46, #52, #53, #56, #57, #67, #68"
+        ],
+        "sources": [
+          {
+            "finding": "External PR by `@avandecreme` adding `musllinux` wheel builds to `.github/workflows/distribute.yml`; merged by `@divarvel`.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/26"
+          },
+          {
+            "finding": "PR by `@divarvel` enabling full arch/python wheel matrix builds on PR runs to catch packaging issues before release.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/39"
+          },
+          {
+            "finding": "PR by `@divarvel` migrating to PyO3 0.24.1 and adopting `maturin generate-ci github` for `.github/workflows/distribute.yml` to reduce manually managed CI.",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/42"
+          },
+          {
+            "finding": "PR by `@divarvel` regenerating `.github/workflows/distribute.yml` with `maturin v1.15.0` and updating actions (`actions/checkout@v6`, `PyO3/maturin-action@v1`, `astral-sh/setup-uv@v7`).",
+            "url": "https://github.com/eclipse-biscuit/biscuit-python/pull/57"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official Biscuit website (www.biscuitsec.org and sitemap), Eclipse Foundation project governance/committers/contact pages, and hosted Python docs."
+        },
+        "findings": "The official website (`https://www.biscuitsec.org/`) and Eclipse Foundation project pages (`https://projects.eclipse.org/projects/technology.biscuit`) document governance (Project Lead Clément Delafargue, Committers Geoffroy Couprie and Cédric Corbière), Apache-2.0 licensing, and Matrix communication channels, with no architecture restrictions or RISC-V announcements.",
+        "queries": [
+          "fetch_content https://www.biscuitsec.org/",
+          "fetch_content https://biscuitsec.org/usage/python (404)",
+          "fetch_content https://projects.eclipse.org/projects/technology.biscuit",
+          "fetch_content https://projects.eclipse.org/projects/technology.biscuit/who",
+          "fetch_content https://projects.eclipse.org/projects/technology.biscuit/contact"
+        ],
+        "sources": [
+          {
+            "finding": "Official Eclipse Biscuit site describing decentralized authorization tokens and portable implementations including Python; no RISC-V policy or restrictions.",
+            "url": "https://www.biscuitsec.org/"
+          },
+          {
+            "finding": "Lists Eclipse Biscuit governance: Project Lead Clément Delafargue (`@divarvel`), Committers Clément Delafargue, Geoffroy Couprie (`@Geal`), and Cédric Corbière.",
+            "url": "https://projects.eclipse.org/projects/technology.biscuit/who"
+          },
+          {
+            "finding": "Lists Matrix Chat as the primary community forum.",
+            "url": "https://projects.eclipse.org/projects/technology.biscuit/contact"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`biscuit-python` (`eclipse-biscuit/biscuit-python`, formerly `biscuit-auth/biscuit-python`) is a Rust/PyO3 extension module providing Python bindings to `biscuit-auth` (Eclipse Biscuit). It is built with `maturin>=1.0,<2.0`, has zero Python runtime dependencies, and publishes binary wheels and an sdist to PyPI via `.github/workflows/distribute.yml` (autogenerated by `maturin v1.15.0`).\n\nNeither the latest stable release (`0.4.0`) nor the current prerelease (`0.5.0rc1`) on PyPI includes `riscv64` wheels, while `riseproject-dev/python-wheels` already builds and tests `0.4.0` `riscv64` wheels downstream. Every non-x86 Linux architecture in `.github/workflows/distribute.yml` (`aarch64`, `armv7`, `s390x`, `ppc64le`) is cross-compiled on `ubuntu-22.04` via `PyO3/maturin-action@v1`, which already includes built-in `target: riscv64` aliases and cross-compilation containers (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `manylinux: auto` and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` for `musllinux_1_2`). Because the crate is pure Rust on Linux with no architecture-specific code and all Python build/test dependencies (`maturin`, `pytest`, `mypy`, `sphinx`) already have public PyPI `riscv64` or pure-Python wheels, a bounded `configuration_integration` patch adding `riscv64` to `.github/workflows/distribute.yml` (and optionally `[tool.maturin.generate-ci.github]` in `pyproject.toml`) can deliver official upstream `riscv64` wheels.",
+    "tracking_issue_description_digest": "aa596e04250c86657c281b34766f8a029d9b7420869249248e85d47ab3badb48"
+  },
+  "digests": {
+    "artifact": "sha256:7fc36ed5bd84b45f573c1908eba445e840f601994432f6bfd81cd03af0ca04a2"
+  },
+  "evidence_id": "plan-biscuit-auth--biscuit-python--89-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Researched eclipse-biscuit/biscuit-python (formerly biscuit-auth/biscuit-python) across all 16 issues, all 55 PRs, CI workflows, PyPI releases (0.4.0 and 0.5.0rc1), project_graph_query, Eclipse governance/mailing list/blog, and RISE sw-ecosystem reports. Recommend develop (configuration_integration): PyO3/maturin-action@v1 already supports target: riscv64 on ubuntu-22.04 for both manylinux: auto and musllinux_1_2, matching the existing aarch64/armv7/s390x/ppc64le cross-compilation matrix in .github/workflows/distribute.yml. All build/test dependencies are available on public PyPI without pypi.riseproject.dev, and no native source changes are required. Upstream submission requires Eclipse Contributor Agreement (ECA) sign-off."
+}

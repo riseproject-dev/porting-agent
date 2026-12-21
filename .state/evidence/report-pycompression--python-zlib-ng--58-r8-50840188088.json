@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-21T16:31:15.464838+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "artifact": {
+      "artifact_id": 17455652205,
+      "run_id": "50840188088"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "8cd565da46de295877c3207d8ffa06b502457c00",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "8cd565da46de295877c3207d8ffa06b502457c00"
+      },
+      "series": {
+        "bytes": 2469,
+        "sha256": "d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c",
+        "text": "From fc74625459ad224b8d0b3311ba0e5a68f9aec00e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Thu, 17 Dec 2026 14:31:38 +0000\nSubject: [PATCH 1/2] Add Linux riscv64 wheel builds\n\nAdd an ubuntu-latest matrix entry with cibw_archs_linux set to riscv64\nin the build_wheels job and configure docker/setup-qemu-action to\nenable riscv64 emulation alongside aarch64.\n---\n .github/workflows/ci.yml | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex b6edc07..b0fde17 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -247,6 +247,8 @@ jobs:\n         include:\n           - os: \"ubuntu-latest\"\n             cibw_archs_linux: \"aarch64\"\n+          - os: \"ubuntu-latest\"\n+            cibw_archs_linux: \"riscv64\"\n     steps:\n       - uses: actions/checkout@v7\n         with:\n@@ -265,10 +267,10 @@ jobs:\n         with:\n           arch: ${{ matrix.os == 'windows-11-arm' && 'arm64' || 'x64' }}\n       - name: Set up QEMU\n-        if: ${{runner.os == 'Linux' && matrix.cibw_archs_linux == 'aarch64'}}\n+        if: ${{runner.os == 'Linux' && matrix.cibw_archs_linux != 'x86_64'}}\n         uses: docker/setup-qemu-action@v4\n         with:\n-          platforms: arm64\n+          platforms: ${{ matrix.cibw_archs_linux == 'aarch64' && 'arm64' || 'riscv64' }}\n       - name: Build wheels\n         run: cibuildwheel --output-dir dist\n         env:\n-- \n2.56.1\n\n\nFrom e30e39650f110ebc9bc4cc429e46c8341d7a16ce Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 11:28:55 +0000\nSubject: [PATCH 2/2] Add Linux riscv64 wheel builds to CHANGELOG.rst\n\nAdd a version 1.1.1-dev section noting that wheels are now built for\nLinux riscv64 architectures.\n---\n CHANGELOG.rst | 4 ++++\n 1 file changed, 4 insertions(+)\n\ndiff --git a/CHANGELOG.rst b/CHANGELOG.rst\nindex 5aabc60..32f6e93 100644\n--- a/CHANGELOG.rst\n+++ b/CHANGELOG.rst\n@@ -7,6 +7,10 @@ Changelog\n .. This document is user facing. Please word the changes in such a way\n .. that users understand how the changes affect the new version.\n \n+version 1.1.1-dev\n+-----------------\n++ Wheels are now built for Linux riscv64 architectures.\n+\n version 1.1.0\n -----------------\n + Python 3.10 and PyPy 3.10 are no longer supported. Added support for PyPy\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 047253f05d5d (.github/workflows/ci.yml) and 8cd565da46de (CHANGELOG.rst) onto base_sha on branch rewrite, dropping all three {debug} commits, keeping the two commits unsquashed (plan.json max_commits is null and upstream merges multi-commit PRs), and adding concise imperative commit bodies.",
+          "evidence": "git diff rewrite riscv64 contains only the three {debug} workflow edits; rewrite~1 tree matches 047253f05d5d tree (868ad00b7d48dbe37564c08d00c8ebf706f47dc2); series.mbox sha256 d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c.",
+          "lesson": "Cherry-picking non-debug commits onto base_sha preserves exact intermediate and final trees while cleanly removing fork-only {debug} commits.",
+          "outcome": "adopted",
+          "title": "Keep both non-debug commits in order on rewrite branch with reworded messages"
+        },
+        {
+          "description": "Updated text.md after Round 1 reviewers flagged 'directly on linux/riscv64' (changed to 'in a linux/riscv64 container') and 'do not list specific wheel architectures' (changed to 'do not maintain a list of supported wheel architectures'), then re-ran 3 fresh reviewers in Round 2.",
+          "evidence": "Round 2 reviewers (3/3) returned OK with zero findings on text_digest 5aaeb1f8234676df8e5df0c07b638fea51651eddcfbf81abe7f8d91e9363352a and series_digest d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c.",
+          "lesson": "Distinguishing container-based linux/riscv64 validation from bare-metal hardware avoids misleading upstream maintainers.",
+          "outcome": "adopted",
+          "title": "Refine PR description wording after Round 1 review"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, .github/PULL_REQUEST_TEMPLATE.md, README.rst, docs/index.rst, CHANGELOG.rst, and recent upstream PRs (#73, #79, #80, #84, #85)",
+          "why": "Verify commit conventions, PR template requirements, maintainer expectations, and owner steering before reshaping commits and drafting PR text."
+        },
+        {
+          "what": "Created rewrite branch on base_sha 39cec01898a4a44ac988a40e98fd8d8cbbcaacd9 with cherry-picked non-debug commits 047253f05d5d and 8cd565da46de and amended commit messages",
+          "why": "Remove fork-only {debug} commits while preserving exact non-debug commit trees, order, and upstream commit style."
+        },
+        {
+          "what": "Drafted upstream PR title and description following .github/PULL_REQUEST_TEMPLATE.md and ran a 2-round independent 3-reviewer loop",
+          "why": "Validate commit conventions, tree fidelity, template compliance, and factual accuracy before emitting porting-out artifacts."
+        }
+      ],
+      "contribution_id": "pycompression--python-zlib-ng/58",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "5f31115d57520404f6d4c4bcaf8b1a646db308a59a9e9bb6ecc8331751aa9dac",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 13 wrote 'directly on linux/riscv64', which implied bare-metal RISC-V hardware rather than a linux/riscv64 Docker container under QEMU.",
+            "resolution": "Replaced 'directly on linux/riscv64' with 'in a linux/riscv64 container' in text.md; verified resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated local validation environment in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 wrote that README.rst and docs/index.rst 'do not list specific wheel architectures', though README.rst includes an example x86_64/AMD64 platform.machine marker.",
+            "resolution": "Tightened wording to 'do not maintain a list of supported wheel architectures' in text.md; verified resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Minor wording imprecision about README.rst and docs/index.rst"
+          }
+        ],
+        "round_digests": [
+          "d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c",
+          "d0e1ef5cec59b83d1229ac1bdec41c8f2a2d2ebbc6bd66995ebe957ea167a98c"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh read-only reviewers per round (commit conventions/tree fidelity/attribution, PR template/factual accuracy, scope/upstream readiness). Round 1 found 1 P1 and 1 P2 wording issue in text.md and zero issues in series.mbox; both were fixed in text.md and all 3 Round 2 reviewers returned OK with zero findings.",
+        "text_digest": "5aaeb1f8234676df8e5df0c07b638fea51651eddcfbf81abe7f8d91e9363352a"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for pycompression/python-zlib-ng on base_sha 39cec01898a4a44ac988a40e98fd8d8cbbcaacd9 by cherry-picking the two non-debug commits (047253f05d5d and 8cd565da46de), dropping all three {debug} commits, rewording commit messages to project conventions, and writing a template-compliant PR description. Passed 2-round independent 3-reviewer loop cleanly after refining validation and docs wording in text.md.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree fidelity between rewrite branch and approved riscv64 branch minus {debug} commits",
+          "evidence": "rewrite~1 tree equals 047253f05d5d tree (868ad00b7d48dbe37564c08d00c8ebf706f47dc2); git diff rewrite riscv64 shows only the 3 {debug} commits on .github/workflows/ci.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution compliance",
+          "evidence": "Both commits start with uppercase imperative titles, no prefixes, no AI/tool mentions, and match checkout author identity; confirmed by Round 1 and Round 2 reviewers.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template compliance and factual accuracy",
+          "evidence": "Preserves ### Checklist from .github/PULL_REQUEST_TEMPLATE.md, checks CHANGELOG.rst, explains docs item, links fork CI run 50799204872; confirmed by 3/3 Round 2 reviewers.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "pycompression--python-zlib-ng/58@g0.r8:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:45:12.748616+00:00",
+      "revision": 8,
+      "task": "submission_rewrite",
+      "worker_run_id": "50840188088"
+    }
+  },
+  "digests": {
+    "report": "bcd28963c3b7859c58186eed939d912e167619aafaa699d83764ee8603ba1d90"
+  },
+  "evidence_id": "report-pycompression--python-zlib-ng--58-r8-50840188088",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for pycompression/python-zlib-ng on base_sha 39cec01898a4a44ac988a40e98fd8d8cbbcaacd9 by cherry-picking the two non-debug commits (047253f05d5d and 8cd565da46de), dropping all three {debug} commits, rewording commit messages to project conventions, and writing a template-compliant PR description. Passed 2-round independent 3-reviewer loop cleanly after refining validation and docs wording in text.md."
+}
