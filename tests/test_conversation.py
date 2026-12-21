@@ -324,6 +324,22 @@ class TestFeedbackForHead(unittest.TestCase):
         self.assertEqual(feedback["comment_ids"], [20])
         self.assertEqual(feedback["comments"][0]["version"], "2026-11-20T10:00:00Z")
 
+    def test_a_reply_in_a_thread_on_an_earlier_commit_after_the_head_is_feedback(self):
+        # GitHub gives a reply the commit of its thread, and its review names
+        # that commit too: only the time says it was written on the head.
+        items = self.items(
+            ("review", {"id": 11, "user": OWNER, "state": "COMMENTED", "body": "",
+                        "commit_id": OLD, "submitted_at": "2026-11-20T10:00:00Z"}),
+            ("review_comment", {"id": 22, "user": OWNER, "body": "Try again without it.",
+                                "pull_request_review_id": 11, "commit_id": OLD,
+                                "in_reply_to_id": 20, "path": "a.py", "line": 3,
+                                "created_at": "2026-11-20T10:00:00Z"}),
+            ("review_comment", {"id": 23, "user": OWNER, "body": "Written before the head.",
+                                "pull_request_review_id": 11, "commit_id": OLD,
+                                "in_reply_to_id": 20, "path": "a.py", "line": 3,
+                                "created_at": "2026-11-20T08:00:00Z"}))
+        self.assertEqual(self.decide(items)["comment_ids"], [22])
+
     def test_feedback_off_the_head_or_outside_the_authority_is_not(self):
         items = self.items(
             ("review", {"id": 10, "user": OWNER, "state": "CHANGES_REQUESTED", "body": "x",
