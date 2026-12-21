@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T12:18:10.868492+00:00",
+  "cause": {
+    "id": "comment-7911563157",
+    "type": "command"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 7
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50798647214
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 8
+  }
+}

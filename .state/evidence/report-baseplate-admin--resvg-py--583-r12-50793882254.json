@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "artifact": {
+      "artifact_id": 17435689940,
+      "run_id": "50793882254"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "the series attributes work to someone else: the commit 'chore(deps): update astral-sh/setup-uv action to v10.4.2 (#206)' carries the attribution trailer 'Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>', which is neither the App's commit identity nor a trailer of the approved commits; the commit 'chore(deps): lock file maintenance (#208)' carries the attribution trailer 'Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>', which is neither the App's commit identity nor a trailer of the approved commits; the commit 'fix(deps): update resvg to 0.51.0 (#209)' carries the attribution trailer 'Co-authored-by: Sergei Iakhnitskii <serjflint@yandex-team.ru>', which is neither the App's commit identity nor a trailer of the approved commits; the commit 'ci: build and test PyPy 8.1 wheels on Linux (#210)' carries the attribution trailer 'Co-authored-by: Sergei Iakhnitskii <serjflint@yandex-team.ru>', which is neither the App's commit identity nor a trailer of the approved commits",
+      "stage": "worker_gate"
+    },
+    "head_after": "a485c2a780894b57f65fefeab03e3f726972e7e4",
+    "head_before": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "patch": {
+      "base": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+      "head": "a485c2a780894b57f65fefeab03e3f726972e7e4",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/resvg-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Fetched upstream/master (3000e48), merged it cleanly into 2dc65f4 as commit bcb1ac4 (chore: merge upstream master into riscv64), then committed a485c2a adding {name: linux, target: riscv64, runner: ubuntu-26.04} with variant *pypy311_pp73 to jobs.pypy (preserving CRLF) and splitting s390x, ppc64le, riscv64 into a manylinux-only row in docs/installation.rst.",
+          "evidence": "Clean auto-merge; git diff upstream/master HEAD touches only .github/workflows/CI.yaml and docs/installation.rst; cross-build + tag check exit 0 (sha256 a701104feb342efccf8748001f848d1845694ee7e6e5691c714175876c0ace18); riscv64 pytest 46 passed, 1 skipped (sha256 5262792c4dfd76735856c7d456b497262f1004558e5199922f8b8602ed0dd983); 3/3 reviewers OK.",
+          "lesson": "Merging upstream master under append-only constraints cleanly brings in PR #210's jobs.pypy while keeping the PR diff against master minimal.",
+          "outcome": "adopted",
+          "title": "Merge upstream master and append riscv64 pypy311-pp73 + docs split commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Merge upstream/master (3000e48) into riscv64 (2dc65f4) as append-only merge commit bcb1ac4",
+          "why": "Owner steering (seq 70) directed merging upstream master so jobs.pypy from PR #210 is present on the PR branch under allowed_operations=[append]."
+        },
+        {
+          "what": "Add riscv64 pypy311-pp73 row to jobs.pypy and split Linux row in docs/installation.rst",
+          "why": "Address serjflint's inline review comments 4977984549 and 4977974288 on baseplate-admin/resvg-py#212 per owner steering."
+        },
+        {
+          "what": "Cross-build cp310-abi3 and pp311-pypy311_pp73 riscv64 wheels, verify jobs.pypy tag regex, and run pytest in ubuntu-24.04-riscv",
+          "why": "Validate the merged tree (resvg 0.51.0 + font_data) and the new PyPy 3.11 riscv64 wheel tag guard on linux/riscv64."
+        }
+      ],
+      "contribution_id": "baseplate-admin--resvg-py/583",
+      "expected_revision": 12,
+      "failures": [],
+      "history_digest": "f7316fe13ec371f608d07f84a0a49cc69c0c590510ef6f4b103c5dafe1f01e3a",
+      "open_items": [
+        "Confirm upstream PR #212 CI passes on the updated head a485c2a780894b57f65fefeab03e3f726972e7e4 (including the new linux riscv64 pypy3.11 tag-check row)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3bd0a449cc173dd36b5fcb879061da6b97038826d280b57f8b302f66020f29ae"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1: three fresh read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/security/scope/conventions) reviewed series.mbox (sha256 3bd0a449cc173dd36b5fcb879061da6b97038826d280b57f8b302f66020f29ae). All three returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Merged upstream master (3000e48, PR #210) into riscv64 in append-only commit bcb1ac4 per owner steering (seq 70), then added commit a485c2a to add a riscv64 pypy311-pp73 tag-check-only row to jobs.pypy and split the Linux row in docs/installation.rst into manylinux+musllinux and manylinux-only rows per serjflint's review on PR #212. Cross-built cp310-abi3 and pp311-pypy311_pp73 riscv64 wheels, passed the jobs.pypy wheel-tag regex, passed pytest (46 passed, 1 skipped) in ubuntu-24.04-riscv, and passed 1 review round with 3 reviewers returning OK.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "YAML syntax and CRLF line-ending check on .github/workflows/CI.yaml",
+          "evidence": "yaml.safe_load passed; 0 LF-only lines; riscv64 present in jobs.linux and jobs.pypy (pypy311-pp73 only).",
+          "result": "passed"
+        },
+        {
+          "check": "Reproduction image architecture check (uname -m)",
+          "evidence": "exit 0, output riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059.",
+          "result": "passed"
+        },
+        {
+          "check": "Cross-build cp310-abi3 and pp311-pypy311_pp73 riscv64 wheels and run jobs.pypy tag regex",
+          "evidence": "exit 0 in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, log sha256 a701104feb342efccf8748001f848d1845694ee7e6e5691c714175876c0ace18.",
+          "result": "passed"
+        },
+        {
+          "check": "Offline wheel install and pytest in exact ubuntu-24.04-riscv image",
+          "evidence": "exit 0, 46 passed 1 skipped, log sha256 5262792c4dfd76735856c7d456b497262f1004558e5199922f8b8602ed0dd983.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR #212 CI run on updated head",
+          "evidence": "Runs after trusted push to riseproject-upstreaming/resvg-py branch riscv64.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_revision",
+    "work": {
+      "dedupe_key": "baseplate-admin--resvg-py/583@g0.r12:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:36:53.057139+00:00",
+      "revision": 12,
+      "task": "upstream_revision",
+      "worker_run_id": "50793882254"
+    }
+  },
+  "digests": {
+    "report": "046b396100f6e7a9542a0b2125100553925748322eb89492320b37bc7d0c6731"
+  },
+  "evidence_id": "report-baseplate-admin--resvg-py--583-r12-50793882254",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Merged upstream master (3000e48, PR #210) into riscv64 in append-only commit bcb1ac4 per owner steering (seq 70), then added commit a485c2a to add a riscv64 pypy311-pp73 tag-check-only row to jobs.pypy and split the Linux row in docs/installation.rst into manylinux+musllinux and manylinux-only rows per serjflint's review on PR #212. Cross-built cp310-abi3 and pp311-pypy311_pp73 riscv64 wheels, passed the jobs.pypy wheel-tag regex, passed pytest (46 passed, 1 skipped) in ubuntu-24.04-riscv, and passed 1 review round with 3 reviewers returning OK."
+}

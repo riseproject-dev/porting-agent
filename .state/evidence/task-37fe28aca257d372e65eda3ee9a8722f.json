@@ -1,0 +1,179 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/publish.yml",
+      ".github/workflows/test.yml",
+      "pyproject.toml",
+      "CHANGELOG.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "13305acee0f82578679c12a1e4bf50999b148619",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-37fe28aca257d372e65eda3ee9a8722f",
+        "path": ".state/evidence/history-37fe28aca257d372e65eda3ee9a8722f.json",
+        "sha256": "4678466a07a28752842086ca768331bfb3904dc9d8726246209a5146a405d4ba"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [
+              6439966098
+            ],
+            "reviews": [
+              {
+                "author_association": "NONE",
+                "body": "`publish.yml` is disabled on this fork because it is a publication workflow (`id-token: write`, PyPI environments), so the `{debug}` changes to it never run, and no job executes on this head. Validate the riscv64 wheels from a workflow that runs on the fork instead: drop the `{debug}` changes to `publish.yml`, and add a `{debug}` workflow that runs on `pull_request` and builds and tests the Linux riscv64 wheels with the same cibuildwheel version and settings as `publish.yml`.",
+                "commit_id": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+                "id": 6439966098,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/backports.datetime_fromisoformat/pull/1#pullrequestreview-6439966098"
+              }
+            ]
+          },
+          "evidence_id": "review-1499965004-1-6439966098",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "`publish.yml` is disabled on this fork because it is a publication workflow (`id-token: write`, PyPI environments), so the `{debug}` changes to it never run, and no job executes on this head. Validate the riscv64 wheels from a workflow that runs on the fork instead: drop the `{debug}` changes to `publish.yml`, and add a `{debug}` workflow that runs on `pull_request` and builds and tests the Linux riscv64 wheels with the same cibuildwheel version and settings as `publish.yml`."
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Leaf package with zero runtime dependencies and 3 direct PyPI reverse dependencies (`juju`, `m3u8`, `singer-sdk`).\n\nComparison with the checkout confirms zero runtime dependencies (`pyproject.toml` declares no `dependencies` list, matching PyPI `requires_dist: null`). The project graph does not model PEP 517 build-system or tox test dependencies; from `pyproject.toml` and `tox.ini`, the build dependency is `setuptools` and test dependencies are `pytest` and `pytz`, all of which ship pure-Python `py3-none-any`/`py2.py3-none-any` wheels on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/publish.yml",
+                ".github/workflows/test.yml",
+                "pyproject.toml",
+                "CHANGELOG.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/publish.yml` must upgrade `pypa/cibuildwheel` from `v2.22.0` to `v3.4.1` and update `CIBW_ENABLE` to `pypy pypy-eol` (in `build_wheels` and `build_wheels_windows`); `docker/setup-qemu-action@v3` already sets `platforms: all`. `pyproject.toml` must add `\"riscv64\"` to `[tool.cibuildwheel.linux] archs`.",
+                  "paths": [
+                    ".github/workflows/publish.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/test.yml` runs `tox` on x86_64 (`ubuntu-latest` and deprecated `ubuntu-20.04`) and does not run `cibuildwheel`. `pyproject.toml` does not currently set `test-requires`/`test-command` for `cibuildwheel`; both files are kept in scope in case riscv64 wheel testing is added or CI test verification is needed on PRs. `tox.ini` is architecture-independent and needs no changes.",
+                  "paths": [
+                    ".github/workflows/test.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/publish.yml` orchestrates `pre_build_sanity_check`, `build_wheels`, `build_wheels_windows`, `build_sdist`, `publish_to_test_pypi`, `pre_publish_sanity_check`, and `publish`. Both publish jobs merge `dist_*` artifacts, so riscv64 wheels produced by `build_wheels` flow through automatically.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds all `[tool.cibuildwheel]` build targets and `[tool.cibuildwheel.linux] archs`. `setup.py` and `MANIFEST.in` contain no architecture-specific logic or exclusions.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `docs/RELEASING.md` do not enumerate CPU architectures. `CHANGELOG.md` recorded `* Add support for aarch64 wheels` in `#48` and has an `## Unreleased` section that can record riscv64 wheel support.",
+                  "paths": [
+                    "CHANGELOG.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The C extension (`backports/datetime_fromisoformat/{module.c,_datetimemodule.c,_datetimemodule.h,timezone.c,timezone.h}`) contains no architecture-specific code, assembly, intrinsics, or endianness checks. Verified by building cleanly with `STRICT_WARNINGS=1` (`-Werror`) and passing all 21 tests (635 subtests) on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-movermeyer--backports.datetime_fromisoformat--83-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-movermeyer--backports.datetime_fromisoformat--83-r0.json",
+            "sha256": "49ae02ada9b6d7bed0d6d2eebdcd2ae0e3670025d9161d5f15db4f19ade4ce3d"
+          },
+          "summary": "Planned configuration_integration riscv64 wheel support for movermeyer/backports.datetime_fromisoformat: PyPI 2.0.3 lacks riscv64 wheels, the C extension compiles cleanly with STRICT_WARNINGS=1 and passes all 21 tests (635 subtests) on linux/riscv64 with pure-Python PyPI dependencies, and upstream already uses shared ubuntu-latest + QEMU + cibuildwheel in publish.yml and pyproject.toml (#48). Recommended upgrading pypa/cibuildwheel to v3.4.1 with CIBW_ENABLE: pypy pypy-eol, adding riscv64 to [tool.cibuildwheel.linux] archs in pyproject.toml, and updating CHANGELOG.md."
+        }
+      ],
+      "requested_at": "2026-12-21T12:18:10.868492+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/movermeyer/backports.datetime_fromisoformat\n\n### Packages\n\nbackports-datetime-fromisoformat\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-backports-datetime-fromisoformat.yml (cibuildwheel)\n- version analysed: 2.0.3 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`, `pytz`\n- python-wheels upstreaming-state already tracks this project (contributions: movermeyer--backports.datetime_fromisoformat/1411)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c8e04b75bbc8b2c121d66466fb0cd3a86c23fa68d84310bcddd2e2b807fd51ce",
+        "id": 6703551432,
+        "number": 83,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/83"
+      }
+    },
+    "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+    "dedupe_key": "movermeyer--backports.datetime_fromisoformat/83@g0.r5:development_repair",
+    "distributions": [
+      "backports-datetime-fromisoformat"
+    ],
+    "expected_head": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+    "feedback_evidence_ids": [
+      "review-1499965004-1-6439966098"
+    ],
+    "fork": "riseproject-upstreaming/backports.datetime_fromisoformat",
+    "fork_name": "backports.datetime_fromisoformat",
+    "fork_repository_id": 1499965004,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1499965004-1-6439966098",
+      "plan-movermeyer--backports.datetime_fromisoformat--83-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 83,
+    "upstream": "movermeyer/backports.datetime_fromisoformat",
+    "upstream_facing": false,
+    "upstream_repository_id": 139175281
+  },
+  "digests": {
+    "task_id": "37fe28aca257d372e65eda3ee9a8722fee00b993548348fb7e1d022c2103566f"
+  },
+  "evidence_id": "task-37fe28aca257d372e65eda3ee9a8722f",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task movermeyer--backports.datetime_fromisoformat/83@g0.r5:development_repair"
+}

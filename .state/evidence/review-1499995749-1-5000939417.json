@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "comment_ids": [
+      5000939417
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Remove that block, no other platforms do testing, there is no reason for riscv64 to be singled-out like that.",
+        "commit_id": "5acf291eee3dce879d0f52300ad717026a3a5e82",
+        "id": 5000939417,
+        "intent": "repair",
+        "line": 168,
+        "path": ".github/workflows/ci.yml",
+        "review_id": 6439895131,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/acora/pull/1#discussion_r5000939417",
+        "version": "2026-12-21T12:13:13Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "44cd4b5df8f31a889b401591787e7d23b4d555c7"
+  },
+  "evidence_id": "review-1499995749-1-5000939417",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Remove that block, no other platforms do testing, there is no reason for riscv64 to be singled-out like that."
+}

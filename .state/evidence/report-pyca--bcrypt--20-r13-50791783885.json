@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "pyca--bcrypt/20",
+  "data": {
+    "artifact": {
+      "artifact_id": 17435179036,
+      "run_id": "50791783885"
+    },
+    "changed_files": [
+      ".github/workflows/wheel-builder.yml"
+    ],
+    "head_after": "9b2c77f80c0a6eb45b731a46fd4eca8bfdc400d2",
+    "head_before": "cb15c711397bef7743d0be185a48971a8c9b722c",
+    "patch": {
+      "base": "cb15c711397bef7743d0be185a48971a8c9b722c",
+      "head": "9b2c77f80c0a6eb45b731a46fd4eca8bfdc400d2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bcrypt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the manylinux_2_31_armv7l entry from MANYLINUX and its matching PyPy exclude entry in .github/workflows/wheel-builder.yml, then amended the existing {debug} commit ({debug} Disable macOS and manylinux_2_31_armv7l on fork) on top of unchanged commit 1eb3905 (Add Linux riscv64 wheel builds), leaving ci.yml's ubuntu-rolling:armv7l untouched.",
+          "evidence": "Matches @luhenry steering (seq 40) on riseproject-dev/porting-agent#20; YAML valid; local riscv64 repro passed 147/147 pytest tests (log sha256 e3f97dc8b740677dea8a6ae796fe1bcc212498960b21a602ea873d46a049e273); 3/3 independent reviewers returned Verdict: OK on series.mbox (sha256 003f2b8be08100ba757d4c0f695907fa9e1a928a8c27351ff1162ebd2f1b0010).",
+          "lesson": "Rewriting from base_sha to amend the existing {debug} commit keeps non-debug upstream history untouched and consolidates all fork-only runner disables in one droppable commit.",
+          "outcome": "adopted",
+          "title": "Fold manylinux_2_31_armv7l fork-only removal into the existing {debug} commit via rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json (authority items seq 40-41 and CI timeline seq 15-20), plan.json, and fork workflow files.",
+          "why": "To confirm the exact failure in ci-1499424435-50402368014-3 and follow the owner's latest steering on riseproject-dev/porting-agent#20."
+        },
+        {
+          "what": "Ran mandatory riscv64 reproduction (uname -m check, sdist and cp39-abi3 wheel build, smoke test, and full pytest suite) in the pinned ubuntu-24.04-riscv image.",
+          "why": "Required before delivering a patch series and to verify clean riscv64 wheel building and testing."
+        },
+        {
+          "what": "Removed manylinux_2_31_armv7l matrix and exclude rows in .github/workflows/wheel-builder.yml, amended the existing {debug} commit on top of unchanged commit 1eb3905, validated YAML, and ran the 3-reviewer review loop.",
+          "why": "To satisfy owner steering while keeping the single non-debug upstream commit intact and fork-only disables consolidated in one {debug} commit."
+        }
+      ],
+      "contribution_id": "pyca--bcrypt/20",
+      "expected_revision": 13,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1499424435-50402368014-3: 'Error response from daemon: container 218e4f5abebc46df6241c5746cfb7014d22d45d99a412561ac688b924b71b158 is not running' during 'Run cp -R /staticnode/* /staticnodecontainer/' on ubuntu-24.04-arm.",
+          "what": "cp39-cp39 for manylinux_2_31_armv7l failed in fork Wheel Builder run 50402368014 attempts 1-3"
+        }
+      ],
+      "history_digest": "361f25b9d2b4d5c35bba2f0c76051f39c6b9a98c13534e20a793e06a855c5fcc",
+      "open_items": [
+        "Fork CI will run on the pushed rewrite head 9b2c77f80c0a6eb45b731a46fd4eca8bfdc400d2 to confirm Wheel Builder and CI both pass without the armv7l wheel-builder rows."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "003f2b8be08100ba757d4c0f695907fa9e1a928a8c27351ff1162ebd2f1b0010"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel on series.mbox (sha256 003f2b8be08100ba757d4c0f695907fa9e1a928a8c27351ff1162ebd2f1b0010) covering correctness/regressions, tests/validation/owner steering, and simplicity/scope/conventions/security. All 3 reviewers returned Verdict: OK with no findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-pyca--bcrypt--20-r12-50405324686 / report-pyca--bcrypt--20-r12-50410693314 (abandoned: disable manylinux_2_31_armv7l in {debug})",
+          "new_evidence": "cp39-cp39 for manylinux_2_31_armv7l failed identically in attempt 3 (ci-1499424435-50402368014-3), and owner @luhenry explicitly instructed on riseproject-dev/porting-agent#20 (seq 40) to add the manylinux_2_31_armv7l rows to the existing {debug} commit that disables macOS on the fork."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Folded the fork-only removal of the manylinux_2_31_armv7l matrix and PyPy exclude rows in .github/workflows/wheel-builder.yml into the existing {debug} commit via a clean rewrite from base_sha, following owner steering from @luhenry on riseproject-dev/porting-agent#20 after cp39-cp39 for manylinux_2_31_armv7l failed container startup in all 3 attempts of fork Wheel Builder run 50402368014. Preserved the non-debug riscv64 commit (1eb3905) unchanged, verified riscv64 wheel build and 147/147 pytest tests in the pinned reproduction image, and passed 1 review loop round (3/3 reviewers OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 reproduction image architecture and toolchain check",
+          "evidence": "exit 0, uname -m reported riscv64, Python 3.12.3, rustc 1.100.1, log sha256 2f94d26e0ffb04b5db29ea0796fe50714a0b8bc5e32e55805912a1574259859b",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 sdist + cp39-abi3 wheel build, smoke test, and pytest suite",
+          "evidence": "exit 0, built bcrypt-5.1.0-cp39-abi3-linux_riscv64.whl, SMOKE_OK, 147 passed in 106.61s, log sha256 e3f97dc8b740677dea8a6ae796fe1bcc212498960b21a602ea873d46a049e273",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "python3 yaml.safe_load passed on fork/.github/workflows/ci.yml and fork/.github/workflows/wheel-builder.yml (exit 0)",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation/steering, simplicity/scope/security) returned Verdict: OK with 0 findings on series.mbox sha256 003f2b8be08100ba757d4c0f695907fa9e1a928a8c27351ff1162ebd2f1b0010",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyca--bcrypt/20@g0.r13.rerun2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:23:40.581268+00:00",
+      "revision": 13,
+      "task": "development_repair",
+      "worker_run_id": "50791783885"
+    }
+  },
+  "digests": {
+    "report": "a1e80282e65cd694b1d4f3615c8d5249052d3655cbc05908840ba7ee81b0c793"
+  },
+  "evidence_id": "report-pyca--bcrypt--20-r13-50791783885",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Folded the fork-only removal of the manylinux_2_31_armv7l matrix and PyPy exclude rows in .github/workflows/wheel-builder.yml into the existing {debug} commit via a clean rewrite from base_sha, following owner steering from @luhenry on riseproject-dev/porting-agent#20 after cp39-cp39 for manylinux_2_31_armv7l failed container startup in all 3 attempts of fork Wheel Builder run 50402368014. Preserved the non-debug riscv64 commit (1eb3905) unchanged, verified riscv64 wheel build and 147/147 pytest tests in the pinned reproduction image, and passed 1 review loop round (3/3 reviewers OK)."
+}

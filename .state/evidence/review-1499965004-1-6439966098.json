@@ -1,0 +1,40 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [
+      6439966098
+    ],
+    "reviews": [
+      {
+        "author_association": "NONE",
+        "body": "`publish.yml` is disabled on this fork because it is a publication workflow (`id-token: write`, PyPI environments), so the `{debug}` changes to it never run, and no job executes on this head. Validate the riscv64 wheels from a workflow that runs on the fork instead: drop the `{debug}` changes to `publish.yml`, and add a `{debug}` workflow that runs on `pull_request` and builds and tests the Linux riscv64 wheels with the same cibuildwheel version and settings as `publish.yml`.",
+        "commit_id": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+        "id": 6439966098,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/backports.datetime_fromisoformat/pull/1#pullrequestreview-6439966098",
+        "version": "2026-12-21T12:18:16Z#451607ecb16e7503"
+      }
+    ]
+  },
+  "digests": {
+    "head": "03c6cc47312043ff417b2f23fb732c4ac50c4191"
+  },
+  "evidence_id": "review-1499965004-1-6439966098",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "`publish.yml` is disabled on this fork because it is a publication workflow (`id-token: write`, PyPI environments), so the `{debug}` changes to it never run, and no job executes on this head. Validate the riscv64 wheels from a workflow that runs on the fork instead: drop the `{debug}` changes to `publish.yml`, and add a `{debug}` workflow that runs on `pull_request` and builds and tests the Linux riscv64 wheels with the same cibuildwheel version and settings as `publish.yml`."
+}

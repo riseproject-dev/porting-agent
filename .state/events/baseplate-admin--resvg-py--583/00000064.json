@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-21T12:18:10.868492+00:00",
+  "cause": {
+    "id": "50793882254",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "branch_head": "a485c2a780894b57f65fefeab03e3f726972e7e4",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "the series attributes work to someone else: the commit 'chore(deps): update astral-sh/setup-uv action to v10.4.2 (#206)' carries the attribution trailer 'Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>', which is neither the App's commit identity nor a trailer of the approved commits; the commit 'chore(deps): lock file maintenance (#208)' carries the attribution trailer 'Co-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>', which is nei",
+    "check_stage": "worker_gate",
+    "from_state": "upstream_review.agent_running",
+    "head": "a485c2a780894b57f65fefeab03e3f726972e7e4",
+    "previous_head": "2dc65f4a8bf102ade4d9aa43161a53b16f58c22e",
+    "report_evidence_id": "report-baseplate-admin--resvg-py--583-r12-50793882254",
+    "result_status": "pushed",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "reject_pushed_revision"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 12
+  },
+  "kind": "reject_pushed_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50798647214
+  },
+  "schema_version": 1,
+  "sequence": 64,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 13
+  }
+}

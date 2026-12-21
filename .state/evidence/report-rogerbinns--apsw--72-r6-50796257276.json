@@ -1,0 +1,96 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "rogerbinns--apsw/72",
+  "data": {
+    "artifact": {
+      "artifact_id": 17435054028,
+      "run_id": "50796257276"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "70e10821e8f21ebacf052785fcd87ed2dd079cd0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of constraints for upstream_revision on https://github.com/rogerbinns/apsw/pull/650 (head 70e10821e8f21ebacf052785fcd87ed2dd079cd0, base 8a467481e508c933ccd64c08670bc3bb75db005d):\n\n1. Review feedback review-15502383-650-7851865379 (https://github.com/rogerbinns/apsw/pull/650#issuecomment-7851865379 by `@luhenry`, authority, owner of the porting work):\n   - Content: `@luhenry` replied to `@rogerbinns` (https://github.com/rogerbinns/apsw/pull/650#issuecomment-7842936541), confirming that `ubuntu-26.04-riscv` is not yet available because Ubuntu 26.04 targets RVA23 and sufficient compatible hardware volume is expected early next year.\n   - Tracking issue steering: On https://github.com/riseproject-dev/porting-agent/issues/72#issuecomment-7910615814, `@luhenry` resumed revision 4 with reason \"maintainer will include riscv next release; no change needed\".\n   - Action: No code or workflow change is requested or needed. Verified via github-authenticated that https://github.com/rogerbinns/apsw/pull/650 has no newer comments or reviews beyond 7851865379, and upstream `master` remains at `8a467481e508c933ccd64c08670bc3bb75db005d`.\n\n2. CI evidence ci-1499986405-50018018682-1 (https://github.com/riseproject-upstreaming/apsw/actions/runs/50018018682):\n   - Status: Passed. All 7 `ubuntu-24.04-riscv` matrix jobs (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t`) built and tested both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.\n   - Action: No CI failure to repair.\n\n3. Plan plan-rogerbinns--apsw--72-r0 (https://raw.githubusercontent.com/riseproject-dev/porting-agent/894ad94c028dbf8d75c870931a6cc51e96ab180b/.state/evidence/plan-rogerbinns--apsw--72-r0.json):\n   - Current head `70e10821e8f21ebacf052785fcd87ed2dd079cd0` already satisfies all plan requirements: a single clean commit adding `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/build-pypi.yml` and `.github/workflows/build-testpypi.yml`. Verified YAML syntax inside the pinned ` [truncated: 68 more characters]",
+        "expected_head": "70e10821e8f21ebacf052785fcd87ed2dd079cd0",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full C extension build and apsw.tests suite were not re-run because no files were modified; head 70e10821e8f21ebacf052785fcd87ed2dd079cd0 has the same tree already validated in fork CI run https://github.com/riseproject-upstreaming/apsw/actions/runs/50018018682 and earlier worker report report-rogerbinns--apsw--72-r1-49963774869.",
+          "Review loop and gh act were not run because outcome is no_change with operation none."
+        ],
+        "validation_performed": [
+          "Read task.json, history.json, and plan.json, and verified https://github.com/rogerbinns/apsw/pull/650 and upstream master via github-authenticated (PR #650 open at 70e10821e8f21ebacf052785fcd87ed2dd079cd0, master unchanged at 8a467481e508c933ccd64c08670bc3bb75db005d, no comments after 7851865379).",
+          "Verified uname -m (riscv64) and YAML syntax of .github/workflows/build-pypi.yml and .github/workflows/build-testpypi.yml on head 70e10821e8f21ebacf052785fcd87ed2dd079cd0 inside the pinned ubuntu-24.04-riscv container (exit 0, log sha256 6046db33531a1b52189a90f30d156d1bc1b185115a7a28a1791ab513e40b0c9d)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Comment 7851865379 on rogerbinns/apsw#650 was written by `@luhenry` (command authority) replying to `@rogerbinns` about `ubuntu-26.04-riscv` RVA23 hardware availability. On tracking issue #72, `@luhenry` resumed revision 4 with reason \"maintainer will include riscv next release; no change needed\". No file change is needed, so delivered outcome no_change with operation none.",
+          "evidence": "https://github.com/rogerbinns/apsw/pull/650#issuecomment-7851865379; https://github.com/riseproject-dev/porting-agent/issues/72#issuecomment-7910615814; https://github.com/rogerbinns/apsw/commit/8a467481e508c933ccd64c08670bc3bb75db005d; fork CI https://github.com/riseproject-upstreaming/apsw/actions/runs/50018018682 (passed).",
+          "lesson": "When upstream PR comment activity is the owner's own informational reply and requests no code change, deliver no_change with operation none.",
+          "outcome": "adopted",
+          "title": "Deliver no_change for owner's informational reply on upstream PR #650"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, plan.json, upstream PR rogerbinns/apsw#650, and upstream master commits via github-authenticated.",
+          "why": "Verify whether comment 7851865379 or any newer upstream activity requests changes to the upstream-facing riscv64 branch."
+        },
+        {
+          "what": "Verified workflow YAML syntax on head 70e10821e8f21ebacf052785fcd87ed2dd079cd0 inside the pinned linux/riscv64 reproduction image.",
+          "why": "Confirm the unchanged upstream-facing branch remains valid on riscv64."
+        }
+      ],
+      "contribution_id": "rogerbinns--apsw/72",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "e31f13dfe433a8940afa79271ddde7ba50abad783badd14eb42096d1ce6aaf83",
+      "open_items": [
+        "Upstream PR https://github.com/rogerbinns/apsw/pull/650 remains open awaiting `@rogerbinns`'s next release (comment 7851865379 was `@luhenry`'s own reply, so no additional upstream reply is needed before resuming)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Analyzed comment 7851865379 on rogerbinns/apsw#650: it is `@luhenry`'s reply to `@rogerbinns` explaining the `ubuntu-26.04-riscv` RVA23 hardware timeline, and `@luhenry` resumed revision 4 noting no change is needed. No code or workflow edits are requested; delivering no_change.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #650 and master branch inspection via github-authenticated",
+          "evidence": "PR #650 open at head 70e10821e8f21ebacf052785fcd87ed2dd079cd0; upstream master unchanged at 8a467481e508c933ccd64c08670bc3bb75db005d; 2 comments total (7842936541 and 7851865379).",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML validation in pinned ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m = riscv64, YAML_OK, log sha256 6046db33531a1b52189a90f30d156d1bc1b185115a7a28a1791ab513e40b0c9d.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "rogerbinns--apsw/72@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:49:39.368030+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "50796257276"
+    }
+  },
+  "digests": {
+    "report": "481170f5b69e4a63af0147f66c6558a1454dcd263a92a2a65aee8aba6fb75016"
+  },
+  "evidence_id": "report-rogerbinns--apsw--72-r6-50796257276",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Analyzed comment 7851865379 on rogerbinns/apsw#650: it is `@luhenry`'s reply to `@rogerbinns` explaining the `ubuntu-26.04-riscv` RVA23 hardware timeline, and `@luhenry` resumed revision 4 noting no change is needed. No code or workflow edits are requested; delivering no_change."
+}

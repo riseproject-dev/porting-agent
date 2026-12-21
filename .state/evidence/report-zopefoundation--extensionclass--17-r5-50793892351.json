@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-21T12:18:10.868492+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "artifact": {
+      "artifact_id": 17436656766,
+      "run_id": "50793892351"
+    },
+    "changed_files": [
+      ".manylinux-install.sh"
+    ],
+    "head_after": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+    "head_before": "33e138e88e3ac5bbf79d058546ad1232bedc5c2a",
+    "patch": {
+      "base": "33e138e88e3ac5bbf79d058546ad1232bedc5c2a",
+      "head": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ExtensionClass"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 6da589d4b92bc17a97de1f08f9b2995764f9f669 on top of 33e138e88e3ac5bbf79d058546ad1232bedc5c2a replacing the yum/apt-get check with `if command -v dnf >/dev/null 2>&1; then dnf -y install libffi-devel; else yum -y install libffi-devel; fi`. Kept CHANGES.rst per CONTRIBUTING.md, zope.dev/developer/guidelines.html, zopefoundation/.github/.github/PULL_REQUEST_TEMPLATE.md, and plan series_requirements.",
+          "evidence": "Committed as 6da589d4b92bc17a97de1f08f9b2995764f9f669 (series sha256 4b564ef02af6296b273c4fb042e7703c1d4ed8582f9654ad2ce3fa8130129366). bash -n exit 0. linux/riscv64 reproduction built wheel and passed 47/47 tests in PURE_PYTHON=0 and 1 (exit 0, log sha256 69f24b4bb6b3c8e63f1e954f9b29f37ce94e83446266989a2a8255ff2b906260). 3/3 reviewers returned OK with 0 findings.",
+          "lesson": "Verify upstream base image distros directly from pypa/manylinux/build.sh rather than assuming manylinux_2_39_riscv64 is Ubuntu-based.",
+          "outcome": "adopted",
+          "title": "Replace yum/apt-get branch with dnf/yum in .manylinux-install.sh and keep CHANGES.rst"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified the base OS of quay.io/pypa/manylinux_2_39_riscv64 and updated .manylinux-install.sh to use dnf with a yum fallback instead of apt-get.",
+          "why": "Review comment 4954057687 asked when a Debian-based distribution occurs; pypa/manylinux builds manylinux_2_39_riscv64 from rockylinux/rockylinux:10 (RHEL-based), so no Debian image exists in the workflow."
+        },
+        {
+          "what": "Verified Zope contributing guidelines, org PR template, prior wheel PRs, and plan series_requirements for CHANGES.rst.",
+          "why": "Review comment 4954064809 asked to drop CHANGES.rst unless required by the contributing guidelines."
+        }
+      ],
+      "contribution_id": "zopefoundation--extensionclass/17",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "826d41a3a1702bd076fa66237a2567a37045064ba3e9a624d914fbf9e7ded27f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4b564ef02af6296b273c4fb042e7703c1d4ed8582f9654ad2ce3fa8130129366"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel covering correctness/regressions, review feedback/contributing guidelines/CI validation, and simplicity/scope/commit conventions. All 3 returned OK with 0 findings on series sha256 4b564ef02af6296b273c4fb042e7703c1d4ed8582f9654ad2ce3fa8130129366."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed both review comments from @luhenry on development PR #1: removed the unused Debian apt-get branch in .manylinux-install.sh in favor of dnf with a yum fallback (since manylinux_2_39_riscv64 is Rocky Linux 10 and manylinux2014_* are CentOS 7), and kept CHANGES.rst with documented references to Zope's contributing guidelines and org PR template.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Shell syntax check: bash -n fork/.manylinux-install.sh",
+          "evidence": "Exit status 0",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and zope-testrunner (PURE_PYTHON=0 and PURE_PYTHON=1)",
+          "evidence": "Exit status 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; 47/47 tests passed in both modes; log sha256 69f24b4bb6b3c8e63f1e954f9b29f37ce94e83446266989a2a8255ff2b906260",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of dnf/yum inside quay.io/pypa/manylinux_* containers",
+          "evidence": "Will run in GitHub Actions CI after push of 6da589d4b92bc17a97de1f08f9b2995764f9f669",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "zopefoundation--extensionclass/17@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:36:53.057139+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50793892351"
+    }
+  },
+  "digests": {
+    "report": "82fbf6e5d8831d451fb09e6f9b1784da3ec730b9380c21c752e63a20aeabaf9e"
+  },
+  "evidence_id": "report-zopefoundation--extensionclass--17-r5-50793892351",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed both review comments from @luhenry on development PR #1: removed the unused Debian apt-get branch in .manylinux-install.sh in favor of dnf with a yum fallback (since manylinux_2_39_riscv64 is Rocky Linux 10 and manylinux2014_* are CentOS 7), and kept CHANGES.rst with documented references to Zope's contributing guidelines and org PR template."
+}

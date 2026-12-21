@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T12:18:10.868492+00:00",
+  "cause": {
+    "id": "50796245729",
+    "type": "result"
+  },
+  "contribution_id": "everruns--bashkit/86",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of reason_ids constraints:\n\n1. `review-1146339724-3156-7910866553` (https://github.com/everruns/bashkit/pull/3156#issuecomment-7910866553, authored by `@luhenry`, `trust: authority`): This comment is the owner's reply on the upstream PR to upstream maintainer `@chaliy`'s earlier review (https://github.com/everruns/bashkit/pull/3156#issuecomment-7845081451). It reports that commit https://github.com/riseproject-upstreaming/bashkit/commit/0a615fed4a668a0b35373b224cf4442cf4a33f13 already ",
+    "report_evidence_id": "report-everruns--bashkit--86-r10-50796245729",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50798647214
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
