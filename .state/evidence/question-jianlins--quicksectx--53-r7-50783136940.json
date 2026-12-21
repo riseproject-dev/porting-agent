@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T10:58:41.711008+00:00",
+  "contribution_id": "jianlins--quicksectx/53",
+  "data": {
+    "question": "QUESTION FOR A HUMAN:\nIn https://github.com/riseproject-upstreaming/quicksectx/pull/1#discussion_r4999872278 and https://github.com/riseproject-upstreaming/quicksectx/pull/1#discussion_r4999878254 on https://github.com/riseproject-upstreaming/quicksectx/commit/674139ab521c3a1cbc2915747e860f0242962388, you asked to keep `python-version: ${{ matrix.python.py_version }}` and asked why not upgrade all platforms to `cibuildwheel==4.3.0`. Removing `mirror:` (Python 3.10-3.12 are in `/opt/hostedtoolcache/Python` on `ubuntu-24.04-riscv`) and `case(...)` in `CFLAGS` both work, but two `cibuildwheel` limits conflict: (a) every `cibuildwheel` with riscv64 support (`>=3.1.0`, including `4.3.0`) requires host Python `>=3.11` (pypa/cibuildwheel#1912), so `pip install cibuildwheel==4.3.0` fails on Python 3.10 (`cp310-manylinux_riscv64`, verified in the riscv64 image), 3.8, and 3.9; (b) `cibuildwheel 4.0.0` dropped `cp38` builds (pypa/cibuildwheel#2686). How should we proceed?\n\nOptions:\n1. Keep `cibuildwheel==2.21.3` on existing platforms (preserving `cp38`) and `4.3.0` on `ubuntu-24.04-riscv`, and set `python-version: '3.12'` for `build_wheels` (`cibuildwheel` builds target wheels independently of host Python); also remove `mirror:` and use `case(...)` in `CFLAGS`.\n2. Upgrade all platforms to `cibuildwheel==4.3.0`, drop `cp38` from `matrix.python`, and use host Python `'3.12'` (or `uses: pypa/cibuildwheel@v4.3.0`); also remove `mirror:` and use `case(...)` in `CFLAGS`.\n3. Keep `python-version: ${{ matrix.python.py_version }}` and `4.3.0` on `ubuntu-24.04-riscv`, also excluding `cp310` on riscv64 (building `cp311`/`cp312` only), keeping `2.21.3` elsewhere; also remove `mirror:` and use `case(...)` in `CFLAGS`.\n\nRecommendation:\nOption 1 preserves `cp38` and `cp310-manylinux_riscv64` with the smallest diff. Choose Option 2 if dropping EOL Python 3.8 upstream is acceptable to unify on `4.3.0`.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "jianlins--quicksectx/53@g0.r7:development_repair",
+      "generation": 0,
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50783136940"
+    }
+  },
+  "evidence_id": "question-jianlins--quicksectx--53-r7-50783136940",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN:\nIn https://github.com/riseproject-upstreaming/quicksectx/pull/1#discussion_r4999872278 and https://github.com/riseproject-upstreaming/quicksectx/pull/1#discussion_r4999878254 on https://github.com/riseproject-upstreaming/quicksectx/commit/674139ab521c3a1cbc2915747e860f0242962388, you asked to keep `python-version: ${{ matrix.python.py_version }}` and asked why not upgrade all platforms to `cibuildwheel==4.3.0`. Removing `mirror:` (Python 3.10-3.12 are in `/opt/hostedtoolcache/Python` on `ubuntu-24.04-riscv`) and `case(...)` in `CFLAGS` both work, but two `cibuildwheel` limits conflict: (a) every `cibuildwheel` with riscv64 support (`>=3.1.0`, including `4.3.0`) requires host Python `>=3.11` (pypa/cibuildwheel#1912), so `pip install cibuildwheel==4.3.0` fails on Python 3.10 (`cp310-manylinux_riscv64`, verified in the riscv64 image), 3.8, and 3.9; (b) `cibuildwheel 4.0.0` dropped `cp38` builds (pypa/cibuildwheel#2686). How should we proceed?\n\nOptions:\n1. Keep `cibuildwheel==2.21.3` on existing platforms (preserving `cp38`) and `4.3.0` on `ubuntu-24.04-riscv`, and set `python-version: '3.12'` for `build_wheels` (`cibuildwheel` builds target wheels independently of host Python); also remove `mirror:` and use `case(...)` in `CFLAGS`.\n2. Upgrade all platforms to `cibuildwheel==4.3.0`, drop `cp38` from `matrix.python`, and use host Python `'3.12'` (or `uses: pypa/cibuildwheel@v4.3.0`); also remove `mirror:` and use `case(...)` in `CFLAGS`.\n3. Keep `python-version: ${{ matrix.python.py_version }}` and `4.3.0` on `ubuntu-24.04-riscv`, also excluding `cp310` on riscv64 (building `cp311`/`cp312` only), keeping `2.21.3` elsewhere; also remove `mirror:` and use `case(...)` in `CFLAGS`.\n\nRecommendation:\nOption 1 preserves `cp38` and `cp310-manylinux_riscv64` with the smallest diff. Choose Option 2 if dropping EOL Python 3.8 upstream is acceptable to unify on `4.3.0`."
+}

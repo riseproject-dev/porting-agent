@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T10:58:41.711008+00:00",
+  "cause": {
+    "id": "comment-7909678174",
+    "type": "command"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.waiting_human",
+    "to_state": "handoff.preparing",
+    "verb": "resume_handoff"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 4
+  },
+  "kind": "resume_handoff",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50785321870
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "preparing",
+    "revision": 5
+  }
+}

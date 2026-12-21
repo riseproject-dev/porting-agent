@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -30,7 +30,7 @@
     "workflow": ".github/workflows/tests.yml"
   },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": "2026-12-17T17:33:43.107472+00:00",
+  "clean_head_ci_since": "2026-12-21T10:58:41.711008+00:00",
   "clean_head_sha": "65cc033ad24a66a995d6d338023b310fe7f3ee10",
   "contribution_id": "explosion--cymem/21",
   "created_at": "2026-12-16T14:45:39.200614+00:00",
@@ -79,13 +79,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "clean_head_ci_missing",
-    "reminded_at": null,
-    "requested_at": "2026-12-17T17:42:43.100506+00:00"
-  },
+  "pending_human_action": null,
   "phase": "handoff",
   "plan_evidence_id": "plan-explosion--cymem--21-r0",
   "prerequisite_ids": [],
@@ -103,7 +97,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -121,7 +115,7 @@
     "number": 21,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/21"
   },
-  "updated_at": "2026-12-17T17:42:43.100506+00:00",
+  "updated_at": "2026-12-21T10:58:41.711008+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
