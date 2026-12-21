@@ -373,6 +373,11 @@ def _read_back(work: Path, fork: str, ref: str, token: str | None) -> str | None
     raise PushInfraError("unreachable")
 
 
+# The waits between the attempts of a push that did not land, in seconds:
+# GitHub can refuse the first use of a token it just minted (HTTP 403).
+PUSH_WAITS = (5, 15, 30)
+
+
 def push(prepared: dict, *, work: Path, token: str | None,
          runner: Callable[[Path, list[str], dict], subprocess.CompletedProcess] | None = None
          ) -> dict:
@@ -385,7 +390,9 @@ def push(prepared: dict, *, work: Path, token: str | None,
     that landed, and requests a fresh task otherwise.
 
     The branch is read first: at the head the Result names, the push already
-    landed (an earlier run of this step) and nothing is pushed."""
+    landed (an earlier run of this step) and nothing is pushed. A push that
+    failed and left the branch at the expected head is sent again after each
+    of ``PUSH_WAITS``, with the same token and the same lease."""
     head, expected, ref, fork = (prepared["head"], prepared["expected_head"], prepared["ref"],
                                  prepared["fork"])
     pushed = {"status": "pushed", "failure_class": None, "head": head, "reason": None,
@@ -398,23 +405,28 @@ def push(prepared: dict, *, work: Path, token: str | None,
     args = publisher.lease_refspec(head, expected, ref)
     run = runner or (lambda w, a, auth: _git(w, "push", "--porcelain", _url(fork), *a,
                                               check=False, env=auth))
-    error = None
-    try:
-        p = run(work, args, _auth_env(token))
-        if p.returncode:
-            error = (p.stderr.decode() if isinstance(p.stderr, bytes) else str(p.stderr))[-300:]
-    except Exception as e:  # noqa: BLE001 - the branch is read back below
-        error = str(e)[-300:]
-    try:
-        observed = _read_back(work, fork, ref, token)
-    except PushInfraError as e:
-        return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
-                "reason": f"the branch could not be read back: {e}"[:2000]}
-    if observed == head:
-        return pushed
-    if observed == expected:
-        return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
-                "reason": f"the push did not land: {error or 'no error reported'}"[:2000]}
+    for wait in (*PUSH_WAITS, None):
+        error = None
+        try:
+            p = run(work, args, _auth_env(token))
+            if p.returncode:
+                error = (p.stderr.decode() if isinstance(p.stderr, bytes)
+                         else str(p.stderr))[-300:]
+        except Exception as e:  # noqa: BLE001 - the branch is read back below
+            error = str(e)[-300:]
+        try:
+            observed = _read_back(work, fork, ref, token)
+        except PushInfraError as e:
+            return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
+                    "reason": f"the branch could not be read back: {e}"[:2000]}
+        if observed == head:
+            return pushed
+        if observed != expected:
+            break
+        if error is None or wait is None:
+            return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
+                    "reason": f"the push did not land: {error or 'no error reported'}"[:2000]}
+        time.sleep(wait)
     return {"status": "rejected", "failure_class": "stale", "head": head,
             "reason": f"the branch moved to {observed} before the push"[:2000]}
 

@@ -5,6 +5,7 @@ repositories: prepare (no token), push (one fork, with a lease on the
 expected head), and the checks made on the pushed commits."""
 
 import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -161,10 +162,46 @@ class TestPush(_ForkFixture, unittest.TestCase):
 
         def refused(_work, _args, _auth):
             raise RuntimeError("HTTP 403")
-        outcome = fork_push.push(prepared, work=self.current, token=None, runner=refused)
+        with mock.patch("scripts.fork_push.time.sleep") as sleep:
+            outcome = fork_push.push(prepared, work=self.current, token=None, runner=refused)
         self.assertEqual(outcome["status"], "push_failed")
         self.assertIn("HTTP 403", outcome["reason"])
         self.assertEqual(self.fork_head(), self.base)
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], list(fork_push.PUSH_WAITS))
+
+    def test_a_refused_push_is_sent_again_with_the_same_token_and_lease(self):
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        self.current = self.work()
+        prepared = self.prepare(self.proposal(head, mbox, changed_files=["src/a.c"]), bundle)
+        calls = []
+
+        def once_refused(work, args, auth):
+            calls.append((args, auth))
+            if len(calls) == 1:
+                return subprocess.CompletedProcess([], 128, b"", b"returned error: 403")
+            return fork_push._git(work, "push", "--porcelain", fork_push._url(FORK), *args,
+                                  check=False, env=auth)
+        with mock.patch("scripts.fork_push.time.sleep") as sleep:
+            outcome = fork_push.push(prepared, work=self.current, token=None, runner=once_refused)
+        self.assertEqual((outcome["status"], self.fork_head()), ("pushed", head))
+        self.assertEqual(calls[0], calls[1])
+        sleep.assert_called_once_with(fork_push.PUSH_WAITS[0])
+
+    def test_a_branch_that_moved_during_a_refused_push_is_not_pushed_again(self):
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        self.current = self.work()
+        prepared = self.prepare(self.proposal(head, mbox, changed_files=["src/a.c"]), bundle)
+        other = self.root / "other"
+        git(self.root, "clone", "-q", "-b", "riscv64-dev", str(self.fork_bare), str(other))
+        moved, calls = commit_files(other, {"README": "x\n"}, msg="human push"), []
+
+        def refused(_work, _args, _auth):
+            calls.append(1)
+            git(other, "push", "-q", "origin", "HEAD:refs/heads/riscv64-dev")
+            raise RuntimeError("HTTP 403")
+        outcome = fork_push.push(prepared, work=self.current, token=None, runner=refused)
+        self.assertEqual((outcome["status"], outcome["failure_class"]), ("rejected", "stale"))
+        self.assertEqual((len(calls), self.fork_head()), (1, moved))
 
     def test_prepare_refuses_before_any_token(self):
         mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
