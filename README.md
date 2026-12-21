@@ -51,9 +51,9 @@ uv run --locked python -m pipeline tick --dry-run \
     --http-cache ~/.cache/porting-agent/http-cache.sqlite --report /tmp/report.json -v
 ```
 
-`--dry-run` logs every write and sends none, and writes no state. Without it the tick makes every write, writes the state into the checkout and commits it on the checked-out branch; `--push` also pushes that commit to `origin/main`. A tick that writes races the scheduled `Controller` runs: disable `controller.yml` first.
+`--dry-run` logs every write and sends none, and writes no state. Without it the tick makes every write, writes the state into the checkout and commits it on the checked-out branch; `--push` also pushes that commit to `origin/main`, replayed on its tip when a commit that left `.state/` alone landed there first; `python -m pipeline push SHA` pushes one commit the same way. A tick that writes races the scheduled `Controller` runs: disable `controller.yml` first.
 
-`python -m pipeline loop --interval 1m [tick options]` runs one tick after another in the same process, each starting one interval (`30s`, `1m`, `1h`) after the start of the one before, with the options of `tick`. A tick that fails is logged and the loop goes on; Ctrl-C stops it. The loop does not pull: with `--push`, a commit another controller pushed to `main` makes every later push fail until the checkout is updated.
+`python -m pipeline loop --interval 1m [tick options]` runs one tick after another in the same process, each starting one interval (`30s`, `1m`, `1h`) after the start of the one before, with the options of `tick`. A tick that fails is logged and the loop goes on; Ctrl-C stops it. The loop does not pull: with `--push`, a state commit another controller pushed to `main` makes every later push fail until the checkout is updated.
 
 ## Documentation
 

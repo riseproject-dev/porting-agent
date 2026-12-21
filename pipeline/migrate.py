@@ -182,7 +182,7 @@ def command(root: Path, policy: dict, *, report: str | None = None, push: bool =
                 root, policy, f"porting-agent: migrate state ({run_label(environ)})", author,
                 migration=True)
             if push and result["state_commit"]:
-                commit.push(root)
+                commit.push(root, policy)
                 result["pushed"] = True
         except (commit.CommitError, collect.CollectError, OSError,
                 state_commit.subprocess.CalledProcessError) as error:

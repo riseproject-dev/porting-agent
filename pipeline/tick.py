@@ -239,7 +239,7 @@ def _run(options: TickOptions, scratch: Path) -> int:
                                 f"({run_label()})", commit.identity(api))
             output.report["state_commit"] = sha
             if sha and options.push:
-                commit.push(root)
+                commit.push(root, policy)
                 output.report["pushed"] = True
         except (commit.CommitError, collect.CollectError, OSError,
                 commit.state_commit.subprocess.CalledProcessError) as error:

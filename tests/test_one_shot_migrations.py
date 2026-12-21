@@ -58,9 +58,9 @@ class TestOneShotMigrations(unittest.TestCase):
 
     def publish(self, removed):
         records = state_commit.records_from_checkout(self.repo, "HEAD")
-        return state_commit.publish(self.repo, remote="origin", branch="main",
-                                    records_for=lambda tip: records, message="migrate",
-                                    policy=self.p, removed=removed)
+        sha = state_commit.build(self.repo, git(self.repo, "rev-parse", "HEAD"), records,
+                                 "migrate", removed)
+        return state_commit.push(self.repo, sha, self.p)
 
     def test_the_state_and_the_removal_are_one_commit(self):
         base = self.commit({"migrations/pause_all.py": MIGRATION,
@@ -92,6 +92,23 @@ class TestOneShotMigrations(unittest.TestCase):
         self.assertEqual(migrate.one_shot(self.repo), [])
         self.assertFalse(migrate.pending(self.repo, self.p))
         self.assertEqual(migrate.run(self.repo, self.p, now=self.now), [])
+
+    def test_a_migration_commit_is_replayed_on_a_main_that_moved(self):
+        base = self.commit({"migrations/pause_all.py": MIGRATION,
+                            "tests/test_migration_pause_all.py": "x\n"})
+        other = Path(self.tmp.name) / "other"
+        git(Path(self.tmp.name), "clone", "-q", str(self.remote), str(other))
+        tip = commit_files(other, {"docs/x.md": "y\n"})
+        git(other, "push", "-q", "origin", "HEAD:main")
+        migrate.run(self.repo, self.p, now=self.now)
+        sha = self.publish(state_commit.removed_migrations(self.repo))
+        self.assertEqual(git(self.remote, "rev-parse", f"{sha}^"), tip)
+        self.assertEqual(
+            sorted(git(self.remote, "diff-tree", "-r", "--name-status", "--no-commit-id",
+                       tip, sha).splitlines()),
+            sorted([f"M\t{self.path}", "D\tmigrations/pause_all.py",
+                    "D\ttests/test_migration_pause_all.py"]))
+        self.assertNotEqual(tip, base)
 
     def test_the_migrate_command_commits_the_state_and_the_removal_in_the_checkout(self):
         base = self.commit({"migrations/pause_all.py": MIGRATION,
@@ -211,9 +228,8 @@ class TestOneShotMigrations(unittest.TestCase):
         commit = state_commit.build(self.repo, base, {}, "m", removed=removed)
         self.assertIn(f"{retired}: deletion is not permitted", state.validate_state_diff(
             self.repo, base, commit, self.p, ("migrations/retire.py",)).problems)
-        sha = state_commit.publish(self.repo, remote="origin", branch="main",
-                                   records_for=lambda tip: {}, message="migrate",
-                                   policy=self.p, removed=removed)
+        sha = state_commit.push(self.repo, state_commit.build(
+            self.repo, base, {}, "migrate", removed=removed), self.p)
         self.assertEqual(
             sorted(git(self.remote, "diff-tree", "-r", "--name-status", "--no-commit-id",
                        base, sha).splitlines()),

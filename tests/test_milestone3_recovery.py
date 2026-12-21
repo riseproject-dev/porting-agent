@@ -119,12 +119,12 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.assertEqual(token["with"]["permission-contents"],
                          "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
         push = next(step for step in steps if step.get("name") == "Push the state commit")
-        self.assertIn('git push origin "${sha}:refs/heads/main"', push["run"])
+        self.assertIn('python -m pipeline push "$sha"', push["run"])
         for text in (push["run"], (ROOT / "pipeline/state_commit.py").read_text(),
                      (ROOT / "pipeline/commit.py").read_text()):
             self.assertNotIn("--force", text)
             self.assertNotIn("force-with-lease", text)
-        self.assertIn('f"HEAD:refs/heads/{branch}"', (ROOT / "pipeline/commit.py").read_text())
+        self.assertIn('f"{commit}:refs/heads/{branch}"', (ROOT / "pipeline/state_commit.py").read_text())
 
     def test_control_jobs_have_no_model_credential_and_only_scoped_destination_tokens(self):
         key = "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}"

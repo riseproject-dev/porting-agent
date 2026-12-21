@@ -7,6 +7,8 @@ that the state of the checkout is the state of ``origin/main``
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -100,21 +102,44 @@ class TestCommit(CommitCase):
     def test_the_push_fast_forwards_main(self):
         self.write_state()
         sha = commit.commit(self.repo, self.policy, "m", self.author)
-        commit.push(self.repo)
+        self.assertEqual(commit.push(self.repo, self.policy), sha)
         self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
         self.assertEqual(collect.WRITES[-1]["method"], "PUSH")
 
-    def test_a_push_that_is_not_a_fast_forward_fails(self):
+    def land_on_main(self, files):
         other = init_repo(Path(self.tmp.name) / "other")
         git(other, "remote", "add", "origin", str(self.origin))
         git(other, "fetch", "-q", "origin")
         git(other, "reset", "-q", "--hard", "origin/main")
-        commit_files(other, {"docs/x.md": "y\n"})
+        commit_files(other, files)
         git(other, "push", "-q", "origin", "HEAD:main")
+        return git(other, "rev-parse", "HEAD")
+
+    def test_a_push_after_main_moved_is_replayed_on_its_tip(self):
+        tip = self.land_on_main({"docs/x.md": "y\n"})
+        self.write_state()
+        sha = commit.commit(self.repo, self.policy, "m", self.author)
+        landed = commit.push(self.repo, self.policy)
+        self.assertNotEqual(landed, sha)
+        self.assertEqual(git(self.origin, "rev-parse", "main"), landed)
+        self.assertEqual(git(self.origin, "rev-parse", f"{landed}^"), tip)
+        self.assertEqual(git(self.origin, "show", f"{landed}:docs/x.md"), "y")
+
+    def test_a_push_after_the_state_on_main_moved_fails(self):
+        self.land_on_main({".state/contributions/other.json": "{}\n"})
         self.write_state()
         commit.commit(self.repo, self.policy, "m", self.author)
-        with self.assertRaises(commit.CommitError):
-            commit.push(self.repo)
+        with self.assertRaisesRegex(commit.CommitError, "state on main changed"):
+            commit.push(self.repo, self.policy)
+
+    def test_the_push_command_prints_the_commit_that_landed(self):
+        self.land_on_main({"docs/x.md": "y\n"})
+        self.write_state()
+        sha = commit.commit(self.repo, self.policy, "m", self.author)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(commit.command(self.repo, self.policy, sha), 0)
+        self.assertEqual(out.getvalue().strip(), git(self.origin, "rev-parse", "main"))
 
     def test_a_dry_run_does_not_push(self):
         self.write_state()
@@ -122,7 +147,7 @@ class TestCommit(CommitCase):
         collect.configure(dry_run=True)
         self.addCleanup(collect.configure)
         with self.assertRaises(collect.DryRun):
-            commit.push(self.repo)
+            commit.push(self.repo, self.policy)
         self.assertEqual(git(self.origin, "rev-parse", "main"), self.base)
 
     def test_the_identity_is_the_bot_user_of_the_app(self):

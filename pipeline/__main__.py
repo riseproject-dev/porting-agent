@@ -8,6 +8,10 @@ another, every interval (``pipeline.loop``).
 ``python -m pipeline migrate [--push] [--report FILE]``: run the pending
 one-shot migrations and make their commit (``pipeline.migrate.command``);
 ``--pending`` prints whether one is pending.
+
+``python -m pipeline push SHA [--root DIR]``: push the state commit of a
+tick or of a migration to ``origin/main``, replayed on the tip when ``main``
+moved (``pipeline.commit.command``).
 """
 
 from __future__ import annotations
@@ -15,7 +19,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from pipeline import loop, migrate, options, tick
+from pipeline import commit, loop, migrate, options, tick
 from pipeline.common import load_policy, repository_root
 
 
@@ -44,6 +48,10 @@ def parser() -> argparse.ArgumentParser:
                        help="push the migration commit to origin/main")
     shape.add_argument("--pending", action="store_true",
                        help="print true when a one-shot migration awaits, false otherwise")
+    publish = commands.add_parser("push", help="push a state commit to origin/main, replayed on "
+                                               "the tip when main moved")
+    publish.add_argument("sha", help="the state commit to push")
+    publish.add_argument("--root", help="the checkout of the control repository")
     return top
 
 
@@ -55,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
             print(str(migrate.pending(root, {})).lower())
             return 0
         return migrate.command(root, load_policy(), report=args.report, push=args.push)
+    if args.command == "push":
+        root = Path(args.root) if args.root else repository_root()
+        return commit.command(root, load_policy(), args.sha)
     if args.command == "loop":
         return loop.run(options.tick_options(args), args.interval)
     return tick.run(options.tick_options(args))

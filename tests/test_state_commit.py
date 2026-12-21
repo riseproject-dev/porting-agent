@@ -34,45 +34,70 @@ class TestStateCommit(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def state_commit(self, record=None, *, on=None):
+        """A state commit of ``self.pub`` on its ``HEAD`` (or ``on``), as the
+        tick makes it."""
+        parent = on or git(self.pub, "rev-parse", "HEAD")
+        return state_commit.build(self.pub, parent, {self.path: record or self.rec}, "state: update")
+
+    def land_downstream(self, files):
+        git(self.other, "pull", "-q", "origin", "main")
+        commit_files(self.other, files, msg="downstream")
+        git(self.other, "push", "-q", "origin", "HEAD:main")
+
     def test_read_only_refuses(self):
         with self.assertRaises(state_commit.PublishError):
-            state_commit.publish(self.pub, remote="origin", branch="main",
-                                 records_for=lambda tip: {self.path: self.rec},
-                                 message="state", policy=policy(read_only=True))
+            state_commit.push(self.pub, self.state_commit(), policy(read_only=True))
 
-    def test_race_rebuilds_on_new_tip_without_reverting(self):
-        # A downstream commit lands between our fetch and push.
-        calls = []
+    def test_fast_forward_pushes_the_commit_itself(self):
+        sha = self.state_commit()
+        self.assertEqual(state_commit.push(self.pub, sha, self.p), sha)
+        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
 
-        def records_for(tip):
-            calls.append(tip)
-            if len(calls) == 1:
-                commit_files(self.other, {"docs/packages/x.yaml": "v\n"}, msg="downstream")
-                git(self.other, "push", "-q", "origin", "HEAD:main")
-            return {self.path: self.rec}
-
-        sha = state_commit.publish(self.pub, remote="origin", branch="main", records_for=records_for,
-                                   message="state: update", policy=self.p, recheck=lambda tip: True)
-        self.assertEqual(len(calls), 2)
-        files = git(self.origin, "ls-tree", "-r", "--name-only", sha).split("\n")
+    def test_race_replays_on_new_tip_without_reverting(self):
+        # A downstream commit lands while the tick runs.
+        sha = self.state_commit()
+        self.land_downstream({"docs/packages/x.yaml": "v\n"})
+        landed = state_commit.push(self.pub, sha, self.p)
+        self.assertNotEqual(landed, sha)
+        self.assertEqual(git(self.origin, "rev-parse", "main"), landed)
+        files = git(self.origin, "ls-tree", "-r", "--name-only", landed).split("\n")
         self.assertIn("docs/packages/x.yaml", files)  # downstream commit preserved
         self.assertIn(self.path, files)
-        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+        fmt = "%an %ae %cn %ce %B"
+        self.assertEqual(git(self.pub, "log", "-1", f"--format={fmt}", landed),
+                         git(self.pub, "log", "-1", f"--format={fmt}", sha))
 
-    def test_records_the_tip_holds_already_publish_nothing(self):
-        """The commit of the launched runs re-reads every record the tick
-        wrote: when none took a run id, no empty commit is pushed."""
-        publish = lambda: state_commit.publish(  # noqa: E731
-            self.pub, remote="origin", branch="main", records_for=lambda tip: {self.path: self.rec},
-            message="state", policy=self.p)
-        sha = publish()
-        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
-        self.assertIsNone(publish())
-        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+    def test_a_tip_that_moved_the_state_is_refused(self):
+        sha = self.state_commit()
+        other = dict(self.rec, contribution_id="example--proj/13")
+        from pipeline.common import canonical_json
+        self.land_downstream({state.record_path("contributions", other): canonical_json(other)})
+        tip = git(self.origin, "rev-parse", "main")
+        with self.assertRaisesRegex(state_commit.PublishError, "state on main changed"):
+            state_commit.push(self.pub, sha, self.p)
+        self.assertEqual(git(self.origin, "rev-parse", "main"), tip)
+
+    def test_main_that_keeps_moving_gives_up(self):
+        sha = self.state_commit()
+        real, pushes = state_commit._git, []
+
+        def racing(repo, *args, **kw):
+            if args[0] == "push":
+                pushes.append(args)
+                self.land_downstream({f"docs/x{len(pushes)}.yaml": "v\n"})
+            return real(repo, *args, **kw)
+
+        with mock.patch.object(state_commit, "_git", racing), \
+                self.assertRaisesRegex(state_commit.PublishError, "kept moving"):
+            state_commit.push(self.pub, sha, self.p)
+        self.assertEqual(len(pushes), state_commit.MAX_ATTEMPTS)
 
     def test_failed_fetch_is_sent_again(self):
         """GitHub refusing or dropping one fetch of the tip does not fail the
         publication: the fetch is sent again after a delay."""
+        sha = self.state_commit()
+        self.land_downstream({"docs/x.yaml": "v\n"})
         real, fetches = state_commit._git, []
 
         def flaky(repo, *args, **kw):
@@ -83,36 +108,20 @@ class TestStateCommit(unittest.TestCase):
             return real(repo, *args, **kw)
 
         with mock.patch.object(state_commit, "_git", flaky), mock.patch.object(state_commit.time, "sleep") as sleep:
-            sha = state_commit.publish(self.pub, remote="origin", branch="main",
-                                       records_for=lambda tip: {self.path: self.rec},
-                                       message="state", policy=self.p)
-        self.assertEqual(git(self.origin, "rev-parse", "main"), sha)
+            landed = state_commit.push(self.pub, sha, self.p)
+        self.assertEqual(git(self.origin, "rev-parse", "main"), landed)
         self.assertEqual(len(fetches), 2)
         sleep.assert_called_once_with(state_commit.FETCH_BACKOFF[0])
 
-    def test_fetch_failing_every_time_names_the_git_error(self):
-        with mock.patch.object(state_commit.time, "sleep") as sleep, \
-                self.assertRaisesRegex(state_commit.PublishError, "fetch of main failed: .*no-such-remote"):
-            state_commit.publish(self.pub, remote="no-such-remote", branch="main",
-                                 records_for=lambda tip: {self.path: self.rec},
-                                 message="state", policy=self.p)
-        self.assertEqual([c.args[0] for c in sleep.call_args_list], list(state_commit.FETCH_BACKOFF))
+    def test_a_push_that_fails_otherwise_names_the_git_error(self):
+        with self.assertRaisesRegex(state_commit.PublishError, "push failed: .*no-such-remote"):
+            state_commit.push(self.pub, self.state_commit(), self.p, remote="no-such-remote")
 
-    def test_recheck_failure_defers(self):
-        with self.assertRaises(state_commit.PublishError):
-            state_commit.publish(self.pub, remote="origin", branch="main",
-                                 records_for=lambda tip: {self.path: self.rec}, message="s",
-                                 policy=self.p, recheck=lambda tip: False)
-
-    def test_refuses_non_state_and_invalid(self):
-        with self.assertRaises(state_commit.PublishError):
-            state_commit.publish(self.pub, remote="origin", branch="main",
-                                 records_for=lambda tip: {".github/workflows/x.yml": {}}, message="s",
-                                 policy=self.p)
-        with self.assertRaises(state_commit.PublishError):
-            state_commit.publish(self.pub, remote="origin", branch="main",
-                                 records_for=lambda tip: {self.path: dict(self.rec, phase="bogus")},
-                                 message="s", policy=self.p)
+    def test_refuses_an_invalid_replay(self):
+        sha = self.state_commit(dict(self.rec, phase="bogus"))
+        self.land_downstream({"docs/x.yaml": "v\n"})
+        with self.assertRaisesRegex(state_commit.PublishError, "validation"):
+            state_commit.push(self.pub, sha, self.p)
 
 
 if __name__ == "__main__":

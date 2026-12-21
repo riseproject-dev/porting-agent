@@ -155,7 +155,9 @@ jobs:
           uv run --locked python -m pipeline migrate --report migration.json
           echo "migrated=$(jq -r '.migrated' migration.json)" >> "$GITHUB_OUTPUT"
       # The migration commit, pushed as a fast-forward of main with the
-      # control App token. The push starts the next run of this workflow.
+      # control App token (`python -m pipeline push`), replayed on the tip
+      # when main moved while the job ran. The push starts the next run of
+      # this workflow.
       - name: Push the migration commit
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
@@ -165,7 +167,7 @@ jobs:
           sha=$(jq -r '.state_commit // empty' migration.json)
           [ -n "$sha" ] || { echo "the migration made no commit" >&2; exit 1; }
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push origin "${sha}:refs/heads/main"
+          uv run --locked python -m pipeline push "$sha"
 
   tick:
     needs: migrate
@@ -268,7 +270,10 @@ jobs:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
       # The state commit of the tick (`state_commit` in the report), pushed
-      # as a fast-forward of main with the control App token. The push
+      # as a fast-forward of main with the control App token (`python -m
+      # pipeline push`). When another commit landed on main while the tick
+      # ran and left `.state` as the tick read it, the commit is replayed on
+      # the new tip and pushed again. The push
       # starts the next run of this workflow (`.state/**`), which projects
       # the state onto the tracking issues and launches the runs of its
       # tasks; the chain stops at the first tick that commits nothing.
@@ -281,7 +286,7 @@ jobs:
           sha=$(jq -r '.state_commit // empty' report.json)
           [ -n "$sha" ] || exit 0
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push origin "${sha}:refs/heads/main"
+          uv run --locked python -m pipeline push "$sha"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:

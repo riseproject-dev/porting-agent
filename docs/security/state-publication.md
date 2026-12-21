@@ -27,7 +27,7 @@ The controller's `migrate` and `tick` jobs are the only jobs that run in the `st
 2. **Observe.** The controller observes GitHub with the control token. Before that, only if `read_only` is false, it creates and sets up the fork of one request in `queued.provisioning` with destination tokens it mints itself, a write outside this repository whose outcome the tick reads back and folds (see [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning)). Under the same condition and in the same step it makes at most one remote effect per contribution (a development pull request, a CI start or rerun, the upstream branch, or the submission package), reads the result back, and folds what it read (see [Remote effects]({{ '/state-machine/engine/' | relative_url }}#remote-effects)).
 3. **Stage.** It deterministically stages local records. It launches the runs of the committed tasks the reconciliation selects (`task_launches`) and stages the run id each dispatch answered on its task file (`launch.record`), and posts the plan comment of each planning Result its collection recovered.
 4. **Commit.** It writes the staged state into the checkout and makes one validated commit that changes `.state/` only, on top of `HEAD`, as the bot user of the App (`pipeline.commit`).
-5. **Push.** A step of its own pushes that commit to `main` as a plain fast-forward with the control token; a push that is not a fast-forward fails the run, and the next tick computes the state again. The push starts the next controller run (`.state/**` is a push path of `controller.yml`), which projects the new state and launches the runs of its tasks; the chain ends at the first tick that commits nothing.
+5. **Push.** A step of its own pushes that commit to `main` as a plain fast-forward with the control token (`python -m pipeline push`). When another commit landed on `main` while the tick ran, the commit is replayed on the new tip (see [Moving `main`](#moving-main)); when the state on `main` itself moved, the push fails the run, and the next tick computes the state again. The push starts the next controller run (`.state/**` is a push path of `controller.yml`), which projects the new state and launches the runs of its tasks; the chain ends at the first tick that commits nothing.
 
 ## How a commit is built and checked
 
@@ -43,12 +43,12 @@ Every reader of the task of a run (the trusted pre-agent steps of the planner an
 
 ## Moving `main`
 
-State publication never force-pushes, merges, or uses a ruleset bypass, and never deletes a state file, except in the commit of a one-shot migration that retires a kind of the state (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)), which deletes exactly the files of that kind the migration names. When an unrelated commit lands and moves the tip of `main`, the publisher:
+State publication never force-pushes, merges, or uses a ruleset bypass, and never deletes a state file, except in the commit of a one-shot migration that retires a kind of the state (see [The migration job]({{ '/state-machine/engine/' | relative_url }}#the-migration-job)), which deletes exactly the files of that kind the migration names. When an unrelated commit lands and moves the tip of `main` while a job runs, the push of its commit is rejected, and the publisher (`state_commit.push`):
 
 1. fetches the new tip;
-2. rechecks each staged state record against the new tip and defers to a later tick when another writer has already advanced its revision there (records that are new on the tip or have no revision are not compared);
-3. rebuilds the commit on the new tip and validates the complete candidate tree;
-4. tries again, at most 4 attempts in all (`state_commit.MAX_ATTEMPTS`).
+2. refuses, and fails the run, when the tip changed `.state/`, or any path the commit changes, since the parent of the commit: that state was computed from the parent, and only the next tick may compute it from the tip;
+3. replays the commit on the new tip, with the same changes, author, committer and message (`state_commit.replay`), and validates the complete candidate tree against the tip (`state.validate_state_diff`);
+4. pushes again, at most 4 pushes in all (`state_commit.MAX_ATTEMPTS`).
 
 A fetch of the tip that GitHub refuses or drops is sent again after 3 and then 6 seconds (`state_commit.FETCH_BACKOFF`); a third failure fails the publication with git's message, and the next tick publishes its own state.
 

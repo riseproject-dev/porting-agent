@@ -227,11 +227,11 @@ class TestControllerJobs(unittest.TestCase):
 
     def test_the_tick_commits_and_a_step_of_its_own_pushes_it_as_a_fast_forward(self):
         steps = controller_jobs()["tick"]["steps"]
-        [push] = running(steps, "git push")
+        [push] = running(steps, "python -m pipeline push")
         self.assertGreater(steps.index(push), steps.index(tick_step()))
         self.assertIn(READ_ONLY_GUARD, push["if"])
         self.assertEqual(push["env"]["GH_TOKEN"], token_of(mints(steps)[0]))
-        self.assertIn(":refs/heads/main", push["run"])
+        self.assertIn('python -m pipeline push "$sha"', push["run"])
         self.assertNotRegex(push["run"], r"--force|\s\+\S+:refs/")
         subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
         # The push of the state starts the next tick: nothing else launches one.
@@ -270,12 +270,12 @@ class TestControllerJobs(unittest.TestCase):
         self.assertIn("pending", mint["if"])
         self.assertLess(steps.index(mint), steps.index(migrate))
         self.assertEqual(migrate["env"]["GH_TOKEN"], token_of(mint))
-        [push] = running(steps, "git push")
+        [push] = running(steps, "python -m pipeline push")
         self.assertGreater(steps.index(push), steps.index(migrate))
         self.assertIn(READ_ONLY_GUARD, push["if"])
         self.assertIn(f"steps.{migrate['id']}.outputs.migrated == 'true'", push["if"])
         self.assertEqual(push["env"]["GH_TOKEN"], token_of(mint))
-        self.assertIn(":refs/heads/main", push["run"])
+        self.assertIn('python -m pipeline push "$sha"', push["run"])
         self.assertNotRegex(push["run"], r"--force|\s\+\S+:refs/")
         subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
         # The push starts the next run: nothing else launches one.

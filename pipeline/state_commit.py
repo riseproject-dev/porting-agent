@@ -8,11 +8,12 @@
   commit of a migration (``removed``) also removes the one-shot migrations
   that ran, in that same commit (``state.MIGRATION_FILE``).
 * Validate: ``state.validate_state_diff`` against the trusted parent.
-* Publish: a plain fast-forward push of that exact commit. On rejection
-  (an unrelated commit landed on ``main``), refetch, call ``recheck`` so the
-  caller re-verifies the affected work preconditions on the new tip, rebuild
-  and retry a bounded number of times. Never force, never merge conflicting
-  machine state, never repeat a remote effect to obtain a receipt.
+* Publish (``push``): a plain fast-forward push of that exact commit. On
+  rejection (an unrelated commit landed on ``main``), refetch, replay the
+  commit on the new tip when that tip left ``.state`` and every path of the
+  commit as the commit's parent had them, validate, and push again a bounded
+  number of times. Never force, never merge conflicting machine state, never
+  repeat a remote effect to obtain a receipt.
 
 Publishing is refused unless the reviewed policy has ``read_only: false``.
 The App token with ``contents: write`` and the ``protect-main-history``
@@ -22,16 +23,19 @@ ruleset that permit the push are described in
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import tempfile
 import time
 from pathlib import Path
-from typing import Callable
 
 from pipeline import state
 from pipeline.common import canonical_json
 
+LOG = logging.getLogger("porting.controller.state_commit")
+
+# Pushes of one state commit, the first included.
 MAX_ATTEMPTS = 4
 # Seconds to wait before each new fetch of the tip after GitHub refused or
 # dropped one (git exits 128 on a transient server or network error).
@@ -87,41 +91,94 @@ def build(repo: Path, parent: str, records: dict[str, dict], message: str,
     return _git(repo, "commit-tree", tree, "-p", parent, "-m", message, env=env).stdout.strip()
 
 
-def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str], dict[str, dict]],
-            message: str, policy: dict, recheck: Callable[[str], bool] | None = None,
-            removed: tuple[str, ...] = ()) -> str | None:
-    """Publish state as a fast-forward of ``remote/branch``, or nothing
-    (``None``) when the records change nothing on the tip.
+def _changes(repo: Path, parent: str, commit: str) -> list[tuple[str, str, str]]:
+    """The paths ``commit`` changes on ``parent``: (path, mode, blob), with
+    an empty mode for a path it removes."""
+    raw = _git(repo, "diff-tree", "-r", "-z", "--no-renames", "--no-commit-id",
+               parent, commit).stdout
+    fields = raw.split("\0")
+    out = []
+    for meta, path in zip(fields[0::2], fields[1::2]):
+        if not meta:
+            continue
+        _old_mode, new_mode, _old_sha, new_sha, status = meta.lstrip(":").split()
+        out.append((path, "" if status == "D" else new_mode, new_sha))
+    return out
 
-    ``records_for(tip)`` returns the records to write on top of ``tip``
-    (reloading/recomputing from that tip is the caller's job). ``recheck(tip)``
-    returns False if the affected work preconditions no longer hold on the new
-    tip, in which case publication stops for a later tick. ``removed`` are
-    the one-shot migration files, and the state files of a retired kind,
-    the same commit removes.
-    """
+
+def _entry(repo: Path, rev: str, path: str) -> str:
+    """The object a path names at ``rev``, or ``""`` when it has none."""
+    return _git(repo, "rev-parse", "--verify", "--quiet", f"{rev}:{path}", check=False).stdout.strip()
+
+
+def replay(repo: Path, commit: str, tip: str) -> str:
+    """The commit ``commit`` made again on ``tip``: the same changes, author,
+    committer and message. Refused (``PublishError``) when ``tip`` moved
+    ``.state`` or a path the commit changes since the parent of ``commit``:
+    the state of the commit was computed from that parent, and only the
+    next tick may compute it from the tip."""
+    parent = _git(repo, "rev-parse", f"{commit}^").stdout.strip()
+    if _entry(repo, tip, state.STATE_ROOT) != _entry(repo, parent, state.STATE_ROOT):
+        raise PublishError(f"the state on main changed since {parent[:12]}; "
+                           "the next tick computes it again")
+    changes = _changes(repo, parent, commit)
+    for path, _mode, _blob in changes:
+        if _entry(repo, tip, path) != _entry(repo, parent, path):
+            raise PublishError(f"{path} changed on main since {parent[:12]}; "
+                               "the next tick computes it again")
+    fmt = "%an%x00%ae%x00%cn%x00%ce%x00%B"
+    an, ae, cn, ce, message = _git(repo, "log", "-1", f"--format={fmt}", commit).stdout.split("\0", 4)
+    env = {"GIT_AUTHOR_NAME": an, "GIT_AUTHOR_EMAIL": ae,
+           "GIT_COMMITTER_NAME": cn, "GIT_COMMITTER_EMAIL": ce}
+    with tempfile.TemporaryDirectory() as tmp:
+        index = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        _git(repo, "read-tree", tip, env=index)
+        for path, mode, blob in changes:
+            if mode:
+                _git(repo, "update-index", "--add", "--cacheinfo", f"{mode},{blob},{path}", env=index)
+            else:
+                _git(repo, "rm", "--cached", "--quiet", "--ignore-unmatch", "--", path, env=index)
+        tree = _git(repo, "write-tree", env=index).stdout.strip()
+    return _git(repo, "commit-tree", tree, "-p", tip, "-m", message.rstrip("\n"),
+                env=env).stdout.strip()
+
+
+def push(repo: Path, commit: str, policy: dict, *, remote: str = "origin",
+         branch: str = "main") -> str:
+    """Push the state commit ``commit`` to ``remote/branch`` as a plain
+    fast-forward, and return the sha that landed. When ``branch`` moved
+    since the parent of ``commit`` (another commit landed while the tick
+    ran), fetch the new tip, replay the commit on it (``replay``), validate
+    the result against the tip, and push again, at most ``MAX_ATTEMPTS``
+    pushes in all. Never forces and never merges."""
     if policy.get("read_only", True):
         raise PublishError("policy is read-only; state publication disabled")
-    for _attempt in range(MAX_ATTEMPTS):
+    original = commit
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        LOG.info("push %s to %s/%s (attempt %d of %d)", commit[:12], remote, branch,
+                 attempt, MAX_ATTEMPTS)
+        p = _git(repo, "push", "--porcelain", remote, f"{commit}:refs/heads/{branch}", check=False)
+        if p.returncode == 0:
+            LOG.info("pushed %s to %s/%s", commit[:12], remote, branch)
+            return commit
+        said = p.stdout + p.stderr
+        if not any(word in said for word in ("rejected", "non-fast-forward", "fetch first")):
+            raise PublishError(f"push failed: {said.strip()[:300]}")
+        LOG.warning("%s/%s moved: the push of %s was rejected", remote, branch, commit[:12])
+        if attempt == MAX_ATTEMPTS:
+            break
         _fetch_tip(repo, remote, branch)
         tip = _git(repo, "rev-parse", "refs/porting-agent/tip").stdout.strip()
-        if recheck is not None and not recheck(tip):
-            raise PublishError("preconditions changed on the new main tip; deferring")
-        commit = build(repo, tip, records_for(tip), message, removed)
-        if _git(repo, "rev-parse", f"{commit}^{{tree}}").stdout == \
-                _git(repo, "rev-parse", f"{tip}^{{tree}}").stdout:
-            # The tip holds these records already: a commit would be empty.
-            return None
+        removed = tuple(path for path, mode, _blob in _changes(repo, f"{original}^", original)
+                        if not mode)
+        commit = replay(repo, original, tip)
         rep = state.validate_state_diff(repo, tip, commit, policy, removed)
         if not rep.ok:
-            raise PublishError("state commit failed final-tree validation: " + "; ".join(rep.problems[:5]))
-        p = _git(repo, "push", "--quiet", "--porcelain", remote, f"{commit}:refs/heads/{branch}", check=False)
-        if p.returncode == 0:
-            return commit
-        if "rejected" not in (p.stdout + p.stderr) and "non-fast-forward" not in (p.stdout + p.stderr) \
-                and "fetch first" not in (p.stdout + p.stderr):
-            raise PublishError(f"push failed: {p.stderr.strip()[:300]}")
-    raise PublishError("main kept moving; giving up after bounded retries")
+            raise PublishError("the replayed state commit failed final-tree validation: "
+                               + "; ".join(rep.problems[:5]))
+        LOG.info("replayed %s on the new tip %s as %s", original[:12], tip[:12], commit[:12])
+    raise PublishError(f"{branch} kept moving; the push of {original[:12]} gave up after "
+                       f"{MAX_ATTEMPTS} attempts")
 
 
 def records_from_checkout(root: Path, base: str, repo: Path | None = None, *,
