@@ -1,0 +1,68 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "13305acee0f82578679c12a1e4bf50999b148619",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "18e25f1ae185a683052bc613379f7287523da833",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156786489474,
+        "name": "Build and test Linux riscv64 wheels",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156786491777,
+        "name": "build-old",
+        "runner_labels": [
+          "ubuntu-20.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156786492100,
+        "name": "build",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156786558036,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/backports.datetime_fromisoformat",
+    "repository_id": 1499965004,
+    "run_attempt": 1,
+    "run_id": 50804439820,
+    "test_merge_sha": null,
+    "workflow_id": 462492403,
+    "workflow_path": ".github/workflows/debug-riscv64-wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T13:11:01.046438+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "debug_present": false,
+  "evidence_id": "ci-1499965004-50804439820-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/debug-riscv64-wheels.yml run 50804439820 attempt 1: passed"
+}

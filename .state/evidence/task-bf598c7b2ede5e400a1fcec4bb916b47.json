@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-21T13:11:01.046438+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml",
+      ".github/workflows/ci.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "b5d0e7174867376590824db91057aac21f11f8f4",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-bf598c7b2ede5e400a1fcec4bb916b47",
+        "path": ".state/evidence/history-bf598c7b2ede5e400a1fcec4bb916b47.json",
+        "sha256": "d561bdffe5dae34c459ce8f62e5f8362bcfa272dd266c2eff62a22f5d177ec2f"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1499912061-50796456368-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'fuzz-afl' failed (failure)"
+          ],
+          "summary": ".github/workflows/ci.yml run 50796456368 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Level-0 PyPI leaf package with zero runtime dependencies and zero PyPI reverse dependencies. The `project_graph_query` results match the checkout (`crates/python/setup.py` declares no `install_requires`) and PyPI metadata (`requires_dist: null`). The graph does not model PEP 517 build-backend or Rust Cargo dependencies; from the checkout, Python build requirements (`crates/python/pyproject.toml`) are `setuptools`, `wheel`, and `setuptools-rust` (all pure-Python `py3-none-any` wheels on public PyPI), test requirements (`crates/python/requirements.txt`) add `pytest` (also `py3-none-any`), and Rust dependencies for `crates/python` are `advent-of-code` (`../core`, zero default external crates) and `pyo3` (`features = [\"abi3-py312\", \"extension-module\"]`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml",
+                ".github/workflows/ci.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add a `riscv64` entry on `ubuntu-latest` to `build-python-wheels`, enable `docker/setup-qemu-action@v4` for `riscv64`, set `RUSTUP_TOOLCHAIN=stable` in `CIBW_ENVIRONMENT` (and `CIBW_MUSLLINUX_RISCV64_IMAGE` if needed by the installed `cibuildwheel` version).",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Because `release.yml` only triggers on `*.*.*` tags, add `CIBW_TEST_COMMAND` (running `tests/test_solve.py` and the `advent-of-code-py` CLI check) in `release.yml` and/or a `riscv64` wheel build-and-test check in `ci.yml` so fork pushes and PRs exercise the `riscv64` wheel build and pass `actionlint`.",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`release-pypi-package` already downloads `pattern: wheels-*` with `merge-multiple: true` and uploads `dist` to PyPI via `pypa/gh-action-pypi-publish@release/v1`, so `wheels-riscv64-ubuntu-latest` flows automatically into PyPI releases.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No changes needed: `crates/python/pyproject.toml`, `crates/python/setup.cfg`, `crates/python/setup.py`, and `crates/python/Cargo.toml` already build `cp312-abi3` `riscv64` wheels unmodified as verified by RISE's downstream `python-wheels` build of `2025.6.0`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No changes needed: `README.md` and `crates/python/README.md` do not enumerate supported CPU architectures.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No changes needed: `crates/core` has zero `unsafe` code and no `target_arch` conditionals, and `crates/python` only wraps `advent_of_code::solve` via PyO3.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-fornwall--advent-of-code--62-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-fornwall--advent-of-code--62-r0.json",
+            "sha256": "a7a6e491dc4baebb3547c1ebd2419a65fb48ddb668e63b856d341561c5a7ae55"
+          },
+          "summary": "Completed full upstream and ecosystem planning research for fornwall/advent-of-code (tracking issue riseproject-dev/porting-agent#62). PyPI release 2025.6.0 ships x86_64/macOS/Windows cp312-abi3 wheels with no sdist and no riscv64 wheel. All Python build/test dependencies are pure-Python py3-none-any wheels on public PyPI with zero runtime dependencies, and RISE's downstream cibuildwheel recipe already builds and tests unmodified 2025.6.0 for manylinux and musllinux riscv64 when RUSTUP_TOOLCHAIN=stable is set. Recommending develop (configuration_integration) scoped to .github/workflows/release.yml and .github/workflows/ci.yml."
+        }
+      ],
+      "requested_at": "2026-12-21T13:11:01.046438+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/fornwall/advent-of-code\n\n### Packages\n\nadvent-of-code\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-advent-of-code.yml (cibuildwheel)\n- version analysed: 2025.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`, `setuptools-rust`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "ea35bc485e35a6e7a113c0c1dc1670e18614daee445cf0e53c61929d47c9267f",
+        "id": 6703436040,
+        "number": 62,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/62"
+      }
+    },
+    "contribution_id": "fornwall--advent-of-code/62",
+    "dedupe_key": "fornwall--advent-of-code/62@g0.r8:development_repair",
+    "distributions": [
+      "advent-of-code"
+    ],
+    "expected_head": "510474e14a55a5f8aec80366a0750c755849d6c1",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/advent-of-code",
+    "fork_name": "advent-of-code",
+    "fork_repository_id": 1499912061,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1499912061-50796456368-1",
+      "plan-fornwall--advent-of-code--62-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 8,
+    "task": "development_repair",
+    "tracking_issue": 62,
+    "upstream": "fornwall/advent-of-code",
+    "upstream_facing": false,
+    "upstream_repository_id": 224694167
+  },
+  "digests": {
+    "task_id": "bf598c7b2ede5e400a1fcec4bb916b47bb015e5c5b1333f21a75410244998088"
+  },
+  "evidence_id": "task-bf598c7b2ede5e400a1fcec4bb916b47",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task fornwall--advent-of-code/62@g0.r8:development_repair"
+}

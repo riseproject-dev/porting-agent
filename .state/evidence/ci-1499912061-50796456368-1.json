@@ -1,0 +1,241 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b5d0e7174867376590824db91057aac21f11f8f4",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "510474e14a55a5f8aec80366a0750c755849d6c1",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759469798,
+        "name": "test-rust (nightly)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470125,
+        "name": "test-python-wheels-riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470235,
+        "name": "fuzz-libfuzzer",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470244,
+        "name": "test-python (3.x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470252,
+        "name": "benchmark (new)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470278,
+        "name": "test-webgpu",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470294,
+        "name": "test-rust-wasi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470462,
+        "name": "fuzz-honggfuzz",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470465,
+        "name": "coverage",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470533,
+        "name": "build-and-deploy-http-server",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 156759470537,
+        "name": "fuzz-afl",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470695,
+        "name": "actionlint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470724,
+        "name": "build-and-deploy-grpc-server",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470776,
+        "name": "test-c-and-cxx-bindings (ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470784,
+        "name": "check-js",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759470813,
+        "name": "test-python (3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156759471202,
+        "name": "benchmark (old)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156759472149,
+        "name": "test-wasm",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156759472301,
+        "name": "gist-mapping",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156759473481,
+        "name": "deploy-cloudflare-worker",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156796530525,
+        "name": "compare-benchmarks",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/advent-of-code",
+    "repository_id": 1499912061,
+    "run_attempt": 1,
+    "run_id": 50796456368,
+    "test_merge_sha": null,
+    "workflow_id": 457205167,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T13:11:01.046438+00:00",
+  "contribution_id": "fornwall--advent-of-code/62",
+  "debug_present": false,
+  "evidence_id": "ci-1499912061-50796456368-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'fuzz-afl' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50796456368 attempt 1: failed"
+}

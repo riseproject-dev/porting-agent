@@ -1,0 +1,302 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "714bc596513a370b0e58f6b0d3cce4a43c80e4d2",
+    "jobs": [
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754379210,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754380408,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754380576,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754381035,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754381041,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754381050,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754411312,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.5",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754411528,
+        "name": "Build wheel - Ubuntu 24+16 x86 CPython 3.13",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754411585,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754412252,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.6",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754412406,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.4",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754412553,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 2.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754412642,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.9",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754413154,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.6",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754413647,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754413982,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.14-nogil",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754414044,
+        "name": "Build wheel - Ubuntu 24+22 amd64 CPython 3.13-nogil",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754414427,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754414486,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.7",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754431349,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754434409,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754436257,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754437967,
+        "name": "Build wheel - Ubuntu 24+16 amd64 CPython 3.4",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754438854,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754439027,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754442372,
+        "name": "Build wheel - Ubuntu 24+16 i386 CPython 3.8",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 156754444409,
+        "name": "Build wheel - Ubuntu 24+16 amd64 Pypy 3.8",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754452929,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754464744,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 156754471460,
+        "name": "Build wheel - ${{ matrix.os.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/python-zstd",
+    "repository_id": 1499428384,
+    "run_attempt": 1,
+    "run_id": 50794985238,
+    "test_merge_sha": null,
+    "workflow_id": 458201573,
+    "workflow_path": ".github/workflows/Build_wheels_for_pypy38_x64_u16.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T13:11:01.046438+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "debug_present": false,
+  "evidence_id": "ci-1499428384-50794985238-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/Build_wheels_for_pypy38_x64_u16.yml run 50794985238 attempt 1: passed"
+}

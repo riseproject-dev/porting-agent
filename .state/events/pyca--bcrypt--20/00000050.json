@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T13:11:01.046438+00:00",
+  "cause": {
+    "id": "ci-1499424435-50797336713-1",
+    "type": "observation"
+  },
+  "contribution_id": "pyca--bcrypt/20",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "9b2c77f80c0a6eb45b731a46fd4eca8bfdc400d2",
+    "revision": 14,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50806639025
+  },
+  "schema_version": 1,
+  "sequence": 50,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

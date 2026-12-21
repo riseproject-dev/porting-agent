@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-21T13:11:01.046438+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "data": {
+    "artifact": {
+      "artifact_id": 17440213096,
+      "run_id": "50785287373"
+    },
+    "changed_files": [
+      ".github/workflows/ci_test.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+    "head_before": "3d127b17305f8fb395b94af8e2288068ce6faeb3",
+    "patch": {
+      "base": "3d127b17305f8fb395b94af8e2288068ce6faeb3",
+      "head": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tvm-ffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed if: matrix.arch != 'riscv64' and the duplicate [riscv64] step in .github/workflows/ci_test.yml, added conditional env expressions for PIP_EXTRA_INDEX_URL, PIP_PREFER_BINARY ('false' fallback), UV_EXTRA_INDEX_URL, and UV_INDEX_STRATEGY ('first-index' fallback), and removed UV_NO_CONFIG from both ci_test.yml and pyproject.toml.",
+          "evidence": "Python 3.14.10 wheel build + 182/182 pytest tests passed on linux/riscv64 (exit 0, log sha256 722a53e375837677b528dcf4afd3d5d833f89c5ced916fc711efced290862d1b); yamllint, tomllib/yaml.safe_load, and pip/uv dry-run with non-riscv64 fallbacks passed (exit 0, log sha256 5f6a33cfee83b0e1e8ea464a1aaa9ef99f4d22b181855687b36e79de4c7b632f); Round 2 review loop all OK.",
+          "lesson": "Using 'false' for PIP_PREFER_BINARY and 'first-index' for UV_INDEX_STRATEGY on non-riscv64 runners keeps a single shared step without passing invalid empty values to pip or uv.",
+          "outcome": "adopted",
+          "title": "Shared install step with riscv64-scoped env expressions and UV_NO_CONFIG removal"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched riseproject-dev/python-wheels#5298 and verified data-upload-time attributes on https://pypi.riseproject.dev/simple/{cython,numpy,ml-dtypes,torch}/.",
+          "why": "Owner comment 4999918258 requested removing the ci_test.yml step split after riseproject-dev/python-wheels#5298 fixed missing upload timestamps for uv exclude-newer."
+        },
+        {
+          "what": "Consolidated ci_test.yml back to the single Build and install python package step with riscv64-scoped env expressions and removed UV_NO_CONFIG from ci_test.yml and pyproject.toml via a clean rewrite on base_sha.",
+          "why": "Satisfies owner feedback while preserving max_commits: 1 for non-debug commits, Rule 2 RISE index propagation, and non-riscv64 isolation."
+        },
+        {
+          "what": "Validated YAML/TOML syntax, yamllint, pip/uv non-riscv64 env fallbacks, and Python 3.14.10 wheel build + 182 pytest tests in the riscv64 reproduction image, then ran a 2-round independent review loop.",
+          "why": "Mandatory riscv64 reproduction and independent review loop before delivery."
+        }
+      ],
+      "contribution_id": "apache--tvm-ffi/19",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "uv reported invalid peer certificate (CaUsedAsEndEntity) when querying https://pypi.riseproject.dev/simple inside the container; public PyPI worked and RISE index HTML was verified directly via web fetch.",
+          "what": "Local sandbox egress proxy rejected TLS certificate for pypi.riseproject.dev inside the Docker container"
+        }
+      ],
+      "history_digest": "a06b3c9b44077d557b54c3f24e7b6b512d7eda00e167556af843d3c33de0406a",
+      "open_items": [
+        "Verify fork CI run of .github/workflows/ci_test.yml on pushed head df2e7d836eec30ece0581fbdf786c31d7e10ad56 to confirm live uv resolution against https://pypi.riseproject.dev/simple without UV_NO_CONFIG on native ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In .github/workflows/ci_test.yml, PIP_PREFER_BINARY used '' as the non-riscv64 fallback, which fails pip's boolean strtobool parser if pip is invoked.",
+            "resolution": "Changed the fallback from '' to 'false' in .github/workflows/ci_test.yml, verified with pip and uv in the riscv64 image, and confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PIP_PREFER_BINARY fallback '' on non-riscv64 runners is invalid for pip"
+          }
+        ],
+        "round_digests": [
+          "92084ffc667764be51b1118859b05a30a0e19129bff4540d428e02e7bdbd1908",
+          "0b55f9106520940915ca9a6c9147ae17576d8ac40e1bf1f53bb029fbf8ce5901"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers on series 92084ffc6677; Reviewer 1 flagged one P1 (PIP_PREFER_BINARY empty-string fallback on non-riscv64 runners) and Reviewers 2 and 3 returned OK. Fixed the fallback to 'false' (applied directly after worker forked-context launch error) and ran Round 2 with 2 fresh read-only reviewers on series 0b55f9106520; both confirmed the fix and returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner feedback comment 4999918258 after riseproject-dev/python-wheels#5298 by removing the separate [riscv64] install step in .github/workflows/ci_test.yml and removing UV_NO_CONFIG from both ci_test.yml and pyproject.toml, while keeping RISE index env vars scoped to riscv64 on the shared install step. Rewrote the series cleanly on base_sha (1 [CI] commit + 2 {debug} commits), validated in the riscv64 reproduction image, and passed a 2-round review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Linux riscv64 Python 3.14.10 wheel build and pytest (test_object, test_container, test_error)",
+          "evidence": "exit 0, 182 passed in 15.60s in ubuntu-24.04-riscv reproduction image (log sha256 722a53e375837677b528dcf4afd3d5d833f89c5ced916fc711efced290862d1b).",
+          "result": "passed"
+        },
+        {
+          "check": "yamllint, YAML/TOML parsing, and pip/uv non-riscv64 env fallback dry-run in riscv64 image",
+          "evidence": "exit 0, 0 yamllint errors/warnings, tomllib/yaml.safe_load OK, pip and uv dry-runs succeeded (log sha256 5f6a33cfee83b0e1e8ea464a1aaa9ef99f4d22b181855687b36e79de4c7b632f).",
+          "result": "passed"
+        },
+        {
+          "check": "RISE simple index PEP 700 data-upload-time verification",
+          "evidence": "Fetched pypi.riseproject.dev/simple/{cython,numpy,ml-dtypes,torch}/ confirming data-upload-time attributes from riseproject-dev/python-wheels#5298.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--tvm-ffi/19@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T10:45:21.377822+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50785287373"
+    }
+  },
+  "digests": {
+    "report": "36ec8c6f4b08b18cc3e504779fcf10ed444f4d5ae09bfc55543abde03079540a"
+  },
+  "evidence_id": "report-apache--tvm-ffi--19-r7-50785287373",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner feedback comment 4999918258 after riseproject-dev/python-wheels#5298 by removing the separate [riscv64] install step in .github/workflows/ci_test.yml and removing UV_NO_CONFIG from both ci_test.yml and pyproject.toml, while keeping RISE index env vars scoped to riscv64 on the shared install step. Rewrote the series cleanly on base_sha (1 [CI] commit + 2 {debug} commits), validated in the riscv64 reproduction image, and passed a 2-round review loop."
+}
