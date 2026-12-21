@@ -1,0 +1,183 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yml",
+      ".github/workflows/publish.yml",
+      ".github/workflows/py-test.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "edd7fd9ab2741dc1297a39a61413a0cc4b867344",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-a46308e447a3a0e6bb46f16893659d78",
+        "path": ".state/evidence/history-a46308e447a3a0e6bb46f16893659d78.json",
+        "sha256": "c185e2a740ab7ba68395bda6625b3d86d1f73a1c4425fac96587b376f9856802"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [
+              7927123202
+            ],
+            "conversation_comments": [
+              {
+                "author_association": "NONE",
+                "body": "The `pre-commit.ci` failure is unrelated to this change: the flake8 5.0.4 and mypy 0.982 hooks pinned in `.pre-commit-config.yaml` no longer run on the current Python of pre-commit.ci (`module 'ast' has no attribute 'Str'`, and mypy asks for `typed_ast`). Bumping their `rev` fixes it, and I'm happy to send that as a separate PR if you'd like.",
+                "commit_id": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5",
+                "created_at": "2026-12-21T21:26:42Z",
+                "id": 7927123202,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/ionite34/base2048/pull/18#issuecomment-7927123202"
+              }
+            ],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-537878913-18-7927123202",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "The `pre-commit.ci` failure is unrelated to this change: the flake8 5.0.4 and mypy 0.982 hooks pinned in `.pre-commit-config.yaml` no longer run on the current Python of pre-commit.ci (`module 'ast' has no attribute 'Str'`, and mypy asks for `typed_ast`). Bumping their `rev` fixes it, and I'm happy to send that as a separate PR if you'd like."
+        },
+        {
+          "evidence_id": "ci-1499922616-50064383410-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/py-test.yml run 50064383410 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`base2048` `0.1.3` has zero runtime dependencies, optional dev/build dependencies (`maturin`, `pytest`, `pytest-cov`) all available on public PyPI for `riscv64`, and one recorded reverse dependency (`pyrit` `1.2.1`).\n\nComparing `project_graph_query` with the checkout's `pyproject.toml` and `Cargo.toml`:\n- **Runtime dependencies**: None. The graph lists `maturin`, `pytest`, `pytest-cov`, and `frelatage` as `core:directlyDependsOn` edges without distinguishing optional extras, whereas `pyproject.toml` confirms they are `[project.optional-dependencies]` (`dev` and `fuzz`) plus `[build-system].requires = [\"maturin>=0.13,<0.14\"]`.\n- **Rust crate dependencies** (omitted from the PyPI-only graph): `Cargo.toml` depends on `pyo3 = \"0.17.1\"` (`extension-module`, `abi3-py37`), `lazy_static = \"1.4.0\"`, `hashbrown = \"0.12.3\"`, and dev-dependency `rstest = \"0.15.0\"`, all pure-Rust crates supporting `riscv64gc-unknown-linux-gnu`.\n- **Reverse dependencies**: `pyrit` `1.2.1` directly depends on `base2048`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yml",
+                ".github/workflows/publish.yml",
+                ".github/workflows/py-test.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Builds all release wheels via `messense/maturin-action@v1`. Needs a `linux/riscv64` matrix entry (`ubuntu-latest`, `target: riscv64`, `manylinux: auto`) and an upgrade from deprecated `actions/upload-artifact@v2` to `v4` with unique per-job artifact names.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "A native `ubuntu-24.04-riscv` wheel-verification job in `build.yml` (downloading and testing the built `riscv64` wheel with `pytest`) and/or a `riscv64` test entry in `py-test.yml` is needed to verify the `riscv64` wheel runs `python -m pytest tests`.",
+                  "paths": [
+                    ".github/workflows/build.yml",
+                    ".github/workflows/py-test.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Calls `./.github/workflows/build.yml` and publishes artifacts to PyPI. Must be upgraded from deprecated `actions/download-artifact@v2` (`name: wheels`) to `v4` (`pattern: wheels-*`, `merge-multiple: true`) to consume the unique per-job artifacts from `build.yml`.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`[build-system].requires` pins `maturin>=0.13,<0.14`, which lacks `riscv64` wheels and fails isolated sdist builds on Python 3.12+. Relaxing to `maturin>=0.13,<2.0` enables public-PyPI `riscv64` `maturin` wheel resolution.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` does not enumerate supported CPU architectures or wheel platforms, and no `docs/` directory exists, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs`, `src/encoder.rs`, `src/enc_table.src`, and `src/dec_table.src` are pure architecture-independent Rust with no `cfg(target_arch)`, SIMD, or C FFI, and `v0.1.3` already builds and passes `pytest` unmodified on `manylinux_riscv64` in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-ionite34--base2048--84-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-ionite34--base2048--84-r0.json",
+            "sha256": "b52251ace46adea56d857132ab6ecdca70f653991a12ae90b147448f77ab43c3"
+          },
+          "summary": "Planned configuration_integration riscv64 support for ionite34/base2048 (0.1.3): add a linux/riscv64 cross-compilation row (messense/maturin-action@v1, target: riscv64, manylinux: auto) and native riscv64 wheel test, upgrade deprecated upload-artifact@v2 and download-artifact@v2 to v4 in build.yml and publish.yml, and relax pyproject.toml's legacy maturin<0.14 pin. All build and test dependencies are on public PyPI; no RISE index or native source changes are needed."
+        }
+      ],
+      "requested_at": "2026-12-21T21:34:46.995229+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/ionite34/base2048\n\n### Packages\n\nbase2048\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-base2048.yml (cibuildwheel)\n- version analysed: 0.1.3 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<0.14,>=0.13`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "27c219af28c3caa344fb2e8097ea2a5bf42405a484628f5c3b38ddcc415f3834",
+        "id": 6703554242,
+        "number": 84,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/84"
+      }
+    },
+    "contribution_id": "ionite34--base2048/84",
+    "dedupe_key": "ionite34--base2048/84@g0.r7:upstream_revision",
+    "distributions": [
+      "base2048"
+    ],
+    "expected_head": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5",
+    "feedback_evidence_ids": [
+      "review-537878913-18-7927123202"
+    ],
+    "fork": "riseproject-upstreaming/base2048",
+    "fork_name": "base2048",
+    "fork_repository_id": 1499922616,
+    "generation": 0,
+    "instructions": "Address the current maintainer feedback/CI failures identified by reason_ids on the upstream-facing riscv64 branch. No {debug} commits. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and series.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-537878913-18-7927123202",
+      "ci-1499922616-50064383410-1",
+      "plan-ionite34--base2048--84-r0"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": true,
+    "revision": 7,
+    "task": "upstream_revision",
+    "tracking_issue": 84,
+    "upstream": "ionite34/base2048",
+    "upstream_facing": true,
+    "upstream_repository_id": 537878913
+  },
+  "digests": {
+    "task_id": "a46308e447a3a0e6bb46f16893659d78b10408367470a58a9578efb954f09974"
+  },
+  "evidence_id": "task-a46308e447a3a0e6bb46f16893659d78",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the upstream_revision task ionite34--base2048/84@g0.r7:upstream_revision"
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7917969914
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "> Doesn't seem like there are many risc v runners?\n\n@itamarst Hi :wave: you would need to install the [RISC-V GitHub Runners](https://ci.riseproject.dev/) on your organization for runners to be allocated. See the [installation steps](https://ci.riseproject.dev/docs/getting-started/install#for-organizations) for details. It only needs the credentials \"Self-hosted runners (read/write)\" to add/remove the runners.",
+        "commit_id": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+        "created_at": "2026-12-21T15:53:42Z",
+        "id": 7917969914,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7917969914",
+        "version": "2026-12-21T15:54:01Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "922c70fe75ef3087e96df6b617560ae743b1cbd8"
+  },
+  "evidence_id": "review-358014052-198-7917969914",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "> Doesn't seem like there are many risc v runners?\n\n@itamarst Hi :wave: you would need to install the [RISC-V GitHub Runners](https://ci.riseproject.dev/) on your organization for runners to be allocated. See the [installation steps](https://ci.riseproject.dev/docs/getting-started/install#for-organizations) for details. It only needs the credentials \"Self-hosted runners (read/write)\" to add/remove the runners."
+}

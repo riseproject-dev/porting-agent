@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "ionite34--base2048/84",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7927123202
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "The `pre-commit.ci` failure is unrelated to this change: the flake8 5.0.4 and mypy 0.982 hooks pinned in `.pre-commit-config.yaml` no longer run on the current Python of pre-commit.ci (`module 'ast' has no attribute 'Str'`, and mypy asks for `typed_ast`). Bumping their `rev` fixes it, and I'm happy to send that as a separate PR if you'd like.",
+        "commit_id": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5",
+        "created_at": "2026-12-21T21:26:42Z",
+        "id": 7927123202,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/ionite34/base2048/pull/18#issuecomment-7927123202",
+        "version": "2026-12-21T21:26:42Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "f7b985eac695ee82ff74bc4e946bb544d4ac4bd5"
+  },
+  "evidence_id": "review-537878913-18-7927123202",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The `pre-commit.ci` failure is unrelated to this change: the flake8 5.0.4 and mypy 0.982 hooks pinned in `.pre-commit-config.yaml` no longer run on the current Python of pre-commit.ci (`module 'ast' has no attribute 'Str'`, and mypy asks for `typed_ast`). Bumping their `rev` fixes it, and I'm happy to send that as a separate PR if you'd like."
+}

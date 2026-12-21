@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "artifact": {
+      "artifact_id": 17476764784,
+      "run_id": "50860562050"
+    },
+    "changed_files": [
+      ".github/workflows/build-bindings-linux.yml",
+      ".github/workflows/publish-python.yml",
+      "crates/breez-sdk/bindings/langs/python/README.md"
+    ],
+    "head_after": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+    "head_before": "1d34e096b2b0cae503a6b6779de4c8aa40962539",
+    "patch": {
+      "base": "1d34e096b2b0cae503a6b6779de4c8aa40962539",
+      "head": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/spark-sdk"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64gc-unknown-linux-gnu to build and build-dummies matrices in build-bindings-linux.yml with gcc-riscv64-linux-gnu/g++-riscv64-linux-gnu and CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER; refactored build-linux-wheels in publish-python.yml to a platform object matrix mapping arch, target, and plat-name with explicit job naming; added GNU/Linux riscv64 to Python README.md.",
+          "evidence": "Commits 21367877 and 76a4f96c; YAML validation and 98 workflow script tests passed in linux/riscv64 container (log sha256 7014384f... and 29012bdc...); setup.py bdist_wheel --plat-name manylinux_2_35_riscv64 and pip install passed on linux/riscv64 (log sha256 1cfd0c0f...); readelf -V on PyPI 0.32.0 ubuntu-22.04 wheels confirmed max GLIBC_2.34.",
+          "lesson": "When switching a GitHub Actions matrix from a scalar list to an object list, explicitly interpolate matrix.<obj>.<key> in job name to avoid opaque Object display names.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-22.04 cross-compilation and platform object matrix"
+        },
+        {
+          "description": "Built a pure-Rust protox protoc shim (since ports.ubuntu.com is blocked by egress policy and protobuf releases lack linux-riscv64 binaries) and compiled crates/breez-sdk/bindings natively inside the QEMU linux/riscv64 container.",
+          "evidence": "Compiled ~350 crates cleanly on riscv64 (including ring 0.17.14, libsqlite3-sys 0.30.1, secp256k1-sys 0.10.1, spark, spark-wallet, uniffi 0.29.5) before hitting the 3600s and 2700s QEMU wall-time bounds.",
+          "lesson": "QEMU user-mode emulation of full rustc builds for ~350 crates exceeds single-command wall-time limits; rely on fork PR CI cross-compilation on ubuntu-22.04 for full release binary compilation and readelf -V verification.",
+          "outcome": "inconclusive",
+          "title": "Native riscv64 Rust compilation of breez-sdk-spark-bindings under QEMU"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64gc-unknown-linux-gnu cross-compilation and manylinux_2_35_riscv64 Python wheels across the 3 allowed paths",
+          "why": "Follow the verified plan (plan-breez--spark-sdk--94-r0) and existing ubuntu-22.04 cross-compilation topology in build-bindings-linux.yml and publish-python.yml"
+        },
+        {
+          "what": "Add a temporary {debug} pull_request trigger to build-bindings-linux.yml",
+          "why": "build-bindings-linux.yml only has workflow_dispatch and workflow_call triggers, so fork PR CI requires a temporary pull_request trigger to verify riscv64gc-unknown-linux-gnu cross-compilation on ubuntu-22.04"
+        },
+        {
+          "what": "Verify workflow tests, wheel packaging, and native riscv64 Rust bindings compilation in the linux/riscv64 reproduction image",
+          "why": "Confirm riscv64 compatibility, manylinux_2_35_riscv64 wheel tag acceptance by pip on riscv64, and workflow validity before review"
+        }
+      ],
+      "contribution_id": "breez--spark-sdk/94",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Proxy returned 403 Forbidden for http://ports.ubuntu.com/ubuntu-ports noble InRelease (exit 100); preinstalled tools in the image (Python 3.12, pip 25.0.1, rustc 1.100.1, gcc/g++, setuptools, wheel, PyYAML) were used instead.",
+          "what": "apt-get update inside linux/riscv64 container returned 403 Forbidden from ports.ubuntu.com"
+        },
+        {
+          "evidence": "Both full default-features (3600s) and --no-default-features (2700s) builds compiled ~350 crates without error but timed out under QEMU emulation.",
+          "what": "Full native cargo build of crates/breez-sdk/bindings under QEMU riscv64 timed out"
+        }
+      ],
+      "history_digest": "4ac479a8214fe646f56df635c6e183d47f1bb5b06b2bbefc9bdb53ac402f6d8b",
+      "open_items": [
+        "Observe fork PR CI run of build-bindings-linux.yml to confirm riscv64gc-unknown-linux-gnu cross-compilation succeeds on ubuntu-22.04 and verify ci.yaml lint/docs-lint pass.",
+        "Verify manylinux_2_35_riscv64 against readelf -V on the CI-built libbreez_sdk_spark_bindings.so artifact if needed during CI observation."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In .github/workflows/publish-python.yml:113, build-linux-wheels kept static name: Build linux wheels after switching to an object matrix platform, leaving matrix.platform.arch unused and causing GitHub Actions to render opaque Object suffixes.",
+            "resolution": "Updated line 113 in Commit 1 (21367877) to name: Build linux wheels (${{ matrix.platform.arch }}, ${{ matrix.python }}); verified resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unused matrix.platform.arch key and opaque job display names in build-linux-wheels"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit 2 adds pull_request: only to build-bindings-linux.yml; publish-python.yml remains workflow_call-only (invoked by publish.yml with multi-OS artifacts).",
+            "resolution": "Deferred as expected; publish.yml is outside allowed_paths, and setup.py bdist_wheel --plat-name manylinux_2_35_riscv64 plus pip install were validated in the linux/riscv64 reproduction container.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork PR CI does not automatically exercise publish-python.yml wheel assembly"
+          }
+        ],
+        "round_digests": [
+          "aadb77f66cd28046dc50333040fb1001e8e00e15cbb134173ef2c2bf2fef9a6f",
+          "6885589a568d5fc972ce7ffac0c05f5451195c13167df2242ea6eb676a230822"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds with 3 fresh reviewers per round (correctness/regressions, tests/validation/security, simplicity/scope/conventions). Round 1 raised 0 P0, 1 P1 (build-linux-wheels job naming and unused matrix.platform.arch), and 1 P2 note. Fixed the P1 in Commit 1 (worker child launch failed due to non-persisted parent session, so supervisor applied the 1-line fix directly and re-ran YAML validation in linux/riscv64). Round 2 confirmed the P1 fixed with no new defects (2 OK, 1 OK with the deferred P2 note)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64gc-unknown-linux-gnu cross-compilation to build-bindings-linux.yml, Python 3.10-3.15 manylinux_2_35_riscv64 wheel packaging to publish-python.yml, and GNU/Linux riscv64 to the Python README Supported Wheels table, plus a temporary {debug} pull_request trigger on build-bindings-linux.yml for fork CI.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML validation and .github/scripts/tests unittest suite in linux/riscv64 container",
+          "evidence": "98 tests passed, exit 0, log sha256 7014384f338bddacf1f58f0436c13b86d8800d14f90783626462f6ac939f135b",
+          "result": "passed"
+        },
+        {
+          "check": "setup.py bdist_wheel --plat-name manylinux_2_35_riscv64 and pip install on linux/riscv64",
+          "evidence": "Built breez_sdk_spark-0.2.7.dev9-cp312-cp312-manylinux_2_35_riscv64.whl and installed via Python 3.12 pip 25.0.1 on riscv64, exit 0, log sha256 1cfd0c0fd6ec93b7a1d3e2dda39ef25f6045240d23788efa9b0db113ca903b6a",
+          "result": "passed"
+        },
+        {
+          "check": "Post-fix YAML recheck in linux/riscv64 container",
+          "evidence": "Both modified workflows parsed cleanly after Round 1 P1 fix, exit 0, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e",
+          "result": "passed"
+        },
+        {
+          "check": "Full native cargo build of crates/breez-sdk/bindings in QEMU linux/riscv64",
+          "evidence": "Timed out under QEMU emulation after compiling ~350 crates without compiler errors; deferred to ubuntu-22.04 fork PR CI.",
+          "result": "failed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "breez--spark-sdk/94@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T17:24:34.526094+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50860562050"
+    }
+  },
+  "digests": {
+    "report": "891a5909d726711b886b9a9b8db5caa1bb787d4f7bc7281514389da7147bbf5c"
+  },
+  "evidence_id": "report-breez--spark-sdk--94-r1-50860562050",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64gc-unknown-linux-gnu cross-compilation to build-bindings-linux.yml, Python 3.10-3.15 manylinux_2_35_riscv64 wheel packaging to publish-python.yml, and GNU/Linux riscv64 to the Python README Supported Wheels table, plus a temporary {debug} pull_request trigger on build-bindings-linux.yml for fork CI."
+}

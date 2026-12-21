@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T21:34:46.995229+00:00",
+  "cause": {
+    "id": "review-723656355-5-7920218270",
+    "type": "observation"
+  },
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "details": {
+    "evidence_id": "review-723656355-5-7920218270",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 11
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50903083362
+  },
+  "schema_version": 1,
+  "sequence": 40,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 12
+  }
+}

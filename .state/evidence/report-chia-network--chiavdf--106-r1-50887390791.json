@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "chia-network--chiavdf/106",
+  "data": {
+    "artifact": {
+      "artifact_id": 17477319756,
+      "run_id": "50887390791"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      "README.md",
+      "pyproject.toml"
+    ],
+    "head_after": "0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6",
+    "head_before": "5f8dc622ad31f33ea5b5f76980f3d0fa8f1b8c44",
+    "patch": {
+      "base": "5f8dc622ad31f33ea5b5f76980f3d0fa8f1b8c44",
+      "head": "0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chiavdf"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv: ubuntu-24.04-riscv to Ubuntu runs-on, RISC-V to arch, full-object macOS/Windows+RISC-V exclude entries, actions/setup-python@v7.1.0 with the riseproject-dev/python-versions mirror for riscv rows only, and CIBW_MANYLINUX_RISCV64_IMAGE=manylinux_2_39 in .github/workflows/build.yml; branched pyproject.toml Linux before-all on uname -m == riscv64 to skip epel-release/lzip and build SHA-256 verified gmp-6.3.0.tar.xz; updated README.md.",
+          "evidence": "Commit 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6; riscv64 wheel build and 680 pytest tests passed in reproduction image (exit 0, log sha256 ef064a66186cbb6e0e03b38b8f5e5a9b1bb887ead556ac2fed72a00990dd2694); 3 parallel reviewers returned OK / OK with notes.",
+          "lesson": "Chia-Network/actions/setup-python@main falls back to pyenv or fails on riscv64 without mirror, so scoping actions/setup-python@v7.1.0 with the RISE mirror strictly to riscv rows satisfies Rule 10 without touching other platforms.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with RISE setup-python mirror and riscv64 GMP .tar.xz branch"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv wheel matrix rows and manylinux_2_39_riscv64 configuration in .github/workflows/build.yml, pyproject.toml, and README.md.",
+          "why": "Enable official PyPI manylinux_2_39_riscv64 wheel builds across Python 3.10-3.14 following the project's native-per-architecture runner topology and verified plan plan-chia-network--chiavdf--106-r0."
+        }
+      ],
+      "contribution_id": "chia-network--chiavdf/106",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Reproduced with docker run --platform linux/riscv64 on ubuntu-24.04-riscv; wheel built cleanly (chiavdf-1.2.6-cp312-cp312-linux_riscv64.whl) before pytest collection ran test_verifier.py's module-level 1.2M-iteration prove call. Targeted pytest run of 4 non-soak test modules passed 680 tests in 21.58s (exit 0).",
+          "what": "Full pytest suite under QEMU user-mode emulation timed out at 1200s during test_verifier.py / test_n_weso_verifier.py (1.2M-32M VDF iterations)."
+        }
+      ],
+      "history_digest": "023e22701a2cea06ce46b72933922992c7ec37f443955b0c2507126e751f3975",
+      "open_items": [
+        "Observe native ubuntu-24.04-riscv GitHub Actions CI run across Python 3.10-3.14 (including full cibuildwheel pytest suite and auditwheel repair) once pushed to riseproject-upstreaming/chiavdf."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/build.yml:142 uses mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main instead of a commit SHA.",
+            "resolution": "Deferred: matches Rule 10's required mirror URL (https://raw.githubusercontent.com/riseproject-dev/python-versions/main) and actions/setup-python's manifest design; can be pinned to a commit SHA if upstream maintainers request it.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Mutable main branch ref in actions/setup-python mirror URL"
+          }
+        ],
+        "round_digests": [
+          "0ba3234f3b5265e2aa6510812ac22572e24a58c3a960668442678f0cc982fd95"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 completed with 3 independent read-only reviewers (correctness/regressions: OK; tests/CI/security: OK with 1 P2 note on the mirror main-branch URL; simplicity/scope/conventions: OK). Zero P0 or P1 findings; delivered series digest 0ba3234f3b5265e2aa6510812ac22572e24a58c3a960668442678f0cc982fd95."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 Python wheel builds (Python 3.10-3.14, manylinux_2_39) to .github/workflows/build.yml, updated [tool.cibuildwheel.linux] before-all in pyproject.toml for riscv64 GMP 6.3.0 .tar.xz builds, updated README.md, verified wheel build and 680 pytest tests in the riscv64 reproduction image, and passed a 1-round 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build and pytest (680 tests) in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 ... pip wheel + pytest on 4 test modules exited 0 (680 passed in 21.58s, log sha256 ef064a66186cbb6e0e03b38b8f5e5a9b1bb887ead556ac2fed72a00990dd2694).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML, TOML, and POSIX sh -n syntax validation",
+          "evidence": "python3 yaml.safe_load + tomllib.load + sh -n on [tool.cibuildwheel.linux] before-all all exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 build and long VDF iteration tests",
+          "evidence": "Docker-in-Docker is unsupported in the sandbox and 1.2M-32M VDF iteration tests time out under QEMU; will be verified on native ubuntu-24.04-riscv in GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiavdf/106@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T19:48:51.977773+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50887390791"
+    }
+  },
+  "digests": {
+    "report": "635cfd650d03f2a0a71dedaf85cc40a7622f92004552198b4ada46ca1e7ba555"
+  },
+  "evidence_id": "report-chia-network--chiavdf--106-r1-50887390791",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 Python wheel builds (Python 3.10-3.14, manylinux_2_39) to .github/workflows/build.yml, updated [tool.cibuildwheel.linux] before-all in pyproject.toml for riscv64 GMP 6.3.0 .tar.xz builds, updated README.md, verified wheel build and 680 pytest tests in the riscv64 reproduction image, and passed a 1-round 3-reviewer review loop."
+}

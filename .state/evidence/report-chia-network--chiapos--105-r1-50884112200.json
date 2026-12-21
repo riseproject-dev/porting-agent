@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "artifact": {
+      "artifact_id": 17478420887,
+      "run_id": "50884112200"
+    },
+    "changed_files": [
+      ".github/workflows/build-wheels.yml",
+      "README.md",
+      "pyproject.toml"
+    ],
+    "head_after": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+    "head_before": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
+    "patch": {
+      "base": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
+      "head": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chiapos"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64: ubuntu-24.04-riscv to Ubuntu runs-on, RISC-V to arch, full-object excludes for Windows and macOS, CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39, and actions/setup-python@v7.1.0 with riseproject-dev/python-versions mirror on riscv64 (skipping setjobenv like ARM64). In pyproject.toml, guarded fetch_bladebit_harvester.sh to x86_64/aarch64 and added a *-manylinux_riscv64 override with before-all = \"\" and CP_USE_GREEN_REAPER=0. Updated README.md.",
+          "evidence": "linux/riscv64 Docker build produced chiapos-0.1.dev373-cp312-cp312-linux_riscv64.whl and passed 3/3 pytest tests (exit 0, log sha256 744c79000f36364e5c82512be4d260bb63ecac79d13514cb5747158b5c05b0c3). Round 2 review loop passed 3/3 OK.",
+          "lesson": "manylinux_2_39_riscv64 (Ubuntu 24.04) uses dash for /bin/sh, so Linux cibuildwheel before-all scripts containing bashisms (set -o pipefail, [[) must be overridden with before-all = \"\" for *-manylinux_riscv64.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix rows with actions/setup-python@v7.1.0 mirror and cibuildwheel riscv64 override"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv native wheel build matrix rows to .github/workflows/build-wheels.yml and configure pyproject.toml for manylinux_2_39_riscv64 without green_reaper.",
+          "why": "Upstream uses native per-architecture runners (ubuntu-24.04-arm, ubuntu-latest) with cibuildwheel==4.3.1, PyPI 2.0.12 lacks riscv64 wheels, and Bladebit green_reaper v3.1.0 has no riscv64 binary."
+        }
+      ],
+      "contribution_id": "chia-network--chiapos/105",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "39a766add60902d4e0f889cf9595e0f4a4bedf71a95534627acd4bf84b78854d",
+      "open_items": [
+        "Verify individual Wheel - Ubuntu 3.11-3.14 RISC-V job logs and packages-Ubuntu-3.1{1,2,3,4}-RISC-V artifacts on fork CI because build-wheels sets continue-on-error: true."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "cibuildwheel runs Linux before-all with sh -c, and manylinux_2_39_riscv64 (Ubuntu 24.04) uses dash as /bin/sh, which rejects set -o pipefail and [[ ... ]] in [tool.cibuildwheel.linux].before-all.",
+            "resolution": "Added before-all = \"\" to [[tool.cibuildwheel.overrides]] for select = \"*-manylinux_riscv64\" in pyproject.toml (keeping elif [[ $ARCH == aarch64 ]] as defense-in-depth). All 3 Round 2 reviewers confirmed resolved.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "before-all bashisms fail under dash in manylinux_2_39_riscv64"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer noted plan.json suggested skipping setup-python and using host pipx rather than actions/setup-python@v7.1.0 with mirror.",
+            "resolution": "Not applied: Rule 10 explicitly mandates actions/setup-python@v7.1.0 with mirror https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv (forbidding apt/pyenv). Round 2 reviewers returned OK.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "actions/setup-python@v7.1.0 with riseproject-dev/python-versions mirror vs plan host pipx"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer noted mirror points to riseproject-dev/python-versions main branch.",
+            "resolution": "Retained as-is because worker Rule 10 specifies the exact mirror URL https://raw.githubusercontent.com/riseproject-dev/python-versions/main. Round 2 reviewers returned OK.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Floating main branch URL in actions/setup-python mirror"
+          }
+        ],
+        "round_digests": [
+          "e7fe97f5a22cc0824f8aa3c94d94d6d3f8dae2dac3f773b76cc6d4512010879d",
+          "b6aedd7535cdc5372ddb1b3a45b274a2fdedb5c2a6f7973d131eef59904035c3"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds with 3 fresh reviewers per round. Round 1 caught a P0 bug where [tool.cibuildwheel.linux].before-all bashisms would fail under dash in manylinux_2_39_riscv64; fixed by adding before-all = \"\" to the *-manylinux_riscv64 override in pyproject.toml. Round 2 confirmed the P0 resolved with 3/3 OK verdicts and no remaining issues."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 (manylinux_2_39) wheel builds for Python 3.11-3.14 to .github/workflows/build-wheels.yml using ubuntu-24.04-riscv and actions/setup-python@v7.1.0 with the riseproject-dev/python-versions mirror, updated pyproject.toml with a *-manylinux_riscv64 cibuildwheel override (before-all = \"\" and CP_USE_GREEN_REAPER=0) plus aarch64 guard, and updated README.md. Built and passed all pytest tests in the linux/riscv64 Docker image and cleared a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML and TOML syntax validation",
+          "evidence": "python3 yaml.safe_load + tomllib.load exit 0 on .github/workflows/build-wheels.yml and pyproject.toml",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker environment check",
+          "evidence": "uname -m == riscv64, Python 3.12.3, CMake 3.28.3, g++ 13.3.0; exit 0, log sha256 d31effc94d53bd0de9df042565cf0d07480ce5de807f959353cb9c30d4643751",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and pytest -v tests with CP_USE_GREEN_REAPER=0",
+          "evidence": "Built chiapos-0.1.dev373-cp312-cp312-linux_riscv64.whl and passed 3/3 pytest tests in 528.02s; exit 0, log sha256 744c79000f36364e5c82512be4d260bb63ecac79d13514cb5747158b5c05b0c3",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 pyproject.toml cibuildwheel override check",
+          "evidence": "Verified *-manylinux_riscv64 override has before-all == '' and CP_USE_GREEN_REAPER == 0; exit 0, log sha256 0ac1ba6edf1f82e4d10f422f45c74786d4b5439f28aa6e8c673f43cec0e23037",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions cibuildwheel run on ubuntu-24.04-riscv",
+          "evidence": "Docker-in-Docker not supported in sandbox; runs on fork PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiapos/105@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T19:32:23.081825+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50884112200"
+    }
+  },
+  "digests": {
+    "report": "984eb35570610b2c0ae702872dc380ab73912bd2ccffaef2eea0b42b0e6fa8a3"
+  },
+  "evidence_id": "report-chia-network--chiapos--105-r1-50884112200",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 (manylinux_2_39) wheel builds for Python 3.11-3.14 to .github/workflows/build-wheels.yml using ubuntu-24.04-riscv and actions/setup-python@v7.1.0 with the riseproject-dev/python-versions mirror, updated pyproject.toml with a *-manylinux_riscv64 cibuildwheel override (before-all = \"\" and CP_USE_GREEN_REAPER=0) plus aarch64 guard, and updated README.md. Built and passed all pytest tests in the linux/riscv64 Docker image and cleared a 2-round review loop."
+}

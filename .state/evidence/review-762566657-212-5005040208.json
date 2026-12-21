@@ -1,0 +1,61 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "data": {
+    "comment_ids": [
+      5005039796,
+      5005040208
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Done in a485c2a: s390x, ppc64le and riscv64 now have their own manylinux-only row.",
+        "commit_id": "a485c2a780894b57f65fefeab03e3f726972e7e4",
+        "id": 5005039796,
+        "intent": "repair",
+        "line": 16,
+        "path": "docs/installation.rst",
+        "review_id": 6445030531,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/baseplate-admin/resvg-py/pull/212#discussion_r5005039796",
+        "version": "2026-12-21T17:11:41Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Good catch, thanks! a485c2a adds riscv64 with pypy311-pp73 to `jobs.pypy`, and the branch now includes the latest master.",
+        "commit_id": "a485c2a780894b57f65fefeab03e3f726972e7e4",
+        "id": 5005040208,
+        "intent": "repair",
+        "line": 58,
+        "path": ".github/workflows/CI.yaml",
+        "review_id": 6445030999,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/baseplate-admin/resvg-py/pull/212#discussion_r5005040208",
+        "version": "2026-12-21T17:11:43Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "a485c2a780894b57f65fefeab03e3f726972e7e4"
+  },
+  "evidence_id": "review-762566657-212-5005040208",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Done in a485c2a: s390x, ppc64le and riscv64 now have their own manylinux-only row.\n\nGood catch, thanks! a485c2a adds riscv64 with pypy311-pp73 to `jobs.pypy`, and the branch now includes the latest master."
+}

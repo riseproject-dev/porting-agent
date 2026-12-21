@@ -1,0 +1,57 @@
+{
+  "collected_at": "2026-12-21T21:34:46.995229+00:00",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7837615936,
+      7920218270
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "> Hi, you're modifying an auto-generated file. Please modify `pyproject.toml` instead, so that `maturin generate-ci github` generates what you want. According to some chatbot, you probably want something like that:\n> \n> ```toml\n> # pyproject.toml\n> [tool.maturin.generate-ci.github.linux]\n> targets = [\"x86_64\", \"x86\", \"aarch64\", \"armv7\", \"s390x\", \"ppc64le\", \"riscv64\"]\n> ```\n\nLooking into it, thanks!",
+        "commit_id": "e682e66e0ef0baf6db145194c2812e9964075617",
+        "created_at": "2026-12-18T10:25:25Z",
+        "id": 7837615936,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/124C41p/betterproto-rust-codec/pull/5#issuecomment-7837615936",
+        "version": "2026-12-18T10:25:25Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "@124C41p thanks for the pointer. I tried regenerating the workflow with `[tool.maturin.generate-ci.github.linux]` and the latest maturin (1.16.0), and it doesn't give a working workflow for this project yet:\n\n- Declaring only the `linux` table drops the Windows and macOS jobs, so all three tables have to be declared.\n- Since the crate builds abi3 wheels, maturin now always adds a `Build free-threaded wheels` step (`-i python3.14t`), which PyO3 0.21 doesn't support. That would need a PyO3 upgrade first.\n- It also changes the release job: it adds `contents: write` and switches `secrets.PYPI_TOKEN` to `secrets.PYPI_API_TOKEN` (or to trusted publishing).\n\nSo I see two ways forward: keep this PR as a minimal edit of the current `CI.yml` (riscv64 target, artifact actions v4, Linux pinned to ubuntu-24.04), or add the `[tool.maturin.generate-ci.github]` config to `pyproject.toml` together with a regenerated `CI.yml`, trimmed of the free-threaded step and keeping `PYPI_TOKEN`. Which would you prefer?",
+        "commit_id": "e682e66e0ef0baf6db145194c2812e9964075617",
+        "created_at": "2026-12-21T17:10:07Z",
+        "id": 7920218270,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/124C41p/betterproto-rust-codec/pull/5#issuecomment-7920218270",
+        "version": "2026-12-21T17:10:07Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "e682e66e0ef0baf6db145194c2812e9964075617"
+  },
+  "evidence_id": "review-723656355-5-7920218270",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "> Hi, you're modifying an auto-generated file. Please modify `pyproject.toml` instead, so that `maturin generate-ci github` generates what you want. According to some chatbot, you probably want something like that:\n> \n> ```toml\n> # pyproject.toml\n> [tool.maturin.generate-ci.github.linux]\n> targets = [\"x86_64\", \"x86\", \"aarch64\", \"armv7\", \"s390x\", \"ppc64le\", \"riscv64\"]\n> ```\n\nLooking into it, thanks!\n\n@124C41p thanks for the pointer. I tried regenerating the workflow with `[tool.maturin.generate-ci.github.linux]` and the latest maturin (1.16.0), and it doesn't give a working workflow for this project yet:\n\n- Declaring only the `linux` table drops the Windows and macOS jobs, so all three tables have to be declared.\n- Since the crate builds abi3 wheels, maturin now always adds a `Build free-threaded wheels` step (`-i python3.14t`), which PyO3 0.21 doesn't support. That would need a PyO3 upgrade first.\n- It also changes the release job: it adds `contents: write` and switches `secrets.PYPI_TOKEN` to `secrets.PYPI_API_TOKEN` (or to trusted publishing).\n\nSo I see two ways forward: keep this PR as a minimal edit of the current `CI.yml` (riscv64 target, artifact actions v4, Linux pinned to ubuntu-24.04), or add the `[tool.maturin.generate-ci.github]` config to `pyproject.toml` together with a regenerated `CI.yml`, trimmed of the free-threaded step and keeping `PYPI_TOKEN`. Which would you prefer?"
+}
