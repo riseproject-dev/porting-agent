@@ -1585,11 +1585,53 @@ def admission_override(cmd: Command) -> dict | None:
     return {**reason, "class": cmd.args["class"], "paths": paths}
 
 
+# The rows of a resume that request a write task: the only ones a scope
+# grant (``paths``, ``operations``) applies to.
+GRANT_VERBS = frozenset({"resume_development", "resume_upstream_revision"})
+# Characters of a glob pattern, which a scope grant never holds.
+_GLOB = frozenset("*?[]{}")
+
+
+def scope_grant(rec: dict, cmd: Command, receipt: dict, now: str) -> dict | None:
+    """The scope grant a resume of ``GRANT_VERBS`` records, or ``None`` when
+    the command names neither ``paths`` nor ``operations`` (the engine then
+    keeps the grant already recorded).
+
+    The grant comes from the fields of a command of the command authority
+    and from nothing else: no comment text, conversation item or upstream
+    review sets it. ``paths`` are exact paths, joined to the scope of every
+    write task the grant is in force for; ``operations`` are the history
+    operations those tasks may use in addition to their own (``rewrite``
+    for a revision of the upstream PR). A grant replaces the recorded one,
+    so ``operations=append`` withdraws a granted ``rewrite``. Raises
+    ``ValueError`` for a glob or an unsafe path, and when the paths would
+    leave the scope of the task larger than ``SCOPE_PATHS_MAX``."""
+    if "paths" not in cmd.args and "operations" not in cmd.args:
+        return None
+    paths = list(dict.fromkeys(p for p in (cmd.args.get("paths") or "").split(",") if p))
+    globbed = [p for p in paths if _GLOB & set(p)]
+    if globbed:
+        raise ValueError(f"`paths` of a resume names exact paths, never a pattern: "
+                         f"{', '.join(globbed[:3])}")
+    if paths:
+        validate_scope_paths(paths)
+        validate_scope_paths(list(dict.fromkeys([*(rec.get("scope_paths") or []), *paths])))
+    operations = sorted(set((cmd.args.get("operations") or "").split(",")) - {""})
+    return {"command_id": receipt["command_id"], "actor": receipt["actor"],
+            "granted_at": now, "revision": rec["revision"],
+            "paths": paths, "operations": operations,
+            **({"reason": cmd.args["reason"]} if cmd.args.get("reason") else {})}
+
+
 def _command_values(rec: dict, verb: str, cmd: Command, receipt: dict,
                     policy: dict, now: str) -> dict:
     """The values of the fields a command's row sets that the engine cannot
     derive: the refresh a refresh records, the admission override of a
-    restart, and the approval of a submission."""
+    restart, the scope grant of a resume, and the approval of a
+    submission."""
+    if verb in GRANT_VERBS:
+        grant = scope_grant(rec, cmd, receipt, now)
+        return {"scope_grant": grant} if grant is not None else {}
     if verb == "restart_generation":
         return {"admission_override": admission_override(cmd)}
     if verb == "submit_upstream":
@@ -1610,7 +1652,12 @@ _HEAD_GUARDS = frozenset({"exact candidate head", "exact clean head"})
 
 def _unread_field(cmd: Command, verb: str, state: str) -> str | None:
     """Why the command gives a field the transition ``verb`` does not read."""
-    if ("class" in cmd.args or "paths" in cmd.args) and verb != "restart_generation":
+    if cmd.verb == "resume" and ("paths" in cmd.args or "operations" in cmd.args):
+        if verb not in GRANT_VERBS:
+            return (f"`paths` and `operations` apply only to a resume that requests a write "
+                    f"task (`{'`, `'.join(sorted(GRANT_VERBS))}`), not to `{verb}` in "
+                    f"`{state}`")
+    elif ("class" in cmd.args or "paths" in cmd.args) and verb != "restart_generation":
         return ("`class` and `paths` apply only to a refresh from `parked.idle` that starts a "
                 "new generation")
     if "branch" in cmd.args and verb != "restart_generation":
@@ -1701,6 +1748,8 @@ def _apply_table_command(rec: dict, cmd: Command, receipt: dict,
             details["reason"] = cmd.args["reason"]
         if values.get("admission_override"):
             details["admission_override"] = values["admission_override"]
+        if values.get("scope_grant"):
+            details["scope_grant"] = values["scope_grant"]
         return {"values": values, "details": details}
 
     try:

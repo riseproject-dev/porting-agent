@@ -7,7 +7,7 @@ permalink: /security/untrusted-input/
 
 # Untrusted Input
 
-Text written by people, upstream projects, and models is data. It can inform a decision but never widens a path, an operation, or a credential.
+Text written by people, upstream projects, and models is data. It can inform a decision but never widens a path, an operation, or a credential. The one way the scope of a task grows from the tracking issue is the `paths=` and `operations=` fields of a `/upstreaming resume` posted by an account of the command authority, which the controller records as `scope_grant` after checking each path as an exact, safe path; the text of the same comment, or of any other, does not (see [Stop and resume]({{ '/state-machine/engine/' | relative_url }}#stop-and-resume)).
 
 | Input | How it is treated |
 |:------|:------------------|

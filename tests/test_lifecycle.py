@@ -290,11 +290,15 @@ class TestRestartGeneration(unittest.TestCase):
         self.assertIsNone(out.event)
 
     def test_a_resume_that_names_an_override_is_rejected_when_parsed(self):
-        for name in ("class", "paths"):
-            with self.subTest(field=name), \
-                    self.assertRaisesRegex(commands.CommandError,
-                                           re.escape(commands.MOVED_FIELDS[("resume", name)])):
-                commands.parse(f'/upstreaming resume revision=8 {name}=a reason=r')
+        with self.assertRaisesRegex(commands.CommandError,
+                                    re.escape(commands.MOVED_FIELDS[("resume", "class")])):
+            commands.parse('/upstreaming resume revision=8 class=a reason=r')
+
+    def test_a_resume_in_parked_that_grants_a_scope_is_refused(self):
+        parked = self.parked()
+        out = apply(parked, f"/upstreaming resume contribution={CID} revision=8 paths=a reason=r")
+        self.assertFalse(out.accepted)
+        self.assertEqual(out.record, parked)
 
     def test_a_resume_in_paused_parked_only_ends_the_pause(self):
         parked = self.parked(paused=True, paused_at=NOW, paused_by="human")

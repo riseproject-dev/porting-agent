@@ -851,7 +851,8 @@ class TestTheShortEntry(unittest.TestCase):
                 verbs = [v for _t, v in getattr(action, "choices", ()) if v]
                 self.assertEqual(text.count("```text\n"), len(verbs))
                 for verb in verbs:
-                    self.assertRegex(text, rf"```text\n *{re.escape('/upstreaming ' + verb)} "
+                    command = verb.split("-")[0] if verb.startswith("resume-") else verb
+                    self.assertRegex(text, rf"```text\n *{re.escape('/upstreaming ' + command)} "
                                            r"revision=3 ")
 
     def test_a_reminder_says_so_and_asks_the_same(self):

@@ -451,6 +451,9 @@ def _observed(event: dict, record: dict | None = None) -> str:
         parts.append(f"Admission override: {_override_text(override)}.")
     if details.get("admission_override_not_applied"):
         parts.append("The recorded admission override was not applied.")
+    grant = details.get("scope_grant")
+    if isinstance(grant, dict):
+        parts.append(f"Scope grant: {_grant_text(grant)}.")
     return "".join(" " + p for p in parts)
 
 
@@ -638,6 +641,14 @@ def _override_text(override: dict) -> str:
             f"`{_quotable(', '.join(override.get('paths') or []))}`")
 
 
+def _grant_text(grant: dict) -> str:
+    """The paths and operations of a scope grant, quoted for the issue."""
+    paths = [p for p in grant.get("paths") or [] if isinstance(p, str)]
+    operations = [o for o in grant.get("operations") or [] if o in ("append", "rewrite")]
+    return (f"paths `{_quotable(', '.join(paths)) if paths else 'none'}`, operations "
+            f"`{', '.join(operations) if operations else 'none'}`")
+
+
 def _quoted_comments(event: dict) -> str:
     """The comments an explanation event recorded, for the tracking issue,
     each quoted as readable Markdown (:func:`_markdown`): nothing in it
@@ -665,6 +676,13 @@ _TEMPLATES = {
     "/upstreaming abandon": '/upstreaming abandon revision={revision} reason="..."',
     "/upstreaming submit-upstream": "/upstreaming submit-upstream revision={revision} head={head}",
     "/upstreaming retract-pr": "/upstreaming retract-pr revision={revision} head={head}",
+    # The resume that grants the scope of the write tasks that follow
+    # (``controller.scope_grant``): offered where a worker asked a question,
+    # never by the table lines, since its verb is not a command.
+    "/upstreaming resume-grant": ('/upstreaming resume revision={revision} paths=FILE,FILE '
+                                  'operations=rewrite reason="..."'),
+    "/upstreaming resume-paths": ('/upstreaming resume revision={revision} paths=FILE,FILE '
+                                  'reason="..."'),
 }
 # The commands whose row in a state checks the exact head, by state.
 _HEAD_TEMPLATES = {
@@ -810,9 +828,13 @@ PENDING_ENTRIES = {
     "answer_reviewer": ("A reviewer asked something the agent cannot answer.",
                         _one("Answer the reviewer on the upstream PR, then post this command:",
                              "resume")),
-    "answer_question": ("The agent needs a decision before it can continue.",
-                        _one("Answer in a comment on this issue, then post this command:",
-                             "resume")),
+    "answer_question": (
+        "The agent needs a decision before it can continue.",
+        Steps("Answer in a comment on this issue.",
+              (("Then, to continue, post:", "resume"),
+               ("Or, if your answer lets the agent change files outside its scope, post this "
+                "instead, with those exact files; keep `operations=rewrite` only if it may "
+                "rewrite the history of the upstream PR:", "resume-grant")))),
     # The same pending action in development: a resume requests a task under
     # the same plan, so an answer that changes what the plan requires (a series
     # requirement, the scope) needs the plan made again.
@@ -820,6 +842,8 @@ PENDING_ENTRIES = {
         "The agent needs a decision before it can continue.",
         Steps("Answer in a comment on this issue.",
               (("Then, to continue under the same plan, post:", "resume"),
+               ("Or, if your answer only lets the agent change files outside its scope, post "
+                "this instead, with those exact files:", "resume-paths"),
                ("Or, if your answer changes the plan (its scope, or something it requires of the "
                 "series), post this instead:", "refresh")))),
     PROVISIONING_FAILED: ("Setting up the fork failed.",

@@ -200,8 +200,13 @@ class TestTheEntry(unittest.TestCase):
                 self.assertTrue(visible.startswith(
                     "The agent needs a decision before it can continue."), visible)
                 self.assertIn("**Your action:** Answer in a comment on this issue", visible)
-                self.assertIn(f'```text\n{"  " if phase == "development" else ""}/upstreaming '
-                              f'resume revision={record["revision"]} reason="..."', visible)
+                self.assertIn(f'```text\n  /upstreaming resume revision={record["revision"]} '
+                              'reason="..."', visible)
+                # Both offer the resume that grants files outside the scope;
+                # only the upstream PR needs `rewrite` granted.
+                self.assertIn(f'/upstreaming resume revision={record["revision"]} paths=FILE,FILE ',
+                              visible)
+                self.assertEqual(phase == "upstream_review", "operations=rewrite" in visible)
                 # Paragraphs, not bullets, so that a quote reply keeps them whole.
                 self.assertFalse([line for line in visible.splitlines() if line.startswith("- ")],
                                  visible)

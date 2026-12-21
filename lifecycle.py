@@ -1170,6 +1170,11 @@ _PUSHED_NOTE = ("The task is counted in `failed_tasks` until tests pass on a hea
 _RESUME_EFFECTS = _E(revision="bump", clears=("pending_human_action",))
 _RESTART_NOTE = ("When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter`, and no "
                  "other. The event records the actor, the named counter, and its count at that point.")
+_SCOPE_GRANT_NOTE = ("The resume may grant the scope of the write tasks that follow: `paths=` names exact paths they may change "
+                     "beyond the admitted scope, and `operations=` the history operations they may use in addition to their own "
+                     "(`rewrite` for a revision of the upstream PR). It is recorded as `scope_grant`, which only these fields of a "
+                     "command of the command authority set; a resume that names neither keeps the recorded grant, and a new "
+                     "generation clears it.")
 
 
 _RESUME_CI = _E(revision="bump", clears=("pending_human_action", "ci_bootstrap_head"),
@@ -1627,12 +1632,12 @@ LIFECYCLE: dict[str, State] = {
             ("resume_development", "development.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION, pending_is_not("ci_interrupted", HEAD_CI_MISSING_ACTION)),
-                _E(revision="bump", clears=("pending_human_action",),
+                _E(revision="bump", sets=("scope_grant",), clears=("pending_human_action",),
                   restarts=("task_total", "failed_tasks", "github_failures")),
                 description="A fresh task is requested. After `answer_question` the task carries the human's "
                             "answer as steering, and after `repair_budget_exhausted` every "
                             "comment the human wrote on the tracking issue since. The pending "
-                            "feedback is kept. " + _RESTART_NOTE),
+                            "feedback is kept. " + _SCOPE_GRANT_NOTE + " " + _RESTART_NOTE),
             ("record_actionable_review", "development.fix_needed"): Transition(
                 _O, None,
                 ("authorized actionable review feedback",
@@ -1976,10 +1981,11 @@ LIFECYCLE: dict[str, State] = {
                 (EXACT_REVISION,
                  pending_is("task_failed", "repair_budget_exhausted", "task_budget_exhausted", "answer_question", BASE_BRANCH_UNAVAILABLE,
                             UPSTREAM_UNAVAILABLE)),
-                _E(revision="bump", clears=("pending_human_action",),
+                _E(revision="bump", sets=("scope_grant",), clears=("pending_human_action",),
                    restarts=("task_total", "failed_tasks", "github_failures")),
                 description="Only when a revision task failed (its run, or a budget) or the worker asked a question (`answer_question`): the next "
-                            "revision task carries the answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
+                            "revision task carries the answer as steering. The pending feedback is kept. " + _SCOPE_GRANT_NOTE + " "
+                            + _RESTART_NOTE),
             ("record_merge", "release_wait.idle"): Transition(
                 _O, None,
                 ("the upstream PR is merged",),

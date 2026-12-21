@@ -30,6 +30,8 @@ _REASON = r".{1,2000}"
 REASON_LIMIT = 2000
 _CLASS = r"configuration_integration|architecture_correctness|optimized_backend"
 _PATHS = r"[A-Za-z0-9_.*/?\[\]{},-]{1,500}"
+# The history operations of a scope grant on resume.
+_OPERATIONS = r"(?:append|rewrite)(?:,(?:append|rewrite))?"
 # A Git branch name; ``intake.canonical_branch`` checks the rest of the rules.
 _BRANCH = r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}"
 
@@ -49,7 +51,13 @@ _BRANCH = r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}"
 GRAMMAR: dict[str, dict[str, str]] = {
     # The commands of the lifecycle table.
     "pause": {"contribution": _ID, "revision": _INT, "reason": _REASON},
-    "resume": {"contribution": _ID, "revision": _INT, "reason": _REASON},
+    # A resume that requests a write task may also grant its scope: ``paths``
+    # (exact paths the task may change beyond the admitted scope; a glob is
+    # refused by the controller, with the reason) and
+    # ``operations`` (the history operations it may use, ``rewrite`` included).
+    # The grant is recorded as ``scope_grant`` (``controller.scope_grant``).
+    "resume": {"contribution": _ID, "revision": _INT, "reason": _REASON,
+               "paths": _PATHS, "operations": _OPERATIONS},
     "park": {"contribution": _ID, "revision": _INT, "reason": _REASON},
     # Re-run planning on an existing development PR. In
     # `handoff.waiting_upstream_pr` it names the exact clean head. In
@@ -75,6 +83,8 @@ INTAKE_COMMANDS = frozenset({"authorize-followup"})
 
 SUBMIT_FORM = "/upstreaming submit-upstream revision=N head=FULL_SHA"
 RESUME_FORM = '/upstreaming resume revision=N [reason="..."]'
+GRANT_FORM = ('/upstreaming resume revision=N paths=pyproject.toml,.github/workflows/CI.yml '
+              'operations=rewrite reason="..."')
 OVERRIDE_FORM = ('/upstreaming refresh revision=N class=configuration_integration '
                  'paths=".github/workflows/*" reason="..."')
 REFRESH_FORM = '/upstreaming refresh revision=N [reason="..."]'
@@ -91,9 +101,8 @@ ENDED_RESUME = "`/upstreaming resume` does not apply: the contribution has ended
 # Fields that moved from one command to another, with the reply that names
 # where they are given now.
 MOVED_FIELDS: dict[tuple[str, str], str] = {
-    ("resume", name): (f"`class` and `paths` are given on `/upstreaming refresh` in "
-                       f"`parked.idle`: `{OVERRIDE_FORM}`")
-    for name in ("class", "paths")
+    ("resume", "class"): (f"`class` is given on `/upstreaming refresh` in `parked.idle`: "
+                          f"`{OVERRIDE_FORM}`"),
 }
 
 # Commands the lifecycle no longer has, with what replaced them. They are
@@ -130,6 +139,7 @@ OPTIONAL: dict[str, frozenset[str]] = {
     for verb in GRAMMAR
 }
 OPTIONAL["refresh"] = OPTIONAL["refresh"] | {"head", "class", "paths", "branch"}
+OPTIONAL["resume"] = OPTIONAL["resume"] | {"paths", "operations"}
 
 _TOKEN_RE = re.compile(r'\s*([a-z][a-z-]*)=("((?:[^"\\]|\\.)*)"|[^\s"]+)')
 # Phones and some editors replace a typed straight quote by a typographic one
