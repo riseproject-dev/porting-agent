@@ -1,0 +1,172 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "c1a7cf5ee684dcfadc50084053579325d513c6d8",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "1a2bc7f2b19791beb2c7b0cddd7d1f22c7834733",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157061623890,
+        "name": "Linux riscv64 QEMU CMake (Clang 21 baseline rv64gc)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157061624393,
+        "name": "Linux riscv64 QEMU CMake (Clang 21 rv64gcv+extensions)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157061624584,
+        "name": "Linux riscv64 QEMU CMake (GCC baseline rv64gc)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061624702,
+        "name": "Linux riscv64 QEMU CMake (GCC rv64gcv+extensions)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061624980,
+        "name": "Windows MSVC 2022 CMake / (Debug, static)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625103,
+        "name": "Linux GCC/libstdc++ Bazel / (c++17, fastbuild)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625142,
+        "name": "Linux GCC/libstdc++ CMake / (Release, monolithic-shared)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625174,
+        "name": "Linux GCC/libstdc++ CMake / (Release, static)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625184,
+        "name": "Linux Clang/libstdc++ Bazel / (c++17, fastbuild)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625190,
+        "name": "Linux GCC/libstdc++ CMake / (Release, shared)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625295,
+        "name": "Linux ARM64 Clang Bazel / (c++17, fastbuild)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157061625312,
+        "name": "Windows MSVC 2022 Bazel / (c++17, fastbuild)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157061627489,
+        "name": "macOS ${{ matrix.config.name }} Bazel",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157073475133,
+        "name": "All Blocking Tests",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/abseil-cpp",
+    "repository_id": 1500622685,
+    "run_attempt": 1,
+    "run_id": 50883688819,
+    "test_merge_sha": null,
+    "workflow_id": 457876200,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T20:06:22.652333+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "debug_present": false,
+  "evidence_id": "ci-1500622685-50883688819-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Linux riscv64 QEMU CMake (Clang 21 baseline rv64gc)' failed (failure)",
+    "job 'Linux riscv64 QEMU CMake (Clang 21 rv64gcv+extensions)' failed (failure)",
+    "job 'Linux riscv64 QEMU CMake (GCC baseline rv64gc)' failed (failure)",
+    "job 'All Blocking Tests' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50883688819 attempt 1: failed"
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 7
   },
   "last_ci_evidence_id": "ci-1499825794-50182191607-1",
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-193168427-85-4f2b38ab1957",
+    "merge_sha": "4f2b38ab1957f9ac2a55a1a312f0c0303d864d4e",
+    "merged_at": "2026-12-21T20:05:03Z",
+    "target_ref": "main"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -82,14 +87,8 @@
   "pending_feedback_evidence_ids": [
     "review-193168427-85-7919976508"
   ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T18:01:25.039136+00:00"
-  },
-  "phase": "upstream_review",
+  "pending_human_action": null,
+  "phase": "release_wait",
   "plan_evidence_id": "plan-aiortc--pylsqpack--48-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -134,7 +133,7 @@
     "number": 48,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/48"
   },
-  "updated_at": "2026-12-21T18:01:25.039136+00:00",
+  "updated_at": "2026-12-21T20:06:22.652333+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2b08e45005b05be23d9590701406c7a08e83af95",

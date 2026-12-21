@@ -1,0 +1,1185 @@
+{
+  "collected_at": "2026-12-21T20:06:22.652333+00:00",
+  "contribution_id": "chia-network--clvm_tools_rs/114",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n        os: [ ubuntu-latest ]",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-riscv.yml",
+          "proposed_change": "Replace QEMU + chianetwork/ubuntu-22.04-risc-builder:latest with native `runs-on: ubuntu-24.04-riscv`: run `cargo test --release`, build `cp310-abi3` manylinux wheel in `quay.io/pypa/manylinux_2_34_riscv64` (or `manylinux_2_39_riscv64`) with Rust 1.97.1 (`--profile minimal`) and `maturin==1.10.2`, test the built wheel with `--no-index --only-binary=:all:` via `resources/tests/{test_clvm_step.py,test_compile_from_string.py,test_binutils_api.py}`, and add a `publish_wheels` job on `ubuntu-latest` mirroring `build-arm64-wheels.yml` (`Chia-Network/actions/setjobenv@main`, `pypa/gh-action-pypi-publish@release/v1`, S3 dev publish).",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "chianetwork/ubuntu-22.04-risc-builder:latest (pyenv 3.11 + rustup via QEMU)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "Chia-Network/actions/setjobenv",
+              "version": "main"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "aws-actions/configure-aws-credentials",
+              "version": "v6.3.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-arm64-wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "centos-pypa-rust-aarch64:latest (rustup 1.97.1, cp312)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "chia-network/actions/create-venv",
+              "version": "main"
+            },
+            {
+              "name": "chia-network/actions/activate-venv",
+              "version": "main"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "Chia-Network/actions/setjobenv",
+              "version": "main"
+            },
+            {
+              "name": "Chia-Network/actions/setup-python",
+              "version": "main"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "aws-actions/configure-aws-credentials",
+              "version": "v6.3.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            }
+          ],
+          "toolchain_setup": [
+            "dtolnay/rust-toolchain@stable (1.97.1)",
+            "actions/setup-python@v7",
+            "ghcr.io/pyo3/maturin:v1.10.2"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Test release ABI3 wheel artifacts across supported Python versions (#590)",
+          "Prepare chialisp 0.7.0 and align CLVM test dependencies (#605)",
+          "ci: run the coverage gate once, in the coverage job",
+          "Update build environment to use ubuntu-24.04-arm",
+          "Replace actions-rs/toolchain with dtolnay/rust-toolchain"
+        ],
+        "observations": "Commit subjects are concise imperative sentences in sentence case without a trailing period (median 44 chars, p90 65 chars). Conventional-commit prefixes such as `ci:` are occasionally used (e.g. `#606`) but not required; plain imperative titles like 'Update build environment to use ubuntu-24.04-arm' (`#432`) and 'Test release ABI3 wheel artifacts across supported Python versions' (`#590`) are the norm. PRs are commonly squash-merged with `(#NNN)` appended by GitHub. Note that `.github/workflows/check-commit-signing.yml` requires signed commits on PRs.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "test:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "fbff5a308d..9d16044fb6 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits (`fbff5a308d..9d16044fb6`): median subject length 44 chars, p90 65 chars, max 88 chars; 92% start with an uppercase letter, only 3% use a `type:` prefix (`ci:`, `test:`, `fix:`), 1% end with a period, 25% include a body, and 17% include `Signed-off-by:`.",
+            "url": "https://github.com/Chia-Network/chialisp/commits/9d16044fb6c07905479ae5255486d5d4ffff18cd"
+          }
+        ],
+        "title_lengths": {
+          "max": 88,
+          "median": 44,
+          "p90": 65
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "All commits on pull requests are checked for cryptographic commit signatures by `.github/workflows/check-commit-signing.yml` (`chia-network/actions/check-commit-signing@main`).",
+          "Rust changes must pass `cargo fmt --all -- --files-with-diff --check` and `cargo clippy --workspace -- -D warnings` (enforced by `build-test.yml` and `build-crate.yml`).",
+          "Wheel test jobs must install built wheels with `--no-index --only-binary=:all: --find-links target/wheels/` to prevent source-build fallbacks (pattern established in `#590`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "Chia-Network/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, or `DEVELOPMENT.md`, and `Chia-Network/.github` returns 404.",
+            "url": "https://github.com/Chia-Network/chialisp/tree/9d16044fb6c07905479ae5255486d5d4ffff18cd"
+          },
+          {
+            "finding": "CI enforces commit signing on every pull request via `chia-network/actions/check-commit-signing@main`.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/.github/workflows/check-commit-signing.yml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "Chia-Network/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in `.github/`, root, or `docs/` (and `Chia-Network/.github` returns 404).",
+            "url": "https://github.com/Chia-Network/chialisp/tree/9d16044fb6c07905479ae5255486d5d4ffff18cd/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Match `build-arm64-wheels.yml` by using GitHub-hosted native `ubuntu-24.04-riscv` for building and `ubuntu-latest` for `publish_wheels` via `Chia-Network/actions/setjobenv@main` and `pypa/gh-action-pypi-publish@release/v1`.",
+          "Pin `maturin==1.10.2` and Rust `1.97.1`, and use current action majors (`actions/checkout@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `aws-actions/configure-aws-credentials@v6.3.0`).",
+          "Install and test the built `cp310-abi3` wheel strictly with `--no-index --only-binary=:all: --find-links target/wheels/` so pip cannot silently fall back to an sdist.",
+          "Keep commits signed to pass `.github/workflows/check-commit-signing.yml`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-riscv.yml",
+            "reviewers": [
+              {
+                "expectations": "Builds `cp310-abi3` wheels with pinned `maturin==1.10.2` and Rust `1.97.1`, tests downloaded wheel artifacts strictly with `--no-index --only-binary=:all:`, and uses GitHub-hosted native runners (`ubuntu-24.04-arm`) with `Chia-Network/actions/setjobenv@main` + `pypa/gh-action-pypi-publish@release/v1`.",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chialisp/pull/605#pullrequestreview-5865384769"
+                ],
+                "role": "Primary CI and wheel workflow author/maintainer"
+              },
+              {
+                "expectations": "Verifies ABI3 wheels are built cleanly once and tested without accidental source fallbacks or broken dependency installs on supported Python versions.",
+                "login": "arvidn",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chialisp/pull/589#pullrequestreview-5576953507",
+                  "https://github.com/Chia-Network/chialisp/pull/590#pullrequestreview-6383508743"
+                ],
+                "role": "Core maintainer and Python wheel CI reviewer"
+              },
+              {
+                "expectations": "Expects up-to-date GitHub Actions (`actions/checkout@v7`, `dtolnay/rust-toolchain@stable`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`) and clean, non-redundant CI jobs.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chialisp/pull/50#pullrequestreview-1692802964",
+                  "https://github.com/Chia-Network/chialisp/pull/606#pullrequestreview-5867010578"
+                ],
+                "role": "Maintainer and CI workflow reviewer"
+              },
+              {
+                "expectations": "Prefers standard GitHub-hosted architecture runners (`ubuntu-24.04-arm`) over custom or legacy runner configurations.",
+                "login": "cmmarslender",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chialisp/pull/432#pullrequestreview-4085045901"
+                ],
+                "role": "Build infrastructure and runner reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/ (#50, #432, #589, #590, #595, #605, #606)"
+        ],
+        "sources": [
+          {
+            "finding": "`@arvidn` reviewed and approved `@emlowe`'s wheel CI refactor in `#590`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/590#pullrequestreview-6383508743"
+          },
+          {
+            "finding": "`@cmmarslender` reviewed and approved `@emlowe`'s native `ubuntu-24.04-arm` migration in `#432`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/432#pullrequestreview-4085045901"
+          },
+          {
+            "finding": "`@hoffmang9` reviewed and approved `@emlowe`'s CI workflow cleanup in `#606`, and earlier approved `#50`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/606#pullrequestreview-5867010578"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "chia-network--clvm_tools_rs/114",
+    "dependency_graph": {
+      "assessment": "Level-0 Python package with zero runtime dependencies and three PyPI reverse dependencies (`chia-puzzles-py`, `chialisp-builder`, `clvm-tools`) under its legacy name `clvm-tools-rs`.\n\nThe project graph confirms that both `chialisp` 0.7.0 and `clvm-tools-rs` 0.4.0 have zero direct or transitive PyPI runtime dependencies, matching `pyproject.toml`, and publish 6 non-riscv64 wheels each. Omissions relative to the checkout: the graph does not record `[build-system]` dependencies (`maturin>=1.3.2`, where `maturin==1.10.2` ships `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` on public PyPI) or Rust `Cargo.toml` dependencies (`clvmr` 0.22.0, `chia-bls` 0.52.1 -> `blst`, `pyo3` 0.29.3, `serde`, `num-bigint`, `sha2`, `regex`, etc.), all of which build on `linux/riscv64`. CI integration tests in `build-test.yml` optionally install `clvm_rs==0.22.0`, which lacks a public PyPI `riscv64` wheel; the self-contained wheel smoke tests (`test_clvm_step.py`, `test_compile_from_string.py`, `test_binutils_api.py`) and `cargo test --release` require no external `riscv64` wheels.",
+      "canonical_project": "chialisp",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?pkgName ?version ?relation ?related ?wheelTag WHERE {\n  VALUES ?pkgName { \"chialisp\" \"clvm-tools-rs\" }\n  {\n    ?pkg core:packageName ?pkgName ;\n         core:hasVersion ?v .\n    ?v core:versionString ?version .\n    FILTER(?version IN (\"0.7.0\", \"0.4.0\"))\n    OPTIONAL {\n      ?pkg core:producedBinary ?bin .\n      ?bin pypi:wheelTag ?wheelTag .\n    }\n    BIND(\"release_wheel\" AS ?relation)\n    BIND(?pkg AS ?related)\n  }\n  UNION\n  {\n    ?id core:identityName ?pkgName .\n    ?rev core:directlyDependsOn ?id .\n    OPTIONAL { ?rev core:packageName ?revName }\n    BIND(\"reverse_dependency\" AS ?relation)\n    BIND(COALESCE(?revName, STR(?rev)) AS ?related)\n  }\n  UNION\n  {\n    ?pkg core:packageName ?pkgName ;\n         core:hasVersion ?v .\n    ?v core:versionString ?version .\n    FILTER(?version IN (\"0.7.0\", \"0.4.0\"))\n    ?pkg core:directlyDependsOn ?dep .\n    OPTIONAL { ?dep core:packageName ?depName }\n    BIND(\"direct_dependency\" AS ?relation)\n    BIND(COALESCE(?depName, STR(?dep)) AS ?related)\n  }\n} ORDER BY ?pkgName ?relation ?related ?wheelTag"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "pkgName",
+            "version",
+            "relation",
+            "related",
+            "wheelTag"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "chialisp"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/chialisp/0.7.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.7.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp310-abi3-macosx_15_0_arm64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "chialisp"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/chialisp/0.7.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.7.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp310-abi3-macosx_15_0_x86_64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "chialisp"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/chialisp/0.7.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.7.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp310-abi3-manylinux_2_28_aarch64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "chialisp"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/chialisp/0.7.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.7.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp310-abi3-manylinux_2_28_x86_64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "chialisp"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/chialisp/0.7.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.7.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp310-abi3-musllinux_1_1_x86_64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "chialisp"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/chialisp/0.7.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.7.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp310-abi3-win_amd64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm-tools-rs/0.4.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.4.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp39-abi3-macosx_13_0_arm64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm-tools-rs/0.4.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.4.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp39-abi3-macosx_13_0_x86_64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm-tools-rs/0.4.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.4.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp39-abi3-manylinux_2_28_aarch64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm-tools-rs/0.4.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.4.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp39-abi3-manylinux_2_28_x86_64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm-tools-rs/0.4.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.4.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp39-abi3-musllinux_1_1_x86_64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/clvm-tools-rs/0.4.0"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "release_wheel"
+              },
+              "version": {
+                "type": "literal",
+                "value": "0.4.0"
+              },
+              "wheelTag": {
+                "type": "literal",
+                "value": "cp39-abi3-win_amd64"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "literal",
+                "value": "chia-puzzles-py"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "literal",
+                "value": "chialisp-builder"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            },
+            {
+              "pkgName": {
+                "type": "literal",
+                "value": "clvm-tools-rs"
+              },
+              "related": {
+                "type": "literal",
+                "value": "clvm-tools"
+              },
+              "relation": {
+                "type": "literal",
+                "value": "reverse_dependency"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`Chia-Network/chialisp` (renamed from `clvm_tools_rs`) is Chia's Rust Chialisp compiler with PyO3/maturin Python bindings.",
+      "PyPI `chialisp` 0.7.0 ships six binary wheels (`x86_64`, `aarch64`, macOS, Windows) and sdist, but no `riscv64` wheel.",
+      "`.github/workflows/build-riscv.yml` already exists from `#50`, but is manually disabled, uses stale QEMU/maturin 1.5.0, and does not publish.",
+      "Decision: `develop` (`configuration_integration`) to modernize `.github/workflows/build-riscv.yml` on `ubuntu-24.04-riscv` and publish `manylinux` wheels."
+    ],
+    "history": [
+      {
+        "decision": "Merged PR `#50` ('Add riscv build and test workflow') authored by `@emlowe` and approved by `@hoffmang9` on 2023-10-23. It introduced `.github/workflows/build-riscv.yml` using `ubuntu-latest` + QEMU (`docker/setup-qemu-action`) + `chianetwork/ubuntu-22.04-risc-builder:latest` to run `cargo test --release` and build a wheel with `maturin==1.5.0` (without `--manylinux` or PyPI publication). The workflow was later manually disabled in GitHub Actions (`state: disabled_manually`).",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/chialisp/pull/50#pullrequestreview-1690562735",
+          "https://github.com/Chia-Network/chialisp/pull/50#pullrequestreview-1692802964"
+        ],
+        "reviewers": [
+          "`@hoffmang9`"
+        ],
+        "url": "https://github.com/Chia-Network/chialisp/pull/50"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Eric Lowe (`@emlowe`)",
+        "role": "Primary CI, wheel packaging, and release workflow maintainer; authored `#50`, `#432`, `#491`, `#589`, `#590`, and `#606`.",
+        "sources": [
+          "https://github.com/Chia-Network/chialisp/pull/50",
+          "https://github.com/Chia-Network/chialisp/pull/432",
+          "https://github.com/Chia-Network/chialisp/pull/590"
+        ]
+      },
+      {
+        "name": "Bram Cohen (`@bramcohen`)",
+        "role": "Core maintainer and release author; authored 0.7.0 release PR `#605` and merged `#606`.",
+        "sources": [
+          "https://github.com/Chia-Network/chialisp/pull/605",
+          "https://github.com/Chia-Network/chialisp/pull/606"
+        ]
+      },
+      {
+        "name": "Gene Hoffman (`@hoffmang9`)",
+        "role": "Maintainer and CI reviewer; approved `#50` (RISC-V workflow) and `#606`, authored `#595` (Rust toolchain migration).",
+        "sources": [
+          "https://github.com/Chia-Network/chialisp/pull/50#pullrequestreview-1692802964",
+          "https://github.com/Chia-Network/chialisp/pull/595",
+          "https://github.com/Chia-Network/chialisp/pull/606#pullrequestreview-5867010578"
+        ]
+      },
+      {
+        "name": "Arvid Norberg (`@arvidn`)",
+        "role": "Core maintainer and reviewer for Python wheel CI changes (`#589`, `#590`).",
+        "sources": [
+          "https://github.com/Chia-Network/chialisp/pull/589#pullrequestreview-5576953507",
+          "https://github.com/Chia-Network/chialisp/pull/590#pullrequestreview-6383508743"
+        ]
+      },
+      {
+        "name": "Chris Marslender (`@cmmarslender`)",
+        "role": "CI and build-infrastructure reviewer; approved `#432` (migration to `ubuntu-24.04-arm`).",
+        "sources": [
+          "https://github.com/Chia-Network/chialisp/pull/432#pullrequestreview-4085045901"
+        ]
+      },
+      {
+        "name": "Art Yerkes (`@prozacchiwawa`)",
+        "role": "Original author of `chialisp`/`clvm_tools_rs` (`Cargo.toml` author) and code reviewer (`#491`).",
+        "sources": [
+          "https://github.com/Chia-Network/chialisp/pull/491#pullrequestreview-4462756892",
+          "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/Cargo.toml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Rust library and CLI binaries (`run`, `brun`, `opc`, `opd`, `cldb`, `repl`, `shrink`, `clisp_to_json`) build and test with `cargo build --release`, `cargo test`, `cargo test --release`, `cargo clippy --workspace -- -D warnings`, and `cargo fmt --all -- --files-with-diff --check` (`build-crate.yml` and `build-test.yml`).\n\nPython `cp310-abi3` wheels build via `maturin==1.10.2` (`pyproject.toml` specifies `requires = [\"maturin>=1.3.2\"]`, `build-backend = \"maturin\"`, `bindings = \"pyo3\"`, `features = [\"extension-module\"]`). `build-test.yml` builds x86_64 Linux `manylinux_2_28` + sdist (via `ghcr.io/pyo3/maturin:v1.10.2`), Alpine `musllinux_1_1_x86_64`, macOS Intel, and Windows wheels on Python 3.12, then tests the downloaded wheels across Python 3.11-3.14 (self-contained `resources/tests/test_clvm_step.py`, `test_compile_from_string.py`, `test_binutils_api.py`, `steprun.py`, plus `clvm` and `clvm_tools` pytest suites and `stubtest --concise chialisp`). Dedicated per-architecture workflows `build-arm64-wheels.yml` (`ubuntu-24.04-arm`) and `build-m1-wheel.yml` (`macos-15`) build and publish Linux ARM64 and Apple Silicon wheels. `npm-publish.yml` builds and tests the `wasm32` package with `wasm-pack` and Node 24.",
+      "build_systems": [
+        "cargo",
+        "maturin",
+        "wasm-pack"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.7.0 (2026-11-11) publishes chialisp-0.7.0-cp310-abi3-{macosx_15_0_arm64,macosx_15_0_x86_64,manylinux_2_28_aarch64,manylinux_2_28_x86_64,musllinux_1_1_x86_64,win_amd64}.whl and chialisp-0.7.0.tar.gz; no riscv64 wheel.",
+          "kind": "pypi",
+          "name": "chialisp",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/chialisp/"
+        },
+        {
+          "evidence": "Final release 0.4.0 (2025-07-31) publishes clvm_tools_rs-0.4.0-cp39-abi3-{macosx_13_0_arm64,macosx_13_0_x86_64,manylinux_2_28_aarch64,manylinux_2_28_x86_64,musllinux_1_1_x86_64,win_amd64}.whl and clvm_tools_rs-0.4.0.tar.gz; no riscv64 wheel.",
+          "kind": "pypi",
+          "name": "clvm-tools-rs (legacy name, superseded by chialisp after 0.4.0)",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/clvm-tools-rs/"
+        },
+        {
+          "evidence": "Source-only Rust crate published via build-crate.yml (latest 0.7.0, 2026-11-11; supersedes clvm_tools_rs 0.4.0).",
+          "kind": "crates_io",
+          "name": "chialisp",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/chialisp"
+        },
+        {
+          "evidence": "Architecture-independent wasm32 Node/JS package published via npm-publish.yml (latest 0.7.0).",
+          "kind": "npm",
+          "name": "@chia/chialisp",
+          "riscv64": "not_applicable",
+          "url": "https://www.npmjs.com/package/@chia/chialisp"
+        },
+        {
+          "evidence": "GitHub Releases carry source archives and release notes only; binary wheels are published to PyPI and S3 dev index.",
+          "kind": "github_release",
+          "name": "Chia-Network/chialisp",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Chia-Network/chialisp/releases/tag/0.7.0"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools; `rust-toolchain.toml` pins Rust `1.97.1` with components `cargo`, `rustfmt`, `rustc`, `rust-std`, `rust-analyzer`, and `rustc-dev`. Note that `1.97.1` does not provide a `riscv64` musl host toolchain (documented in `riseproject-dev/python-wheels` `build-chialisp.yml`, which overrides `RUSTUP_TOOLCHAIN=stable` for musllinux), whereas glibc `manylinux` builds on `ubuntu-24.04-riscv` use `riscv64gc-unknown-linux-gnu`.\n\nAll Rust dependencies compile on `linux/riscv64`, including `chia-bls` -> `blst` (compiled via the `cc` crate), `clvmr` 0.22.0, and `pyo3` 0.29.3 (`abi3-py310`), as verified by `riseproject-dev/python-wheels` publishing `chialisp-0.6.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`. The Python build backend `maturin==1.10.2` already ships `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` on public PyPI. Standard PyPA `quay.io/pypa/manylinux_2_34_riscv64` (and `manylinux_2_39_riscv64`) containers provide the `manylinux` build environment on `ubuntu-24.04-riscv` (there is no `manylinux_2_28` for `riscv64`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-riscv.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/build-riscv.yml` modernization on the fork `riscv64-dev` branch and verify green native `ubuntu-24.04-riscv` CI runs.",
+        "Confirm the built artifact is a valid `cp310-abi3-manylinux_*_riscv64.whl` containing `chialisp/_chialisp.abi3.so` and passing the wheel smoke tests.",
+        "Open the upstream PR to `Chia-Network/chialisp` and note that `.github/workflows/build-riscv.yml` is currently `disabled_manually` in GitHub Actions and must be re-enabled by a maintainer."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Update `build_crate` and `build_wheels` in `.github/workflows/build-riscv.yml` to run natively on `ubuntu-24.04-riscv` (replacing QEMU and `chianetwork/ubuntu-22.04-risc-builder:latest`), build the `cp310-abi3` manylinux wheel in `quay.io/pypa/manylinux_2_34_riscv64` (or `manylinux_2_39_riscv64`) with Rust `1.97.1` (`--profile minimal`) and `maturin==1.10.2`, and upload the wheel artifact.",
+          "paths": [
+            ".github/workflows/build-riscv.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Keep `cargo test --release` natively on `ubuntu-24.04-riscv` and add wheel verification in `.github/workflows/build-riscv.yml` installing the built wheel with `--no-index --only-binary=:all: --find-links target/wheels/` and running `resources/tests/test_clvm_step.py`, `test_compile_from_string.py`, and `test_binutils_api.py`.",
+          "paths": [
+            ".github/workflows/build-riscv.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Add `permissions: {id-token: write, contents: read}` and a `publish_wheels` job on `ubuntu-latest` to `.github/workflows/build-riscv.yml`, mirroring `build-arm64-wheels.yml` (`Chia-Network/actions/setjobenv@main`, `pypa/gh-action-pypi-publish@release/v1` for `RELEASE`/`PRE_RELEASE`, and guarded AWS S3 dev publish).",
+          "paths": [
+            ".github/workflows/build-riscv.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.3.2`, `pyo3` `abi3-py310`) and `Cargo.toml` (`chialisp` 0.7.0) are already architecture-neutral and require no changes for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `CHANGELOG.md` contain no Linux architecture support matrix or platform exclusion list, and CI-only PRs (`#50`, `#432`, `#589`, `#590`, `#606`) do not modify docs or `CHANGELOG.md`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Searched all of `src/`, `wasm/`, and `python/`; the only `target_arch` guard is `wasm/src/api.rs` (`wasm32`). All Rust and C/asm (`blst`) dependencies already build and pass tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Updating `.github/workflows/build-riscv.yml` in `Chia-Network/chialisp` (renamed from `Chia-Network/clvm_tools_rs`) is a clean, bounded `configuration_integration` change that directly advances official `riscv64` PyPI wheel publication for `chialisp`.\n\n- **Release coverage**: PyPI `chialisp` 0.7.0 (and legacy `clvm-tools-rs` 0.4.0) publish `cp310-abi3` wheels for 6 targets (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_1_x86_64`, `macosx_15_0_x86_64`, `macosx_15_0_arm64`, `win_amd64`) and sdist, with no `riscv64` wheel. `crates.io` (`chialisp` 0.7.0) is source-only and npm (`@chia/chialisp` 0.7.0) is `wasm32`.\n- **Build system and dependencies**: `pyproject.toml` uses `maturin>=1.3.2` with `pyo3` (`abi3-py310`) and zero Python runtime dependencies. `maturin==1.10.2` ships `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` on public PyPI. Rust dependencies (`clvmr` 0.22.0, `chia-bls` 0.52.1 -> `blst`, `pyo3` 0.29.3) compile cleanly on `linux/riscv64`, already proven by `riseproject-dev/python-wheels` shipping `chialisp-0.6.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`. No `PIP_EXTRA_INDEX_URL` to `pypi.riseproject.dev` is needed.\n- **Architecture precedent**: Upstream uses a **dedicated native-per-architecture workflow topology** (`build-arm64-wheels.yml` on `ubuntu-24.04-arm`, migrated in `#432`, and `build-m1-wheel.yml` on `macos-15`). Therefore `ubuntu-24.04-riscv` in `.github/workflows/build-riscv.yml` directly matches upstream's established topology and replaces the stale QEMU/`chianetwork/ubuntu-22.04-risc-builder:latest` setup from `#50`.\n- **Release graph and fork guards**: Each per-architecture workflow builds its wheel, uploads an artifact, and runs a `publish_wheels` job on `ubuntu-latest` gated by `Chia-Network/actions/setjobenv@main` (`if: env.RELEASE == 'true'` / `env.PRE_RELEASE == 'true'`) and `HAS_AWS_SECRET` (for `dev` S3 uploads). There are no `github.repository == ...` fork guards, so the workflow executes safely on fork PRs without attempting publication.\n- **Target matrix and tests**: Build a single `cp310-abi3` `manylinux` wheel using `quay.io/pypa/manylinux_2_34_riscv64` (or `manylinux_2_39_riscv64`, since `manylinux_2_28` does not exist for `riscv64`) with Rust `1.97.1` (`--profile minimal` to avoid downloading `rust-analyzer`/`rustc-dev`) and `maturin==1.10.2`, run `cargo test --release`, and test the downloaded wheel with `--no-index --only-binary=:all:` using `resources/tests/test_clvm_step.py`, `resources/tests/test_compile_from_string.py`, and `resources/tests/test_binutils_api.py` (which avoid `clvm_rs==0.22.0`, as `clvm_rs` lacks a public PyPI `riscv64` wheel).\n- **Risks**: `.github/workflows/build-riscv.yml` is currently `disabled_manually` in upstream GitHub Actions, so maintainers will need to re-enable the workflow in the Actions UI when merging the PR (or confirm it activates). Also, `.github/workflows/check-commit-signing.yml` checks commit signatures on upstream PRs.",
+      "required_changes": [
+        "Replace QEMU and `chianetwork/ubuntu-22.04-risc-builder:latest` in `.github/workflows/build-riscv.yml` with native `runs-on: ubuntu-24.04-riscv`.",
+        "Build the `cp310-abi3` `manylinux` wheel inside `quay.io/pypa/manylinux_2_34_riscv64` (or `manylinux_2_39_riscv64`) using Rust `1.97.1` (`--profile minimal`) and `maturin==1.10.2`.",
+        "Run `cargo test --release` and verify the built wheel using `--no-index --only-binary=:all:` with `resources/tests/test_clvm_step.py`, `test_compile_from_string.py`, and `test_binutils_api.py`.",
+        "Add `permissions` (`id-token: write`, `contents: read`) and a `publish_wheels` job on `ubuntu-latest` mirroring `.github/workflows/build-arm64-wheels.yml`."
+      ],
+      "why": [
+        "Upstream `chialisp` 0.7.0 lacks a `riscv64` wheel on PyPI despite already having `.github/workflows/build-riscv.yml` from `#50`.",
+        "The codebase has zero Python runtime dependencies, `maturin==1.10.2` has a public PyPI `riscv64` wheel, and downstream RISE builds prove `chialisp` compiles and passes tests on `ubuntu-24.04-riscv`.",
+        "Upstream already uses dedicated native-per-architecture workflows (`build-arm64-wheels.yml` on `ubuntu-24.04-arm`), so updating `build-riscv.yml` to `ubuntu-24.04-riscv` with `manylinux` and PyPI publish is a bounded CI-only change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the Chia blog index and all 235 URLs in www.chia.net/sitemap_index.xml plus chialisp.com/sitemap.xml for RISC-V, Chialisp, and platform announcements."
+        },
+        "findings": "A complete scan of `https://www.chia.net/sitemap_index.xml` (235 URLs) and `https://www.chia.net/blog/` found 3 historical Chialisp introductory/dev-tools posts and zero posts mentioning `riscv` or `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content https://www.chia.net/blog/",
+          "pi-web-access fetch_content https://www.chia.net/sitemap_index.xml (filtered all 235 URLs for riscv/chialisp/clvm/arm64)",
+          "pi-web-access fetch_content https://chialisp.com/sitemap.xml"
+        ],
+        "sources": [
+          {
+            "finding": "Official Chia Network blog; recent posts cover PoS2, Chia 3.0, and security updates with no RISC-V or wheel-packaging policy posts.",
+            "url": "https://www.chia.net/blog/"
+          },
+          {
+            "finding": "Contains 235 URLs including 3 Chialisp blog posts (`introducing-chialisp`, `beta-dev-tools-...`, `learn-chialisp-...`) and zero URLs mentioning `riscv` or `riscv64`.",
+            "url": "https://www.chia.net/sitemap_index.xml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 17 workflows in Chia-Network/chialisp, inspected recent workflow runs for build-riscv.yml, build-arm64-wheels.yml, and build-test.yml, read all relevant workflow YAML files and Chia-Network/build-images and Chia-Network/actions helpers."
+        },
+        "findings": "Upstream uses a **dedicated native-per-architecture workflow topology** for non-x86_64 Linux and Apple Silicon: `build-arm64-wheels.yml` (`ubuntu-24.04-arm`), `build-m1-wheel.yml` (`macos-15`), and `build-riscv.yml` (currently `disabled_manually`). None of these workflows have `github.repository == ...` fork guards; instead, publish jobs use `Chia-Network/actions/setjobenv@main` (`if: env.RELEASE == 'true'` / `env.PRE_RELEASE == 'true'`) and `HAS_AWS_SECRET` checks so PR and fork runs safely skip publication. `build-riscv.yml` was never wired to `manylinux` or PyPI publication and still pins `maturin==1.5.0` and `chianetwork/ubuntu-22.04-risc-builder:latest` under QEMU. Note also that `check-commit-signing.yml` runs on all PRs.\n\nDocker hypothesis check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace\" -w /workspace ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 bash -c 'uname -m; which rustc cargo python3 maturin || true; rustc --version 2>/dev/null || true; python3 --version 2>/dev/null || true'`. Confirmed `riscv64`, `/home/runner/.cargo/bin/{rustc,cargo}`, and `/usr/bin/python3` exist, then `rustc --version` inside `/workspace` timed out at 120s because `fork/rust-toolchain.toml` triggered `rustup` to download `1.97.1` plus `rustc-dev` and `rust-analyzer` under QEMU. This highlights that CI should avoid unnecessarily downloading heavy IDE/dev components (`rust-analyzer`, `rustc-dev`) when installing Rust in the `manylinux` container (e.g. `rustup toolchain install 1.97.1 --profile minimal`).",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) Chia-Network/chialisp",
+          "github-authenticated actions_list(list_workflow_runs) build-riscv.yml, build-arm64-wheels.yml, build-test.yml",
+          "git log on .github/workflows/build-riscv.yml and build-arm64-wheels.yml in checkout",
+          "github-authenticated get_file_contents Chia-Network/build-images/ubuntu-24.04-risc/Dockerfile and Chia-Network/actions/setjobenv/action.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Workflow ID 73357010 is currently `disabled_manually` (0 recent runs). It runs on `ubuntu-latest` with QEMU (`docker/setup-qemu-action@v4`) and `chianetwork/ubuntu-22.04-risc-builder:latest`, runs `cargo test --release` and `maturin==1.5.0` without `--manylinux`, and has no publish job.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/.github/workflows/build-riscv.yml"
+          },
+          {
+            "finding": "Active workflow (765 runs, recent runs passing on `main` and PRs). Runs `build_wheels` natively on `ubuntu-24.04-arm` in `ghcr.io/chia-network/build-images/centos-pypa-rust-aarch64:latest` with Rust `1.97.1` and `maturin==1.10.2`, then `publish_wheels` on `ubuntu-latest` via `Chia-Network/actions/setjobenv@main` and `pypa/gh-action-pypi-publish@release/v1`.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/.github/workflows/build-arm64-wheels.yml"
+          },
+          {
+            "finding": "Active workflow (686 runs, passing). Builds x86_64 manylinux_2_28 + sdist (`ghcr.io/pyo3/maturin:v1.10.2`), Alpine musllinux_1_1_x86_64, macOS Intel, and Windows wheels; tests across Python 3.11-3.14; uploads to PyPI on release and S3 on `dev`. No fork guard blocks PR runs.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/.github/workflows/build-test.yml"
+          },
+          {
+            "finding": "Active workflow enforcing commit signing on `main`, `release/**`, `long_lived/**`, and all pull requests via `chia-network/actions/check-commit-signing@main`.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/.github/workflows/check-commit-signing.yml"
+          },
+          {
+            "finding": "Chia-Network maintains `ubuntu-22.04-risc` and `ubuntu-24.04-risc` Dockerfiles (Ubuntu Noble with pyenv 3.9-3.13 and rustup), but has no `manylinux` riscv64 image in `build-images`.",
+            "url": "https://github.com/Chia-Network/build-images/blob/main/ubuntu-24.04-risc/Dockerfile"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root documentation and build manifests in the upstream checkout and verified absence of CONTRIBUTING, CODEOWNERS, PULL_REQUEST_TEMPLATE, and org-level Chia-Network/.github repository."
+        },
+        "findings": "Repository documentation (`README.md`, `CHANGELOG.md`, `HOW_CHIALISP_IS_COMPILED.md`, `DEBUG_METADATA_FORMAT.md`) focuses on compiler usage, CLI tools, and debug metadata. There is no `CONTRIBUTING.md`, `CODEOWNERS`, `PULL_REQUEST_TEMPLATE.md`, or `Chia-Network/.github` repository. No documentation lists a supported Linux architecture table or excludes `riscv64`.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists in `Chia-Network/chialisp` or an org `.github` repo.",
+          "`README.md` has no Linux architecture support table, so no documentation edit is required for `riscv64` wheels.",
+          "`pyproject.toml` uses `maturin>=1.3.2` with `pyo3` (`abi3-py310`) and declares zero Python runtime dependencies."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CHANGELOG.md, fork/pyproject.toml, fork/Cargo.toml, fork/rust-toolchain.toml, fork/Makefile",
+          "Search fork/ for CONTRIBUTING, CODEOWNERS, PULL_REQUEST_TEMPLATE, DEVELOPMENT, SECURITY",
+          "github-authenticated get_file_contents Chia-Network/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation via `cargo install chialisp` and `python -m pip install --upgrade chialisp`, CLI tools (`run`, `brun`, `opc`, `opd`, `cldb`, `repl`), and Mac M1 build note; lists no platform/architecture support matrix or RISC-V restrictions.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/README.md"
+          },
+          {
+            "finding": "Documents release 0.7.0 (2026-11-11) and earlier 0.1.x releases; no changelog entry requirement for CI-only changes.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/CHANGELOG.md"
+          },
+          {
+            "finding": "Declares `maturin>=1.3.2` build backend, `bindings = \"pyo3\"`, `features = [\"extension-module\"]`, `module-name = \"chialisp._chialisp\"`, package name `chialisp`, dynamic version from `Cargo.toml`, and zero Python runtime dependencies.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the full projects.yml for 'chia' and 'clvm'."
+        },
+        "findings": "No project report or `projects.yml` entry exists in `riseproject-dev/sw-ecosystem` for `Chia-Network/chialisp`, `Chia-Network/clvm_tools_rs`, `chialisp`, or `clvm-tools-rs`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and searching the full projects.yml; no matching report exists for chialisp or clvm_tools_rs.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 584 project reports in `riseproject-dev/sw-ecosystem/project-reports`; zero entries match `chialisp`, `clvm_tools_rs`, `clvm-tools-rs`, or `chia`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searched full `projects.yml` for `chia` and `clvm`; zero matching project entries exist.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official Chia documentation portal (docs.chia.net), Chialisp website (chialisp.com), and repository README.md for community channels."
+        },
+        "findings": "Chia Network and Chialisp do not operate a public developer mailing list. Official community channels listed on `https://docs.chia.net/` are GitHub, Discord (`https://discord.gg/chia`), and X (`https://x.com/chia_project`).",
+        "justification": "Verified via https://docs.chia.net/ and the repository README.md that Chia Network and Chialisp maintain no public mailing list; community channels are Discord, X, and GitHub.",
+        "queries": [
+          "pi-web-access fetch_content https://docs.chia.net/",
+          "Read fork/README.md and https://chialisp.com/ for community communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Chia's official community channels as Chia Discord (`https://discord.gg/chia`) and X (`https://x.com/chia_project`), with no mailing list or Discourse archive.",
+            "url": "https://docs.chia.net/"
+          },
+          {
+            "finding": "Repository README links no mailing list; development coordination occurs through GitHub pull requests and Chia's Discord.",
+            "url": "https://github.com/Chia-Network/chialisp/blob/9d16044fb6c07905479ae5255486d5d4ffff18cd/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read PR descriptions, reviews, and review threads for all key CI, release, and RISC-V PRs touching .github/workflows/ in Chia-Network/chialisp."
+        },
+        "findings": "CI and release packaging in `Chia-Network/chialisp` are primarily authored and maintained by `@emlowe` (PRs `#50`, `#432`, `#491`, `#589`, `#590`, `#606`), with reviews and merges from `@arvidn`, `@hoffmang9`, `@bramcohen`, `@cmmarslender`, `@Quexington`, and `@prozacchiwawa`. Maintainers prefer GitHub-hosted native runners (`ubuntu-24.04-arm` in `#432`), single `cp310-abi3` wheel builds tested directly with `--no-index --only-binary=:all:` (`#590`), exact `maturin==1.10.2` and Rust `1.97.1` pins (`#595`), and `Chia-Network/actions/setjobenv@main` + `pypa/gh-action-pypi-publish@release/v1` for PyPI publication.",
+        "highlights": [
+          "`@emlowe` owns CI/wheel workflows (`#50`, `#432`, `#589`, `#590`, `#606`), with `@arvidn`, `@hoffmang9`, `@bramcohen`, and `@cmmarslender` reviewing.",
+          "Maintainers migrated Linux ARM64 to GitHub-hosted `ubuntu-24.04-arm` (`#432`) and test downloaded ABI3 wheels with `--no-index --only-binary=:all:` (`#590`).",
+          "CI pins `maturin==1.10.2`, Rust `1.97.1`, and `pypa/gh-action-pypi-publish@release/v1` gated by `Chia-Network/actions/setjobenv@main`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get, get_reviews, get_review_comments, get_comments) on PRs #50, #432, #491, #589, #590, #595, #605, #606",
+          "github-authenticated list_commits path:.github/workflows perPage:25"
+        ],
+        "sources": [
+          {
+            "finding": "`@hoffmang9` approved `@emlowe`'s PR `#50` adding `.github/workflows/build-riscv.yml`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/50#pullrequestreview-1692802964"
+          },
+          {
+            "finding": "`@cmmarslender` approved `@emlowe`'s PR `#432` moving ARM64 wheel builds to GitHub-hosted `ubuntu-24.04-arm`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/432#pullrequestreview-4085045901"
+          },
+          {
+            "finding": "`@arvidn` and `@Quexington` approved `@emlowe`'s PR `#589` updating Python CI builds through Python 3.14.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/589#pullrequestreview-5576953507"
+          },
+          {
+            "finding": "`@arvidn` approved `@emlowe`'s PR `#590` building ABI3 wheels once on Python 3.12 and testing the downloaded wheel with `--no-index --only-binary=:all:` across Python 3.11-3.14.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/590#pullrequestreview-6383508743"
+          },
+          {
+            "finding": "`@emlowe` approved `@bramcohen`'s PR `#605` preparing `chialisp` 0.7.0 and aligning `clvm_rs` 0.22.0 and test wheel verification.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/605#pullrequestreview-5865384769"
+          },
+          {
+            "finding": "`@hoffmang9` approved `@emlowe`'s PR `#606` deduplicating CI coverage checks.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/606#pullrequestreview-5867010578"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (chialisp 0.7.0, clvm-tools-rs 0.4.0, maturin 1.10.2, clvm_rs 0.22.0), RISE PyPI index, crates.io (chialisp, clvm_tools_rs), npm (@chia/chialisp), and GitHub Releases."
+        },
+        "findings": "All release publication happens directly from `Chia-Network/chialisp` workflows (`build-test.yml`, `build-arm64-wheels.yml`, `build-m1-wheel.yml`, `build-crate.yml`, `npm-publish.yml`); there is no separate release repository. PyPI `chialisp` 0.7.0 (and legacy `clvm-tools-rs` 0.4.0) lack `riscv64` wheels. The sole Python build dependency (`maturin==1.10.2`) has a `manylinux_2_31_riscv64` wheel on public PyPI, and `chialisp` has zero runtime dependencies, so building and running the self-contained wheel tests (`test_clvm_step.py`, `test_compile_from_string.py`, `test_binutils_api.py`) needs no `pypi.riseproject.dev` index. Note that `build-test.yml`'s full `clvm_tools` integration test installs `clvm_rs==0.22.0`, which lacks a public PyPI `riscv64` wheel (and RISE index currently has `clvm-rs` up to `0.20.0`), so the `build-riscv.yml` wheel test should run the self-contained `resources/tests/` suite (matching `build-chialisp.yml`) plus `cargo test --release`.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/chialisp/0.7.0/json and https://pypi.org/pypi/clvm-tools-rs/0.4.0/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/maturin/1.10.2/json and https://pypi.org/pypi/clvm_rs/0.22.0/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/{chialisp,clvm-tools-rs,maturin,clvm-rs,chia-rs}/",
+          "pi-web-access fetch_content https://crates.io/api/v1/crates/chialisp and https://registry.npmjs.org/@chia/chialisp/latest",
+          "github-authenticated list_releases Chia-Network/chialisp"
+        ],
+        "sources": [
+          {
+            "finding": "Publishes 6 wheels (`macosx_15_0_arm64`, `macosx_15_0_x86_64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `musllinux_1_1_x86_64`, `win_amd64`, all `cp310-abi3`) and `chialisp-0.7.0.tar.gz`; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/chialisp/0.7.0/json"
+          },
+          {
+            "finding": "Legacy distribution superseded by `chialisp` after 0.4.0; publishes 6 `cp39-abi3` wheels and sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/clvm-tools-rs/0.4.0/json"
+          },
+          {
+            "finding": "Build backend `maturin==1.10.2` publishes `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` on public PyPI.",
+            "url": "https://pypi.org/pypi/maturin/1.10.2/json"
+          },
+          {
+            "finding": "Optional integration test dependency `clvm_rs==0.22.0` publishes 5 wheels (`macosx_15_0`, `manylinux_2_28_{x86_64,aarch64}`, `win_amd64`) and sdist, with no `riscv64` wheel on public PyPI.",
+            "url": "https://pypi.org/pypi/clvm_rs/0.22.0/json"
+          },
+          {
+            "finding": "RISE wheel index hosts `chialisp-0.5.0` and `chialisp-0.6.0` `cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/chialisp/"
+          },
+          {
+            "finding": "Publishes Rust source crate `chialisp` 0.7.0 via GitHub Actions trusted publishing (`build-crate.yml`).",
+            "url": "https://crates.io/api/v1/crates/chialisp"
+          },
+          {
+            "finding": "Publishes `@chia/chialisp` 0.7.0 wasm32 package via GitHub Actions trusted publishing (`npm-publish.yml`).",
+            "url": "https://registry.npmjs.org/@chia/chialisp/latest"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), verified 0 comments on riseproject-dev/porting-agent#114, and read both downstream RISE python-wheels recipes."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#114` was filed by `@luhenry` (command authority) against the legacy URL `https://github.com/Chia-Network/clvm_tools_rs` and package `clvm-tools-rs` (0.4.0). GitHub redirects that repository (ID 405151288) to `Chia-Network/chialisp`, and the upstream PyPI distribution was renamed from `clvm-tools-rs` to `chialisp` starting with 0.4.1 (latest 0.7.0). There are no prior plans, worker attempts, or comments on `#114`. Both downstream `riseproject-dev/python-wheels` recipes confirm that `chialisp` builds and passes its self-contained Python tests on `ubuntu-24.04-riscv` without needing `pypi.riseproject.dev`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#114",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-clvm-tools-rs.yml and build-chialisp.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (authority) requesting upstream riscv64 support for `Chia-Network/clvm_tools_rs` (`clvm-tools-rs`), noting it is a Level-0 dependency-graph candidate with `maturin>=1.3.2` build requirement and zero runtime dependencies; 0 follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/114"
+          },
+          {
+            "finding": "Downstream RISE recipe for legacy `clvm-tools-rs` 0.4.0 building `cp39-abi3-manylinux_riscv64` with cibuildwheel on `ubuntu-24.04-riscv` and testing via `resources/tests/test_clvm_step.py` and `test_compile_from_string.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clvm-tools-rs.yml"
+          },
+          {
+            "finding": "Downstream RISE recipe for renamed `chialisp` (0.5.0, 0.6.0) building `cp310-abi3-{manylinux,musllinux}_riscv64` with cibuildwheel on `ubuntu-24.04-riscv`; notes `rust-toolchain.toml` pins `1.97.1` which has no riscv64 musl host toolchain.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chialisp.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated the entire issue corpus of Chia-Network/chialisp (5 total issues across open and closed states, hasNextPage: false) and ran targeted RISC-V search."
+        },
+        "findings": "The entire upstream issue corpus contains only 5 issues (`#617`, `#616`, `#582`, `#472`, `#93`), all concerning Chialisp compiler behavior. There are no open or closed issues requesting, objecting to, or discussing `riscv64` support.",
+        "queries": [
+          "github-authenticated search_issues owner:Chia-Network repo:chialisp query:'riscv riscv64 rv64'",
+          "github-authenticated list_issues owner:Chia-Network repo:chialisp perPage:50 (all states)"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has only 5 issues total (3 open: `#617`, `#616`, `#582`; 2 closed: `#472`, `#93`), all compiler/runtime bug reports; none discuss RISC-V, architecture support, or packaging.",
+            "url": "https://github.com/Chia-Network/chialisp/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for RISC-V and wheel/architecture keywords (9 RISC-V matches, full review of relevant PRs #50, #118, #432, #491, #589, #590, #595, #605, #606) and inspected the 30 most recently updated PRs."
+        },
+        "findings": "Upstream already accepted RISC-V CI in `#50` (2023-10-23, authored by `@emlowe`, approved by `@hoffmang9`), which added `.github/workflows/build-riscv.yml`. No PR has ever removed `build-riscv.yml` or objected to `riscv64` support; Dependabot PRs (`#403`, `#519`, `#521`) and `#589` continued updating action versions in `build-riscv.yml` through October 2026. For Linux ARM64, `#432` established the native GitHub-hosted runner precedent (`ubuntu-24.04-arm`) in a dedicated workflow (`build-arm64-wheels.yml`), and `#590` established the build-once-test-many `cp310-abi3` wheel testing pattern.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:Chia-Network repo:chialisp query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner:Chia-Network repo:chialisp query:'arm64 OR aarch64 OR wheel OR manylinux'",
+          "github-authenticated list_pull_requests owner:Chia-Network repo:chialisp state:all sort:updated perPage:30"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@emlowe` (2023-10-23, approved by `@hoffmang9`) titled 'Add riscv build and test workflow', adding `.github/workflows/build-riscv.yml` using QEMU and `chianetwork/ubuntu-22.04-risc-builder:latest`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/50"
+          },
+          {
+            "finding": "Merged PR by `@emlowe` (2026-04-09, approved by `@cmmarslender`) migrating `.github/workflows/build-arm64-wheels.yml` from custom `[ARM64, Linux]` runners to GitHub-hosted `ubuntu-24.04-arm`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/432"
+          },
+          {
+            "finding": "Merged PR by `@emlowe` (2026-10-19, approved by `@Quexington` and `@arvidn`) updating Python CI builds and testing through Python 3.14, including updating `build-riscv.yml` and `build-arm64-wheels.yml`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/589"
+          },
+          {
+            "finding": "Merged PR by `@emlowe` (2026-12-17, approved by `@arvidn`) refactoring `build-test.yml` to build each platform's `cp310-abi3` wheel once on Python 3.12 and test the downloaded wheel artifact across Python 3.11-3.14 with `--no-index --only-binary=:all:`.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/590"
+          },
+          {
+            "finding": "Merged PR by `@bramcohen` (2026-11-11, approved by `@emlowe`) preparing `chialisp` 0.7.0, aligning `clvmr`/`clvm_rs` 0.22.0, and updating the legacy `tmp/` `clvm_tools_rs` test adapter.",
+            "url": "https://github.com/Chia-Network/chialisp/pull/605"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Chialisp documentation site (chialisp.com and all 33 URLs in its sitemap.xml), docs.chia.net portal, and www.chia.net sitemap_index.xml (235 URLs)."
+        },
+        "findings": "The official Chialisp website (`https://chialisp.com/`, 33 sitemap entries) and Chia documentation portal (`https://docs.chia.net/`, `https://www.chia.net/sitemap_index.xml` with 235 entries) cover Chialisp language semantics and Chia blockchain operations. Neither mentions `riscv64` support policies or excludes `riscv64` wheels.",
+        "queries": [
+          "pi-web-access fetch_content https://chialisp.com/",
+          "pi-web-access fetch_content https://chialisp.com/sitemap.xml",
+          "pi-web-access fetch_content https://docs.chia.net/",
+          "pi-web-access fetch_content https://www.chia.net/sitemap_index.xml"
+        ],
+        "sources": [
+          {
+            "finding": "Official Chialisp language and CLVM documentation site; covers smart coins, operators, and language concepts, with no RISC-V or wheel-architecture policy.",
+            "url": "https://chialisp.com/"
+          },
+          {
+            "finding": "All 33 pages on `chialisp.com` inspected; none mention `riscv`, `riscv64`, or platform-specific Python wheel support.",
+            "url": "https://chialisp.com/sitemap.xml"
+          },
+          {
+            "finding": "Official Chia documentation hub linking to Chia Docs, Chialisp (`https://chialisp.com/`), Chia Academy, Chia Discord (`https://discord.gg/chia`), and Chia X (`https://x.com/chia_project`).",
+            "url": "https://docs.chia.net/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Chia-Network/chialisp` (formerly `Chia-Network/clvm_tools_rs`, repository ID 405151288) implements the Chialisp compiler, CLVM command-line tools, a Rust crate (`chialisp`), a Node/WASM package (`@chia/chialisp`), and a PyO3/maturin Python extension (`chialisp`, superseding `clvm-tools-rs` after 0.4.0). Its latest PyPI release (`chialisp` 0.7.0, 2026-11-11) publishes `cp310-abi3` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_1_x86_64`, `macosx_15_0_x86_64`, `macosx_15_0_arm64`, and `win_amd64`, plus an sdist, with no `riscv64` wheel.\n\nUpstream already has `.github/workflows/build-riscv.yml` (added in `#50`), but it is currently `disabled_manually` in GitHub Actions, runs under QEMU with `chianetwork/ubuntu-22.04-risc-builder:latest` and `maturin==1.5.0`, builds an untagged `linux_riscv64` wheel without `--manylinux`, and has no wheel test or PyPI publish job. Upstream's Linux ARM64 precedent (`.github/workflows/build-arm64-wheels.yml`, updated in `#432`) uses a dedicated native GitHub-hosted runner (`ubuntu-24.04-arm`) inside a manylinux container to build the `cp310-abi3` wheel with `maturin==1.10.2`, followed by a `publish_wheels` job on `ubuntu-latest` using `Chia-Network/actions/setjobenv@main` and `pypa/gh-action-pypi-publish@release/v1`.\n\nThe codebase has no architecture-specific native source outside `wasm32`, zero Python runtime dependencies, and `maturin==1.10.2` already publishes `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` on public PyPI. Downstream `riseproject-dev/python-wheels` already builds and tests `chialisp` 0.5.0 and 0.6.0 `cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on `ubuntu-24.04-riscv` using upstream's self-contained `resources/tests/test_clvm_step.py` and `resources/tests/test_compile_from_string.py` without `pypi.riseproject.dev`. Updating `.github/workflows/build-riscv.yml` to follow the `build-arm64-wheels.yml` native-runner and publish pattern is a bounded `configuration_integration` change.",
+    "tracking_issue_description_digest": "e9d859176f8eff4a4c56d04fdd89c953410f01d26df41cb8940e47e191752a63"
+  },
+  "digests": {
+    "artifact": "sha256:50346b4238f302ff5e7b9f600a6bc777e2060d92568c7535ac42ca74e2bc459c"
+  },
+  "evidence_id": "plan-chia-network--clvm_tools_rs--114-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Researched Chia-Network/chialisp (renamed from Chia-Network/clvm_tools_rs; PyPI package renamed from clvm-tools-rs after 0.4.0 to chialisp, latest 0.7.0). PyPI chialisp 0.7.0 lacks riscv64 wheels. Upstream already has .github/workflows/build-riscv.yml (#50), currently disabled_manually, using stale QEMU/maturin 1.5.0 without manylinux or PyPI publication. Recommended decision: develop (configuration_integration) on .github/workflows/build-riscv.yml to migrate to native ubuntu-24.04-riscv matching the build-arm64-wheels.yml precedent, build and test a cp310-abi3 manylinux wheel with maturin==1.10.2, and add PyPI publication."
+}

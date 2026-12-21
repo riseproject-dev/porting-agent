@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-21T20:06:22.652333+00:00",
+  "cause": {
+    "id": "development-pr-1-a9a3f698d9a93f8963f546ea9886078d118632bb",
+    "type": "tick"
+  },
+  "contribution_id": "chia-network--chiabip158/103",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/rust.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50886772841
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -57,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "head_ci_missing",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T20:06:22.652333+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-apache--arrow-adbc--628-r0",
   "prerequisite_ids": [],
@@ -101,7 +107,7 @@
     "number": 628,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
   },
-  "updated_at": "2026-12-21T18:01:25.039136+00:00",
+  "updated_at": "2026-12-21T20:06:22.652333+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
