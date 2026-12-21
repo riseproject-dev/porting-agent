@@ -134,6 +134,7 @@ flowchart TB
     upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
     upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
     upstream_waiting_ci_or_review -->|record_merge| release_wait_idle
+    upstream_waiting_human -->|record_merge| release_wait_idle
     release_wait_idle -->|require_release_intervention| release_wait_waiting_human
     release_wait_waiting_human -->|resume_release_observation<br/>/upstreaming resume| release_wait_idle
     release_wait_idle -->|verify_release| released_idle

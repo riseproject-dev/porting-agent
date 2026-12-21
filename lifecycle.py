@@ -1969,8 +1969,8 @@ LIFECYCLE: dict[str, State] = {
                 _E(revision="bump", clears=("pending_human_action", "pending_feedback_evidence_ids")),
                 description="No revision task is requested. The pending feedback is cleared: after `answer_reviewer` a human answered it, and this "
                             "is the one resume that clears feedback; the other two pending actions are entered from `upstream_review.waiting_ci_or_review`, "
-                            "which holds none. A PR merged since it was closed is followed: the observation of `upstream_review.waiting_ci_or_review` takes "
-                            "`record_merge`."),
+                            "which holds none. A PR merged during the wait is recorded by `record_merge` from the wait itself, before any "
+                            "resume."),
             ("resume_upstream_revision", "upstream_review.fix_needed"): Transition(
                 _C, RESUME,
                 (EXACT_REVISION,
@@ -1980,6 +1980,15 @@ LIFECYCLE: dict[str, State] = {
                    restarts=("task_total", "failed_tasks", "github_failures")),
                 description="Only when a revision task failed (its run, or a budget) or the worker asked a question (`answer_question`): the next "
                             "revision task carries the answer as steering. The pending feedback is kept. " + _RESTART_NOTE),
+            ("record_merge", "release_wait.idle"): Transition(
+                _O, None,
+                ("the upstream PR is merged",),
+                _E(sets=("merge",), clears=("pending_human_action",)),
+                description="The upstream maintainers merged the PR while it waited for a human: whatever the wait was for (a reviewer to "
+                            "answer, a question, a budget, a changed head, a closed PR reopened), the merge settles it. The pending action "
+                            "is cleared and the official release is observed; pending feedback is kept in the record, and no task "
+                            "answers it. The upstream PR is read on every "
+                            "tick of this wait."),
         }),
     "release_wait.idle": State(
         "auto_wait", False, False,
@@ -2765,6 +2774,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                         ("upstream_review.waiting_human", "resume_upstream_review"),
                         ("upstream_review.waiting_human", "resume_upstream_revision"),
                         ("upstream_review.waiting_ci_or_review", "record_merge"),
+                        ("upstream_review.waiting_human", "record_merge"),
                         ("release_wait.idle", "require_release_intervention"),
                         ("release_wait.waiting_human", "resume_release_observation"),
                         ("release_wait.idle", "verify_release"),
