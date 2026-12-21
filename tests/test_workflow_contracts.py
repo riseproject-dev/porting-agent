@@ -3,20 +3,16 @@
 """Cumulative controller and workflow security contracts."""
 
 import json
-import os
 import re
 import shlex
-import shutil
 import subprocess
-import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 
 import yaml
 
 import provisioning
-from controller import reconcile, report
+from controller import report
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -330,36 +326,6 @@ class TestWorkflowContracts(unittest.TestCase):
                 self.assertIn("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", block)
                 self.assertNotIn("vars.RISEPROJECT_APP_CLIENT_ID", block)
 
-    def test_controller_uses_publication_artifact_not_overall_run_status(self):
-        text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("actions/workflows/$workflow/runs?per_page=100", text)
-        self.assertNotIn("actions/workflows/$workflow/runs?status=completed", text)
-        # One repository listing, keyed by run, not a listing per run.
-        self.assertIn("scripts/artifact_index.sh porting-publication", text)
-        self.assertNotIn("/runs/$run/artifacts", text)
-        # Exactly one publication artifact per run, never the first of several.
-        self.assertIn('echo "expected one publication artifact for $run"', text)
-        # The expiry GitHub reports is written after the artifact is
-        # unpacked, so the artifact cannot name its own.
-        self.assertLess(text.index('unzip -q -o -j "publications/$run/a.zip"'),
-                        text.index('> "publications/$run/artifact-expires-at"'))
-        self.assertNotIn("(.expired | not))][0]", text)
-
-    def test_controller_does_not_download_a_publication_a_record_already_holds(self):
-        """The 100 newest runs of each workflow are listed, and an artifact
-        that a record lists in `processed_results` is neither downloaded
-        nor verified again: the run is written to `.processed`, which the
-        reconciler reads as a collected Result."""
-        text = (WORKFLOWS / "controller.yml").read_text()
-        self.assertIn("jq -r '(.processed_results // [])[]'", text)
-        skip = text.index('grep -qx "$id" "$RUNNER_TEMP/processed-publications"')
-        self.assertNotIn("publish-retry", text)
-        self.assertIn("publications/.processed", text[skip:skip + 200])
-        self.assertLess(skip, text.index('gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "publications/$run/a.zip"'))
-        # The inventory still lists the run.
-        self.assertLess(text.index('printf \'%s\\n\' "$runs" >> publications/.inventory'), skip)
-
-
     def test_controller_keeps_its_http_cache_in_actions_cache(self):
         """The reconcile job restores and saves the HTTP cache with the stock
         cache actions, pinned by commit, and no script or artifact carries it."""
@@ -391,49 +357,6 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertEqual(tick["env"]["HTTP_CACHE"], f"{path}/http-cache.sqlite")
         self.assertIn('--http-cache "$HTTP_CACHE"', tick["run"])
         self.assertNotIn("PORTING_HTTP_CACHE", text)
-
-    @unittest.skipUnless(shutil.which("unzip") and shutil.which("jq"), "unzip and jq needed")
-    def test_collector_drops_a_worker_run_id_from_planner_and_worker_artifacts(self):
-        """A `worker-run-id` file in a planner or worker artifact is deleted,
-        so the Result is the Result of the run that uploaded it."""
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        script = next(step["run"] for step in steps if str(step.get("name", "")).startswith(
-            "Collect verified planner and worker outcomes"))
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp = Path(tmp)
-            bundle = tmp / "artifact.zip"
-            with zipfile.ZipFile(bundle, "w") as archive:
-                archive.writestr("outcome.json", json.dumps({"status": "published"}))
-                archive.writestr("task.json", json.dumps({"task": "development_repair"}))
-                archive.writestr("proposal.json", "{}")
-                archive.writestr("result.json", "{}")
-                archive.writestr("worker-run-id", "4242")
-            bin_dir = tmp / "bin"
-            bin_dir.mkdir()
-            (bin_dir / "gh").write_text(
-                "#!/bin/bash\n"
-                'case "$*" in\n'
-                '  *worker.lock.yml/runs*) echo 11 ;;\n'
-                '  *workflows/*/runs*) ;;\n'
-                '  *actions/artifacts?name=porting-publication*) echo \'{"artifacts":'
-                '[{"id":99,"expired":false,"expires_at":"","workflow_run":{"id":11}}]}\' ;;\n'
-                f'  *artifacts/99/zip*) cat "{bundle}" ;;\n'
-                "  *) exit 1 ;;\n"
-                "esac\n")
-            (bin_dir / "uv").write_text("#!/bin/bash\nexit 0\n")
-            (tmp / "scripts").symlink_to(ROOT / "scripts")
-            for name in ("gh", "uv"):
-                (bin_dir / name).chmod(0o755)
-            env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}",
-                       GITHUB_REPOSITORY="o/r", GH_TOKEN="x", RUNNER_TEMP=str(tmp))
-            subprocess.run(["bash", "-c", script], cwd=tmp, env=env, check=True,
-                           capture_output=True)
-            self.assertTrue((tmp / "publications/11/outcome.json").exists())
-            self.assertEqual((tmp / "publications/.inventory").read_text().split(), ["11"])
-            self.assertFalse((tmp / "publications/.uncollected").exists())
-            self.assertFalse((tmp / "publications/11/worker-run-id").exists())
-            [outcome] = reconcile._publication_outcomes(str(tmp / "publications"))
-            self.assertEqual(outcome["worker_run_id"], "11")
 
     def test_controller_wakes_on_the_intake_label_only(self):
         controller = workflow("controller.yml")
@@ -581,17 +504,6 @@ class TestWorkflowContracts(unittest.TestCase):
         trigger = trigger.get("on", trigger.get(True))["workflow_run"]["workflows"]
         self.assertNotIn("Dispatcher", trigger)
         self.assertLessEqual({"Planner", "Worker"}, set(trigger))
-
-    def test_the_collector_tells_the_reconciler_what_it_cannot_collect(self):
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        collect = next(s for s in steps if s.get("name", "").startswith(
-            "Collect verified planner and worker outcomes"))
-        script = collect["run"]
-        for reason in ("ambiguous", "download_failed", "rejected"):
-            self.assertIn(f'uncollected "$run" {reason}', script)
-        self.assertIn("publications/.inventory", script)
-        self.assertIn("rm -f publications/.inventory", script)
-        subprocess.run(["bash", "-n"], input=script.encode(), check=True)
 
     def test_controller_pipeline_push_wakeup_excludes_state_commits(self):
         controller = workflow("controller.yml")
@@ -1425,8 +1337,7 @@ class TestControllerToken(unittest.TestCase):
         first_use = min(i for i, step in enumerate(steps) if (step.get("env") or {}).get("GH_TOKEN")
                         == CONTROL_TOKEN)
         self.assertLess(mint, first_use)
-        for name in ("Collect verified planner and worker outcomes",
-                     "Reconcile deterministic state locally"):
+        for name in ("Reconcile deterministic state locally",):
             with self.subTest(name):
                 self.assertEqual(steps[names.index(name)]["env"]["GH_TOKEN"], CONTROL_TOKEN)
         # No step of the job reads with the repository's GITHUB_TOKEN.

@@ -14,8 +14,8 @@ class TickOptions:
     root: str | None = None
     # Where the report of the tick is written; printed when unset.
     report: str | None = None
-    # A directory of collected publication artifacts (tests); the tick
-    # collects them itself when unset.
+    # The directory the Results of the planner and worker runs are
+    # collected into; a scratch directory when unset.
     publications: str | None = None
     # Command comments are read from this time on.
     since: str | None = None
@@ -36,7 +36,8 @@ class TickOptions:
 def add_tick_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--root", help="the checkout of the control repository")
     parser.add_argument("--report", help="write the report of the tick to this file")
-    parser.add_argument("--publications", help=argparse.SUPPRESS)
+    parser.add_argument("--publications", metavar="DIR",
+                        help="collect the planner and worker Results into this directory")
     parser.add_argument("--since", help="read command comments from this time on")
     parser.add_argument("--offline", action="store_true",
                         help="read nothing from GitHub and make no effect")

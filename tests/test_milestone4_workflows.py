@@ -11,6 +11,7 @@ import yaml
 
 import tasks
 from common import load_policy
+from controller import inventory
 from controller.steps import decide as controller
 from tests.helpers import task_node
 
@@ -235,9 +236,9 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             self.assertNotIn(removed, controller_text)
         self.assertNotIn("collect_receipts", controller_text)
         self.assertNotIn("operation", controller_text.lower())
-        self.assertIn('workflows="planner.lock.yml worker.lock.yml"', controller_text)
-        self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
-        self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
+        # The tick collects the Results itself (``controller.inventory``).
+        self.assertEqual(inventory.WORKFLOWS, ("planner.lock.yml", "worker.lock.yml"))
+        self.assertNotIn("gh api", controller_text[controller_text.index("  reconcile:\n"):])
         self.assertIn("python -m controller.steps.launch launch --report report.json", controller_text)
         self.assertNotIn("dispatcher", controller_text)
         # No workflow provisions the fork: the reconcile step does, with the

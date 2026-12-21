@@ -14,6 +14,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import tempfile
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,7 +25,7 @@ import isolation
 import migrate
 import state
 from common import INTAKE_LABEL, load_policy, repository_root
-from controller import reconcile, report, tokens
+from controller import inventory, reconcile, report, tokens
 from controller.options import TickOptions
 
 LOG = logging.getLogger("porting.controller")
@@ -52,6 +53,11 @@ def configure_logging(options: TickOptions) -> None:
 def run(options: TickOptions) -> int:
     """One tick. Exits 0 when the tick ran, processing errors charged to one
     contribution included, and 1 when it stopped and wrote nothing."""
+    with tempfile.TemporaryDirectory(prefix="porting-publications-") as scratch:
+        return _run(options, Path(scratch))
+
+
+def _run(options: TickOptions, scratch: Path) -> int:
     configure_logging(options)
     policy = load_policy()
     dry_run = options.dry_run or bool(policy.get("read_only", True))
@@ -81,7 +87,13 @@ def run(options: TickOptions) -> int:
               "(`export GH_TOKEN=$(gh auth token)` locally)", file=sys.stderr)
         return 1
     api = collect.Api(token)
-    publications = reconcile._publication_outcomes(options.publications)
+    # The Results of the planner and worker runs, collected into
+    # ``--publications`` or a scratch directory.
+    directory = None
+    if not options.offline:
+        directory = options.publications or str(scratch / "publications")
+        inventory.collect_publications(api, Path(directory), snapshot.contributions.values())
+    publications = reconcile._publication_outcomes(directory)
     # The credentials of the fork organization's App leave the environment
     # before anything else runs.
     mint = tokens.fork_minter()
@@ -128,8 +140,8 @@ def run(options: TickOptions) -> int:
             runs = collect.task_runs(api)
             readings = reconcile.task_run_readings(
                 api, snapshot.contributions, runs,
-                reconcile.publication_collection(options.publications),
-                reconcile.processed_runs(options.publications))
+                reconcile.publication_collection(directory),
+                reconcile.processed_runs(directory))
         except (collect.CollectError, OSError, ValueError) as error:
             runs = readings = None
             print(f"task run recovery and launches skipped this tick: {error}", file=sys.stderr)

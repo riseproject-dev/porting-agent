@@ -164,8 +164,11 @@ class TestPlanningRecordRecovery(unittest.TestCase):
 
     def test_controller_recovery_is_bounded_to_trusted_planner_artifacts(self):
         text = (ROOT / ".github/workflows/controller.yml").read_text()
-        self.assertIn("python -m controller.planning_recovery", text)
-        self.assertIn("trusted planning recovery rejected", text)
+        # The collection of the tick runs the recovery on a planning artifact
+        # without its outcome (``controller.inventory``).
+        source = (ROOT / "controller/inventory.py").read_text()
+        self.assertIn("planning_recovery.recover(directory, run)", source)
+        self.assertIn("trusted planning recovery rejected", source)
         self.assertIn("publications/*/recovered-planning", text)
         self.assertIn("PORTING_PLAN_RECOVERY: '1'", text)
         self.assertNotIn("work-queue reset", text)
