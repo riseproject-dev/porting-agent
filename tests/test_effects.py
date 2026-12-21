@@ -1520,7 +1520,7 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
                 mock.patch.object(app_token, "mint", side_effect=self.fail):
             mint = tokens.fork_minter()
             self.assertEqual(reconcile.effects_pass(Reader(), snap, OPEN, mint, "", T), {})
-            self.assertIsNone(reconcile.provisioning_pass(Reader(), snap, OPEN, mint))
+            self.assertEqual(reconcile.provisioning_pass(Reader(), snap, OPEN, mint), {})
 
 
 if __name__ == "__main__":

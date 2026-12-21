@@ -417,8 +417,8 @@ TRIGGER_DESCRIPTIONS = {
 
 KIND_DESCRIPTIONS = {
     "auto_wait": "Waits for an automatic trigger; the controller acts without a human. A guard "
-                 "that does not hold yet (a free worker slot) keeps the contribution here; "
-                 "there is no separate wait for it.",
+                 "that does not hold yet (an upstream identity that is not bound yet) keeps "
+                 "the contribution here; there is no separate wait for it.",
     "running": "A requested task is in progress, or the controller makes a remote effect in "
                "its own pass.",
     "human_wait": "A recorded `pending_human_action` names what a human must do; "
@@ -1261,7 +1261,7 @@ PLAN_REJECTED = "the Result has no plan, the plan is invalid, its decision is no
 
 
 # Removing the intake label withdraws a request that has requested no task,
-# before planning and in `planning.idle`, where it waits for a worker slot.
+# before planning and in `planning.idle`, where its planning task is allocated.
 # A request that returned there by a refresh worked on its fork already and
 # is not withdrawn; the fork a request got before planning is left as it is.
 _WITHDRAW_REQUEST = Transition(
@@ -1333,11 +1333,11 @@ LIFECYCLE: dict[str, State] = {
         }),
     "planning.idle": State(
         "auto_wait", True, False,
-        "Planning is due on a request whose fork and development branch exist; the controller allocates a planning task when a worker slot is free.",
+        "Planning is due on a request whose fork and development branch exist; the controller allocates a planning task.",
         transitions={
             ("dispatch_planning", "planning.agent_running"): Transition(
                 _K, None,
-                ("worker slot free", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                (FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND),
                 _E(task="allocate"), ("task_total",)),
             ("exhaust_task_total", "planning.waiting_human"): Transition(
@@ -1567,15 +1567,13 @@ LIFECYCLE: dict[str, State] = {
         transitions={
             ("request_patch", "development.agent_running"): Transition(
                 _K, None,
-                (NO_FAILING_JOB, "write admission", "worker slot free",
-                 FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                (NO_FAILING_JOB, "write admission",                  FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND, NO_DEVELOPMENT_PR_DUE),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)), ("task_total",),
                 "Covers the first patch, the patch after a rejected proposal, and a repair driven only by review feedback." + _FEEDBACK_NOTE),
             ("request_repair", "development.agent_running"): Transition(
                 _K, None,
-                (FAILING_JOB, "write admission", "worker slot free",
-                 FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                (FAILING_JOB, "write admission",                  FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND, NO_DEVELOPMENT_PR_DUE),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)),
                 ("task_total",),
@@ -1689,7 +1687,7 @@ LIFECYCLE: dict[str, State] = {
         transitions={
             ("request_submission_rewrite", SELF): Transition(
                 _K, None,
-                (REWRITE_DUE, "worker slot free", TASK_TOTAL_REMAINS, NOT_PAUSED,
+                (REWRITE_DUE, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND),
                 _E(task="allocate"), ("task_total",),
                 "Step 1. The uncredentialed rewrite task reads the plan's contribution guidelines and "
@@ -1897,7 +1895,7 @@ LIFECYCLE: dict[str, State] = {
             ("request_upstream_revision", "upstream_review.agent_running"): Transition(
                 _K, None,
                 ("the upstream PR head is the controlled fork ref", FAILING_JOB,
-                 "worker slot free", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
+                 FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED,
                  UPSTREAM_BOUND),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)),
                 ("task_total",),
@@ -1905,7 +1903,7 @@ LIFECYCLE: dict[str, State] = {
             ("request_review_revision", "upstream_review.agent_running"): Transition(
                 _K, None,
                 ("the upstream PR head is the controlled fork ref", NO_FAILING_JOB,
-                 "worker slot free", FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED, UPSTREAM_BOUND),
+                 FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS, NOT_PAUSED, UPSTREAM_BOUND),
                 _E(task="allocate", sets=(TASK_FEEDBACK,)), ("task_total",),
                 "A revision driven only by review feedback." + _FEEDBACK_NOTE),
             ("exhaust_task_total", "upstream_review.waiting_human"): Transition(
@@ -3740,8 +3738,7 @@ def _check_feedback(problems: list[str]) -> None:
 
 # The guards of `request_patch`: write admission and the guards every task
 # allocation of development shares; no proposal or scope admission.
-REQUEST_PATCH_GUARDS = frozenset({NO_FAILING_JOB, "write admission", "worker slot free",
-                                  FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS,
+REQUEST_PATCH_GUARDS = frozenset({NO_FAILING_JOB, "write admission",                                   FAILED_TASKS_REMAINS, TASK_TOTAL_REMAINS,
                                   NOT_PAUSED, UPSTREAM_BOUND, NO_DEVELOPMENT_PR_DUE})
 CONTROLLED_REF = "the upstream PR head is the controlled fork ref"
 PASSED_CI_GUARD = "every required CI job executed and passed on the exact head"

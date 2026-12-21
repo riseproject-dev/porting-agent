@@ -59,8 +59,7 @@ engine:
 model: google/gemini-4-neon
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
-  # and worker runs execute in parallel, limited by the runners and by the
-  # controller's cap on tasks in flight (`concurrency.coding_workers`).
+  # and worker runs execute in parallel, limited only by the runners.
   group: "gh-aw-${{ github.workflow }}-${{ github.run_id }}"
   job-discriminator: ${{ github.run_id }}
 network:

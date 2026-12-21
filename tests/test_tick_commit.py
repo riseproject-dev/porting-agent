@@ -183,7 +183,7 @@ class TestTheTickCommits(CommitCase):
                 mock.patch("pipeline.tick.projections.project",
                            return_value={"issue_status": {"receipts": []}}) as project, \
                 mock.patch("pipeline.tick.inventory.collect_publications"), \
-                mock.patch("pipeline.reconcile.provisioning_pass", return_value=None), \
+                mock.patch("pipeline.reconcile.provisioning_pass", return_value={}), \
                 mock.patch("pipeline.reconcile.effects_pass", return_value={}), \
                 mock.patch("pipeline.collect.intake_issues", return_value=[]), \
                 mock.patch("pipeline.collect.tracking_issues", return_value={}), \

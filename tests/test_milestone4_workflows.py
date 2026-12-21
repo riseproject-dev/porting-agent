@@ -48,10 +48,10 @@ class TestAgentWorkflowContracts(unittest.TestCase):
             ]
             self.assertEqual(len(setup), 1)
 
-    def test_the_runs_in_flight_are_capped_by_the_policy(self):
-        """The controller counts the planner and worker runs in flight against
-        `concurrency.coding_workers` before it launches another."""
-        self.assertEqual(load_policy()["concurrency"]["coding_workers"], 16)
+    def test_no_cap_on_the_runs_in_flight(self):
+        """The controller launches every committed task: only the runners
+        bound how many planner and worker runs execute at once."""
+        self.assertNotIn("concurrency", load_policy())
         self.assertFalse((WORKFLOWS / "dispatcher.md").exists())
         self.assertFalse((WORKFLOWS / "dispatcher.lock.yml").exists())
 

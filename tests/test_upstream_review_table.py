@@ -104,9 +104,10 @@ def tick(rec, publications=(), *, verdict="pending", pr=None, branch=SHA_A, feed
                        side_effect=lambda _api, _repo, tag, _sha: (contains or {}).get(tag)), \
             mock.patch("pipeline.observe_ci.collect.release_contains",
                        side_effect=lambda _api, _repo, version, _sha: (contains or {}).get(version)), \
-            contextlib.redirect_stderr(io.StringIO()):
+            contextlib.redirect_stderr(io.StringIO()), \
+            (contextlib.nullcontext() if slots else helpers.no_allocation()):
         out = reconcile.tick(helpers.NoReadApi(), snapshot,
-                             policy=POLICY if slots else helpers.without_slots(POLICY), now=now,
+                             policy=POLICY, now=now,
                              publications=list(publications), comments=list(comments),
                              observe=True,
                              task_runs=[])

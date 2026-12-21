@@ -44,6 +44,7 @@ from pipeline import (
 from pipeline.common import CONTROL_REPO
 from pipeline.steps import decide as controller
 from scripts import ci_rerun, submission
+from tests import helpers
 from tests.helpers import OWNER, STRANGER, description, policy, refusal, steering_list, take
 from tests.test_live_submission_gate import (
     CI_EVIDENCE,
@@ -1267,12 +1268,11 @@ class TestFailedCalls(unittest.TestCase):
         self.assertEqual(world.kinds(out), ["park_contribution"])
 
 
-class TestSubmitWithoutAFreeSlot(unittest.TestCase):
-    def test_the_approval_is_recorded_and_the_rewrite_waits_for_a_slot(self):
-        busy = policy()
-        busy["concurrency"] = dict(busy["concurrency"], coding_workers=0)
-        world = World(p=busy)
-        out = world.tick(at(0), comments=[comment(SUBMIT)])
+class TestSubmitWithoutAnAllocation(unittest.TestCase):
+    def test_the_approval_is_recorded_and_the_rewrite_waits_for_the_allocation(self):
+        world = World()
+        with helpers.no_allocation():
+            out = world.tick(at(0), comments=[comment(SUBMIT)])
         self.assertEqual(world.kinds(out), ["submit_upstream"])
         self.assertEqual(world.state, REWRITE_DUE)
         self.assertEqual(world.record["handoff_approval"]["evidence_ids"], [CI_EVIDENCE, PLAN])
@@ -1280,7 +1280,6 @@ class TestSubmitWithoutAFreeSlot(unittest.TestCase):
         self.assertIsNone(effects.due(world.record, world.policy, at(1),
                                       evidence=world.evidence))
         self.assertEqual((out.report["requested_effects"], out.report["effects"]), ([], []))
-        world.policy = policy()
         out = world.tick(at(1))
         self.assertEqual(world.kinds(out), ["request_submission_rewrite"])
         self.assertEqual(world.state, REWRITE_STATE)

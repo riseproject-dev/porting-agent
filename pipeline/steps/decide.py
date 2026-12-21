@@ -63,7 +63,6 @@ class Inputs:
     # resume and the restart that depend on it.
     upstream_pr_observations: dict[str, dict] = field(default_factory=dict)
     acceptances: dict[int, int] = field(default_factory=dict)     # issue id -> accepting actor id
-    requests_today: dict[int, int] = field(default_factory=dict)  # actor id -> count
     # The task ids (``active_task.dedupe_key``) of a task that returned a
     # Result in this tick or that has a run already. Such a task is never
     # launched again: a task allocated under one takes `allocate_task_retry`
@@ -151,16 +150,17 @@ ALLOCATIONS = {
     lifecycle.SUBMISSION_PREPARING: ("request_submission_rewrite",),
     "upstream_review.fix_needed": ("request_upstream_revision", "request_review_revision"),
 }
-# The rows taken instead when a budget of that task is exhausted. They need no
-# worker slot and are taken as soon as their guard holds.
+# The rows taken instead when a budget of that task is exhausted, as soon as
+# their guard holds.
 EXHAUSTIONS = {
     "planning.idle": ("exhaust_task_total", "exhaust_failed_tasks"),
     "development.fix_needed": ("exhaust_task_total", "exhaust_failed_tasks"),
     lifecycle.SUBMISSION_PREPARING: ("exhaust_task_total",),
     "upstream_review.fix_needed": ("exhaust_task_total", "exhaust_failed_tasks"),
 }
-# The facts the controller establishes for an allocation it is about to take.
-ALLOCATION_FACTS = frozenset({"worker_slot_free"})
+# The facts the controller establishes for an allocation it is about to take:
+# none, since no cap applies to the tasks in flight.
+ALLOCATION_FACTS: frozenset[str] = frozenset()
 
 
 def task_for(verb: str, record: dict) -> str:
@@ -434,7 +434,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
     contributions this tick does not process: nothing
     is staged or requested for them, and a command on their tracking issue
     is left unconsumed for the next tick. They still count as existing
-    contributions (worker slots, one active contribution per upstream).
+    contributions.
     Every step that works on one contribution runs in an
     ``isolation.contribution`` block."""
     res = TickResult()
@@ -447,8 +447,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
 
     # 1. Intake first, so a command posted on a brand-new request applies to it.
     parked = [p["upstream"]["full_name"] for p in projects.values() if p.get("parked")]
-    active = {c["upstream"]["full_name"]: c["contribution_id"] for c in by_id.values()
-              if c["phase"] not in lifecycle.TERMINAL}
     known = [c["tracking_issue"]["id"] for c in by_id.values()]
     for issue in inputs.issues:
         if issue.get("id") in known:
@@ -467,8 +465,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             continue
         decision, detail = intake.admission_decision(
             req, accepted_by=inputs.acceptances.get(req.issue_id), policy=policy,
-            active_by_upstream=active, parked_upstreams=parked, known_issue_ids=known,
-            requests_today_by_actor=inputs.requests_today.get(req.actor_id, 0))
+            parked_upstreams=parked, known_issue_ids=known)
         rep["intake"].append({"issue": req.issue_number, "decision": decision, "detail": detail})
         if decision != "accept":
             continue
@@ -492,7 +489,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             distributions=list(req.distributions), base_ref=req.target_branch,
             policy_id=policy["policy_version"], now=now)
         by_id[cid] = rec
-        active[req.upstream] = cid
         known.append(req.issue_id)
         res.stage("contributions", rec)
         res.stage("events", {"schema_version": 1, "contribution_id": cid, "sequence": 0, "at": now,
@@ -540,7 +536,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                 case engine.Bug(refused):
                     raise engine.TransitionRefused(refused, ("decide", "tick"))
             by_id[cid] = changed
-            active.pop(c["upstream"]["full_name"], None)
             res.stage("contributions", changed)
             res.stage("events", out.event)
             project = projects.get(c["project_id"])
@@ -569,7 +564,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                 case engine.Bug(refused):
                     raise engine.TransitionRefused(refused, ("decide", "tick"))
             by_id[cid] = changed
-            active.pop(c["upstream"]["full_name"], None)
             res.stage("contributions", changed)
             res.stage("events", out.event)
             project = projects.get(c["project_id"])
@@ -725,7 +719,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
         with isolation.contribution(cid, "effect"):
             _effect_waits(by_id[cid], inputs, by_id, res, now, policy, evidence or {})
 
-    # 8-10. Select bounded work within the worker slots. In a
+    # 8-10. Select the work that is due. In a
     # state of the table, a task is allocated by the row the table names for
     # it, and an exhausted budget takes its exhaustion row instead.
     evidence = evidence or {}
@@ -789,7 +783,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             exhaustions = EXHAUSTIONS.get(state, ())
             if exhaustions:
                 # The exhaustion row of a spent budget is taken instead of
-                # the allocation; it needs no worker slot.
+                # the allocation.
                 match engine.dispatch(engine.try_apply_one_of(
                         due, exhaustions, policy=policy, now=now, ci_evidence=ci, cause_id=f"tick-r{due['revision']}",
                         prepare=lambda verb, due=due, ci=ci: _exhaustion_kwargs(
@@ -832,17 +826,24 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             kind = task_for(verb, due)
             candidates.append((PRIORITY[kind], c["updated_at"], kind, c, verb))
     candidates.sort(key=lambda x: (x[0], x[1]))
-    slots = policy["concurrency"]["coding_workers"] - sum(
-        1 for c in by_id.values()
-        if c.get("active_task") or c["activity"] == "agent_running")
+    allocate(candidates, skip=skip, evidence=evidence, inputs=inputs, now=now, policy=policy,
+             res=res, by_id=by_id)
+
+    if policy["read_only"]:
+        rep["note"] = "read-only: requested effects are reported, not executed"
+    return res
+
+
+def allocate(candidates: list, *, skip: frozenset[str], evidence: dict, inputs: Inputs,
+             now: str, policy: dict, res: TickResult, by_id: dict) -> None:
+    """Allocate the task of every candidate (``(priority, updated_at, kind,
+    record, verb)``, in that order) by the row the table names for it. No cap
+    applies: every due task is allocated in the tick it is due."""
+    rep = res.report
     for _p, _t, kind, c, verb in candidates:
         if c["contribution_id"] in skip:
             continue
         with isolation.contribution(c["contribution_id"], "task_selection"):
-            if slots <= 0:
-                rep["deferred"].append({"contribution": c["contribution_id"], "why": "no worker slot"})
-                continue
-            slots -= 1
             claimed = c
             ci = evidence.get(claimed.get("last_ci_evidence_id") or "")
             cluster = engine.recorded_failing_job(claimed, ci)[1]
@@ -853,7 +854,7 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
                 facts=ALLOCATION_FACTS,
                 values={"active_task": request}, ci_evidence=ci,
                 details={"task": kind, "work": request["dedupe_key"],
-                         **({"cluster": cluster} if cluster else {})}), ("decide", "tick")))
+                         **({"cluster": cluster} if cluster else {})}), ("decide", "allocate")))
             # Only the rows that request patch or revision task carry the
             # pending feedback (`active_task.feedback_evidence_ids`); a
             # planning task carries none and keeps it pending. The submission
@@ -873,7 +874,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             claimed = _retry_spent_task(claimed, inputs, res, policy)
             by_id[c["contribution_id"]] = claimed
             if not claimed.get("active_task"):
-                slots += 1
                 continue
             aw = claimed["active_task"]
             work = {
@@ -889,10 +889,6 @@ def tick(*, contributions: dict[str, dict], consumed: dict[int, dict],
             }
             res.requested_effects.append(work)
             rep["selected"].append({"contribution": c["contribution_id"], "task": kind})
-
-    if policy["read_only"]:
-        rep["note"] = "read-only: requested effects are reported, not executed"
-    return res
 
 
 def terminal_task(c: dict, aw: dict, run_state: str, *, now: datetime,
@@ -1074,10 +1070,9 @@ def _exhaustion_values(record: dict, verb: str, ci: dict | None, policy: dict,
 def _due_allocation(due: dict, allocations: tuple[str, ...], facts: frozenset, ci: dict | None,
                     inputs: Inputs, policy: dict,
                     now: str) -> tuple[str | None, str | None, dict | None]:
-    """The row that allocates the task due in this state once a worker slot
-    is free, or why none applies, and the record after it:
-    evaluated here (nothing is staged), and taken by the selection once the
-    slot is assigned."""
+    """The row that allocates the task due in this state, or why none
+    applies, and the record after it: evaluated here (nothing is staged),
+    and taken by the allocation."""
     match engine.dispatch(engine.try_apply_one_of(
             due, allocations, policy=policy, now=now, facts=facts, ci_evidence=ci,
             prepare=lambda verb: {"values": {"active_task": _task_request(

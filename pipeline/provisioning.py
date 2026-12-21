@@ -119,17 +119,6 @@ def refusal(record: dict, policy: dict) -> str | None:
     return None
 
 
-def select(records, policy: dict) -> dict | None:
-    """The one request a controller pass provisions: the fork token is
-    minted for one fork, so one request per pass. The request with the fewest
-    failed passes goes first, then the oldest, so one that keeps failing does
-    not hold the others back."""
-    due = [r for r in records if refusal(r, policy) is None]
-    return min(due, key=lambda r: (int(((r.get("budget") or {}).get("github_failures") or {}).get("count", 0)),
-                                   r.get("created_at") or "", r["contribution_id"]),
-               default=None)
-
-
 def fork_name(record: dict) -> str:
     """The fork the record names, else the fork of its upstream in the fork
     organization. A fork keeps its name when the upstream is renamed."""
@@ -306,19 +295,18 @@ def populated(reader, plan: dict, fork: dict) -> bool:
     return True
 
 
-def create_or_reuse(reader, creator, plan: dict, *, sleep=time.sleep) -> dict:
-    """Create the fork (`POST /repos/{upstream}/forks`) and wait within a
-    bound until it answers with its git data (``populated``), or reuse the
-    matching one. A fork that is not readable within the bound is not a
-    definite failure: the next pass finds and reuses it. A fork found here is
-    not waited for: when its git data is not readable, the next pass reads
-    it again."""
+def start(reader, creator, plan: dict) -> tuple[dict, bool]:
+    """Reuse the matching fork, or create it (`POST /repos/{upstream}/forks`)
+    without waiting for it. Returns the plan and whether the fork was just
+    created, so its git data is still to be waited for (``wait_for_forks``).
+    A fork found here is not waited for: when its git data is not readable,
+    the next pass reads it again."""
     existing = _existing_fork(reader, plan)
     if existing is not None:
         check_fork(existing, plan)
         if not populated(reader, plan, existing):
             raise ProvisionUnconfirmed("the git data of the fork is not readable yet")
-        return dict(plan, fork_id=existing["id"], created=False)
+        return dict(plan, fork_id=existing["id"], created=False), False
     if not plan["create"] or creator is None:
         raise ProvisionError("fork disappeared; not authorized to recreate it",
                              failure="fork_mismatch")
@@ -326,16 +314,48 @@ def create_or_reuse(reader, creator, plan: dict, *, sleep=time.sleep) -> dict:
     result = creator.write("POST", f"/repos/{plan['upstream']}/forks",
                            {"organization": FORK_ORG, "name": plan["fork_name"], "default_branch_only": False})
     check_fork(result, plan)
+    return dict(plan, fork_id=result["id"], created=True), True
+
+
+def wait_for_forks(reader, plans: list[dict], *, sleep=time.sleep
+                   ) -> dict[str, BaseException | None]:
+    """Wait, within one bound for all of them (``FORK_WAIT_SECONDS``), until
+    every fork of ``plans`` that was just created answers with its git data
+    (``populated``). Returns, by fork, ``None`` once it answers, or the error
+    that ends its wait: a fork that is not readable within the bound is not
+    a definite failure, and the next pass finds and reuses it."""
+    done: dict[str, BaseException | None] = {}
     for attempt in range(FORK_POLL_ATTEMPTS):
+        waiting = [plan for plan in plans if plan["fork"] not in done]
+        if not waiting:
+            break
         if attempt:
             sleep(FORK_POLL_SECONDS)
-        found = _existing_fork(reader, plan)
-        if found is not None:
-            check_fork(found, dict(plan, fork_id=result["id"]))
-            if populated(reader, plan, found):
-                return dict(plan, fork_id=found["id"], created=True)
-    raise ProvisionUnconfirmed("the fork did not answer with its git data within the bound "
-                               "after its creation")
+        for plan in waiting:
+            name = plan["fork"]
+            try:
+                found = _existing_fork(reader, plan)
+                if found is not None:
+                    check_fork(found, plan)
+                    if populated(reader, plan, found):
+                        done[name] = None
+            except Exception as error:  # the error is the outcome of that fork
+                done[name] = error
+    for plan in plans:
+        done.setdefault(plan["fork"], ProvisionUnconfirmed(
+            "the fork did not answer with its git data within the bound after its creation"))
+    return done
+
+
+def create_or_reuse(reader, creator, plan: dict, *, sleep=time.sleep) -> dict:
+    """Create the fork and wait within the bound until it answers with its
+    git data, or reuse the matching one (``start``, ``wait_for_forks``)."""
+    plan, created = start(reader, creator, plan)
+    if created:
+        error = wait_for_forks(reader, [plan], sleep=sleep)[plan["fork"]]
+        if error is not None:
+            raise error
+    return plan
 
 
 def _literal_false(value) -> bool:
@@ -869,32 +889,72 @@ FORK_PERMISSIONS = {"contents": "write", "workflows": "write", "actions": "write
                     "administration": "write"}
 
 
-def run(reader, records, policy: dict, mint) -> dict | None:
-    """The provisioning pass of a controller run: select the one request
-    that is due, create its fork when it is absent and wait for its git
-    data, set the fork up and put the development branch at the base commit. Returns the outcome the controller folds,
-    or ``None`` when no request is due or nothing was attempted.
+def run(reader, records, policy: dict, mint, *, sleep=time.sleep) -> dict[str, dict]:
+    """The provisioning pass of a controller run, for every request that is
+    due, oldest first: create its fork when it is absent, set the fork up and
+    put the development branch at the base commit. The forks the pass
+    creates are created first and waited for together, within one bound
+    (``wait_for_forks``). Returns the outcome the controller folds for each
+    request, by contribution; a request for which nothing was attempted has
+    none.
 
-    ``mint(permissions, repositories)`` mints the App token of a step, once.
+    Two requests of one pass never develop on the same fork: the later one
+    is left for the next pass, which finds the fork used by the first
+    (``branch_user``).
+
+    ``mint(permissions, repositories)`` mints an App token, once: the
+    creation token once for the pass, and the token of each fork once.
     A token that cannot be minted (``app_token.MintError``) is no outcome:
     it leaves the pass and fails the controller run."""
-    record = select(records, policy)
-    if record is None:
-        return None
-    plan = {"contribution_id": record["contribution_id"], "revision": record["revision"],
-            "base_sha": record["upstream"]["base_sha"]}
-    try:
-        plan = preflight(reader, record, policy)
-        if not plan["recorded"]:
-            creator = WriteApi(mint(CREATION_PERMISSIONS, None)) if plan["create"] else None
-            plan = create_or_reuse(reader, creator, plan)
-            plan["used_by"] = branch_user(plan["fork"], plan["contribution_id"], records)
-        done = initialize(WriteApi(mint(FORK_PERMISSIONS, [plan["fork_name"]])), plan)
-    except app_token.MintError:
-        raise
-    except collect.DryRun as error:
-        # A dry run stopped the pass at its first write: nothing was sent.
-        return outcome(plan, "dry_run", error=error)
-    except Exception as error:  # every other failure is an outcome
-        return failure_outcome(plan, error)
-    return outcome(done, "provisioned")
+    records = list(records)
+    due = sorted((r for r in records if refusal(r, policy) is None),
+                 key=lambda r: (r.get("created_at") or "", r["contribution_id"]))
+    outcomes: dict[str, dict] = {}
+    started: list[tuple[dict, bool]] = []
+    claimed: set[str] = set()
+    # The creation token names no repository: one serves every fork the pass
+    # creates, and it is minted once, when the first is created.
+    creation = None
+
+    def failed(plan, error):
+        if isinstance(error, collect.DryRun):
+            # A dry run stopped the request at its first write: nothing was sent.
+            outcomes[plan["contribution_id"]] = outcome(plan, "dry_run", error=error)
+            return
+        result = failure_outcome(plan, error)
+        if result is not None:
+            outcomes[plan["contribution_id"]] = result
+
+    for record in due:
+        plan = {"contribution_id": record["contribution_id"], "revision": record["revision"],
+                "base_sha": record["upstream"]["base_sha"]}
+        try:
+            plan = preflight(reader, record, policy)
+            if plan["fork"].lower() in claimed:
+                continue
+            claimed.add(plan["fork"].lower())
+            created = False
+            if not plan["recorded"]:
+                if plan["create"] and creation is None:
+                    creation = WriteApi(mint(CREATION_PERMISSIONS, None))
+                plan, created = start(reader, creation if plan["create"] else None, plan)
+                plan["used_by"] = branch_user(plan["fork"], plan["contribution_id"], records)
+        except app_token.MintError:
+            raise
+        except Exception as error:  # every other failure is an outcome
+            failed(plan, error)
+            continue
+        started.append((plan, created))
+    waited = wait_for_forks(reader, [plan for plan, created in started if created], sleep=sleep)
+    for plan, created in started:
+        try:
+            if created and waited[plan["fork"]] is not None:
+                raise waited[plan["fork"]]
+            done = initialize(WriteApi(mint(FORK_PERMISSIONS, [plan["fork_name"]])), plan)
+        except app_token.MintError:
+            raise
+        except Exception as error:  # every other failure is an outcome
+            failed(plan, error)
+            continue
+        outcomes[plan["contribution_id"]] = outcome(done, "provisioned")
+    return outcomes

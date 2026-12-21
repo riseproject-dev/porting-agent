@@ -20,7 +20,6 @@ from pipeline import (
     triggers,
 )
 from pipeline.steps import decide as controller
-from tests import helpers
 from tests.helpers import (
     NOW,
     OWNER,
@@ -1060,13 +1059,8 @@ class TestTick(unittest.TestCase):
         self.assertEqual(res.requested_effects, [])
         self.assertTrue(any(k == "contributions" and r["paused"] for k, r in res.staged))
 
-    def test_repair_selected_with_a_worker_slot(self):
+    def test_repair_selected(self):
         rec = contribution(activity="fix_needed")
-        none = controller.tick(contributions={"a": rec}, consumed={}, projects={},
-                               policy=helpers.without_slots(policy()),
-                               inputs=controller.Inputs(now=T))
-        self.assertEqual(none.requested_effects, [])
-        self.assertEqual(none.report["deferred"][0]["why"], "no worker slot")
         res = controller.tick(contributions={"a": rec}, consumed={}, projects={},
                               policy=policy(), inputs=controller.Inputs(now=T))
         self.assertEqual(len(res.requested_effects), 1)

@@ -31,8 +31,8 @@ def due(n: int) -> dict:
 
 
 class TestParallelTasks(unittest.TestCase):
-    def test_the_cap_on_runs_in_flight_is_the_policy(self):
-        self.assertEqual(load_policy()["concurrency"]["coding_workers"], 16)
+    def test_no_cap_on_runs_in_flight_is_in_the_policy(self):
+        self.assertNotIn("concurrency", load_policy())
 
     def test_two_contributions_due_together_get_a_run_each_and_both_fold(self):
         pol = policy(read_only=False)

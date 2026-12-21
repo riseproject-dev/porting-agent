@@ -157,7 +157,7 @@ flowchart TB
 
 Whether lack of capacity is an activity.
 
-**Decision.** It is not. There is no `waiting_capacity` state or flag: the contribution stays in its state while a guard such as a free worker slot does not hold, and the status page shows the unmet guard. No runner queue is a guard: the planner and the worker run on GitHub-hosted runners.
+**Decision.** It is not. There is no `waiting_capacity` state or flag: the contribution stays in its state while a guard such as a bound upstream identity does not hold, and the status page shows the unmet guard. No cap applies to the tasks in flight. No runner queue is a guard: the planner and the worker run on GitHub-hosted runners.
 
 ```mermaid
 flowchart TB
@@ -1363,7 +1363,7 @@ flowchart TB
 
 When does a request in `queued.idle` take `begin_provisioning`, when does planning begin, and can the request still be withdrawn while it waits?
 
-**Decision.** `begin_provisioning` is taken in the first tick that processes the bound request while it is not paused. A later pass creates the fork from `queued.provisioning`, and `provision_fork` leads to `planning.idle` whether or not a worker slot is free, never in the commit that allocates the task: `dispatch_planning` or `exhaust_task_total` is taken from `planning.idle` in a later tick, as decision 14 states. A request that waits for a worker slot waits in `planning.idle`, where `withdraw_request` applies with the same guards as before planning (intake label removed, no task requested, no plan, no refresh recorded), so removing the intake label still withdraws it; the fork it got is left as it is. This completes decision 14.
+**Decision.** `begin_provisioning` is taken in the first tick that processes the bound request while it is not paused. A later pass creates the fork from `queued.provisioning`, and `provision_fork` leads to `planning.idle`, never in the commit that allocates the task: `dispatch_planning` or `exhaust_task_total` is taken from `planning.idle` in a later tick, as decision 14 states. A request that waits for its planning task waits in `planning.idle`, where `withdraw_request` applies with the same guards as before planning (intake label removed, no task requested, no plan, no refresh recorded), so removing the intake label still withdraws it; the fork it got is left as it is. This completes decision 14.
 
 ```mermaid
 flowchart TB
@@ -1583,7 +1583,7 @@ flowchart TB
 
 How are the runs of several tasks launched when several contributions have a task due?
 
-**Decision.** The controller launches the run of every task whose task file is committed, oldest request first, while fewer than `concurrency.coding_workers` planner and worker runs are in flight: the runs the listing shows as not completed, and the launched tasks whose run is not listed yet. A task left out by the cap waits, without a row or a charge, and is launched by a later tick once a run ends. No row or budget changes; the launch is recorded in `active_task.launched_at`.
+**Decision.** The controller launches the run of every task whose task file is committed, oldest request first, whatever the number of runs in flight: only the runners bound how many run at once. No row or budget changes; the launch is recorded in `active_task.launched_at`.
 
 ```mermaid
 flowchart TB
@@ -1636,7 +1636,7 @@ flowchart TB
 
 How many tasks may be in flight at once?
 
-**Decision.** `concurrency.coding_workers` was 1, so one task ran at a time across all contributions. It is now 16, so the controller allocates every contribution that is due, one task each, launches one run per task, and their Results fold in the same tick. The controller counts the planner and worker runs in flight against it before it launches another, and the runners bound how many run at once. One task per contribution, one writer per fork and the one fast-forward state commit do not change. No row, budget, or record field changes.
+**Decision.** No cap applies to the tasks in flight: the controller allocates every contribution that is due, one task each, launches one run per task, and their Results fold in the same tick. Only the runners bound how many runs execute at once. One task per contribution, one writer per fork and the one fast-forward state commit do not change. No row, budget, or record field changes.
 
 ```mermaid
 flowchart TB
@@ -2709,7 +2709,7 @@ flowchart TB
 
 What the approval of the submission records, and when the rewrite task is allocated.
 
-**Change.** `submit_upstream` records `handoff_approval` (command, actor, exact revision and head, and `evidence_ids`: the CI evidence, then the plan the approval saw) and clears the pending action. The rewrite task is allocated in `handoff.preparing` by `request_submission_rewrite` in the same tick when a worker slot is free, and in a later tick otherwise.
+**Change.** `submit_upstream` records `handoff_approval` (command, actor, exact revision and head, and `evidence_ids`: the CI evidence, then the plan the approval saw) and clears the pending action. The rewrite task is allocated in `handoff.preparing` by `request_submission_rewrite` in the same tick.
 
 ```mermaid
 flowchart TB

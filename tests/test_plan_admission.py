@@ -25,6 +25,7 @@ from pipeline import (
     status_ledger,
     tasks,
 )
+from tests import helpers
 from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
 
 POLICY = policy(read_only=False)
@@ -600,7 +601,7 @@ class TestOverrideEndToEnd(unittest.TestCase):
         snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
         out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments), observe=False,
-                             task_runs=[], provision=provision,
+                             task_runs=[], provision=helpers.provisions(provision),
                              upstream_snapshots={"example/proj": SOURCE})
         staged = [r for kind, r in out.staged if kind == "contributions"]
         return (staged[-1] if staged else record), out

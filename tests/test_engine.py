@@ -471,7 +471,7 @@ class TestTableDecisions(unittest.TestCase):
     """Pending feedback, the review rows of the gate, rerun counts per head,
     and the budgets a task request charges."""
 
-    FACTS = {"worker_slot_free"}
+    FACTS = frozenset()
 
     def fix_needed(self, **fields):
         return contribution(phase="development", activity="fix_needed", **fields)
@@ -783,7 +783,7 @@ class TestTableDecisions(unittest.TestCase):
         rec = contribution(phase="upstream_review", activity="fix_needed",
                            upstream_pr=copy.deepcopy(SAMPLE["upstream_pr"]),
                            pending_feedback_evidence_ids=["review-1"])
-        facts = {"worker_slot_free"}
+        facts = frozenset()
         args = dict(policy=POLICY, now=NOW, facts=facts,
                     values={"active_task": dict(SAMPLE["active_task"])})
         self.assertFalse(take(rec, "request_upstream_revision", **args).accepted)
@@ -907,7 +907,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
             fix = contribution(phase="development", activity="fix_needed")
             take(
                 fix, "request_patch", policy=POLICY, now=NOW,
-                facts={"worker_slot_free"},
+                facts=frozenset(),
                 values={"active_task": dict(SAMPLE["active_task"]),
                         lc.TASK_FEEDBACK: ["review-1"]})
         with self.assertRaises(lc.TransitionError):
@@ -921,7 +921,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
             with self.subTest(missing=missing):
                 unbound = dict(rec, upstream=dict(rec["upstream"], **{missing: None}))
                 out = take(unbound, "dispatch_planning", policy=POLICY,
-                                              now=NOW, facts={"worker_slot_free"},
+                                              now=NOW, facts=frozenset(),
                                               values={"active_task": work})
                 self.assertFalse(out.accepted)
                 self.assertEqual(out.reason,
@@ -932,14 +932,14 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         rec = contribution(phase="planning", activity="idle")
         work = dict(SAMPLE["active_task"])
         out = take(rec, "dispatch_planning", policy=POLICY, now=NOW,
-                                      facts={"worker_slot_free"}, values={"active_task": work})
+                                      facts=frozenset(), values={"active_task": work})
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.record["budget"]["attempts_used"], 1)
         self.assertEqual(out.event["details"]["charged"], ["task_total"])
         self.assertEqual(out.charged, ())
         spent = dict(rec, budget=dict(rec["budget"], attempts_used=lc.budget_limit("task_total", POLICY)))
         refused = take(spent, "dispatch_planning", policy=POLICY, now=NOW,
-                                          facts={"worker_slot_free"}, values={"active_task": work})
+                                          facts=frozenset(), values={"active_task": work})
         self.assertEqual((refused.accepted, refused.reason), (False, "task_total is exhausted"))
         waiting = take(spent, "exhaust_task_total", policy=POLICY, now=NOW)
         self.assertEqual(engine.state_key(waiting.record), "planning.waiting_human")

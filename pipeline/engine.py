@@ -26,7 +26,7 @@ table row states and nothing else:
 
 A guard is either a *record* predicate, decided from the record, the policy,
 the time and the command, or a *fact*: something only the caller can observe
-(a CI verdict, a receipt, a free worker slot). The caller asserts a fact by
+(a CI verdict, a receipt, a read-back). The caller asserts a fact by
 name; a fact that is not asserted does not hold, so a transition is refused
 unless every guard is established. The engine never performs remote effects.
 
@@ -919,7 +919,6 @@ def _development_proposal_rejected(ctx: Context) -> str | None:
 # Facts: guards only the caller can observe. The name is what the caller
 # asserts in ``facts``.
 for _guard, _name in (
-    ("worker slot free", "worker_slot_free"),
     (lc.PIPELINE_CHANGED, "pipeline_changed_since_pause"),
     ("intake label removed", "intake_label_removed"),
     ("the tracking issue is deleted", "tracking_issue_deleted"),
@@ -2222,7 +2221,7 @@ handles("decide", "_fold_provisioning", "record_provisioning_failure", D_TICK,
         BUDGET_EXHAUSTED=TAKE("exhaust_github_failures"))
 handles("decide", "_fold_provisioning",
         ("require_provisioning_intervention", "exhaust_github_failures"), D_TICK)
-handles("decide", "tick",
+handles("decide", "allocate",
         ("dispatch_planning", "request_repair", "request_patch",
          "request_submission_rewrite",
          "request_upstream_revision", "request_review_revision"), _ALL_BUG)

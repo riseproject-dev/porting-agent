@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from pipeline import app_token, effects, provisioning, reconcile, status_ledger, tokens
 from pipeline.common import CONTROL_REPO, FORK_ORG
+from tests import helpers
 from tests.helpers import NOW, SHA_B, SHA_C, contribution, policy
 from tests.test_provisioning import FORK, UP, Api, recorded, request
 
@@ -48,7 +49,10 @@ class Pass:
 
         with mock.patch.object(provisioning, "WriteApi", writer), \
                 mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "77"}):
-            self.outcome = provisioning.run(api, records, policy_, mint or default_mint)
+            self.outcomes = provisioning.run(api, records, policy_, mint or default_mint,
+                                             sleep=lambda _s: None)
+        # The outcome of the one request of a pass over one request.
+        self.outcome = next(iter(self.outcomes.values()), None)
 
 
 class TestRun(unittest.TestCase):
@@ -85,12 +89,47 @@ class TestRun(unittest.TestCase):
         self.assertEqual([repositories for _p, repositories in done.mints], [["proj"]])
         self.assertFalse(any(p.endswith("/forks") for _m, p, _b in api.writes))
 
-    def test_one_request_a_pass_the_least_failed_first(self):
-        failing = request(contribution_id="a--a/1")
-        failing["budget"] = dict(failing["budget"], github_failures=dict(
-            failing["budget"]["github_failures"], count=2))
-        done = Pass(Api(), failing, request())
-        self.assertEqual(done.outcome["contribution_id"], request()["contribution_id"])
+    def test_every_due_request_is_provisioned_in_one_pass(self):
+        """No request waits for another: the pass provisions each due one,
+        and mints the fork token of each."""
+        records = [request(contribution_id=f"p{n}--proj/{n}") for n in (1, 2, 3)]
+
+        def preflight(_api, record, _policy):
+            n = record["contribution_id"][1]
+            return {"contribution_id": record["contribution_id"], "revision": record["revision"],
+                    "base_sha": SHA_C, "fork": f"org/proj{n}", "fork_name": f"proj{n}",
+                    "recorded": False, "create": n != "1"}
+
+        created = []
+
+        def start(_reader, creator, plan):
+            created.append((plan["fork"], creator is not None))
+            return dict(plan, created=plan["create"]), plan["create"]
+
+        waited = []
+
+        def wait(_reader, plans, sleep):
+            waited.append([plan["fork"] for plan in plans])
+            return {plan["fork"]: None for plan in plans}
+
+        with mock.patch.multiple(provisioning, preflight=preflight, start=start,
+                                 wait_for_forks=wait, initialize=lambda _api, plan: plan):
+            done = Pass(Api(), *records)
+        self.assertEqual(set(done.outcomes), {r["contribution_id"] for r in records})
+        self.assertEqual({o["status"] for o in done.outcomes.values()}, {"provisioned"})
+        # The forks it creates are waited for together, once.
+        self.assertEqual(created, [("org/proj1", False), ("org/proj2", True), ("org/proj3", True)])
+        self.assertEqual(waited, [["org/proj2", "org/proj3"]])
+        # One creation token serves the pass; each fork has its own token.
+        self.assertEqual([repositories for _p, repositories in done.mints],
+                         [None, ["proj1"], ["proj2"], ["proj3"]])
+
+    def test_two_requests_of_one_pass_never_share_a_fork(self):
+        """The later request of the same upstream is left for the next pass,
+        which finds the fork used by the first (``branch_user``)."""
+        later = dict(request(contribution_id="example--proj/99"), created_at="2026-12-01T00:00:00+00:00")
+        done = Pass(Api(), request(), later)
+        self.assertEqual(list(done.outcomes), [request()["contribution_id"]])
         self.assertEqual(len(done.mints), 1)
 
     def test_a_clash_is_a_definite_outcome_and_mints_nothing(self):
@@ -148,7 +187,7 @@ class TestRun(unittest.TestCase):
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=done.outcome, observe=False)
+                                provision=helpers.provisions(done.outcome), observe=False)
         event = [r for k, r in result.staged if k == "events"][0]
         self.assertEqual((event["kind"], event["details"]["replaced_head"],
                           event["details"]["head"]), ("provision_fork", SHA_B, SHA_C))
@@ -210,7 +249,7 @@ class TestRun(unittest.TestCase):
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=outcome, observe=False)
+                                provision=helpers.provisions(outcome), observe=False)
         self.assertEqual([r["kind"] for k, r in result.staged if k == "events"][0], "provision_fork")
         final = [r for k, r in result.staged if k == "contributions"][-1]
         self.assertEqual((final["phase"], final["fork"]["name"], final["fork"]["head_sha"]),
@@ -225,7 +264,7 @@ class TestReconcilerPass(unittest.TestCase):
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.multiple(provisioning, **patches) if patches else mock.patch.dict({}):
             out = reconcile.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
-            return out, dict(os.environ)
+            return next(iter(out.values()), None), dict(os.environ)
 
     def test_the_tokens_are_minted_from_the_fork_organization_app_only(self):
         api = Api(exists=False)

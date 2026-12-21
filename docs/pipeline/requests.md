@@ -39,9 +39,11 @@ Two limits in `policy.yaml` apply:
 
 Intake creates a `queued` contribution from a parsed request only when all of these hold:
 
-- Its author is an authorized command actor (`command_authority.actor_ids` in `policy.yaml`), or an authorized actor added the `upstreaming-request` label to it. Until then the request waits for acceptance (`await_acceptance`), and an actor who files more than `intake.max_requests_per_actor_per_day` requests in a day is rate limited. Anyone else adding the label accepts nothing.
+- Its author is an authorized command actor (`command_authority.actor_ids` in `policy.yaml`), or an authorized actor added the `upstreaming-request` label to it. Until then the request waits for acceptance (`await_acceptance`). Anyone else adding the label accepts nothing.
 - The project is not parked. A new request cannot resume a parked project (decision `parked`). A parked project is restarted with `/upstreaming refresh` on its own tracking issue.
-- No live contribution (one that is not closed or released) exists for the same upstream repository. Otherwise the request is a duplicate of that contribution (decision `duplicate`, naming it). An issue that was already processed is also a duplicate.
+- The issue was not processed already. Otherwise the request is a duplicate (decision `duplicate`).
+
+A request for an upstream repository that another live contribution works on is admitted as a contribution of its own. Both develop on the one fork of that upstream in `riseproject-upstreaming`, so the fork provisioning of the later one waits for a human (`branch_conflict`) while the earlier one, neither parked nor closed, develops on the fork's `riscv64-dev`: park or close one of them, then resume the other.
 
 A request that is not admitted gets no contribution. Its decision and detail are recorded in the tick report's `intake` list.
 
@@ -101,7 +103,7 @@ The tracking issue shows the phase of the contribution, and the "Porting Agent" 
 
 ## Withdrawing a request
 
-Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, in `queued.provisioning`, or in `planning.idle` while it waits for a worker slot (no task, no plan and no refresh recorded). A fork the controller already created for it is left as it is. Once a task exists, or once a request waits for a human, for example in `queued.waiting_human` because its target branch is unavailable or its fork could not be provisioned, it is withdrawn by abandoning it:
+Removing the intake label withdraws a request only before it has requested any task: in `queued.idle`, in `queued.provisioning`, or in `planning.idle` before its planning task is allocated (no task, no plan and no refresh recorded). A fork the controller already created for it is left as it is. Once a task exists, or once a request waits for a human, for example in `queued.waiting_human` because its target branch is unavailable or its fork could not be provisioned, it is withdrawn by abandoning it:
 
 ```text
 /upstreaming abandon revision=N [reason="..."]

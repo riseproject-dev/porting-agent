@@ -129,9 +129,10 @@ def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_
             mock.patch("pipeline.observe_ci.collect.pypi_project", return_value=None), \
             mock.patch("pipeline.observe_ci.collect.github_releases", return_value=[]), \
             mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, verdict)), \
-            contextlib.redirect_stderr(io.StringIO()):
+            contextlib.redirect_stderr(io.StringIO()), \
+            (contextlib.nullcontext() if slots else helpers.no_allocation()):
         return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot,
-                              policy=policy if slots else helpers.without_slots(policy), now=now,
+                              policy=policy, now=now,
                               publications=list(publications), comments=list(comments),
                               observe=observe,
                               task_runs=[])
@@ -175,7 +176,7 @@ def stopped(phase, verb):
 class TestResultAfterTheWorkWasStopped(unittest.TestCase):
     def assert_recorded_only(self, record, name):
         pub = publication(record, name)
-        # Without a worker slot the tick requests no new task, so the record shows
+        # Without an allocation the tick requests no new task, so the record shows
         # exactly what the Result did to it.
         output = tick(record, [pub], slots=False)
         after = final(output, record)

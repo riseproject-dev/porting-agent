@@ -255,10 +255,8 @@ def task_launches(contributions: dict[str, dict], out: TickOutput, evidence: dic
     """Launch the run of every requested task that is not launched yet and
     whose history and task file are committed on ``origin/main``
     (``evidence`` is the committed evidence of the tick, and ``durable``
-    says that it is the evidence of ``origin/main``), oldest request first,
-    while a run slot is free: at most ``concurrency.coding_workers`` planner
-    and worker runs in flight, counted from ``runs`` (the runs that have not
-    completed) and the launched tasks whose run is not listed yet. A task
+    says that it is the evidence of ``origin/main``), oldest request first.
+    No cap applies to the runs in flight. A task
     file this tick stages is launched by a later tick, once its state commit
     is pushed. Each launch is recorded beside the rows (``task_launched``:
     ``active_task.launched_at``), and the tick launches the run before its
@@ -283,14 +281,7 @@ def task_launches(contributions: dict[str, dict], out: TickOutput, evidence: dic
                 "alert": "the planner and worker runs could not be listed: no task run is "
                          "launched in this tick"})
         return []
-    running = {r.get("name") for r in runs if r.get("status") != "completed"}
     listed = {r.get("name") for r in runs}
-    busy = set(running)
-    for c in latest.values():
-        aw = c.get("active_task") or {}
-        if aw.get("launched_at") and aw.get("dedupe_key") not in listed:
-            busy.add(aw["dedupe_key"])
-    slots = policy["concurrency"]["coding_workers"] - len(busy)
     launches: list[dict] = []
     waiting = sorted((c for c in latest.values()
                       if c["contribution_id"] not in skip and c.get("active_task")
@@ -308,13 +299,6 @@ def task_launches(contributions: dict[str, dict], out: TickOutput, evidence: dic
             if tasks.run_name(key) in listed:
                 # A run of this task exists: the task is never launched again.
                 continue
-            if slots <= 0:
-                out.report.setdefault("task_launch_deferred", []).append(
-                    {"contribution": c["contribution_id"], "work": key,
-                     "why": f"{len(busy)} task runs in flight, at the cap of "
-                            f"{policy['concurrency']['coding_workers']}"})
-                continue
-            slots -= 1
             launched = engine.record_beside(c, "task_launched", now=now,
                                             active_task=dict(c["active_task"], launched_at=now))
             contributions[next(k for k, v in contributions.items()
@@ -2155,14 +2139,15 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     if violations:
         out.report["invariant_violations"] = violations
 
-    # The outcome of the provisioning pass of this run, read back before the
-    # controller folds it for the request it names.
+    # The outcomes of the provisioning pass of this run, by contribution,
+    # each read back before the controller folds it for the request it names.
     provisions: dict[str, dict] = {}
-    if isinstance(provision, dict) and provision.get("contribution_id") in by_cid \
-            and provision["contribution_id"] not in skip:
-        cid = provision["contribution_id"]
+    for cid, made in sorted((provision or {}).items()):
+        if not isinstance(made, dict) or made.get("contribution_id") != cid \
+                or cid not in by_cid or cid in skip:
+            continue
         with isolation.contribution(cid, "provisioning_readback"):
-            provisions[cid] = read_provision(api, provision, contributions[by_cid[cid]])
+            provisions[cid] = read_provision(api, made, contributions[by_cid[cid]])
 
     # 1. Publication outcomes from finished workers. A development reset or an
     # infrastructure retry can leave multiple artifacts for the same immutable
@@ -2747,11 +2732,11 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
     return publications
 
 
-def provisioning_pass(api: collect.Api, snapshot, policy: dict, mint) -> dict | None:
+def provisioning_pass(api: collect.Api, snapshot, policy: dict, mint) -> dict[str, dict]:
     """The provisioning pass of this tick (``provisioning.run``): the
-    controller creates the fork and the development branch of one request in
-    `queued.provisioning`, with App tokens it mints itself from the fork
-    organization's App."""
+    controller creates the fork and the development branch of every request
+    in `queued.provisioning`, with App tokens it mints itself from the fork
+    organization's App. Returns the outcomes by contribution."""
     return provisioning.run(api, snapshot.contributions.values(), policy, mint)
 
 

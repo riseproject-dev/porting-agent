@@ -149,9 +149,10 @@ class TestCanonicalIssueBody(unittest.TestCase):
                     "base_sha": SHA_C,
                 }
             },
-            provision={"contribution_id": record["contribution_id"],
-                       "revision": record["revision"], "base_sha": SHA_C,
-                       "status": "provisioned", "failure": None},
+            provision={record["contribution_id"]: {
+                "contribution_id": record["contribution_id"],
+                "revision": record["revision"], "base_sha": SHA_C,
+                "status": "provisioned", "failure": None}},
         )
         requested = [r for kind, r in later.staged if kind == "contributions"][-1]
         self.assertEqual(requested["fork"], {

@@ -238,26 +238,23 @@ def parse_request(issue: dict, policy: dict) -> Request:
 
 
 def admission_decision(req: Request, *, accepted_by: int | None, policy: dict,
-                       active_by_upstream: dict[str, str], parked_upstreams: Iterable[str],
-                       known_issue_ids: Iterable[int], requests_today_by_actor: int) -> tuple[str, str | None]:
+                       parked_upstreams: Iterable[str],
+                       known_issue_ids: Iterable[int]) -> tuple[str, str | None]:
     """Decide what to do with a parsed request.
 
     Returns (decision, detail): ``accept`` (create a queued contribution),
     ``duplicate`` (link to the canonical contribution in detail), ``parked``
-    (link, never resume), ``await_acceptance``, or ``rate_limited``.
+    (link, never resume), or ``await_acceptance``. A request for an upstream
+    that another contribution works on is accepted too: it is its own
+    contribution.
     """
     if req.issue_id in set(known_issue_ids):
         return "duplicate", "issue already processed"
     key = req.upstream.lower()
     if key in {u.lower() for u in parked_upstreams}:
         return "parked", "the project is parked; a new request cannot restart it"
-    active = {k.lower(): v for k, v in active_by_upstream.items()}
-    if key in active:
-        return "duplicate", active[key]
     authority = set(policy["command_authority"]["actor_ids"])
     if req.actor_id not in authority and accepted_by not in authority:
-        if requests_today_by_actor >= policy["intake"]["max_requests_per_actor_per_day"]:
-            return "rate_limited", None
         return "await_acceptance", "a RISE contributor must accept this request"
     return "accept", None
 

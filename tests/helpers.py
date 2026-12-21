@@ -134,11 +134,17 @@ def policy(**over):
     return p
 
 
-def without_slots(policy_: dict) -> dict:
-    """``policy_`` with no worker slot: a tick allocates no task."""
-    p = copy.deepcopy(policy_)
-    p["concurrency"] = dict(p["concurrency"], coding_workers=0)
-    return p
+def provisions(outcome: dict | None) -> dict[str, dict]:
+    """The outcomes of a provisioning pass, by contribution, that holds
+    ``outcome`` only."""
+    return {} if outcome is None else {outcome["contribution_id"]: outcome}
+
+
+def no_allocation():
+    """While it is entered, a tick allocates no task: everything else it
+    decides is unchanged."""
+    from unittest import mock
+    return mock.patch("pipeline.steps.decide.allocate")
 
 
 def contribution(phase="development", **over):

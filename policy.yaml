@@ -13,11 +13,6 @@ command_authority:
 intake:
   max_request_bytes: 16384
   max_distributions: 32
-  max_requests_per_actor_per_day: 5
-  max_active_per_upstream: 1
-concurrency:
-  coding_workers: 16
-  writer_operations_per_fork: 1
 retries:
   max_tasks_per_contribution: 36
   failed_tasks: 3

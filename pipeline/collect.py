@@ -1122,8 +1122,7 @@ def label_acceptances(api: Api, issues: Iterable[dict], label: str, authority: I
 
 
 # The runs of each agent workflow the controller lists every tick: the
-# newest, which hold every run of a task in flight (at most
-# `concurrency.coding_workers` of them) many times over.
+# newest, which hold the runs of the tasks in flight.
 TASK_RUNS_PER_WORKFLOW = 100
 
 

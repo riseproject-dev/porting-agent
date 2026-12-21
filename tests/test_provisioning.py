@@ -14,6 +14,7 @@ from pathlib import Path
 
 from pipeline import collect, engine, lifecycle, provisioning, reconcile
 from pipeline.steps import decide as controller
+from tests import helpers
 from tests.helpers import (
     NOW,
     SHA_A,
@@ -324,31 +325,6 @@ class TestProvisioning(unittest.TestCase):
                 self.assertEqual(str(raised.exception), why)
         self.assertIsNone(provisioning.refusal(rec, OPEN))
 
-    def test_one_request_a_pass_the_least_failed_then_the_oldest(self):
-        def due(cid, failures=0, created="2026-01-02T00:00:00+00:00", **over):
-            rec = request(contribution_id=cid, created_at=created, **over)
-            rec["budget"] = dict(rec["budget"], github_failures=dict(
-                rec["budget"]["github_failures"], count=failures))
-            return rec
-
-        old, new = due("b--b/2", created="2026-01-01T00:00:00+00:00"), due("a--a/1")
-        failing = due("c--c/3", failures=2, created="2025-01-01T00:00:00+00:00")
-        self.assertEqual(provisioning.select([new, failing, old], OPEN), old)
-        self.assertEqual(provisioning.select([failing, new], OPEN), new)
-        self.assertEqual(provisioning.select([due("b--b/2"), due("a--a/1")], OPEN)["contribution_id"],
-                         "a--a/1")
-        # A request that is not due is never selected.
-        self.assertEqual(provisioning.select([dict(old, paused=True), failing], OPEN), failing)
-        self.assertIsNone(provisioning.select([dict(old, paused=True),
-                                               contribution(phase="queued", activity="idle",
-                                                            fork=None)], OPEN))
-        self.assertIsNone(provisioning.select([old], policy(read_only=True)))
-        self.assertIsNone(provisioning.select([], OPEN))
-        # A record with no counter yet counts as never failed.
-        fresh = request(contribution_id="d--d/4", created_at="2024-01-01T00:00:00+00:00")
-        fresh["budget"].pop("fork_provisioning", None)
-        self.assertEqual(provisioning.select([failing, fresh], OPEN), fresh)
-
     def test_preflight_binds_the_upstream_and_its_network(self):
         rec = request()
         api = Api(exists=False)
@@ -566,7 +542,7 @@ class TestProvisioning(unittest.TestCase):
         done = provisioning.initialize(api, plan)
         outcome = provisioning.outcome(done, "provisioned")
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
-        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=outcome)
+        result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(outcome))
         self.assertEqual(result.report["provisioning"],
                          [{"contribution": rec["contribution_id"], "status": "provisioned",
                            "failure": None, "folded": True}])
@@ -699,7 +675,7 @@ class TestOutcomes(unittest.TestCase):
         snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=outcome, observe=False)
+                                provision=helpers.provisions(outcome), observe=False)
         [event] = [r for k, r in result.staged if k == "events"]
         self.assertEqual((event["kind"], event["details"]["failure"]),
                          ("require_provisioning_intervention", "branch_conflict"))

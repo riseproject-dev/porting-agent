@@ -46,7 +46,7 @@ It never resets a task, fabricates a Result, or reruns the planner.
 
 ## Several tasks at once
 
-The controller launches one run per task, one task per contribution, with at most `concurrency.coding_workers` (16) planner and worker runs in flight: the runs listed as not completed and the launched tasks whose run is not listed yet. A task over the cap is not lost: the report names it under `task_launch_deferred`, nothing is charged, and a later tick launches it once a run completes, oldest request first. The launch of one task that fails does not stop the launches of the others. Without the listing of runs nothing is launched in that tick.
+The controller launches one run per task, one task per contribution, oldest request first, with no cap on the planner and worker runs in flight. The launch of one task that fails does not stop the launches of the others. Without the listing of runs nothing is launched in that tick.
 
 ## Runs that wait for a runner
 

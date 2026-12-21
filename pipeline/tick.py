@@ -134,7 +134,7 @@ def _run(options: TickOptions, scratch: Path) -> int:
     # before anything else runs.
     mint = tokens.fork_minter()
     try:
-        provision_outcome = None if options.offline else reconcile.provisioning_pass(
+        provision_outcomes = {} if options.offline else reconcile.provisioning_pass(
             api, snapshot, policy, mint)
         effect_outcomes = {} if options.offline else reconcile.effects_pass(
             api, snapshot, policy, mint, token, now)
@@ -148,10 +148,10 @@ def _run(options: TickOptions, scratch: Path) -> int:
               f"token is never used in its place: {error}", file=sys.stderr)
         return 1
     # What a dry run stopped at its first write is reported, never folded.
-    dry_effects = [o for o in [provision_outcome, *effect_outcomes.values()]
-                   if isinstance(o, dict) and o.get("status") == "dry_run"]
-    if isinstance(provision_outcome, dict) and provision_outcome.get("status") == "dry_run":
-        provision_outcome = None
+    dry_effects = [o for o in [*provision_outcomes.values(), *effect_outcomes.values()]
+                   if o.get("status") == "dry_run"]
+    provision_outcomes = {cid: o for cid, o in provision_outcomes.items()
+                          if o.get("status") != "dry_run"}
     effect_outcomes = {cid: o for cid, o in effect_outcomes.items()
                        if o.get("status") != "dry_run"}
     issues = [] if options.offline else collect.intake_issues(api)
@@ -190,7 +190,7 @@ def _run(options: TickOptions, scratch: Path) -> int:
             observe=not options.offline, task_runs=runs, run_readings=readings,
             manual=options.manual, acceptances=acceptances,
             tracking_issues=issue_snapshots, deleted_issues=frozenset(deleted_issues),
-            upstream_snapshots=source_snapshots, provision=provision_outcome,
+            upstream_snapshots=source_snapshots, provision=provision_outcomes,
             effect_outcomes=effect_outcomes, durable=is_durable,
         )
     except isolation.TickFailure as failure:

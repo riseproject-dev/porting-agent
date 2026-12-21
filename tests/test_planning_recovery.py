@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pipeline import planning_recovery, reconcile
 from scripts import plan_gate
-from tests.helpers import policy, without_slots
+from tests.helpers import no_allocation, policy
 from tests.test_plan_gate import guidelines, project
 
 ROOT = Path(__file__).parents[1]
@@ -93,21 +93,22 @@ class TestPlanningRecordRecovery(unittest.TestCase):
             directory = self.directory(temporary)
             planning_recovery.recover(directory, RUN_ID)
             publications = reconcile._publication_outcomes(Path(temporary))
-        output = reconcile.tick(
-            None,
-            reconcile.Snapshot(
-                {"c": contribution},
-                {},
-                {project["project_id"]: project},
-                {},
-            ),
-            policy=without_slots(policy(read_only=False)),
-            now=datetime.fromisoformat("2026-11-22T02:20:00+00:00"),
-            publications=publications,
-            issues=[],
-            comments=[],
-            observe=False,
-        )
+        with no_allocation():
+            output = reconcile.tick(
+                None,
+                reconcile.Snapshot(
+                    {"c": contribution},
+                    {},
+                    {project["project_id"]: project},
+                    {},
+                ),
+                policy=policy(read_only=False),
+                now=datetime.fromisoformat("2026-11-22T02:20:00+00:00"),
+                publications=publications,
+                issues=[],
+                comments=[],
+                observe=False,
+            )
         plan = next(
             record
             for kind, record in output.staged
@@ -117,7 +118,7 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         self.assertEqual(plan["contribution_id"], "closeio--ciso8601/1")
         self.assertEqual(final["plan_evidence_id"], plan["evidence_id"])
         # The plan admits development on the fork the record names since
-        # before planning: a patch is due, and without a worker slot no patch
+        # before planning: a patch is due, and with no allocation no patch
         # task is requested yet.
         self.assertEqual((final["phase"], final["activity"]), ("development", "fix_needed"))
         self.assertEqual(final["fork"], contribution["fork"])

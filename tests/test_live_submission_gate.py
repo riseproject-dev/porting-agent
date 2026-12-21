@@ -10,6 +10,7 @@ keep it, only table verbs move it, and it never loses the fork, the
 development PR, the head, or the evidence.
 """
 
+import contextlib
 import json
 import unittest
 from datetime import datetime
@@ -66,11 +67,12 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
         with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
              mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=feedback), \
              mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
-            return reconcile.tick(
-                helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
-                                             {CI_EVIDENCE: load("evidence-ci.json")}),
-                policy=policy() if slots else helpers.without_slots(policy()), now=T,
-                publications=list(publications), comments=list(comments), task_runs=[])
+            with contextlib.nullcontext() if slots else helpers.no_allocation():
+                return reconcile.tick(
+                    helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
+                                                 {CI_EVIDENCE: load("evidence-ci.json")}),
+                    policy=policy(), now=T,
+                    publications=list(publications), comments=list(comments), task_runs=[])
 
     def passed(self, head=HEAD, conclusion="success", status="completed"):
         run = {"id": 45008094068, "head_sha": head, "run_attempt": 1, "status": status,

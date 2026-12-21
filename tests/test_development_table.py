@@ -109,7 +109,7 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
                               policy=POLICY, now=now, publications=list(publications), observe=observe,
                               task_runs=task_runs, run_readings=readings,
-                              effect_outcomes=effect_outcomes, provision=provision)
+                              effect_outcomes=effect_outcomes, provision=helpers.provisions(provision))
 
 
 def final(output, rec):

@@ -255,7 +255,7 @@ class TestOneContributionErrors(unittest.TestCase):
         """All or nothing: the CI evidence the observation had already staged
         for the errored contribution is discarded with the rest."""
         a = waiting(last_ci_evidence_id=None)
-        # Paused, so it competes for no worker slot in either tick.
+        # Paused, so it is allocated no task in either tick.
         b = other_waiting(paused=True, paused_by="human", paused_at=NOW)
         baseline = tick([a, b], verdict="failed")
         self.assertIn("evidence", [kind for kind, _r in staged_for(baseline, A)])
