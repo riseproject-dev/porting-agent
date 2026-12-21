@@ -19,13 +19,18 @@ ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 
+IGNORED_PARTS = {".git", ".venv", ".ruff_cache", "__pycache__"}
+
+
+def is_ignored(path: Path) -> bool:
+    """Whether a path is outside the repository content: tool caches, and
+    the local git worktrees under `.claude/worktrees`."""
+    parts = path.relative_to(ROOT).parts
+    return not IGNORED_PARTS.isdisjoint(parts) or parts[:2] == (".claude", "worktrees")
+
+
 def files() -> list[Path]:
-    ignored = {".git", ".venv", ".ruff_cache", "__pycache__"}
-    return [
-        path
-        for path in ROOT.rglob("*")
-        if path.is_file() and ignored.isdisjoint(path.relative_to(ROOT).parts)
-    ]
+    return [path for path in ROOT.rglob("*") if path.is_file() and not is_ignored(path)]
 
 
 class TestRepositoryLayout(unittest.TestCase):
@@ -177,11 +182,10 @@ class TestRepositoryHygiene(unittest.TestCase):
         self.assertIn("Permission is hereby granted, free of charge", license_text)
         self.assertIn("Copyright 2026 The RISE Project", license_text)
         repository_files = files()
-        ignored = {".git", ".venv", ".ruff_cache", "__pycache__"}
         # The only symlinks are relative links from `.claude/skills/<name>`
         # to the skill directory `skills/<name>` inside the repository.
         for path in ROOT.rglob("*"):
-            if not path.is_symlink() or not ignored.isdisjoint(path.relative_to(ROOT).parts):
+            if not path.is_symlink() or is_ignored(path):
                 continue
             relative = path.relative_to(ROOT)
             target = os.readlink(path)
