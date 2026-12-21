@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-21T13:40:47.408814+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17441542513,
+      "run_id": "50798587235"
+    },
+    "changed_files": [
+      ".github/workflows/bazel.yml",
+      ".github/workflows/ci.yml",
+      ".github/workflows/cmake.yml",
+      "absl/container/internal/hashtable_control_bytes.h",
+      "absl/container/internal/hashtable_control_bytes_test.cc"
+    ],
+    "head_after": "5567210def627e2e2566bdc9dcd6a38bb6f5d92d",
+    "head_before": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+    "patch": {
+      "base": "a1a62d5c3028f75b85da5b53cd9d4b324aab3729",
+      "head": "5567210def627e2e2566bdc9dcd6a38bb6f5d92d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Guarded ABSL_INTERNAL_HAVE_RISCV_ZBB on little-endian RV64 with Zbb, using non-volatile __asm__(\"orc.b %0, %1\" : \"=r\"(orcb) : \"r\"(x)) with no memory clobber under GCC <= 16 (not Clang) and __riscv_orc_b_64 from <riscv_bitmanip.h> elsewhere, returning BitMaskType(~orcb & kMsbs8Bytes) while keeping GroupPortableImpl for GroupFullEmptyOrDeleted.",
+          "evidence": "g++-14 (-march=rv64gcv_zbb_zbc_zvbc_zvkned -Werror) 6/6 ctest passed (sha256 7816c2a2...), 6 orc.b emitted, -S confirmed zero memory reload across Match; clang++-18 (-march=rv64gc_zbb -Werror) 23/23 tests passed (sha256 66ccb5ad...), 3 orc.b emitted; g++-14 baseline rv64gc 22/22 passed (sha256 3c347d56...), 0 orc.b.",
+          "lesson": "Non-volatile inline orc.b without a memory clobber allows GCC <= 16 to reuse memory loads across Group::Match while keeping __riscv_orc_b_64 on Clang and GCC 17+.",
+          "outcome": "adopted",
+          "title": "Restore GroupRiscvZbbImpl::Match with GCC <= 16 inline orc.b asm and __riscv_orc_b_64 elsewhere"
+        },
+        {
+          "description": "Removed container/GAR credentials, Google RBE, GCS sccache, and windows-2022-8-core from .github/workflows/{ci,cmake,bazel}.yml in a separate {debug} commit, running bounded CMake and Bazel builds on ubuntu-24.04, ubuntu-24.04-arm, macos-latest, and windows-2022.",
+          "evidence": "PyYAML safe_load passed on all three workflow files; verified ci/docker_toolchain/BUILD.bazel provides standalone fallback for .bazelrc; 3-reviewer review loop confirmed security, scope, and workflow correctness.",
+          "lesson": "Using --config=linux with CC=gcc/clang and --build_tests_only works on public runners without modifying .bazelrc outside .github/workflows/*.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} public host-runner CI swap in .github/workflows/{ci,cmake,bazel}.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Restore GroupRiscvZbbImpl::Match in absl/container/internal/hashtable_control_bytes.h and unit tests in hashtable_control_bytes_test.cc",
+          "why": "Addressed christian-herber-qcom's 2026-12-20 addendum (comments 7893445556 and 7893772057) showing GCC <= 16 builtin ECF-flags pessimism is avoided with no-memory-clobber inline orc.b assembly."
+        },
+        {
+          "what": "Add fork-only {debug} commit modifying .github/workflows/{ci,cmake,bazel}.yml for public host-runner CMake and Bazel builds",
+          "why": "Implemented owner luhenry's 2026-12-21 Option 1 answer on riseproject-dev/porting-agent#625 (comment 7909981312) after fork CI run 50479440316 failed on missing secrets.GAR_SERVICE_ACCOUNT and unsupported windows-2022-8-core runners."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 14,
+      "failures": [],
+      "history_digest": "2d65f7a0f18ba4fd839a185ed9b44ca0ba8077d9444bc31b63281935d40bb098",
+      "open_items": [
+        "Rebasing riscv64-dev onto current abseil/abseil-cpp master (0421b82f) requested by owner luhenry and plan-abseil--abseil-cpp--625-r12 cannot be performed in development_repair because reconstruction_base is pinned to expected_head/base_sha (c1a7cf5); requires a controller base_sha refresh."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Owner luhenry and plan-abseil--abseil-cpp--625-r12 also requested rebasing onto 0421b82f, which cannot be done in development_repair while task.json pins base_sha to c1a7cf5.",
+            "resolution": "Recorded in report open_items and proposal diagnosis for controller base refresh.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Rebase onto upstream master 0421b82f deferred due to pinned task base_sha"
+          }
+        ],
+        "round_digests": [
+          "2c425ed659b734da33d782c3e51f6a6a15d0fca69e6d930e91fa3ed64ed41bf0"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI workflows, simplicity/security/conventions) reviewing series sha256 2c425ed659b734da33d782c3e51f6a6a15d0fca69e6d930e91fa3ed64ed41bf0. Reviewers 1 and 2 returned OK with no findings; Reviewer 3 returned OK with 1 optional P2 note on the pinned base_sha rebase constraint. 0 P0 and 0 P1 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-abseil--abseil-cpp--625-r10-50471993998",
+          "new_evidence": "Owner christian-herber-qcom's 2026-12-20 addendum (PR #1 comments 7893445556 and 7893772057) proved the GCC 15/16 regression was caused by GCC modeling __riscv_orc_b_64 as memory-clobbering/throwing (fixed on GCC trunk 8f606245e96), and inline orc.b without memory clobber beats portable across all raw_hash_set runs."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Restored RISC-V Zbb Group::Match in hashtable_control_bytes.h using single-instruction inline orc.b assembly on GCC <= 16 (not Clang) and __riscv_orc_b_64 elsewhere with unit tests, and added the owner-authorized fork-only {debug} commit running fork CI on public host runners without Google GAR/RBE.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "g++-14 RVA23+extensions CMake+Ninja build (-Werror) and 6 component ctest targets on riscv64",
+          "evidence": "exit 0 (log sha256 7816c2a2cd567b44fbb0da74724d65b69705a7616310b44d6dd6b0e08c4c834b); 6/6 ctest passed, 6 orc.b emitted.",
+          "result": "passed"
+        },
+        {
+          "check": "clang++-18 -march=rv64gc_zbb CMake+Ninja build (-Werror) and absl_hashtable_control_bytes_test on riscv64",
+          "evidence": "exit 0 (log sha256 66ccb5ad290cda74a452cb286283154b889c3915e0dffa467d12b098edbf5513); 23/23 tests passed, 3 orc.b emitted.",
+          "result": "passed"
+        },
+        {
+          "check": "g++-14 baseline rv64gc fallback build/test and GCC 14 inline-asm load-reuse assembly check",
+          "evidence": "exit 0 (log sha256 3c347d56746ce073d7f9c3845aaf9fdf69fa4287a20f0668e5f70994b0336ef6); 22/22 tests passed (0 orc.b); -S confirmed CSE across orc.b.",
+          "result": "passed"
+        },
+        {
+          "check": "absl_raw_hash_set_test / absl_flat_hash_set_test compilation under QEMU and Bazel/CI execution",
+          "evidence": "Template-heavy hash set tests exceeded 600-900s QEMU compile timeout; bazel absent in image; fork CI will run full CMake and Bazel suites on push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r14:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T12:04:32.231604+00:00",
+      "revision": 14,
+      "task": "development_repair",
+      "worker_run_id": "50798587235"
+    }
+  },
+  "digests": {
+    "report": "2cabf7d7c022f98305f3b2d034d403ccbda0c990979e5a3d8e226b1e3afc10b9"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r14-50798587235",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Restored RISC-V Zbb Group::Match in hashtable_control_bytes.h using single-instruction inline orc.b assembly on GCC <= 16 (not Clang) and __riscv_orc_b_64 elsewhere with unit tests, and added the owner-authorized fork-only {debug} commit running fork CI on public host runners without Google GAR/RBE."
+}

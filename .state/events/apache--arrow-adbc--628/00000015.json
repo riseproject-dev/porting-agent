@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-21T13:40:47.408814+00:00",
+  "cause": {
+    "id": "ci-silent-0716c7d1e5f4-r4",
+    "type": "observation"
+  },
+  "contribution_id": "apache--arrow-adbc/628",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "path": ".github/workflows/asf-allowlist-check.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/csharp.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/dev.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/dev_adbc.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/integration.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/java.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/javascript.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/native-unix.yml",
+        "state": "active"
+      },
+      {
+        "path": ".github/workflows/native-vcpkg.yml",
+        "state": "active"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50813190362
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
