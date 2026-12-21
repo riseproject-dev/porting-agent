@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T12:32:14.339946+00:00",
+  "cause": {
+    "id": "50796253365",
+    "type": "result"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n1. Human-relay inline review comment 4970042862 (https://github.com/marcelm/dnaio/pull/162#discussion_r4970042862) by `@luhenry` (owner of the porting work, command authority): says \"Bumped to v4\" in reply to `@marcelm`'s earlier comment 4962254049 (https://github.com/marcelm/dnaio/pull/162#discussion_r4962254049) on `.github/workflows/ci.yml:94`. Verified in `./fork/.github/workflows/ci.yml` at head `090079614a39303719a1ae795b8b8c35c2230a0c` that `uses: docker/set",
+    "report_evidence_id": "report-marcelm--dnaio--41-r8-50796253365",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50801064736
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

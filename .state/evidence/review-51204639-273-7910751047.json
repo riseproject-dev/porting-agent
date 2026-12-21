@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T12:32:14.339946+00:00",
+  "contribution_id": "sagemath--cysignals/10",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7910751047
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "@vincentmacri the timeout multiplier now applies only on ubuntu-24.04-riscv, and [0f06612](https://github.com/sagemath/cysignals/pull/273/commits/0f06612633f0901d456ee98c0e430538e600ba27) fixes the cibuildwheel failure after the rebase by setting up Python with `actions/setup-python` on RISC-V. All checks are green. Could you take another look when you have a moment?",
+        "commit_id": "0f06612633f0901d456ee98c0e430538e600ba27",
+        "created_at": "2026-12-21T11:37:04Z",
+        "id": 7910751047,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/sagemath/cysignals/pull/273#issuecomment-7910751047",
+        "version": "2026-12-21T11:37:56Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "0f06612633f0901d456ee98c0e430538e600ba27"
+  },
+  "evidence_id": "review-51204639-273-7910751047",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "@vincentmacri the timeout multiplier now applies only on ubuntu-24.04-riscv, and [0f06612](https://github.com/sagemath/cysignals/pull/273/commits/0f06612633f0901d456ee98c0e430538e600ba27) fixes the cibuildwheel failure after the rebase by setting up Python with `actions/setup-python` on RISC-V. All checks are green. Could you take another look when you have a moment?"
+}

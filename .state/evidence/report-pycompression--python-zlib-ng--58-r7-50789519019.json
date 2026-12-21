@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-21T12:32:14.339946+00:00",
+  "contribution_id": "pycompression--python-zlib-ng/58",
+  "data": {
+    "artifact": {
+      "artifact_id": 17435534186,
+      "run_id": "50789519019"
+    },
+    "changed_files": [
+      "CHANGELOG.rst"
+    ],
+    "head_after": "8cd565da46de295877c3207d8ffa06b502457c00",
+    "head_before": "9d20f09fb1aed10a72967c7248de75e4089a2840",
+    "patch": {
+      "base": "9d20f09fb1aed10a72967c7248de75e4089a2840",
+      "head": "8cd565da46de295877c3207d8ffa06b502457c00",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-zlib-ng"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a 4-line version 1.1.1-dev section with bullet '+ Wheels are now built for Linux riscv64 architectures.' to CHANGELOG.rst in a standalone non-debug commit appended to 9d20f09fb1aed10a72967c7248de75e4089a2840.",
+          "evidence": "linux/riscv64 wheel build + pytest exit 0 (199 passed, 2 skipped, log sha256 9bea5de6daaa2e7828acd7da9980756b4e4e23ecafe4702fe6ed4895c84d1d75); linux/riscv64 sphinx-build -a -W -n exit 0 (log sha256 2e18495e473bec9f9d3abb6e63403705b9f61be2f6c1df9c8e75b0308d7e9dfd); 3 reviewers returned OK.",
+          "lesson": "Appending a disjoint non-debug CHANGELOG.rst commit satisfies series_requirements cleanly while keeping earlier {debug} commits on .github/workflows/ci.yml intact for fork CI and trivial to drop during submission rewrite.",
+          "outcome": "adopted",
+          "title": "Append non-debug CHANGELOG.rst commit on top of expected_head"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, and upstream CHANGELOG.rst history (including PR #73)",
+          "why": "Confirm the command authority's latest steering (Option 2: re-add CHANGELOG.rst bullet) and match upstream changelog conventions."
+        },
+        {
+          "what": "Appended non-debug commit 8cd565da46de adding version 1.1.1-dev Linux riscv64 wheel bullet to CHANGELOG.rst",
+          "why": "Satisfy series_requirements 'changelog-entry' and .github/PULL_REQUEST_TEMPLATE.md without disturbing the passing .github/workflows/ci.yml commits."
+        },
+        {
+          "what": "Validated wheel build, pytest compliance suite, and Sphinx docs build (-a -W -n) in linux/riscv64 Docker image and ran independent 3-reviewer loop",
+          "why": "Confirm riscv64 build/tests and strict RST rendering succeed and pass independent review before delivery."
+        }
+      ],
+      "contribution_id": "pycompression--python-zlib-ng/58",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "src/zlib_ng/zlib-ng submodule was uninitialized in ./fork (CMakeLists.txt missing, exit 1); resolved by running git -C fork submodule update --init --recursive.",
+          "what": "Initial local wheel build in Docker failed before submodule checkout"
+        }
+      ],
+      "history_digest": "2297e7856975f47706be5cb14640f7a5925572a974db87faa73ba410ccbee0bb",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b3577067d843c012c43bdcba7113a729049e3dc98136086558a5780cf9585e67"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 independent read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/conventions) on series sha256 b3577067d843c012c43bdcba7113a729049e3dc98136086558a5780cf9585e67; all 3 returned OK with zero findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-pycompression--python-zlib-ng--58-r4-50075197257",
+          "new_evidence": "Command authority posted newer steering on riseproject-dev/porting-agent#58 (2026-12-21T11:10:23Z, conversation seq 25-26): 'Option 2: re-add a user-facing CHANGELOG.rst bullet as the PR template asks.' and '/upstreaming resume revision=6 reason=\"re-add CHANGELOG.rst entry per upstream PR template\"', superseding the earlier review comment 4961001281."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Appended a non-debug commit (8cd565da46de295877c3207d8ffa06b502457c00) adding a user-facing version 1.1.1-dev bullet to CHANGELOG.rst per command authority's Option 2 decision on tracking issue #58 and the plan's changelog-entry series requirement. Validated wheel build, 199 compliance tests, and strict Sphinx docs build (-a -W -n) on linux/riscv64, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest compliance suite in reproduction image",
+          "evidence": "exit 0; 199 passed, 2 skipped, 18 subtests passed; log sha256 9bea5de6daaa2e7828acd7da9980756b4e4e23ecafe4702fe6ed4895c84d1d75",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Sphinx documentation build (sphinx-build -a -W -n --keep-going)",
+          "evidence": "exit 0; build succeeded with zero warnings; log sha256 2e18495e473bec9f9d3abb6e63403705b9f61be2f6c1df9c8e75b0308d7e9dfd",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork PR CI on pushed head",
+          "evidence": "Runs automatically on riseproject-upstreaming/python-zlib-ng after trusted push of 8cd565da46de295877c3207d8ffa06b502457c00.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pycompression--python-zlib-ng/58@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:11:39.521146+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50789519019"
+    }
+  },
+  "digests": {
+    "report": "c28df559d372303630c5cc7da9b733c5c0a69679cab32e981dcd1ca052629453"
+  },
+  "evidence_id": "report-pycompression--python-zlib-ng--58-r7-50789519019",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a non-debug commit (8cd565da46de295877c3207d8ffa06b502457c00) adding a user-facing version 1.1.1-dev bullet to CHANGELOG.rst per command authority's Option 2 decision on tracking issue #58 and the plan's changelog-entry series requirement. Validated wheel build, 199 compliance tests, and strict Sphinx docs build (-a -W -n) on linux/riscv64, and passed a 3-reviewer independent review loop cleanly."
+}
