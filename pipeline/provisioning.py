@@ -119,11 +119,42 @@ def refusal(record: dict, policy: dict) -> str | None:
     return None
 
 
-def fork_name(record: dict) -> str:
-    """The fork the record names, else the fork of its upstream in the fork
-    organization. A fork keeps its name when the upstream is renamed."""
+# The longest repository name GitHub accepts.
+REPOSITORY_NAME_MAX = 100
+
+
+def default_fork_name(upstream: str) -> str:
+    """The name a new fork of ``upstream`` gets in the fork organization:
+    ``<owner>--<repo>``, so that two upstreams of the same repository name
+    never share it. A name GitHub would refuse as too long is the legacy one
+    (``legacy_fork_name``)."""
+    owner, repo = upstream.split("/", 1)
+    name = f"{owner}--{repo}"
+    return f"{FORK_ORG}/{name}" if len(name) <= REPOSITORY_NAME_MAX else legacy_fork_name(upstream)
+
+
+def legacy_fork_name(upstream: str) -> str:
+    """The name forks were created under before ``default_fork_name``: the
+    upstream's repository name alone."""
+    return f"{FORK_ORG}/{upstream.split('/', 1)[1]}"
+
+
+def fork_names(record: dict) -> tuple[str, ...]:
+    """The names the fork of the record may have: the one it records, else
+    the default name of its upstream and then its legacy name, which a fork
+    created before the default name keeps."""
     recorded = (record.get("fork") or {}).get("name")
-    return recorded or f"{FORK_ORG}/{record['upstream']['full_name'].split('/', 1)[1]}"
+    if recorded:
+        return (recorded,)
+    upstream = record["upstream"]["full_name"]
+    return tuple(dict.fromkeys((default_fork_name(upstream), legacy_fork_name(upstream))))
+
+
+def fork_name(record: dict) -> str:
+    """The fork the record names, else the default name of the fork of its
+    upstream (``default_fork_name``). A fork keeps its name when the
+    upstream is renamed."""
+    return fork_names(record)[0]
 
 
 def repository_name(value) -> str | None:
@@ -241,26 +272,56 @@ def preflight(api, record: dict, policy: dict) -> dict:
     commit = api.get(f"/repos/{up['full_name']}/git/commits/{up['base_sha']}")
     if commit["sha"] != up["base_sha"]:
         raise ProvisionError("upstream base commit identity changed", failure="source_changed")
-    name = fork_name(record)
-    plan = {"contribution_id": record["contribution_id"], "revision": record["revision"],
-            "upstream": up["full_name"], "upstream_id": up["repository_id"],
-            "network_id": (source.get("source") or {}).get("id") or up["repository_id"],
-            "fork": name, "fork_name": name.split("/", 1)[1],
-            "fork_id": recorded.get("repository_id"), "recorded": bool(recorded),
-            "base_sha": up["base_sha"], "create": False}
+    names = fork_names(record)
+
+    def planned(name: str) -> dict:
+        return {"contribution_id": record["contribution_id"], "revision": record["revision"],
+                "upstream": up["full_name"], "upstream_id": up["repository_id"],
+                "network_id": (source.get("source") or {}).get("id") or up["repository_id"],
+                "fork": name, "fork_name": name.split("/", 1)[1],
+                "fork_id": recorded.get("repository_id"), "recorded": bool(recorded),
+                "base_sha": up["base_sha"], "create": False}
     try:
-        fork = api.get(f"/repos/{name}")
+        fork = api.get(f"/repos/{names[0]}")
     except collect.CollectError as e:
         if "HTTP 404" not in str(e):
             raise
         if recorded:
             raise ProvisionError("the recorded fork disappeared; it is not created again",
                                  failure="fork_mismatch") from None
-        plan["create"] = True
-        return plan
+        legacy = _legacy_fork(api, names[1:], planned)
+        if legacy is not None:
+            return legacy
+        return dict(planned(names[0]), create=True)
+    plan = planned(names[0])
     check_fork(fork, plan)
     plan["fork_id"] = fork["id"]
     return plan
+
+
+def _legacy_fork(api, names: tuple[str, ...], planned) -> dict | None:
+    """The plan that reuses the fork of the upstream found at its legacy
+    name (``legacy_fork_name``), or ``None`` when no repository there is
+    that fork: GitHub keeps one fork of a network in the organization, so a
+    fork created under the legacy name is reused rather than created again.
+    A repository at the legacy name that is not the fork of this upstream
+    belongs to another upstream, and the fork is created at the default
+    name."""
+    for name in names:
+        try:
+            fork = api.get(f"/repos/{name}")
+        except collect.CollectError as e:
+            if "HTTP 404" not in str(e):
+                raise
+            continue
+        plan = planned(name)
+        try:
+            check_fork(fork, plan)
+        except ProvisionError:
+            continue
+        plan["fork_id"] = fork["id"]
+        return plan
+    return None
 
 
 # The bounded wait after `POST /repos/{upstream}/forks`: GitHub creates a

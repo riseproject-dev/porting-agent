@@ -78,7 +78,7 @@ class TestRun(unittest.TestCase):
         self.assertEqual(done.mints, [
             ({"contents": "read", "repository_creation": "write"}, None),
             ({"contents": "write", "workflows": "write", "actions": "write",
-              "administration": "write"}, ["proj"])])
+              "administration": "write"}, ["example--proj"])])
         self.assertEqual(done.tokens, ["token-1", "token-2"])
         self.assertEqual(api.writes[0][1], f"/repos/{UP}/forks")
         self.assertEqual(api.head, SHA_C)
@@ -87,7 +87,7 @@ class TestRun(unittest.TestCase):
         api = Api()
         done = Pass(api, request())
         self.assertEqual(done.outcome["status"], "provisioned")
-        self.assertEqual([repositories for _p, repositories in done.mints], [["proj"]])
+        self.assertEqual([repositories for _p, repositories in done.mints], [["example--proj"]])
         self.assertFalse(any(p.endswith("/forks") for _m, p, _b in api.writes))
 
     def test_every_due_request_is_provisioned_in_one_pass(self):
@@ -281,7 +281,7 @@ class TestReconcilerPass(unittest.TestCase):
                                       WriteApi=lambda token: minted.append(token) or api)
         self.assertEqual(out["status"], "provisioned")
         self.assertEqual(mints, [("client", "key", FORK_ORG, None),
-                                 ("client", "key", FORK_ORG, ["proj"])])
+                                 ("client", "key", FORK_ORG, ["example--proj"])])
         self.assertEqual(minted, ["minted", "minted"])
         # The App's key leaves the environment.
         self.assertFalse(set(APP) & set(left))

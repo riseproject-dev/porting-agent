@@ -27,7 +27,9 @@ from tests.helpers import (
     steering_list,
 )
 
-FORK = "riseproject-upstreaming/proj"
+FORK = "riseproject-upstreaming/example--proj"
+# The name forks were created under before the default name.
+LEGACY = "riseproject-upstreaming/proj"
 UP = "example/proj"
 OPEN = policy(read_only=False)
 
@@ -42,7 +44,7 @@ def request(**over):
 def recorded(**fork):
     """A request that returned to `queued.provisioning` with its fork."""
     rec = contribution(phase="queued", activity="provisioning")
-    rec["fork"] = dict(rec["fork"], **fork)
+    rec["fork"] = dict(rec["fork"], name=FORK, **fork)
     return rec
 
 
@@ -62,6 +64,8 @@ class Api:
         self.unpopulated_reads = 0
         self.source = {"id": 1, "full_name": UP, "default_branch": "main"}
         self.fail_reads = False
+        # The repository at the legacy name of the fork, if any.
+        self.legacy = None
 
     def fork(self):
         return {"id": 2, "full_name": FORK, "fork": True, "archived": False, "default_branch": "main",
@@ -76,6 +80,10 @@ class Api:
             return dict(self.source)
         if path == f"/repos/{UP}/git/commits/{SHA_C}":
             return {"sha": SHA_C}
+        if path == f"/repos/{LEGACY}":
+            if self.legacy is None:
+                raise collect.CollectError("HTTP 404")
+            return self.legacy
         if path == f"/repos/{FORK}":
             if not self.exists:
                 raise collect.CollectError("HTTP 404")
@@ -170,13 +178,13 @@ class TestProvisioning(unittest.TestCase):
         plan = provisioning.preflight(api, rec, OPEN)
         self.assertEqual(plan, {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
                                 "upstream": UP, "upstream_id": 1, "network_id": 1, "fork": FORK,
-                                "fork_name": "proj", "fork_id": None, "recorded": False,
+                                "fork_name": "example--proj", "fork_id": None, "recorded": False,
                                 "base_sha": SHA_C, "create": True})
         plan = provisioning.create_or_reuse(api, api, plan, sleep=self.fail)
         self.assertEqual((plan["created"], plan["fork_id"]), (True, 2))
         outcome = provisioning.initialize(api, plan)
         self.assertEqual((outcome["status"], outcome["head_sha"], outcome["actions_read_only"]), ("provisioned", SHA_C, True))
-        self.assertIn(("POST", f"/repos/{UP}/forks", {"organization": "riseproject-upstreaming", "name": "proj", "default_branch_only": False}), api.writes)
+        self.assertIn(("POST", f"/repos/{UP}/forks", {"organization": "riseproject-upstreaming", "name": "example--proj", "default_branch_only": False}), api.writes)
         self.assertIn(("POST", f"/repos/{FORK}/git/refs", {"ref": "refs/heads/riscv64-dev", "sha": SHA_C}), api.writes)
         self.assertIn(".github/workflows/publish.yml", outcome["disabled_workflows"])
         self.assertIn(".github/workflows/wheels.yml", outcome["enabled_workflows"])
@@ -185,6 +193,31 @@ class TestProvisioning(unittest.TestCase):
         toggles = [body["enabled"] for method, path, body in api.writes
                    if path == f"/repos/{FORK}/actions/permissions"]
         self.assertEqual(toggles, [False, True])
+
+    def test_a_new_fork_is_named_after_the_owner_and_the_repository(self):
+        self.assertEqual(provisioning.default_fork_name("Chia-Network/chia_rs"),
+                         "riseproject-upstreaming/Chia-Network--chia_rs")
+        self.assertEqual(provisioning.legacy_fork_name("Chia-Network/chia_rs"),
+                         "riseproject-upstreaming/chia_rs")
+        # A name GitHub would refuse as too long is the legacy one.
+        long = "o" * 39 + "/" + "r" * 60
+        self.assertEqual(provisioning.default_fork_name(long), provisioning.legacy_fork_name(long))
+        self.assertEqual(provisioning.fork_names(request()), (FORK, LEGACY))
+        self.assertEqual(provisioning.fork_names(recorded()), (FORK,))
+
+    def test_a_fork_at_the_legacy_name_is_reused_not_created_again(self):
+        api = Api(exists=False)
+        api.legacy = dict(api.fork(), id=7, full_name=LEGACY)
+        plan = provisioning.preflight(api, request(), OPEN)
+        self.assertEqual((plan["fork"], plan["fork_name"], plan["fork_id"], plan["create"]),
+                         (LEGACY, "proj", 7, False))
+
+    def test_another_repository_at_the_legacy_name_leaves_the_default_name(self):
+        api = Api(exists=False)
+        api.legacy = dict(api.fork(), id=7, full_name=LEGACY,
+                          parent={"id": 99, "full_name": "other/proj"})
+        plan = provisioning.preflight(api, request(), OPEN)
+        self.assertEqual((plan["fork"], plan["create"]), (FORK, True))
 
     def test_the_fork_copies_the_upstream_tags(self):
         # gmpy2/gmpy2#15: without tags setuptools_scm fails on the fork.

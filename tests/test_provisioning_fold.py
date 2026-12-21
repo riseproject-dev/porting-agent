@@ -31,7 +31,8 @@ from tests.helpers import (
 POLICY = policy(read_only=False)
 T = datetime.fromisoformat(NOW)
 
-FORK = "riseproject-upstreaming/proj"
+FORK = "riseproject-upstreaming/example--proj"
+LEGACY = "riseproject-upstreaming/proj"
 
 
 def provisioning_record(**over):
@@ -170,7 +171,7 @@ class TestProvisioningFold(unittest.TestCase):
 
     def test_a_recorded_fork_is_kept_with_its_head_and_pr(self):
         rec = contribution(phase="queued", activity="provisioning")
-        rec["fork"] = dict(rec["fork"], pr_number=4)
+        rec["fork"] = dict(rec["fork"], name=FORK, pr_number=4)
         out = outcome(rec)
         out["read"] = dict(out["read"], head_sha=SHA_A)
         result = fold(rec, out)
@@ -356,11 +357,14 @@ class TestProvisioningReadback(unittest.TestCase):
     the controller takes `provision_fork`."""
 
     class Api:
-        def __init__(self, head=SHA_C, parent=1, missing=()):
+        def __init__(self, head=SHA_C, parent=1, missing=(), failing=()):
             self.head, self.parent, self.missing, self.calls = head, parent, missing, []
+            self.failing = failing
 
         def get(self, path):
             self.calls.append(path)
+            if path in self.failing:
+                raise collect.CollectError(f"GET {path}: HTTP 502")
             if any(path.endswith(m) for m in self.missing):
                 raise collect.CollectError(f"GET {path}: HTTP 404")
             if path.endswith("/branches/riscv64-dev"):
@@ -382,11 +386,26 @@ class TestProvisioningReadback(unittest.TestCase):
                                        "head_sha": SHA_C})
         self.assertEqual(api.calls, [f"/repos/{FORK}", f"/repos/{FORK}/branches/riscv64-dev"])
 
+    def test_a_fork_at_the_legacy_name_is_read_when_the_default_name_has_none(self):
+        rec = provisioning_record()
+        api = self.Api(missing=(f"/repos/{FORK}",))
+        out = tick_module.read_provision(api, self.reported(rec), rec)
+        self.assertEqual(api.calls, [f"/repos/{FORK}", f"/repos/{LEGACY}",
+                                     f"/repos/{LEGACY}/branches/riscv64-dev"])
+        self.assertIn("read", out)
+        # The controller takes the fork at either name of the upstream.
+        legacy = dict(outcome(rec), read=dict(outcome(rec)["read"], name=LEGACY))
+        self.assertEqual(staged(fold(rec, legacy), "events")[0]["kind"], "provision_fork")
+
     def test_a_failed_read_or_a_failed_pass_adds_no_read(self):
         rec = provisioning_record()
-        for missing in ((f"/repos/{FORK}",), ("/branches/riscv64-dev",)):
+        for missing in ((f"/repos/{FORK}", f"/repos/{LEGACY}"), ("/branches/riscv64-dev",)):
             out = tick_module.read_provision(self.Api(missing=missing), self.reported(rec), rec)
             self.assertNotIn("read", out)
+        # A read of the default name that fails otherwise reads no other name.
+        api = self.Api(failing=(f"/repos/{FORK}",))
+        self.assertNotIn("read", tick_module.read_provision(api, self.reported(rec), rec))
+        self.assertEqual(api.calls, [f"/repos/{FORK}"])
         for status, failure in (("failed", "settings"), ("temporary", "read")):
             api = self.Api()
             reported = self.reported(rec, status=status, failure=failure)

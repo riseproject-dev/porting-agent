@@ -1434,9 +1434,9 @@ def _provisioned_fork(c: dict, outcome: dict) -> dict | None:
     the read must find that repository and its branch. A new request gets
     the fork of its upstream with the branch at the base commit."""
     read, recorded = outcome.get("read") or {}, c.get("fork")
-    name = provisioning.fork_name(c)
+    names = {name.lower() for name in provisioning.fork_names(c)}
     if not isinstance(read.get("repository_id"), int) or not isinstance(read.get("head_sha"), str) \
-            or (read.get("name") or "").lower() != name.lower() \
+            or (read.get("name") or "").lower() not in names \
             or read.get("parent_id") != c["upstream"]["repository_id"]:
         return None
     if recorded:

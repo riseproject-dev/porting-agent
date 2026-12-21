@@ -1944,11 +1944,23 @@ def read_provision(api: collect.Api, outcome: dict, record: dict) -> dict:
     as a temporary failure."""
     if outcome.get("status") != "provisioned":
         return outcome
-    name = provisioning.fork_name(record)
-    try:
-        repo = api.get(f"/repos/{name}")
-        head = collect.branch_head(api, name, branches.DEV_REF)
-    except collect.CollectError:
+    # The fork the pass used: at the name the record holds, else at the
+    # default name of its upstream, else at its legacy name
+    # (`provisioning.fork_names`), the first that answers.
+    # A read that fails otherwise than with a 404 adds nothing.
+    for name in provisioning.fork_names(record):
+        try:
+            repo = api.get(f"/repos/{name}")
+        except collect.CollectError as error:
+            if "HTTP 404" in str(error):
+                continue
+            return outcome
+        try:
+            head = collect.branch_head(api, name, branches.DEV_REF)
+        except collect.CollectError:
+            return outcome
+        break
+    else:
         return outcome
     if not isinstance(repo, dict) or not head:
         return outcome

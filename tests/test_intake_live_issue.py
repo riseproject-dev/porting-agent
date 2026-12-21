@@ -124,10 +124,10 @@ class TestCanonicalIssueBody(unittest.TestCase):
             them back after the provisioning pass."""
 
             def get(self, path):
-                if path == "/repos/riseproject-upstreaming/ciso8601":
-                    return {"id": 5151, "full_name": "riseproject-upstreaming/ciso8601",
+                if path == "/repos/riseproject-upstreaming/closeio--ciso8601":
+                    return {"id": 5151, "full_name": "riseproject-upstreaming/closeio--ciso8601",
                             "parent": {"id": 4242}}
-                if path.startswith("/repos/riseproject-upstreaming/ciso8601/"):
+                if path.startswith("/repos/riseproject-upstreaming/closeio--ciso8601/"):
                     return {"name": "riscv64-dev", "commit": {
                         "sha": SHA_C, "commit": {"tree": {"sha": SHA_C}}, "parents": []}}
                 raise AssertionError(path)
@@ -157,7 +157,7 @@ class TestCanonicalIssueBody(unittest.TestCase):
         )
         requested = [r for kind, r in later.staged if kind == "contributions"][-1]
         self.assertEqual(requested["fork"], {
-            "repository_id": 5151, "name": "riseproject-upstreaming/ciso8601",
+            "repository_id": 5151, "name": "riseproject-upstreaming/closeio--ciso8601",
             "head_ref": "riscv64-dev", "head_sha": SHA_C, "pr_number": None})
         self.assertEqual(
             requested["active_task"]["tracking_issue"]["description_digest"], BODY_SHA256
