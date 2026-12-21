@@ -397,6 +397,83 @@
         }
       ]
     },
+    "scope_grant": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "command_id",
+            "actor",
+            "granted_at",
+            "revision",
+            "paths",
+            "operations"
+          ],
+          "properties": {
+            "command_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
+            },
+            "actor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "login"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "login": {
+                  "type": "string",
+                  "maxLength": 39
+                }
+              }
+            },
+            "granted_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "paths": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^*?\\[\\]{}]+$"
+              }
+            },
+            "operations": {
+              "type": "array",
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "append",
+                  "rewrite"
+                ]
+              }
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          }
+        }
+      ]
+    },
     "distributions": {
       "type": "array",
       "maxItems": 32,

@@ -93,16 +93,24 @@ class TestGrammarIsTheTable(unittest.TestCase):
                     self.assertIn("/upstreaming refresh revision=N", text)
                     self.assertNotIn("/upstreaming resume", text)
 
-    def test_class_and_paths_moved_from_resume_to_refresh(self):
-        for text in ('/upstreaming resume revision=1 class=optimized_backend '
-                     'paths="a/*" reason=x',
-                     '/upstreaming resume revision=1 paths="a/*" reason=x'):
-            with self.subTest(text=text), self.assertRaises(commands.CommandError) as raised:
-                commands.parse(text)
-            self.assertIn(commands.OVERRIDE_FORM, str(raised.exception))
-            self.assertEqual(str(raised.exception),
-                             commands.MOVED_FIELDS[("resume", "class" if "class" in text
-                                                    else "paths")])
+    def test_class_moved_from_resume_to_refresh(self):
+        text = '/upstreaming resume revision=1 class=optimized_backend paths="a/b" reason=x'
+        with self.assertRaises(commands.CommandError) as raised:
+            commands.parse(text)
+        self.assertIn(commands.OVERRIDE_FORM, str(raised.exception))
+        self.assertEqual(str(raised.exception), commands.MOVED_FIELDS[("resume", "class")])
+
+    def test_a_resume_may_name_a_scope_grant(self):
+        cmd = commands.parse('/upstreaming resume revision=8 paths=pyproject.toml,'
+                             '.github/workflows/CI.yml operations=rewrite reason="x"')
+        self.assertEqual(cmd.args["paths"], "pyproject.toml,.github/workflows/CI.yml")
+        self.assertEqual(cmd.args["operations"], "rewrite")
+        self.assertEqual(commands.parse("/upstreaming resume revision=8 operations=append,rewrite")
+                         .args["operations"], "append,rewrite")
+        for bad in ("operations=force", "operations=rewrite,", "operations=", 'paths="a b"'):
+            with self.subTest(bad=bad), self.assertRaises(commands.CommandError):
+                commands.parse(f"/upstreaming resume revision=8 {bad}")
+        self.assertEqual(commands.parse(commands.GRANT_FORM.replace("N", "3")).verb, "resume")
 
     def test_a_reason_is_bounded_by_its_stored_length(self):
         """Each U+2014 is stored as two hyphens, so the bound is on the

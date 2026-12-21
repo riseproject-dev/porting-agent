@@ -897,8 +897,9 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "description is recorded as an unverified edit and never steers; the version "
         "recorded before the edit still does. The ledger is append-only (an edit is a new "
         "version naming the one it supersedes; a deleted item is recorded again as deleted), "
-        "never fires a row, never sets `review_scope_extension`, and can never widen allowed "
-        "paths, operations or credentials. The review feedback that starts a task is decided "
+        "never fires a row, never sets `review_scope_extension` or `scope_grant`, and can never "
+        "widen allowed paths, operations or credentials: only the fields of a resume command "
+        "grant a scope (see \"A scope grant comes with the resume\"). The review feedback that starts a task is decided "
         "from the same items. The frozen intake description stays the request identity and "
         "the plan's digest. All of this text is untrusted: redacted, never rendered on the "
         "tracking issue or the status page, and given to agents as a data file separate from "
@@ -915,6 +916,33 @@ FURTHER_CHANGES: tuple[Item, ...] = (
                ("planning.idle", "dispatch_planning")),
         highlighted=(("development.fix_needed", "request_repair"),
                      ("planning.idle", "dispatch_planning")),
+    ),
+    Item(
+        "A scope grant comes with the resume",
+        "How the owner lets the next task change a file outside its scope, or rewrite the "
+        "history of the upstream PR, when the worker asks.",
+        "A worker asked about a maintainer's request to change a file outside the admitted "
+        "scope (the generator input of a generated workflow file), and the owner answered on "
+        "the tracking issue, allowing that file and a rewrite. The answer reached the next task "
+        "as steering only, and the task could not act on it: the ledger widens nothing, and "
+        "`review_scope_extension` comes only from review feedback of the command authority on "
+        "a PR. The owner's grant is now given with the command that resumes: "
+        "`/upstreaming resume revision=N paths=FILE,FILE operations=rewrite`, on the resume "
+        "that requests a write task (`resume_development`, `resume_upstream_revision`), and "
+        "recorded as `scope_grant` with the command, the actor and the revision. Only fields of "
+        "a command of the command authority set it, never the text of any comment, so the "
+        "rule that text informs and never widens stays whole. The paths are exact and safe "
+        "and keep the scope within 64; the operations are added to the task's own. The grant "
+        "applies to every write task until a resume names the fields again or a new "
+        "generation starts, so a retried or later revision keeps it, and the files a pushed "
+        "patch changes join the admitted scope as every admitted extension does. It is "
+        "offered on the question entry beside the plain resume.",
+        ("development.waiting_human", "development.fix_needed",
+         "upstream_review.waiting_human", "upstream_review.fix_needed"),
+        edges=(("development.waiting_human", "resume_development"),
+               ("upstream_review.waiting_human", "resume_upstream_revision")),
+        highlighted=(("development.waiting_human", "resume_development"),
+                     ("upstream_review.waiting_human", "resume_upstream_revision")),
     ),
     Item(
         "The task identity has no pre-identity reading",

@@ -188,7 +188,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
             (f'/upstreaming refresh revision=6 head={HEAD} reason="x"',
              "`head` does not apply to `/upstreaming refresh` in `handoff.awaiting_submission`"),
             ("/upstreaming resume revision=6 class=optimized_backend reason=x",
-             "`class` and `paths` are given on `/upstreaming refresh` in `parked.idle`"),
+             "`class` is given on `/upstreaming refresh` in `parked.idle`"),
             ('/upstreaming force-develop revision=6 class=configuration_integration paths=a '
              'reason="x"', "`force-develop` is retired."),
         )

@@ -1459,6 +1459,11 @@ def _derived(name: str, ctx: Context) -> tuple[bool, Any]:
         return True, ctx.now
     if name == "previous_phase":
         return True, ctx.record["phase"]
+    if name == "scope_grant":
+        # A resume that grants nothing keeps the grant already recorded;
+        # the controller gives the value of one that grants a scope
+        # (``controller.scope_grant``).
+        return True, copy.deepcopy(ctx.record.get("scope_grant")) if ctx is not None else None
     if name == "upstream.base_ref" and ctx is not None and ctx.command is not None \
             and ctx.command.verb == "refresh":
         # The target branch of a new generation: the command's `branch`, else
@@ -1516,7 +1521,7 @@ def reset_generation(record: dict) -> dict:
         "previous_phase": None,
         "owners": {"primary": None, "backup": None, "submitter": None,
                    "handoff_reviewer": None},
-        "admission_class": None, "admission_override": None,
+        "admission_class": None, "admission_override": None, "scope_grant": None,
         "upstream": {"repository_id": None, "full_name": record["upstream"]["full_name"],
                      "base_ref": intake.requested_target_branch(record["tracking_issue"]),
                      "base_sha": None},
@@ -1909,9 +1914,10 @@ def record_late_effect(record: dict, *, policy: dict, now: str, cause_id: str | 
 # `clean_head_ci_dispatch` record what an effect of the controller did on a
 # head: an absent one reads as nothing recorded. `clean_head_ci_evidence_id`
 # is the CI evidence that passed on the clean head: an absent one reads as
-# tests that have not passed.
+# tests that have not passed. `scope_grant` is what a resume of the command
+# authority granted the write tasks: an absent one reads as no grant.
 OPTIONAL_RECORD_FIELDS = ("paused_at_commit", "ci_rerun", "ci_bootstrap_head",
-                          "clean_head_ci_dispatch", "clean_head_ci_evidence_id")
+                          "clean_head_ci_dispatch", "clean_head_ci_evidence_id", "scope_grant")
 
 
 # --------------------------------------------------------------------------

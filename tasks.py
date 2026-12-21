@@ -25,6 +25,7 @@ from typing import Callable
 import commit_rules
 import lifecycle
 import task_file
+from common import scope_covers
 
 # Two agent workflows: planning runs (read and report, cheaper model, no
 # publish job) and patch work (stronger model, trusted publish job), which
@@ -45,7 +46,8 @@ SUBMISSION_TASKS = (SUBMISSION_REWRITE,)
 ALLOWED_OPERATIONS = {
     "development_patch": ["append", "rewrite"],
     "development_repair": ["append", "rewrite"],
-    "upstream_revision": ["append"],   # history policy may widen this per project
+    # A resume of the command authority may add `rewrite` (``scope_grant``).
+    "upstream_revision": ["append"],
     "planning": [],
     SUBMISSION_REWRITE: [],
 }
@@ -68,7 +70,8 @@ def task_data(request: dict, record: dict, *, allowed_paths: list[str],
     up = record["upstream"]
     p = {
         "task": task,
-        "instructions": _instructions(task, context.get("reason_evidence") or []),
+        "instructions": _instructions(task, context.get("reason_evidence") or [])
+        + _grant_instructions(task, record),
         "contribution_id": record["contribution_id"],
         "revision": record["revision"],
         "tracking_issue": record["tracking_issue"]["number"],
@@ -82,7 +85,7 @@ def task_data(request: dict, record: dict, *, allowed_paths: list[str],
         "ref": lifecycle.work_ref(record),
         "expected_head": lifecycle.recorded_head(record),
         "upstream_facing": record.get("upstream_pr") is not None,
-        "allowed_operations": ALLOWED_OPERATIONS[task],
+        "allowed_operations": allowed_operations(task, record),
         "allowed_paths": allowed_paths,
         "review_scope_extension": task in ("development_repair", "upstream_revision")
         and _authority_feedback(context.get("reason_evidence") or []),
@@ -95,6 +98,46 @@ def task_data(request: dict, record: dict, *, allowed_paths: list[str],
     }
     p.update(_identity(request))
     return p
+
+
+def allowed_operations(task: str, record: dict) -> list[str]:
+    """The history operations a task of kind ``task`` may use: its own
+    (``ALLOWED_OPERATIONS``), and for a write task those the recorded
+    ``scope_grant`` adds, which only a resume of the command authority
+    records (``controller.scope_grant``)."""
+    own = ALLOWED_OPERATIONS[task]
+    if task not in WRITE_TASKS:
+        return list(own)
+    granted = (record.get("scope_grant") or {}).get("operations") or []
+    return [op for op in ("append", "rewrite") if op in own or op in granted]
+
+
+def granted_paths(task: str, record: dict, scope: list[str]) -> list[str]:
+    """``scope`` with the exact paths of the recorded ``scope_grant`` that it
+    does not already match, for a write task; ``scope`` itself otherwise."""
+    if task not in WRITE_TASKS:
+        return list(scope)
+    paths = (record.get("scope_grant") or {}).get("paths") or []
+    return list(scope) + [p for p in dict.fromkeys(paths) if not scope_covers(p, scope)]
+
+
+def _grant_instructions(task: str, record: dict) -> str:
+    """The sentence that names the recorded ``scope_grant`` to a write task,
+    or nothing: the owner's answer on the tracking issue says what to do, and
+    the grant is what trusted code admits for it."""
+    grant = record.get("scope_grant") or {}
+    if task not in WRITE_TASKS or not (grant.get("paths") or grant.get("operations")):
+        return ""
+    parts = []
+    if grant.get("paths"):
+        parts.append("may change " + ", ".join(f"`{p}`" for p in grant["paths"]))
+    if "rewrite" in (grant.get("operations") or []) and "rewrite" not in ALLOWED_OPERATIONS[task]:
+        parts.append("may deliver a `rewrite` of the series on base_sha")
+    if not parts:
+        return ""
+    return (" The owner granted this task's scope with a command on the tracking issue: it "
+            + " and ".join(parts) + " (allowed_paths and allowed_operations hold the grant), "
+            "as the owner's answer in the conversation asks.")
 
 
 def _instructions(task: str, reason_evidence: list) -> str:
@@ -363,8 +406,9 @@ def payload_inputs(request: dict, record: dict, evidence: dict[str, dict], *,
             if item_evidence.get("kind") == "plan":
                 item["reference"] = plan_reference(item_evidence["evidence_id"])
             reason_evidence.append(item)
-    allowed_paths = (record.get("scope_paths") or contract.get("allowed_paths")
-                     or [".github/workflows/*"])
+    allowed_paths = granted_paths(request["task"], record,
+                                  record.get("scope_paths") or contract.get("allowed_paths")
+                                  or [".github/workflows/*"])
     context = {
         "requested_at": record["active_task"]["requested_at"],
         "reason_evidence": reason_evidence,
