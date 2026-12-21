@@ -594,7 +594,7 @@ Terminal: no transition leaves this state.
 
 ## Tracking issue status
 
-The controller sets this status on the tracking issue of a contribution on every tick, when it differs (`issue_status`). It follows the phase alone, also in a human wait and while paused. `Done` and `Not planned` close the issue. The labels `upstreaming-parked` and `upstreaming-abandoned` follow the phase. The project status is the same status set on the `Status` field of the tracking issue in the organization project "Porting Agent", which has no `Not planned`: a parked or closed contribution keeps its project status. A wait on a human that the contributors act on is `Waiting for Human` there, the submission gate `Ready to Submit`, and the wait for a human to open the upstream PR from the posted package `Waiting for Submission`, while the issue status still follows the phase. The controller adds the issue to the project when it is not on it.
+The controller sets this status on the tracking issue of a contribution on every tick, when it differs (`issue_status`). It follows the phase alone, also in a human wait and while paused. `Done` and `Not planned` close the issue. The labels `upstreaming-parked` and `upstreaming-abandoned` follow the phase. The project status is the same status set on the `Status` field of the tracking issue in the organization project "Porting Agent", which has no `Not planned`: a parked or closed contribution keeps its project status. A wait on a human that the contributors act on is `Waiting for Human` there, the submission gate `Ready to Submit`, the preparation of the submission `In Development`, and the wait for a human to open the upstream PR from the posted package `Waiting for Submission`, while the issue status still follows the phase. The controller adds the issue to the project when it is not on it.
 
 | State | Status | Label | Project status |
 |:------|:-------|:------|:---------------|
@@ -609,7 +609,7 @@ The controller sets this status on the tracking issue of a contribution on every
 | `development.fix_needed` | In progress | none | In Development |
 | `development.waiting_human` | In progress | none | Waiting for Human |
 | `handoff.awaiting_submission` | In review | none | Ready to Submit |
-| `handoff.preparing` | In review | none | In Review |
+| `handoff.preparing` | In review | none | In Development |
 | `handoff.waiting_human` | In review | none | Waiting for Human |
 | `handoff.waiting_upstream_pr` | In review | none | Waiting for Submission |
 | `upstream_review.waiting_ci_or_review` | In review | none | In Review |

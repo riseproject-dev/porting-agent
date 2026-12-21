@@ -36,6 +36,7 @@ BOARD_OVERRIDES = {
     "development.waiting_human": "Waiting for Human", "handoff.waiting_human": "Waiting for Human",
     "upstream_review.waiting_human": "Waiting for Human",
     "handoff.awaiting_submission": "Ready to Submit",
+    "handoff.preparing": "In Development",
     "handoff.waiting_upstream_pr": "Waiting for Submission",
 }
 
@@ -383,6 +384,12 @@ class TestProjectBoard(unittest.TestCase):
         github = FakeGitHub([issue_object(12, "In review")], board={12: "In Development"})
         run([rec("handoff", "awaiting_submission")], github)
         self.assertEqual(github.board[12], "Ready to Submit")
+        self.assertEqual(github.writes(), [])
+
+    def test_the_preparation_of_the_submission_is_in_development(self):
+        github = FakeGitHub([issue_object(12, "In review")], board={12: "Ready to Submit"})
+        run([rec("handoff", "preparing")], github)
+        self.assertEqual(github.board[12], "In Development")
         self.assertEqual(github.writes(), [])
 
     def test_a_posted_package_is_waiting_for_submission(self):

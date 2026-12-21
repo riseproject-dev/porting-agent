@@ -22,7 +22,8 @@ as a warning.
 
 The project status follows the phase (``BOARD_NAMES``), but for the states in
 ``BOARD_STATE_NAMES``: `Waiting for Human` for the waits on a human, and
-`Ready to Submit` at the submission gate, and `Waiting for Submission` once the
+`Ready to Submit` at the submission gate, `In Development` while the
+submission is prepared, and `Waiting for Submission` once the
 submission package is posted and a human has to open the upstream PR. It is set through the
 GraphQL API with the same token (organization projects write): a tracking
 issue that is not an item of the project yet is added to it, and a status the
@@ -85,6 +86,9 @@ BOARD_STATE_NAMES = {
                      "development.waiting_human", "handoff.waiting_human",
                      "upstream_review.waiting_human"), BOARD_WAITING_HUMAN),
     "handoff.awaiting_submission": BOARD_READY_TO_SUBMIT,
+    # The submission is still being prepared (the rewrite, the upstream
+    # branch, its tests): nothing is in review upstream yet.
+    "handoff.preparing": BOARD_NAMES[IN_PROGRESS],
     # The package and its prefilled pull request form are posted: a human has
     # to open the upstream PR from it.
     "handoff.waiting_upstream_pr": BOARD_WAITING_FOR_SUBMISSION,
