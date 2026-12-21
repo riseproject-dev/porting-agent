@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T12:45:10.386314+00:00",
+  "cause": {
+    "id": "50801116476",
+    "type": "result"
+  },
+  "contribution_id": "baseplate-admin--resvg-py/583",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: Revision 12 pushed the requested merge of upstream `master` (https://github.com/riseproject-upstreaming/resvg-py/commit/bcb1ac4836f888d5178c822a0c91a8579d91484e) and the `riscv64` `pypy311-pp73` + `docs/installation.rst` commit (https://github.com/riseproject-upstreaming/resvg-py/commit/a485c2a780894b57f65fefeab03e3f726972e7e4) to baseplate-admin/resvg-py#212. Its diff against upstream `master` (https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678db6198a19795) is 2 files (`+8 -1`) and CI run https://github.com/baseplate-admin/resvg-py/actions/runs/50797370146 is awaiting approval.\n\nHowever, `worker_gate` rejected that head because `base_sha..HEAD` from https://github.com/baseplate-admin/resvg-py/commit/8016f32f8eb3a1f81dfd30f12cb547b1a6ec0d8a now includes four upstream `master` commits (`df9bf26`, `87c77af`, `a95cd82`, `3000e48`) carrying upstream `Co-authored-by:` trailers. Under `allowed_operations: [\"append\"]` on `a485c2a780894b57f65fefeab03e3f726972e7e4`, no appended commit can remove those ancestors. How should we proceed?\n\nOptions:\n1. Update `worker_gate` in `riseproject-dev/porting-agent` to ignore attribution trailers on upstream `master` commits (or check first-parent only for merges) and accept https://github.com/riseproject-upstreaming/resvg-py/commit/a485c2a780894b57f65fefeab03e3f726972e7e4 as-is.\n2. Rebase `riseproject-upstreaming/resvg-py` branch `riscv64` onto https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678db6198a19795 (dropping the merge commit) and advance `base_sha` to that commit so `base_sha..HEAD` contains only our commits.\n\nRecommendation: 1, because `a485c2a780894b57f65fefeab03e3f726972e7e4` is already live on baseplate-admin/resvg-py#212 with the exact changes requested, avoids force-pushing an open PR, and fixes merge-from-upstream handling for future runs.",
+    "question_evidence_id": "question-baseplate-admin--resvg-py--583-r13-50801116476",
+    "reason": "QUESTION FOR A HUMAN: Revision 12 pushed the requested merge of upstream `master` (https://github.com/riseproject-upstreaming/resvg-py/commit/bcb1ac4836f888d5178c822a0c91a8579d91484e) and the `riscv64` `pypy311-pp73` + `docs/installation.rst` commit (https://github.com/riseproject-upstreaming/resvg-py/commit/a485c2a780894b57f65fefeab03e3f726972e7e4) to baseplate-admin/resvg-py#212. Its diff against upstream `master` (https://github.com/baseplate-admin/resvg-py/commit/3000e48b0f4d0578c1460e952678",
+    "report_evidence_id": "report-baseplate-admin--resvg-py--583-r13-50801116476",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50803268665
+  },
+  "schema_version": 1,
+  "sequence": 66,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

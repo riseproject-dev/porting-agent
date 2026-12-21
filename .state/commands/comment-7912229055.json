@@ -1,0 +1,24 @@
+{
+  "actor": {
+    "id": 660779,
+    "login": "luhenry"
+  },
+  "args": {
+    "operations": "rewrite",
+    "paths": "pyproject.toml",
+    "reason": "Change [tool.maturin.generate-ci.github.linux] targets in pyproject.toml to include riscv64, then regenerate .github/workflows/CI.yml with maturin generate-ci github, as the maintainer asked on #5",
+    "revision": "8"
+  },
+  "command_id": "comment-7912229055",
+  "command_version": 1,
+  "comment_id": 7912229055,
+  "content_digest": "beb23819da4ce4adbdf18f9030189dc3109e91f84f5a42caa998158f59313925",
+  "contribution_id": "124c41p--betterproto-rust-codec/88",
+  "issue_number": 88,
+  "reason": null,
+  "received_at": "2026-12-21T12:45:10.386314+00:00",
+  "result": "accepted",
+  "revision": 8,
+  "schema_version": 1,
+  "verb": "resume"
+}
