@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489760561,
+      "run_id": "50916720517"
+    },
+    "changed_files": [
+      ".github/workflows/python.yml"
+    ],
+    "head_after": "04d0b90e7892c9abe3bd3881ded1d7d47028c2dd",
+    "head_before": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+    "patch": {
+      "base": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+      "head": "04d0b90e7892c9abe3bd3881ded1d7d47028c2dd",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/py-dolphin-memory-engine"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated CIBW_ARCHS_LINUX to 'x86_64 riscv64' in generate-wheels-matrix and added a conditional docker/setup-qemu-action@v4 (platforms: riscv64) step gated by contains(matrix.only, 'riscv64') before pypa/cibuildwheel@v4.3.5 in build-wheels. Kept README.md unchanged and added no {debug} commit because python.yml already triggers on pull_request to main with no fork guards.",
+          "evidence": "Commit 04d0b90e7892c9abe3bd3881ded1d7d47028c2dd; Docker riscv64 build+pytest exit 0 (log sha256 28804ffde2180837554a121f78af69d627e5bbcdb70d2e4a13339be89037ce7b); cibuildwheel v3.4.0 and v4.3.5 build-platforms.toml confirm cp39-manylinux_riscv64; 3/3 reviewers OK.",
+          "lesson": "Using docker/setup-qemu-action@v4 aligns with the workflow's Node 24 action versions while keeping the diff minimal (8 insertions, 2 deletions).",
+          "outcome": "adopted",
+          "title": "Add riscv64 to CIBW_ARCHS_LINUX with conditional QEMU setup"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified linux/riscv64 build and test reproduction in the ubuntu-24.04-riscv Docker image and added riscv64 to .github/workflows/python.yml.",
+          "why": "Implement the verified plan to build, test, and publish cp39-abi3-manylinux_2_39_riscv64 wheels using the project's existing ubuntu-latest cibuildwheel topology."
+        }
+      ],
+      "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "8087fd285a431e43d29817760dc42cddc0b4cb5579d3ed2b2fbb924c1a53f39e",
+      "open_items": [
+        "Pre-existing upstream CI failure in Test ubuntu-latest / Python 3.9 (actions/setup-python@v7, seen in upstream run https://github.com/randovania/py-dolphin-memory-engine/actions/runs/49585120392) may also appear on the fork PR; if so, handle per Rule 3 in development_repair."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a4a08e221d1e95e811eb80eaedbe7851c63f4d53cf8caf93b4c2d85cef8fdc9c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, tests/validation/dependencies, and simplicity/scope/conventions/security against series a4a08e221d1e95e811eb80eaedbe7851c63f4d53cf8caf93b4c2d85cef8fdc9c. All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel building and testing to .github/workflows/python.yml by adding riscv64 to CIBW_ARCHS_LINUX and running docker/setup-qemu-action@v4 conditionally for riscv64 in build-wheels. Reproduced wheel build and pytest (2/2 passed) in the linux/riscv64 Docker image and passed a 1-round, 3-reviewer independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Docker linux/riscv64 wheel build and pytest",
+          "evidence": "exit 0, uname -m = riscv64, built dolphin_memory_engine-0.1.dev424-cp39-abi3-linux_riscv64.whl, pytest tests/ -v 2 passed in 0.18s, log sha256 28804ffde2180837554a121f78af69d627e5bbcdb70d2e4a13339be89037ce7b",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parse check",
+          "evidence": "python3 yaml.safe_load(fork/.github/workflows/python.yml) exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel v3.4.0/v4.3.5 and setup-qemu-action@v4 compatibility check",
+          "evidence": "Verified cp39-manylinux_riscv64 in build-platforms.toml at v3.4.0 and v4.3.5 and platforms input in docker/setup-qemu-action@v4 action.yml",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness, tests/validation, simplicity/scope/security) returned OK with 0 findings on series digest a4a08e221d1e95e811eb80eaedbe7851c63f4d53cf8caf93b4c2d85cef8fdc9c",
+          "result": "passed"
+        },
+        {
+          "check": "Local gh act workflow execution",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; cibuildwheel + QEMU execution will run in fork PR GitHub Actions CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "henriquegemignani--py-dolphin-memory-engine/160@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916720517"
+    }
+  },
+  "digests": {
+    "report": "ba6f0cf76da89e132adb7923c98e011bef31ad8bc615c5b8f24fd973f52ba490"
+  },
+  "evidence_id": "report-henriquegemignani--py-dolphin-memory-engine--160-r1-50916720517",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel building and testing to .github/workflows/python.yml by adding riscv64 to CIBW_ARCHS_LINUX and running docker/setup-qemu-action@v4 conditionally for riscv64 in build-wheels. Reproduced wheel build and pytest (2/2 passed) in the linux/riscv64 Docker image and passed a 1-round, 3-reviewer independent review cleanly."
+}

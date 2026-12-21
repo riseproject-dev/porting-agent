@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489226594,
+      "run_id": "50918420680"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Moving `Linux/riscv64` after `Build and publish wheel on Linux/aarch64` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008934580) and removing `NO_UPLOAD` from `devscripts/CI/ghactions-release` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008942252) conflict with `worker_gate` forbidding added `${{ secrets.* }}` lines. How should we proceed?\n\nIn `.github/workflows/test-publish.yaml`, both Linux PyPI upload steps (`Unix` and `Linux/aarch64`) pass `TWINE_*` secrets on `refs/tags/`. Only `Publish wheel to Releases` (GitHub Releases, not PyPI) runs after `Linux/aarch64`. In r1 (https://github.com/riseproject-upstreaming/cheetah3/commit/7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e), adding `TWINE_*` secret lines failed `worker_gate` (`patch adds forbidden workflow content`). In r2 (https://github.com/riseproject-upstreaming/cheetah3/commit/f6c8d6e9800e73c6da8de034bae0f6e29b943112), the step ran before the Unix publish step with `NO_UPLOAD=1` so PR CI tests `riscv64` and tags reuse its `twine upload` without new secret lines. (`conda-forge/linux-riscv64` provides `cryptography`/`cffi`, so `twine<6` can install in the container.)\n\nOptions:\n1. Keep `Linux/riscv64` before `Build and publish sdist and wheel on Unix` so tags reuse its `twine upload` with no new secret lines, and remove `NO_UPLOAD` from `ghactions-release` by building/repairing the wheel inline in the step.\n2. Move `Linux/riscv64` after `Linux/aarch64`, remove `NO_UPLOAD`, and mirror `Linux/aarch64` (`refs/tags/` + `ghactions-release` + conda `cryptography`), with a human adding the two `TWINE_*` secret lines.\n3. Move `Linux/riscv64` after `Linux/aarch64` and remove `NO_UPLOAD` without PyPI upload (GitHub Releases only).\n\nRecommendation: Option 1 to keep PyPI publishing and PR CI coverage within `worker_gate`, or Option 2 if you prefer `Linux/aarch64` symmetry and will add the secret lines manually.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Moving Linux/riscv64 after Build and publish wheel on Linux/aarch64 and removing NO_UPLOAD requires adding TWINE_USERNAME/TWINE_PASSWORD secret references to publish to PyPI, which worker_gate forbids."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Moving `Linux/riscv64` after `Build and publish wheel on Linux/aarch64` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008934580) and removing `NO_UPLOAD` from `devscripts/CI/ghactions-release` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008942252) conflict with `worker_gate` forbidding added `${{ secrets.* }}` lines. How should we proceed?\n\nIn `.github/workflows/test-publish.yaml`, both Linux PyPI upload steps (`Unix` and `Linux/aarch64`) pass `TWINE_*` secrets on `refs/tags/`. Only `Publish wheel to Releases` (GitHub Releases, not PyPI) runs after `Linux/aarch64`. In r1 (https://github.com/riseproject-upstreaming/cheetah3/commit/7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e), adding `TWINE_*` secret lines failed `worker_gate` (`patch adds forbidden workflow content`). In r2 (https://github.com/riseproject-upstreaming/cheetah3/commit/f6c8d6e9800e73c6da8de034bae0f6e29b943112), the step ran before the Unix publish step with `NO_UPLOAD=1` so PR CI tests `riscv64` and tags reuse its `twine upload` without new secret lines. (`conda-forge/linux-riscv64` provides `cryptography`/`cffi`, so `twine<6` can install in the container.)\n\nOptions:\n1. Keep `Linux/riscv64` before `Build and publish sdist and wheel on Unix` so tags reuse its `twine upload` with no new secret lines, and remove `NO_UPLOAD` from `ghactions-release` by building/repairing the wheel inline in the step.\n2. Move `Linux/riscv64` after `Linux/aarch64`, remove `NO_UPLOAD`, and mirror `Linux/aarch64` (`refs/tags/` + `ghactions-release` + conda `cryptography`), with a human adding the two `TWINE_*` secret lines.\n3. Move `Linux/riscv64` after `Linux/aarch64` and remove `NO_UPLOAD` without PyPI upload (GitHub Releases only).\n\nRecommendation: Option 1 to keep PyPI publishing and PR CI coverage within `worker_gate`, or Option 2 if you prefer `Linux/aarch64` symmetry and will add the secret lines manually.",
+        "expected_head": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch built or reviewed because human decision is required before changing step ordering or secret references."
+        ],
+        "validation_performed": [
+          "Inspected history (r1 worker_gate rejection on 7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e and r2 passing CI run 50911202151 on f6c8d6e9800e73c6da8de034bae0f6e29b943112).",
+          "Checked public PyPI metadata for cryptography, cffi, nh3, twine, readme-renderer (cryptography and cffi lack riscv64 wheels on PyPI) and conda-forge/linux-riscv64 repodata.json (provides cryptography 51.0.1 and cffi 2.1.1).",
+          "Verified scripts/worker_gate.py FORBIDDEN_PATCH_TEXT unconditionally rejects any added line containing '${{ secrets.'."
+        ]
+      }
+    },
+    "question_evidence_id": "question-cheetahtemplate3--cheetah3--143-r4-50918420680",
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated moving the Linux/riscv64 step after Build and publish wheel on Linux/aarch64 and calling devscripts/CI/ghactions-release without NO_UPLOAD.",
+          "evidence": "Only Publish wheel to Releases (GitHub Releases) runs after Linux/aarch64. Uploading to PyPI from a step after Linux/aarch64 requires adding TWINE_USERNAME/TWINE_PASSWORD ${{ secrets.* }} lines, which worker_gate rejected in r1 (7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e). Verified conda-forge/linux-riscv64 provides cryptography 51.0.1 and cffi 2.1.1.",
+          "lesson": "Cannot satisfy both review requests while preserving PyPI publishing under worker_gate without a human decision on step order vs manual secret lines.",
+          "outcome": "abandoned",
+          "title": "Move Linux/riscv64 after Linux/aarch64 and remove NO_UPLOAD"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Analyzed review comments 5008934580 and 5008942252 against test-publish.yaml, devscripts/CI/ghactions-release, r1 worker_gate rejection, and PyPI/conda-forge riscv64 package availability.",
+          "why": "To determine whether both review requests can be satisfied while preserving PyPI wheel publishing and passing worker_gate."
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "b1e0e945d1a2e9e6db31981a30dcab0a97927875c1e6808e6df97fdc5b0283ef",
+      "open_items": [
+        "Awaiting human decision on Options 1, 2, or 3 for step placement, NO_UPLOAD removal, and PyPI secret handling."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Requested human clarification (needs_clarification) because moving the Linux/riscv64 step after Linux/aarch64 and removing NO_UPLOAD from devscripts/CI/ghactions-release cannot preserve PyPI publishing without adding ${{ secrets.* }} lines that worker_gate forbids.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyPI and conda-forge linux-riscv64 package check",
+          "evidence": "PyPI lacks riscv64 wheels for cryptography and cffi; conda-forge/linux-riscv64 repodata.json provides cryptography 51.0.1 and cffi 2.1.1.",
+          "result": "passed"
+        },
+        {
+          "check": "worker_gate forbidden workflow content check",
+          "evidence": "Confirmed r1 rejection (report-cheetahtemplate3--cheetah3--143-r1-50867754324) and scripts/worker_gate.py FORBIDDEN_PATCH_TEXT forbid any added line containing '${{ secrets.'.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:30:18.169635+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50918420680"
+    }
+  },
+  "digests": {
+    "report": "85af28b9227750d73bc45b2f971a6e6dbea3b19f4969600bb0a468c9c8a23b90"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r4-50918420680",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Requested human clarification (needs_clarification) because moving the Linux/riscv64 step after Linux/aarch64 and removing NO_UPLOAD from devscripts/CI/ghactions-release cannot preserve PyPI publishing without adding ${{ secrets.* }} lines that worker_gate forbids."
+}

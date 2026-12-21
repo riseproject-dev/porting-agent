@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489251546,
+      "run_id": "50916610192"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "head_before": "a1435bc1047506274f72993ca7d3d5aa76cd00c4",
+    "patch": {
+      "base": "a1435bc1047506274f72993ca7d3d5aa76cd00c4",
+      "head": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/clang-tidy-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (0e53c4215743) adds manylinux and musllinux riscv64 entries on ubuntu-24.04-riscv in .github/workflows/release.yml. Commit 2 (286522d58809, {debug}) adds on.pull_request, a pull_request-only 23.1.8.0 version override in build-wheels and build-sdist, and strategy.fail-fast: false in build-wheels.",
+          "evidence": "YAML/matrix validation passed in ubuntu-24.04-riscv (exit 0, sha256 f191c1da96aa); pip 26.3.1 resolved all build/test deps as binary wheels on public PyPI and built sdist (exit 0, sha256 8a4f84a5b150); Round 2 review passed 3/3 OK.",
+          "lesson": "Ubuntu 24.04 pip 24.0 needed upgrade to 26.3.1 for manylinux_2_31_riscv64 wheels; Round 1 review caught that fork pull_request CI needed a 23.1.8.0 override instead of stale 19.1.6.0.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix rows plus {debug} pull_request CI commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv matrix entries for manylinux and musllinux riscv64 to .github/workflows/release.yml",
+          "why": "Follow plan-ssciwr--clang-tidy-wheel--110-r0 and existing native-per-architecture precedent (#90, #106) so pypa/cibuildwheel@v4.3 builds and publishes riscv64 wheels."
+        },
+        {
+          "what": "Add separate {debug} commit enabling pull_request CI on the fork with LLVM 23.1.8.0 override and fail-fast: false",
+          "why": "Upstream release.yml has no pull_request trigger and checked-in clang-tidy_version.txt is stale at 19.1.6.0; fork PR CI needs pull_request, current LLVM 23.1.8, and independent manylinux/musllinux results."
+        }
+      ],
+      "contribution_id": "ssciwr--clang-tidy-wheel/110",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Exit 1 (sha256 90cdbe180fc9ab63e4e5e80f8fba3ffa1afa38cf36b7ef83d084510bd4d861bf); upgrading venv pip to 26.3.1 resolved cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl and ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl with exit 0.",
+          "what": "Initial pip --only-binary=:all: check in Ubuntu 24.04 venv with bundled pip 24.0 failed to match cmake>=3.16.0"
+        }
+      ],
+      "history_digest": "e9e7dc7abad116c39f543ff5b5b94e141fdda996f6513e9b24d885c57f382a1c",
+      "open_items": [
+        "Observe native ubuntu-24.04-riscv manylinux and musllinux riscv64 wheel builds in fork PR CI; drop musllinux riscv64 if LLVM/musl fails while keeping manylinux riscv64.",
+        "In the eventual upstream PR description, document that ssciwr needs the free RISE RISC-V Runners GitHub App installed for ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "On pull_request, github.event.inputs.llvm_version is unset, so build-wheels and build-sdist fell back to checked-in clang-tidy_version.txt (19.1.6.0) rather than current LLVM 23.1.8.",
+            "resolution": "Added pull_request-only steps writing 23.1.8.0 to clang-tidy_version.txt in build-wheels and build-sdist in Commit 2 ({debug}); verified OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Fork PR CI built stale LLVM 19.1.6.0 instead of current 23.1.8"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "An early failure in unverified musllinux riscv64 would cancel manylinux riscv64 and other ~70-minute matrix builds during fork PR CI.",
+            "resolution": "Added strategy.fail-fast: false to build-wheels in Commit 2 ({debug}); verified OK in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "build-wheels strategy defaulted to fail-fast: true"
+          }
+        ],
+        "round_digests": [
+          "6e41ba2e96cb1d09ad02de055fe0fa2c1200583c1203b012688fb8964c356bc1",
+          "984a6b320dbe168d09db94c93008bad9f3fa3f379bce1507619393b88acc6668"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) found 1 P1 (stale LLVM 19.1.6.0 on fork PR CI) and 1 P2 (fail-fast: true) in Commit 2 ({debug}); Commit 1 was clean. Both findings were fixed in Commit 2 by a worker fix pass, and Round 2 (3 fresh reviewers) confirmed both resolved with 3/3 OK verdicts and no remaining issues."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv manylinux and musllinux riscv64 wheel build rows to .github/workflows/release.yml (Commit 1) plus a fork-only {debug} commit enabling pull_request CI with LLVM 23.1.8.0 and fail-fast: false (Commit 2), validated on linux/riscv64 and approved by a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Workflow YAML and riscv64 matrix validation in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m=riscv64, YAML_OK, log sha256 f191c1da96aad14a937aa898e888a5de9ed4d3e1a517ac663cc8db7a0771d64b",
+          "result": "passed"
+        },
+        {
+          "check": "Binary wheel resolution for build/test deps on public PyPI and sdist build in ubuntu-24.04-riscv",
+          "evidence": "Exit 0 with pip 26.3.1 (--only-binary=:all:) and python -m build --sdist producing clang_tidy-19.1.6.tar.gz, log sha256 8a4f84a5b1500eeefe937f52c99438f9c27914090840bcbede563af5bfb9721b",
+          "result": "passed"
+        },
+        {
+          "check": "Full LLVM C++ compilation via cibuildwheel on native ubuntu-24.04-riscv",
+          "evidence": "Compiling LLVM takes 66-81 min natively (actions/runs/50740749297) and exceeds run timeout under QEMU; deferred to fork PR CI on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ssciwr--clang-tidy-wheel/110@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916610192"
+    }
+  },
+  "digests": {
+    "report": "4c015266c8156c03f75a5c2bbf05f1635646f7279fae8adcd45435dff48ac937"
+  },
+  "evidence_id": "report-ssciwr--clang-tidy-wheel--110-r1-50916610192",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv manylinux and musllinux riscv64 wheel build rows to .github/workflows/release.yml (Commit 1) plus a fork-only {debug} commit enabling pull_request CI with LLVM 23.1.8.0 and fail-fast: false (Commit 2), validated on linux/riscv64 and approved by a 2-round review loop."
+}

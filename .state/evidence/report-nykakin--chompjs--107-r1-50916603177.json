@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "nykakin--chompjs/107",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489068196,
+      "run_id": "50916603177"
+    },
+    "changed_files": [
+      ".github/workflows/compile.yml",
+      ".github/workflows/test-compile.yml"
+    ],
+    "head_after": "534a1f74cbd89111014e48f7a7bbf0bea2fce234",
+    "head_before": "abaf795bc9f2de20b182af0ea86c377311653d48",
+    "patch": {
+      "base": "abaf795bc9f2de20b182af0ea86c377311653d48",
+      "head": "534a1f74cbd89111014e48f7a7bbf0bea2fce234",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chompjs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Converted build_wheels matrix in .github/workflows/compile.yml from os: [...] to include: [...] containing the 5 existing native rows plus { os: ubuntu-latest, arch: riscv64 }, guarded docker/setup-qemu-action@v4 (platforms: riscv64) with if: matrix.arch == 'riscv64', and passed CIBW_ARCHS_LINUX: ${{ matrix.arch || 'auto' }}. Added pull_request: to .github/workflows/test-compile.yml in a separate {debug} commit.",
+          "evidence": "Native riscv64 container build and tests passed (exit 0, log sha256 db668d25fbdd526b592df7af9f1fecc6719498ff382087064f050c792d9da4d9, 151 pytest + 24 doctest passed); PyYAML safe_load passed; 3-reviewer loop round 1 returned Verdict: OK with 0 findings.",
+          "lesson": "Using matrix.include instead of os + include prevents GitHub Actions from merging arch: riscv64 into the existing x86_64 ubuntu-latest entry, and passing 'auto' as fallback avoids an empty CIBW_ARCHS_LINUX value.",
+          "outcome": "adopted",
+          "title": "matrix.include riscv64 entry on ubuntu-latest with QEMU plus {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified native linux/riscv64 build, pytest, and doctest execution in the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm the C extension _chompjs compiles cleanly and passes all tests on riscv64 using only public PyPI pure-Python build and test dependencies."
+        },
+        {
+          "what": "Added a Linux riscv64 wheel-build job to .github/workflows/compile.yml using strategy.matrix.include on ubuntu-latest with docker/setup-qemu-action@v4 and CIBW_ARCHS_LINUX.",
+          "why": "Upstream uses GitHub-hosted runners exclusively (no hosted ubuntu-24.04-riscv exists), and switching to matrix.include avoids merging arch: riscv64 into the existing ubuntu-latest x86_64 row."
+        },
+        {
+          "what": "Added a separate {debug} commit adding pull_request: to .github/workflows/test-compile.yml.",
+          "why": "All four upstream workflows are workflow_call or workflow_dispatch only; a PR trigger on test-compile.yml is required for development CI to run on the same-fork PR."
+        }
+      ],
+      "contribution_id": "nykakin--chompjs/107",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "7a80547c88d8add857f2824ca39302417c980bb1e7d01d746d60e5716a0611d3",
+      "open_items": [
+        "Observe live GitHub Actions test-compile run on the fork PR to confirm manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels build and pass tests under QEMU alongside all 5 existing matrix jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "58fca5a208e5ae393021e2bf608ed65a8fc3245616807dd51a8d36c2f87c3217"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series 58fca5a208e5ae393021e2bf608ed65a8fc3245616807dd51a8d36c2f87c3217 across three independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions). All three returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a Linux riscv64 cibuildwheel matrix entry on ubuntu-latest with QEMU in .github/workflows/compile.yml, plus a fork-only {debug} pull_request trigger in .github/workflows/test-compile.yml. Verified native linux/riscv64 build, 151/151 pytest tests, and 24/24 doctests in the pinned reproduction image, and passed a 1-round 3-reviewer loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Native linux/riscv64 wheel build, pytest (151 tests), and doctest (24 tests) in pinned reproduction image",
+          "evidence": "exit 0; uname -m=riscv64; built chompjs-1.4.1-cp312-cp312-linux_riscv64.whl; 151 passed in 1.61s; 24 doctests passed; log sha256 db668d25fbdd526b592df7af9f1fecc6719498ff382087064f050c792d9da4d9.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check on compile.yml and test-compile.yml",
+          "evidence": "python3 PyYAML safe_load returned OK for both .github/workflows/compile.yml and .github/workflows/test-compile.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer loop on committed series",
+          "evidence": "Round 1 (series sha256 58fca5a208e5ae393021e2bf608ed65a8fc3245616807dd51a8d36c2f87c3217): 3 parallel reviewers (correctness/regressions, tests/CI, simplicity/scope/security) all returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions test-compile workflow execution",
+          "evidence": "Runs automatically on the fork PR after trusted push; cibuildwheel requires nested Docker-in-Docker not available in this sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "nykakin--chompjs/107@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916603177"
+    }
+  },
+  "digests": {
+    "report": "3f0409cefedc9e7a06c903e79800b35e10b74da314e7013844ee436c6d089faf"
+  },
+  "evidence_id": "report-nykakin--chompjs--107-r1-50916603177",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a Linux riscv64 cibuildwheel matrix entry on ubuntu-latest with QEMU in .github/workflows/compile.yml, plus a fork-only {debug} pull_request trigger in .github/workflows/test-compile.yml. Verified native linux/riscv64 build, 151/151 pytest tests, and 24/24 doctests in the pinned reproduction image, and passed a 1-round 3-reviewer loop cleanly."
+}

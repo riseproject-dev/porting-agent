@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "cher-nov--cryptg/141",
+  "data": {
+    "approved_head": "69ad085165c0528a6579b7f2aedc9c479abcb98c",
+    "artifact": {
+      "artifact_id": 17489789157,
+      "expires_at": "2027-01-20T23:08:34Z",
+      "run_id": "50920015592"
+    },
+    "base_sha": "b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4",
+    "body": "## Summary\n\nAdd Linux `riscv64` wheel builds to `.github/workflows/wheels.yml`, following the existing `aarch64` configuration on `ubuntu-22.04` with QEMU and zram.\n\n## Changes\n\n- Add an `ubuntu-22.04` matrix `include` entry with `arch: riscv64` and `rust_target: ''` in `build_wheels`.\n- Extend the `Enable zram` and `Set up QEMU` step conditions to include `matrix.arch == 'riscv64'`.\n\n## Details\n\n- `pypa/cibuildwheel@v4.3.5` natively builds `manylinux_2_39_riscv64` wheels for `CIBW_ARCHS: riscv64`, using the existing `CIBW_BEFORE_ALL_LINUX` Rust toolchain setup.\n- Existing artifact naming (`artifact-${{matrix.os}}-${{matrix.arch}}`) is unchanged, so `upload_pypi` picks up `artifact-ubuntu-22.04-riscv64` via `pattern: artifact*`.\n- Verified on GitHub Actions (`Build wheels on riscv64 for ubuntu-22.04` and all other Linux, Windows, and sdist jobs passed).",
+    "candidate_tree": "9cb377d3a1463e1200d5454c9131696d21a82729",
+    "clean_tree": "cfc8fb0cecf396b3e3611d6b4717c38eabaef91f",
+    "commits": [
+      {
+        "message": "ci: add Linux riscv64 wheel builds",
+        "tree": "cfc8fb0cecf396b3e3611d6b4717c38eabaef91f"
+      }
+    ],
+    "head": "0c3034a5bcdf8c997c97009d6e645f97e6fa13e4",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "b4e9bbb27eb731d4d3bc5e5d0e467803f3e6f275f98e44e4c610bdc29b090bc7",
+    "text_digest": "358e4373d798a8b821026d6aae55d0713e2b37da28c099fab8d9586b939d35fd",
+    "title": "ci: add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "b4e9bbb27eb731d4d3bc5e5d0e467803f3e6f275f98e44e4c610bdc29b090bc7"
+  },
+  "evidence_id": "submission-rewrite-cher-nov--cryptg--141-r3-50920015592",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

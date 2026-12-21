@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "data": {
+    "artifact": {
+      "artifact_id": 17488982545,
+      "run_id": "50916621025"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "CMakeLists.txt"
+    ],
+    "head_after": "8894d848958436815bba320be18247355ef51fe1",
+    "head_before": "25bd2afdeb3bf28a55c2dec9f30c00a801d29b0b",
+    "patch": {
+      "base": "25bd2afdeb3bf28a55c2dec9f30c00a801d29b0b",
+      "head": "8894d848958436815bba320be18247355ef51fe1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-glpk"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Use CMAKE_SYSTEM_PROCESSOR MATCHES \"^riscv64\" with file(GLOB ...) over /usr/share/automake-*, /usr/share/misc, and /usr/lib/rpm/redhat and cmake -E copy into <SOURCE_DIR>, paired with ubuntu-24.04-riscv in wheel/test-wheel, CIBW_MANYLINUX_RISCV64_IMAGE=quay.io/pypa/manylinux_2_39_riscv64, and actions/setup-python@v7 with the RISE mirror.",
+          "evidence": "CMake configure in riscv64 Docker exited 0 (log sha256 8294c4c33c8bbeab7d89530361353a814b09f319fbdcc6f1b5f05cf76dfe4eae); non-riscv64 + YAML check exited 0 (log sha256 1ad192c4c331445fc5ef73b9d71c9ea2df82b2887adaa975b61b0efec538b025); cmake-format==0.6.13 diff exited 0; 3/3 reviewers returned OK.",
+          "lesson": "Using cmake -E copy with file(GLOB ...) avoids shell dependencies, handles symlink dereferencing cleanly, and leaves non-riscv64 platforms untouched.",
+          "outcome": "adopted",
+          "title": "Riscv64-guarded CMake ExternalProject PATCH_COMMAND + native ubuntu-24.04-riscv CI matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, PRs (#13, #19), sibling cmake-wheel riscv64 PRs (cmeel-zlib#23, cmeel-coinutils#27), downstream python-wheels recipe, actions/setup-python@v7 action.yml, and riseproject-dev/python-versions manifest.",
+          "why": "Verify upstream runner topology, commit conventions, mirror URL support, and GLPK 5.0 riscv64 autotools fix before editing."
+        },
+        {
+          "what": "Implemented two commits on riscv64-dev: (1) bump actions/setup-python to v7 in test-wheel, and (2) add riscv64-guarded PATCH_COMMAND in CMakeLists.txt and ubuntu-24.04-riscv support in .github/workflows/release.yml.",
+          "why": "Satisfy plan requirements, Rule 9 (separate workflow version upgrade), Rule 8 (RISC-V GitHub Runners reference), and Rule 10 (setup-python mirror for riscv64)."
+        },
+        {
+          "what": "Validated CMake configuration, PATCH_COMMAND generation/execution, non-riscv64 guard, YAML syntax, and cmake-format 0.6.13, then ran a 3-reviewer independent review loop.",
+          "why": "Verify correctness on riscv64 without regressing other platforms and confirm pre-commit and policy compliance."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-glpk/118",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "curl status_code 60 (SSL peer certificate CN=awf-sni-guard.invalid) because ftpmirror.gnu.org is outside the sandbox egress allowlist; exit code 2.",
+          "what": "Full GLPK 5.0 tarball download during cmake --build inside riscv64 Docker"
+        }
+      ],
+      "history_digest": "6414f665cacf22ad2e4d555d49c3e6d61afe1b8dd72b3fa50bb941a0be290135",
+      "open_items": [
+        "Fork PR CI on ubuntu-24.04-riscv must confirm end-to-end glpk-5.0.tar.gz download, cibuildwheel build, and test-wheel installation."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3db3d70bcda72c53cea2a754e4ef674a34ae9ca0826de05c659aab200db770b4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, tests/CI/pre-commit, and simplicity/scope/security/conventions on series digest 3db3d70bcda72c53cea2a754e4ef674a34ae9ca0826de05c659aab200db770b4. All 3 returned verdict OK with 0 findings; series delivered unchanged."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 build, test, and release support to cmake-wheel/cmeel-glpk across two commits: bumping actions/setup-python to v7 in test-wheel and adding a riscv64-guarded autotools config.guess/config.sub PATCH_COMMAND in CMakeLists.txt plus ubuntu-24.04-riscv matrix entries in .github/workflows/release.yml.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "CMake riscv64 configure and config.guess/config.sub copy in ubuntu-24.04-riscv Docker image",
+          "evidence": "exit 0, log sha256 8294c4c33c8bbeab7d89530361353a814b09f319fbdcc6f1b5f05cf76dfe4eae; config.guess and config.sub output riscv64-unknown-linux-gnu.",
+          "result": "passed"
+        },
+        {
+          "check": "CMake non-riscv64 guard (-DCMAKE_SYSTEM_PROCESSOR=x86_64) and YAML matrix check in ubuntu-24.04-riscv Docker image",
+          "evidence": "exit 0, log sha256 1ad192c4c331445fc5ef73b9d71c9ea2df82b2887adaa975b61b0efec538b025; emitted 'No patch step for glpk' and YAML/matrix assertions passed.",
+          "result": "passed"
+        },
+        {
+          "check": "cmake-format==0.6.13 and LF/EOF/trailing-whitespace checks",
+          "evidence": "diff -u against cmake-format 0.6.13 exited 0; EOF/whitespace/LF check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Full GLPK 5.0 tarball download and build in Docker",
+          "evidence": "ftpmirror.gnu.org blocked by sandbox egress proxy; deferred to fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-glpk/118@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916621025"
+    }
+  },
+  "digests": {
+    "report": "4ad28a88f8ef2df8649c0f7cb3128c290776cc403ba5bc26082ddd5f99f3c6e8"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-glpk--118-r1-50916621025",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 build, test, and release support to cmake-wheel/cmeel-glpk across two commits: bumping actions/setup-python to v7 in test-wheel and adding a riscv64-guarded autotools config.guess/config.sub PATCH_COMMAND in CMakeLists.txt plus ubuntu-24.04-riscv matrix entries in .github/workflows/release.yml."
+}

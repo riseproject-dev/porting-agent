@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T23:09:18.831772+00:00",
+  "cause": {
+    "id": "50916610192",
+    "type": "result"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "branch_head": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "previous_head": "a1435bc1047506274f72993ca7d3d5aa76cd00c4",
+    "report_evidence_id": "report-ssciwr--clang-tidy-wheel--110-r1-50916610192",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50921742477
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

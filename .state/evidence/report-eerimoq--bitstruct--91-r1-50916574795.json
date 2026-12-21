@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17488809296,
+      "run_id": "50916574795"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "247c83fb28f5b0c76a88a59aab4d85ca6fed5a31",
+    "head_before": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
+    "patch": {
+      "base": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
+      "head": "247c83fb28f5b0c76a88a59aab4d85ca6fed5a31",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bitstruct"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Checked whether pypa/cibuildwheel@v4 exists as a git tag/branch to replace setup-python + pip install cibuildwheel.",
+          "evidence": "github-authenticated get_file_contents and list_commits on pypa/cibuildwheel ref v4 returned 404 Not Found; upstream #58 also relies on unpinned pip install cibuildwheel.",
+          "lesson": "Always verify action refs exist on GitHub; Rule 10's actions/setup-python@v7.1.0 with mirror preserves upstream's exact workflow structure.",
+          "outcome": "abandoned",
+          "title": "Use pypa/cibuildwheel@v4 action as sketched in plan"
+        },
+        {
+          "description": "Commit 1 upgrades actions/setup-python@v4 to v7.1.0 in build_wheels; Commit 2 adds ubuntu-24.04-riscv and sets mirror to riseproject-dev/python-versions only on ubuntu-24.04-riscv; Commit 3 ({debug}) adds pull_request trigger and guards jobs.release against pull_request.",
+          "evidence": "Verified actions/setup-python@v7.1.0 (6d4fd22b), riseproject-dev/python-versions manifest has 3.11.18 for linux-24.04-riscv64, YAML valid, 51/51 pytest passed in linux/riscv64 image (log sha256 f122b61d), 3/3 reviewers OK.",
+          "lesson": "Smallest diff following upstream conventions, Rule 9 split, Rule 10 mirror, and Rule 3 debug-only PR trigger.",
+          "outcome": "adopted",
+          "title": "Upgrade actions/setup-python to v7.1.0 and add ubuntu-24.04-riscv with conditional mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Upgrade actions/setup-python to v7.1.0 and add ubuntu-24.04-riscv with conditional mirror in .github/workflows/release.yml, plus a {debug} pull_request trigger and release job guard",
+          "why": "Follow upstream's native per-architecture runner topology (#50, #54) and Rule 9/10 while enabling fork PR validation for a tag-only release workflow (#36)"
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "e4c8809164fcd1df8a3a229a12760d2067a0c14194d9c254b0668e6b958f0828",
+      "open_items": [
+        "Await fork PR CI run of Build & Release on ubuntu-24.04-riscv to confirm manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels build and pass pytest."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "84129835130c0c5656bd66db8e5078727a547ef33529ffcc736281fa7996e31c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewer subagents (correctness/regressions, CI/security/validation, and simplicity/scope/conventions) against series digest 84129835130c0c5656bd66db8e5078727a547ef33529ffcc736281fa7996e31c; all three returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel building to `.github/workflows/release.yml` using `ubuntu-24.04-riscv` and `actions/setup-python@v7.1.0` with a conditional `mirror` for riscv64, plus a `{debug}` commit enabling fork PR validation without publication. Verified C extension build and all 51 pytest tests in the `linux/riscv64` container; 1-round review loop passed cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 wheel build and pytest suite in reproduction container",
+          "evidence": "exit_status=0, uname -m=riscv64, built bitstruct/c.cpython-312-riscv64-linux-gnu.so, 51/51 tests passed in 0.81s, log_sha256=f122b61db9cce532ae7a879826bdfe66cbe9793505245ad24ac7572b16510622",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix structure of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load succeeded; 7 matrix rows including ubuntu-24.04-riscv",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end cibuildwheel run on ubuntu-24.04-riscv runner",
+          "evidence": "Requires GitHub Actions runner with Docker (no DinD in worker sandbox); will execute on fork PR after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916574795"
+    }
+  },
+  "digests": {
+    "report": "048741c353c82e1691d26b029b2a89f2720fa304a1e7f4310177fc98c5f3379d"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r1-50916574795",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel building to `.github/workflows/release.yml` using `ubuntu-24.04-riscv` and `actions/setup-python@v7.1.0` with a conditional `mirror` for riscv64, plus a `{debug}` commit enabling fork PR validation without publication. Verified C extension build and all 51 pytest tests in the `linux/riscv64` container; 1-round review loop passed cleanly."
+}

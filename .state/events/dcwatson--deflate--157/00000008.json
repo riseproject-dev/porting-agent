@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T23:09:18.831772+00:00",
+  "cause": {
+    "id": "branch:71f897c58010",
+    "type": "observation"
+  },
+  "contribution_id": "dcwatson--deflate/157",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "71f897c580101877439eb650d004f1948c068788",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50921742477
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

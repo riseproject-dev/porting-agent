@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-21T23:09:18.831772+00:00",
+  "cause": {
+    "id": "50916706773",
+    "type": "result"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "branch_head": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "charged": [
+      "failed_tasks"
+    ],
+    "check_reason": "patch adds forbidden workflow content",
+    "check_stage": "worker_gate",
+    "from_state": "development.agent_running",
+    "head": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "previous_head": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+    "report_evidence_id": "report-hoffstadt--dearpygui--155-r1-50916706773",
+    "result_status": "pushed",
+    "to_state": "development.fix_needed",
+    "verb": "reject_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running",
+    "revision": 1
+  },
+  "kind": "reject_pushed_patch",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50921742477
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: Moving `Linux/riscv64` after `Build and publish wheel on Linux/aarch64` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008934580) and removing `NO_UPLOAD` from `devscripts/CI/ghactions-release` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008942252) conflict with `worker_gate` forbidding added `${{ secrets.* }}` lines. How should we proceed?\n\nIn `.github/workflows/test-publish.yaml`, both Linux PyPI upload steps (`Unix` and `Linux/aarch64`) pass `TWINE_*` secrets on `refs/tags/`. Only `Publish wheel to Releases` (GitHub Releases, not PyPI) runs after `Linux/aarch64`. In r1 (https://github.com/riseproject-upstreaming/cheetah3/commit/7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e), adding `TWINE_*` secret lines failed `worker_gate` (`patch adds forbidden workflow content`). In r2 (https://github.com/riseproject-upstreaming/cheetah3/commit/f6c8d6e9800e73c6da8de034bae0f6e29b943112), the step ran before the Unix publish step with `NO_UPLOAD=1` so PR CI tests `riscv64` and tags reuse its `twine upload` without new secret lines. (`conda-forge/linux-riscv64` provides `cryptography`/`cffi`, so `twine<6` can install in the container.)\n\nOptions:\n1. Keep `Linux/riscv64` before `Build and publish sdist and wheel on Unix` so tags reuse its `twine upload` with no new secret lines, and remove `NO_UPLOAD` from `ghactions-release` by building/repairing the wheel inline in the step.\n2. Move `Linux/riscv64` after `Linux/aarch64`, remove `NO_UPLOAD`, and mirror `Linux/aarch64` (`refs/tags/` + `ghactions-release` + conda `cryptography`), with a human adding the two `TWINE_*` secret lines.\n3. Move `Linux/riscv64` after `Linux/aarch64` and remove `NO_UPLOAD` without PyPI upload (GitHub Releases only).\n\nRecommendation: Option 1 to keep PyPI publishing and PR CI coverage within `worker_gate`, or Option 2 if you prefer `Linux/aarch64` symmetry and will add the secret lines manually.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r4:development_repair",
+      "generation": 0,
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50918420680"
+    }
+  },
+  "evidence_id": "question-cheetahtemplate3--cheetah3--143-r4-50918420680",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: Moving `Linux/riscv64` after `Build and publish wheel on Linux/aarch64` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008934580) and removing `NO_UPLOAD` from `devscripts/CI/ghactions-release` (https://github.com/riseproject-upstreaming/cheetah3/pull/1#discussion_r5008942252) conflict with `worker_gate` forbidding added `${{ secrets.* }}` lines. How should we proceed?\n\nIn `.github/workflows/test-publish.yaml`, both Linux PyPI upload steps (`Unix` and `Linux/aarch64`) pass `TWINE_*` secrets on `refs/tags/`. Only `Publish wheel to Releases` (GitHub Releases, not PyPI) runs after `Linux/aarch64`. In r1 (https://github.com/riseproject-upstreaming/cheetah3/commit/7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e), adding `TWINE_*` secret lines failed `worker_gate` (`patch adds forbidden workflow content`). In r2 (https://github.com/riseproject-upstreaming/cheetah3/commit/f6c8d6e9800e73c6da8de034bae0f6e29b943112), the step ran before the Unix publish step with `NO_UPLOAD=1` so PR CI tests `riscv64` and tags reuse its `twine upload` without new secret lines. (`conda-forge/linux-riscv64` provides `cryptography`/`cffi`, so `twine<6` can install in the container.)\n\nOptions:\n1. Keep `Linux/riscv64` before `Build and publish sdist and wheel on Unix` so tags reuse its `twine upload` with no new secret lines, and remove `NO_UPLOAD` from `ghactions-release` by building/repairing the wheel inline in the step.\n2. Move `Linux/riscv64` after `Linux/aarch64`, remove `NO_UPLOAD`, and mirror `Linux/aarch64` (`refs/tags/` + `ghactions-release` + conda `cryptography`), with a human adding the two `TWINE_*` secret lines.\n3. Move `Linux/riscv64` after `Linux/aarch64` and remove `NO_UPLOAD` without PyPI upload (GitHub Releases only).\n\nRecommendation: Option 1 to keep PyPI publishing and PR CI coverage within `worker_gate`, or Option 2 if you prefer `Linux/aarch64` symmetry and will add the secret lines manually."
+}

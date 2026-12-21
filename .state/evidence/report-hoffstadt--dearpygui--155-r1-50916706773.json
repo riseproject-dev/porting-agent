@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "artifact": {
+      "artifact_id": 17488939107,
+      "run_id": "50916706773"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "patch adds forbidden workflow content",
+      "stage": "worker_gate"
+    },
+    "head_after": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "head_before": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+    "patch": {
+      "base": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+      "head": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/DearPyGui"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Mirror build-linux-aarch64-wheels and build-aarch64-Linux on ubuntu-24.04-riscv without CXX: g++-10, using actions/setup-python@v7.1.0 with mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main for Python 3.10-3.15 and --plat-name manylinux_2_39_riscv64.",
+          "evidence": "riseproject-dev/python-versions builds shared libpython (--enable-shared) for Python 3.10-3.15 on Ubuntu 24.04 riscv64; CMake FindPython Development and workflow YAML assertions passed (exit 0, log df2e26d9cd73ea85ac87c7a0466ad2ec0040f6f11596e401904b61cc04db70c9); Round 2 review returned OK.",
+          "lesson": "Using actions/setup-python@v7.1.0 mirror matches upstream's exact wheel-building pattern, covers Python 3.10-3.15 instead of 3.12-3.14, and avoids modifying src/distribution.cmake.",
+          "outcome": "adopted",
+          "title": "Native actions/setup-python@v7.1.0 with RISE mirror in Deployment.yml + EmbeddedBuild.yml"
+        },
+        {
+          "description": "Use pypa/cibuildwheel in Deployment.yml and modify src/distribution.cmake to request Development.Module.",
+          "evidence": "Upstream does not use cibuildwheel on any platform, Rule 10 requires actions/setup-python on ubuntu-24.04-riscv like sibling jobs, and riseproject-dev/python-versions ships shared libpython3.X.so so src/distribution.cmake needs no change.",
+          "lesson": "Always check Rule 10 and riseproject-dev/python-versions before introducing a container-based cibuildwheel job into a setup-python workflow.",
+          "outcome": "abandoned",
+          "title": "cibuildwheel + src/distribution.cmake Development.Module patch (from initial plan)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream DearPyGui CI history (#2603, #2625, #2666), riseproject-dev/python-wheels recipe, and riseproject-dev/python-versions manifest and build script.",
+          "why": "Verify upstream native-per-architecture runner precedent, maintainer expectations, and whether actions/setup-python@v7.1.0 with mirror works with unmodified src/distribution.cmake."
+        },
+        {
+          "what": "Upgraded actions/setup-python to v7.1.0 in Deployment.yml (commit 1) and added ubuntu-24.04-riscv jobs to Deployment.yml and EmbeddedBuild.yml (commit 2).",
+          "why": "Follow Rule 9 (separate version upgrade commit), Rule 10 (setup-python mirror instead of cibuildwheel container), Rule 8 (RISC-V GitHub Runners reference), and #2625 precedent."
+        },
+        {
+          "what": "Validated riscv64 container toolchain, FindPython Development lookup, and workflow YAML invariants, and ran a 2-round independent review loop.",
+          "why": "Verify riscv64 configuration correctness and catch defects before delivering the series."
+        }
+      ],
+      "contribution_id": "hoffstadt--dearpygui/155",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "apt-get update exited 100 (log sha256 a719ee948d4b8ac3c060cc883c548f9859fdd7bb63cb1b8d0c891b9843ed5825): HTTP 403 Forbidden from egress proxy for http://ports.ubuntu.com; cmake failed with Could NOT find X11 (log sha256 3662177007d0527ae5e205098b4dd81e66c8f422adc978f090aea524f1ff4478).",
+          "what": "Local apt-get install of libgl1-mesa-dev and xorg-dev inside ubuntu-24.04-riscv container"
+        },
+        {
+          "evidence": "Compiled libpython3.9d.so and stdlib extension modules cleanly with gcc 13.3.0 on riscv64 before hitting the 600s wall-time bound.",
+          "what": "Local QEMU build of thirdparty/cpython 3.9.12 timed out at 600s"
+        }
+      ],
+      "history_digest": "2961baba4ce67ce0f704a8ea46b4851b040cef380ac78e0d1e09899fed90596c",
+      "open_items": [
+        "Verify EmbeddedBuild.yml build-riscv64-Linux passes on the fork pull_request on native ubuntu-24.04-riscv hardware.",
+        "Optionally dispatch Deployment.yml with deploy=false on the fork to verify build-linux-riscv64-wheels across Python 3.10-3.15."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": ".github/workflows/Deployment.yml:240 ran pip install --upgrade pip twine wheel setuptools, pulling nh3, cryptography, and cffi on linux/riscv64 even though twine is only used in deploy-packages.",
+            "resolution": "Removed twine from build-linux-riscv64-wheels in Deployment.yml; verified fixed with zero regressions by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unused twine install in build-linux-riscv64-wheels pulls native/Rust dependencies"
+          }
+        ],
+        "round_digests": [
+          "52daca54178734919bd1b878dbd95bfc3297b5f9da40daf7aa488c57c0e96f4d",
+          "c14f8cf742d5db4750abb4f3b787dc993fbec4b1668d4c01f7e05a4a90a9d301"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) returned OK from Security and Scope reviewers and one P1 finding from Correctness (unused twine install in build-linux-riscv64-wheels). Fixed by removing twine from the riscv64 Build Wheel pip install step; Round 2 (2 fresh reviewers) confirmed the fix and returned OK with no issues."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds (Python 3.10-3.15, manylinux_2_39_riscv64) to .github/workflows/Deployment.yml using actions/setup-python@v7.1.0 with the riseproject-dev/python-versions mirror, wired linuxriscv64build*/* into deploy-packages, and added build-riscv64-Linux to .github/workflows/EmbeddedBuild.yml on ubuntu-24.04-riscv.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv toolchain, FindPython Development, and workflow YAML/invariant checks",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 df2e26d9cd73ea85ac87c7a0466ad2ec0040f6f11596e401904b61cc04db70c9).",
+          "result": "passed"
+        },
+        {
+          "check": "Local DearPyGui C++/X11/OpenGL wheel compilation and testing/simple_tests.py in container",
+          "evidence": "Blocked in sandboxed container by missing xorg-dev/libgl1-mesa-dev headers and HTTP 403 on ports.ubuntu.com (exit 100, log sha256 a719ee948d4b8ac3c060cc883c548f9859fdd7bb63cb1b8d0c891b9843ed5825).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_patch",
+    "work": {
+      "dedupe_key": "hoffstadt--dearpygui/155@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916706773"
+    }
+  },
+  "digests": {
+    "report": "4e944091084777fb941aba5a6cd2c2af44a61b4c6f51dba5af0220e1ab895638"
+  },
+  "evidence_id": "report-hoffstadt--dearpygui--155-r1-50916706773",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds (Python 3.10-3.15, manylinux_2_39_riscv64) to .github/workflows/Deployment.yml using actions/setup-python@v7.1.0 with the riseproject-dev/python-versions mirror, wired linuxriscv64build*/* into deploy-packages, and added build-riscv64-Linux to .github/workflows/EmbeddedBuild.yml on ubuntu-24.04-riscv."
+}

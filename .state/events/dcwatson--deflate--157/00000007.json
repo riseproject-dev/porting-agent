@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T23:09:18.831772+00:00",
+  "cause": {
+    "id": "50916714023",
+    "type": "result"
+  },
+  "contribution_id": "dcwatson--deflate/157",
+  "details": {
+    "branch_head": "71f897c580101877439eb650d004f1948c068788",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "71f897c580101877439eb650d004f1948c068788",
+    "previous_head": "009771737430efe37be54a25fc9b22bebbcba247",
+    "report_evidence_id": "report-dcwatson--deflate--157-r1-50916714023",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50921742477
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489600335,
+      "run_id": "50916596130"
+    },
+    "changed_files": [
+      ".github/workflows/build.yaml",
+      ".github/workflows/riscv64.yml",
+      "README.md"
+    ],
+    "head_after": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+    "head_before": "8078fc98b7f43c369b5917e4652be9aef1404d8a",
+    "patch": {
+      "base": "8078fc98b7f43c369b5917e4652be9aef1404d8a",
+      "head": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cChardet"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added build-wheels-riscv64 job on ubuntu-26.04 with docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 (platforms: riscv64) and pypa/cibuildwheel@v4.4.0 (only: ${{ matrix.python }}-manylinux_riscv64) for [cp311, cp312, cp313, cp314, cp314t, cp315, cp315t], wired into publish.needs, retired .github/workflows/riscv64.yml, and listed riscv64 in README.md.",
+          "evidence": "Verified cp311-cp315t manylinux_riscv64 in pypa/cibuildwheel@v4.4.0 build-platforms.toml; built cchardet-2.5.0-cp312-cp312-linux_riscv64.whl in ubuntu-24.04-riscv image (exit 0, log sha256 8e085755648a5ec0e9b3a705774697605ea0183e06428e5e76d431c497c1c0a3) passing wheel_smoke.py and 31/31 pytest tests; 3/3 reviewers returned OK.",
+          "lesson": "Reusing upstream's proven QEMU setup and existing pyproject.toml *-manylinux_riscv64 full-pytest override keeps the change minimal and compatible with Protect master required checks.",
+          "outcome": "adopted",
+          "title": "GitHub-hosted ubuntu-26.04 + QEMU parallelized manylinux_riscv64 matrix in build.yaml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add parallelized manylinux_riscv64 wheel build/test/publish job in .github/workflows/build.yaml, retire .github/workflows/riscv64.yml, and update README.md Support Platforms.",
+          "why": "PyPI cchardet 2.5.0 ships zero riscv64 wheels; upstream maintainer @PyYoshi proved QEMU on ubuntu-26.04 works (#185), rejected third-party native runner Apps, and requires README.md Support Platforms updates (#184) while preserving existing Wheels / <runner> job names (#176)."
+        }
+      ],
+      "contribution_id": "pyyoshi--cchardet/101",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "c82e01520e232ef9bea592bf95fb1a6e762bb156b2b192c0c869224b02a98bda",
+      "open_items": [
+        "Verify all 7 manylinux_riscv64 matrix jobs (cp311 through cp315t) succeed in fork GitHub Actions CI after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d041292e83211a0393fc50e0421d08a28e5c21e4624793bac65651a4eafd7aba"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 d041292e83211a0393fc50e0421d08a28e5c21e4624793bac65651a4eafd7aba. All 3 reviewers returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a parallelized ubuntu-26.04 + QEMU build-wheels-riscv64 matrix job (cp311-cp315t) to .github/workflows/build.yaml wired into publish.needs, retired the redundant test-only .github/workflows/riscv64.yml, and added riscv64 to README.md Support Platforms.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Build riscv64 wheel and run wheel_smoke.py + pytest in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0, uname -m=riscv64, built cchardet-2.5.0-cp312-cp312-linux_riscv64.whl, wheel_smoke.py passed, 31 passed in 6.36s, log sha256 8e085755648a5ec0e9b3a705774697605ea0183e06428e5e76d431c497c1c0a3",
+          "result": "passed"
+        },
+        {
+          "check": "Validate .github/workflows/build.yaml YAML syntax and cibuildwheel v4.4.0 riscv64 platform identifiers",
+          "evidence": "yaml.safe_load succeeded; pypa/cibuildwheel@v4.4.0 build-platforms.toml lists cp311-manylinux_riscv64 through cp315t-manylinux_riscv64",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop on committed series",
+          "evidence": "Round 1 series sha256 d041292e83211a0393fc50e0421d08a28e5c21e4624793bac65651a4eafd7aba: 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyyoshi--cchardet/101@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916596130"
+    }
+  },
+  "digests": {
+    "report": "d8609f92e3f80de7aefa645cc4820d207fab51023448495de53d001ddedd0949"
+  },
+  "evidence_id": "report-pyyoshi--cchardet--101-r1-50916596130",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a parallelized ubuntu-26.04 + QEMU build-wheels-riscv64 matrix job (cp311-cp315t) to .github/workflows/build.yaml wired into publish.needs, retired the redundant test-only .github/workflows/riscv64.yml, and added riscv64 to README.md Support Platforms."
+}

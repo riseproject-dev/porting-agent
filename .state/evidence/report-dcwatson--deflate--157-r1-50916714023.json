@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "dcwatson--deflate/157",
+  "data": {
+    "artifact": {
+      "artifact_id": 17487559910,
+      "run_id": "50916714023"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "71f897c580101877439eb650d004f1948c068788",
+    "head_before": "009771737430efe37be54a25fc9b22bebbcba247",
+    "patch": {
+      "base": "009771737430efe37be54a25fc9b22bebbcba247",
+      "head": "71f897c580101877439eb650d004f1948c068788",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/deflate"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Bump pypa/cibuildwheel from v4.1.0 to v4.4.0 in .github/workflows/build.yml as suggested in plan-dcwatson--deflate--157-r0.",
+          "evidence": "Inspecting pypa/cibuildwheel@v4.4.0/action.yml showed commit 7313d4e9 (#3032) passes --no-require-hashes and --check-build-dependencies requiring host pip 26.2+; Ubuntu 24.04 riscv64 system python3 ships pip 24.0, whose install --help lacks --no-require-hashes.",
+          "lesson": "Check host pip requirements in cibuildwheel action.yml when falling back to system python3 on ubuntu-24.04-riscv; v4.3.5 is the latest v4.3.x release compatible with pip 24.0.",
+          "outcome": "abandoned",
+          "title": "Upgrade pypa/cibuildwheel to v4.4.0 (from plan)"
+        },
+        {
+          "description": "Commit 1 upgrades pypa/cibuildwheel to v4.3.5; Commit 2 adds ubuntu-24.04-riscv to matrix.os matching ubuntu-24.04-arm; Commit 3 ({debug}) adds pull_request targeting main so fork PR CI runs build.yml.",
+          "evidence": "pypa/cibuildwheel@v4.3.5/action.yml skips actions/setup-python outside X64/ARM64, uses pip --python (supported by pip 24.0), and pins manylinux_2_39_riscv64/musllinux_1_2_riscv64. Docker riscv64 build+test passed 57/57 (log sha256 315f7653...). All 3 reviewers returned OK.",
+          "lesson": "Separating the cibuildwheel upgrade, riscv64 matrix row, and {debug} PR trigger satisfies Rules 3, 8, and 9 and commit_rules cleanly.",
+          "outcome": "adopted",
+          "title": "Upgrade pypa/cibuildwheel to v4.3.5 + add ubuntu-24.04-riscv + {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified pypa/cibuildwheel action.yml across v4.1.0, v4.3.5, and v4.4.0 against Ubuntu 24.04 riscv64 system Python 3.12.3 and pip 24.0.",
+          "why": "Ensure the upgraded cibuildwheel action works on native ubuntu-24.04-riscv runners without failing on actions/setup-python or unsupported pip CLI flags."
+        },
+        {
+          "what": "Built deflate-0.9.0-cp311-abi3-linux_riscv64.whl and ran the full pytest suite inside the pinned linux/riscv64 reproduction container.",
+          "why": "Confirm native riscv64 compilation, wheel packaging, public PyPI wheel dependency resolution, and test passage with zero source edits."
+        },
+        {
+          "what": "Committed a 3-commit series in .github/workflows/build.yml (cibuildwheel v4.3.5 upgrade, ubuntu-24.04-riscv matrix row, and {debug} pull_request trigger) and ran a 3-reviewer independent review loop.",
+          "why": "Follow Rules 1, 2, 3, 8, and 9, upstream native-runner precedent (ubuntu-24.04-arm), and commit_rules (max_commits=2 non-debug commits)."
+        }
+      ],
+      "contribution_id": "dcwatson--deflate/157",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "69b491cd1c215bb091bb900160c5f03bc9e0dcee687625955ed4a0c57dddf73d",
+      "open_items": [
+        "Fork PR CI execution of .github/workflows/build.yml across all 7 matrix runners including ubuntu-24.04-riscv (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) remains to be observed after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "2863205f064c3c1cb4b61c08d1b0ac10a34e48be982c9163c7d2bbb6eac8a372"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/CI coverage, and simplicity/scope/security/conventions on series sha256 2863205f064c3c1cb4b61c08d1b0ac10a34e48be982c9163c7d2bbb6eac8a372. All 3 reviewers returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upgraded pypa/cibuildwheel to v4.3.5, added ubuntu-24.04-riscv to the native-runner matrix in .github/workflows/build.yml, and added a {debug} pull_request trigger targeting main for fork PR CI. Verified linux/riscv64 wheel build and 57/57 pytest tests in the reproduction image and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest suite",
+          "evidence": "Exit 0; built deflate-0.9.0-cp311-abi3-linux_riscv64.whl and passed 57/57 pytest tests in 1.48s; log sha256 315f76534e0b7bb4f81d07ff2e70fd2d6c71bb4dc5184e174cf1c9b4f9ec68a4.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load succeeded; triggers ['push', 'pull_request', 'workflow_dispatch'] and 7 matrix.os entries including ubuntu-24.04-riscv.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (Round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) returned OK with 0 findings on series sha256 2863205f064c3c1cb4b61c08d1b0ac10a34e48be982c9163c7d2bbb6eac8a372.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act workflow execution",
+          "evidence": "Optional; skipped because build.yml uses cibuildwheel with nested Docker containers (Docker-in-Docker not supported).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dcwatson--deflate/157@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916714023"
+    }
+  },
+  "digests": {
+    "report": "e7b87206283545a7b17958640cdf5b8631d925a47574f93513e3c3164cdfc41b"
+  },
+  "evidence_id": "report-dcwatson--deflate--157-r1-50916714023",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upgraded pypa/cibuildwheel to v4.3.5, added ubuntu-24.04-riscv to the native-runner matrix in .github/workflows/build.yml, and added a {debug} pull_request trigger targeting main for fork PR CI. Verified linux/riscv64 wheel build and 57/57 pytest tests in the reproduction image and passed a 3-reviewer independent review loop cleanly."
+}

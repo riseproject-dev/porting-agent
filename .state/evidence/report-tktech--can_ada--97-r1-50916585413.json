@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "tktech--can_ada/97",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489153689,
+      "run_id": "50916585413"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "7410c5ef35d2923f97f9e18bde79de3205657441",
+    "head_before": "62f7ed9e54341f0c996fe04a226b4f26c1474574",
+    "patch": {
+      "base": "62f7ed9e54341f0c996fe04a226b4f26c1474574",
+      "head": "7410c5ef35d2923f97f9e18bde79de3205657441",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/can_ada"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated CIBW_ARCHS_LINUX from `auto aarch64 ppc64le s390x` to `auto aarch64 ppc64le s390x riscv64` in `.github/workflows/ci.yml` line 114 without modifying runner topology, triggers, or release steps.",
+          "evidence": "Commit 7410c5ef35d2923f97f9e18bde79de3205657441 (patches.mbox sha256 354eafeed8de252e91fb7a3577c410dcd131a764a39acbf7954e5808fe4f046e); YAML syntax valid; linux/riscv64 Docker build+pytest exit 0 (log sha256 f4651b102a1e33aa88708ec090ee67c3b321a72ebbcd086012c934e370dfef43, 12 passed, 1 skipped); 3/3 reviewers OK.",
+          "lesson": "cibuildwheel@v4.3.5 with docker/setup-qemu-action@v4.4.0 (platforms: all) natively supports riscv64 for cp39-cp315 and all build/test dependencies are available as wheels on public PyPI.",
+          "outcome": "adopted",
+          "title": "Append riscv64 to CIBW_ARCHS_LINUX in shared QEMU build_wheels job"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified upstream history, issues, PRs, Actions runs, and local linux/riscv64 wheel build and tests, then appended riscv64 to CIBW_ARCHS_LINUX in .github/workflows/ci.yml.",
+          "why": "Implement plan-tktech--can_ada--97-r0 using the project's established shared-QEMU cibuildwheel@v4.3.5 topology on ubuntu-24.04 so TkTech/can_ada builds, tests, and releases manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels for cp39-cp315."
+        }
+      ],
+      "contribution_id": "tktech--can_ada/97",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "ed9b01adfdd28f70ad462fc9043f6600ac6a58a1db48134031f9ff7c99cf6c35",
+      "open_items": [
+        "Monitor ubuntu-24.04 build_wheels job duration on the fork PR to confirm QEMU user-mode compilation of src/ada.cpp for manylinux_2_39_riscv64 and musllinux_1_2_riscv64 completes within GitHub Actions limits."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "354eafeed8de252e91fb7a3577c410dcd131a764a39acbf7954e5808fe4f046e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series 354eafeed8de252e91fb7a3577c410dcd131a764a39acbf7954e5808fe4f046e with 3 independent read-only reviewers covering (1) riscv64 correctness and multi-arch regressions, (2) CI/test coverage, release collection, and security, and (3) scope, shared-QEMU precedent, commit conventions, and history alignment. All 3 reviewers returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended riscv64 to CIBW_ARCHS_LINUX in .github/workflows/ci.yml (commit 7410c5ef35d2923f97f9e18bde79de3205657441), verified linux/riscv64 wheel build and pytest (12 passed, 1 skipped) in the pinned riscv64 Docker image using public PyPI wheels only, and passed a 1-round 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest in pinned Ubuntu 24.04 riscv64 image",
+          "evidence": "exit 0, uname -m=riscv64, built can_ada-3.1.0-cp312-cp312-linux_riscv64.whl (189977 bytes), pytest 12 passed / 1 skipped in 0.74s, log sha256 f4651b102a1e33aa88708ec090ee67c3b321a72ebbcd086012c934e370dfef43",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exit 0",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on delivered series",
+          "evidence": "Round 1 on digest 354eafeed8de252e91fb7a3577c410dcd131a764a39acbf7954e5808fe4f046e: 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions workflow execution",
+          "evidence": "Runs asynchronously on riseproject-upstreaming/can_ada after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "tktech--can_ada/97@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916585413"
+    }
+  },
+  "digests": {
+    "report": "ded49625c4c3603bbf36efd6c2f291eb2be5421f17bbb2516d7b9bc3dc98e00e"
+  },
+  "evidence_id": "report-tktech--can_ada--97-r1-50916585413",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended riscv64 to CIBW_ARCHS_LINUX in .github/workflows/ci.yml (commit 7410c5ef35d2923f97f9e18bde79de3205657441), verified linux/riscv64 wheel build and pytest (12 passed, 1 skipped) in the pinned riscv64 Docker image using public PyPI wheels only, and passed a 1-round 3-reviewer independent review loop cleanly."
+}

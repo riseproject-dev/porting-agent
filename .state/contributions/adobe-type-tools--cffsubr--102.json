@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1505777238-50917130100-1",
+    "head": "7c1c91c7ce0e81c09e97b77c0848ab03979ef9b6",
+    "revision": 5
+  },
+  "last_ci_evidence_id": "ci-1505777238-50917130100-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T23:09:18.831772+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-adobe-type-tools--cffsubr--102-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -95,7 +105,7 @@
     "number": 102,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/102"
   },
-  "updated_at": "2026-12-21T22:42:11.350280+00:00",
+  "updated_at": "2026-12-21T23:09:18.831772+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",

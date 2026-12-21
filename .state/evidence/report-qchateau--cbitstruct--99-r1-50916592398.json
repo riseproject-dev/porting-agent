@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "qchateau--cbitstruct/99",
+  "data": {
+    "artifact": {
+      "artifact_id": 17488869390,
+      "run_id": "50916592398"
+    },
+    "changed_files": [
+      ".github/workflows/build_and_publish.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "3a67db3cca963697b73d9f103e0bc89d3899ccb8",
+    "head_before": "ff417ad9153e486a81814ab787cdba37beca1e87",
+    "patch": {
+      "base": "ff417ad9153e486a81814ab787cdba37beca1e87",
+      "head": "3a67db3cca963697b73d9f103e0bc89d3899ccb8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cbitstruct"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated pyproject.toml build identifiers from manylinux_x86_64 to manylinux_* for cp39-cp315t, and updated build_wheels in .github/workflows/build_and_publish.yml to run matrix.arch: [x86_64, riscv64] on ubuntu-latest with fail-fast: false, conditional docker/setup-qemu-action@v4 (Node 24), CIBW_ARCHS_LINUX: ${{ matrix.arch }}, and artifact name wheel-${{ matrix.arch }}.",
+          "evidence": "linux/riscv64 Docker wheel build + 85/85 unit tests passed (exit 0, log sha256 55646cff01341e114eadebf9927192368824fe0bc21d75ea4c255a2f1dfb5182); cibuildwheel==4.3.5 --print-build-identifiers confirmed exact 9 x86_64 and 9 riscv64 targets (exit 0, log sha256 7376154b816758eac945f5d31db81492c4cb314d312fe4f95ae5654a207be042); YAML valid; 3-reviewer review loop returned OK.",
+          "lesson": "Using docker/setup-qemu-action@v4 aligns with the workflow's Node 24 actions (checkout@v7, upload-artifact@v7, download-artifact@v8), and manylinux_* cleanly preserves local auto-arch behavior in cibuildwheel 4.3.5.",
+          "outcome": "adopted",
+          "title": "Matrix-based QEMU cibuildwheel build on ubuntu-latest with manylinux_* selectors"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Broadened [tool.cibuildwheel].build in pyproject.toml from cp*-manylinux_x86_64 to cp*-manylinux_* and added an [x86_64, riscv64] matrix with conditional QEMU setup (docker/setup-qemu-action@v4) and wheel-${{ matrix.arch }} artifacts in .github/workflows/build_and_publish.yml.",
+          "why": "Follows verified plan plan-qchateau--cbitstruct--99-r0 and upstream's single-workflow ubuntu-latest cibuildwheel topology to build, test, and publish all 9 CPython (cp39-cp315t) manylinux_riscv64 wheels without breaking x86_64 or local builds."
+        }
+      ],
+      "contribution_id": "qchateau--cbitstruct/99",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "c6193ee4e734ddad6bd9a038bcceb5546a53dad0adcab3ca5f259a0c64e049d9",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ac3481eeb818187ddd8a8fa170a330f6383a3acfb1b0c3f832cdfbcc3eaf1e3c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 parallel read-only reviewers on series digest ac3481eeb818187ddd8a8fa170a330f6383a3acfb1b0c3f832cdfbcc3eaf1e3c covering (1) correctness and regressions, (2) tests and validation, and (3) simplicity, scope, security, and project conventions. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux wheel building, testing, and PyPI release support to qchateau/cbitstruct by broadening pyproject.toml cibuildwheel selectors from manylinux_x86_64 to manylinux_* and adding an [x86_64, riscv64] matrix with conditional docker/setup-qemu-action@v4 and per-arch artifact names in .github/workflows/build_and_publish.yml. Verified wheel build, 85/85 unit tests, and cibuildwheel==4.3.5 build identifiers in linux/riscv64 Docker, and passed 1 clean round of 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "PEP 517 wheel build and full 85-test unittest suite on linux/riscv64 Docker image",
+          "evidence": "exit 0; Built cbitstruct-1.2.1-cp312-cp312-linux_riscv64.whl and bitstruct-8.24.0 from PyPI sdist; Ran 85 tests in 119.334s OK; log sha256 55646cff01341e114eadebf9927192368824fe0bc21d75ea4c255a2f1dfb5182",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel==4.3.5 --platform linux --print-build-identifiers for x86_64, riscv64, and auto on linux/riscv64",
+          "evidence": "exit 0; 9 cp39-cp315t manylinux_x86_64 targets for x86_64 and 9 cp39-cp315t manylinux_riscv64 targets for riscv64 and auto; log sha256 7376154b816758eac945f5d31db81492c4cb314d312fe4f95ae5654a207be042",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/build_and_publish.yml",
+          "evidence": "exit 0 via python3 yaml.safe_load; jobs build_sdist, build_wheels, publish_pypi parsed cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions CI run across all 9 manylinux_2_39_riscv64 CPython targets under QEMU",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; will run automatically on fork push to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "qchateau--cbitstruct/99@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916592398"
+    }
+  },
+  "digests": {
+    "report": "896ad9ea4247c40b8e489a304adb272d62ed8d01dcca1682f03196e5d1c6c05d"
+  },
+  "evidence_id": "report-qchateau--cbitstruct--99-r1-50916592398",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux wheel building, testing, and PyPI release support to qchateau/cbitstruct by broadening pyproject.toml cibuildwheel selectors from manylinux_x86_64 to manylinux_* and adding an [x86_64, riscv64] matrix with conditional docker/setup-qemu-action@v4 and per-arch artifact names in .github/workflows/build_and_publish.yml. Verified wheel build, 85/85 unit tests, and cibuildwheel==4.3.5 build identifiers in linux/riscv64 Docker, and passed 1 clean round of 3-reviewer review loop."
+}

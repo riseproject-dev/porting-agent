@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490181482,
+      "run_id": "50916690476"
+    },
+    "changed_files": [
+      ".github/workflows/publish-twine.yaml"
+    ],
+    "head_after": "dbe4c0a36d1c48975a0bbb77672cce1e879b61ec",
+    "head_before": "fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6",
+    "patch": {
+      "base": "fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6",
+      "head": "dbe4c0a36d1c48975a0bbb77672cce1e879b61ec",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cwcwidth"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv alongside ubuntu-24.04-arm in .github/workflows/publish-twine.yaml, set actions/setup-python@v7 mirror conditionally to https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv (empty string otherwise), omitted build.yaml to match commit 45c9782, and added a separate {debug} commit with pull_request trigger for fork validation.",
+          "evidence": "Verified actions/setup-python@v7 == v7.1.0 (6d4fd22b20465ccc0f7354476588e8df7c9ca0e0); verified standard (cp312-cp312-linux_riscv64) and abi3 (cp311-abi3-linux_riscv64) builds + 12/12 pytest in riscv64 container (exit 0); YAML valid; 3-reviewer loop returned OK.",
+          "lesson": "actions/setup-python@v7 already resolves to v7.1.0 with mirror support, so no action version upgrade commit was needed.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with conditional setup-python mirror and {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.build_wheels.strategy.matrix.os and configure conditional actions/setup-python@v7 mirror in .github/workflows/publish-twine.yaml.",
+          "why": "Follow the upstream native-per-architecture Linux runner precedent (commit 45c9782009d0c8d0e66ad2c6a3b9b3b97fda69d7 for ubuntu-24.04-arm) and Rule 10 (RISE python-versions mirror on riscv64) to build and publish Linux riscv64 wheels."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request on .github/workflows/publish-twine.yaml.",
+          "why": "publish-twine.yaml only triggers on release: [published] and workflow_dispatch; adding pull_request in a {debug} commit lets fork development PR CI build riscv64 wheels while keeping publish gated on release events."
+        }
+      ],
+      "contribution_id": "sebastinas--cwcwidth/145",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "470f2b5c18fdaa497508ba8b1af0335dabaa55dcdf2314ef4bb3934a56ded505",
+      "open_items": [
+        "Observe fork development PR CI run of .github/workflows/publish-twine.yaml on ubuntu-24.04-riscv to confirm cibuildwheel produces manylinux and musllinux riscv64 wheels cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "561c7797f2dbe68bbe609f9431e9bf773e4de3b4e96a8391aa7c1e620c1d327b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series 561c7797f2dbe68bbe609f9431e9bf773e4de3b4e96a8391aa7c1e620c1d327b. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to the wheel-building matrix in .github/workflows/publish-twine.yaml with conditional RISE python-versions mirror for actions/setup-python@v7, plus a separate {debug} commit adding a pull_request trigger for fork CI validation. Verified standard and limited-API linux/riscv64 wheel builds and all 12 pytest tests in the riscv64 reproduction container, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 architecture verification (uname -m)",
+          "evidence": "exit 0, output riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 standard wheel build and pytest (12 tests)",
+          "evidence": "exit 0, built cwcwidth-0.1.13-cp312-cp312-linux_riscv64.whl, 12 passed in 0.38s, log sha256 b4da098e8fb3bed0c071b498fabd0fcacccb31f9d8d069d0d7f989600f5227cf",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 USE_LIMITED_API=1 wheel build and pytest (12 tests)",
+          "evidence": "exit 0, built cwcwidth-0.1.13-cp311-abi3-linux_riscv64.whl, 12 passed in 0.33s, log sha256 260cd241f9f69c676e00ace76284e7172706fb59d8ed965b3781e430de30489a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/publish-twine.yaml",
+          "evidence": "python3 yaml.safe_load exited 0 after both commits",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "series sha256 561c7797f2dbe68bbe609f9431e9bf773e4de3b4e96a8391aa7c1e620c1d327b, 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sebastinas--cwcwidth/145@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916690476"
+    }
+  },
+  "digests": {
+    "report": "14716b6cf6d72578a73f6edb48de30bd4666ee8b725db2b08e06c73a4b8c09f7"
+  },
+  "evidence_id": "report-sebastinas--cwcwidth--145-r1-50916690476",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to the wheel-building matrix in .github/workflows/publish-twine.yaml with conditional RISE python-versions mirror for actions/setup-python@v7, plus a separate {debug} commit adding a pull_request trigger for fork CI validation. Verified standard and limited-API linux/riscv64 wheel builds and all 12 pytest tests in the riscv64 reproduction container, and passed a 3-reviewer review loop cleanly."
+}

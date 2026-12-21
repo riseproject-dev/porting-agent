@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "data": {
+    "artifact": {
+      "artifact_id": 17489810881,
+      "run_id": "50916613553"
+    },
+    "changed_files": [
+      ".github/workflows/actions.yml"
+    ],
+    "head_after": "967b7761dd2ccf86b1d011430d31da27c23f91f8",
+    "head_before": "63c6e5eb39306ba5307de879495e434040e5450e",
+    "patch": {
+      "base": "63c6e5eb39306ba5307de879495e434040e5450e",
+      "head": "967b7761dd2ccf86b1d011430d31da27c23f91f8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/clickhouse-cityhash"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Inserted - riscv64 under jobs.wheels-linux-non-x86.strategy.matrix.arch in .github/workflows/actions.yml so cibuildwheel==3.2.1 builds manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels and uploads dist-linux-riscv64 for publish-pypi on tag pushes. No {debug} commit needed because the workflow triggers on [push, pull_request] with no fork guards.",
+          "evidence": "Commit 967b7761dd2ccf86b1d011430d31da27c23f91f8 (series sha256 90dc6651938579020debb65f81a50b8dd392ba730eb54bc0d16c112a0cbfccaa); Docker linux/riscv64 wheel build + 9/9 unittest pass (exit 0, log sha256 9c7439d9f7a964229727d36ad9c6a24f8ff9c82ed8101ff243428d757ac1c6d7); 3/3 reviewers OK/OK with notes.",
+          "lesson": "Minimal 1-line matrix addition matches upstream precedent (#2, #5, #7) and wires both PR build validation and tag-triggered PyPI Trusted Publishing automatically.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to wheels-linux-non-x86 matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add - riscv64 to jobs.wheels-linux-non-x86.strategy.matrix.arch in .github/workflows/actions.yml",
+          "why": "Follow the verified plan (plan-xzkostyan--clickhouse-cityhash--111-r0) and existing non-x86 Linux wheel topology (aarch64, ppc64le, s390x) using cibuildwheel==3.2.1 + QEMU on ubuntu-latest without altering unrelated jobs or release gating."
+        }
+      ],
+      "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "10e12e8e977f885dafa98c7a4ec7b98fdf166864b8e39aeca353e7056f364770",
+      "open_items": [
+        "Fork GitHub Actions CI must confirm tonistiigi/binfmt:qemu-v8.1.5 runs cibuildwheel==3.2.1 cleanly for manylinux_2_39_riscv64 and musllinux_1_2_riscv64 within job timeout."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "wheels-linux-non-x86 omits CIBW_TEST_COMMAND and gates actions/upload-artifact@v4 on github.ref_type == 'tag', so PR runs build and repair wheels without running tests inside cibuildwheel or retaining PR artifacts.",
+            "resolution": "Deferred to keep the diff minimal and consistent with all sibling wheel jobs (aarch64, ppc64le, s390x, x86_64, macOS, Windows) and Rule 3 (do not alter upload conditions for fork validation).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CI-built manylinux/musllinux riscv64 wheels are not tested in CI or retained as PR artifacts"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Local Docker verification tested Ubuntu 24.04 glibc Python 3.12 directly rather than cibuildwheel==3.2.1 under tonistiigi/binfmt:qemu-v8.1.5 across manylinux_2_39_riscv64 and musllinux_1_2_riscv64.",
+            "resolution": "Deferred to fork GitHub Actions CI after push; if qemu-v8.1.5 fails on riscv64 in CI, repair will address it with CI evidence.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "QEMU tonistiigi/binfmt:qemu-v8.1.5 compatibility with riscv64 containers awaits fork CI"
+          }
+        ],
+        "round_digests": [
+          "90dc6651938579020debb65f81a50b8dd392ba730eb54bc0d16c112a0cbfccaa"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series 90dc6651938579020debb65f81a50b8dd392ba730eb54bc0d16c112a0cbfccaa across 3 fresh read-only reviewers (correctness/regressions: OK; tests/validation: OK with notes; simplicity/scope/conventions/security: OK). No P0 or P1 findings; 2 P2 notes deferred (consistent omission of CIBW_TEST_COMMAND and pending fork CI verification of qemu-v8.1.5)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the wheels-linux-non-x86 matrix in .github/workflows/actions.yml (commit 967b7761dd2ccf86b1d011430d31da27c23f91f8), verified a clean linux/riscv64 wheel build and all 9 unit tests in Docker, and passed a 1-round 3-reviewer review loop with 0 P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 Docker PEP 517 wheel build and unittest suite (tests/test_cityhash.py)",
+          "evidence": "exit 0; built clickhouse_cityhash-1.0.2.6-cp312-cp312-linux_riscv64.whl (183409 bytes) and passed 9/9 tests in 0.012s; log sha256 9c7439d9f7a964229727d36ad9c6a24f8ff9c82ed8101ff243428d757ac1c6d7",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/actions.yml",
+          "evidence": "python3 yaml.safe_load confirmed jobs.wheels-linux-non-x86.strategy.matrix.arch == ['aarch64', 'ppc64le', 's390x', 'riscv64']",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions build workflow (wheels-linux-non-x86 riscv64 under QEMU)",
+          "evidence": "Runs on fork PR after push; gh act was not invoked locally",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "xzkostyan--clickhouse-cityhash/111@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916613553"
+    }
+  },
+  "digests": {
+    "report": "0be1831bd8e8aebc7d7b518e6ca362f237389a97f61a00fd67be1390f24bd5ce"
+  },
+  "evidence_id": "report-xzkostyan--clickhouse-cityhash--111-r1-50916613553",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the wheels-linux-non-x86 matrix in .github/workflows/actions.yml (commit 967b7761dd2ccf86b1d011430d31da27c23f91f8), verified a clean linux/riscv64 wheel build and all 9 unit tests in Docker, and passed a 1-round 3-reviewer review loop with 0 P0/P1 findings."
+}

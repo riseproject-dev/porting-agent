@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-21T23:09:18.831772+00:00",
+  "contribution_id": "googlefonts--compreffor/131",
+  "data": {
+    "artifact": {
+      "artifact_id": 17490435499,
+      "run_id": "50916659285"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "07dccc40a05ed7e80f20215bab85ff96ad7c69eb",
+    "head_before": "99360c054e0c44225891f65399bfc7ee4db68fbf",
+    "patch": {
+      "base": "99360c054e0c44225891f65399bfc7ee4db68fbf",
+      "head": "07dccc40a05ed7e80f20215bab85ff96ad7c69eb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/compreffor"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Split into two non-debug commits on .github/workflows/ci.yml: (1) upgrade actions/setup-python@v6 to @v7 across build_sdist and build_wheels; (2) add ubuntu-24.04-riscv (arch: riscv64, type: manylinux_2_39, cp310-cp314) and set mirror conditionally on matrix.os == 'ubuntu-24.04-riscv' to https://raw.githubusercontent.com/riseproject-dev/python-versions/main.",
+          "evidence": "Docker linux/riscv64 build+test exited 0 (22 passed in 2.31s, log sha256 c115a592732c30b510a1730785a673de9ca412ff4987ee812d1e540a2a56fe1c); actions/setup-python@v7 verified to resolve to v7.1.0 (645de4f5) with mirror input; YAML valid; 3-reviewer round 1 returned OK with 0 findings.",
+          "lesson": "Using actions/setup-python@v7 with a conditional mirror input keeps the shared matrix step clean and avoids runner-specific PATH workarounds.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with actions/setup-python@v7 mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified linux/riscv64 wheel build and pytest test suite in the pinned Ubuntu 24.04 riscv64 container using public PyPI only.",
+          "why": "Confirm native C++11/Cython compilation, pure-Python public PyPI dependency resolution, and full test pass on riscv64 before editing."
+        },
+        {
+          "what": "Upgraded actions/setup-python from @v6 to @v7 in .github/workflows/ci.yml (commit 07231b61) and added the native ubuntu-24.04-riscv matrix row with conditional mirror input (commit 07dccc40).",
+          "why": "Match the project's native-per-architecture Linux runner topology (ubuntu-24.04-arm), split action version upgrades from the riscv64 change (Rule 9), and install CPython via actions/setup-python mirror on riscv64 (Rule 10)."
+        }
+      ],
+      "contribution_id": "googlefonts--compreffor/131",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "e462c52abc54b58400aa40b4d2f68f148b81cd4169f48c8dc64aab24fa01b534",
+      "open_items": [
+        "Pre-existing upstream CI failure on manylinux2014 auto64 on ubuntu-latest (observed in https://github.com/googlefonts/compreffor/actions/runs/44354438648) was left untouched; if it recurs in fork PR CI, handle per Rule 3.",
+        "Upstream submission will require a signed Google CLA (google-cla[bot])."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3741d8e8a1f9d5ee8f0981eb4120f1c4ca8427667ad8e4241d589a90131c0b07"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions on series.mbox (3741d8e8a1f9d5ee8f0981eb4120f1c4ca8427667ad8e4241d589a90131c0b07). All 3 reviewers returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv manylinux_2_39 wheel builds for CPython 3.10-3.14 in .github/workflows/ci.yml via a two-commit series: first upgrading actions/setup-python to v7 (v7.1.0+ mirror input), then adding the ubuntu-24.04-riscv matrix row and conditional riseproject-dev/python-versions mirror. Verified linux/riscv64 wheel build and 22/22 pytest tests in Docker and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest --pyargs compreffor in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0; built compreffor-0.1.dev290+g07dccc40a-cp312-cp312-linux_riscv64.whl; 22 passed in 2.31s; log sha256 c115a592732c30b510a1730785a673de9ca412ff4987ee812d1e540a2a56fe1c",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix include verification of fork/.github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exited 0; jobs: build_sdist, build_wheels, deploy; include os contains ubuntu-24.04-riscv",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop round 1 on series.mbox",
+          "evidence": "series sha256 3741d8e8a1f9d5ee8f0981eb4120f1c4ca8427667ad8e4241d589a90131c0b07; all 3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "googlefonts--compreffor/131@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916659285"
+    }
+  },
+  "digests": {
+    "report": "bc581b40ce475530f036e05cdea5ead75269b732cf1a586e66f3e6ffc62b89c6"
+  },
+  "evidence_id": "report-googlefonts--compreffor--131-r1-50916659285",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv manylinux_2_39 wheel builds for CPython 3.10-3.14 in .github/workflows/ci.yml via a two-commit series: first upgrading actions/setup-python to v7 (v7.1.0+ mirror input), then adding the ubuntu-24.04-riscv matrix row and conditional riseproject-dev/python-versions mirror. Verified linux/riscv64 wheel build and 22/22 pytest tests in Docker and passed a 3-reviewer review loop cleanly."
+}
