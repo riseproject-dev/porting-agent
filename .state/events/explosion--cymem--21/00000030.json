@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T15:45:12.748616+00:00",
+  "cause": {
+    "id": "branch:6bbe59bc7271",
+    "type": "observation"
+  },
+  "contribution_id": "explosion--cymem/21",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "6bbe59bc7271cf74b3bda424085319d68353f3db",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50836035369
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "revision": 8
+  }
+}

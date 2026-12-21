@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-21T15:45:12.748616+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "artifact": {
+      "artifact_id": 17452793143,
+      "run_id": "50831334985"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml"
+    ],
+    "head_after": "6bbe59bc7271cf74b3bda424085319d68353f3db",
+    "head_before": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+    "patch": {
+      "base": "575d28df18a1ffe55222b01b3a4a6a5a3788e39c",
+      "head": "6bbe59bc7271cf74b3bda424085319d68353f3db",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cymem"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (06c09c32) pins explosion/gha-cibuildwheel to 2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 for os-matrix support. Commit 2 (ff63a440) adds ubuntu-24.04-riscv to os-matrix and the riscv64 pytest override in pyproject.toml. Commits 3-6 ({debug}) touch only .github/workflows/* to enable fork PR CI, disable unavailable macOS runners in tests.yml and cibuildwheel.yml, and run Python 3.9 on ubuntu-24.04.",
+          "evidence": "Docker riscv64 wheel build+pytest exited 0 (log sha256 1d6c1f3ef4f320d8e5970c88c72dc056834e27b8271bae7fb020c201300ad2b3, 2 passed); YAML/JSON/TOML checks exited 0; git diff --name-only ff63a440..6bbe59bc contains only .github/workflows/*; Round 2 review returned 3/3 OK.",
+          "lesson": "Keeping all non-workflow changes (pyproject.toml) in real commits and disabling proven no_runner macOS labels in newly active cibuildwheel.yml via a workflow-only {debug} commit avoids both clean_head_ci_missing and fork no_runner cancellations.",
+          "outcome": "adopted",
+          "title": "Two real commits (Rule 9 upgrade + riscv64/pyproject.toml) plus four workflow-only {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev from base_sha ecc869b0 with separated gha-cibuildwheel upgrade, real riscv64 + pyproject.toml pytest override commit, and workflow-only {debug} commits.",
+          "why": "Prior handoff stalled with clean_head_ci_missing because {debug} commit a03cc44 edited pyproject.toml. Moving the override into a real commit ensures clean head and candidate head differ only in .github/workflows/*."
+        },
+        {
+          "what": "Validate cymem wheel build and pytest on linux/riscv64 in the required reproduction Docker image and run a 2-round independent review loop.",
+          "why": "Confirm riscv64 build, pure-Python dependency resolution, and pytest pass with zero source changes, and catch any fork CI issues (such as macOS no_runner in newly active cibuildwheel.yml) before push."
+        }
+      ],
+      "contribution_id": "explosion--cymem/21",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "b60fdbb845f480fb05dde90907cc4aa2268b9788518154fcb9f9ab392a8069ab",
+      "open_items": [
+        "Observe fork PR #1 CI runs of .github/workflows/cibuildwheel.yml (especially ubuntu-24.04-riscv manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel builds + pytest) and .github/workflows/tests.yml on head 6bbe59bc."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "cibuildwheel.yml is now active on riseproject-upstreaming/cymem and run 49850370088 proved macos-latest hits no_runner on this fork, so keeping macos-latest in cibuildwheel.yml os-matrix on the fork would trigger no_runner cancellations.",
+            "resolution": "Added workflow-only {debug} commit 6bbe59bc removing macos-15-intel and macos-latest from cibuildwheel.yml os-matrix on the fork (per Rule 3) while keeping upstream commit ff63a440 intact. Confirmed fixed in Round 2 (3/3 OK).",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "macos-latest remained in cibuildwheel.yml os-matrix on the fork"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "The standalone python -c import check in build-test.log mirrored upstream tests.yml by placing -Werror after -c, where CPython treats it as sys.argv[1].",
+            "resolution": "No repo change needed; pytest --pyargs cymem -Werror ran immediately afterward in the same reproduction command and enforced -Werror on import and tests.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Local repro import check passed -Werror after -c"
+          }
+        ],
+        "round_digests": [
+          "7a73f56583b3cddd73aea62ebd4ea8a1ba9ab7373b15827a48eb18976958d4ac",
+          "71d117ebe6afcb8e53795097d59ad7e51a44bcff76f67ea10630c1cdfe558195"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 fresh reviewers on series 7a73f565) raised 1 P1 (macos-latest in newly active fork cibuildwheel.yml os-matrix) and 1 P2 note (local repro -Werror placement). Applied the P1 fix via a fresh worker child in workflow-only {debug} commit 6bbe59bc. Round 2 (3 fresh reviewers on final series 71d117eb) confirmed the P1 fix and returned 3/3 OK with zero open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f per refreshed plan plan-explosion--cymem--21-r6 and owner refresh direction: split the explosion/gha-cibuildwheel SHA upgrade into commit 1 (06c09c32), moved the pyproject.toml riscv64 cibuildwheel pytest override into real commit 2 (ff63a440) alongside ubuntu-24.04-riscv in os-matrix, and restricted all {debug} fork CI commits (e89fea36, 7f77b3ce, fec21237, 6bbe59bc) strictly to .github/workflows/* files. Validated linux/riscv64 wheel build and pytest in Docker and passed a 2-round independent review loop (Round 2: 3/3 OK).",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Linux riscv64 Docker wheel build and installed-wheel pytest -Werror",
+          "evidence": "exit 0; uname -m == riscv64; built cymem-2.0.16-cp312-cp312-linux_riscv64.whl; all deps py3-none-any wheels from PyPI; pytest 2 passed in 0.16s; log sha256 1d6c1f3ef4f320d8e5970c88c72dc056834e27b8271bae7fb020c201300ad2b3",
+          "result": "passed"
+        },
+        {
+          "check": "YAML, JSON os-matrix, and TOML validation",
+          "evidence": "python3 yaml.safe_load + json.loads + tomllib.load on cibuildwheel.yml, tests.yml, and pyproject.toml exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Clean head vs candidate head diff isolation",
+          "evidence": "git diff --name-only ff63a440..6bbe59bc returned only .github/workflows/cibuildwheel.yml and .github/workflows/tests.yml",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI runs on head 6bbe59bc",
+          "evidence": "Runs automatically after trusted push of series.bundle to riseproject-upstreaming/cymem#1",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--cymem/21@g0.r7:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T14:59:24.915994+00:00",
+      "revision": 7,
+      "task": "development_patch",
+      "worker_run_id": "50831334985"
+    }
+  },
+  "digests": {
+    "report": "f5fa712b86989596f661bf37b868e3b5d88308a739bbafd00fa1cf91119dd6fa"
+  },
+  "evidence_id": "report-explosion--cymem--21-r7-50831334985",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f per refreshed plan plan-explosion--cymem--21-r6 and owner refresh direction: split the explosion/gha-cibuildwheel SHA upgrade into commit 1 (06c09c32), moved the pyproject.toml riscv64 cibuildwheel pytest override into real commit 2 (ff63a440) alongside ubuntu-24.04-riscv in os-matrix, and restricted all {debug} fork CI commits (e89fea36, 7f77b3ce, fec21237, 6bbe59bc) strictly to .github/workflows/* files. Validated linux/riscv64 wheel build and pytest in Docker and passed a 2-round independent review loop (Round 2: 3/3 OK)."
+}
