@@ -169,8 +169,10 @@ class TestPlanningRecordRecovery(unittest.TestCase):
         source = (ROOT / "controller/inventory.py").read_text()
         self.assertIn("planning_recovery.recover(directory, run)", source)
         self.assertIn("trusted planning recovery rejected", source)
-        self.assertIn("publications/*/recovered-planning", text)
-        self.assertIn("PORTING_PLAN_RECOVERY: '1'", text)
+        # The tick posts the plan comment of what it recovered.
+        projections = (ROOT / "controller/steps/projections.py").read_text()
+        self.assertIn('publications.glob("*/recovered-planning")', projections)
+        self.assertIn("plan_comment.publish(", projections)
         self.assertNotIn("work-queue reset", text)
 
 

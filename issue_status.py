@@ -31,7 +31,6 @@ project's own workflows or a human moved is set back by the next tick.
 from __future__ import annotations
 
 import json
-import os
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -540,14 +539,3 @@ def project(root: Path, api, *, emit=print) -> list[dict]:
             warn(f"issue #{number} ({cid}): {error}; retried next tick")
     project_board(records, receipts, api, warn)
     return receipts
-
-
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    result = project(args.root, Api(os.environ.get("GH_TOKEN", "")))
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2))

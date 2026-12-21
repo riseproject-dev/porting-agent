@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-import os
 import time
 from pathlib import Path
 
@@ -71,14 +70,3 @@ def publish(root: Path, token: str) -> list[dict]:
         status = "updated" if removed_opposite else "created" if created_target else "existing"
         results.append({"command_id": receipt["command_id"], "comment_id": comment_id, "status": status})
     return results
-
-
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    result = publish(args.root, os.environ.get("GH_TOKEN", ""))
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2))

@@ -10,10 +10,11 @@ Inputs, all read-only:
   worker runs), which carry the Result's artifact identity and the
   head the run pushed.
 
-Output: the set of state records to commit (by ``state_commit.publish``)
-and a report. Remote effects are never performed here: the controller
-workflow launches the runs the report names (``task_launches``) after the
-state commit, and pushing is the job of the worker run.
+Output: the set of state records to commit (by ``controller.commit``) and
+a report. Remote effects are never performed here: ``python -m controller
+tick`` makes the provisioning and effects passes before it, and launches
+the runs the report names (``task_launches``) after it, and pushing a patch
+is the job of the worker run.
 
 A Result alone never advances the fork head or enters ``waiting_ci``; only a
 pushed head that the tick reads on the branch does.
@@ -248,23 +249,31 @@ def _unlaunched(c: dict, aw: dict, evidence: dict[str, dict] | None, now: dateti
 
 def task_launches(contributions: dict[str, dict], out: TickOutput, evidence: dict[str, dict],
                   *, runs: list[dict] | None, policy: dict, now: str,
-                  skip: frozenset[str]) -> list[dict]:
+                  skip: frozenset[str], durable: bool = True) -> list[dict]:
     """Launch the run of every requested task that is not launched yet and
-    whose history and task file are committed (with this tick's state
-    commit), oldest request first, while a run slot is free: at most
-    ``concurrency.coding_workers`` planner and worker runs in flight, counted
-    from ``runs`` (the runs that have not completed) and the launched tasks
-    whose run is not listed yet. Each launch is recorded beside the rows
-    (``task_launched``: ``active_task.launched_at``) in the same commit, and
-    the controller workflow launches the run after that commit. Without the
-    run listing (``runs`` is ``None``) nothing is launched. Returns the
-    launches (``tasks.launch``)."""
+    whose history and task file are committed on ``origin/main``
+    (``evidence`` is the committed evidence of the tick, and ``durable``
+    says that it is the evidence of ``origin/main``), oldest request first,
+    while a run slot is free: at most ``concurrency.coding_workers`` planner
+    and worker runs in flight, counted from ``runs`` (the runs that have not
+    completed) and the launched tasks whose run is not listed yet. A task
+    file this tick stages is launched by a later tick, once its state commit
+    is pushed. Each launch is recorded beside the rows (``task_launched``:
+    ``active_task.launched_at``), and the tick launches the run before its
+    state commit (``launch.launch_all``). Without the run listing (``runs``
+    is ``None``) nothing is launched. Returns the launches
+    (``tasks.launch``)."""
     latest = {c["contribution_id"]: c for c in contributions.values()}
     for kind, record in out.staged:
         if kind == "contributions":
             latest[record["contribution_id"]] = record
-    evidence = dict(evidence)
-    evidence.update({r["evidence_id"]: r for kind, r in out.staged if kind == "evidence"})
+    if not durable:
+        if any(tasks.request_from_active(c) and not c["active_task"].get("launched_at")
+               for c in latest.values()):
+            out.report["controller"]["alerts"].append({
+                "alert": "the committed state of the checkout is not the state of origin/main: "
+                         "no task run is launched in this tick"})
+        return []
     if runs is None:
         if any(tasks.request_from_active(c) and not c["active_task"].get("launched_at")
                for c in latest.values()):
@@ -2073,7 +2082,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
          upstream_snapshots: dict | None = None, provision: dict | None = None,
          effect_outcomes: dict[str, dict] | None = None,
          skip: frozenset[str] = frozenset(), pypi=None,
-         pipeline: str | None = None) -> TickOutput:
+         pipeline: str | None = None, durable: bool = True) -> TickOutput:
     """One attempt at the tick. ``skip`` names the contributions it does not
     process. Every step that works on one contribution runs in an
     ``isolation.contribution`` block; an exception that leaves such a block
@@ -2367,7 +2376,7 @@ def _tick(api: collect.Api, snap: Snapshot, *, policy: dict, now: datetime,
     # within the cap on runs in flight; launched after the state commit.
     out.report["task_launches"] = task_launches(
         contributions, out, snap.evidence, runs=task_runs if observe else None,
-        policy=policy, now=iso, skip=skip) if observe else []
+        policy=policy, now=iso, skip=skip, durable=durable) if observe else []
     # 7. The run ids a tick launched and did not publish.
     out.staged.extend(listed_run_ids(snap.evidence, task_runs if observe else None))
     out.staged = observe_ci.dedupe(out.staged)

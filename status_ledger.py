@@ -5,7 +5,6 @@ events that need a human."""
 from __future__ import annotations
 
 import json
-import os
 import re
 import urllib.error
 import urllib.request
@@ -1813,15 +1812,3 @@ def publish(root: Path, report: dict, token: str, run_url: str) -> list[dict]:
         comments.append(observed)
         receipts.append({"event": str(path), "comment_id": observed["id"], "status": "created"})
     return receipts
-
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--report", type=Path, required=True)
-    parser.add_argument("--run-url", required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    result = publish(args.root, json.loads(args.report.read_text()), os.environ.get("GH_TOKEN", ""), args.run_url)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2))

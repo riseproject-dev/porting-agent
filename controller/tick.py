@@ -24,9 +24,10 @@ import collect
 import isolation
 import migrate
 import state
-from common import INTAKE_LABEL, load_policy, repository_root
-from controller import inventory, reconcile, report, tokens
+from common import CONTROL_REPO, INTAKE_LABEL, load_policy, repository_root
+from controller import commit, inventory, reconcile, report, tokens
 from controller.options import TickOptions
+from controller.steps import launch, projections
 
 LOG = logging.getLogger("porting.controller")
 
@@ -48,6 +49,27 @@ def configure_logging(options: TickOptions) -> None:
         handler.setFormatter(form)
         handler._porting = True
         root.addHandler(handler)
+
+
+def durable(api: collect.Api, root: Path) -> bool:
+    """Whether the state the tick loaded is the state of ``origin/main``:
+    the checkout holds no change of ``.state`` and the tree of its ``.state``
+    is the one of the tip of ``main``. Only then are the projections of the
+    committed state made and the runs of its tasks launched."""
+    git = commit.state_commit._git
+    try:
+        if git(root, "status", "--porcelain", "--", state.STATE_ROOT).stdout.strip():
+            return False
+        local = git(root, "rev-parse", f"HEAD:{state.STATE_ROOT}").stdout.strip()
+        tip = api.get(f"/repos/{CONTROL_REPO}/commits/main") or {}
+        tree = api.get(f"/repos/{CONTROL_REPO}/git/trees/{tip['commit']['tree']['sha']}") or {}
+    except (collect.CollectError, OSError, KeyError, TypeError, ValueError,
+            commit.state_commit.subprocess.CalledProcessError) as error:
+        LOG.warning("the state of origin/main could not be compared: %s", error)
+        return False
+    remote = next((entry.get("sha") for entry in tree.get("tree") or []
+                   if entry.get("path") == state.STATE_ROOT), None)
+    return bool(local) and local == remote
 
 
 def run(options: TickOptions) -> int:
@@ -87,6 +109,14 @@ def _run(options: TickOptions, scratch: Path) -> int:
               "(`export GH_TOKEN=$(gh auth token)` locally)", file=sys.stderr)
         return 1
     api = collect.Api(token)
+    extra: dict = {}
+    # The projections of the committed state onto the tracking issues, once
+    # it is the state of origin/main: the state commit of the tick before
+    # was pushed.
+    is_durable = not options.offline and durable(api, root)
+    extra["durable"] = is_durable
+    if is_durable:
+        extra["projections"] = projections.project(root, token)
     # The Results of the planner and worker runs, collected into
     # ``--publications`` or a scratch directory.
     directory = None
@@ -155,7 +185,7 @@ def _run(options: TickOptions, scratch: Path) -> int:
             manual=options.manual, acceptances=acceptances,
             tracking_issues=issue_snapshots, deleted_issues=frozenset(deleted_issues),
             upstream_snapshots=source_snapshots, provision=provision_outcome,
-            effect_outcomes=effect_outcomes,
+            effect_outcomes=effect_outcomes, durable=is_durable,
         )
     except isolation.TickFailure as failure:
         # A pipeline failure: nothing is written, so nothing is committed.
@@ -168,6 +198,18 @@ def _run(options: TickOptions, scratch: Path) -> int:
         # issue get the bounded description only.
         print(f"contribution not processed in this tick: {failure}", file=sys.stderr)
         traceback.print_exception(failure, file=sys.stderr)
+    output.report.update(extra)
+    # The runs of the tasks whose task file is on origin/main, each recorded
+    # in the task file it runs.
+    if output.report.get("task_launches"):
+        launched, failures = launch.launch_all(token, output.report["task_launches"])
+        recorded, entries = launch.record(snapshot.evidence, launched)
+        output.staged.extend(("evidence", task) for task in recorded)
+        output.report["launched"] = entries
+        for failure in failures:
+            LOG.error("%s", failure)
+        if failures:
+            output.report["launch_failures"] = failures
     for kind, record in output.staged:
         store.stage(kind, record)
     output.report["dry_run"] = dry_run
@@ -181,6 +223,25 @@ def _run(options: TickOptions, scratch: Path) -> int:
         output.report["written"] = store.write_staged()
     if dry_effects:
         output.report["dry_run_effects"] = dry_effects
+    if not options.offline:
+        output.report["plan_comments"] = projections.recovered_plan_comments(
+            Path(directory) if directory else None, token)
+    code = 0
+    if not dry_run and not options.offline:
+        try:
+            sha = commit.commit(root, policy, f"porting-agent: reconcile state "
+                                f"({run_label()})", commit.identity(api))
+            output.report["state_commit"] = sha
+            if sha and options.push:
+                commit.push(root)
+                output.report["pushed"] = True
+        except (commit.CommitError, collect.CollectError, OSError,
+                commit.state_commit.subprocess.CalledProcessError) as error:
+            # The state stays written in the checkout; nothing is pushed, and
+            # the next tick computes it again.
+            print(f"::error::the state commit of the tick failed: {error}", file=sys.stderr)
+            output.report["state_commit_error"] = str(error)[:500]
+            code = 1
     output.report["writes"] = list(collect.WRITES)
     output.report["http_cache"] = collect.http_cache_report()
     text = report.write(output.report, options.report)
@@ -193,4 +254,10 @@ def _run(options: TickOptions, scratch: Path) -> int:
     for line in (report.processing_error_annotations(output.report)
                  + report.held_annotations(output.report)):
         print(line, file=sys.stdout if options.report else sys.stderr)
-    return 0
+    return code
+
+
+def run_label(environ=os.environ) -> str:
+    """How the state commit names the run that made it."""
+    run = environ.get("GITHUB_RUN_ID")
+    return f"run {run}" if run else "local tick"

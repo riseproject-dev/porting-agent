@@ -40,6 +40,16 @@ python -m commands parse FILE
 python -m controller tick --offline
 ```
 
+A tick of the controller runs on a workstation the way the `reconcile` job runs it. It reads and writes GitHub with `GH_TOKEN`, and the fork organization's App credentials (`RISEPROJECT_UPSTREAMING_APP_CLIENT_ID`, `RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY`) let it make the effects on forks:
+
+```sh
+export GH_TOKEN=$(gh auth token)
+uv run --locked python -m controller tick --dry-run \
+    --http-cache ~/.cache/porting-agent/http-cache.sqlite --report /tmp/report.json -v
+```
+
+`--dry-run` logs every write and sends none, and writes no state. Without it the tick makes every write, writes the state into the checkout and commits it on the checked-out branch; `--push` also pushes that commit to `origin/main`. A tick that writes races the scheduled `Controller` runs: disable `controller.yml` first.
+
 ## Documentation
 
 The documentation is published at <https://riseproject-dev.github.io/porting-agent/>.

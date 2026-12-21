@@ -155,10 +155,17 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** "the run of the task ended, or never started, without a usable Result" holds for a launched task whose run is not listed 30 minutes after its launch.
 - **Required:** a direct read of the run of a launched task by the run id the dispatch answered (`run_id` of its task file) instead of the listing; the id is recorded, but nothing reads the run by it yet.
 
+## A launch whose state commit is not pushed can be launched again
+
+- **Where:** `controller.tick._run` (the launches of the tick before its state commit), `reconcile.task_launches`, the step "Push the state commit" of `controller.yml`.
+- **Today:** a tick dispatches the runs of the tasks it selected and records each launch (`active_task.launched_at`, `run_id` of the task file) in its state commit, which a later step pushes. When that push fails (`main` moved while the tick ran) the record of the launch is lost, and the next tick selects the task again: it is not launched twice when the listing of runs already shows the run under its task id (`spent_tasks`), but GitHub's run listings lag behind a dispatch by up to minutes, and a tick in that window dispatches a second run of the same task.
+- **Table:** a task id that already has a run is never launched again.
+- **Required:** a read of the run by the id the dispatch answered, or a record of the dispatch that outlives a failed push, before a task is launched again.
+
 ## The status of a tracking issue depends on a GitHub preview and is set after the state commit
 
-- **Where:** `issue_status` and the controller step "Set the status, labels and links footer of the tracking issues"; no table row.
-- **Today:** the status is projected onto the tracking issue after the state commit, with a best-effort write that a failure leaves for the next tick; GitHub issue statuses are a public preview, so a repository outside it gets the labels only and a warning per run. GitHub also moves statuses by itself (a linked pull request, an assignee), so the status can differ from the lifecycle until the next tick sets it back, and the next tick may move it again. The status of the issue in the organization project "Porting Agent" is projected by the same step, with the same best-effort writes, and the project's own workflows can move it the same way.
+- **Where:** `issue_status`, called by the projections of the tick (`controller.steps.projections`); no table row.
+- **Today:** the status is projected onto the tracking issue by the tick that finds the state commit on `origin/main`, with a best-effort write that a failure leaves for the next tick; GitHub issue statuses are a public preview, so a repository outside it gets the labels only and a warning per run. GitHub also moves statuses by itself (a linked pull request, an assignee), so the status can differ from the lifecycle until the next tick sets it back, and the next tick may move it again. The status of the issue in the organization project "Porting Agent" is projected by the same step, with the same best-effort writes, and the project's own workflows can move it the same way.
 - **Table:** the table does not mention the status or the project status; every `handoff` state maps to `In review` although the upstream PR is not open yet, as decided by the owner.
 - **Required:** none for the lifecycle; once the API leaves the preview, the version header and the preview warnings can be dropped.
 

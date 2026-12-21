@@ -283,10 +283,10 @@ class TestWorkflowContracts(unittest.TestCase):
         for job_name, job in workflow("controller.yml")["jobs"].items():
             holders = [step.get("name") for step in job.get("steps", [])
                        if "RISEPROJECT_UPSTREAMING_APP" in str(step)]
-            self.assertEqual(holders, ["Reconcile deterministic state locally"]
+            self.assertEqual(holders, ["Tick"]
                              if job_name == "reconcile" else [], job_name)
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
+        step = next(s for s in steps if s.get("name") == "Tick")
         self.assertEqual({k: v for k, v in step["env"].items() if k in credentials}, credentials)
         self.assertIn("python -m controller tick", step["run"])
         # A failed mint fails the step, and with it the run.
@@ -352,7 +352,7 @@ class TestWorkflowContracts(unittest.TestCase):
                              for s in steps))
         # The tick alone is told where the file is, as its `--http-cache`.
         holders = [s["name"] for s in steps if "HTTP_CACHE" in str(s.get("env", {}))]
-        self.assertEqual(holders, ["Reconcile deterministic state locally"])
+        self.assertEqual(holders, ["Tick"])
         tick = next(s for s in steps if s.get("name") == holders[0])
         self.assertEqual(tick["env"]["HTTP_CACHE"], f"{path}/http-cache.sqlite")
         self.assertIn('--http-cache "$HTTP_CACHE"', tick["run"])
@@ -401,7 +401,7 @@ class TestWorkflowContracts(unittest.TestCase):
                      "porting-fork-writer", "UPSTREAMING_ISSUE_TOKEN"):
             self.assertNotIn(gone, text)
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
+        step = next(s for s in steps if s.get("name") == "Tick")
         # The package is posted with the one control App token of the job.
         self.assertEqual(step["env"]["GH_TOKEN"], CONTROL_TOKEN)
         mints = [s for s in steps if "create-github-app-token" in str(s.get("uses"))]
@@ -436,33 +436,47 @@ class TestWorkflowContracts(unittest.TestCase):
                         r'^python3 task_file\.py resolve --out /tmp/gh-aw/agent/task\.json',
                     )
 
-    def test_controller_follows_up_after_a_state_commit(self):
+    def test_the_tick_commits_and_a_step_of_its_own_pushes(self):
+        """The tick makes the state commit in the checkout; the job pushes it
+        with the control App token, as a fast-forward of main, and nothing
+        else dispatches the controller: the push of the state starts the
+        next tick."""
         controller = workflow("controller.yml")
         dispatch = controller.get("on", controller.get(True))["workflow_dispatch"]
         self.assertFalse((dispatch or {}).get("inputs"))
         steps = controller["jobs"]["reconcile"]["steps"]
-        commit = next(s for s in steps if s.get("id") == "state-commit")
-        self.assertIn("committed=true", commit["run"])
-        self.assertIn("no state changes", commit["run"])
-        self.assertIn("grep -Eqx '[0-9a-f]{40}'", commit["run"])
-        follow = next(s for s in steps if s.get("name") == "Follow up after a state commit")
-        for condition in ("!cancelled()",
-                          "steps.state-commit.outputs.committed == 'true'"):
-            self.assertIn(condition, follow["if"])
-        self.assertNotIn("inputs.reason", follow["if"])
-        self.assertEqual(follow["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertIn("gh workflow run controller.yml", follow["run"])
-        self.assertNotIn("-f", follow["run"])
-        # Exactly one step dispatches a follow-up, and the group coalesces it.
-        self.assertEqual(
-            sum("gh workflow run controller.yml" in s.get("run", "") for s in steps), 1)
+        names = [s.get("name") for s in steps]
+        push = steps[names.index("Push the state commit")]
+        self.assertGreater(names.index("Push the state commit"), names.index("Tick"))
+        self.assertEqual(push["if"], "steps.policy.outputs.read_only == 'false'")
+        self.assertEqual(push["env"], {"GH_TOKEN": CONTROL_TOKEN})
+        self.assertIn("jq -r '.state_commit // empty' report.json", push["run"])
+        self.assertIn('git push origin "${sha}:refs/heads/main"', push["run"])
+        self.assertNotIn("--force", push["run"])
+        subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
+        self.assertNotIn("python -m state_commit", str(steps))
+        self.assertNotIn("gh workflow run", str(steps))
         self.assertEqual(controller["jobs"]["reconcile"]["concurrency"]["group"],
                          "porting-agent-controller")
         self.assertFalse(controller["jobs"]["reconcile"]["concurrency"]["cancel-in-progress"])
 
+    def test_the_reconcile_job_runs_one_tick(self):
+        """Mint, cache, tick, push and upload: nothing else is a step of
+        the job."""
+        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        self.assertEqual([s.get("name") or s["uses"].split("@")[0] for s in steps], [
+            "actions/checkout", "astral-sh/setup-uv", "Is the policy read-only?",
+            "Mint the control App token", "Restore the HTTP cache", "Tick",
+            "Save the HTTP cache", "Push the state commit", "actions/upload-artifact"])
+        tick = steps[5]
+        self.assertTrue(tick["run"].startswith("uv run --locked python -m controller tick "))
+        self.assertEqual(tick["env"]["APP_SLUG"], "${{ steps.control-token.outputs.app-slug }}")
+        upload = steps[-1]
+        self.assertEqual(upload["if"], "always()")
+        self.assertEqual(upload["with"]["path"].split(), ["report.json", "controller.log"])
     def test_a_manual_controller_run_releases_the_holds_for_pipeline_failures(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Reconcile deterministic state locally")
+        step = next(s for s in steps if s.get("name") == "Tick")
         expression = step["env"]["MANUAL"]
         # A run a human launched, not the dispatch of the App (the follow-up),
         # which the actor `riseproject-dev[bot]` makes.
@@ -476,44 +490,23 @@ class TestWorkflowContracts(unittest.TestCase):
             {"contribution": "c", "held": True, "alert": "held"}, {"contribution": "d"}]}),
             ["::warning title=Held for a failure of the pipeline::c: held"])
 
-    def test_the_task_runs_are_launched_after_the_state_commit(self):
+    def test_no_dispatcher_stands_between_a_task_and_its_run(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
-        launch = next(s for s in steps if s.get("name") == "Launch the planner and worker runs "
-                                                          "of the committed tasks")
-        commit = next(s for s in steps if s.get("id") == "state-commit")
-        self.assertGreater(steps.index(launch), steps.index(commit))
-        self.assertIn("steps.state-commit.outputs.committed == 'true'", launch["if"])
-        self.assertIn("steps.policy.outputs.read_only == 'false'", launch["if"])
-        self.assertEqual(launch["run"], "uv run --locked python -m controller.steps.launch launch "
-                                        "--report report.json")
-        # The run ids the launch wrote into the checkout are published as a
-        # second state commit, even when a launch failed.
-        recorded = steps[steps.index(launch) + 1]
-        self.assertIn("python -m state_commit", recorded["run"])
-        # It publishes as the reconcile commit does.
-        for line in ("scripts/git_identity.sh", "git remote set-url origin",
-                     "| tee state-commit.out"):
-            self.assertIn(line, commit["run"])
-            self.assertIn(line, recorded["run"])
-        self.assertEqual(recorded["env"], commit["env"])
-        self.assertIn("!cancelled()", recorded["if"])
-        self.assertIn("steps.launch.outcome != 'skipped'", recorded["if"])
         names = [s.get("name") or "" for s in steps]
         self.assertFalse([n for n in names if "dispatcher" in n.lower()])
         trigger = workflow("controller.yml")
         trigger = trigger.get("on", trigger.get(True))["workflow_run"]["workflows"]
         self.assertNotIn("Dispatcher", trigger)
         self.assertLessEqual({"Planner", "Worker"}, set(trigger))
-
-    def test_controller_pipeline_push_wakeup_excludes_state_commits(self):
+    def test_controller_pipeline_push_wakeup_includes_state_commits(self):
+        """A state commit starts the tick that reads it, which projects it
+        and launches the runs of its tasks."""
         controller = workflow("controller.yml")
         trigger = controller.get("on", controller.get(True))["push"]
         self.assertEqual(trigger["branches"], ["main"])
-        self.assertIn("*.py", trigger["paths"])
-        self.assertIn(".github/workflows/**", trigger["paths"])
-        self.assertNotIn(".state/**", trigger["paths"])
+        for path in ("*.py", "controller/**", ".state/**", ".github/workflows/**"):
+            self.assertIn(path, trigger["paths"])
         self.assertIn("github.event_name == 'push'", controller["jobs"]["filter"]["if"])
-
     def test_a_run_that_migrated_the_state_commits_relaunches_and_skips_the_reconcile_job(self):
         jobs = workflow("controller.yml")["jobs"]
         job, reconcile_job = jobs["migrate"], jobs["reconcile"]
@@ -591,25 +584,13 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertEqual(token["with"]["repositories"], "porting-agent")
         self.assertEqual(token["with"]["permission-issues"],
                          "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
-        ledger = next(
-            step
-            for step in steps
-            if step.get("name") == "Append lifecycle entries to tracking issues"
-        )
-        self.assertEqual(ledger["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertIn("python -m status_ledger", ledger["run"])
-
-    def test_controller_explains_rejected_commands_with_issue_app_token(self):
-        controller = workflow("controller.yml")
-        steps = controller["jobs"]["reconcile"]["steps"]
-        feedback = next(
-            step
-            for step in steps
-            if step.get("name") == "Explain rejected commands on their tracking issues"
-        )
-        self.assertEqual(feedback["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        self.assertIn("python -m controller.command_feedback", feedback["run"])
-
+        # The tick projects the ledger with the control App token.
+        tick = next(step for step in steps if step.get("name") == "Tick")
+        self.assertEqual(tick["env"]["GH_TOKEN"], CONTROL_TOKEN)
+        text = (ROOT / "controller/steps/projections.py").read_text()
+        for call in ("status_ledger.publish", "command_feedback.publish",
+                     "command_reactions.publish", "issue_status.project"):
+            self.assertIn(call, text)
     def test_controller_reconciles_current_main_not_stale_event_sha(self):
         controller = workflow("controller.yml")
         checkout = next(
@@ -638,19 +619,9 @@ class TestWorkflowContracts(unittest.TestCase):
         reconcile = controller["jobs"]["reconcile"]
         self.assertEqual(reconcile["concurrency"]["group"], "porting-agent-controller")
         self.assertFalse(reconcile["concurrency"]["cancel-in-progress"])
-        complete = next(
-            step
-            for step in reconcile["steps"]
-            if step.get("name") == "Mark command receipts complete"
-        )
-        self.assertIn("python -m controller.command_reactions", complete["run"])
-        publish_index = next(
-            index
-            for index, step in enumerate(reconcile["steps"])
-            if step.get("name") == "Publish one validated state-only commit on main"
-        )
-        self.assertGreater(reconcile["steps"].index(complete), publish_index)
-
+        # The tick marks the receipts complete (`command_reactions`).
+        self.assertIn("command_reactions.publish",
+                      (ROOT / "controller/steps/projections.py").read_text())
     def test_no_step_repairs_the_canonical_canary(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         self.assertFalse(any("canary" in (step.get("name") or "").lower()
@@ -1337,7 +1308,7 @@ class TestControllerToken(unittest.TestCase):
         first_use = min(i for i, step in enumerate(steps) if (step.get("env") or {}).get("GH_TOKEN")
                         == CONTROL_TOKEN)
         self.assertLess(mint, first_use)
-        for name in ("Reconcile deterministic state locally",):
+        for name in ("Tick",):
             with self.subTest(name):
                 self.assertEqual(steps[names.index(name)]["env"]["GH_TOKEN"], CONTROL_TOKEN)
         # No step of the job reads with the repository's GITHUB_TOKEN.

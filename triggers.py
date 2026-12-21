@@ -4,8 +4,9 @@
 
 Answers, for every workflow in ``.github/workflows``: would a ``push`` to
 ``main`` that changes only the given paths start it? The intended behavior
-is that a state-only push (``.state/**``) starts nothing: no
-agent recursion, downstream rebuild, website deployment or publication.
+is that a state-only push (``.state/**``) starts only the controller, whose
+next tick reads the state it was pushed with, and the website, which shows
+it: no agent run, downstream rebuild or publication.
 
 This is a static reading of ``on.push`` branch/path filters. It is evidence,
 not proof: GitHub's own evaluation (App-token pushes, path-filter limits on

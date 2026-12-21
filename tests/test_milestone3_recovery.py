@@ -88,10 +88,12 @@ class TestTriggerIsolation(unittest.TestCase):
             if finding.triggered
         ]
 
-    def test_state_only_commit_wakes_only_website(self):
+    def test_state_only_commit_wakes_the_controller_and_website_only(self):
+        """The push of a state commit starts the tick that reads it, and the
+        website that shows it: no agent run."""
         self.assertEqual(
             self.workflows_for([".state/commands/comment-1.json"]),
-            ["website.yml"],
+            ["controller.yml", "website.yml"],
         )
 
     def test_code_and_workflow_deployment_wake_controller_not_status_recursion(self):
@@ -118,16 +120,13 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.assertEqual(token["with"]["repositories"], "porting-agent")
         self.assertEqual(token["with"]["permission-contents"],
                          "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
-        publish = next(
-            step
-            for step in steps
-            if step.get("name") == "Publish one validated state-only commit on main"
-        )
-        self.assertIn("python -m state_commit", publish["run"])
-        state_source = (ROOT / "state_commit.py").read_text()
-        self.assertNotIn("--force", state_source)
-        self.assertNotIn("force-with-lease", state_source)
-        self.assertIn('f"{commit}:refs/heads/{branch}"', state_source)
+        push = next(step for step in steps if step.get("name") == "Push the state commit")
+        self.assertIn('git push origin "${sha}:refs/heads/main"', push["run"])
+        for text in (push["run"], (ROOT / "state_commit.py").read_text(),
+                     (ROOT / "controller/commit.py").read_text()):
+            self.assertNotIn("--force", text)
+            self.assertNotIn("force-with-lease", text)
+        self.assertIn('f"HEAD:refs/heads/{branch}"', (ROOT / "controller/commit.py").read_text())
 
     def test_control_jobs_have_no_model_credential_and_only_scoped_destination_tokens(self):
         key = "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}"
@@ -148,22 +147,17 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         for job_name, job in self.controller["jobs"].items():
             holders = [step.get("name") for step in job.get("steps", [])
                        if "RISEPROJECT_UPSTREAMING_APP" in str(step)]
-            self.assertEqual(holders, ["Reconcile deterministic state locally"]
+            self.assertEqual(holders, ["Tick"]
                              if job_name == "reconcile" else [], job_name)
 
     def test_human_projections_follow_state_publication_and_are_retryable(self):
+        """The tick projects only the state that is on origin/main, and a
+        projection that fails never stops it (``projections._guarded``)."""
+        tick = (ROOT / "controller/tick.py").read_text()
+        self.assertIn("is_durable = not options.offline and durable(api, root)", tick)
+        self.assertIn("if is_durable:\n        extra[\"projections\"] = projections.project(", tick)
         steps = self.controller["jobs"]["reconcile"]["steps"]
-        names = [step.get("name") for step in steps]
-        publication = names.index("Publish one validated state-only commit on main")
-        for projection in (
-            "Mark command receipts complete",
-            "Append lifecycle entries to tracking issues",
-            "Explain rejected commands on their tracking issues",
-        ):
-            index = names.index(projection)
-            self.assertGreater(index, publication)
-            self.assertTrue(steps[index]["continue-on-error"])
-
+        self.assertFalse([s for s in steps if s.get("continue-on-error")])
 
 class TestStatusSite(unittest.TestCase):
     def test_empty_tree_is_stable_and_project_page_is_rooted(self):

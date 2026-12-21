@@ -26,6 +26,9 @@ class TickOptions:
     manual: bool = False
     # Every write is logged and not sent, and the state is not written.
     dry_run: bool = False
+    # Push the state commit of the tick to origin/main (the workflow pushes
+    # it in a step of its own).
+    push: bool = False
     # The SQLite file of the HTTP cache of the reads; uncached when unset.
     http_cache: str | None = None
     # A file the log is written to, beside stderr.
@@ -46,6 +49,8 @@ def add_tick_arguments(parser: argparse.ArgumentParser) -> None:
                              "the pipeline is released once")
     parser.add_argument("--dry-run", action="store_true",
                         help="log every write instead of sending it, and write no state")
+    parser.add_argument("--push", action="store_true",
+                        help="push the state commit of the tick to origin/main")
     parser.add_argument("--http-cache", metavar="PATH",
                         help="the SQLite file of the HTTP cache of the reads")
     parser.add_argument("--log", metavar="FILE", help="also write the log to this file")

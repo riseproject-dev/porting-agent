@@ -19,7 +19,7 @@ The pipeline is built to continue after a failure without duplicating a remote e
 
 ## Continuations and fallbacks
 
-Every terminal path of a trusted workflow explicitly continues `controller.yml`: the planner and worker paths. Fork provisioning and every other remote effect of the controller run inside the controller itself, and a state commit of the controller starts a follow-up controller run. Workflow completion events and the schedule are fallbacks if a continuation is lost. Scheduled runs can themselves be delayed or skipped, so a fallback is not a guarantee of timing.
+Every terminal path of a trusted workflow explicitly continues `controller.yml`: the planner and worker paths. Fork provisioning and every other remote effect of the controller run inside the controller itself, and the push of a state commit of the controller starts the next controller run. Workflow completion events and the schedule are fallbacks if a continuation is lost. Scheduled runs can themselves be delayed or skipped, so a fallback is not a guarantee of timing.
 
 ## Failing closed
 

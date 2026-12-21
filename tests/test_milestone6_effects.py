@@ -220,7 +220,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
                               "${{ steps.policy.outputs.read_only == 'false' && 'write' || '' }}"})
         self.assertFalse([name for name in names if "retry" in str(name).lower()])
         reconcile = next(step for step in steps
-                         if step.get("name") == "Reconcile deterministic state locally")
+                         if step.get("name") == "Tick")
         self.assertLess(steps.index(mint), steps.index(reconcile))
         self.assertEqual(reconcile["env"]["GH_TOKEN"], "${{ steps.control-token.outputs.token }}")
         self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", text)

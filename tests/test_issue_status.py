@@ -662,17 +662,18 @@ class TestDeclarations(unittest.TestCase):
                             for p in audit_repository_settings.label_problems(settings)))
 
     def test_the_controller_sets_statuses_with_the_control_token(self):
+        """The tick sets them, with the control App token of the job, and a
+        failure of the projection never stops the tick."""
         import yaml
         controller_yml = yaml.safe_load((ROOT / ".github/workflows/controller.yml").read_text())
         step = next(s for s in controller_yml["jobs"]["reconcile"]["steps"]
-                    if s.get("name") == "Set the status, labels and links footer of the tracking issues")
+                    if s.get("name") == "Tick")
         self.assertEqual(step["env"]["GH_TOKEN"],
                          "${{ steps.control-token.outputs.token }}")
-        self.assertTrue(step["continue-on-error"])
-        self.assertIn("python -m issue_status", step["run"])
         self.assertNotIn("github.token", json.dumps(step))
         self.assertNotIn("secrets.GITHUB_TOKEN", json.dumps(step))
-
+        source = (ROOT / "controller/steps/projections.py").read_text()
+        self.assertIn('"issue_status", lambda: issue_status.project(', source)
 
 if __name__ == "__main__":
     unittest.main()

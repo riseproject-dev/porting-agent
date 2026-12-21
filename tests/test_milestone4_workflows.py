@@ -239,7 +239,8 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         # The tick collects the Results itself (``controller.inventory``).
         self.assertEqual(inventory.WORKFLOWS, ("planner.lock.yml", "worker.lock.yml"))
         self.assertNotIn("gh api", controller_text[controller_text.index("  reconcile:\n"):])
-        self.assertIn("python -m controller.steps.launch launch --report report.json", controller_text)
+        # The tick launches the runs of the committed tasks itself.
+        self.assertIn("launch.launch_all(", (ROOT / "controller/tick.py").read_text())
         self.assertNotIn("dispatcher", controller_text)
         # No workflow provisions the fork: the reconcile step does, with the
         # two App tokens it mints itself (each once) and no other token.
@@ -248,7 +249,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 1)
         steps = controller_workflow["jobs"]["reconcile"]["steps"]
         names = [step.get("name") for step in steps]
-        reconcile = names.index("Reconcile deterministic state locally")
+        reconcile = names.index("Tick")
         # The reconcile step posts the submission package with the control
         # App token of the job; no fork token and no workflow token is handed
         # to any step.

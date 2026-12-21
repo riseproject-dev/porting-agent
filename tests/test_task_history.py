@@ -508,9 +508,14 @@ class TestTick(unittest.TestCase):
         self.assertIn("development_pr/reviews (HTTP 403), "
                       "upstream_pr/comments (no HTTP answer: GET y: timed out)", alert)
         self.assertNotIn("HTTP None", alert)
-        # The tick that recorded the history and the task file launches the
-        # run of the task.
-        self.assertEqual([item["task_id"] for item in out.report["task_launches"]],
+        # The tick that recorded the history and the task file does not
+        # launch the run of the task; the next tick, which finds them
+        # committed, does.
+        self.assertEqual(out.report["task_launches"], [])
+        with mock.patch("conversation.read", side_effect=read):
+            after = dev.tick(rec, verdict="failed", evidence=evidence,
+                             now=dev.T + timedelta(minutes=62), runs=list(runs))
+        self.assertEqual([item["task_id"] for item in after.report["task_launches"]],
                          [rec["active_task"]["dedupe_key"]])
         self.assertEqual((engine_state(rec), rec["pending_human_action"]),
                          ("development.agent_running", None))
@@ -533,13 +538,17 @@ class TestTick(unittest.TestCase):
 
     def test_task_in_flight_gets_its_history(self):
         """A task an earlier tick requested whose history this tick records is
-        launched by the tick that records its history and task file."""
+        launched by the tick that finds its history and task file committed."""
         record = dev.running(active_task=dict(dev.WORK, tracking_issue=dev.FROZEN_ISSUE))
-        out = dev.tick(record, runs=[{"id": "1", "name": "other", "status": "completed"}])
+        runs = [{"id": "1", "name": "other", "status": "completed"}]
+        out = dev.tick(record, runs=runs)
         [entry] = out.report["work_history"]
         self.assertEqual(entry["work"], record["active_task"]["dedupe_key"])
         self.assertNotIn("dispatch", entry)
-        self.assertEqual([item["contribution_id"] for item in out.report["task_launches"]],
+        self.assertEqual(out.report["task_launches"], [])
+        staged = {e["evidence_id"]: e for k, e in out.staged if k == "evidence"}
+        again = dev.tick(dev.final(out, record), runs=runs, evidence=staged)
+        self.assertEqual([item["contribution_id"] for item in again.report["task_launches"]],
                          [dev.running()["contribution_id"]])
 
 

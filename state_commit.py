@@ -65,23 +65,25 @@ def _fetch_tip(repo: Path, remote: str, branch: str) -> None:
 
 
 def build(repo: Path, parent: str, records: dict[str, dict], message: str,
-          removed: tuple[str, ...] = ()) -> str:
+          removed: tuple[str, ...] = (), env: dict | None = None) -> str:
     """Return the SHA of a new commit: ``parent`` + ``records`` (path ->
-    record), without the one-shot migration files ``removed``."""
+    record), without the one-shot migration files ``removed``. ``env`` names
+    the author and committer (``GIT_AUTHOR_NAME`` and the others); git's
+    configured identity otherwise."""
     with tempfile.TemporaryDirectory() as tmp:
-        env = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
-        _git(repo, "read-tree", parent, env=env)
+        index = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        _git(repo, "read-tree", parent, env=index)
         for path, rec in sorted(records.items()):
             if not path.startswith(".state/"):
                 raise PublishError(f"refusing to stage {path}")
             blob = _git(repo, "hash-object", "-w", "--stdin", input=canonical_json(rec)).stdout.strip()
-            _git(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
+            _git(repo, "update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=index)
         for path in removed:
             if not state.MIGRATION_FILE.fullmatch(path):
                 raise PublishError(f"refusing to remove {path}")
-            _git(repo, "rm", "--cached", "--quiet", "--ignore-unmatch", "--", path, env=env)
-        tree = _git(repo, "write-tree", env=env).stdout.strip()
-    return _git(repo, "commit-tree", tree, "-p", parent, "-m", message).stdout.strip()
+            _git(repo, "rm", "--cached", "--quiet", "--ignore-unmatch", "--", path, env=index)
+        tree = _git(repo, "write-tree", env=index).stdout.strip()
+    return _git(repo, "commit-tree", tree, "-p", parent, "-m", message, env=env).stdout.strip()
 
 
 def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str], dict[str, dict]],
@@ -122,8 +124,8 @@ def publish(repo: Path, *, remote: str, branch: str, records_for: Callable[[str]
 
 def records_from_checkout(root: Path, base: str, repo: Path | None = None) -> dict[str, dict]:
     """State files changed in the working tree relative to ``base``
-    (added or modified only), as path -> record. Used by the workflow after
-    ``python -m reconcile`` wrote records into the checkout."""
+    (added or modified only), as path -> record: what the state commit of a
+    tick (``controller.commit``) and of the migration job publishes."""
     import json
     repo = repo or root
     out = _git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ".state").stdout
