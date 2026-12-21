@@ -59,6 +59,7 @@ def dispatch(token: str, launch: dict, *,
     if workflow not in tasks.TASK_WORKFLOWS:
         raise LaunchError(f"unexpected task workflow {str(workflow)[:60]}")
     body = {"ref": "main", "inputs": {name: str(launch[name]) for name in INPUTS}}
+    collect.write("POST", f"/repos/{CONTROL_REPO}/actions/workflows/{workflow}/dispatches", body)
     req = urllib.request.Request(
         f"{collect.API}/repos/{CONTROL_REPO}/actions/workflows/{workflow}/dispatches",
         data=json.dumps(body).encode(), method="POST",

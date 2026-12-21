@@ -3133,36 +3133,21 @@ class TestEffectRows(unittest.TestCase):
         with self.assertRaises(commands.CommandError):
             commands.parse(f'/upstreaming retract-pr revision=6 head={CLEAN} reason="x"')
 
-    def test_only_the_trusted_run_on_main_makes_an_effect(self):
+    def test_the_effects_pass_makes_the_handoff_effects(self):
         world = reviewed()
         snap = reconcile.Snapshot({"c": world.record}, {}, {}, dict(world.evidence))
-        trusted = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": CONTROL_REPO,
-                   "GITHUB_REF": "refs/heads/main"}
-        untrusted = {
-            "a local run": {},
-            "a pull request": dict(trusted, GITHUB_REF="refs/pull/7/merge"),
-            "another branch": dict(trusted, GITHUB_REF="refs/heads/topic"),
-            "another repository": dict(trusted, GITHUB_REPOSITORY="someone/porting-agent"),
-        }
-        for name, env in untrusted.items():
-            with self.subTest(run=name), mock.patch.dict("os.environ", env, clear=True), \
-                    mock.patch("controller.effects.run", side_effect=AssertionError("an effect")):
-                self.assertFalse(reconcile.trusted_run())
-                self.assertEqual(reconcile.effects_pass(
-                    snap, world.policy, lambda *_a: self.fail("minted"), "issue-token",
-                    at(2)), {})
-        with mock.patch.dict("os.environ", trusted, clear=True), \
-                mock.patch("controller.effects.run", return_value={CID: {"status": "confirmed"}}) as run:
-            self.assertTrue(reconcile.trusted_run())
-            mint = object()
-            self.assertEqual(reconcile.effects_pass(snap, world.policy, mint, "issue-token",
-                                                    at(2)), {CID: {"status": "confirmed"}})
+        with mock.patch("controller.effects.run",
+                        return_value={CID: {"status": "confirmed"}}) as run:
+            mint, reader = object(), object()
+            self.assertEqual(reconcile.effects_pass(reader, snap, world.policy, mint,
+                                                    "issue-token", at(2)),
+                             {CID: {"status": "confirmed"}})
             args, kwargs = run.call_args
-            self.assertEqual((args[1], args[2], args[3], args[4], kwargs["now"]),
-                             ([world.record], snap.evidence, world.policy, mint, at(2)))
+            self.assertEqual((args[0], args[1], args[2], args[3], args[4], kwargs["now"]),
+                             (reader, [world.record], snap.evidence, world.policy, mint, at(2)))
             self.assertIsInstance(kwargs["issue_api"], status_ledger.Api)
             # Without the issue token of the run, the pass posts no package.
-            reconcile.effects_pass(snap, world.policy, mint, "", at(2))
+            reconcile.effects_pass(reader, snap, world.policy, mint, "", at(2))
             self.assertIsNone(run.call_args.kwargs["issue_api"])
 
 

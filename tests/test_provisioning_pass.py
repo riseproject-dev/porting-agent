@@ -17,11 +17,10 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 import app_token
-import collect
 import provisioning
 import status_ledger
 from common import CONTROL_REPO, FORK_ORG
-from controller import effects, reconcile
+from controller import effects, reconcile, tokens
 from tests.helpers import NOW, SHA_B, SHA_C, contribution, policy
 from tests.test_provisioning import FORK, UP, Api, recorded, request
 
@@ -222,28 +221,14 @@ class TestRun(unittest.TestCase):
 
 
 class TestReconcilerPass(unittest.TestCase):
-    """``reconcile.provisioning_pass``: where the pass runs and with what."""
+    """``reconcile.provisioning_pass``: with what the pass runs."""
 
-    def run_pass(self, env, records=None, **patches):
+    def run_pass(self, env, api, records=None, **patches):
         snap = reconcile.Snapshot({"c": request()} if records is None else records, {}, {}, {})
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.multiple(provisioning, **patches) if patches else mock.patch.dict({}):
-            out = reconcile.provisioning_pass(snap, OPEN, reconcile.fork_minter())
+            out = reconcile.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
             return out, dict(os.environ)
-
-    def test_only_a_trusted_run_on_main_writes_to_a_fork(self):
-        for name, value in (("GITHUB_ACTIONS", "false"), ("GITHUB_REPOSITORY", "someone/fork"),
-                            ("GITHUB_REF", "refs/heads/feature"), ("GITHUB_REF", None)):
-            env = dict(TRUSTED, **APP, **{name: value})
-            if value is None:
-                del env[name]
-            with self.subTest(name=name, value=value), \
-                    mock.patch.object(collect, "Api", self.fail), \
-                    mock.patch.object(app_token, "mint", self.fail):
-                out, left = self.run_pass(env, run=self.fail)
-            self.assertIsNone(out)
-            # The App's key leaves the environment in every case.
-            self.assertFalse(set(APP) & set(left))
 
     def test_the_tokens_are_minted_from_the_fork_organization_app_only(self):
         api = Api(exists=False)
@@ -253,37 +238,22 @@ class TestReconcilerPass(unittest.TestCase):
             mints.append((client_id, private_key, owner, repositories))
             return "minted"
 
-        tokens = []
-        with mock.patch.object(collect, "Api", lambda **kwargs: api), \
-                mock.patch.object(app_token, "mint", mint):
-            out, left = self.run_pass(dict(TRUSTED, **APP, **OTHER_TOKENS),
-                                      WriteApi=lambda token: tokens.append(token) or api)
+        minted = []
+        with mock.patch.object(app_token, "mint", mint):
+            out, left = self.run_pass(dict(TRUSTED, **APP, **OTHER_TOKENS), api,
+                                      WriteApi=lambda token: minted.append(token) or api)
         self.assertEqual(out["status"], "provisioned")
         self.assertEqual(mints, [("client", "key", FORK_ORG, None),
                                  ("client", "key", FORK_ORG, ["proj"])])
-        self.assertEqual(tokens, ["minted", "minted"])
+        self.assertEqual(minted, ["minted", "minted"])
+        # The App's key leaves the environment.
         self.assertFalse(set(APP) & set(left))
 
     def test_missing_credentials_fail_the_run_and_no_other_token_is_used(self):
         api = Api()
-        with mock.patch.object(collect, "Api", lambda **kwargs: api), \
-                self.assertRaisesRegex(app_token.MintError, "not set"):
-            self.run_pass(dict(TRUSTED, **OTHER_TOKENS), WriteApi=self.fail)
+        with self.assertRaisesRegex(app_token.MintError, "not set"):
+            self.run_pass(dict(TRUSTED, **OTHER_TOKENS), api, WriteApi=self.fail)
         self.assertEqual(api.writes, [])
-
-    def test_only_a_trusted_run_on_main_makes_an_effect(self):
-        snap = reconcile.Snapshot({"c": request()}, {}, {}, {})
-        now = datetime.fromisoformat(NOW)
-        for name, value in (("GITHUB_ACTIONS", "false"), ("GITHUB_REPOSITORY", "someone/fork"),
-                            ("GITHUB_REF", "refs/heads/feature"), ("GITHUB_REF", None)):
-            env = dict(TRUSTED, **{name: value})
-            if value is None:
-                del env[name]
-            with self.subTest(name=name, value=value), \
-                    mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(collect, "Api", self.fail), \
-                    mock.patch.object(effects, "run", self.fail):
-                self.assertEqual(reconcile.effects_pass(snap, OPEN, self.fail, "issue", now), {})
 
     def test_the_effects_pass_gets_the_minter_and_the_issue_token_it_is_given(self):
         snap = reconcile.Snapshot({"c": request()}, {}, {}, {"e": {"evidence_id": "e"}})
@@ -300,10 +270,9 @@ class TestReconcilerPass(unittest.TestCase):
         for issue_token in ("issue", ""):
             with self.subTest(issue_token=issue_token), \
                     mock.patch.dict(os.environ, dict(TRUSTED, **OTHER_TOKENS), clear=True), \
-                    mock.patch.object(collect, "Api", lambda **kwargs: "reader"), \
                     mock.patch.object(status_ledger, "Api", lambda token: ("issues", token)), \
                     mock.patch.object(effects, "run", run):
-                out = reconcile.effects_pass(snap, OPEN, mint, issue_token, now)
+                out = reconcile.effects_pass("reader", snap, OPEN, mint, issue_token, now)
             self.assertEqual(out, {"c": {"effect": "none"}})
             reader, records, evidence, policy_, minter, at, issue_api = calls.pop()
             self.assertEqual((reader, records, evidence, policy_, at),
@@ -313,17 +282,15 @@ class TestReconcilerPass(unittest.TestCase):
             # comment, and no other token takes its place.
             self.assertEqual(issue_api, ("issues", "issue") if issue_token else None)
 
-    def test_the_reconcile_command_takes_its_credentials_out_of_the_environment(self):
-        source = (ROOT / "controller/reconcile.py").read_text()
-        command = source[source.index("def cmd_reconcile("):]
+    def test_the_tick_takes_its_credentials_out_of_the_environment(self):
+        source = (ROOT / "controller/tick.py").read_text()
+        command = source[source.index("def run("):]
         self.assertEqual(command.count("fork_minter()"), 1)
         self.assertEqual(command.count('os.environ.get("GH_TOKEN", "")'), 1)
         self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", source)
         self.assertLess(command.index("fork_minter()"), command.index("provisioning_pass("))
         self.assertLess(command.index("provisioning_pass("), command.index("effects_pass("))
-        for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
-            self.assertNotIn(token, source[source.index("def trusted_run("):
-                                           source.index("def cmd_reconcile(")])
+        self.assertNotIn("GITHUB_TOKEN", source)
 
     def test_the_pass_reads_no_other_token(self):
         for name in ("provisioning.py", "app_token.py"):

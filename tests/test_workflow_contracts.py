@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 import provisioning
-from controller import reconcile
+from controller import reconcile, report
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -384,9 +384,13 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertNotIn("restore_http_cache", text)
         self.assertFalse(any("porting-http-cache" in str(s.get("with", {}).get("name", ""))
                              for s in steps))
-        holders = [s["name"] for s in steps
-                   if "PORTING_HTTP_CACHE" in str(s.get("env", {}))]
+        # The tick alone is told where the file is, as its `--http-cache`.
+        holders = [s["name"] for s in steps if "HTTP_CACHE" in str(s.get("env", {}))]
         self.assertEqual(holders, ["Reconcile deterministic state locally"])
+        tick = next(s for s in steps if s.get("name") == holders[0])
+        self.assertEqual(tick["env"]["HTTP_CACHE"], f"{path}/http-cache.sqlite")
+        self.assertIn('--http-cache "$HTTP_CACHE"', tick["run"])
+        self.assertNotIn("PORTING_HTTP_CACHE", text)
 
     @unittest.skipUnless(shutil.which("unzip") and shutil.which("jq"), "unzip and jq needed")
     def test_collector_drops_a_worker_run_id_from_planner_and_worker_artifacts(self):
@@ -544,11 +548,10 @@ class TestWorkflowContracts(unittest.TestCase):
         reconcile_job = workflow("controller.yml")["jobs"]["reconcile"]
         self.assertEqual(reconcile_job["env"]["PORTING_APP_ACTOR"], "riseproject-dev[bot]")
         self.assertIn("${MANUAL:+--manual}", step["run"])
-        warn = next(s for s in steps if s.get("name") == "Report a task held for a failure of the "
-                                                         "pipeline")
-        self.assertIn("::warning", warn["run"])
-        self.assertLess(steps.index(step), steps.index(warn))
-        subprocess.run(["bash", "-n"], input=warn["run"].encode(), check=True)
+        # The tick itself warns of a task held for a failure of the pipeline.
+        self.assertEqual(report.held_annotations({"task_recovery": [
+            {"contribution": "c", "held": True, "alert": "held"}, {"contribution": "d"}]}),
+            ["::warning title=Held for a failure of the pipeline::c: held"])
 
     def test_the_task_runs_are_launched_after_the_state_commit(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]

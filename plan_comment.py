@@ -12,6 +12,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+import collect
 from comment_links import link, link_references, linkify, quiet_mentions
 from common import CONTROL_REPO, canonical_json
 from plan_gate import validate
@@ -402,6 +403,13 @@ def request(method: str, path: str, token: str, body: dict | None = None):
     prefix = f"/repos/{CONTROL_REPO}/issues/"
     if method not in ("GET", "POST", "PATCH") or not token or not path.startswith(prefix) or ".." in path:
         raise CommentError("invalid comment API request")
+    if method == "GET":
+        # A read goes through the HTTP cache of the controller.
+        try:
+            return collect.Api(token).get(path)
+        except collect.CollectError as exc:
+            raise CommentError(f"comment API HTTP {exc.status}") from None
+    collect.write(method, path, body)
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request("https://api.github.com" + path, data=data, method=method,
                                  headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",

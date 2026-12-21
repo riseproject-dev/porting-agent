@@ -2733,14 +2733,11 @@ class TestEntryPointsPassCommandsToTheCollector(unittest.TestCase):
         self.assertEqual(set(a[5]), {50})
 
     def test_reconcile(self):
-        from types import SimpleNamespace
-
-        from controller import reconcile
-        self.run_entry(reconcile.cmd_reconcile,
-                       SimpleNamespace(root=str(self.root), report=None, publications=None,
-                                       provisions=None, development_prs=None, since=None,
-                                       offline=False, gh_aw=None),
-                       "controller.reconcile.load_policy")
+        from controller import tick
+        from controller.options import TickOptions
+        with mock.patch.dict("os.environ", {"GH_TOKEN": "t"}):
+            self.run_entry(tick.run, TickOptions(root=str(self.root), dry_run=True),
+                           "controller.tick.load_policy")
 
 
 if __name__ == "__main__":

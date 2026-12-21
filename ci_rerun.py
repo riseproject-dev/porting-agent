@@ -172,8 +172,7 @@ class Api(collect.Api):
 
     def __init__(self, token: str | None = None, *, reader: collect.Api | None = None,
                  **kwargs: Any):
-        # A client that writes never reads through the HTTP cache.
-        super().__init__(token=token, **{**kwargs, "cache": False})
+        super().__init__(token=token, **kwargs)
         self.reader = reader
 
     def get(self, path: str) -> Any:
@@ -187,6 +186,7 @@ class Api(collect.Api):
     def mutate(self, method: str, path: str) -> None:
         if method != "POST" or ".." in path or not _RUN_PATH.match(path):
             raise RerunError("unsupported CI rerun API operation")
+        collect.write(method, path)
         req = urllib.request.Request(self.base + path, data=b"", method=method,
                                      headers={"Authorization": f"Bearer {self.token}",
                                               "Accept": "application/vnd.github+json",

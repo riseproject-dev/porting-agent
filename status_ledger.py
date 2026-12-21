@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 from typing import NamedTuple
 
+import collect
 import commands
 import comment_links
 import engine
@@ -1677,6 +1678,13 @@ class Api:
     def request(self, method: str, path: str, body: dict | None = None):
         if method not in ("GET", "POST", "PATCH", "DELETE") or not path.startswith(f"/repos/{CONTROL_REPO}/issues/") or ".." in path:
             raise LedgerError("invalid ledger API request")
+        if method == "GET":
+            # A read goes through the HTTP cache of the controller.
+            try:
+                return collect.Api(self.token).get(path)
+            except collect.CollectError as exc:
+                raise LedgerError(f"ledger API HTTP {exc.status}", exc.status) from None
+        collect.write(method, path, body)
         req = urllib.request.Request("https://api.github.com" + path,
             data=None if body is None else json.dumps(body).encode(), method=method,
             headers={"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",

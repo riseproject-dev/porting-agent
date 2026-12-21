@@ -847,7 +847,9 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
             runner = push or (lambda w, a, auth: _git(w, "push", "--porcelain",
                                                       fork_push._url(fork), *a, check=False,
                                                       env=auth))
-            pushed = runner(work, args, fork_push._auth_env(fork_token()))
+            token = fork_token()
+            collect.write("PUSH", f"{fork} {' '.join(args)}")
+            pushed = runner(work, args, fork_push._auth_env(token))
             if pushed.returncode:
                 err = pushed.stderr.decode()[-300:] + (pushed.stdout.decode()
                                                        if isinstance(pushed.stdout, bytes) else "")
@@ -896,6 +898,7 @@ def _dispatch(token: str, path: str, body: dict) -> Any:
     if not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/workflows/"
                         r"[A-Za-z0-9_.-]+\.ya?ml/dispatches", path):
         raise HandoffError("unsupported dispatch path")
+    collect.write("POST", path, body)
     request = urllib.request.Request(
         "https://api.github.com" + path, data=json.dumps(body).encode(), method="POST",
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
@@ -1056,6 +1059,8 @@ def dispatch_clean_head_ci(read_api: collect.Api, *, fork: str, head: str,
     try:
         dispatch(f"/repos/{fork}/actions/workflows/{name}/dispatches",
                  {"ref": f"refs/heads/{UPSTREAM_REF}"})
+    except collect.DryRun:
+        raise
     except Exception as error:  # every failure of the write is a failed call
         raise HandoffError(f"the CI dispatch failed: {isolation.clean_text(error, 200)}") from None
     for attempt in range(readbacks):
@@ -1203,7 +1208,7 @@ def post_package(record: dict, evidence: dict, *, read_api: collect.Api, issue_a
                                         {"body": package["comment"]})
         observed = issue_api.request("GET",
                                      f"/repos/{CONTROL_REPO}/issues/comments/{comment['id']}")
-    except HandoffError:
+    except (HandoffError, collect.DryRun):
         raise
     except Exception as error:  # every failure of a call is a failed call
         raise HandoffError(f"the package comment could not be posted or read: "

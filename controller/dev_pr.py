@@ -69,8 +69,7 @@ OPEN_STATES = ("development.fix_needed", "development.agent_running", "developme
 
 class Api(collect.Api):
     def __init__(self, *args, **kwargs):
-        # A client that writes never reads through the HTTP cache.
-        super().__init__(*args, **{**kwargs, "cache": False})
+        super().__init__(*args, **kwargs)
         # The old development PRs of the contribution (``own_branch_pulls``),
         # the only PRs it comments on.
         self.comment_prs: set[int] = set()
@@ -91,6 +90,7 @@ class Api(collect.Api):
         if not path.startswith("/repos/") or ".." in path \
                 or not (create or update or ref or comment or delete):
             raise DevPRError("unsupported development PR API operation")
+        collect.write(method, path, value)
         data = None if value is None else json.dumps(value).encode()
         req = urllib.request.Request(self.base + path, data=data, method=method,
                                      headers={"Authorization": f"Bearer {self.token}",

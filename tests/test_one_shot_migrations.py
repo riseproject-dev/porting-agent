@@ -7,13 +7,13 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 
 import migrate
 import state
 import state_commit
 from common import canonical_json
-from controller import reconcile
+from controller import tick
+from controller.options import TickOptions
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
 # A one-shot migration that parks nothing and pauses every record.
@@ -71,8 +71,8 @@ class TestOneShotMigrations(unittest.TestCase):
         self.assertEqual(migrate.one_shot(self.repo), ["migrations/pause_all.py"])
         self.assertTrue(migrate.pending(self.repo, self.p))
         # Nothing reconciles a state that awaits a one-shot migration.
-        args = SimpleNamespace(root=str(self.repo), report=str(self.repo / "report.json"))
-        self.assertEqual(reconcile.cmd_reconcile(args), 1)
+        args = TickOptions(root=str(self.repo), report=str(self.repo / "report.json"))
+        self.assertEqual(tick.run(args), 1)
         changed = migrate.run(self.repo, self.p, now=self.now)
         self.assertEqual(changed, [self.path, "migrations/pause_all.py",
                                    "tests/test_migration_pause_all.py"])

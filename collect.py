@@ -16,6 +16,7 @@ from __future__ import annotations
 import http.client
 import io
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -98,9 +99,10 @@ def _transport_error(url: str, error: BaseException) -> CollectError:
 # --------------------------------------------------------------------------
 # Transport
 
-# The environment variable that names the HTTP cache file of the reads. Unset,
+# The HTTP cache file of the reads, which the controller names with
+# ``python -m controller tick --http-cache PATH`` (``configure``). Unset,
 # nothing is cached and no file is created.
-HTTP_CACHE_ENV = "PORTING_HTTP_CACHE"
+_HTTP_CACHE_PATH: str | None = None
 # Entries older than this are dropped when the cache is opened, and a file
 # larger than the size bound is emptied: the cache is only an optimization.
 HTTP_CACHE_MAX_AGE = timedelta(days=7)
@@ -149,9 +151,66 @@ class _CachedSession(_ArtifactRedirect, requests_cache.CachedSession):
 
 
 def http_cache_path() -> str | None:
-    """The file of the HTTP cache of the reads, from ``PORTING_HTTP_CACHE``,
-    or ``None`` when reads are not cached."""
-    return os.environ.get(HTTP_CACHE_ENV) or None
+    """The file of the HTTP cache of the reads (``configure``), or ``None``
+    when reads are not cached."""
+    return _HTTP_CACHE_PATH
+
+
+# --------------------------------------------------------------------------
+# Writes
+
+LOG = logging.getLogger("porting.github")
+# Every write this process asked for, sent or not: ``{"method", "target",
+# "summary", "sent"}``, for the report of a controller run.
+WRITES: list[dict] = []
+_DRY_RUN = False
+
+
+class DryRun(Exception):
+    """A write that a dry run does not send. The caller treats it as an
+    effect that was not made: nothing is folded and nothing is charged."""
+
+
+def configure(*, http_cache: str | None = None, dry_run: bool = False) -> None:
+    """Set the HTTP cache file of the reads and whether writes are sent, for
+    the rest of the process. Clients made before the call keep the session
+    they were made with."""
+    global _HTTP_CACHE_PATH, _DRY_RUN
+    if http_cache != _HTTP_CACHE_PATH:
+        for session in _CACHED_SESSIONS.values():
+            try:
+                session.close()
+            except Exception:
+                pass
+        _CACHED_SESSIONS.clear()
+    _HTTP_CACHE_PATH = str(http_cache) if http_cache else None
+    _DRY_RUN = bool(dry_run)
+
+
+def dry_run() -> bool:
+    """Whether writes are only logged (``configure``)."""
+    return _DRY_RUN
+
+
+def _summary(body: Any) -> str:
+    if body is None:
+        return ""
+    text = body if isinstance(body, str) else json.dumps(body, sort_keys=True, default=str)
+    text = " ".join(text.split())
+    return text if len(text) <= 240 else text[:237] + "..."
+
+
+def write(method: str, target: str, body: Any = None) -> None:
+    """The gate of every write to GitHub, called just before it is sent: a
+    REST call that is not a GET, a GraphQL mutation, a workflow dispatch, a
+    git push. It is logged and listed in ``WRITES``; in a dry run it raises
+    ``DryRun`` instead of letting it be sent."""
+    entry = {"method": method, "target": target, "summary": _summary(body), "sent": not _DRY_RUN}
+    WRITES.append(entry)
+    if _DRY_RUN:
+        LOG.warning("DRY-RUN %s %s %s", method, target, entry["summary"])
+        raise DryRun(f"dry run: {method} {target} is not sent")
+    LOG.info("%s %s", method, target)
 
 
 def _storable(response) -> bool:
@@ -284,9 +343,9 @@ def _disable_cache() -> None:
 
 
 def _read_session(cache: bool | None = None) -> requests.Session:
-    """The session of a read: cached when ``PORTING_HTTP_CACHE`` is set,
-    unless ``cache`` is false (the clients that write never cache) or the
-    cache failed earlier in this process."""
+    """The session of a read: cached when the cache file is configured
+    (``configure``), unless ``cache`` is false or the cache failed earlier in
+    this process."""
     path = http_cache_path() if cache is not False and not _CACHE_DISABLED else None
     if not path:
         return _Session()
@@ -345,15 +404,16 @@ class Api:
         return {"Accept": accept, "User-Agent": "riseproject-porting-agent", **dict(extra),
                 **({"Authorization": f"Bearer {self.token}"} if self.token else {})}
 
-    def _request(self, url: str) -> tuple[Any, dict]:
+    def _request(self, url: str, api_version: str = "2022-11-28") -> tuple[Any, dict]:
         headers = self._headers("application/vnd.github+json",
-                                ("X-GitHub-Api-Version", "2022-11-28"))
+                                ("X-GitHub-Api-Version", api_version))
         # Every failure to read the response, including a body that is cut
         # off or is not JSON, is a ``CollectError``: the collector could not
         # read GitHub. Only the transport and the decoding of the body are
         # converted; what the caller does with a well-formed response is not.
         def read(session):
             HTTP_STATS["requests"] += 1
+            LOG.debug("GET %s", url)
             with session.get(url, headers=headers, timeout=30, allow_redirects=self._follow) as r:
                 if getattr(r, "from_cache", False):
                     HTTP_STATS["revalidated"] += 1
@@ -394,10 +454,10 @@ class Api:
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise CollectError(f"GET {url}: response body is not JSON: {type(e).__name__}") from None
 
-    def get(self, path: str) -> Any:
+    def get(self, path: str, *, api_version: str = "2022-11-28") -> Any:
         if not _PATH_RE.match(path) or ".." in path:
             raise CollectError(f"refusing unexpected API path {path!r}")
-        return self._request(self.base + path)[0]
+        return self._request(self.base + path, api_version)[0]
 
     def get_bytes(self, path: str, *, max_bytes: int = 8 * 1024 * 1024) -> bytes:
         """GET a binary resource (e.g. an artifact zip), never cached. The API

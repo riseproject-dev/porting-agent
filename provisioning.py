@@ -74,7 +74,7 @@ class WriteApi(collect.Api):
         if not token:
             raise ProvisionError("explicit scoped provisioning token required")
         super().__init__(token=token, opener=urllib.request.build_opener(NoRedirect).open,
-                         cache=False, follow_redirects=False)
+                         follow_redirects=False)
 
     def _redirected(self, url: str, status: int) -> Exception:
         return ProvisionError("provisioning API redirect refused")
@@ -84,6 +84,7 @@ class WriteApi(collect.Api):
         if method not in ("POST", "PUT", "PATCH") or not path.startswith("/repos/") or ".." in path \
                 or (method == "PATCH") != path.endswith(f"/git/refs/heads/{DEV_REF}"):
             raise ProvisionError("unsupported provisioning API operation")
+        collect.write(method, path, body)
         req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(), method=method,
                                      headers={"Accept": "application/vnd.github+json", "Content-Type": "application/json",
                                               "X-GitHub-Api-Version": "2022-11-28", "Authorization": f"Bearer {self.token}"})
@@ -894,6 +895,9 @@ def run(reader, records, policy: dict, mint) -> dict | None:
         done = initialize(WriteApi(mint(FORK_PERMISSIONS, [plan["fork_name"]])), plan)
     except app_token.MintError:
         raise
+    except collect.DryRun as error:
+        # A dry run stopped the pass at its first write: nothing was sent.
+        return outcome(plan, "dry_run", error=error)
     except Exception as error:  # every other failure is an outcome
         return failure_outcome(plan, error)
     return outcome(done, "provisioned")

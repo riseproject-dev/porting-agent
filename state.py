@@ -393,6 +393,17 @@ class StateStore:
         return ({k: v for k, v in stored.items() if k != "collected_at"}
                 == {k: v for k, v in record.items() if k != "collected_at"})
 
+    def pending_writes(self) -> list[str]:
+        """The staged paths whose content differs from the checkout: what
+        ``write_staged`` would change. Nothing is written."""
+        changed = []
+        for rel, rec in sorted(self._staged.items()):
+            p = self.root / rel
+            self._ensure_no_symlink(p.parent)
+            if not p.is_file() or p.read_text(encoding="utf-8") != canonical_json(rec):
+                changed.append(rel)
+        return changed
+
     def write_staged(self) -> list[str]:
         written = []
         for rel, rec in sorted(self._staged.items()):

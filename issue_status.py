@@ -36,6 +36,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import collect
 import intake
 import issue_links
 import lifecycle
@@ -173,6 +174,15 @@ class Api:
         if method not in ("GET", "POST", "PATCH", "DELETE") or ".." in path \
                 or not (path.startswith(base + "issues") or path == base + "planning-statuses"):
             raise StatusError("invalid status API request")
+        if method == "GET":
+            # A read goes through the HTTP cache of the controller.
+            try:
+                return collect.Api(self.token).get(path, api_version=API_VERSION)
+            except collect.CollectError as exc:
+                if exc.status is None:
+                    raise StatusError(f"unreachable: {exc}") from None
+                raise StatusError(f"HTTP {exc.status}", exc.status) from None
+        collect.write(method, path, body)
         req = urllib.request.Request(
             "https://api.github.com" + path, method=method,
             data=None if body is None else json.dumps(body).encode(),
@@ -190,6 +200,10 @@ class Api:
         return json.loads(raw) if raw else None
 
     def graphql(self, query: str, variables: dict) -> dict:
+        # A GraphQL query is a POST, which no HTTP cache stores; a mutation
+        # is a write.
+        if query.lstrip().startswith("mutation"):
+            collect.write("GRAPHQL", "mutation", variables)
         req = urllib.request.Request(
             "https://api.github.com/graphql", method="POST",
             data=json.dumps({"query": query, "variables": variables}).encode(),

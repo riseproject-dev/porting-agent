@@ -87,6 +87,9 @@ SUBMISSION_PACKAGE = "submission_package"
 # written; the upstream branch moved off the clean head.
 CONFIRMED, FAILED, STALE = "confirmed", "failed", "stale"
 REPAIR, BLOCKED, MOVED = "repair", "blocked", "moved"
+# An effect a dry run stopped at its first write (`collect.DryRun`): never
+# folded and never charged.
+DRY_RUN = "dry_run"
 
 # The handoff effect of each step of `handoff.preparing` that makes one: the
 # rewrite is a task and the tests are observed.
@@ -199,6 +202,10 @@ def _outcome(record: dict, effect: str, status: str, **values: Any) -> dict:
 
 
 def _failed(record: dict, effect: str, error: BaseException, **values: Any) -> dict:
+    if isinstance(error, collect.DryRun):
+        # A dry run stopped the effect at its first write: nothing was sent.
+        values.pop("wrote", None)
+        return _outcome(record, effect, DRY_RUN, reason=str(error), **values)
     if isinstance(error, app_token.MintError):
         # Minted once and never replaced by another token: the effect failed
         # for this contribution, and the others are still reconciled.

@@ -343,7 +343,7 @@ jobs:
       - name: Reconcile deterministic state locally
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-          PORTING_HTTP_CACHE: ${{ runner.temp }}/porting-http-cache/http-cache.sqlite
+          HTTP_CACHE: ${{ runner.temp }}/porting-http-cache/http-cache.sqlite
           # The retention of the worker's publication artifact, as its
           # generated lock sets it, for the expiry of a submission rewrite.
           UPSTREAMING_ARTIFACT_RETENTION_DAYS: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '30' }}
@@ -364,14 +364,8 @@ jobs:
         run: |
           set -euo pipefail
           uv run --locked python -m controller tick --publications publications \
-            --report report.json \
+            --http-cache "$HTTP_CACHE" --report report.json --log controller.log \
             ${MANUAL:+--manual}
-          {
-            echo '## Porting reconciliation'
-            echo '```json'
-            cat report.json
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
       # Saved whenever the reconcile step ran, also after it failed: the
       # entries it revalidated are kept for the next run, and every entry is
       # checked again when the file is opened (collect._prune).
@@ -381,10 +375,6 @@ jobs:
         with:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Report a task held for a failure of the pipeline
-        run: |
-          set -euo pipefail
-          jq -r '(.task_recovery // [])[] | select(.held) | "::warning title=Held for a failure of the pipeline::\(.contribution): \(.alert)"' report.json
       - name: Publish one validated state-only commit on main
         id: state-commit
         if: steps.policy.outputs.read_only == 'false'
@@ -509,6 +499,7 @@ jobs:
           name: porting-control-receipts
           path: |
             report.json
+            controller.log
             recovered-plan-comments/*.json
             status-ledger/receipts.json
             command-feedback/receipts.json

@@ -29,7 +29,6 @@ import unittest
 import urllib.error
 from datetime import datetime
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
 
 import collect
@@ -40,6 +39,9 @@ import state
 import status_ledger
 from common import canonical_json
 from controller import observe_ci, reconcile
+from controller import report as report_module
+from controller import tick as tick_module
+from controller.options import TickOptions
 from controller.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
@@ -902,19 +904,17 @@ class TestReconcileCommand(unittest.TestCase):
 
     def run_reconcile(self, patches=()):
         report = self.root / "report.json"
-        args = SimpleNamespace(root=str(self.root), report=str(report), publications=None,
-                               provisions=None, development_prs=None, since=None, offline=True,
-                               gh_aw=None)
+        args = TickOptions(root=str(self.root), report=str(report), offline=True)
         stderr, self.stdout = io.StringIO(), io.StringIO()
         with contextlib.ExitStack() as stack:
             stack.enter_context(contextlib.redirect_stderr(stderr))
             stack.enter_context(contextlib.redirect_stdout(self.stdout))
-            stack.enter_context(mock.patch("controller.reconcile.load_policy", return_value=POLICY))
+            stack.enter_context(mock.patch("controller.tick.load_policy", return_value=POLICY))
             stack.enter_context(mock.patch.dict("os.environ", {"GITHUB_RUN_ID": "4242"}))
             for target, replacement in patches:
                 stack.enter_context(mock.patch(target, side_effect=replacement))
             try:
-                result = reconcile.cmd_reconcile(args)
+                result = tick_module.run(args)
             except Exception as error:      # an error outside any contribution
                 result = error
         return result, (json.loads(report.read_text()) if report.exists() else None), stderr.getvalue()
@@ -993,7 +993,7 @@ class TestReconcileCommand(unittest.TestCase):
     def test_policy_error_stops_the_tick(self):
         before = self.files()
         result, report, _stderr = self.run_reconcile([
-            ("controller.reconcile.load_policy", lambda: (_ for _ in ()).throw(Boom("no policy")))])
+            ("controller.tick.load_policy", lambda: (_ for _ in ()).throw(Boom("no policy")))])
         self.assertIsInstance(result, Boom)
         self.assertEqual((report, self.files()), (None, before))
 
@@ -1007,19 +1007,19 @@ class TestProcessingErrorAnnotations(unittest.TestCase):
             {"contribution": B, "step": "command", "error_class": "KeyError",
              "message": "'k'", "decision": "not paused again: contribution is paused"}],
             "skipped_contributions": [{"contribution": "c/1"}]}
-        lines = reconcile.processing_error_annotations(report)
+        lines = report_module.processing_error_annotations(report)
         self.assertEqual(len(lines), 2)
         first = lines[0]
         self.assertTrue(first.startswith("::error::processing error for example--proj/12 in "
                                          "observation: Boom: 100%25 wrong ::warning::injected"))
         self.assertNotIn("\n", first)
         self.assertNotIn("\r", first)
-        self.assertLessEqual(len(first), len("::error::") + reconcile.MAX_ANNOTATION + 200)
+        self.assertLessEqual(len(first), len("::error::") + report_module.MAX_ANNOTATION + 200)
         self.assertEqual(lines[1], "::error::processing error for other--lib/13 in command: "
                                    "KeyError: 'k'; not paused again: contribution is paused")
 
     def test_a_tick_without_processing_errors_has_no_annotation(self):
-        self.assertEqual(reconcile.processing_error_annotations(
+        self.assertEqual(report_module.processing_error_annotations(
             {"skipped_contributions": [{"contribution": A}]}), [])
 
 

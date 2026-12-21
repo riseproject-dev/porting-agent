@@ -21,20 +21,16 @@ pushed head that the tick reads on the branch does.
 
 from __future__ import annotations
 
-import argparse
 import copy
 import json
-import os
 import re
 import subprocess
 import sys
-import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-import app_token
 import branches
 import ci_logs
 import ci_rerun
@@ -44,7 +40,6 @@ import engine
 import handoff
 import isolation
 import lifecycle
-import migrate
 import pipeline_failure
 import plan_gate
 import provisioning
@@ -57,11 +52,6 @@ import task_history
 import tasks
 import worker_report
 from common import (
-    CONTROL_REPO,
-    FORK_ORG,
-    INTAKE_LABEL,
-    load_policy,
-    repository_root,
     safe_id,
     scope_covers,
     widen_scope,
@@ -2645,7 +2635,6 @@ def task_files(contributions: dict[str, dict], out: TickOutput, snap: Snapshot, 
 def load_snapshot(root: Path, policy: dict, run: dict | None = None):
     """Load validated lifecycle state relative to an explicit repository root.
     ``run`` is the workflow run recorded on every event the store stages."""
-    import state
 
     store = state.StateStore(root, policy, run=run)
     contributions = dict(store.load_all("contributions"))
@@ -2747,219 +2736,23 @@ def _publication_outcomes(directory: str | None) -> list[dict]:
     return publications
 
 
-def trusted_run() -> bool:
-    """Whether this is the trusted controller run on `main` of the control
-    repository: the only run that writes to a fork or posts a comment."""
-    return os.environ.get("GITHUB_ACTIONS") == "true" \
-        and os.environ.get("GITHUB_REPOSITORY") == CONTROL_REPO \
-        and os.environ.get("GITHUB_REF") == "refs/heads/main"
-
-
-def fork_minter():
-    """``mint(permissions, repositories)`` for the tokens of the fork
-    organization's App, which the controller mints itself, each just before
-    the call that needs it and restricted to the one fork. The App's key
-    leaves the environment before anything else runs."""
-    client_id = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_CLIENT_ID", "")
-    private_key = os.environ.pop("RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY", "")
-
-    def mint(permissions: dict, repositories: list[str] | None) -> str:
-        return app_token.mint(client_id, private_key, FORK_ORG, permissions=permissions,
-                              repositories=repositories)
-
-    return mint
-
-
-def provisioning_pass(snapshot, policy: dict, mint) -> dict | None:
-    """The provisioning pass of this run (``provisioning.run``): the
+def provisioning_pass(api: collect.Api, snapshot, policy: dict, mint) -> dict | None:
+    """The provisioning pass of this tick (``provisioning.run``): the
     controller creates the fork and the development branch of one request in
     `queued.provisioning`, with App tokens it mints itself from the fork
-    organization's App. Only the trusted controller run on `main` writes to
-    a fork; anywhere else there is no pass."""
-    if not trusted_run():
-        return None
-    return provisioning.run(collect.Api(cache=False), snapshot.contributions.values(), policy, mint)
+    organization's App."""
+    return provisioning.run(api, snapshot.contributions.values(), policy, mint)
 
 
-def effects_pass(snapshot, policy: dict, mint, issue_token: str, now: datetime) -> dict[str, dict]:
-    """The effects pass of this run (``effects.run``): the controller opens
+def effects_pass(api: collect.Api, snapshot, policy: dict, mint, issue_token: str,
+                 now: datetime) -> dict[str, dict]:
+    """The effects pass of this tick (``effects.run``): the controller opens
     the development PR of a published head, starts or reruns CI on a head,
     writes the upstream branch and posts the submission package, each read
     first, written only when absent, and read back. The fork token of an
     effect is minted just before its first write, for the one fork;
-    ``issue_token`` is the control App token of the job, which posts the
-    package on the tracking issue; without it no package is posted.
-    Only the trusted controller run on `main` makes an effect."""
-    if not trusted_run():
-        return {}
+    ``issue_token`` is the control App token of the tick, which posts the
+    package on the tracking issue; without it no package is posted."""
     issue_api = status_ledger.Api(issue_token) if issue_token else None
-    return effects.run(collect.Api(cache=False), list(snapshot.contributions.values()),
+    return effects.run(api, list(snapshot.contributions.values()),
                        snapshot.evidence, policy, mint, now=now, issue_api=issue_api)
-
-
-def cmd_reconcile(args: argparse.Namespace) -> int:
-    policy = load_policy()
-    root = Path(args.root) if args.root else repository_root()
-    now = datetime.now(timezone.utc)
-    # The migration job of the controller (``migrate``) runs a one-shot
-    # migration of the state in a commit of its own, before this runs: the
-    # state is never read while one is pending. A committed file that is not
-    # valid state in the current shape stops the run before anything is
-    # read from GitHub: no code reads an earlier shape.
-    try:
-        if migrate.pending(root, policy):
-            print("state awaits a migration: run `python -m migrate` and publish its "
-                  "commit first", file=sys.stderr)
-            return 1
-        store, snapshot = load_snapshot(root, policy, run=state.run_from_env())
-    except state.StateError as error:
-        print(f"state refused: {error}", file=sys.stderr)
-        return 1
-    api = collect.Api()
-    publications = _publication_outcomes(args.publications)
-    # The credentials of the fork organization's App leave the environment
-    # before anything else runs.
-    mint = fork_minter()
-    # The control App token of the job posts the submission package.
-    issue_token = os.environ.get("GH_TOKEN", "")
-    try:
-        provision_outcome = None if args.offline else provisioning_pass(snapshot, policy, mint)
-        effect_outcomes = {} if args.offline else effects_pass(snapshot, policy, mint,
-                                                               issue_token, now)
-    except app_token.MintError as error:
-        # Only the provisioning pass raises it (a failed mint of an effect
-        # is an outcome of its contribution). Minted once, and never
-        # replaced by another token: the run fails, the record stays where
-        # it is, and the next run mints again.
-        print(f"::error title=App token::minting a token of the fork organization's App "
-              f"failed; the controller run fails, nothing is committed, and the workflow "
-              f"token is never used in its place: {error}", file=sys.stderr)
-        return 1
-    issues = [] if args.offline else collect.intake_issues(api)
-    tracking = sorted(
-        {record["tracking_issue"]["number"] for record in snapshot.contributions.values()}
-        | {issue["number"] for issue in issues}
-    )
-    # A tracking issue the owner deleted answers 404 or 410 on a direct read:
-    # it is read first, so no later list of the issue is asked for.
-    deleted_issues: set[int] = set()
-    issue_snapshots = (
-        {}
-        if args.offline
-        else collect.tracking_issues(api, snapshot.contributions.values(), issues,
-                                     deleted_issues)
-    )
-    comments = [] if args.offline else collect.command_comments(
-        api, tracking, args.since, deleted_issues)
-    source_snapshots = (
-        {}
-        if args.offline
-        else collect.upstream_snapshots(
-            api, snapshot.contributions.values(), issues, policy, comments,
-            snapshot.consumed
-        )
-    )
-    acceptances = (
-        {}
-        if args.offline
-        else collect.label_acceptances(
-            api, issues, INTAKE_LABEL, policy["command_authority"]["actor_ids"]
-        )
-    )
-    runs = readings = None
-    if not args.offline:
-        try:
-            runs = collect.task_runs(api)
-            readings = task_run_readings(api, snapshot.contributions, runs,
-                                         publication_collection(args.publications),
-                                         processed_runs(args.publications))
-        except (collect.CollectError, OSError, ValueError) as error:
-            runs = readings = None
-            print(f"task run recovery and launches skipped this tick: {error}", file=sys.stderr)
-    try:
-        output = tick(
-            api,
-            snapshot,
-            policy=policy,
-            now=now,
-            run_id=os.environ.get("GITHUB_RUN_ID"),
-            pipeline=pipeline_version(),
-            publications=publications,
-            issues=issues,
-            comments=comments,
-            observe=not args.offline,
-            task_runs=runs,
-            run_readings=readings,
-            manual=bool(getattr(args, "manual", False)),
-            acceptances=acceptances,
-            tracking_issues=issue_snapshots,
-            deleted_issues=frozenset(deleted_issues),
-            upstream_snapshots=source_snapshots,
-            provision=provision_outcome,
-            effect_outcomes=effect_outcomes,
-        )
-    except isolation.TickFailure as failure:
-        # A pipeline failure: nothing is written, so nothing is committed.
-        print(f"reconciliation stopped: {failure}", file=sys.stderr)
-        for cause in failure.failures or (failure,):
-            traceback.print_exception(cause, file=sys.stderr)
-        return 1
-    for failure in output.failures:
-        # The traceback stays in the workflow log; state and the tracking
-        # issue get the bounded description only.
-        print(f"contribution not processed in this tick: {failure}", file=sys.stderr)
-        traceback.print_exception(failure, file=sys.stderr)
-    for kind, record in output.staged:
-        store.stage(kind, record)
-    output.report["written"] = store.write_staged()
-    text = json.dumps(output.report, indent=2, default=str)
-    if args.report:
-        Path(args.report).write_text(text)
-    else:
-        print(text)
-    # A processing error is charged to one contribution and the tick goes
-    # on, so the run succeeds. The annotation keeps a pipeline bug visible
-    # on the workflow run. It goes to stdout unless the report does.
-    for line in processing_error_annotations(output.report):
-        print(line, file=sys.stdout if args.report else sys.stderr)
-    return 0
-
-
-# Bound of one workflow annotation.
-MAX_ANNOTATION = 600
-
-
-def processing_error_annotations(report: dict) -> list[str]:
-    """One GitHub Actions ``::error::`` line per processing error of a tick.
-
-    The text is built from the bounded description in the report, cleaned
-    again, and escaped as the workflow command format requires, so a message
-    can neither span lines nor start another command."""
-    lines = []
-    for item in report.get("processing_errors") or []:
-        text = isolation.clean_text(
-            f"processing error for {item.get('contribution')} in {item.get('step')}: "
-            f"{item.get('error_class')}: {item.get('message')}; {item.get('decision')}",
-            MAX_ANNOTATION)
-        text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        lines.append(f"::error::{text}")
-    return lines
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m reconcile")
-    parser.add_argument("--root")
-    parser.add_argument("--publications")
-    parser.add_argument("--report")
-    parser.add_argument("--since")
-    parser.add_argument("--offline", action="store_true")
-    parser.add_argument(
-        "--manual", action="store_true",
-        help="a human launched the controller: every hold for a failure of the pipeline is "
-             "released once")
-    args = parser.parse_args(argv)
-    return cmd_reconcile(args)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
