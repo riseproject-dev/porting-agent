@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-21T14:59:24.915994+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17447917992,
+      "run_id": "50818688454"
+    },
+    "changed_files": [
+      ".github/workflows/bazel.yml",
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "388df6c1d0729607515d887889d64d1c56d1a25b",
+    "head_before": "5567210def627e2e2566bdc9dcd6a38bb6f5d92d",
+    "patch": {
+      "base": "5567210def627e2e2566bdc9dcd6a38bb6f5d92d",
+      "head": "388df6c1d0729607515d887889d64d1c56d1a25b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false to jobs.macos in .github/workflows/ci.yml in commit 396ecbcd, leaving macOS Xcode CMake (which passed) intact and letting all-blocking-tests succeed when needs.macos.result is skipped.",
+          "evidence": "PyYAML yaml.safe_load passed; all-blocking-tests only fails on cancelled or failure; 3-reviewer review loop returned OK.",
+          "lesson": "Setting if: false on a reusable-workflow job cleanly satisfies Rule 3 for no_runner without altering other jobs or matrices.",
+          "outcome": "adopted",
+          "title": "Disable no_runner macOS Xcode Bazel job with if: false"
+        },
+        {
+          "description": "Reproduced all 630 CMake targets on x86_64 Clang 21.1.8 (-std=c++17 -fno-exceptions -Werror) and identified -Werror,-Wdeprecated-copy at unmodified upstream absl/container/chunked_queue.h:207 in chunked_queue_test.cc. Added --per_file_copt='^absl/container/chunked_queue_test\\.cc$@-Wno-deprecated-copy' (when CC=clang) and --test_summary=terse in .github/workflows/bazel.yml (commit 388df6c1).",
+          "evidence": "All 259 library targets and all 5 RISC-V-modified test targets built with 0 warnings on x86_64 Clang; chunked_queue_test.cc compiled with exit 0 once -Wno-deprecated-copy was added; PyYAML and bash -n passed; 3-reviewer review loop returned OK.",
+          "lesson": "Using --per_file_copt scoped to a single unmodified upstream test keeps -Werror and -Wdeprecated-copy fully enforced across all modified files, and --test_summary=terse prevents passing test lines from burying build errors in truncated CI logs.",
+          "outcome": "adopted",
+          "title": "Targeted --per_file_copt for unmodified chunked_queue_test.cc on Clang"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable the cancelled macOS Xcode Bazel job in .github/workflows/ci.yml in a standalone {debug} commit",
+          "why": "Fork CI run 50811466335 cancelled macOS Xcode Bazel / (c++17, fastbuild) with cause no_runner on macos-latest; Rule 3 requires disabling no_runner jobs in a dedicated {debug} commit."
+        },
+        {
+          "what": "Reproduce and fix the 1-of-253 build failure in Linux Clang/libstdc++ Bazel in a separate {debug} commit",
+          "why": "Linux Clang/libstdc++ Bazel passed 252/253 tests with 1 failing to build (error truncated before the 12 KiB log tail); x86_64 Clang reproduction identified -Werror,-Wdeprecated-copy in unmodified upstream absl/container/chunked_queue.h:207 via chunked_queue_test.cc."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 15,
+      "failures": [],
+      "history_digest": "d5e675041ec8b2e49df30996299508a086208d9619ad5c127dd237da3a155ece",
+      "open_items": [
+        "Rebasing riscv64-dev onto current abseil/abseil-cpp master (0421b82f/bc9af6a2) remains deferred until a controller base_sha refresh because task.json pins base_sha to c1a7cf5."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "fcb97e347f6087a045efd30211d6a2cf6024d7ed33d13e19a5c2f34d949951d5"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/security/conventions) reviewing series sha256 fcb97e347f6087a045efd30211d6a2cf6024d7ed33d13e19a5c2f34d949951d5. All 3 reviewers returned Verdict: OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired both fork CI failures in run 50811466335 with two fork-only {debug} workflow commits: disabled the no_runner-cancelled macOS Xcode Bazel job in .github/workflows/ci.yml per Rule 3, and suppressed Clang -Wdeprecated-copy strictly for unmodified upstream absl/container/chunked_queue_test.cc in .github/workflows/bazel.yml with --test_summary=terse.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 g++-14 RVA23+extensions CMake+Ninja build (-Werror) and 5 component ctest targets in reproduction image",
+          "evidence": "exit 0 (log sha256 89ed40786f447d783327812e299e95a4d0436546800b6dd362541b09356ff221); 5/5 tests passed on riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "x86_64 Clang 21.1.8 CMake+Ninja build (-std=c++17 -fno-exceptions -Werror) of all 259 libraries, 5 modified tests, and chunked_queue_test.cc with -Wno-deprecated-copy",
+          "evidence": "259/259 libraries built cleanly, 5/5 modified tests passed, chunked_queue_test.cc reproduced -Werror,-Wdeprecated-copy and passed with -Wno-deprecated-copy (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and bash syntax validation on .github/workflows/{ci,bazel}.yml",
+          "evidence": "PyYAML yaml.safe_load and bash -n exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Local Bazel test execution in sandbox",
+          "evidence": "bazelisk cannot reach www.googleapis.com through sandbox egress proxy; full Bazel suite runs on fork CI on push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r15:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T13:55:59.383227+00:00",
+      "revision": 15,
+      "task": "development_repair",
+      "worker_run_id": "50818688454"
+    }
+  },
+  "digests": {
+    "report": "1e63eed5074f8426338eafb06cf179bb3cd00e1cd5aa1f2d6b6a1deb576faa49"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r15-50818688454",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired both fork CI failures in run 50811466335 with two fork-only {debug} workflow commits: disabled the no_runner-cancelled macOS Xcode Bazel job in .github/workflows/ci.yml per Rule 3, and suppressed Clang -Wdeprecated-copy strictly for unmodified upstream absl/container/chunked_queue_test.cc in .github/workflows/bazel.yml with --test_summary=terse."
+}
