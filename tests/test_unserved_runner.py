@@ -39,6 +39,11 @@ class TestLabels(unittest.TestCase):
         self.assertEqual(ci_evidence.unserved_labels(
             ["windows-2022-8-core", "ubuntu-24.04", "gpu"]), ["windows-2022-8-core", "gpu"])
 
+    def test_a_self_hosted_architecture_other_than_riscv64_is_unserved(self):
+        self.assertEqual(ci_evidence.unserved_labels(["Linux", "ARM64"]), ["ARM64"])
+        self.assertEqual(ci_evidence.unserved_labels(["self-hosted", "linux", "x64"]), ["x64"])
+        self.assertEqual(ci_evidence.unserved_labels(["self-hosted", "Linux", "RISCV64"]), [])
+
 
 class TestMarkUnserved(unittest.TestCase):
     def test_marks_only_a_long_queued_job_on_an_unserved_label(self):
@@ -47,9 +52,10 @@ class TestMarkUnserved(unittest.TestCase):
                     started=ago(10)),
                 job(3, "win hosted", ["windows-2022"], status="queued", conclusion=None),
                 job(4, "riscv", ["ubuntu-24.04-riscv"], status="queued", conclusion=None),
-                job(5, "done", ["windows-2022-8-core"])]
+                job(5, "done", ["windows-2022-8-core"]),
+                job(6, "arm", ["Linux", "ARM64"], status="queued", conclusion=None)]
         marked = ci_evidence.mark_unserved(jobs, NOW)
-        self.assertEqual([j["id"] for j in marked], [1])
+        self.assertEqual([j["id"] for j in marked], [1, 6])
         self.assertEqual((jobs[0]["status"], jobs[0]["conclusion"], jobs[0]["cancel_cause"]),
                          ("completed", "cancelled", "unsupported_runner"))
         self.assertTrue(ci_evidence.job_cancelled(jobs[0]))
