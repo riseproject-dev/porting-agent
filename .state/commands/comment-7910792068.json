@@ -1,0 +1,22 @@
+{
+  "actor": {
+    "id": 660779,
+    "login": "luhenry"
+  },
+  "args": {
+    "reason": "needs a CLA I can't sign",
+    "revision": "5"
+  },
+  "command_id": "comment-7910792068",
+  "command_version": 1,
+  "comment_id": 7910792068,
+  "content_digest": "e2f0e1a23c98a424d7cd5a022e7e8ec50e3c287e82f1ac5079a9041844d547e2",
+  "contribution_id": "aliyun--aliyun-log-python-fastpb/68",
+  "issue_number": 68,
+  "reason": "`/upstreaming park` does not apply in `upstream_review.waiting_ci_or_review`; it applies in `development.agent_running`, `development.fix_needed`, `development.waiting_ci`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.preparing`, `handoff.waiting_human`, `planning.agent_running`, `planning.idle`, `planning.waiting_human`, `queued.idle`, `queued.provisioning`, `queued.waiting_human`, `upstream_review.waiting_human`",
+  "received_at": "2026-12-21T11:49:39.368030+00:00",
+  "result": "rejected",
+  "revision": 5,
+  "schema_version": 1,
+  "verb": "park"
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-21T11:49:39.368030+00:00",
+  "contribution_id": "everruns--bashkit/86",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7910866553
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "Thanks @chaliy, and thanks for installing the runners!\n\n1. I kept `setup-python` on the riscv row and pinned the mirror to a commit SHA (0a615fe).\n2. CHANGELOG.md has no Unreleased section, and entries seem to be written at release time with PR links, so I didn't want to start one. Would you like me to add a line under a new `## [Unreleased]` heading, or would you rather add it during release prep?",
+        "commit_id": "0a615fed4a668a0b35373b224cf4442cf4a33f13",
+        "created_at": "2026-12-21T11:41:58Z",
+        "id": 7910866553,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/everruns/bashkit/pull/3156#issuecomment-7910866553",
+        "version": "2026-12-21T11:41:58Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "0a615fed4a668a0b35373b224cf4442cf4a33f13"
+  },
+  "evidence_id": "review-1146339724-3156-7910866553",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Thanks @chaliy, and thanks for installing the runners!\n\n1. I kept `setup-python` on the riscv row and pinned the mirror to a commit SHA (0a615fe).\n2. CHANGELOG.md has no Unreleased section, and entries seem to be written at release time with PR links, so I didn't want to start one. Would you like me to add a line under a new `## [Unreleased]` heading, or would you rather add it during release prep?"
+}

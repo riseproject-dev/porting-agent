@@ -1,0 +1,61 @@
+{
+  "collected_at": "2026-12-21T11:49:39.368030+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "comment_ids": [
+      4970042862
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Bumped to v4",
+        "commit_id": "b46ce0396dab5244060602fc205d780c800cf3d4",
+        "id": 4970042862,
+        "intent": "repair",
+        "line": 94,
+        "path": ".github/workflows/ci.yml",
+        "review_id": 6401336813,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/marcelm/dnaio/pull/162#discussion_r4970042862",
+        "version": "2026-12-17T22:21:00Z"
+      }
+    ],
+    "conversation_comment_ids": [
+      7853303665
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "> > What’s the background here? I suggest to include some kind of motivation in the PR description.\n> \n> Are there people that do:\n> \n>     1. Use RISC-V for DNA analysis\n> \n>     2. Cannot possibly compile from the source distribution.\n\nI do not know people who are directly using your project on RISC-V. I'm working on enabling the most downloaded packages on RISC-V so end users have an seamless usage when they try things on RISC-V, and your project is one of them. I would fully understand if you do not want to take on the burden, especially if the installation from source just works (even if a bit slower and a bit of a paper cut).\n\n> Only linux runs RISC-V right? And distros always come with a C-compiler. So pip install would always work from the source distribution.\n\nOnly Linux runs on RISC-V today, yes.",
+        "commit_id": "090079614a39303719a1ae795b8b8c35c2230a0c",
+        "created_at": "2026-12-18T21:03:49Z",
+        "id": 7853303665,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/marcelm/dnaio/pull/162#issuecomment-7853303665",
+        "version": "2026-12-18T21:03:49Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "090079614a39303719a1ae795b8b8c35c2230a0c"
+  },
+  "evidence_id": "review-138597567-162-7853303665",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Bumped to v4\n\n> > What’s the background here? I suggest to include some kind of motivation in the PR description.\n> \n> Are there people that do:\n> \n>     1. Use RISC-V for DNA analysis\n> \n>     2. Cannot possibly compile from the source distribution.\n\nI do not know people who are directly using your project on RISC-V. I'm working on enabling the most downloaded packages on RISC-V so end users have an seamless usage when they try things on RISC-V, and your project is one of them. I would fully understand if you do not want to take on the burden, especially if the installation from source just works (even if a bit slower and a bit of a paper cut).\n\n> Only linux runs RISC-V right? And distros always come with a C-compiler. So pip install would always work from the source distribution.\n\nOnly Linux runs on RISC-V today, yes."
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T11:49:39.368030+00:00",
+  "cause": {
+    "id": "branch:44cd4b5df8f3",
+    "type": "observation"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "44cd4b5df8f31a889b401591787e7d23b4d555c7",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50793821450
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "revision": 6
+  }
+}

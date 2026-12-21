@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T11:49:39.368030+00:00",
+  "cause": {
+    "id": "ci-1499995749-50792286401-1",
+    "type": "observation"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "44cd4b5df8f31a889b401591787e7d23b4d555c7",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50793821450
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

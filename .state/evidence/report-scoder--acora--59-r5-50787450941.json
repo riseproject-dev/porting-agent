@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-21T11:49:39.368030+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "artifact": {
+      "artifact_id": 17432399430,
+      "run_id": "50787450941"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "44cd4b5df8f31a889b401591787e7d23b4d555c7",
+    "head_before": "25ee52797207bc7e4d01b3ed46237dfd026c3034",
+    "patch": {
+      "base": "25ee52797207bc7e4d01b3ed46237dfd026c3034",
+      "head": "44cd4b5df8f31a889b401591787e7d23b4d555c7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/acora"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added job-level if: false on sdist, Tests, and non-Linux (disabling 1 + 9 + 16 = 26 jobs on retired ubuntu-20.04/macos-12 runners and deprecated windows-latest upload-artifact@v3) and removed the 4 failing legacy Linux matrix rows (manylinux1_x86_64, manylinux1_i686, manylinux_2_24_aarch64 cp37*/cp38*) in commit 44cd4b5df8f31a889b401591787e7d23b4d555c7.",
+          "evidence": "git diff 25ee527..44cd4b5 touches only .github/workflows/ci.yml (+3/-6); PyYAML confirmed 13 active Linux jobs (4 riscv64 + 9 modern Linux); linux/riscv64 reproduction exit 0 (log sha256 5f72024aa06090d39f7a74486fa04aed73ea1ecce0b318f61b0f49f8a6e08b50); all 3 reviewers returned OK.",
+          "lesson": "Job-level if: false on independent matrix jobs skips retired-runner scheduling and Set up job action checks cleanly while keeping the {debug} diff minimal and cleanly strippable on submission.",
+          "outcome": "adopted",
+          "title": "Disable 30 pre-existing bitrotted jobs in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disabled the 30 pre-existing failing and cancelled jobs from fork CI run 50056018258 in .github/workflows/ci.yml via a single fork-only {debug} commit appended to 25ee52797207bc7e4d01b3ed46237dfd026c3034.",
+          "why": "Owner (luhenry) selected Option 1 on tracking issue #59 to disable those 30 bitrotted jobs on the fork so fork CI turns green while keeping the upstream patch (5acf291) minimal."
+        },
+        {
+          "what": "Reproduced Cython extension build and full 83-test suite on linux/riscv64 in the reproduction image and ran the 3-reviewer independent review loop.",
+          "why": "Verify no regressions on riscv64 and validate workflow syntax, job mapping, scope, security, and owner alignment before delivering the series."
+        }
+      ],
+      "contribution_id": "scoder--acora/59",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "eda9265763ced1fdc99332e9f1e6502a5eee8e82320bac42873bd058fe64b468",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bf66baa499100a872822b9f32ed6e4e16176798e1ae77aa6e3cc8de91287d545"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 parallel fresh reviewer subagents on series.mbox (sha256 bf66baa499100a872822b9f32ed6e4e16176798e1ae77aa6e3cc8de91287d545) covering correctness/regressions, tests/CI coverage, and simplicity/scope/security/owner steering. All 3 returned OK with no findings, confirming exact 1-to-1 disabling of the 30 bitrotted jobs from run 50056018258 while preserving all 4 riscv64 jobs and 9 modern Linux jobs in a single fork-only {debug} commit."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit 44cd4b5df8f31a889b401591787e7d23b4d555c7 disabling the 30 pre-existing bitrotted jobs from CI run 50056018258 in .github/workflows/ci.yml per owner decision (Option 1 on tracking issue #59), preserving all 4 riscv64 jobs and 9 modern Linux jobs. Verified on linux/riscv64 (83 tests passed) and passed 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and active matrix verification for .github/workflows/ci.yml",
+          "evidence": "python3 PyYAML parse exit 0; confirmed sdist, Tests, non-Linux have if: false and Linux retains exactly 13 jobs (4 riscv64 + 9 modern Linux).",
+          "result": "passed"
+        },
+        {
+          "check": "Local linux/riscv64 reproduction build (make local) and full 83-test suite (make test) with compiled .so assertions",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; 83 tests OK; log sha256 5f72024aa06090d39f7a74486fa04aed73ea1ecce0b318f61b0f49f8a6e08b50.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (Round 1, 3 parallel reviewers)",
+          "evidence": "All 3 reviewers returned OK with 0 findings on series.mbox sha256 bf66baa499100a872822b9f32ed6e4e16176798e1ae77aa6e3cc8de91287d545.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "scoder--acora/59@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T10:58:41.711008+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50787450941"
+    }
+  },
+  "digests": {
+    "report": "900f59c78b33fda846ce1f01fb7e32e8f86bdef21ef54c1b9f22aa27f9b5b998"
+  },
+  "evidence_id": "report-scoder--acora--59-r5-50787450941",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit 44cd4b5df8f31a889b401591787e7d23b4d555c7 disabling the 30 pre-existing bitrotted jobs from CI run 50056018258 in .github/workflows/ci.yml per owner decision (Option 1 on tracking issue #59), preserving all 4 riscv64 jobs and 9 modern Linux jobs. Verified on linux/riscv64 (83 tests passed) and passed 3-reviewer independent review loop cleanly."
+}

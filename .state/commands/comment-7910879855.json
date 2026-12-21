@@ -1,0 +1,22 @@
+{
+  "actor": {
+    "id": 660779,
+    "login": "luhenry"
+  },
+  "args": {
+    "reason": "The {debug} commit a03cc44 adds the riscv64 pytest override to pyproject.toml, so the clean head differs from the candidate in more than workflows and tests.yml cannot be dispatched on it. Move the override into the real commit and keep {debug} commits to workflow files only.",
+    "revision": "5"
+  },
+  "command_id": "comment-7910879855",
+  "command_version": 1,
+  "comment_id": 7910879855,
+  "content_digest": "63391aa8069180b32d6e7bd5a9d1ce52360708e450e5d44da7d8850beedde549",
+  "contribution_id": "explosion--cymem/21",
+  "issue_number": 21,
+  "reason": "`/upstreaming refresh` does not apply in `handoff.waiting_human`; it applies in `development.fix_needed`, `development.waiting_ci`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_upstream_pr`, `parked.idle`",
+  "received_at": "2026-12-21T11:49:39.368030+00:00",
+  "result": "rejected",
+  "revision": 5,
+  "schema_version": 1,
+  "verb": "refresh"
+}

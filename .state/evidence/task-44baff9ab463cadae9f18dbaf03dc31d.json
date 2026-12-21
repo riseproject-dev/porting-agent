@@ -1,0 +1,197 @@
+{
+  "collected_at": "2026-12-21T11:49:39.368030+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "730f26c959a7cfaa52c019fea493296e87e9ff68",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-44baff9ab463cadae9f18dbaf03dc31d",
+        "path": ".state/evidence/history-44baff9ab463cadae9f18dbaf03dc31d.json",
+        "sha256": "6ff4115073ec4b4e477c408619335de09f8648dbc28af5f67385898585c53e69"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              4970042862
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Bumped to v4",
+                "commit_id": "b46ce0396dab5244060602fc205d780c800cf3d4",
+                "id": 4970042862,
+                "line": 94,
+                "path": ".github/workflows/ci.yml",
+                "review_id": 6401336813,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/marcelm/dnaio/pull/162#discussion_r4970042862"
+              }
+            ],
+            "conversation_comment_ids": [
+              7853303665
+            ],
+            "conversation_comments": [
+              {
+                "author_association": "NONE",
+                "body": "> > What’s the background here? I suggest to include some kind of motivation in the PR description.\n> \n> Are there people that do:\n> \n>     1. Use RISC-V for DNA analysis\n> \n>     2. Cannot possibly compile from the source distribution.\n\nI do not know people who are directly using your project on RISC-V. I'm working on enabling the most downloaded packages on RISC-V so end users have an seamless usage when they try things on RISC-V, and your project is one of them. I would fully understand if you do not want to take on the burden, especially if the installation from source just works (even if a bit slower and a bit of a paper cut).\n\n> Only linux runs RISC-V right? And distros always come with a C-compiler. So pip install would always work from the source distribution.\n\nOnly Linux runs on RISC-V today, yes.",
+                "commit_id": "090079614a39303719a1ae795b8b8c35c2230a0c",
+                "created_at": "2026-12-18T21:03:49Z",
+                "id": 7853303665,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/marcelm/dnaio/pull/162#issuecomment-7853303665"
+              }
+            ],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-138597567-162-7853303665",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Bumped to v4\n\n> > What’s the background here? I suggest to include some kind of motivation in the PR description.\n> \n> Are there people that do:\n> \n>     1. Use RISC-V for DNA analysis\n> \n>     2. Cannot possibly compile from the source distribution.\n\nI do not know people who are directly using your project on RISC-V. I'm working on enabling the most downloaded packages on RISC-V so end users have an seamless usage when they try things on RISC-V, and your project is one of them. I would fully understand if you do not want to take on the burden, especially if the installation from source just works (even if a bit slower and a bit of a paper cut).\n\n> Only linux runs RISC-V right? And distros always come with a C-compiler. So pip install would always work from the source distribution.\n\nOnly Linux runs on RISC-V today, yes."
+        },
+        {
+          "evidence_id": "ci-1499941909-49980579370-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ci.yml run 49980579370 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All direct and transitive runtime, build, and test dependencies of `dnaio` 1.2.5 are available on public PyPI for `riscv64` as pure-Python or `manylinux_riscv64` wheels.\n\n- Graph vs `pyproject.toml`: `project_graph_query` records `dnaio` 1.2.5 direct dependencies as `xopen` (runtime), `cython` (dev extra / build), and `pytest` (dev extra / test). As expected for PyPI wheel metadata, PEP 517 build-system requirements (`setuptools >= 78`, `setuptools_scm >= 6.2`) are in `pyproject.toml` rather than `Requires-Dist`.\n- Transitive `xopen` edges: `project_graph_query` lists `zlib-ng`, `isal`, and `backports-zstd` under `xopen`; PyPI metadata for `xopen` 2.1.0 confirms `isal` and `zlib-ng` are restricted by environment markers to `x86_64`, `AMD64`, and `aarch64` (skipped on `riscv64`), while `backports.zstd` (`python_version < \"3.14\"`) publishes `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on public PyPI.\n- Reverse dependencies: the graph query returned no reverse-dependency edges for `dnaio` (a graph coverage omission; `cutadapt` and 1 downstream port noted in `riseproject-dev/porting-agent#41` depend on `dnaio`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/ci.yml` (`wheels` job) configures `pypa/cibuildwheel@v4.4.0`, `CIBW_BUILD`, `CIBW_ARCHS_LINUX`, `docker/setup-qemu-action@v3`, and `timeout-minutes` for `manylinux_riscv64`. `pyproject.toml` holds `[tool.cibuildwheel]` settings (`CFLAGS = \"-O3 -DNDEBUG\"`, `test-requires`, `test-command`) in case any `riscv64`-specific cibuildwheel override is needed.",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` automatically runs `pytest tests` inside every built `manylinux_riscv64` wheel via `[tool.cibuildwheel]` in `pyproject.toml`. All 643 tests in `tests/` already pass on `linux/riscv64` with no test-file changes; routine push/PR `test` jobs should not be expanded per `#5`.",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/ci.yml` already downloads `pattern: wheels-*` with `merge-multiple: true` and uploads everything in `dist/` to PyPI, so uploading `wheels-ubuntu-latest-riscv64` from the `wheels` job integrates directly into the PyPI release path.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines PEP 517 build metadata and `[tool.cibuildwheel]` options. No dependency or classifier changes are required for `riscv64`, but `pyproject.toml` is included in case a `[[tool.cibuildwheel.overrides]]` entry is needed during wheel verification.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `doc/` contain no architecture support matrix, and `@marcelm` updates `CHANGES.rst` only in dedicated release commits at tag time. No documentation file needs changes.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`setup.py`, `src/dnaio/_core.pyx`, `src/dnaio/ascii_check.h`, and `src/dnaio/bam.h` already use portable C fallbacks on non-x86_64 architectures (`BUILD_IS_X86_64` is 0 on `riscv64`). Empirical Docker testing on `linux/riscv64` built and passed all 643 tests with zero source changes.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-marcelm--dnaio--41-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-marcelm--dnaio--41-r0.json",
+            "sha256": "550432ae2ed2bfbaca6ed7cc103ecc90eaa0938dec3e2bff3061ec984da265bf"
+          },
+          "summary": "Completed full research and linux/riscv64 Docker verification for marcelm/dnaio. PyPI 1.2.5 lacks riscv64 wheels, all build/runtime/test dependencies are available on public PyPI without pypi.riseproject.dev, and all 643 pytest tests pass on linux/riscv64 with zero source changes. Recommended develop under configuration_integration scoped to .github/workflows/ci.yml and pyproject.toml to add manylinux_riscv64 wheel builds to the tag-gated wheels job."
+        }
+      ],
+      "requested_at": "2026-12-21T11:49:39.368030+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/marcelm/dnaio\n\n### Packages\n\ndnaio\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dnaio.yml (cibuildwheel)\n- version analysed: 1.2.4 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython>=3.1`, `setuptools>=78`, `setuptools_scm>=6.2`\n- runtime dependencies: `xopen>=1.4.0`\n- test requirements used downstream: none\n- unblocks 1 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-dnaio`\n- python-wheels upstreaming-state already tracks this project (contributions: marcelm--dnaio/1420)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "2428841d7f243c2f9a713a679f20bd14b876d3c2bb05ecfc3912ff84d45a051c",
+        "id": 6703375327,
+        "number": 41,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/41"
+      }
+    },
+    "contribution_id": "marcelm--dnaio/41",
+    "dedupe_key": "marcelm--dnaio/41@g0.r8:upstream_revision",
+    "distributions": [
+      "dnaio"
+    ],
+    "expected_head": "090079614a39303719a1ae795b8b8c35c2230a0c",
+    "feedback_evidence_ids": [
+      "review-138597567-162-7853303665"
+    ],
+    "fork": "riseproject-upstreaming/dnaio",
+    "fork_name": "dnaio",
+    "fork_repository_id": 1499941909,
+    "generation": 0,
+    "instructions": "Address the current maintainer feedback/CI failures identified by reason_ids on the upstream-facing riscv64 branch. No {debug} commits. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and series.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-138597567-162-7853303665",
+      "ci-1499941909-49980579370-1",
+      "plan-marcelm--dnaio--41-r0"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": true,
+    "revision": 8,
+    "task": "upstream_revision",
+    "tracking_issue": 41,
+    "upstream": "marcelm/dnaio",
+    "upstream_facing": true,
+    "upstream_repository_id": 138597567
+  },
+  "digests": {
+    "task_id": "44baff9ab463cadae9f18dbaf03dc31d90a1cd75f3ae0b714a3020e6c8e5709e"
+  },
+  "evidence_id": "task-44baff9ab463cadae9f18dbaf03dc31d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the upstream_revision task marcelm--dnaio/41@g0.r8:upstream_revision"
+}
