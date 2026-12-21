@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T18:41:14.384673+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "chia-network--chiavdf/106",
+  "details": {
+    "fork": "riseproject-upstreaming/chiavdf",
+    "from_state": "queued.provisioning",
+    "head": "5f8dc622ad31f33ea5b5f76980f3d0fa8f1b8c44",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50871100885
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T18:41:14.384673+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle five pre-existing CI failures in `python-package.yml` and `release-candidate-validation.yml` unrelated to our riscv64 patch when upstream `akoumjian/datefinder` has no recent executed runs?\n\nOn https://github.com/riseproject-upstreaming/datefinder/commit/3359fe1a42d1644f0ed01844cb1b7112b28ff9d0, both riscv64 jobs (`riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`) passed in https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129363, along with all other Linux/Windows wheel targets and `benchmark_duckling`. Two macOS jobs were cancelled (`macos-14` `unsupported_runner`, `macos-latest` `no_runner`), which Rule 3 allows disabling via `{debug}`.\n\nFive untouched pre-existing jobs failed from external bitrot:\n- `package-install-smoke (ubuntu-latest, 3.9)` and `build (3.9)` (https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129745): `Set up Python 3.9` fails because `ubuntu-latest` is Ubuntu 26.04 and `actions/python-versions` lacks Python 3.9 for Ubuntu 26.04.\n- `build (3.10)`, `build (3.11)`, `build (3.12)` (same run): `tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns` fails with `OSError: [Errno 36] File name too long` under unpinned `python-dateutil` 4.0.0.\n\nUpstream has no executed runs against `master` (https://github.com/akoumjian/datefinder/actions/runs/39192883848 and https://github.com/akoumjian/datefinder/actions/runs/39192883875 on akoumjian/datefinder#210 have 0 jobs), so Rule 3 does not authorize `{debug}`-disabling them, and fixing them is outside `allowed_paths`.\n\nOptions:\n1. Authorize fork-only `{debug}` commits to disable the 2 cancelled macOS runners and these 5 failing jobs while keeping upstream commits scoped to riscv64.\n2. Expand scope to fix Python 3.9/Ubuntu 26.04 and `tests/test_tz_gettz.py` in non-debug commits.\n3. Park until `akoumjian/datefinder` fixes its `master` CI.\n\nRecommendation: Option 1.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "akoumjian--datefinder/152@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50867749697"
+    }
+  },
+  "evidence_id": "question-akoumjian--datefinder--152-r2-50867749697",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle five pre-existing CI failures in `python-package.yml` and `release-candidate-validation.yml` unrelated to our riscv64 patch when upstream `akoumjian/datefinder` has no recent executed runs?\n\nOn https://github.com/riseproject-upstreaming/datefinder/commit/3359fe1a42d1644f0ed01844cb1b7112b28ff9d0, both riscv64 jobs (`riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`) passed in https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129363, along with all other Linux/Windows wheel targets and `benchmark_duckling`. Two macOS jobs were cancelled (`macos-14` `unsupported_runner`, `macos-latest` `no_runner`), which Rule 3 allows disabling via `{debug}`.\n\nFive untouched pre-existing jobs failed from external bitrot:\n- `package-install-smoke (ubuntu-latest, 3.9)` and `build (3.9)` (https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129745): `Set up Python 3.9` fails because `ubuntu-latest` is Ubuntu 26.04 and `actions/python-versions` lacks Python 3.9 for Ubuntu 26.04.\n- `build (3.10)`, `build (3.11)`, `build (3.12)` (same run): `tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns` fails with `OSError: [Errno 36] File name too long` under unpinned `python-dateutil` 4.0.0.\n\nUpstream has no executed runs against `master` (https://github.com/akoumjian/datefinder/actions/runs/39192883848 and https://github.com/akoumjian/datefinder/actions/runs/39192883875 on akoumjian/datefinder#210 have 0 jobs), so Rule 3 does not authorize `{debug}`-disabling them, and fixing them is outside `allowed_paths`.\n\nOptions:\n1. Authorize fork-only `{debug}` commits to disable the 2 cancelled macOS runners and these 5 failing jobs while keeping upstream commits scoped to riscv64.\n2. Expand scope to fix Python 3.9/Ubuntu 26.04 and `tests/test_tz_gettz.py` in non-debug commits.\n3. Park until `akoumjian/datefinder` fixes its `master` CI.\n\nRecommendation: Option 1."
+}

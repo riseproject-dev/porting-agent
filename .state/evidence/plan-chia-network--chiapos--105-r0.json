@@ -1,0 +1,905 @@
+{
+  "collected_at": "2026-12-21T19:32:23.081825+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "Chia-Network/actions/clean-workspace",
+              "version": "main"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "Chia-Network/actions/setjobenv",
+              "version": "main"
+            },
+            {
+              "name": "Chia-Network/actions/setup-python",
+              "version": "main"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 18,
+          "matrix_excerpt": "        os:\n          - name: Ubuntu\n            matrix: ubuntu\n            runs-on:\n              arm: ubuntu-24.04-arm\n              intel: ubuntu-latest\n        arch:\n          - name: ARM\n            matrix: arm\n          - name: Intel\n            matrix: intel",
+          "origin": "hand_written",
+          "path": ".github/workflows/build-wheels.yml",
+          "proposed_change": "Add `riscv64: ubuntu-24.04-riscv` under Ubuntu `runs-on`, add `riscv64` to `arch` (excluding macOS and Windows), set `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`, skip `Chia-Network/actions/setup-python@main` on `riscv64` (using host `python3`/`pipx` or `apt-get install -y pipx`), and pass `CP_USE_GREEN_REAPER=0` for `riscv64`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "Chia-Network/actions/setup-python@main (calls actions/setup-python@v7 on GitHub-hosted runners)",
+            "pipx run --spec='cibuildwheel==4.3.1' cibuildwheel --output-dir dist"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "Chia-Network/actions/setjobenv",
+              "version": "main"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "aws-actions/configure-aws-credentials",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-test-riscv64.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "chianetwork/ubuntu-22.04-risc-builder:latest (pyenv in QEMU; disabled 2025-11-04)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: standardize wheel builds on cibuildwheel 4.3.1",
+          "ci: retire Python 3.10 build environments",
+          "Update CI workflow for macOS and Ubuntu ARM support",
+          "Align supported Python versions with chia-blockchain (#554)",
+          "Replace the abandoned stale fork with actions/stale v11 (#574)"
+        ],
+        "observations": "Commit titles are concise and imperative (median 36 chars, max 67 chars) with no trailing period. Recent CI commits by `@emlowe` use the `ci:` prefix with lowercase first word (e.g. `ci: standardize wheel builds on cibuildwheel 4.3.1`), while other maintainer commits omit prefixes and capitalize the first word. PRs are squash-merged into `main` with `(#NNN)` appended. DCO `Signed-off-by:` is not required, but cryptographic commit signatures (GPG/SSH) ARE strictly enforced by `.github/workflows/check-commit-signing.yml`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "760053d16909..254dc99bfc28 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` (`760053d16909..254dc99bfc28`): median title length 36 chars, p90 56 chars, max 67 chars; 0 titles end with a period; 36/100 include `Signed-off-by:` (mainly Dependabot/automation); recent CI commits by `@emlowe` use `ci:` prefix.",
+            "url": "https://github.com/Chia-Network/chiapos/commits/main"
+          },
+          {
+            "finding": "Recent commits touching `build-wheels.yml` by `@emlowe` use concise imperative titles, e.g. `ci: standardize wheel builds on cibuildwheel 4.3.1` and `Update CI workflow for macOS and Ubuntu ARM support`.",
+            "url": "https://github.com/Chia-Network/chiapos/commits/main/.github/workflows/build-wheels.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 67,
+          "median": 36,
+          "p90": 56
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Explains C++, Python (`pytest`, `flake8`, `mypy`), and Rust build/test workflows, linear merging on `main`, review requirement, and delegates full contributing instructions to `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md`.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/README.md"
+          },
+          {
+            "path": "Chia-Network/chia-blockchain:CONTRIBUTING.md",
+            "summary": "Defines Chia organization contribution process: fork `main`, create signed commits (GPG, SSH, or X.509), squash merge all PRs, license under Apache-2.0 or MIT, and communicate via Discord.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Fork `main` and open a pull request targeting `main`.",
+          "Sign every commit with GPG, SSH, or X.509 (`check-commit-signing.yml` rejects unsigned commits).",
+          "Ensure all CI jobs pass, including `flake8 tests setup.py`, `mypy --config-file mypi.ini setup.py tests`, and `pytest -v tests`.",
+          "PRs are squash-merged into `main` with linear history after maintainer review.",
+          "Contributions are licensed under Apache-2.0 (or MIT / public domain per org `CONTRIBUTING.md`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Links `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md` for contribution rules, states linear merging is enforced on `main`, and requires a completed review and passing CI.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/README.md"
+          },
+          {
+            "finding": "Requires external contributors to fork `main`, sign all commits (GPG, SSH, or X.509), follow squash-merge policy, and license contributions under Apache-2.0 or MIT.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Enforces commit signing on every PR via `chia-network/actions/check-commit-signing@main`.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/.github/workflows/check-commit-signing.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `actions/`, `scripts/`, `workflows/`, and `dependabot.yml`, with no pull request template.",
+            "url": "https://github.com/Chia-Network/chiapos/tree/main/.github"
+          },
+          {
+            "finding": "Repository root contains no `PULL_REQUEST_TEMPLATE.md` or `docs/` directory.",
+            "url": "https://github.com/Chia-Network/chiapos/tree/main"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All CI checks across Linux, macOS, and Windows must pass cleanly before approval.",
+          "Preserve existing `CP_USE_GREEN_REAPER=1` and Bladebit harvester bundling on x86_64, aarch64, macOS, and Windows.",
+          "Keep `riscv64` wheel builds aligned with the supported Python 3.11-3.14 matrix using standard `cibuildwheel==4.3.1`.",
+          "Every commit must be signed so `.github/workflows/check-commit-signing.yml` passes."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keeps wheel matrix aligned with `chia-blockchain` supported Python versions (3.11-3.14), pins `cibuildwheel==4.3.1`, and uses native GitHub-hosted runners (`ubuntu-24.04-arm`, `ubuntu-latest`).",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiapos/pull/554#pullrequestreview-4604508972",
+                  "https://github.com/Chia-Network/chiapos/pull/571"
+                ],
+                "role": "Primary CI and wheel-build maintainer"
+              },
+              {
+                "expectations": "Requires all CI checks green before approval and favors low-maintenance, standard CI configurations over bespoke infrastructure.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiapos/pull/571#pullrequestreview-5540130101",
+                  "https://github.com/Chia-Network/chiapos/pull/394#issuecomment-1710824436"
+                ],
+                "role": "Repository maintainer and CI reviewer"
+              },
+              {
+                "expectations": "Checks explicit platform/architecture settings and wheel packaging correctness.",
+                "login": "cmmarslender",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiapos/pull/504#pullrequestreview-3383984175",
+                  "https://github.com/Chia-Network/chiapos/pull/394#pullrequestreview-1616318138"
+                ],
+                "role": "Maintainer and packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Verifies `cibuildwheel` settings do not regress existing x86_64/aarch64/macOS/Windows wheel layouts or `green_reaper` bundling.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiapos/pull/571#pullrequestreview-5540130101",
+                  "https://github.com/Chia-Network/chiapos/pull/581#pullrequestreview-5717745502"
+                ],
+                "role": "Repository maintainer and reviewer"
+              },
+              {
+                "expectations": "Keeps `cibuildwheel` configuration centralized in `pyproject.toml` and clean across platforms.",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiapos/pull/571",
+                  "https://github.com/Chia-Network/chiapos/pull/381"
+                ],
+                "role": "Primary CI and wheel-build maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Keeps documentation accurate and concise without unnecessary churn.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiapos/pull/574#pullrequestreview-5605236076"
+                ],
+                "role": "Repository maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/build-wheels.yml, pyproject.toml, and README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Touched `.github/workflows/build-wheels.yml` and `pyproject.toml`; authored by `@emlowe`, reviewed and approved by `@hoffmang9`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/571"
+          },
+          {
+            "finding": "Touched `.github/workflows/build-wheels.yml` and `pyproject.toml`; authored by `@emlowe`, approved by `@cmmarslender`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/504"
+          },
+          {
+            "finding": "Touched `pyproject.toml`; reviewed and approved by `@hoffmang9`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/581"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "chia-network--chiapos/105",
+    "dependency_graph": {
+      "assessment": "`chiapos` `2.0.12` has zero runtime Python dependencies in the project graph and all build/test dependencies are pure-Python wheels on public PyPI.\n\nComparison with the checkout (`main` at `254dc99bfc28`): the graph matches `setup.py` and PyPI metadata in showing zero runtime `requires_dist` dependencies, and confirms `2.0.12` has 25 binary wheels (`x86_64`, `aarch64`, `arm64`, `win_amd64`) and zero `riscv64` wheels. Note three omissions/differences in the graph relative to the checkout:\n- Build-time Python requirements in `pyproject.toml` (`setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0`) and test requirement (`pytest`) are not represented as `core:hasDependency` edges; all five are verified pure-Python `py3-none-any` wheels on public PyPI.\n- CMake `FetchContent` C++ dependencies (`pybind11 v2.13.6`, `cxxopts v3.3.1`, `BLAKE3 1.5.0`, `Catch2 v3.5.2`) and vendored `lib/FiniteStateEntropy` are built from source; the optional prebuilt `green_reaper` binary from `Chia-Network/bladebit` `v3.1.0` lacks a `riscv64` build and is disabled via `CP_USE_GREEN_REAPER=0`.\n- `requiresPython` in the graph reflects `2.0.12` (`>=3.7`), whereas `main` updated `setup.py` to `>=3.10, <4` (`#554`) and retired Python 3.10 wheels (`#571`). Also, the graph records zero reverse dependencies, omitting `chia-blockchain`, which depends on `chiapos` per `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/chiapos",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?depType ?target ?targetName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/chiapos/2.0.12> core:hasDependency ?dep . ?dep core:dependencyTarget ?target . OPTIONAL { ?dep core:dependencyType ?depType } OPTIONAL { ?target core:identityName ?targetName } } LIMIT 50",
+        "identity_and_version_metadata": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/chiapos/2.0.12> ?p ?o . FILTER(?p != core:producedBinary) }",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?pkgName ?depType WHERE { ?dep core:dependencyTarget <https://packagegraph.github.io/d/pkg/pypi/index/any/chiapos> . ?pkg core:hasDependency ?dep . OPTIONAL { ?pkg core:packageName ?pkgName } OPTIONAL { ?dep core:dependencyType ?depType } } LIMIT 100"
+      },
+      "result": {
+        "binary_wheels_2_0_12_count": 25,
+        "direct_dependencies": [],
+        "homepage": "https://github.com/Chia-Network/chiapos",
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/chiapos/2.0.12",
+        "license": "Apache-2.0",
+        "package_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/chiapos",
+        "requires_python_in_graph": ">=3.7",
+        "reverse_dependencies": [],
+        "riscv64_wheels_2_0_12_count": 0
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`Chia-Network/chiapos` is a C++17 Proof of Space library with Python (pybind11/CMake) and Rust (crates.io) bindings.",
+      "PyPI `2.0.12` ships x86_64 and aarch64 wheels only; upstream's old QEMU `build-test-riscv64.yml` workflow was manually disabled in Nov 2025.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` `manylinux_2_39` wheel builds to `build-wheels.yml`.",
+      "All Python build/test dependencies are pure-Python on PyPI, and `chiapos` builds cleanly on riscv64 with `CP_USE_GREEN_REAPER=0`."
+    ],
+    "history": [
+      {
+        "decision": "Added `.github/workflows/build-test-riscv64.yml` running a riscv64 Docker container under QEMU on `ubuntu-latest` with `CP_USE_GREEN_REAPER=0`, and simplified `CMakeLists.txt` processor checks. `@cmmarslender` asked for explicit `--platform linux/riscv64` and approved; `@hoffmang9` supported keeping the workflow lightweight.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/chiapos/pull/394#pullrequestreview-1616318138",
+          "https://github.com/Chia-Network/chiapos/pull/394#discussion_r1319143461",
+          "https://github.com/Chia-Network/chiapos/pull/394#issuecomment-1710824436"
+        ],
+        "reviewers": [
+          "cmmarslender",
+          "hoffmang9"
+        ],
+        "url": "https://github.com/Chia-Network/chiapos/pull/394"
+      },
+      {
+        "decision": "Switched `.github/workflows/build-test-riscv64.yml` to the Chia-maintained `chianetwork/ubuntu-22.04-risc-builder:latest` container image for faster, pre-provisioned riscv64 builds.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/chiapos/pull/403#pullrequestreview-1690470613",
+          "https://github.com/Chia-Network/chiapos/pull/403#pullrequestreview-1691033778"
+        ],
+        "reviewers": [
+          "hoffmang9",
+          "cmmarslender"
+        ],
+        "url": "https://github.com/Chia-Network/chiapos/pull/403"
+      },
+      {
+        "decision": "Expanded `.github/workflows/build-test-riscv64.yml` to build multiple Python versions and upload non-manylinux wheels to Chia's S3 index (`s3://download.chia.net/simple/chiapos/`) on release, matching `chiavdf`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/chiapos/pull/407#pullrequestreview-1839853254"
+        ],
+        "reviewers": [
+          "hoffmang9"
+        ],
+        "url": "https://github.com/Chia-Network/chiapos/pull/407"
+      },
+      {
+        "decision": "Removed Python 3.9 from `.github/workflows/build-test-riscv64.yml` and updated `python_requires` in `setup.py` to `>=3.10, <4` to align with `chia-blockchain` and `setuptools_scm>=10.1.2`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/chiapos/pull/554#pullrequestreview-4604508972"
+        ],
+        "reviewers": [
+          "emlowe"
+        ],
+        "url": "https://github.com/Chia-Network/chiapos/pull/554"
+      },
+      {
+        "decision": "Dependabot bumped `docker/setup-qemu-action` from `4.1.0` to `4.4.0` in `.github/workflows/build-test-riscv64.yml` (approved by `@hoffmang9`), though the workflow itself remains manually disabled since 2025-11-04.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/Chia-Network/chiapos/pull/582#pullrequestreview-5717708661"
+        ],
+        "reviewers": [
+          "hoffmang9"
+        ],
+        "url": "https://github.com/Chia-Network/chiapos/pull/582"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Earle Lowe (`@emlowe`)",
+        "role": "Primary CI, wheel-packaging, and release maintainer; authored the riscv64 workflow PRs (`#394`, `#403`, `#407`), Ubuntu ARM64 migration (`abedc78`), and `cibuildwheel==4.3.1` update (`#571`).",
+        "sources": [
+          "https://github.com/Chia-Network/chiapos/pull/394",
+          "https://github.com/Chia-Network/chiapos/pull/571",
+          "https://github.com/Chia-Network/chiapos/commit/abedc78"
+        ]
+      },
+      {
+        "name": "Gene Hoffman (`@hoffmang9`)",
+        "role": "Repository maintainer and reviewer; reviews and merges CI, dependency, and wheel-build PRs (`#403`, `#407`, `#554`, `#571`, `#581`, `#582`).",
+        "sources": [
+          "https://github.com/Chia-Network/chiapos/pull/571#pullrequestreview-5540130101",
+          "https://github.com/Chia-Network/chiapos/pull/554",
+          "https://github.com/Chia-Network/chiapos/pull/582#pullrequestreview-5717708661"
+        ]
+      },
+      {
+        "name": "Chris Marslender (`@cmmarslender`)",
+        "role": "Maintainer and CI/packaging reviewer; reviewed and approved `#394`, `#403`, and `#504`, and authored the initial `green_reaper` wheel integration (`#363`).",
+        "sources": [
+          "https://github.com/Chia-Network/chiapos/pull/394#pullrequestreview-1616318138",
+          "https://github.com/Chia-Network/chiapos/pull/504#pullrequestreview-3383984175",
+          "https://github.com/Chia-Network/chiapos/pull/363"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "C++ library, CLI (`ProofOfSpace`), and Catch2 test suite (`RunTests`) are built with CMake 3.14+ (`cmake -B build && cmake --build build -- -j 6` and `./build/RunTests`) in `.github/workflows/build-test-cplusplus.yml` (Ubuntu 22.04 coverage/valgrind/ASAN/TSAN, macOS, Windows). CMake fetches `pybind11` (`v2.13.6`), `cxxopts` (`v3.3.1`), `BLAKE3` (`1.5.0`), and `Catch2` (`v3.5.2`) via `FetchContent`, and links vendored `lib/FiniteStateEntropy`.\n\nPython wheels are built and tested in `.github/workflows/build-wheels.yml` using `pipx run --spec='cibuildwheel==4.3.1' cibuildwheel --output-dir dist` across Python 3.11, 3.12, 3.13, and 3.14. `setup.py` invokes CMake via `CMakeBuild`, passing `-DCP_LINK_BLADEBIT_HARVESTER=ON` only when `CP_USE_GREEN_REAPER=1`. `cibuildwheel` tests each wheel with `pytest -v {project}/tests` (`tests/test_python_bindings.py`). Linting (`flake8 tests setup.py` and `mypy --config-file mypi.ini setup.py tests`) runs in the `check` job.\n\nRust verification bindings in `rust-bindings/` build `chiapos_static` via `cmake` and `bindgen` (`cargo test && cargo test --release` in `.github/workflows/rust.yml`) and publish a source crate to crates.io on release.",
+      "build_systems": [
+        "cmake",
+        "setuptools",
+        "cibuildwheel",
+        "cargo"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `chiapos` `2.0.12` (published 2025-11-05) lists 25 wheels covering `cp310`-`cp314` on `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_x86_64`, `macosx_11_0_arm64`, and `win_amd64`, plus `chiapos-2.0.12.tar.gz`, and zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "chiapos",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/chiapos/"
+        },
+        {
+          "evidence": "crates.io API reports `chiapos` `2.0.12` (published 2025-11-05) as a source crate that compiles `chiapos_static` and `blake3` from bundled C++ sources via `build.rs` (`cmake` + `bindgen`).",
+          "kind": "crates_io",
+          "name": "chiapos",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/chiapos"
+        },
+        {
+          "evidence": "GitHub Releases for `Chia-Network/chiapos` publish source tags only; triggering `release: [published]` runs `.github/workflows/build-wheels.yml` to upload wheels and sdist to PyPI and `.github/workflows/rust.yml` to publish to crates.io.",
+          "kind": "github_release",
+          "name": "Chia-Network/chiapos",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Chia-Network/chiapos/releases/tag/2.0.12"
+        },
+        {
+          "evidence": "RISE's downstream `riseproject-dev/python-wheels` workflow (`build-chiapos.yml`) already built and published `chiapos-2.0.12-cp312/cp313/cp314-manylinux_2_39_riscv64.whl` using `cibuildwheel` with `CP_USE_GREEN_REAPER=0`.",
+          "kind": "other",
+          "name": "RISE Python wheels index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/chiapos/"
+        }
+      ],
+      "riscv64_toolchain": "On `linux/riscv64` (`ubuntu-24.04-riscv`), GCC 13+ and CMake 3.28+ are available natively and `cibuildwheel==4.3.1` supports `manylinux_2_39_riscv64` containers for CPython 3.11-3.14. All Python build requirements (`setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0`) and test requirements (`pytest`) are published on public PyPI as pure-Python `py3-none-any` wheels. Note that `Chia-Network/actions/setup-python@main` delegates to `actions/setup-python@v7` on GitHub-hosted runners, which lacks prebuilt `riscv64` Python binaries and must be bypassed on `ubuntu-24.04-riscv` (using host `python3` and `pipx` instead). For Rust, `riscv64gc-unknown-linux-gnu` is a Tier 2 target and `chiapos` on crates.io is a source crate."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build-wheels.yml",
+        "pyproject.toml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `build-wheels.yml` and `pyproject.toml` changes on the development fork.",
+        "Verify all four Python 3.11-3.14 `Ubuntu ... RISC-V` wheel build and `pytest` runs succeed in CI logs (checking individual jobs since `build-wheels` sets `continue-on-error: true`).",
+        "Confirm existing x86_64, aarch64, macOS, and Windows wheel builds remain green and unchanged, and ensure commits are signed before upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `ubuntu-24.04-riscv` to the `build-wheels` matrix with `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`, bypass `Chia-Network/actions/setup-python@main` on `riscv64` to avoid `actions/setup-python@v7` failing on `riscv64`, and update `[tool.cibuildwheel.linux]` in `pyproject.toml` so `riscv64` skips `fetch_bladebit_harvester.sh` and builds with `CP_USE_GREEN_REAPER=0`.",
+          "paths": [
+            ".github/workflows/build-wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` executes `pytest -v {project}/tests` (`tests/test_python_bindings.py`) automatically for every built `riscv64` wheel inside `build-wheels.yml`; `tests/test_python_bindings.py` does not depend on `green_reaper`.",
+          "paths": [
+            ".github/workflows/build-wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload` job in `build-wheels.yml` already downloads `pattern: packages-*` and publishes all artifacts to PyPI on `release: [published]`, so uploading `packages-Ubuntu-<py>-RISC-V` integrates `riscv64` wheels into PyPI releases automatically.",
+          "paths": [
+            ".github/workflows/build-wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds the `cibuildwheel` Linux `before-all` and environment configuration that must guard `aarch64` vs `riscv64` and disable `CP_USE_GREEN_REAPER` on `riscv64`; `setup.py` already respects `CP_USE_GREEN_REAPER` without changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` (`## ci Building`) currently states wheels are built for `Linux (x64 and aarch64)` and can optionally be updated to mention `riscv64`.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are required: `src/util.hpp`, `src/plotter_disk.hpp`, and `lib/FiniteStateEntropy/` already have portable non-x86_64 fallbacks, `src/prover_disk.hpp` cleanly guards `USE_GREEN_REAPER`, and `chiapos` `2.0.12` already builds and runs on `riscv64` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`Chia-Network/chiapos` is an ideal `develop` candidate under `configuration_integration`.\n\n- **Release coverage**: PyPI `2.0.12` ships 25 wheels for `x86_64` and `aarch64`/`arm64` across Linux (`manylinux_2_28`), macOS, and Windows, plus an sdist, with zero `riscv64` wheels. `crates.io` publishes a source crate (`2.0.12`) that compiles from source via `build.rs`.\n- **Build system and native dependencies**: `chiapos` builds a C++17 pybind11 extension via `setuptools` + `CMake`. All Python build requirements (`setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0`) and test requirements (`pytest`) are pure-Python `py3-none-any` wheels on public PyPI, so no RISE extra index (`PIP_EXTRA_INDEX_URL`/`PIP_PREFER_BINARY`) is needed. CMake fetches `pybind11`, `cxxopts`, `BLAKE3`, and `Catch2` from GitHub. The only architecture-specific binary dependency is `libbladebit_harvester` (`green_reaper` `v3.1.0` from `Chia-Network/bladebit`), which has no `riscv64` release asset; `src/prover_disk.hpp` and `CMakeLists.txt` cleanly guard it behind `CP_USE_GREEN_REAPER=0`, which upstream already used in `build-test-riscv64.yml` and RISE already validated in `riseproject-dev/python-wheels`.\n- **Release graph and architecture precedent**: `.github/workflows/build-wheels.yml` uses a **dedicated native-per-architecture runner topology** (`ubuntu-24.04-arm` for ARM64, migrated in commit `abedc78`, and `ubuntu-latest` for x86_64) with `cibuildwheel==4.3.1` for Python 3.11-3.14. Following this exact precedent, `riscv64` should use native `ubuntu-24.04-riscv` with `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`. The `upload` job downloads `pattern: packages-*` and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1` when `env.RELEASE == 'true'`, so new `riscv64` wheel artifacts flow automatically to PyPI with no fork guards blocking build/test on forks.\n- **Key integration details and risks**:\n  - `pyproject.toml`'s `[tool.cibuildwheel.linux]` `before-all` currently uses `if [[ $ARCH == x86_64 ]]; ... else .github/actions/fetch_bladebit_harvester.sh linux arm64; fi`, which would erroneously download the `arm64` binary on `riscv64`. Changing `else` to `elif [[ $ARCH == aarch64 ]]; then` and setting `CP_USE_GREEN_REAPER=0` for `riscv64` (via `[[tool.cibuildwheel.overrides]]` or `CIBW_ENVIRONMENT_LINUX`) fixes this without affecting `x86_64` or `aarch64`.\n  - `Chia-Network/actions/setup-python@main` invokes `actions/setup-python@v7` on GitHub-hosted runners without a `riscv64` fallback and will fail on `ubuntu-24.04-riscv`. On `riscv64`, skip `setup-python` and install/invoke `pipx` with the system `python3` (since `cibuildwheel` runs inside the `manylinux_2_39` container).\n  - `build-wheels` has `continue-on-error: true`, so the worker must inspect the actual `riscv64` job logs and artifacts rather than relying solely on the overall workflow conclusion.\n  - Upstream's `.github/workflows/check-commit-signing.yml` requires signed commits on PRs.",
+      "required_changes": [
+        "Add `riscv64` (`ubuntu-24.04-riscv`) to the Ubuntu `runs-on` and `arch` matrix in `.github/workflows/build-wheels.yml` (excluding macOS and Windows) and set `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`.",
+        "Bypass `Chia-Network/actions/setup-python@main` on `ubuntu-24.04-riscv` in `.github/workflows/build-wheels.yml` and invoke `cibuildwheel==4.3.1` using host `python3` / `pipx`.",
+        "Update `[tool.cibuildwheel.linux]` in `pyproject.toml` to guard `fetch_bladebit_harvester.sh linux arm64` to `aarch64` only and set `CP_USE_GREEN_REAPER=0` for `riscv64`.",
+        "Optionally update `README.md` (`## ci Building`) to include `riscv64` alongside `x64` and `aarch64`."
+      ],
+      "why": [
+        "PyPI `chiapos` `2.0.12` lacks `riscv64` wheels, and upstream's old QEMU `build-test-riscv64.yml` workflow was manually disabled in Nov 2025.",
+        "`.github/workflows/build-wheels.yml` already uses native per-architecture GitHub-hosted runners (`ubuntu-24.04-arm`) and `cibuildwheel==4.3.1`, which supports `manylinux_2_39_riscv64`.",
+        "All Python build/test dependencies are pure-Python on PyPI, and `chiapos` builds cleanly on `riscv64` with `CP_USE_GREEN_REAPER=0` (proven by `riseproject-dev/python-wheels`).",
+        "A bounded `configuration_integration` patch to `build-wheels.yml` and `pyproject.toml` delivers official Python 3.11-3.14 `riscv64` wheels to PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `chia.net/blog` for RISC-V, ARM64, and `chiapos`, and inspected the latest blog index page."
+        },
+        "findings": "Chia Network's blog (`chia.net/blog`) contains no announcements rejecting `riscv64` support for `chiapos`. Recent posts discuss Chia 3.0 / PoS2 at the protocol level, while `chiapos` continues receiving active maintenance and Python 3.11-3.14 wheel updates on `main`.",
+        "queries": [
+          "mcp__pi_web_access__web_search('site:chia.net/blog \"RISC-V\" OR \"riscv\" OR \"chiapos\" OR \"ARM64\"')",
+          "mcp__pi_web_access__fetch_content(https://www.chia.net/blog/)"
+        ],
+        "sources": [
+          {
+            "finding": "Recent posts (Dec 2026) cover Proof of Space 2.0 (PoS2) and Chia 3.0 hard fork Q&A; no blog posts announce dropping or refusing RISC-V support in `chiapos`.",
+            "url": "https://www.chia.net/blog/"
+          },
+          {
+            "finding": "Documents community communication migration to Discord; confirms no blog-announced architecture policy blocking `riscv64`.",
+            "url": "https://www.chia.net/blog/were-moving-to-discord-part-2/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 16 workflows, inspected recent runs of `build-wheels.yml` and `build-test-riscv64.yml`, reviewed commit history of `build-wheels.yml` including `abedc78`, and read every external composite action in `Chia-Network/actions` called by `build-wheels.yml` and `check-commit-signing.yml`."
+        },
+        "findings": "The wheel release pipeline in `.github/workflows/build-wheels.yml` is healthy (recent runs succeed on `managed-files` and `main`) and uses native per-architecture GitHub-hosted runners (`ubuntu-24.04-arm`, `ubuntu-latest`) with `cibuildwheel==4.3.1` and no fork guards blocking wheel builds or tests (`upload` is gated by `env.RELEASE == 'true'`). Notably, `build-wheels` sets `continue-on-error: true`, so CI logs must be verified directly to confirm `riscv64` jobs pass. `.github/workflows/build-test-riscv64.yml` was manually disabled on 2025-11-04. Crucially, `Chia-Network/actions/setup-python@main` invokes `actions/setup-python@v7` on GitHub-hosted runners without a `riscv64` fallback, so `ubuntu-24.04-riscv` jobs should skip that step and run `cibuildwheel` via system `python3` and `pipx`.\n\nIn local Docker verification against `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, `pip wheel` cleanly installed all pure-Python build dependencies (`setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0`) from public PyPI and started the CMake C++ build with `CP_USE_GREEN_REAPER=0` (timed out at 300s under QEMU emulation during C++ compilation; native `ubuntu-24.04-riscv` builds complete within normal CI limits as already shown by `riseproject-dev/python-wheels`).",
+        "queries": [
+          "mcp__github_authenticated__actions_list(Chia-Network/chiapos, list_workflows)",
+          "mcp__github_authenticated__actions_list(Chia-Network/chiapos, list_workflow_runs, build-test-riscv64.yml)",
+          "mcp__github_authenticated__actions_list(Chia-Network/chiapos, list_workflow_runs, build-wheels.yml)",
+          "mcp__github_authenticated__list_commits(Chia-Network/chiapos, path=.github/workflows/build-wheels.yml)",
+          "mcp__github_authenticated__get_commit(Chia-Network/chiapos, abedc78)",
+          "Read Chia-Network/actions/{clean-workspace,setjobenv,setup-python,check-commit-signing}/action.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Uses dedicated native per-architecture runners (`ubuntu-24.04-arm`, `ubuntu-latest`, `macos-15`, `macos-15-intel`, `windows-latest`) and `cibuildwheel==4.3.1` for Python 3.11-3.14; `upload` downloads `packages-*` and publishes to PyPI on `env.RELEASE == 'true'`.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/.github/workflows/build-wheels.yml"
+          },
+          {
+            "finding": "Workflow state is `disabled_manually` (updated 2025-11-04) with 0 recent runs; still targets retired Python 3.10 and 3.11 under QEMU with `chianetwork/ubuntu-22.04-risc-builder:latest` and uploads to S3 rather than PyPI.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/.github/workflows/build-test-riscv64.yml"
+          },
+          {
+            "finding": "On 2026-04-10, `@emlowe` migrated Linux ARM64 wheel builds from self-hosted `[Linux, ARM64]` to GitHub-hosted native `ubuntu-24.04-arm`, establishing the native-per-architecture runner precedent.",
+            "url": "https://github.com/Chia-Network/chiapos/commit/abedc78"
+          },
+          {
+            "finding": "Calls `actions/setup-python@v7` whenever `runner.environment == 'github-hosted'` without fallback on failure (only Blacksmith runners have `continue-on-error: true`), so it will fail on `ubuntu-24.04-riscv` unless bypassed.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/setup-python/action.yml"
+          },
+          {
+            "finding": "Active workflow running `chia-network/actions/check-commit-signing@main` on every PR; fails if any introduced commit lacks a GPG or SSH signature.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/.github/workflows/check-commit-signing.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation (`README.md`, `pyproject.toml`, `setup.py`, `CMakeLists.txt`), the linked org contributing guide (`Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md`), and Chia's official plotting documentation (`docs.chia.net`)."
+        },
+        "findings": "`README.md` states `chiapos` supports 64-bit architectures and delegates contribution rules to `Chia-Network/chia-blockchain`'s `CONTRIBUTING.md`. Key contribution rules are signed commits (enforced by `.github/workflows/check-commit-signing.yml`), forking `main`, linear/squash merging, and running `pytest`, `flake8`, and `mypy`. `README.md` mentions `Linux (x64 and aarch64)` under `## ci Building`, which can be updated to include `riscv64`.",
+        "highlights": [
+          "`README.md` delegates contributing rules to `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md` and requires signed commits (`check-commit-signing.yml`).",
+          "External PRs fork `main`, are squash-merged after review, and must pass `pytest`, `flake8`, and `mypy`.",
+          "`README.md` lists `Linux (x64 and aarch64)` under `## ci Building`, which can be updated when `riscv64` wheels are added."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/pyproject.toml, ./fork/setup.py, ./fork/CMakeLists.txt",
+          "mcp__github_authenticated__get_file_contents(Chia-Network/chia-blockchain, CONTRIBUTING.md)",
+          "mcp__pi_web_access__fetch_content(https://docs.chia.net/reference-client/plotting/plotting-software/)"
+        ],
+        "sources": [
+          {
+            "finding": "States `chiapos` runs exclusively on 64-bit architectures, documents C++/Python/Rust builds, notes wheels are built for macOS, Linux (`x64` and `aarch64`), and Windows via `cibuildwheel`, and links `Chia-Network/chia-blockchain`'s `CONTRIBUTING.md`.",
+            "url": "https://github.com/Chia-Network/chiapos/blob/main/README.md"
+          },
+          {
+            "finding": "Documents external contributor workflow: fork `main`, sign all commits (GPG, SSH, or X.509), squash-merge policy, Apache-2.0/MIT licensing, and Discord as the primary communication channel.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Official Chia documentation lists `ChiaPoS` as the original CNI plotter alongside BladeBit, DrPlotter, and madMAx, with no RISC-V restrictions or exclusions.",
+            "url": "https://docs.chia.net/reference-client/plotting/plotting-software/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched the full text of `projects.yml` for `chia` / `chiapos`."
+        },
+        "findings": "No ecosystem report exists for `Chia-Network/chiapos` (`chiapos`) in `riseproject-dev/sw-ecosystem/project-reports` or `projects.yml`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning the entire `projects.yml` file; neither contains any entry for `Chia-Network/chiapos` or `chiapos`.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(riseproject-dev/sw-ecosystem, project-reports, fields=[name,type,path])",
+          "mcp__github_authenticated__get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 project reports with zero matches for `chia` or `chiapos`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full file scan found zero entries mentioning `chia` or `chiapos`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative project sources (`chia.net/contact`, `docs.chia.net`, `chia.net/blog`, and `CONTRIBUTING.md`) for any developer or user mailing lists."
+        },
+        "findings": "Chia Network does not operate public developer or user mailing lists; all authoritative sources (`CONTRIBUTING.md`, `chia.net/contact`, and the official blog) direct contributors to GitHub and Discord.",
+        "justification": "Authoritative project sources (`chia.net/contact/`, `docs.chia.net/`, `chia.net/blog/were-moving-to-discord-part-2/`, and `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md`) confirm Chia Network uses Discord and GitHub rather than mailing lists, so no mailing-list archive exists to search.",
+        "queries": [
+          "mcp__pi_web_access__web_search('\"Chia Network\" mailing list OR forum OR discord community')",
+          "mcp__pi_web_access__fetch_content(https://www.chia.net/contact/)",
+          "Read Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only Discord (`https://discord.com/invite/chia`) and press email `media@chia.net`; no mailing lists exist.",
+            "url": "https://www.chia.net/contact/"
+          },
+          {
+            "finding": "Official May 2023 announcement documenting Chia Network's transition from Keybase to Discord as its primary public developer/community channel.",
+            "url": "https://www.chia.net/blog/were-moving-to-discord-part-2/"
+          },
+          {
+            "finding": "Official December 2024 announcement confirming community discussions moved to Discord and `chiaforum.com`, with no mailing list.",
+            "url": "https://www.chia.net/blog/chia-forum-under-new-management/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and conversation comments across the riscv64 PRs (`#394`, `#403`, `#407`, `#554`, `#582`) and recent CI/wheel/dependency PRs (`#504`, `#571`, `#581`, `#583`, `#574`)."
+        },
+        "findings": "Active maintainers for CI and wheel packaging are Earle Lowe (`@emlowe`), Gene Hoffman (`@hoffmang9`), and Chris Marslender (`@cmmarslender`), with `@ibutterbot` also posting automated reviews on recent PRs. Reviews are concise and pragmatic: maintainers expect clean, minimal, well-validated CI diffs with all platform checks green and low ongoing maintenance burden. All three core maintainers previously authored or approved `riscv64` CI PRs (`#394`, `#403`, `#407`, `#554`, `#582`).",
+        "highlights": [
+          "Core CI/packaging maintainers `@emlowe`, `@hoffmang9`, and `@cmmarslender` previously authored and approved `riscv64` CI PRs (`#394`, `#403`, `#407`, `#554`).",
+          "Reviewers expect minimal, low-maintenance CI diffs with all CI checks passing before approval (`#571`).",
+          "All commits on PRs must be cryptographically signed to pass `.github/workflows/check-commit-signing.yml`."
+        ],
+        "queries": [
+          "mcp__github_authenticated__pull_request_read(Chia-Network/chiapos, PRs #394, #403, #407, #504, #554, #571, #581, #582, #583, #574: get_reviews, get_comments, get_review_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@hoffmang9` supported adding `riscv64` CI while keeping maintenance overhead low.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/394#issuecomment-1710824436"
+          },
+          {
+            "finding": "`@cmmarslender` requested explicit `--platform linux/riscv64` in Docker commands and approved `#394` and `#403`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/394#discussion_r1319143461"
+          },
+          {
+            "finding": "`@hoffmang9` reviewed `@emlowe`'s `cibuildwheel==4.3.1` PR `#571`, waiting for all CI checks to pass before approving ('Now all good').",
+            "url": "https://github.com/Chia-Network/chiapos/pull/571#pullrequestreview-5540130101"
+          },
+          {
+            "finding": "`@emlowe` approved `@hoffmang9`'s PR `#554` aligning Python versions in `setup.py` and `build-test-riscv64.yml`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/554#pullrequestreview-4604508972"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (`chiapos` `2.0.12` and every build/test dependency), `pypi.riseproject.dev/simple/chiapos/`, Chia's S3 index URL (`download.chia.net/simple/chiapos/`), crates.io (`chiapos` `2.0.12`), and `Chia-Network/bladebit` `v3.1.0` (the external native dependency fetched by `fetch_bladebit_harvester.sh`)."
+        },
+        "findings": "`chiapos` releases Python wheels directly from `Chia-Network/chiapos/.github/workflows/build-wheels.yml` to public PyPI (using Trusted Publishing via `pypa/gh-action-pypi-publish@release/v1`) and Rust source crates from `.github/workflows/rust.yml` to crates.io. There is no separate wheels repository. Every build and test dependency (`setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0`, `pytest`) is available as a pure-Python wheel on public PyPI, so neither `PIP_EXTRA_INDEX_URL` nor `PIP_PREFER_BINARY` pointing to `pypi.riseproject.dev` is needed. The external `green_reaper` harvester binary from `Chia-Network/bladebit` `v3.1.0` has no `riscv64` build, so `riscv64` wheels must build with `CP_USE_GREEN_REAPER=0` (matching upstream's `build-test-riscv64.yml` and RISE's downstream `build-chiapos.yml`).",
+        "queries": [
+          "mcp__pi_web_access__fetch_content(https://pypi.org/pypi/chiapos/2.0.12/json)",
+          "mcp__pi_web_access__fetch_content(https://pypi.riseproject.dev/simple/chiapos/)",
+          "mcp__pi_web_access__fetch_content(https://download.chia.net/simple/chiapos/)",
+          "mcp__pi_web_access__fetch_content(https://crates.io/api/v1/crates/chiapos)",
+          "mcp__github_authenticated__get_release_by_tag(Chia-Network/bladebit, v3.1.0)",
+          "mcp__pi_web_access__fetch_content(PyPI JSON for pybind11 3.1.0, setuptools 84.2.1, setuptools-scm 10.3.4, wheel 0.46.3, pytest 9.0.2)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `2.0.12` has 25 wheels (`cp310`-`cp314` for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_11_0_x86_64`, `macosx_11_0_arm64`, `win_amd64`), 1 sdist (`chiapos-2.0.12.tar.gz`), `requires_dist: null`, and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/chiapos/2.0.12/json"
+          },
+          {
+            "finding": "Hosts downstream `chiapos-2.0.12-cp312/cp313/cp314-manylinux_2_39_riscv64.whl` built via `riseproject-dev/python-wheels` with `CP_USE_GREEN_REAPER=0`.",
+            "url": "https://pypi.riseproject.dev/simple/chiapos/"
+          },
+          {
+            "finding": "Publishes `chiapos` `2.0.12` as a source crate (`rust-bindings/`) built from C++ sources via `cmake` and `bindgen`.",
+            "url": "https://crates.io/api/v1/crates/chiapos"
+          },
+          {
+            "finding": "Latest Bladebit release (`v3.1.0`, Oct 2023) is what `.github/actions/fetch_bladebit_harvester.sh` downloads; it provides `green_reaper` archives only for `linux`/`macos` (`x86-64`, `arm64`) and `windows` (`x86-64`), with no `riscv64` build.",
+            "url": "https://github.com/Chia-Network/bladebit/releases/tag/v3.1.0"
+          },
+          {
+            "finding": "Build dependencies `pybind11` `3.1.0`, `setuptools` `84.2.1`, `setuptools-scm` `10.3.4`, `wheel` `0.46.3`, and test dependency `pytest` `9.0.2` all publish pure-Python `py3-none-any.whl` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pybind11/3.1.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, all 5 history conversation items (0 prior plans, 0 prior attempts), all comments on `riseproject-dev/porting-agent#105` (0 comments), and the linked downstream recipe `build-chiapos.yml`."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#105` (opened by `@luhenry`, labeled `upstreaming-request` on 2026-12-21) has no comments and no prior planning or worker history. The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `chiapos` `2.0.12` builds and passes wheel-content checks on `ubuntu-24.04-riscv` via `cibuildwheel` when `CP_USE_GREEN_REAPER=0` and the `green_reaper` download in `before-all` is skipped.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "mcp__github_authenticated__issue_read(riseproject-dev/porting-agent#105, method=get_comments)",
+          "mcp__github_authenticated__get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-chiapos.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` requested upstreaming `riscv64` support for `Chia-Network/chiapos` (PyPI package `chiapos`), noting it is a Level-0 candidate whose build/test dependencies are all on public PyPI without needing `pypi.riseproject.dev`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/105"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `chiapos` `2.0.12` `manylinux_2_39_riscv64` wheels with `cibuildwheel` by overriding `cibw-before-all: ''` and setting `CP_USE_GREEN_REAPER=0`, noting that Bladebit's prebuilt `green_reaper` harvester has no `riscv64` build.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chiapos.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 82 issues (open and closed, `hasNextPage: false`) in `Chia-Network/chiapos` plus targeted semantic searches for RISC-V, architectures, and wheels."
+        },
+        "findings": "All 82 issues in `Chia-Network/chiapos` were enumerated completely. There are no open or closed issues requesting, objecting to, or reporting bugs on `riscv64`. Earlier architecture-related issues (`#219`, `#260`) concerned x86/macOS SIMD detection in BLAKE3 and were resolved years ago.",
+        "queries": [
+          "mcp__github_authenticated__search_issues(Chia-Network/chiapos, 'riscv riscv64 rv64')",
+          "mcp__github_authenticated__search_issues(Chia-Network/chiapos, 'architecture wheel arm64 aarch64 platform linux')",
+          "mcp__github_authenticated__list_issues(Chia-Network/chiapos, perPage=100, orderBy=UPDATED_AT, direction=DESC)"
+        ],
+        "sources": [
+          {
+            "finding": "Full listing of all 82 issues in `Chia-Network/chiapos` contains zero issues mentioning `riscv`, `riscv64`, `rv64`, or objecting to RISC-V wheel support.",
+            "url": "https://github.com/Chia-Network/chiapos/issues"
+          },
+          {
+            "finding": "Closed issue about AVX512 build failures on non-AVX512 x86 systems; resolved in 2021 by moving BLAKE3 to `FetchContent` with proper SIMD detection (`#284`).",
+            "url": "https://github.com/Chia-Network/chiapos/issues/219"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for RISC-V (9 matches) and wheel/cibuildwheel/architecture changes (46 matches), plus the 30 most recently updated PRs; read full PR metadata, reviews, review threads, comments, and changed files for `#394`, `#403`, `#407`, `#504`, `#554`, `#571`, `#581`, `#582`."
+        },
+        "findings": "Upstream maintainers (`@emlowe`, `@hoffmang9`, `@cmmarslender`) actively created and maintained a `riscv64` workflow (PRs `#394`, `#403`, `#407`, `#554`, `#582`) using `CP_USE_GREEN_REAPER=0` and QEMU, demonstrating clear willingness to support `riscv64`. Recent wheel work (`#504`, commit `abedc78`, `#571`) modernized `.github/workflows/build-wheels.yml` to native GitHub-hosted `ubuntu-24.04-arm` runners and `cibuildwheel==4.3.1` targeting Python 3.11-3.14, but `riscv64` was never migrated into `build-wheels.yml`.",
+        "queries": [
+          "mcp__github_authenticated__search_pull_requests(Chia-Network/chiapos, 'riscv OR riscv64 OR rv64')",
+          "mcp__github_authenticated__search_pull_requests(Chia-Network/chiapos, 'wheel OR cibuildwheel OR arm64 OR aarch64 OR architecture')",
+          "mcp__github_authenticated__list_pull_requests(Chia-Network/chiapos, state=all, sort=updated, direction=desc, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2023-09-07 (`@emlowe`, approved by `@cmmarslender`, reviewed by `@hoffmang9`): added `.github/workflows/build-test-riscv64.yml` using QEMU on `ubuntu-latest` and updated `CMakeLists.txt`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/394"
+          },
+          {
+            "finding": "Merged 2023-10-21 (`@emlowe`, approved by `@hoffmang9` and `@cmmarslender`): switched `build-test-riscv64.yml` to `chianetwork/ubuntu-22.04-risc-builder:latest`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/403"
+          },
+          {
+            "finding": "Merged 2024-01-23 (`@emlowe`, approved by `@hoffmang9`): added Python version matrix and S3 upload (`s3://download.chia.net/simple/chiapos/`) to `build-test-riscv64.yml`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/407"
+          },
+          {
+            "finding": "Merged 2026-06-30 (`@hoffmang9`, approved by `@emlowe`): aligned `python_requires` to `>=3.10, <4` and removed Python 3.9 from `build-test-riscv64.yml`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/554"
+          },
+          {
+            "finding": "Merged 2026-10-15 (`@emlowe`, approved by `@hoffmang9`): retired Python 3.10 wheel builds (retaining 3.11-3.14) and standardized `build-wheels.yml` on `cibuildwheel==4.3.1`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/571"
+          },
+          {
+            "finding": "Merged 2026-10-30 (`dependabot[bot]`, approved by `@hoffmang9`): bumped `docker/setup-qemu-action` to `v4.4.0` in `build-test-riscv64.yml`.",
+            "url": "https://github.com/Chia-Network/chiapos/pull/582"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `chia.net` and `docs.chia.net` for `chiapos` and `RISC-V`/`riscv64`, and read the official contact and plotting documentation pages."
+        },
+        "findings": "Chia Network's official website (`chia.net`) and documentation (`docs.chia.net`) document `chiapos` as the original Chia Proof of Space plotter and direct developers to Discord and GitHub. No RISC-V policy restrictions or architecture exclusions appear on the website.",
+        "queries": [
+          "mcp__pi_web_access__web_search('site:chia.net \"RISC-V\" OR \"riscv64\" OR \"chiapos\"')",
+          "mcp__pi_web_access__fetch_content(https://www.chia.net/contact/)",
+          "mcp__pi_web_access__fetch_content(https://docs.chia.net/reference-client/plotting/plotting-software/)"
+        ],
+        "sources": [
+          {
+            "finding": "Confirms Chia Network's official community channel is Discord (`https://discord.com/invite/chia`) and lists no mailing lists.",
+            "url": "https://www.chia.net/contact/"
+          },
+          {
+            "finding": "Official Chia documentation hub linking Chia Docs, Discord, and X; no RISC-V deprecation or exclusion policy.",
+            "url": "https://docs.chia.net/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Chia-Network/chiapos` implements Chia's Proof of Space plotter, prover, and verifier in C++17 with Python bindings (`chiapos` on PyPI, built via `setuptools`, `CMake`, `pybind11`, and `cibuildwheel==4.3.1`) and Rust verification bindings (`chiapos` on crates.io). On PyPI, the latest release `2.0.12` publishes wheels for Linux (`x86_64`, `aarch64` via `manylinux_2_28`), macOS (`x86_64`, `arm64`), and Windows (`win_amd64`), plus an sdist, with no `riscv64` wheels.\n\nUpstream previously experimented with `riscv64` in `.github/workflows/build-test-riscv64.yml` (PRs `#394`, `#403`, `#407`, `#554`, `#582`), which used QEMU and a custom Ubuntu 22.04 Docker image with `CP_USE_GREEN_REAPER=0` to build non-manylinux wheels for Python 3.10-3.11 and upload them to Chia's S3 index (`s3://download.chia.net/simple/chiapos/`). That workflow was manually disabled on 2025-11-04 and never published to public PyPI.\n\nMeanwhile, the active `.github/workflows/build-wheels.yml` already uses dedicated native per-architecture GitHub-hosted runners (`ubuntu-24.04-arm` and `ubuntu-latest`) and `cibuildwheel==4.3.1`, which natively supports `riscv64` (`manylinux_2_39`). Adding `ubuntu-24.04-riscv` to `build-wheels.yml` and guarding the Linux `before-all` Bladebit `green_reaper` download in `pyproject.toml` so `riscv64` builds with `CP_USE_GREEN_REAPER=0` is a bounded `configuration_integration` change that brings official Python 3.11-3.14 `manylinux_2_39_riscv64` wheels to PyPI.",
+    "tracking_issue_description_digest": "dc28566f2e07a8e4f2dca197c5360d64f0bfa3430e3a492189dfb73510c0ec8e"
+  },
+  "digests": {
+    "artifact": "sha256:23b2c37fb9004a413a5a03264e61680532b48e53226ebb13e4d1e4fcf1ba1f37"
+  },
+  "evidence_id": "plan-chia-network--chiapos--105-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `Chia-Network/chiapos`: PyPI `2.0.12` lacks `riscv64` wheels and upstream's old QEMU `build-test-riscv64.yml` workflow was manually disabled on 2025-11-04. Adding native `ubuntu-24.04-riscv` (`manylinux_2_39`) rows to `.github/workflows/build-wheels.yml` (skipping `Chia-Network/actions/setup-python@main` on `riscv64`) and guarding Bladebit `green_reaper` download/enabling in `pyproject.toml` (`CP_USE_GREEN_REAPER=0` on `riscv64`) will build, test, and publish official Python 3.11-3.14 `riscv64` wheels to PyPI with zero extra index dependencies."
+}

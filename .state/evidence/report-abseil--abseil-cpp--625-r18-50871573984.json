@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-21T19:48:51.977773+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17471659819,
+      "run_id": "50871573984"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "1a2bc7f2b19791beb2c7b0cddd7d1f22c7834733",
+    "head_before": "49576b955b13739a4fd6d7ecbd769299d83ce05c",
+    "patch": {
+      "base": "49576b955b13739a4fd6d7ecbd769299d83ce05c",
+      "head": "1a2bc7f2b19791beb2c7b0cddd7d1f22c7834733",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initial Round 1 implementation ran riscv64-qemu directly on ubuntu-26.04 with a 4-leg matrix (GCC/Clang x baseline/extensions) and 3 QEMU_CPU profiles (VLEN 128, VLEN 256, baseline rv64gc).",
+          "evidence": "Round 1 reviewers identified 1 P0 (RISCV_TEST_REGEX skipped 3 sharded test targets: absl_crc_memcpy_test, absl_raw_hash_set_test, absl_hash_test) and 2 P1s (Ubuntu 26.04 riscv64 cross-sysroot is RVA23U64 and risks SIGILL under baseline rv64gc QEMU_CPU; scalar Zbc/Zbkc CRC32C path was bypassed when zvbc=true or zbc=false).",
+          "lesson": "Check CMake SHARD_COUNT test naming (_shard_N), ensure the cross-sysroot matches rv64gc baseline for disabled-extension QEMU testing, and explicitly test zvbc=false,zbc=true for scalar Zbc fallback.",
+          "outcome": "abandoned",
+          "title": "Cross-compile on ubuntu-26.04 host with g++-riscv64-linux-gnu, clang-21, and qemu-user"
+        },
+        {
+          "description": "Switched riscv64-qemu to runs-on: ubuntu-24.04 with container: debian:forky (rv64gc-baseline cross-sysroot, GCC 16, Clang 21, QEMU 11), added (_shard_[0-9]+)?$ and --no-tests=error to CTest invocations, and added a dedicated zvbc=false,zbc=true,zbkc=true QEMU step for CRC32C.",
+          "evidence": "yaml.safe_load and bash -n passed on all 7 run steps (exit 0); Round 2 reviewers confirmed all Round 1 P0 and P1 findings resolved and returned Verdict: OK with 0 findings (series sha256 8906eb7a361e30f738af5562bc9a83f20023b566f041329f47f1af6cef74dd22).",
+          "lesson": "debian:forky combines an rv64gc-baseline riscv64 sysroot with modern GCC 16, Clang 21, and QEMU 11 riscv_hwprobe support.",
+          "outcome": "adopted",
+          "title": "Cross-compile in debian:forky container on ubuntu-24.04 with sharded CTest regex and scalar Zbc/Zbkc QEMU step"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add a fork-only {debug} riscv64 QEMU CI job to .github/workflows/ci.yml exercising all touched RISC-V code paths and baseline fallback",
+          "why": "Owner review #6445867636 on riseproject-upstreaming/abseil-cpp#1 requested QEMU-based riscv64 CI testing (without ubuntu-24.04-riscv) across VLEN 128, VLEN 256, and baseline rv64gc with extensions disabled, for both extensions-in-march and baseline rv64gc builds, in a separate {debug} commit."
+        },
+        {
+          "what": "Verify riscv64 build and test directly in the pinned linux/riscv64 reproduction image and run a 2-round independent review loop",
+          "why": "Required by the worker reproduction gate and review loop before delivering the patch series."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 18,
+      "failures": [],
+      "history_digest": "9f539e45f9bc0051c371fe61de68f67b8ff40b4347982888ccc2833558bd16dc",
+      "open_items": [
+        "Bazel riscv64 CI testing is omitted because Bazel 9.x publishes no official linux/riscv64 binary for Bazelisk and Bazel cross-compilation requires custom toolchain/platform files outside .github/workflows/*.",
+        "Live GitHub Actions execution of the new debian:forky riscv64-qemu job will be observed on fork PR CI after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "CMake/AbseilHelpers.cmake registers absl_crc_memcpy_test (3 shards), absl_raw_hash_set_test (4 shards), and absl_hash_test (4 shards) with _shard_N suffixes, so anchoring RISCV_TEST_REGEX with $ caused ctest to silently skip all 11 shards.",
+            "resolution": "Added (_shard_[0-9]+)?$ to RISCV_TEST_REGEX and --no-tests=error to all ctest calls; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "RISCV_TEST_REGEX skipped sharded CTest targets"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Ubuntu 26.04 builds its riscv64 port with RVA23U64 baseline, so dynamically linked binaries risk SIGILL in ld.so/libc/libstdc++ when QEMU_CPU disables v,zba,zbb,zbs.",
+            "resolution": "Switched riscv64-qemu to runs-on: ubuntu-24.04 with container: debian:forky (rv64gc-baseline sysroot with GCC 16, Clang 21, QEMU 11); verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Ubuntu 26.04 riscv64 cross-sysroot (RVA23U64) conflicts with baseline rv64gc QEMU_CPU"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "TryNewCRC32AcceleratedRISCV selects Zvbc whenever zvbc=true and portable CRC32 when zbc=false, leaving Crc32cFoldRiscvZbc untested.",
+            "resolution": "Added a dedicated QEMU step with zvbc=false,zbc=true,zbkc=true running absl_crc32c_test and absl_crc_memcpy_test shards; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Scalar Zbc/Zbkc CRC32C path never exercised in QEMU steps"
+          }
+        ],
+        "round_digests": [
+          "13a4ff4485c13e6522894add1d567063adf1e0c887e6705fc1568c29ee1f2416",
+          "8906eb7a361e30f738af5562bc9a83f20023b566f041329f47f1af6cef74dd22"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with fresh read-only reviewers (3 in Round 1, 2 in Round 2). Round 1 raised 1 P0 (sharded CTest regex) and 2 P1s (Ubuntu 26.04 RVA23U64 sysroot vs baseline rv64gc QEMU; untested scalar Zbc/Zbkc CRC32C path). All 3 were fixed and Round 2 returned Verdict: OK from both reviewers on final series sha256 8906eb7a361e30f738af5562bc9a83f20023b566f041329f47f1af6cef74dd22 with 0 open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a standalone fork-only {debug} commit (1a2bc7f2) to .github/workflows/ci.yml adding a riscv64-qemu CMake CI job in debian:forky on ubuntu-24.04 (GCC 16 and Clang 21, baseline rv64gc and extensions -march, QEMU_CPU at VLEN 128, VLEN 256, scalar Zbc/Zbkc, and baseline rv64gc) wired into all-blocking-tests, addressing owner review #6445867636.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 CMake+Ninja (-march=rv64gc -Werror) build and ctest of absl_cpu_detect_test in pinned ubuntu-24.04-riscv reproduction image",
+          "evidence": "exit 0 (1/1 passed, log sha256 4bda5cce496a5510b128a9fdc3de5e315fd4bdbbcb6b44163552c812b28d6745).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax (python3 yaml.safe_load) and bash syntax (bash -n) of all 7 run steps in riscv64-qemu",
+          "evidence": "exit 0; valid YAML with 4 matrix legs and all 7 bash scripts clean.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution of riscv64-qemu on GitHub Actions",
+          "evidence": "Runs automatically on riseproject-upstreaming/abseil-cpp#1 after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r18:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:21:18.421745+00:00",
+      "revision": 18,
+      "task": "development_repair",
+      "worker_run_id": "50871573984"
+    }
+  },
+  "digests": {
+    "report": "195798e25e02e06409fdb71b5b1e5fb0e72a34295c1f6dabeab8ddfaccd2bf51"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r18-50871573984",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a standalone fork-only {debug} commit (1a2bc7f2) to .github/workflows/ci.yml adding a riscv64-qemu CMake CI job in debian:forky on ubuntu-24.04 (GCC 16 and Clang 21, baseline rv64gc and extensions -march, QEMU_CPU at VLEN 128, VLEN 256, scalar Zbc/Zbkc, and baseline rv64gc) wired into all-blocking-tests, addressing owner review #6445867636."
+}

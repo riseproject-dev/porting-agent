@@ -44,16 +44,19 @@ UNKNOWN_CANCEL = "unknown"
 IGNORED_CANCELS = frozenset({"fail_fast", "concurrency"})
 CANCEL_CAUSE_NAMES = (*(name for name, _ in CANCEL_CAUSES), UNKNOWN_CANCEL)
 # The runner labels some runner of a fork serves: the standard GitHub-hosted
-# runners, the generic self-hosted labels and the riscv64 runners. A label
-# matches whole, ignoring case. Any other label (a larger runner such as
+# runners, the generic self-hosted labels of the riscv64 runners
+# (``self-hosted``, ``linux``) and the riscv64 labels. A label matches whole,
+# ignoring case. Any other label (a larger runner such as
 # ``windows-2022-8-core``, which only the upstream organization defines, or
-# a self-hosted label of the upstream project) is served by no runner of a
-# fork, and GitHub keeps a job that asks for it queued for 24 hours.
+# a self-hosted label of the upstream project, ``x64`` and ``arm64`` among
+# them, since the only self-hosted runners of a fork are riscv64) is served
+# by no runner of a fork, and GitHub keeps a job that asks for it queued for
+# 24 hours.
 SERVED_RUNNER_LABEL = re.compile(
     r"ubuntu-latest|ubuntu-slim|ubuntu-\d{2}\.\d{2}(-arm)?"
     r"|windows-latest|windows-\d{4}|windows-11-arm"
     r"|macos-latest(-large|-xlarge)?|macos-\d+(-large|-xlarge|-intel|-arm64)?"
-    r"|self-hosted|linux|x64|arm64|.*riscv.*", re.IGNORECASE)
+    r"|self-hosted|linux|.*riscv.*", re.IGNORECASE)
 # How long a job of a fork waits queued, never started, on a label no
 # runner of the fork serves before it is read as cancelled for an
 # unsupported runner (``mark_unserved``).

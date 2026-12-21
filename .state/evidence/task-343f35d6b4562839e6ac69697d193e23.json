@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-21T19:32:23.081825+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-wheels.yml",
+      "pyproject.toml",
+      "README.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-343f35d6b4562839e6ac69697d193e23",
+        "path": ".state/evidence/history-343f35d6b4562839e6ac69697d193e23.json",
+        "sha256": "39a766add60902d4e0f889cf9595e0f4a4bedf71a95534627acd4bf84b78854d"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`chiapos` `2.0.12` has zero runtime Python dependencies in the project graph and all build/test dependencies are pure-Python wheels on public PyPI.\n\nComparison with the checkout (`main` at `254dc99bfc28`): the graph matches `setup.py` and PyPI metadata in showing zero runtime `requires_dist` dependencies, and confirms `2.0.12` has 25 binary wheels (`x86_64`, `aarch64`, `arm64`, `win_amd64`) and zero `riscv64` wheels. Note three omissions/differences in the graph relative to the checkout:\n- Build-time Python requirements in `pyproject.toml` (`setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0`) and test requirement (`pytest`) are not represented as `core:hasDependency` edges; all five are verified pure-Python `py3-none-any` wheels on public PyPI.\n- CMake `FetchContent` C++ dependencies (`pybind11 v2.13.6`, `cxxopts v3.3.1`, `BLAKE3 1.5.0`, `Catch2 v3.5.2`) and vendored `lib/FiniteStateEntropy` are built from source; the optional prebuilt `green_reaper` binary from `Chia-Network/bladebit` `v3.1.0` lacks a `riscv64` build and is disabled via `CP_USE_GREEN_REAPER=0`.\n- `requiresPython` in the graph reflects `2.0.12` (`>=3.7`), whereas `main` updated `setup.py` to `>=3.10, <4` (`#554`) and retired Python 3.10 wheels (`#571`). Also, the graph records zero reverse dependencies, omitting `chia-blockchain`, which depends on `chiapos` per `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-wheels.yml",
+                "pyproject.toml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `ubuntu-24.04-riscv` to the `build-wheels` matrix with `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`, bypass `Chia-Network/actions/setup-python@main` on `riscv64` to avoid `actions/setup-python@v7` failing on `riscv64`, and update `[tool.cibuildwheel.linux]` in `pyproject.toml` so `riscv64` skips `fetch_bladebit_harvester.sh` and builds with `CP_USE_GREEN_REAPER=0`.",
+                  "paths": [
+                    ".github/workflows/build-wheels.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` executes `pytest -v {project}/tests` (`tests/test_python_bindings.py`) automatically for every built `riscv64` wheel inside `build-wheels.yml`; `tests/test_python_bindings.py` does not depend on `green_reaper`.",
+                  "paths": [
+                    ".github/workflows/build-wheels.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `upload` job in `build-wheels.yml` already downloads `pattern: packages-*` and publishes all artifacts to PyPI on `release: [published]`, so uploading `packages-Ubuntu-<py>-RISC-V` integrates `riscv64` wheels into PyPI releases automatically.",
+                  "paths": [
+                    ".github/workflows/build-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds the `cibuildwheel` Linux `before-all` and environment configuration that must guard `aarch64` vs `riscv64` and disable `CP_USE_GREEN_REAPER` on `riscv64`; `setup.py` already respects `CP_USE_GREEN_REAPER` without changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` (`## ci Building`) currently states wheels are built for `Linux (x64 and aarch64)` and can optionally be updated to mention `riscv64`.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native source changes are required: `src/util.hpp`, `src/plotter_disk.hpp`, and `lib/FiniteStateEntropy/` already have portable non-x86_64 fallbacks, `src/prover_disk.hpp` cleanly guards `USE_GREEN_REAPER`, and `chiapos` `2.0.12` already builds and runs on `riscv64` in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--chiapos--105-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--chiapos--105-r0.json",
+            "sha256": "fc96bed33a200d8c65dd0a400752a390c192342aa2fda3ac1389b5aa6e50c909"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `Chia-Network/chiapos`: PyPI `2.0.12` lacks `riscv64` wheels and upstream's old QEMU `build-test-riscv64.yml` workflow was manually disabled on 2025-11-04. Adding native `ubuntu-24.04-riscv` (`manylinux_2_39`) rows to `.github/workflows/build-wheels.yml` (skipping `Chia-Network/actions/setup-python@main` on `riscv64`) and guarding Bladebit `green_reaper` download/enabling in `pyproject.toml` (`CP_USE_GREEN_REAPER=0` on `riscv64`) will build, test, and publish official Python 3.11-3.14 `riscv64` wheels to PyPI with zero extra index dependencies."
+        }
+      ],
+      "requested_at": "2026-12-21T19:32:23.081825+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/chiapos\n\n### Packages\n\nchiapos\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chiapos.yml (cibuildwheel)\n- version analysed: 2.0.12 (no riscv64 wheel on pypi.org)\n- build requirements: `pybind11>=2.10.0`, `setuptools>=42`, `setuptools_scm[toml]>=3.5.0`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "dc28566f2e07a8e4f2dca197c5360d64f0bfa3430e3a492189dfb73510c0ec8e",
+        "id": 6703695192,
+        "number": 105,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/105"
+      }
+    },
+    "contribution_id": "chia-network--chiapos/105",
+    "dedupe_key": "chia-network--chiapos/105@g0.r1:development_patch",
+    "distributions": [
+      "chiapos"
+    ],
+    "expected_head": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/chiapos",
+    "fork_name": "chiapos",
+    "fork_repository_id": 1506036920,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-chia-network--chiapos--105-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 105,
+    "upstream": "Chia-Network/chiapos",
+    "upstream_facing": false,
+    "upstream_repository_id": 246388850
+  },
+  "digests": {
+    "task_id": "343f35d6b4562839e6ac69697d193e2399354ed350e8f22f4e9d8b7511cc4e63"
+  },
+  "evidence_id": "task-343f35d6b4562839e6ac69697d193e23",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "run_id": "50884112200",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task chia-network--chiapos/105@g0.r1:development_patch"
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T18:56:25.186640+00:00",
+  "cause": {
+    "id": "50850005288",
+    "type": "result"
+  },
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "details": {
+    "branch_head": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+    "previous_head": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+    "report_evidence_id": "report-biscuit-auth--biscuit-python--89-r1-50850005288",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50874250165
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

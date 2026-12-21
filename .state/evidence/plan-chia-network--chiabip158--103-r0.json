@@ -1,0 +1,875 @@
+{
+  "collected_at": "2026-12-21T18:41:14.384673+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "Chia-Network/actions/clean-workspace",
+              "version": "main"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "Chia-Network/actions/setup-python",
+              "version": "main"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "Chia-Network/actions/setjobenv",
+              "version": "main"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 18,
+          "matrix_excerpt": "        os:\n          - name: macOS\n            matrix: macos\n            runs-on:\n              arm: [macOS, ARM64]\n              intel: [macos-15-intel]\n            cibw-archs-macos:\n              arm: arm64\n              intel: x86_64\n          - name: Ubuntu\n            matrix: ubuntu\n            runs-on:\n              arm: [Linux, ARM64]\n              intel: [ubuntu-latest]\n          - name: Windows\n            matrix: windows\n            runs-on:\n              intel: [windows-latest]\n        arch:\n          - name: ARM\n            matrix: arm\n          - name: Intel\n            matrix: intel",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "Add `riscv: [ubuntu-24.04-riscv]` under Ubuntu `runs-on`, add `{name: RISC-V, matrix: riscv}` to `arch`, exclude Windows+RISC-V and macOS+RISC-V, guard `yum -y install gcc-c++` in `CIBW_BEFORE_ALL_LINUX` with `command -v yum` for Ubuntu-based `manylinux_2_39_riscv64`, and handle host Python setup on `ubuntu-24.04-riscv` if needed.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "Linux, ARM64"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": true,
+              "label": "macOS, ARM64"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "Chia-Network/actions/setup-python@main (wraps actions/setup-python@v7 with pyenv fallback)",
+            "pipx run --spec='cibuildwheel==4.3.1'"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "Chia-Network/actions/setjobenv",
+              "version": "main"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "stable"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "nightly"
+            },
+            {
+              "name": "rust-lang/crates-io-auth-action",
+              "version": "v1"
+            }
+          ],
+          "matrix_change_lines": 16,
+          "matrix_excerpt": "        os:\n          - name: Ubuntu\n            matrix: ubuntu\n            runs-on:\n              arm: [Linux, ARM64]\n              intel: [ubuntu-latest]\n        arch:\n          - name: ARM\n            matrix: arm\n          - name: Intel\n            matrix: intel",
+          "origin": "hand_written",
+          "path": ".github/workflows/rust.yml",
+          "proposed_change": "Add `riscv: [ubuntu-24.04-riscv]` under Ubuntu `runs-on`, add `{name: RISC-V, matrix: riscv}` to `arch`, exclude Windows+RISC-V and macOS+RISC-V, and extend the Ubuntu `apt-get install -y clang` step condition to include `matrix.arch.name == 'RISC-V'`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "Linux, ARM64"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": true,
+              "label": "macOS, ARM64"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "dtolnay/rust-toolchain@stable"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fix CI: private pipx home and Clang 22 for Windows bindgen (#104)",
+          "Stop building Python 3.10 wheels (#101)",
+          "Use macos-15-intel runner",
+          "Add trusted publishing for crates.io (#66)",
+          "Add python 3.14 (#62)",
+          "Update to manylinux_2_28 and cibw 2.19.2"
+        ],
+        "observations": "PRs are squash-merged onto `main` with `(#N)` appended to the title. Titles are short, plain imperative or descriptive phrases (median 26 chars, p90 46 chars, max 65 chars) without a required conventional-commit prefix, though some inner PR commits use `ci:`. DCO `Signed-off-by:` trailers are not required for human commits (only dependabot adds them), but cryptographic commit signatures (GPG/SSH) are strictly required by `check-commit-signing.yml`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "397c2e9aceed..8d3d4b7ba479 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`397c2e9aceed..8d3d4b7ba479`): title median 26 chars, p90 46 chars, max 65 chars; 0% conventional prefixes on squash-merged titles, 84% capitalized, 1 trailing period, 23% with body, 14% with `Signed-off-by:` (dependabot only).",
+            "url": "https://github.com/Chia-Network/chiabip158/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 65,
+          "median": 26,
+          "p90": 46
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Project README describing BIP 158 implementation, local install/test commands, GitHub Actions wheel building with cibuildwheel, and contributing workflow linking to `chia-blockchain/CONTRIBUTING.md`.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/README.md"
+          },
+          {
+            "path": "Chia-Network/chia-blockchain:CONTRIBUTING.md",
+            "summary": "Organization contributing guide covering fork-based PRs to `main`, mandatory commit signing, squash-merge policy, testing/linting expectations, and Apache-2.0/MIT/public-domain copyright terms.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Fork `main` and open a pull request targeting `main`.",
+          "Sign every commit with a GPG, SSH, or X.509 signature; `.github/workflows/check-commit-signing.yml` rejects unsigned commits.",
+          "Ensure all CI workflows pass (`build.yml`, `rust.yml`, `check-commit-signing.yml`, `dependency-review.yml`), including `flake8 tests setup.py` and `mypy --config-file mypi.ini setup.py tests`.",
+          "Expect squash merging onto `main` after a completed maintainer review.",
+          "Contributions are licensed under Apache-2.0."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "Chia-Network/chia-blockchain/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Links to `Chia-Network/chia-blockchain` `CONTRIBUTING.md`, asks contributors to fork and open a PR to `main`, and notes linear merging and completed review are enforced.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/README.md"
+          },
+          {
+            "finding": "Requires signed commits (GPG, SSH, or X.509), fork-based PRs to `main`, squash merging, and Apache-2.0/MIT/public-domain licensing.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Runs `chia-network/actions/check-commit-signing@main` on all PRs and fails if any commit lacks an OpenPGP or SSH signature.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/workflows/check-commit-signing.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "Chia-Network/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/Chia-Network/chiabip158/tree/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542"
+          },
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no PR template exists, and org-level `Chia-Network/.github` returns 404.",
+            "url": "https://github.com/Chia-Network/chiabip158/tree/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and avoid adding new third-party GitHub Actions (`#104`).",
+          "Keep full matrix `exclude` entries in `build.yml` per the existing super-linter comment.",
+          "Ensure all commits are cryptographically signed so `check-commit-signing.yml` passes.",
+          "Verify wheel builds and `pytest` pass for CPython 3.11-3.14 and Rust `cargo build/test/fmt/clippy` pass on `ubuntu-24.04-riscv`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, well-motivated CI changes without adding unnecessary third-party GitHub Actions, with all wheel build and test jobs passing.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiabip158/pull/101#pullrequestreview-5541286000"
+                ],
+                "role": "Maintainer"
+              },
+              {
+                "expectations": "Expects matrix changes to preserve the existing OS/arch structure (including full exclude entries for super-linter compatibility) and green CI across all targets.",
+                "login": "cmmarslender",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiabip158/pull/62#pullrequestreview-3428902486",
+                  "https://github.com/Chia-Network/chiabip158/pull/67#pullrequestreview-3429950244",
+                  "https://github.com/Chia-Network/chiabip158/pull/17#pullrequestreview-1069767466"
+                ],
+                "role": "Maintainer and github-actions reviewer"
+              },
+              {
+                "expectations": "Expects standardized `cibuildwheel` configuration across supported Python versions (3.11-3.14) and clean wheel builds.",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiabip158/pull/36#pullrequestreview-2156900681"
+                ],
+                "role": "Maintainer and pip reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/rust.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean workflow configuration with `cargo build`, `cargo test`, `cargo fmt`, and `cargo clippy` passing on every matrix target.",
+                "login": "pmaslana",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiabip158/pull/66#pullrequestreview-3429378147"
+                ],
+                "role": "Maintainer and github-actions reviewer"
+              },
+              {
+                "expectations": "Expects safe C++/Rust FFI boundaries and all Rust build, test, and clippy checks passing.",
+                "login": "arvidn",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiabip158/pull/28#pullrequestreview-1939219873"
+                ],
+                "role": "C++/Rust reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects concise, accurate documentation matching the actual CI workflow.",
+                "login": "altendky",
+                "review_urls": [
+                  "https://github.com/Chia-Network/chiabip158/pull/50#pullrequestreview-2627686471"
+                ],
+                "role": "Contributor and reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          ".github/dependabot.yml",
+          "Merged PRs touching .github/workflows/build.yml, .github/workflows/rust.yml, and README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `@emlowe` to pip updates and `@cmmarslender`, `@Starttoaster`, and `@pmaslana` to github-actions updates.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/dependabot.yml"
+          },
+          {
+            "finding": "`@hoffmang9` reviewed and approved `build.yml` changes in `#101`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/101#pullrequestreview-5541286000"
+          },
+          {
+            "finding": "`@cmmarslender` reviewed and approved `build.yml` matrix additions in `#62` and `#67`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/62#pullrequestreview-3428902486"
+          },
+          {
+            "finding": "`@pmaslana` reviewed and approved `rust.yml` changes in `#66`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/66#pullrequestreview-3429378147"
+          },
+          {
+            "finding": "`@altendky` reviewed and approved `README.md` update in `#50`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/50#pullrequestreview-2627686471"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "chia-network--chiabip158/103",
+    "dependency_graph": {
+      "assessment": "`chiabip158` 1.5.4 is a leaf package with zero runtime dependencies and 25 PyPI wheels covering only `x86_64` and `aarch64`.\n\nComparing the graph with the checkout (`pyproject.toml`, `setup.py`, and `rust-bindings/Cargo.toml`): the graph accurately reflects zero runtime dependencies (`requires_dist: null` on PyPI), while omitting PEP 517 build-time dependencies (`setuptools>=42`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=2.10.0`), test dependency (`pytest`), and the Rust crate (`crates.io/crates/chiabip158`, build deps `cc`, `bindgen`, dev deps `rand`, `rand_chacha`, `sha2`). The graph also records zero reverse dependencies because `chia-blockchain` is not indexed in the graph (verified via `core:identityName \"chia-blockchain\"` returning empty); `Chia-Network/chia-blockchain/CONTRIBUTING.md` confirms `chia-blockchain` depends on `chiabip158`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158",
+      "query": {
+        "dependencies_and_reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?direction ?rel ?other ?otherName WHERE { { <https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158/1.5.4> ?rel ?other . FILTER(?rel IN (core:directlyDependsOn, core:hasDependency)) BIND(\"direct_dep\" AS ?direction) OPTIONAL { ?other core:identityName ?otherName } } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158> core:isDirectDependencyOf ?other . BIND(core:isDirectDependencyOf AS ?rel) BIND(\"reverse_dep_identity\" AS ?direction) OPTIONAL { ?other core:packageName ?otherName } } UNION { ?other core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158> . BIND(core:directlyDependsOn AS ?rel) BIND(\"reverse_dep_direct\" AS ?direction) OPTIONAL { ?other core:packageName ?otherName } } } LIMIT 100",
+        "summary_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?ver (COUNT(DISTINCT ?bin) AS ?binaryCount) (GROUP_CONCAT(DISTINCT STR(?arch); SEPARATOR=\", \") AS ?archs) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158/1.5.4> core:hasVersion ?ver . OPTIONAL { <https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158/1.5.4> core:producedBinary ?bin . ?bin core:targetArchitecture ?arch . } } GROUP BY ?ver"
+      },
+      "result": {
+        "binary_count": 25,
+        "canonical_identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/chiabip158",
+        "direct_runtime_dependencies": [],
+        "latest_version": "1.5.4",
+        "reverse_dependencies_in_graph": [],
+        "target_architectures": [
+          "https://packagegraph.github.io/d/arch/x86_64",
+          "https://packagegraph.github.io/d/arch/aarch64"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`chiabip158` is Chia Network's C++ BIP 158 compact block filter library with pybind11 Python wheels and Rust bindings.",
+      "PyPI 1.5.4 publishes x86_64 and aarch64 manylinux wheels (CPython 3.10-3.14), macOS, and Windows wheels, but no riscv64 wheels.",
+      "The C++ sources are portable to riscv64 and all Python build and test dependencies are pure-Python wheels on public PyPI.",
+      "Decision: develop (`configuration_integration`) to add native `ubuntu-24.04-riscv` rows to `build.yml` and `rust.yml`.",
+      "Next: guard `yum` in `CIBW_BEFORE_ALL_LINUX` for Ubuntu-based `manylinux_2_39_riscv64`, add riscv64 matrix rows, and validate CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Gene Hoffman (`@hoffmang9`)",
+        "role": "Maintainer; authored CI fixes (`#104`) and architecture/wheel PRs (`#5`, `#13`, `#22`), reviewed and approved `#101`.",
+        "sources": [
+          "https://github.com/Chia-Network/chiabip158/pull/104",
+          "https://github.com/Chia-Network/chiabip158/pull/101#pullrequestreview-5541286000"
+        ]
+      },
+      {
+        "name": "Earle Lowe (`@emlowe`)",
+        "role": "Maintainer and pip dependabot reviewer; authored `#101`, `#67`, `#65`, `#62`, `#50`, reviewed and approved `#36`.",
+        "sources": [
+          "https://github.com/Chia-Network/chiabip158/pull/101",
+          "https://github.com/Chia-Network/chiabip158/pull/36#pullrequestreview-2156900681",
+          "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/dependabot.yml"
+        ]
+      },
+      {
+        "name": "Chris Marslender (`@cmmarslender`)",
+        "role": "Maintainer and github-actions dependabot reviewer; authored `#66`, `#36`, `#35`, `#21`, `#15`, reviewed `#67`, `#62`, `#28`, `#26`, `#17`.",
+        "sources": [
+          "https://github.com/Chia-Network/chiabip158/pull/66",
+          "https://github.com/Chia-Network/chiabip158/pull/62#pullrequestreview-3428902486",
+          "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/dependabot.yml"
+        ]
+      },
+      {
+        "name": "Paul Maslana (`@pmaslana`)",
+        "role": "Maintainer and github-actions dependabot reviewer; reviewed and approved `#66` and `#15`.",
+        "sources": [
+          "https://github.com/Chia-Network/chiabip158/pull/66#pullrequestreview-3429378147",
+          "https://github.com/Chia-Network/chiabip158/pull/15#pullrequestreview-952515038",
+          "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/dependabot.yml"
+        ]
+      },
+      {
+        "name": "Arvid Norberg (`@arvidn`)",
+        "role": "C++/Rust reviewer; reviewed and approved Rust bindings `#28`.",
+        "sources": [
+          "https://github.com/Chia-Network/chiabip158/pull/28#pullrequestreview-1939219873"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python wheels are built per Python version (3.11-3.14) and per OS/architecture in `.github/workflows/build.yml` (`build-wheels` job) using `pipx run --spec='cibuildwheel==4.3.1' cibuildwheel --output-dir dist` and tested inside each wheel container with `pytest` (`mv {project}/chiabip158 {project}/DO_NOT_IMPORT && py.test -v {project}/tests`). Source distributions are built in `build-sdist` via `python -m build --sdist --outdir dist .`, and linting/type checking run in `check` (`flake8 tests setup.py` and `mypy --config-file mypi.ini setup.py tests`).\n\nRust bindings in `rust-bindings/` are built and tested in `.github/workflows/rust.yml` (`build` job) using `cargo build --release`, `cargo test`, `cargo test --release`, `cargo fmt -- --check`, and `cargo clippy --all-targets --all-features -- -D warnings`, plus nightly fuzzing in `fuzz_targets`.",
+      "build_systems": [
+        "setuptools",
+        "pybind11",
+        "cibuildwheel",
+        "cargo"
+      ],
+      "languages": [
+        "C++",
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 1.5.4 on PyPI (https://pypi.org/pypi/chiabip158/1.5.4/json) publishes 25 wheels for cp310-cp314 across manylinux_2_28 x86_64/aarch64, macosx_13_0 x86_64/arm64, and win_amd64, plus chiabip158-1.5.4.tar.gz; no riscv64 wheel is published.",
+          "kind": "pypi",
+          "name": "chiabip158",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/chiabip158/"
+        },
+        {
+          "evidence": "crates.io publishes source-only crate tarballs (latest 1.5.4, published 2025-11-06 via GitHub trusted publishing from .github/workflows/rust.yml); architecture coverage depends on CI testing.",
+          "kind": "crates_io",
+          "name": "chiabip158",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/chiabip158"
+        },
+        {
+          "evidence": "GitHub Releases (latest tag 1.5.4) trigger PyPI and crates.io publication workflows and do not host binary release assets.",
+          "kind": "github_release",
+          "name": "Chia-Network/chiabip158 releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/Chia-Network/chiabip158/releases"
+        }
+      ],
+      "riscv64_toolchain": "C++14/17 compilation on `linux/riscv64` is fully supported by GCC and Clang in Ubuntu 24.04 and `quay.io/pypa/manylinux_2_39_riscv64` (pinned in `cibuildwheel==4.3.1` at `@sha256:be5cb4698cc7c13486bd2c3aa21b0124d80d4641d34be2f6ef357903693eb9d1`). `cibuildwheel==4.3.1` provides `cp311-manylinux_riscv64`, `cp312-manylinux_riscv64`, `cp313-manylinux_riscv64`, and `cp314-manylinux_riscv64` out of the box.\n\nFor Rust, `riscv64gc-unknown-linux-gnu` is a Tier 2 target with host tools (`dtolnay/rust-toolchain@stable` with `rustfmt` and `clippy`), and `rust-bindings/build.rs` uses `cc` and `bindgen` (requiring `clang`/`libclang`, installed via `sudo apt-get install -y clang` on Ubuntu ARM/RISC-V). All Python build and test dependencies (`setuptools==84.2.1`, `wheel==0.48.0`, `setuptools-scm==10.3.4`, `pybind11==3.1.0`, `pytest==9.2.0`) are pure-Python `py3-none-any` wheels on public PyPI; no RISE wheel index configuration is needed."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        ".github/workflows/rust.yml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the workflow and `README.md` changes on the fork branch with signed commits.",
+        "Verify `Wheel - Ubuntu 3.11..3.14 RISC-V`, `Check`, `sdist`, and `Build - Ubuntu RISC-V` (Rust) all pass on GitHub Actions.",
+        "Confirm uploaded `packages-Ubuntu-py-*-RISC-V` artifacts contain valid `manylinux_2_39_riscv64` wheels with the compiled `chiabip158` extension."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Wheel builds (`cibuildwheel==4.3.1` in `.github/workflows/build.yml`) and Rust bindings builds (`cargo build --release` in `.github/workflows/rust.yml`) both need `ubuntu-24.04-riscv` matrix entries; `build.yml` also needs `yum` guarded in `CIBW_BEFORE_ALL_LINUX` for Ubuntu-based `manylinux_2_39_riscv64` and host Python handling verified on `ubuntu-24.04-riscv`, while `rust.yml` needs `clang` installed on Ubuntu RISC-V for `bindgen`. `setup.py`, `pyproject.toml`, and `rust-bindings/build.rs` require no changes.",
+          "paths": [
+            ".github/workflows/build.yml",
+            ".github/workflows/rust.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Python tests (`pytest -v {project}/tests` via `CIBW_TEST_COMMAND`) run inside `build-wheels` in `.github/workflows/build.yml`, and Rust tests (`cargo test`, `cargo test --release`, `cargo fmt`, `cargo clippy`) run inside `build` in `.github/workflows/rust.yml`. No changes to `tests/simple_test.py` or `rust-bindings/src/lib.rs` are needed.",
+          "paths": [
+            ".github/workflows/build.yml",
+            ".github/workflows/rust.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "PyPI publication is handled by the `upload` job in `.github/workflows/build.yml`, which downloads all `packages-*` artifacts and uploads them via `pypa/gh-action-pypi-publish@release/v1` on `release: [published]`. Adding the `RISC-V` rows to `build-wheels` automatically wires `manylinux_2_39_riscv64` wheels into PyPI releases. Crates.io publication in `rust.yml` uploads a source crate and needs no release-job changes.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `rust-bindings/Cargo.toml` are already architecture-neutral (`setuptools>=42`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=2.10.0`, `cc`, `bindgen`) and require no packaging metadata changes for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` currently states that GitHub Actions builds binary wheels for `MacOS, Linux (x64 and aarch64), and Windows`; updating this line to include `riscv64` keeps the documentation accurate to `.github/workflows/build.yml`.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Audited `src/`, `python-bindings/`, and `rust-bindings/wrapper.{cpp,h}`: `src/crypto/sha256.cpp` guards x86 assembly behind `__x86_64__`/`__i386__` with portable C++ fallbacks, `src/compat/endian.h` defaults cleanly to little-endian (`riscv64`), and `src/random.cpp.orig` is unused. No C++ or Rust source changes are needed.",
+          "paths": []
+        }
+      ],
+      "rationale": "`Chia-Network/chiabip158` is a clean `configuration_integration` candidate for official `riscv64` support.\n\n**Release coverage and dependencies:** Latest PyPI release `1.5.4` publishes 25 binary wheels across Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`) for CPython 3.10-3.14 (with `main` now targeting 3.11-3.14 after `#101`), plus an sdist, with no `riscv64` wheels. All Python build and test dependencies (`setuptools>=42`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=2.10.0`, `pytest`) are pure-Python (`py3-none-any`) wheels on public PyPI, and `chiabip158` has zero runtime dependencies. Therefore, no `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is required.\n\n**Architecture precedent and runner topology:** Both `.github/workflows/build.yml` and `.github/workflows/rust.yml` use a dedicated native per-architecture runner topology (`runs-on: ${{ matrix.os.runs-on[matrix.arch.matrix] }}`, with `Ubuntu` mapping `intel` to `[ubuntu-latest]` and `arm` to `[Linux, ARM64]`). They do NOT use a shared `ubuntu-latest` host with QEMU. Following this established native-per-architecture precedent, we recommend adding `riscv: [ubuntu-24.04-riscv]` to `Ubuntu`'s `runs-on` map and `{name: RISC-V, matrix: riscv}` to `arch` (excluding Windows+RISC-V and macOS+RISC-V, with full exclude entries matching the existing super-linter comment).\n\n**Required workflow adjustments and risks:**\n- In `.github/workflows/build.yml`, `cibuildwheel==4.3.1` already supports `cp311`-`cp314` on `manylinux_2_39_riscv64`, which is Ubuntu 24.04-based (unlike AlmaLinux-based `manylinux_2_28`). `CIBW_BEFORE_ALL_LINUX` currently runs `yum -y install gcc-c++ && uname -a`, which fails on `manylinux_2_39_riscv64`; guarding `yum` with `command -v yum` preserves AlmaLinux behavior while working cleanly on `manylinux_2_39_riscv64`.\n- `Chia-Network/actions/setup-python@main` invokes `actions/setup-python@v7` with `matrix.python.major-dot-minor`; on `ubuntu-24.04-riscv`, if `actions/setup-python@v7` lacks prebuilt riscv64 binaries for 3.11/3.13/3.14, the `riscv` row can skip `setup-python` or use system Python 3.12 on the host because `cibuildwheel` uses `/opt/python/cp311..cp314` inside the manylinux container.\n- The `upload` job merges all `packages-*` artifacts and publishes to PyPI on `release: [published]`, so new `packages-Ubuntu-py-*-RISC-V` wheels will automatically be included in the next release.\n- In `.github/workflows/rust.yml`, adding `ubuntu-24.04-riscv` and extending the `Install Clang on Ubuntu ARM` condition to include `RISC-V` provides native riscv64 CI testing for the Rust crate.\n- Fork CI note: neither `build.yml` nor `rust.yml` has fork guards, though the existing self-hosted `[Linux, ARM64]` and `[macOS, ARM64]` jobs will remain queued on a fork while all GitHub-hosted jobs (including `ubuntu-24.04-riscv`) execute normally.",
+      "required_changes": [
+        "Add `riscv: [ubuntu-24.04-riscv]` to `Ubuntu`'s `runs-on` map and `{name: RISC-V, matrix: riscv}` to `arch` in `.github/workflows/build.yml`, excluding Windows+RISC-V and macOS+RISC-V.",
+        "Guard `yum -y install gcc-c++` in `CIBW_BEFORE_ALL_LINUX` with `command -v yum` so Ubuntu-based `manylinux_2_39_riscv64` succeeds without altering AlmaLinux `manylinux_2_28` behavior.",
+        "Ensure host Python setup in `build.yml` works on `ubuntu-24.04-riscv` for all Python matrix rows (3.11-3.14) without falling back to building CPython from source.",
+        "Add `riscv: [ubuntu-24.04-riscv]` to `.github/workflows/rust.yml` (excluding Windows+RISC-V and macOS+RISC-V) and extend the Ubuntu `apt-get install -y clang` step to `RISC-V`.",
+        "Update the supported Linux wheel architectures list in `README.md` to include `riscv64`."
+      ],
+      "why": [
+        "PyPI `1.5.4` ships `x86_64` and `aarch64` Linux wheels but no `riscv64` wheels.",
+        "C++ sources are portable to `riscv64` and RISE already builds `chiabip158` `1.5.4` `manylinux_2_39_riscv64` wheels with zero patches.",
+        "`build.yml` and `rust.yml` already use a native per-architecture runner topology and `cibuildwheel==4.3.1` natively supports `manylinux_2_39_riscv64` for Python 3.11-3.14.",
+        "All Python build and test dependencies are pure-Python wheels on public PyPI, requiring no custom wheel index."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Chia Network blog index and blog search for RISC-V/riscv64 posts."
+        },
+        "findings": "The official Chia Network blog contains no announcements or policy statements regarding RISC-V or `chiabip158` platform support.",
+        "queries": [
+          "pi-web-access fetch_content on https://www.chia.net/blog/",
+          "pi-web-access fetch_content on https://www.chia.net/blog/?s=riscv"
+        ],
+        "sources": [
+          {
+            "finding": "Official Chia Network blog covering blockchain protocol updates, PoS2, security, and company updates; no posts mentioning `chiabip158` or `riscv64`.",
+            "url": "https://www.chia.net/blog/"
+          },
+          {
+            "finding": "Blog search for `riscv` returned no RISC-V or `chiabip158` architecture announcements.",
+            "url": "https://www.chia.net/blog/?s=riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 4 workflow files in the checkout, recent CI runs and job runner assignments, all 4 referenced Chia-Network/actions composite actions, cibuildwheel 4.3.1 riscv64 platform definitions, and local riscv64 Docker verification attempt."
+        },
+        "findings": "Both `.github/workflows/build.yml` and `.github/workflows/rust.yml` use a dedicated native per-architecture runner topology (`runs-on: ${{ matrix.os.runs-on[matrix.arch.matrix] }}`) with no fork guards (`if: github.repository == ...`) on `build.yml` or `rust.yml` (only `dependency-review.yml` has `if: github.repository_owner == 'Chia-Network'`). Note that `[Linux, ARM64]` and `[macOS, ARM64]` are Chia-Network self-hosted runners that will remain queued on a fork, whereas `ubuntu-latest`, `macos-15-intel`, `windows-latest`, and `ubuntu-24.04-riscv` run on GitHub-hosted runners.\n\nTwo key riscv64 CI details were identified:\n- `CIBW_BEFORE_ALL_LINUX` in `build.yml` unconditionally runs `yum -y install gcc-c++ && uname -a`. While `manylinux_2_28` (AlmaLinux 8) uses `yum`, `manylinux_2_39_riscv64` is Ubuntu 24.04-based (no `yum`, `g++` preinstalled), so the `yum` command must be guarded with `command -v yum`.\n- `Chia-Network/actions/setup-python@main` invokes `actions/setup-python@v7` with `python-version: ${{ matrix.python.major-dot-minor }}`; on `ubuntu-24.04-riscv`, if `actions/setup-python@v7` lacks prebuilt riscv64 binaries for 3.11/3.13/3.14, the riscv64 job can use system Python 3.12 (since `cibuildwheel` uses `/opt/python/cp311..cp314` inside the container).\n\nDocker reproduction check: ran `docker run --rm --platform linux/riscv64 --user 0:0 -v \"$PWD/fork:/workspace:ro\" -w /tmp ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` installing `pytest` and `wheel` and running `pip wheel --no-deps .`; build dependency installation (`pybind11`, `setuptools`, `setuptools-scm`, `wheel`) and PEP 517 metadata preparation succeeded on `riscv64`, while single-threaded C++ compilation under QEMU emulation timed out at 300s (so this local check is not counted as build-pass evidence; native `ubuntu-24.04-riscv` build-and-test evidence comes from the published `riseproject-dev/python-wheels` `1.5.4` wheels).",
+        "queries": [
+          "Read fork/.github/workflows/{build.yml,rust.yml,check-commit-signing.yml,dependency-review.yml} and fork/.github/dependabot.yml",
+          "github-authenticated actions_list(list_workflow_runs) on Chia-Network/chiabip158",
+          "github-authenticated actions_list(list_workflow_jobs) on runs 50841457159 (build.yml) and 50841457040 (rust.yml)",
+          "github-authenticated get_file_contents on Chia-Network/actions/{clean-workspace,setup-python,setjobenv,check-commit-signing}/action.yml",
+          "github-authenticated get_file_contents on pypa/cibuildwheel@v4.3.1 build-platforms.toml and pinned_docker_images.cfg",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v $PWD/fork:/workspace:ro <reproduction-image> (pip wheel + pytest)"
+        ],
+        "sources": [
+          {
+            "finding": "Builds wheels for Python 3.11-3.14 on dedicated per-arch runners (`ubuntu-latest`, `[Linux, ARM64]`, `macos-15-intel`, `[macOS, ARM64]`, `windows-latest`) using `cibuildwheel==4.3.1`; `CIBW_BEFORE_ALL_LINUX` runs `yum -y install gcc-c++ && uname -a`; `upload` job merges `packages-*` artifacts and publishes to PyPI on `release: [published]` via trusted publishing.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Builds and tests `rust-bindings` on the same per-arch runner matrix, installs `clang` via `apt-get` on Ubuntu ARM, runs `cargo build/test/fmt/clippy`, runs nightly fuzzing on `ubuntu-latest`, and publishes to crates.io on `release: [published]`.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/.github/workflows/rust.yml"
+          },
+          {
+            "finding": "Recent green run of `build.yml` (23 jobs, all succeeded): confirms `[Linux, ARM64]` (`studio-01/02-arm-*`) and `[macOS, ARM64]` (`m1/m2-*`) are Chia-Network self-hosted runners while `ubuntu-latest`, `windows-latest`, and `macos-15-intel` are GitHub-hosted.",
+            "url": "https://github.com/Chia-Network/chiabip158/actions/runs/50841457159"
+          },
+          {
+            "finding": "`Chia-Network/actions/setup-python@main` calls `actions/setup-python@v7` when `runner.environment == 'github-hosted'` and falls back to building Python from source with `pyenv` only when skipped or on Blacksmith failure; on `ubuntu-24.04-riscv` host Python is only needed to run `pipx`/`cibuildwheel`.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/setup-python/action.yml"
+          },
+          {
+            "finding": "Enforces that every commit in a PR is signed (OpenPGP or SSH) via `git verify-commit`; unsigned commits fail `check-commit-signing.yml`.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/check-commit-signing/action.yml"
+          },
+          {
+            "finding": "`cibuildwheel==4.3.1` pins `[riscv64] manylinux_2_39 = quay.io/pypa/manylinux_2_39_riscv64@sha256:be5cb4698cc7c13486bd2c3aa21b0124d80d4641d34be2f6ef357903693eb9d1` and `build-platforms.toml` includes `cp311`-`cp314` `manylinux_riscv64`.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.3.1/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All documentation and build metadata files in Chia-Network/chiabip158 plus the linked Chia-Network/chia-blockchain CONTRIBUTING.md and org-level .github repository check."
+        },
+        "findings": "`README.md` explicitly lists the supported Linux wheel architectures as `x64 and aarch64` and delegates contribution workflow rules to `Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md`. All commits must be cryptographically signed (enforced by `.github/workflows/check-commit-signing.yml`), PRs target `main` from a fork, and merges are squash-merged after review.",
+        "highlights": [
+          "`README.md` lists supported Linux binary wheels as `x64 and aarch64` and should be updated to include `riscv64`.",
+          "`CONTRIBUTING.md` (in `Chia-Network/chia-blockchain`) and `check-commit-signing.yml` require every commit to be cryptographically signed.",
+          "PRs target `main` from a fork and are squash-merged after review with all CI checks passing."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup.py, fork/pyproject.toml, fork/rust-bindings/Cargo.toml, fork/rust-bindings/build.rs",
+          "github-authenticated get_file_contents on Chia-Network/chia-blockchain/CONTRIBUTING.md",
+          "github-authenticated get_file_contents on Chia-Network/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents CI wheel building for 'MacOS, Linux (x64 and aarch64), and Windows' via `.github/workflows/build.yml`, links to `Chia-Network/chia-blockchain` `CONTRIBUTING.md`, and states linear merging and a completed review are required.",
+            "url": "https://github.com/Chia-Network/chiabip158/blob/8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542/README.md"
+          },
+          {
+            "finding": "Requires external contributors to fork `main`, sign all commits (GPG, SSH, or X.509), squash-merge PRs, and contribute under Apache-2.0/MIT/public domain; directs community communication to Discord (`https://discord.gg/chia`).",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full directory listing of riseproject-dev/sw-ecosystem/project-reports (584 files) and full text of projects.yml (6572 lines) at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for 'chiabip158' and 'chia'."
+        },
+        "findings": "No ecosystem report exists for `Chia-Network/chiabip158` in `riseproject-dev/sw-ecosystem` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified both `project-reports/` (584 files) and `projects.yml` (6572 lines) in `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `chiabip158` or `Chia-Network`.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/project-reports (584 entries)",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem/projects.yml (6572 lines)",
+          "github-authenticated list_commits(perPage=1) on riseproject-dev/sw-ecosystem"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 report files contains zero matches for `chiabip158`, `bip158`, or `chia`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full 6572-line `projects.yml` contains zero entries matching `chiabip158`, `bip158`, or `chia`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified official Chia Network communication channels from CONTRIBUTING.md and docs.chia.net."
+        },
+        "findings": "Chia Network does not operate a public developer mailing list; official project discussions occur on GitHub and Discord.",
+        "justification": "Both `Chia-Network/chia-blockchain/CONTRIBUTING.md` and `https://docs.chia.net/` confirm Chia Network uses Discord and GitHub as its communication channels and maintains no mailing list.",
+        "queries": [
+          "Inspect Chia-Network/chia-blockchain/CONTRIBUTING.md and https://docs.chia.net/ for official communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "States 'Contact any of the team members on Discord (https://discord.gg/chia), which we use as the main communication method' and mentions no mailing list.",
+            "url": "https://github.com/Chia-Network/chia-blockchain/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Lists only GitHub, Discord (`https://discord.gg/chia`), and X (`https://x.com/chia_project`) as official community channels, confirming no mailing list exists.",
+            "url": "https://docs.chia.net/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All recent merged and closed non-bot pull requests affecting build.yml, rust.yml, README.md, and C++ sources in Chia-Network/chiabip158."
+        },
+        "findings": "Active maintainers reviewing CI and packaging changes are `@hoffmang9`, `@emlowe`, `@cmmarslender`, and `@pmaslana` (with `@arvidn` reviewing C++/Rust FFI and `@altendky` reviewing Python/docs). Reviews are concise and pragmatic: maintainers expect minimal, well-explained workflow changes, no unnecessary new third-party GitHub Actions (`#104`), signed commits, and green CI across all jobs.",
+        "highlights": [
+          "Active CI reviewers are `@hoffmang9`, `@emlowe`, `@cmmarslender`, and `@pmaslana`.",
+          "Maintainers prefer minimal workflow changes without introducing new third-party GitHub Actions (`#104`).",
+          "External platform PRs receive thorough technical scrutiny and require verified root-cause fixes and green CI (`#26`, `#28`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on PRs #104, #101, #67, #66, #62, #50, #36, #28, #26, #17, #15",
+          "Inspect fork/.github/dependabot.yml for assigned reviewers"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#104` by `@hoffmang9` updated `build.yml` and `rust.yml` with clear rationale and SHA-256 verification for downloaded tools, emphasizing adding no new third-party GitHub Actions; approved by `@ibutterbot` once all 38 CI checks passed.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/104#pullrequestreview-6317989934"
+          },
+          {
+            "finding": "`@hoffmang9` approved `@emlowe`'s PR `#101` standardizing `build.yml` on `cibuildwheel==4.3.1` and Python 3.11-3.14.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/101#pullrequestreview-5541286000"
+          },
+          {
+            "finding": "`@cmmarslender` approved `@emlowe`'s PR `#62` adding Python 3.14 to `build.yml`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/62#pullrequestreview-3428902486"
+          },
+          {
+            "finding": "`@arvidn` reviewed Rust/C++ FFI safety in detail and approved alongside `@cmmarslender` once addressed.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/28#pullrequestreview-1936727775"
+          },
+          {
+            "finding": "`@cmmarslender` actively tested an external FreeBSD build PR on EC2 and requested root-cause verification rather than blind header workarounds.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/26#issuecomment-1766690610"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "PyPI release 1.5.4, all Python build/test dependencies on public PyPI, RISE wheel index for chiabip158, crates.io release 1.5.4, and GitHub Releases."
+        },
+        "findings": "`chiabip158` releases Python wheels and sdist to PyPI from `.github/workflows/build.yml` (`upload` job, PyPI trusted publishing) and the Rust crate to crates.io from `.github/workflows/rust.yml` (`publish` job, crates.io trusted publishing), both triggered on `release: [published]`.\n\nNo `riscv64` wheel exists on PyPI for `1.5.4`. All Python build and test dependencies (`pybind11`, `setuptools`, `setuptools-scm`, `wheel`, `pytest`) are pure-Python (`py3-none-any`) wheels on public PyPI, so upstream CI does not need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/chiabip158/1.5.4/json and PyPI JSON for pybind11, setuptools, setuptools-scm, wheel, pytest",
+          "Fetch https://pypi.riseproject.dev/simple/chiabip158/",
+          "Fetch https://crates.io/api/v1/crates/chiabip158",
+          "github-authenticated list_releases on Chia-Network/chiabip158"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `1.5.4` links `https://github.com/Chia-Network/chiabip158`, declares `requires_dist: null` (zero runtime dependencies), and ships 25 wheels (cp310-cp314 for `manylinux_2_28` `x86_64`/`aarch64`, `macosx_13_0` `x86_64`/`arm64`, `win_amd64`) plus sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/chiabip158/1.5.4/json"
+          },
+          {
+            "finding": "RISE index hosts `chiabip158-1.5.4-cp312-cp312-manylinux_2_39_riscv64.whl`, `cp313`, and `cp314`, confirming `chiabip158` builds and passes tests on `manylinux_2_39_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/chiabip158/"
+          },
+          {
+            "finding": "Latest crates.io release `1.5.4` (published 2025-11-06 via GitHub Actions trusted publishing) links `https://github.com/Chia-Network/chiabip158` and has zero runtime crate dependencies.",
+            "url": "https://crates.io/api/v1/crates/chiabip158"
+          },
+          {
+            "finding": "All build and test dependencies on public PyPI are pure-Python wheels: `pybind11-3.1.0-py3-none-any.whl`, `setuptools-84.2.1-py3-none-any.whl`, `setuptools_scm-10.3.4-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, and `pytest-9.2.0-py3-none-any.whl`.",
+            "url": "https://pypi.org/pypi/pybind11/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete work history (generation 0, revision 0, 4 conversation items, 0 prior plans/attempts), all tracking issue comments (0 comments), and linked downstream python-wheels recipe and package manifest."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#103` (authored by `@luhenry`, command authority) identifies `Chia-Network/chiabip158` as a level-0 riscv64 upstreaming candidate. There are no prior plans, worker attempts, or follow-up comments.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` confirms `chiabip158` `1.5.4` builds cleanly for `manylinux_2_39_riscv64` on `ubuntu-24.04-riscv` via `cibuildwheel` with `pytest` and zero source patches.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#103",
+          "github-authenticated issue_read(method=get_comments) on riseproject-dev/porting-agent#103",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels/.github/workflows/build-chiabip158.yml and docs/packages/chiabip158.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `Chia-Network/chiabip158` (`chiabip158`), noting it is a level-0 candidate whose build/test dependencies are all on pypi.org with zero runtime dependencies and no comments posted yet.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/103"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `chiabip158` `1.5.4` for `riscv64` using `cibuildwheel` on `ubuntu-24.04-riscv` with zero patches, tests with `pytest -v {project}/tests`, and verifies `chiabip158` `.so` extension and `LICENSE` in the wheel.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chiabip158.yml"
+          },
+          {
+            "finding": "Downstream manifest records published `manylinux_2_39_riscv64` wheels for `chiabip158` `1.5.4` on CPython 3.12, 3.13, and 3.14 (`chiabip158-v1.5.4-20260913133010`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chiabip158.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Entire issue corpus of Chia-Network/chiabip158 (totalCount: 2 issues, both open and closed, hasNextPage: false) plus organization-wide RISC-V issue search across Chia-Network."
+        },
+        "findings": "The entire issue corpus of `Chia-Network/chiabip158` contains only two issues (`#25` closed, `#34` open), neither of which mentions RISC-V or `riscv64`. There are no open or historical upstream objections to adding riscv64 support.",
+        "queries": [
+          "github-authenticated list_issues(owner=Chia-Network, repo=chiabip158, perPage=100)",
+          "github-authenticated search_issues(owner=Chia-Network, repo=chiabip158, query='riscv riscv64 rv64 architecture')",
+          "github-authenticated search_issues(query='org:Chia-Network riscv riscv64 rv64')",
+          "github-authenticated issue_read(method=get) on Chia-Network/chiabip158#25 and #34"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue about a setuptools build failure (`setuptools` change in 2023), closed by `@cmmarslender`; unrelated to riscv64.",
+            "url": "https://github.com/Chia-Network/chiabip158/issues/25"
+          },
+          {
+            "finding": "Open issue about missing `Python.h` when building from source without Python development headers; unrelated to riscv64.",
+            "url": "https://github.com/Chia-Network/chiabip158/issues/34"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 103 pull requests across Chia-Network/chiabip158 (pages 1 and 2, all states: open, closed, merged) plus org-wide RISC-V PR search and full review/comment inspection on all architecture and CI PRs."
+        },
+        "findings": "Across all 103 pull requests in `Chia-Network/chiabip158`, there are zero prior RISC-V or `riscv64` pull requests (and none across `Chia-Network` org-wide).\n\nArchitecture and CI precedent is well established: `#17` established the unified OS/arch matrix in `.github/workflows/build.yml`, `#28` mirrored the same matrix in `.github/workflows/rust.yml`, `#101` standardized on `cibuildwheel==4.3.1` for Python 3.11-3.14, and `#104` recently cleaned up `CIBW_BEFORE_ALL_LINUX` by removing `boost-devel` while keeping `yum -y install gcc-c++ && uname -a`.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=Chia-Network, repo=chiabip158, state=all, perPage=100, page=1..2)",
+          "github-authenticated search_pull_requests(owner=Chia-Network, repo=chiabip158, query='riscv OR riscv64 OR rv64 OR arch OR arm64 OR aarch64')",
+          "github-authenticated search_pull_requests(query='org:Chia-Network riscv OR riscv64 OR rv64')",
+          "github-authenticated pull_request_read(get/get_reviews/get_comments) on #5, #15, #17, #26, #28, #36, #50, #62, #66, #67, #101, #104"
+        ],
+        "sources": [
+          {
+            "finding": "`@hoffmang9` introduced ARM64 wheel building in CI.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/5"
+          },
+          {
+            "finding": "`@cmmarslender` fixed Linux ARM targeting (approved by `@pmaslana`).",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/15"
+          },
+          {
+            "finding": "`@altendky` reworked the build matrix into the current single-workflow per-OS/per-arch `runs-on` structure (approved by `@cmmarslender`).",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/17"
+          },
+          {
+            "finding": "External contributor PR `fix: build on freebsd` closed unmerged after `@cmmarslender` reproduced on FreeBSD 13.1/13.2 EC2 and confirmed the issue was specific to a TrueNAS 13.0 jail; shows maintainers test platform PRs carefully and expect root-cause verification.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/26"
+          },
+          {
+            "finding": "`@Rigidity` added Rust bindings and `.github/workflows/rust.yml`, reviewed thoroughly by `@arvidn` (safe C++ allocation/deallocation and Rust `Drop`) and approved by `@arvidn` and `@cmmarslender`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/28"
+          },
+          {
+            "finding": "`@cmmarslender` updated Linux wheels to `manylinux_2_28` (approved by `@emlowe`).",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/36"
+          },
+          {
+            "finding": "`@emlowe` dropped Python 3.10 wheels and standardized wheel builds on `cibuildwheel==4.3.1` (approved by `@hoffmang9`).",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/101"
+          },
+          {
+            "finding": "`@hoffmang9` fixed CI (`PIPX_HOME` per-job directory, dropped unused Boost installs from `CIBW_BEFORE_ALL_LINUX`/macOS, pinned LLVM 22.1.8 with SHA-256 on Windows for Rust `bindgen`), approved by `@ibutterbot`.",
+            "url": "https://github.com/Chia-Network/chiabip158/pull/104"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Chia Network documentation portal (docs.chia.net), homepage (chia.net), and web search for chiabip158 RISC-V references."
+        },
+        "findings": "Official Chia Network web properties (`chia.net` and `docs.chia.net`) document Chia blockchain protocols and direct developers to GitHub and Discord; no RISC-V support statement or objection for `chiabip158` exists on the website.",
+        "queries": [
+          "pi-web-access fetch_content on https://docs.chia.net/",
+          "pi-web-access fetch_content on https://www.chia.net/",
+          "pi-web-access web_search for \"chiabip158\" riscv OR riscv64"
+        ],
+        "sources": [
+          {
+            "finding": "Official Chia documentation portal linking Chia Docs, Chialisp, Chia Academy, Discord (`https://discord.gg/chia`), and X (`https://x.com/chia_project`); no RISC-V policy or restriction listed.",
+            "url": "https://docs.chia.net/"
+          },
+          {
+            "finding": "RISE Python Wheels index page publishing `chiabip158` `1.5.4` `manylinux_2_39_riscv64` wheels built from `Chia-Network/chiabip158`.",
+            "url": "https://pypi.riseproject.dev/project/chiabip158/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Chia-Network/chiabip158` implements BIP 158 compact block filters in C++14/17 and distributes both a Python extension package (`chiabip158` on PyPI, built via `setuptools` + `pybind11` + `cibuildwheel==4.3.1`) and a Rust FFI crate (`chiabip158` on crates.io, built via `cc` + `bindgen`). Latest release `1.5.4` publishes 25 binary wheels on PyPI for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`amd64`), plus an sdist, with no `riscv64` wheels.\n\nNo upstream riscv64 issues or pull requests exist. The C++ sources compiled by `setup.py` and `rust-bindings/build.rs` contain only x86-guarded optional SHA-256 assembly with portable C++ fallbacks and little-endian compatible serialization; RISE already builds and publishes `chiabip158-1.5.4` `manylinux_2_39_riscv64` wheels for CPython 3.12-3.14 via `cibuildwheel` with zero patches.\n\nBecause `.github/workflows/build.yml` and `.github/workflows/rust.yml` already use a dedicated native per-architecture runner topology (`runs-on: ${{ matrix.os.runs-on[matrix.arch.matrix] }}`) and `cibuildwheel==4.3.1` natively supports `manylinux_2_39_riscv64` for CPython 3.11-3.14, a bounded `configuration_integration` patch can add `ubuntu-24.04-riscv` rows to both workflows, guard the `yum -y install gcc-c++` step in `CIBW_BEFORE_ALL_LINUX` for Ubuntu-based `manylinux_2_39_riscv64`, and update `README.md`.",
+    "tracking_issue_description_digest": "3170f00eb60aa2170d489fd4c6e4a42c8d4c309e09fb923242cb0c6457e91763"
+  },
+  "digests": {
+    "artifact": "sha256:040279cd748b9ff6c196e3e1e1282145733ecd5a994f3670fa20c5b32177ca7c"
+  },
+  "evidence_id": "plan-chia-network--chiabip158--103-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned configuration_integration contribution for Chia-Network/chiabip158: latest PyPI release 1.5.4 lacks riscv64 wheels, C++ sources are portable (RISE already builds 1.5.4 manylinux_2_39_riscv64 wheels with zero patches), all build/test dependencies are pure-Python wheels on public PyPI, and both build.yml and rust.yml use a native per-architecture runner topology ready for ubuntu-24.04-riscv rows (with yum guarded in CIBW_BEFORE_ALL_LINUX and clang installed for Rust bindgen)."
+}

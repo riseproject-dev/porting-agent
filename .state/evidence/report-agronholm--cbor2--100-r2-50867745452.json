@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-21T18:56:25.186640+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "artifact": {
+      "artifact_id": 17468309103,
+      "run_id": "50867745452"
+    },
+    "changed_files": [],
+    "head_after": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+    "head_before": "b180b31b7b5ccb139dffe704c48acb4c8820ebe2",
+    "patch": {
+      "base": "b180b31b7b5ccb139dffe704c48acb4c8820ebe2",
+      "head": "5d0e9b53c03aae63590bb3221ba1afe4f76b1f50",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cbor2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 79ff199379c1 removes both macos-latest include rows (3.11, 3.15) after no_runner cancellation in run 50854121702. Commit 5d0e9b53c03a removes only windows-latest 3.11 after confirming the same job fails at step 5 ('Install the project and its dependencies and run pytest') in upstream master run 49174210322 while windows-latest 3.15 passes.",
+          "evidence": "Fork run https://github.com/riseproject-upstreaming/cbor2/actions/runs/50854121702; upstream run https://github.com/agronholm/cbor2/actions/runs/49174210322 (job 151271830252); YAML check passed; linux/riscv64 pytest 606 passed (exit 0, log sha256 e63ecf5bd2395ab64bac73096cb3833e9ced093bac6baf5ad0d0520945ffa213); 3/3 reviewers OK/OK with notes.",
+          "lesson": "Separating no_runner macOS disabling and upstream-failing job disabling into distinct {debug} commits keeps fork CI repairs clean and strictly compliant with Rule 3.",
+          "outcome": "adopted",
+          "title": "Two fork-only {debug} commits in .github/workflows/test.yml per Rule 3"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose both failures in fork CI run 50854121702 (.github/workflows/test.yml) and compare against upstream master CI",
+          "why": "Determine whether failures were caused by the series or qualify for Rule 3 fork-only {debug} disabling (no_runner and already-failing-upstream)."
+        },
+        {
+          "what": "Append two separate {debug} commits to .github/workflows/test.yml disabling macos-latest rows and the windows-latest 3.11 row",
+          "why": "Rule 3 requires one {debug} commit disabling all macos-* rows on no_runner cancellation and one {debug} commit disabling only the job that already fails at the same step on upstream master."
+        },
+        {
+          "what": "Reproduce build and full test suite in the pinned linux/riscv64 image and run the 3-reviewer independent review loop",
+          "why": "Confirm riscv64 build/test health on the repaired head and validate the committed series before delivery."
+        }
+      ],
+      "contribution_id": "agronholm--cbor2/100",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Ubuntu 24.04 default pip 24.0 does not support --group (log sha256 64567006eb6d5dda44e95cd673f593d8d05c07f1d2433e4e4151f488bf667189). Upgrading pip with pip install -U pip resolved it and all 606 tests passed (exit 0).",
+          "what": "Initial pip install --group test . in Ubuntu 24.04 riscv64 venv exited 2"
+        }
+      ],
+      "history_digest": "bf6cdf6a75d25a3a1b33fbfd69392ad5c278b11cd23f7c3c793a22abb5939434",
+      "open_items": [
+        "Observe GitHub Actions fork PR CI for .github/workflows/test.yml after the two {debug} commits are pushed.",
+        "Note: .github/workflows/publish.yml is currently state 'disabled_manually' on riseproject-upstreaming/cbor2 (since 2026-12-21T17:07:40Z); if later enabled on the fork, its macos-latest row may also hit no_runner."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/publish.yml:44-45 still lists os: macos-latest, which could hit no_runner if publish.yml is enabled on the fork.",
+            "resolution": "Deferred: publish.yml is disabled_manually on the fork and did not fail in reason_ids; Rule 3 scopes no_runner disabling to the cancelled workflow.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "publish.yml retains macos-latest matrix row"
+          }
+        ],
+        "round_digests": [
+          "db18bcf59b1546ceb875537bfa7c2def6588c5812ab4b55dcd554a52c5b67845"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series.mbox (sha256 db18bcf59b1546ceb875537bfa7c2def6588c5812ab4b55dcd554a52c5b67845). Reviewers 1 and 3 returned OK with no findings; Reviewer 2 returned OK with one deferred P2 note on publish.yml. Loop stopped with optional_only and no post-review edits."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI failures in .github/workflows/test.yml run 50854121702 by appending two separate {debug} commits per Rule 3: disabling all macos-latest matrix rows (cancelled with cause no_runner) and disabling the upstream-failing test (windows-latest, 3.11) matrix row (reproduces in upstream master run 49174210322). Verified full build and 606 pytest tests on linux/riscv64 and passed a 3-reviewer independent review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 architecture and toolchain check in pinned image",
+          "evidence": "exit 0, uname -m = riscv64, Python 3.12.3, rustc 1.100.1, log sha256 2f94d26e0ffb04b5db29ea0796fe50714a0b8bc5e32e55805912a1574259859b",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build with RUSTFLAGS='--deny warnings' and pytest -v tests",
+          "evidence": "exit 0, 606 passed in 124.67s, log sha256 e63ecf5bd2395ab64bac73096cb3833e9ced093bac6baf5ad0d0520945ffa213",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix check on .github/workflows/test.yml",
+          "evidence": "yaml.safe_load parsed cleanly; matrix include contains only windows-latest 3.15 alongside ubuntu-latest 3.11-3.15, 3.15t, pypy-3.11",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "agronholm--cbor2/100@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:01:25.039136+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50867745452"
+    }
+  },
+  "digests": {
+    "report": "cf78724391fc10c9c808fe1c2c3af1542d0f6d88b7757663061d8d5b551a18bc"
+  },
+  "evidence_id": "report-agronholm--cbor2--100-r2-50867745452",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI failures in .github/workflows/test.yml run 50854121702 by appending two separate {debug} commits per Rule 3: disabling all macos-latest matrix rows (cancelled with cause no_runner) and disabling the upstream-failing test (windows-latest, 3.11) matrix row (reproduces in upstream master run 49174210322). Verified full build and 606 pytest tests on linux/riscv64 and passed a 3-reviewer independent review loop."
+}

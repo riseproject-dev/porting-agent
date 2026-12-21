@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-21T19:13:57.671461+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17469969794,
+      "run_id": "50867754324"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "patch adds forbidden workflow content",
+      "stage": "worker_gate"
+    },
+    "head_after": "7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e",
+    "head_before": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",
+    "patch": {
+      "base": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",
+      "head": "7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cheetah3"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Queried conda-forge/linux-riscv64/repodata.json directly inside the riscv64 container before choosing distro and not_in_riscv64.",
+          "evidence": "repodata.json showed only Python 3.14 and 3.15 exist for linux-riscv64 and both depend on __glibc >=2.39,<3.0.a0 (Ubuntu 24.04, not 22.04).",
+          "lesson": "Always query conda-forge repodata for linux-riscv64; using ubuntu24.04 and restricting not_in_riscv64 to 3.14 and 3.15 prevents UnsatisfiableError on CI.",
+          "outcome": "adopted",
+          "title": "Verify conda-forge linux-riscv64 Python availability and glibc constraint"
+        },
+        {
+          "description": "Tested Miniforge3 Python 3.15 with Ubuntu 24.04 system /usr/bin/gcc (13.3.0).",
+          "evidence": "repro-py315.log (sha256 08367dbf57eedb83ce53d888ac7869a48a87b76039f42827fc21cd9bec6140dd, exit 2): gcc rejected -mno-omit-leaf-frame-pointer from conda-forge Python 3.15 sysconfig, causing pure-Python fallback.",
+          "lesson": "Install gcc_linux-riscv64 in the conda environment so the compiler matches conda-forge Python 3.15 flags.",
+          "outcome": "failed",
+          "title": "Build Python 3.15 riscv64 extension with Ubuntu 24.04 system GCC 13"
+        },
+        {
+          "description": "Installed gcc_linux-riscv64 alongside python=$PY_VER in conda, ran devscripts/CI/ghactions-release with NO_UPLOAD=1, installed the repaired wheel, asserted Cheetah.NameMapper.C_VERSION, and ran python -m unittest Cheetah.Tests.NameMapper plus test_abs_import.py from platlib.",
+          "evidence": "repro-py315-gcc.log (sha256 d4fdc7508ac65ac7926558a431c19f37c1eedd440aec4caa8b757a369e56cf94, exit 0) produced manylinux_2_31_riscv64 wheel on Python 3.15; repro-py312-unittest.log (sha256 7e92183144e28087fa786dc98b50befd7272d996a3a975c6d20c7b8ae794d2cf, exit 0) ran 595 NameMapper tests OK in 1.073s.",
+          "lesson": "Cheetah/Tests/NameMapper.py has no __main__ block so it must be run via python -m unittest Cheetah.Tests.NameMapper.",
+          "outcome": "adopted",
+          "title": "Use conda-forge gcc_linux-riscv64 + unittest Cheetah.Tests.NameMapper"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Updated devscripts/CI/ghactions-release to install auditwheel>=6 on riscv64 and support NO_UPLOAD=1.",
+          "why": "auditwheel<5.2 has no riscv64 manylinux policy, and skipping twine inside the riscv64 container avoids needing cryptography/cffi wheels on public PyPI."
+        },
+        {
+          "what": "Added Linux/riscv64 build/test and host-side tag upload steps to .github/workflows/test-publish.yaml and a CI: bullet to docs/news.rst.",
+          "why": "Follows the upstream Linux/aarch64 topology (uraimo/run-on-arch-action@v3 + Miniforge3) while exercising riscv64 wheel builds and tests on PRs and publishing on tags."
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "repro-py315.log sha256 08367dbf57eedb83ce53d888ac7869a48a87b76039f42827fc21cd9bec6140dd, exit 2. Resolved by installing gcc_linux-riscv64 in the conda environment.",
+          "what": "Python 3.15 extension compilation failed with Ubuntu 24.04 system GCC 13 (-mno-omit-leaf-frame-pointer unrecognized)."
+        }
+      ],
+      "history_digest": "7a6417542e5ea52b6bf707378567ab6beff2d70184e6dfd8190e20a40f5bed0f",
+      "open_items": [
+        "Observe fork PR CI once pushed to verify uraimo/run-on-arch-action@v3 (ubuntu24.04) succeeds on GitHub Actions for Python 3.14 and 3.15."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Cheetah/Tests/NameMapper.py defines unittest.TestCase subclasses without an if __name__ == '__main__' runner, so running it directly exited 0 without testing Cheetah._namemapper.",
+            "resolution": "Updated .github/workflows/test-publish.yaml to assert Cheetah.NameMapper.C_VERSION and run python -m unittest Cheetah.Tests.NameMapper; verified 595 tests run and pass in riscv64 Docker and confirmed closed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "NameMapper.py invoked as script executed zero tests"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Wheels containing the compiled Cheetah._namemapper C extension are platform-specific and install into platlib rather than purelib.",
+            "resolution": "Changed sysconfig.get_paths()['purelib'] to sysconfig.get_paths()['platlib'] in .github/workflows/test-publish.yaml; confirmed closed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "SITE_DIR queried purelib instead of platlib"
+          }
+        ],
+        "round_digests": [
+          "53248cea71bba02673823ef148bdd461a028e5381ea100205852f0fc41c1b5a2",
+          "bee5a544b141c85c1032ab05e43f08810cafe6a82210df77f817e4a8de52cb6b"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh read-only reviewers per round. Round 1 flagged P0 (NameMapper.py no-op script invocation) and P2 (purelib vs platlib). Both were fixed, re-validated in riscv64 Docker (595 tests OK), and confirmed closed with 3/3 OK verdicts and zero remaining findings in Round 2."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux/riscv64 wheel building, testing, and tag publishing support across devscripts/CI/ghactions-release, .github/workflows/test-publish.yaml, and docs/news.rst following the Linux/aarch64 uraimo/run-on-arch-action@v3 + Miniforge3 precedent. Verified manylinux_2_31_riscv64 wheel builds, C_VERSION assertion, and 595 NameMapper unit tests in ubuntu-24.04-riscv Docker; 2-round review loop finished clean.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "POSIX shell syntax check on devscripts/CI/ghactions-release",
+          "evidence": "sh -n fork/devscripts/CI/ghactions-release exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "YAML parse check on .github/workflows/test-publish.yaml",
+          "evidence": "yaml.safe_load exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker build, auditwheel repair, C_VERSION assertion, and 595 NameMapper unit tests (Python 3.12)",
+          "evidence": "exit 0, log sha256 7e92183144e28087fa786dc98b50befd7272d996a3a975c6d20c7b8ae794d2cf, repaired to manylinux_2_31_riscv64, Ran 595 tests in 1.073s OK",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker Miniforge3 Python 3.15 + gcc_linux-riscv64 build and auditwheel repair",
+          "evidence": "exit 0, log sha256 d4fdc7508ac65ac7926558a431c19f37c1eedd440aec4caa8b757a369e56cf94, repaired to cp315-cp315-manylinux_2_31_riscv64.whl",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/cheetah3 riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_patch",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:01:25.039136+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50867754324"
+    }
+  },
+  "digests": {
+    "report": "1be8a0f3e612e025cc8f93eb41d76e82991b4a346b3a13d7d8c74301f7d7b75f"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r1-50867754324",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux/riscv64 wheel building, testing, and tag publishing support across devscripts/CI/ghactions-release, .github/workflows/test-publish.yaml, and docs/news.rst following the Linux/aarch64 uraimo/run-on-arch-action@v3 + Miniforge3 precedent. Verified manylinux_2_31_riscv64 wheel builds, C_VERSION assertion, and 595 NameMapper unit tests in ubuntu-24.04-riscv Docker; 2-round review loop finished clean."
+}

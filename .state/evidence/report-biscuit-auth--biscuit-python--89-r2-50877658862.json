@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-21T19:32:23.081825+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "artifact": {
+      "artifact_id": 17472271726,
+      "run_id": "50877658862"
+    },
+    "changed_files": [
+      ".github/workflows/distribute.yml"
+    ],
+    "head_after": "a525b3bc80624f483e54e01166a6fe7a739fcfb0",
+    "head_before": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+    "patch": {
+      "base": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+      "head": "a525b3bc80624f483e54e01166a6fe7a739fcfb0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/biscuit-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit a525b3bc80624f483e54e01166a6fe7a739fcfb0 adding `if: false` to `jobs.macos` in `.github/workflows/distribute.yml` so both GitHub-hosted macOS matrix entries (`macos-15-intel` and `macos-latest`) are skipped on the development fork while keeping `jobs.release.needs` and the matrix schema valid.",
+          "evidence": "Patch SHA-256 f37f02257a9f92aa58c63f72502d8f56e7b76f5133df2a9eeafcad0385d72bcf; ubuntu-24.04-riscv validation exited 0 (log SHA-256 e9662bf4939d0382dcb9d51c7873af0a67eab4ef0159d7f1bef8e65522043c31); 3/3 independent reviewers returned OK with 0 findings.",
+          "lesson": "When every entry of a matrix job is a GitHub-hosted macos-* runner, setting `if: false` on the job cleanly satisfies Rule 3 without triggering an empty-matrix error.",
+          "outcome": "adopted",
+          "title": "Disable jobs.macos on the fork with if: false in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1505854849-50872039192-1.json, fork CI artifacts/runs, and upstream distribute.yml runs.",
+          "why": "Confirm the exact failure cause in run 50872039192 and verify all other jobs (including linux and musllinux riscv64) succeeded."
+        },
+        {
+          "what": "Appended a single {debug} commit (a525b3bc80624f483e54e01166a6fe7a739fcfb0) adding `if: false` to `jobs.macos` in `.github/workflows/distribute.yml`.",
+          "why": "Disable all GitHub-hosted macos-* matrix entries (macos-15-intel, macos-latest) on the fork per Rule 3 without creating an invalid empty matrix."
+        },
+        {
+          "what": "Validated workflow YAML and cargo metadata inside the ubuntu-24.04-riscv container and ran Round 1 of the 3-reviewer review loop.",
+          "why": "Confirm workflow syntax, riscv64 target preservation, and independent review sign-off before delivering the repair series."
+        }
+      ],
+      "contribution_id": "biscuit-auth--biscuit-python/89",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "d7bb24c044cf76b4aa13739c689b68fc7d531ecbe7c0ef37f0e3a4fbf49432fe",
+      "open_items": [
+        "Fork PR CI must re-run on head a525b3bc80624f483e54e01166a6fe7a739fcfb0 to confirm green completion with jobs.macos skipped.",
+        "Upstream submission to eclipse-biscuit/biscuit-python drops the {debug} commit and requires an Eclipse Contributor Agreement (ECA) matching the commit author email."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f37f02257a9f92aa58c63f72502d8f56e7b76f5133df2a9eeafcad0385d72bcf"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions) on series.mbox (SHA-256 f37f02257a9f92aa58c63f72502d8f56e7b76f5133df2a9eeafcad0385d72bcf). All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit adding `if: false` to `jobs.macos` in `.github/workflows/distribute.yml` to resolve the `no_runner` cancellation of `macos (macos-latest, aarch64)` in fork CI run 50872039192, validated in `ubuntu-24.04-riscv`, and passed 1 round of 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv container YAML and cargo metadata validation",
+          "evidence": "uname -m == riscv64, distribute.yml parsed cleanly with jobs.macos.if == False and riscv64 in linux/musllinux matrices, cargo metadata --locked succeeded (exit 0, log SHA-256 e9662bf4939d0382dcb9d51c7873af0a67eab4ef0159d7f1bef8e65522043c31).",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify porting-out/series.bundle",
+          "evidence": "Bundle verified cleanly for 9087c4ef1fc632290aad9481e0d40d4e10088331..a525b3bc80624f483e54e01166a6fe7a739fcfb0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation, simplicity/scope/security/conventions) returned OK with 0 findings on series SHA-256 f37f02257a9f92aa58c63f72502d8f56e7b76f5133df2a9eeafcad0385d72bcf.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "biscuit-auth--biscuit-python/89@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:56:25.186640+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50877658862"
+    }
+  },
+  "digests": {
+    "report": "599be010b8e2655ba4c3829e938cf738d62dcf37a6f482125c18daffccf698f2"
+  },
+  "evidence_id": "report-biscuit-auth--biscuit-python--89-r2-50877658862",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit adding `if: false` to `jobs.macos` in `.github/workflows/distribute.yml` to resolve the `no_runner` cancellation of `macos (macos-latest, aarch64)` in fork CI run 50872039192, validated in `ubuntu-24.04-riscv`, and passed 1 round of 3-reviewer review loop cleanly."
+}

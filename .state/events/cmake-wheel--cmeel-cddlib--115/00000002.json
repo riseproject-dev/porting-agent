@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T19:32:23.081825+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "details": {
+    "fork": "riseproject-upstreaming/cmeel-cddlib",
+    "from_state": "queued.provisioning",
+    "head": "9801b909dbbe1cbeff0e67e13fc766f4fba0de4e",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50881180588
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

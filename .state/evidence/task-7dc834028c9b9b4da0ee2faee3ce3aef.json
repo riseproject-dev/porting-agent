@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-21T19:48:51.977773+00:00",
+  "contribution_id": "chia-network--chiavdf/106",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yml",
+      "pyproject.toml",
+      "README.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "5f8dc622ad31f33ea5b5f76980f3d0fa8f1b8c44",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-7dc834028c9b9b4da0ee2faee3ce3aef",
+        "path": ".state/evidence/history-7dc834028c9b9b4da0ee2faee3ce3aef.json",
+        "sha256": "023e22701a2cea06ce46b72933922992c7ec37f443955b0c2507126e751f3975"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`chiavdf` 1.2.6 has zero Python runtime dependencies and all build/test dependencies are pure-Python wheels on public PyPI. In `project-graph`, `https://packagegraph.github.io/d/pkg/pypi/index/any/chiavdf/1.2.6` records 25 binary wheels across `x86_64` and `aarch64` (Python 3.10-3.14, Linux/macOS/Windows) and zero `riscv64` wheels. Note an explicit graph omission: the `project-graph` PyPI dataset does not populate `core:dependsOn` or `pypi:requiresDist` edges (verified also against `pytest` 9.0.2), so reverse-dependency edges (such as `chia-blockchain`, which consumes `chiavdf`) are absent from the graph. Cross-checking the checkout (`pyproject.toml`, `setup.py`) and PyPI JSON confirms `requires_dist: null` (zero runtime dependencies), build requirements `setuptools>=84.2.1`, `wheel`, `setuptools_scm[toml]>=10.3.4`, `pybind11>=3.1.0` (all `py3-none-any`), test requirement `pytest` (`py3-none-any`), and native build dependency GMP 6.3.0 (compiled from source inside the manylinux container)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yml",
+                "pyproject.toml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build.yml` defines the `build-wheels` matrix and `cibuildwheel` environment (`CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`), while `pyproject.toml` defines `[tool.cibuildwheel.linux]` `before-all` which must skip `epel-release`/`lzip` on `riscv64` and build GMP 6.3.0 from `.tar.xz`. `setup.py` and `src/CMakeLists.txt` need no changes.",
+                  "paths": [
+                    ".github/workflows/build.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` runs `test-command = \"mv {project}/chiavdf {project}/DO_NOT_IMPORT && pytest -v {project}/tests\"` automatically inside the `manylinux_2_39_riscv64` container on `ubuntu-24.04-riscv` for each Python version (`cp310`-`cp314`). No changes to `tests/` are required.",
+                  "paths": [
+                    ".github/workflows/build.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `upload` job in `.github/workflows/build.yml` downloads all `packages-*` artifacts from `build-wheels` and publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`, so adding `riscv` to `build-wheels` automatically publishes `manylinux_2_39_riscv64` wheels on release. The disabled `.github/workflows/build-riscv64.yml` (targeting Chia's S3 bucket) is left untouched.",
+                  "paths": [
+                    ".github/workflows/build.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds the `[tool.cibuildwheel.linux]` packaging configuration and GMP 6.3.0 build hook; `setup.py` metadata (`python_requires=\">=3.10, <4\"`) and `auditwheel` repair need no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` currently states that the Python wheel workflow builds binary wheels for Linux (`x86_64` and `arm64`); updating that sentence to include `riscv64` keeps documentation accurate.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native source changes are needed. `src/CMakeLists.txt` already restricts x86 assembly (`compile_asm`) to `x86_64`/`AMD64`/`i[3-6]86`, `src/lib/gmp-6.3.0.diff` guards x86 CPUID code behind `__amd64__`, and `riseproject-dev/python-wheels` has already built and verified `chiavdf` `1.1.14`-`1.2.1` `manylinux_2_39_riscv64` wheels from unmodified upstream sources.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--chiavdf--106-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--chiavdf--106-r0.json",
+            "sha256": "ba3c0fb83ed2622de89e69eb4a8263efb974bdc04f3681cdc10567e4f1ce0e4c"
+          },
+          "summary": "Planned configuration_integration development for Chia-Network/chiavdf: add native ubuntu-24.04-riscv manylinux_2_39 wheel builds (Python 3.10-3.14) to .github/workflows/build.yml, adapt [tool.cibuildwheel.linux] before-all in pyproject.toml to build GMP 6.3.0 from .tar.xz without EPEL/lzip on riscv64, and update README.md."
+        }
+      ],
+      "requested_at": "2026-12-21T19:48:51.977773+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/chiavdf\n\n### Packages\n\nchiavdf\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chiavdf.yml (cibuildwheel)\n- version analysed: 1.2.1 (no riscv64 wheel on pypi.org)\n- build requirements: `pybind11>=3.1.0`, `setuptools>=84.2.1`, `setuptools_scm[toml]>=10.3.4`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "9742155561c1d9194d759bd71e715a4b4445229e66bfc98a5ed500aec2182d60",
+        "id": 6703697933,
+        "number": 106,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/106"
+      }
+    },
+    "contribution_id": "chia-network--chiavdf/106",
+    "dedupe_key": "chia-network--chiavdf/106@g0.r1:development_patch",
+    "distributions": [
+      "chiavdf"
+    ],
+    "expected_head": "5f8dc622ad31f33ea5b5f76980f3d0fa8f1b8c44",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/chiavdf",
+    "fork_name": "chiavdf",
+    "fork_repository_id": 1506057852,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-chia-network--chiavdf--106-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 106,
+    "upstream": "Chia-Network/chiavdf",
+    "upstream_facing": false,
+    "upstream_repository_id": 246390630
+  },
+  "digests": {
+    "task_id": "7dc834028c9b9b4da0ee2faee3ce3aef4bfee90d3155962ba9a9a9d771baad55"
+  },
+  "evidence_id": "task-7dc834028c9b9b4da0ee2faee3ce3aef",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task chia-network--chiavdf/106@g0.r1:development_patch"
+}

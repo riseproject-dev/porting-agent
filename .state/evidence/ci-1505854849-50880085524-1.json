@@ -1,0 +1,229 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a525b3bc80624f483e54e01166a6fe7a739fcfb0",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130234,
+        "name": "test",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130574,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157049130700,
+        "name": "licenses",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130723,
+        "name": "linux (ubuntu-22.04, s390x)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130761,
+        "name": "musllinux (ubuntu-22.04, aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130778,
+        "name": "windows (windows-latest, x64, x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130795,
+        "name": "linux (ubuntu-22.04, x86)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130838,
+        "name": "musllinux (ubuntu-22.04, x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130875,
+        "name": "windows (windows-latest, x86, x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130891,
+        "name": "musllinux (ubuntu-22.04, riscv64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049130998,
+        "name": "musllinux (ubuntu-22.04, armv7)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131034,
+        "name": "linux (ubuntu-22.04, riscv64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131047,
+        "name": "linux (ubuntu-22.04, x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131060,
+        "name": "linux (ubuntu-22.04, armv7)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131101,
+        "name": "linux (ubuntu-22.04, ppc64le)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131164,
+        "name": "windows (windows-11-arm, aarch64, arm64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131183,
+        "name": "musllinux (ubuntu-22.04, x86)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157049131185,
+        "name": "linux (ubuntu-22.04, aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157049133359,
+        "name": "macos",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157057531233,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/biscuit-python",
+    "repository_id": 1505854849,
+    "run_attempt": 1,
+    "run_id": 50880085524,
+    "test_merge_sha": null,
+    "workflow_id": 462691726,
+    "workflow_path": ".github/workflows/distribute.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T19:48:51.977773+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "debug_present": false,
+  "evidence_id": "ci-1505854849-50880085524-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'licenses' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/distribute.yml run 50880085524 attempt 1: failed"
+}

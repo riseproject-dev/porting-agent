@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-21T19:32:23.081825+00:00",
+  "contribution_id": "cher-nov--cryptg/141",
+  "data": {
+    "artifact": {
+      "artifact_id": 17471057715,
+      "run_id": "50871578235"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "9085590398d78aea57325ea2cae54a6b07c45608",
+    "head_before": "b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4",
+    "patch": {
+      "base": "b6c5ecf8cc9c1856158a16c267dda2e343c8bfa4",
+      "head": "9085590398d78aea57325ea2cae54a6b07c45608",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cryptg"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `{ os: ubuntu-22.04, arch: riscv64, rust_target: '' }` to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/wheels.yml` and updated `Enable zram` and `Set up QEMU` `if:` guards to include `matrix.arch == 'riscv64'`. No `{debug}` commit was needed because `build_wheels` and `build_sdist` have no fork guards and run on `pull_request`.",
+          "evidence": "Commit 9085590398d78aea57325ea2cae54a6b07c45608; YAML validation exit 0; riscv64 Docker wheel build (`cryptg-0.6.1-cp312-cp312-linux_riscv64.whl`) and smoke test exit 0 (log sha256 6b1c427cf2ed026b0f2a68911ae50c31e093bec13241b50825ccb5bab945fa0b); 3/3 reviewers OK.",
+          "lesson": "Minimal 5-line addition matches upstream's `aarch64` Linux precedent and automatically integrates with `upload_pypi`'s `pattern: artifact*`.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-22.04 riscv64 QEMU + zram matrix row"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add a `riscv64` matrix include row on `ubuntu-22.04` and extend `Enable zram` and `Set up QEMU` step conditions in `.github/workflows/wheels.yml`.",
+          "why": "Follow the verified plan (`plan-cher-nov--cryptg--141-r0`) and the repository's existing Linux non-native architecture precedent (`aarch64` on `ubuntu-22.04` with QEMU + zram and `pypa/cibuildwheel@v4.3.5`)."
+        }
+      ],
+      "contribution_id": "cher-nov--cryptg/141",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "94ba14d8c61733fe363c855be88fa6fdc757e9e7643b02a06efbac0dfaaeac11",
+      "open_items": [
+        "Observe fork GitHub Actions run of `Build wheels on riscv64 for ubuntu-22.04` to confirm QEMU build time across all CPython versions stays within runner timeout limits and `CIBW_ENABLE: 'pypy'` skips PyPy cleanly on riscv64."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5187be82ad35f8aaa9518169add0162a00cd1af58623f9bc2d0d90709da8d325"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series digest 5187be82ad35f8aaa9518169add0162a00cd1af58623f9bc2d0d90709da8d325 covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds to `.github/workflows/wheels.yml` on `ubuntu-22.04` with QEMU and zram matching the existing `aarch64` precedent, verified a native riscv64 wheel build and smoke test in the reproduction image, and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check on `.github/workflows/wheels.yml`",
+          "evidence": "`python3 -c 'import yaml; yaml.safe_load(open(\"fork/.github/workflows/wheels.yml\"))'` exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build and functional smoke test in reproduction image",
+          "evidence": "`docker run --platform linux/riscv64 ...` built `cryptg-0.6.1-cp312-cp312-linux_riscv64.whl` in 4m 59s and passed `encrypt_ige`, `decrypt_ige`, `factorize_pq_pair`, and `ValueError` checks (exit 0, log sha256 6b1c427cf2ed026b0f2a68911ae50c31e093bec13241b50825ccb5bab945fa0b).",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end GitHub Actions `Build` workflow on fork",
+          "evidence": "Observed by fork CI after push; `gh act` was not used.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cher-nov--cryptg/141@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:21:18.421745+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50871578235"
+    }
+  },
+  "digests": {
+    "report": "53492fd2633049954cbea33e559eae20d7c7a85c731d6439c4187a371db39477"
+  },
+  "evidence_id": "report-cher-nov--cryptg--141-r1-50871578235",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds to `.github/workflows/wheels.yml` on `ubuntu-22.04` with QEMU and zram matching the existing `aarch64` precedent, verified a native riscv64 wheel build and smoke test in the reproduction image, and passed a 1-round 3-reviewer review loop cleanly."
+}

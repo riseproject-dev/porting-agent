@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-21T19:32:23.081825+00:00",
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "data": {
+    "artifact": {
+      "artifact_id": 17471965138,
+      "run_id": "50840179498"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml",
+      "setup.py"
+    ],
+    "head_after": "fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+    "head_before": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",
+    "patch": {
+      "base": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",
+      "head": "fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cffsubr"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replaced distutils mkpath/copy_file with self.mkpath/self.copy_file and ran python -m build --wheel in the linux/riscv64 reproduction image.",
+          "evidence": "Build failed with exit 1 (log_sha256: 0069879cc2f5d4c28197b9a8a9ab2851d63c9ff4f1043f92207186f473dea32a): scikit-build 1.0.1 installed tx into build/temp.*/_skbuild/cmake-install/bin/tx, and external/afdko's CustomBuildScripts failed with error: file '/workspace/external/afdko/bin/detype1' does not exist.",
+          "lesson": "Local reproduction caught a real scikit-build 1.0.1 breakage that would have failed CI on all runners.",
+          "outcome": "failed",
+          "title": "Fix setup.py only for setuptools >= 81 (Command.mkpath/copy_file) while keeping afdko setup.py build --build-scripts"
+        },
+        {
+          "description": "Updated setup.py to use self.mkpath/self.copy_file, invoke external/afdko/setup.py with build_ext --build-temp build/temp, and locate tx in build/temp/_skbuild/cmake-install/bin (with _skbuild/*/cmake-install/bin fallback for scikit-build < 1.0).",
+          "evidence": "Wheel build and pytest passed with exit 0 in the linux/riscv64 reproduction image (log_sha256: 17ae11e7a028c567bcaca5616a0366dd9541f1098ed486b0a1d5f66315304af1): built cffsubr-0.1.dev114+g3374a4584.d20261221-py3-none-linux_riscv64.whl and passed 16/16 tests.",
+          "lesson": "Bypassing afdko's CustomBuildScripts via build_ext fixes scikit-build 1.0.1 without pinning scikit-build<1 or touching out-of-scope files.",
+          "outcome": "adopted",
+          "title": "Fix setup.py for both setuptools >= 81 and scikit-build >= 1.0 (build_ext --build-temp build/temp + cmake-install/bin lookup)"
+        },
+        {
+          "description": "Split the actions/setup-python@v5 -> @v7 upgrade into commit 141476e87c87 before adding ubuntu-24.04-riscv and the conditional mirror URL in commit fcf73bdc4f8d.",
+          "evidence": "Verified riseproject-dev/python-versions manifest has 3.12 linux/24.04/riscv64 builds and actions/setup-python@v7 points to v7.1.0 (6d4fd22b). Passed Round 1 3-reviewer review loop with 0 P0/P1 findings.",
+          "lesson": "Using actions/setup-python@v7 with conditional mirror keeps a single shared setup-python step across all matrix runners.",
+          "outcome": "adopted",
+          "title": "Upgrade actions/setup-python to v7 in its own commit, then add ubuntu-24.04-riscv and conditional mirror input"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Fix setup.py for setuptools >= 81 and scikit-build >= 1.0 and validate wheel build and pytest in the linux/riscv64 reproduction image",
+          "why": "Current PyPI setuptools (84.2.1) dropped dry_run from distutils mkpath/copy_file and scikit-build (1.0.1) changed CMake install layout, breaking wheel builds on all platforms including riscv64."
+        },
+        {
+          "what": "Upgrade actions/setup-python to v7 in build_wheels and add ubuntu-24.04-riscv with the riseproject-dev/python-versions mirror",
+          "why": "Match the workflow's native per-architecture runner topology (ubuntu-24.04-arm) while installing CPython 3.12 on ubuntu-24.04-riscv via actions/setup-python's mirror input (Rule 9 and Rule 10)."
+        }
+      ],
+      "contribution_id": "adobe-type-tools--cffsubr/102",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "docker run --platform linux/riscv64 python -m build --wheel exited 1 (log_sha256: 0069879cc2f5d4c28197b9a8a9ab2851d63c9ff4f1043f92207186f473dea32a): error: file '/workspace/external/afdko/bin/detype1' does not exist.",
+          "what": "Initial wheel build under scikit-build 1.0.1 failed in external/afdko CustomBuildScripts"
+        }
+      ],
+      "history_digest": "a0b63184cdff4e91bbe4d2990429867c720585105283023ff5c6befc1c2aacd7",
+      "open_items": [
+        "Verify full 5-runner cibuildwheel matrix (including ubuntu-24.04-riscv with actions/setup-python@v7 mirror and auditwheel manylinux_2_39_riscv64 across cp310-cp314) in GitHub Actions CI after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Patch 2/3 (141476e87c87) is titled 'Upgrade actions/setup-python to v7 in build_wheels workflow' but updates only jobs.build_wheels (line 34), leaving jobs.publish (line 95) on @v5.",
+            "resolution": "Deferred: keeping jobs.publish on @v5 follows Rule 9 (upgrade only what riscv64 needs); commit title wording can be narrowed during submission_rewrite if desired.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording mismatch in Patch 2/3 commit title"
+          }
+        ],
+        "round_digests": [
+          "017b6c0c18930234f244ff508071dfcced438dd635a2ee2d2e8ca53e46668dbe"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series digest 017b6c0c18930234f244ff508071dfcced438dd635a2ee2d2e8ca53e46668dbe. Verdicts: 2 OK, 1 OK with notes (0 P0, 0 P1, 1 deferred P2 commit-title wording note). Stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds to .github/workflows/build_wheels.yml using ubuntu-24.04-riscv and actions/setup-python@v7 with the riseproject-dev/python-versions mirror, and updated setup.py for setuptools >= 81 and scikit-build >= 1.0 compatibility. Verified full wheel build and 16/16 pytest pass in the linux/riscv64 reproduction image.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest suite in reproduction image",
+          "evidence": "exit 0, 16 passed in 108.74s, built py3-none-linux_riscv64.whl with setuptools==84.2.1 and scikit-build==1.0.1 (log_sha256: 17ae11e7a028c567bcaca5616a0366dd9541f1098ed486b0a1d5f66315304af1).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions cibuildwheel multi-runner workflow",
+          "evidence": "Docker-in-Docker is not supported in the worker sandbox; will be verified by fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "adobe-type-tools--cffsubr/102@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T15:45:12.748616+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50840179498"
+    }
+  },
+  "digests": {
+    "report": "ac195ce5967ef386ff66f02416eca5b5091ca2dfa6d63e813dfdf4d369a61935"
+  },
+  "evidence_id": "report-adobe-type-tools--cffsubr--102-r1-50840179498",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds to .github/workflows/build_wheels.yml using ubuntu-24.04-riscv and actions/setup-python@v7 with the riseproject-dev/python-versions mirror, and updated setup.py for setuptools >= 81 and scikit-build >= 1.0 compatibility. Verified full wheel build and 16/16 pytest pass in the linux/riscv64 reproduction image."
+}

@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-21T18:56:25.186640+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "artifact": {
+      "artifact_id": 17466248775,
+      "run_id": "50850005288"
+    },
+    "changed_files": [
+      ".github/workflows/distribute.yml"
+    ],
+    "head_after": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+    "head_before": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+    "patch": {
+      "base": "b96271ebd3190a7a1674a20dabc0d5c8608a8c02",
+      "head": "9087c4ef1fc632290aad9481e0d40d4e10088331",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/biscuit-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added 2-line platform entries (runner: ubuntu-22.04, target: riscv64) to both linux and musllinux jobs in .github/workflows/distribute.yml without modifying test.yml or pyproject.toml.",
+          "evidence": "Commit 9087c4ef1fc632290aad9481e0d40d4e10088331 (patch SHA-256 345191c4d2407cce43b56a882735834beae48b673d741e48054654c8a783de5a); PyO3/maturin-action maps riscv64 to riscv64gc-unknown-linux-gnu and riscv64gc-unknown-linux-musl; release wheel build (log SHA-256 758804eb21a8de1dcedcee4a0ec2a74e4622835f60715ccf887b34445decf070) and full test suite (log SHA-256 80589e7a48436137733385618da8d59a46a4ec72ca0f8973381678914f75949c) exited 0; 3-reviewer review loop returned OK / OK with notes.",
+          "lesson": "Minimal 4-line matrix addition aligns with upstream cross-compilation precedent and requires no fork-only debug commits.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to distribute.yml linux and musllinux matrices on ubuntu-22.04"
+        },
+        {
+          "description": "Ran unoptimized maturin build (dev profile) in ubuntu-24.04-riscv container and executed pytest.",
+          "evidence": "Built in 12m15s, but unoptimized Datalog execution under QEMU repeatedly exceeded biscuit-auth's default 1ms RunLimits.max_time and timed out pytest at 900s.",
+          "lesson": "Use maturin build --release for linux/riscv64 reproduction under QEMU, matching distribute.yml's --release flag.",
+          "outcome": "abandoned",
+          "title": "Debug-profile maturin build under QEMU user-mode emulation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched git history of .github/workflows/distribute.yml, PyO3/maturin-action target/container mappings, and PyO3/maturin generate-ci defaults.",
+          "why": "Confirm the smallest upstream-idiomatic change for riscv64 wheel builds without breaking existing architectures or adding unnecessary pyproject.toml churn."
+        },
+        {
+          "what": "Added { runner: ubuntu-22.04, target: riscv64 } to jobs.linux and jobs.musllinux in .github/workflows/distribute.yml in a single commit (9087c4ef1fc632290aad9481e0d40d4e10088331).",
+          "why": "Match the existing cross-compilation topology for aarch64, armv7, s390x, and ppc64le via PyO3/maturin-action@v1."
+        },
+        {
+          "what": "Built the release wheel and ran pytest, mypy.stubtest, Sphinx doctests, and Sphinx HTML build inside the ubuntu-24.04-riscv container.",
+          "why": "Verify native linux/riscv64 compilation, public PyPI wheel dependency resolution, and full test pass."
+        }
+      ],
+      "contribution_id": "biscuit-auth--biscuit-python/89",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Compiling biscuit-python under QEMU user-mode riscv64 needed ~22m (1323s); raising the timeout to 2100s succeeded with exit 0 (log SHA-256 758804eb21a8de1dcedcee4a0ec2a74e4622835f60715ccf887b34445decf070).",
+          "what": "First release-build container run timed out at 1200s during final crate compilation."
+        },
+        {
+          "evidence": "Measured cold vs warm in-process execution (log SHA-256 8437c6b8eef07d7dead2bd18a91a8b20d240a95a9cd290a4462604fef8037532): 12.04ms -> 0.38ms and 2.15ms -> 0.13ms. Running a warm pass in-process passed 42/42 pytest and 78/78 doctests under the unmodified 1ms limit (log SHA-256 80589e7a48436137733385618da8d59a46a4ec72ca0f8973381678914f75949c).",
+          "what": "Cold-start QEMU TCG JIT translation caused 3/42 pytest tests and 1/78 Sphinx doctest to hit biscuit-auth's default 1ms RunLimits.max_time."
+        }
+      ],
+      "history_digest": "a8f92c6253c9795e402c9973fd62c2f7c2577f8d88db7df4880a04af26dd7d33",
+      "open_items": [
+        "Fork PR CI must verify the new linux (ubuntu-22.04, riscv64) and musllinux (ubuntu-22.04, riscv64) cross-compilation jobs.",
+        "Upstream submission to eclipse-biscuit/biscuit-python requires an Eclipse Contributor Agreement (ECA) matching the commit author email."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".github/workflows/distribute.yml is header-marked as autogenerated by maturin generate-ci github, whose default target lists omit riscv64, and pyproject.toml has no [tool.maturin.generate-ci.github] section.",
+            "resolution": "Deferred as optional P2 note: keeping the minimal 4-line matrix addition avoids introducing a new [tool.maturin.generate-ci.github] block that duplicates all default targets in pyproject.toml unless upstream requests it.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Future maturin generate-ci github regeneration would drop riscv64"
+          }
+        ],
+        "round_digests": [
+          "345191c4d2407cce43b56a882735834beae48b673d741e48054654c8a783de5a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series.mbox (SHA-256 345191c4d2407cce43b56a882735834beae48b673d741e48054654c8a783de5a). Verdicts: OK with notes, OK with notes, OK. Zero P0 or P1 findings; 1 optional P2 note about future maturin generate-ci github regeneration was deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the linux (manylinux: auto) and musllinux (manylinux: musllinux_1_2) wheel-build matrices in .github/workflows/distribute.yml, validated release wheel build and full test suite (42/42 pytest, mypy.stubtest, 78/78 Sphinx doctests, docs html) in the linux/riscv64 reproduction container, and passed 1 round of 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 release wheel build (maturin build --release)",
+          "evidence": "Built biscuit_python-0.5.0rc1-cp312-cp312-manylinux_2_34_riscv64.whl in ubuntu-24.04-riscv container (exit 0, log SHA-256 758804eb21a8de1dcedcee4a0ec2a74e4622835f60715ccf887b34445decf070).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 pytest (42 tests), mypy.stubtest, Sphinx doctest (78 tests), and docs html",
+          "evidence": "42/42 pytest passed in 0.44s, mypy.stubtest clean, 78/78 doctests passed, docs html built (exit 0, log SHA-256 80589e7a48436137733385618da8d59a46a4ec72ca0f8973381678914f75949c).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/distribute.yml",
+          "evidence": "PyYAML parsed linux (7 targets including riscv64) and musllinux (5 targets including riscv64) cleanly.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "biscuit-auth--biscuit-python/89@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T16:31:15.464838+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50850005288"
+    }
+  },
+  "digests": {
+    "report": "f6728d863966bb9e98aa72a12576c2e3ee1b7d5bb6255b285adeca82a6b09b31"
+  },
+  "evidence_id": "report-biscuit-auth--biscuit-python--89-r1-50850005288",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the linux (manylinux: auto) and musllinux (manylinux: musllinux_1_2) wheel-build matrices in .github/workflows/distribute.yml, validated release wheel build and full test suite (42/42 pytest, mypy.stubtest, 78/78 Sphinx doctests, docs html) in the linux/riscv64 reproduction container, and passed 1 round of 3-reviewer review loop."
+}

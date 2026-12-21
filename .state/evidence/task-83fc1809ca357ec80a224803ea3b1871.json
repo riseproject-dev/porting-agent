@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-21T18:56:25.186640+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-riscv.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "test:",
+          "fix:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-83fc1809ca357ec80a224803ea3b1871",
+        "path": ".state/evidence/history-83fc1809ca357ec80a224803ea3b1871.json",
+        "sha256": "1aadc23951ad11bbe3ff5ca4131a687ac706c56d73d7c6b4508a49ca27587064"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`chialisp` 0.7.0 is a leaf PyPI package with zero Python runtime dependencies; its legacy name `clvm-tools-rs` has three PyPI reverse dependents (`chialisp-builder`, `chia-puzzles-py`, `clvm-tools`).\n\nComparing the graph against the checkout (`pyproject.toml` and `Cargo.toml`): the graph accurately reflects that PyPI `chialisp` has no Python runtime dependencies (`requires_dist` is null on PyPI). Build-time dependencies (`maturin>=1.3.2`, pinned to `maturin==1.10.2` in CI) and Rust crate dependencies (`Cargo.toml` / `Cargo.lock`, including `chia-bls 0.52.1` and `clvmr 0.22.0`) are not represented as PyPI runtime edges in the graph because the graph only indexes PyPI `chialisp` (no crates.io node exists for `chialisp`). All Rust crate dependencies build from source on `riscv64gc-unknown-linux-gnu` and `maturin==1.10.2` publishes a `manylinux_2_31_riscv64` wheel on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-riscv.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build-riscv.yml` is the dedicated RISC-V build workflow (parallel to `build-arm64-wheels.yml` and `build-m1-wheel.yml`) and must be updated from QEMU/`ubuntu-22.04-risc-builder` to native `ubuntu-24.04-riscv` with `quay.io/pypa/manylinux_2_39_riscv64`, Rust `1.97.1`, and `maturin==1.10.2`.",
+                  "paths": [
+                    ".github/workflows/build-riscv.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/build-riscv.yml` runs `cargo test --release` and should install and test the built `cp310-abi3-manylinux_2_39_riscv64` wheel with `resources/tests/test_clvm_step.py` and `resources/tests/test_compile_from_string.py` (which have zero external dependencies).",
+                  "paths": [
+                    ".github/workflows/build-riscv.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build-riscv.yml` needs `permissions: {id-token: write, contents: read}` and a `publish_wheels` job on `ubuntu-latest` matching `build-arm64-wheels.yml` (`Chia-Network/actions/setjobenv@main`, `pypa/gh-action-pypi-publish@release/v1` with `skip-existing: true`, and optional S3 dev upload).",
+                  "paths": [
+                    ".github/workflows/build-riscv.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.3.2`, `pyo3` extension module) and `Cargo.toml` (`pyo3` `abi3-py310`) are already architecture-neutral and verified to produce valid `cp310-abi3-manylinux_*_riscv64` wheels in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `CHANGELOG.md`, and `https://chialisp.com/` do not maintain a per-architecture wheel support table, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/` and `python/` contain zero non-WASM architecture-specific code (only `wasm/src/api.rs` checks `#[cfg(target_arch = \"wasm32\")]`), and all Rust dependencies (`chia-bls`, `clvmr`) already build on `riscv64gc-unknown-linux-gnu`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--chialisp--104-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--chialisp--104-r0.json",
+            "sha256": "cbde3cd91c40e0d53a082f94c2e9f821b916b4df12f94e2fc9913aacd1512454"
+          },
+          "summary": "Recommend develop (configuration_integration) scoped to .github/workflows/build-riscv.yml. PyPI chialisp 0.7.0 lacks a linux/riscv64 wheel, while upstream already has a dedicated native-per-architecture wheel workflow topology (build-arm64-wheels.yml on ubuntu-24.04-arm, PR #432) and a manually disabled QEMU-based build-riscv.yml (PR #50). Modernizing build-riscv.yml onto native ubuntu-24.04-riscv inside quay.io/pypa/manylinux_2_39_riscv64 with Rust 1.97.1, maturin==1.10.2 (public PyPI has a riscv64 wheel), self-contained Python wheel tests, and a publish_wheels job matching build-arm64-wheels.yml enables official riscv64 wheel releases without needing pypi.riseproject.dev."
+        }
+      ],
+      "requested_at": "2026-12-21T18:56:25.186640+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/chialisp\n\n### Packages\n\nchialisp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-chialisp.yml (cibuildwheel)\n- version analysed: 0.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin>=1.3.2`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "902e8a8350b3bcd0f16895d5ed5b2fccbf10d7016dfad01178488f675c7d6091",
+        "id": 6703692509,
+        "number": 104,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/104"
+      }
+    },
+    "contribution_id": "chia-network--chialisp/104",
+    "dedupe_key": "chia-network--chialisp/104@g0.r1:development_patch",
+    "distributions": [
+      "chialisp"
+    ],
+    "expected_head": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/chialisp",
+    "fork_name": "chialisp",
+    "fork_repository_id": 1506015759,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-chia-network--chialisp--104-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 104,
+    "upstream": "Chia-Network/chialisp",
+    "upstream_facing": false,
+    "upstream_repository_id": 405151288
+  },
+  "digests": {
+    "task_id": "83fc1809ca357ec80a224803ea3b1871743627c2a2bc7f544eec037e1ef95bc1"
+  },
+  "evidence_id": "task-83fc1809ca357ec80a224803ea3b1871",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "run_id": "50877667746",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task chia-network--chialisp/104@g0.r1:development_patch"
+}

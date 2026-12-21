@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 8
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499432973-50832231152-1",
-    "head": "89e03f8bd5c751ba3f1c0b4c4f9e40b5ae05eba3",
+    "command_id": "package-comment-7922753822",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/17#issuecomment-7922753822",
+    "head": "44250f252edfd1d8cc041571b370354e05af9fba",
     "revision": 8
   },
   "last_ci_evidence_id": "ci-1499432973-50832231152-1",
@@ -80,7 +81,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "handoff",
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-zopefoundation--extensionclass--17-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +125,24 @@
     "number": 17,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/17"
   },
-  "updated_at": "2026-12-21T18:21:18.421745+00:00",
+  "updated_at": "2026-12-21T18:56:25.186640+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
     "full_name": "zopefoundation/ExtensionClass",
     "repository_id": 8411798
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1499432973,
+    "head_sha": "44250f252edfd1d8cc041571b370354e05af9fba",
+    "id": 5958791618,
+    "number": 101,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/zopefoundation/ExtensionClass/pull/101"
+  }
 }
