@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-21T12:58:33.500016+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "artifact": {
+      "artifact_id": 17439651279,
+      "run_id": "50801125268"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml"
+    ],
+    "head_after": "18e25f1ae185a683052bc613379f7287523da833",
+    "head_before": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+    "patch": {
+      "base": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+      "head": "18e25f1ae185a683052bc613379f7287523da833",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/backports.datetime_fromisoformat"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset to upstream commit 5806fc0996d796d592939bb6af9364823884f355, cherry-picked the owner-authorized lint/test {debug} commit (06f0b4372c8f984538695d4dfaa7fabac462ee0f), and added a new {debug} commit (18e25f1ae185a683052bc613379f7287523da833) creating .github/workflows/debug-riscv64-wheels.yml with pull_request trigger, permissions: contents: read, QEMU setup, pypa/cibuildwheel@v3.4.1, CIBW_ENABLE='pypy pypy-eol', CIBW_ARCHS_LINUX=riscv64, and pytest testing.",
+          "evidence": "YAML valid across all 4 workflows; linux/riscv64 STRICT_WARNINGS=1 wheel build and pytest passed (21 passed, 635 subtests, exit 0, log sha256 1690f3e8e1f5741584c89579c53b1ee29168e1cbe1bc04d236b809786c70ba7e); 3-reviewer loop returned 0 P0, 0 P1, 2 P2 notes.",
+          "lesson": "Rewriting out the unused publish.yml {debug} commit and validating Linux riscv64 wheels from a dedicated read-only {debug} workflow keeps publish.yml clean and enables fork PR CI.",
+          "outcome": "adopted",
+          "title": "Rewrite riscv64-dev to drop publish.yml {debug} commit and add debug-riscv64-wheels.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json (owner review 6439966098 and prior timeline), fork workflow states via actions_list, and pypa/cibuildwheel@v3.4.1 build-platforms.toml.",
+          "why": "Confirm why publish.yml did not execute on fork PR #1 (disabled_manually, workflow ID 457263081) and verify exact cibuildwheel v3.4.1 riscv64 target coverage."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha to drop ce35fb92a54e9c954813f39fa091144258cb8b27, preserve 5806fc0996d796d592939bb6af9364823884f355 and 06f0b4372c8f984538695d4dfaa7fabac462ee0f, and add .github/workflows/debug-riscv64-wheels.yml in commit 18e25f1ae185a683052bc613379f7287523da833.",
+          "why": "Address owner review 6439966098 cleanly so fork PR CI builds and tests Linux riscv64 wheels without modifying the disabled publish.yml workflow."
+        },
+        {
+          "what": "Validated YAML syntax, built and tested a riscv64 wheel with STRICT_WARNINGS=1 in the pinned ubuntu-24.04-riscv container, and ran a 1-round 3-reviewer review loop.",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review requirements before delivering the rewritten series."
+        }
+      ],
+      "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "4678466a07a28752842086ca768331bfb3904dc9d8726246209a5146a405d4ba",
+      "open_items": [
+        "Note for upstream submission description: upgrading pypa/cibuildwheel from v2.22.0 to v3.4.1 moves the default x86_64/aarch64 manylinux baseline from manylinux2014 (glibc 2.17) to manylinux_2_28 (glibc 2.28)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Upgrading pypa/cibuildwheel from v2.22.0 to v3.4.1 in .github/workflows/publish.yml moves default x86_64/aarch64 manylinux wheels from manylinux2014 (glibc 2.17) to manylinux_2_28 (glibc 2.28), matching the verified plan.",
+            "resolution": "Deferred as a note for the upstream PR description impact section during submission_rewrite; no code change needed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "cibuildwheel v3.4.1 raises default x86_64/aarch64 manylinux baseline to manylinux_2_28"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "In .github/workflows/debug-riscv64-wheels.yml, pytest {project}/tests still loads the compiled riscv64 C extension from the installed wheel via pkgutil.extend_path, while pure-Python wrapper files come from {project}.",
+            "resolution": "Deferred optional refinement (--import-mode=importlib) since the compiled riscv64 extension is exercised from the installed wheel and matches the downstream recipe.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "pytest default import mode resolves pure-Python wrapper from checkout"
+          }
+        ],
+        "round_digests": [
+          "8d83ab841461250a4073db7c45d3d416136b4ee42905e7ab61b7a4827729e7ab"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/owner-steering, tests/CI/security, simplicity/scope/rules) on series.mbox (sha256 8d83ab841461250a4073db7c45d3d416136b4ee42905e7ab61b7a4827729e7ab). Verdicts: OK with notes, OK with notes, OK (0 P0, 0 P1, 2 P2 notes)."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-movermeyer--backports.datetime_fromisoformat--83-r1-49958882034",
+          "new_evidence": "Owner review 6439966098 (history seq 20) confirmed publish.yml remains disabled on the fork because it is a publication workflow and directed dropping the {debug} changes to publish.yml in favor of a dedicated {debug} pull_request workflow."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha 13305acee0f82578679c12a1e4bf50999b148619 per owner review 6439966098: dropped the {debug} changes to .github/workflows/publish.yml, kept the upstream riscv64 commit (5806fc0996d796d592939bb6af9364823884f355) and owner-authorized {debug} lint/test disable commit (06f0b4372c8f984538695d4dfaa7fabac462ee0f), and added a fork-only {debug} workflow (.github/workflows/debug-riscv64-wheels.yml) that builds and tests Linux riscv64 wheels on pull_request with pypa/cibuildwheel@v3.4.1 and CIBW_ENABLE='pypy pypy-eol'.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 STRICT_WARNINGS=1 wheel build and pytest suite in pinned ubuntu-24.04-riscv container on HEAD 18e25f1ae185a683052bc613379f7287523da833",
+          "evidence": "exit 0; uname -m riscv64, Python 3.12.3, built cp312-linux_riscv64 wheel, 21 passed (635 subtests); log sha256 1690f3e8e1f5741584c89579c53b1ee29168e1cbe1bc04d236b809786c70ba7e",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/{debug-riscv64-wheels,lint,publish,test}.yml",
+          "evidence": "Python yaml.safe_load parsed all 4 workflow files with expected job maps.",
+          "result": "passed"
+        },
+        {
+          "check": "pypa/cibuildwheel@v3.4.1 build-platforms.toml check for riscv64 targets",
+          "evidence": "Confirmed cp38-cp312 targets exist for both manylinux_riscv64 and musllinux_riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions execution of .github/workflows/debug-riscv64-wheels.yml on fork PR #1",
+          "evidence": "Docker-in-Docker is unavailable in this sandbox; workflow will execute on GitHub Actions after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "movermeyer--backports.datetime_fromisoformat/83@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T12:18:10.868492+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50801125268"
+    }
+  },
+  "digests": {
+    "report": "74fd57620515223b025080b17202aad854e7fcba23a99e57faebcb20d1c3514e"
+  },
+  "evidence_id": "report-movermeyer--backports.datetime_fromisoformat--83-r5-50801125268",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha 13305acee0f82578679c12a1e4bf50999b148619 per owner review 6439966098: dropped the {debug} changes to .github/workflows/publish.yml, kept the upstream riscv64 commit (5806fc0996d796d592939bb6af9364823884f355) and owner-authorized {debug} lint/test disable commit (06f0b4372c8f984538695d4dfaa7fabac462ee0f), and added a fork-only {debug} workflow (.github/workflows/debug-riscv64-wheels.yml) that builds and tests Linux riscv64 wheels on pull_request with pypa/cibuildwheel@v3.4.1 and CIBW_ENABLE='pypy pypy-eol'."
+}

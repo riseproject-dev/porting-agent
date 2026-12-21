@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-21T12:58:33.500016+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "artifact": {
+      "artifact_id": 17437769464,
+      "run_id": "50801129025"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "34329c7e859e6e1948e133b0f227e6b4f3c3af99",
+    "head_before": "44cd4b5df8f31a889b401591787e7d23b4d555c7",
+    "patch": {
+      "base": "44cd4b5df8f31a889b401591787e7d23b4d555c7",
+      "head": "34329c7e859e6e1948e133b0f227e6b4f3c3af99",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/acora"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev from 6260e123527bb82b39ac9738986bd311fe55e377 with: (1) `66bbe7e` upgrading `actions/upload-artifact` to `v4` in `Linux`, (2) `d843f73` adding `manylinux_2_39_riscv64` builds to `.github/workflows/ci.yml` and `Makefile` without `Test riscv64 wheels`, and (3-4) cherry-picked `{debug}` commits `87471bc` and `34329c7`.",
+          "evidence": "git diff 44cd4b5df8f31a889b401591787e7d23b4d555c7 HEAD removes only the 17-line `Test riscv64 wheels` step; YAML valid; linux/riscv64 container `make local test` passed 83/83 tests (log sha256 c62fa238...); 3 independent reviewers returned OK.",
+          "lesson": "Rewriting from base_sha keeps non-debug commits cleanly ordered before fork-only `{debug}` commits and satisfies Rule 9 without altering any other net files.",
+          "outcome": "adopted",
+          "title": "Clean 4-commit rewrite on base_sha without riscv64-only wheel test step"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove the riscv64-only `Test riscv64 wheels` step from `.github/workflows/ci.yml` via a clean rewrite from `base_sha`.",
+          "why": "Owner review comment 5000939417 requested removing that block so riscv64 is not singled out, and rewriting keeps non-debug commits ahead of the two fork-only `{debug}` commits and splits the `actions/upload-artifact@v4` upgrade per Rule 9."
+        }
+      ],
+      "contribution_id": "scoder--acora/59",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "cdb6c83cf3f4c258dab9be28df69e765ede9f385438a2b0b259b648bda01a31d",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6481872d197a9596a04f5d4568af634d0534d387bc7e108773573c6c23479804"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed the 4-commit rewrite (series digest 6481872d197a9596a04f5d4568af634d0534d387bc7e108773573c6c23479804) across 3 independent read-only reviewers covering correctness/regressions, CI/debug separation, and simplicity/scope/security. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha to remove the riscv64-only `Test riscv64 wheels` step in `.github/workflows/ci.yml` per owner review comment 5000939417, separating the `actions/upload-artifact@v4` upgrade from the riscv64 commit while preserving both fork-only `{debug}` commits.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container uname -m",
+          "evidence": "exit 0, output `riscv64`, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "Pre-edit linux/riscv64 container build and test (`make local test` + Cython `.so` check)",
+          "evidence": "exit 0, 83/83 tests OK on CPython 3.12 with Cython 3.3.2, log sha256 8c9bdb5319634bd9b26a5ebb8b6e7be0dceb863da4270bb9cf2b6ffc109fc65b",
+          "result": "passed"
+        },
+        {
+          "check": "Post-edit linux/riscv64 container build and test (`make local test`)",
+          "evidence": "exit 0, 83/83 tests OK on CPython 3.12, log sha256 c62fa238183dfd89460e8ad990bc30d39a26a483ff8a1c27db735260e84674d4",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and net diff against expected_head",
+          "evidence": "yaml.safe_load succeeded; git diff --name-only --no-renames 44cd4b5..HEAD is only `.github/workflows/ci.yml`",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI (`manylinux_2_39_riscv64` wheel jobs)",
+          "evidence": "Docker-in-Docker is not supported in worker sandbox; will run automatically on fork PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "scoder--acora/59@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T12:18:10.868492+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "50801129025"
+    }
+  },
+  "digests": {
+    "report": "d36b509464c4a28ca7ffc7ff8862b5091cc0a7a90d93947000609ac11863cf1c"
+  },
+  "evidence_id": "report-scoder--acora--59-r7-50801129025",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha to remove the riscv64-only `Test riscv64 wheels` step in `.github/workflows/ci.yml` per owner review comment 5000939417, separating the `actions/upload-artifact@v4` upgrade from the riscv64 commit while preserving both fork-only `{debug}` commits."
+}

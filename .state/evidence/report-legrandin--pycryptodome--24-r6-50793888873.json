@@ -1,0 +1,156 @@
+{
+  "collected_at": "2026-12-21T12:58:33.500016+00:00",
+  "contribution_id": "legrandin--pycryptodome/24",
+  "data": {
+    "artifact": {
+      "artifact_id": 17436914579,
+      "run_id": "50793888873"
+    },
+    "changed_files": [
+      ".github/workflows/integration.yml",
+      ".github/workflows/wheels.yml",
+      "README.rst"
+    ],
+    "head_after": "54eb6b33c2730af11d0e5f47abeaa78266f7b819",
+    "head_before": "17fa508e5152a7a9703272d06454f1b1774d278d",
+    "patch": {
+      "base": "17fa508e5152a7a9703272d06454f1b1774d278d",
+      "head": "54eb6b33c2730af11d0e5f47abeaa78266f7b819",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/pycryptodome"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Use matrix.include in wheels.yml to add a dedicated ubuntu-24.04 (arch: riscv64) leg running docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 (v4.4.0) and CIBW_ARCHS_LINUX=riscv64 with distinct job/artifact names, drop build_linux_riscv from integration.yml, run test_c_linux_riscv on ubuntu-24.04 via gcc-riscv64-linux-gnu + qemu-user with sanitizers disabled, and update README.rst.",
+          "evidence": "31/31 C unit tests passed in Docker linux/riscv64 (log sha256 fe87f377c3dd4a80407b7fbb53ede46b229644352fc12687e8f09fcbeece90ee); wheel built and 117 SelfTest subset tests passed (log sha256 f815ac7957cc616678d041438251ceaaba3df951f18cdaa824985c0f45909464); YAML valid; 2-round review loop passed OK.",
+          "lesson": "Using matrix.include without a top-level os key avoids GitHub Actions merging arch: riscv64 into the x86_64 ubuntu-24.04 leg, and dropping build_linux_riscv requires updating README.rst's NIST/Wycheproof CI coverage claim.",
+          "outcome": "adopted",
+          "title": "QEMU wheel builds and cross-compiled C tests on GitHub-hosted ubuntu-24.04"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Switched wheels.yml from ubuntu-24.04-riscv to an ubuntu-24.04 (riscv64) matrix.include leg using SHA-pinned docker/setup-qemu-action and CIBW_ARCHS_LINUX=riscv64 with --skip-slow-tests.",
+          "why": "Upstream maintainer @Legrandin declined to install rise-risc-v-runners-personal (Legrandin/pycryptodome#1009#issuecomment-7863483492) and owner @luhenry selected Option 2 (history seq 33)."
+        },
+        {
+          "what": "Dropped build_linux_riscv from integration.yml and converted test_c_linux_riscv to ubuntu-24.04 cross-compilation with gcc-riscv64-linux-gnu and qemu-user.",
+          "why": "Follows Option 2 steering to drop build_linux_riscv while keeping fast riscv64 C unit test CI running on GitHub-hosted ubuntu-24.04 without requiring external runners."
+        },
+        {
+          "what": "Updated README.rst to remove RISC-V from the NIST/Wycheproof CI test-vector claim while keeping RISC-V listed for binary wheels.",
+          "why": "Addressed Round 1 P1 review finding after build_linux_riscv (the only RISC-V job installing pycryptodome-test-vectors) was removed."
+        }
+      ],
+      "contribution_id": "legrandin--pycryptodome/24",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "Reached PublicKey/test_ECC_NIST.py [73%] in 600s under single-process QEMU; targeted 117-test subset passed in 36.49s (exit 0, sha256 f815ac7957cc616678d041438251ceaaba3df951f18cdaa824985c0f45909464).",
+          "what": "Full local Docker QEMU run of python -m Crypto.SelfTest --skip-slow-tests (without pycryptodome-test-vectors) hit the 600s local command timeout at 73% of 7,461 tests."
+        }
+      ],
+      "history_digest": "f466c188ebf5c4d7caf75bc9d25bede23adb92483c612a1f31344a01cd454a7e",
+      "open_items": [
+        "Monitor the first GitHub Actions tag-push run of `Build Python 3 wheels on ubuntu-24.04 (riscv64)` in wheels.yml to confirm total QEMU runtime stays well within the 360-minute job timeout."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "README.rst line 75 still listed RISC-V under 'Checked against the NIST and Wycheproof test vectors' even though build_linux_riscv (the only RISC-V job installing pycryptodome-test-vectors) was removed.",
+            "resolution": "Reverted README.rst line 75 to 'x86 and ARM' while keeping RISC-V in line 56 for binary wheels; confirmed fixed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "README.rst still claimed NIST/Wycheproof CI coverage on RISC-V after dropping build_linux_riscv"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Line 300 of integration.yml mentioned only AddressSanitizer whereas CMakeLists.txt couples ASan and UBSan under HAVE_SANITIZERS.",
+            "resolution": "Clarified comment to note CMakeLists.txt toggles ASan and UBSan together; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Sanitizer comment in test_c_linux_riscv omitted that UBSan is toggled with ASan"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Single local QEMU SelfTest --skip-slow-tests run reached 73% in 600s; full 8-interpreter cibuildwheel run on ubuntu-24.04 has not been timed end-to-end.",
+            "resolution": "Retained --skip-slow-tests per owner Option 2 steering and recorded as an open monitoring item.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "End-to-end QEMU wheel build runtime on ubuntu-24.04 not yet measured in Actions"
+          }
+        ],
+        "round_digests": [
+          "4602a33a069b1f6f9149068b504f52db406c1047f53ccbcaf28c2c98d8299081",
+          "95589e39ea6ba38face84fbdce5769cac7070a5e423308c262ad0bfd2465519d"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2-round review loop with 3 fresh reviewers per round (correctness/regressions, tests/security, simplicity/scope). Round 1 found P1 README.rst NIST/Wycheproof claim mismatch and P2 sanitizer comment clarity; both were fixed in a worker pass and confirmed OK with zero issues by all 3 Round 2 reviewers."
+      },
+      "revisited": [
+        {
+          "history_entry": "plan-legrandin--pycryptodome--24-r0",
+          "new_evidence": "Owner @luhenry explicitly chose Option 2 in history seq 33 (https://github.com/riseproject-dev/porting-agent/issues/24) to switch to QEMU on GitHub-hosted runners with --skip-slow-tests and drop build_linux_riscv after @Legrandin declined to install rise-risc-v-runners-personal (Legrandin/pycryptodome#1009#issuecomment-7863483492)."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Switched Linux riscv64 wheel builds and C unit tests from ubuntu-24.04-riscv to GitHub-hosted ubuntu-24.04 runners using QEMU emulation, dropped build_linux_riscv from integration.yml, and updated README.rst per owner Option 2 steering and maintainer feedback on Legrandin/pycryptodome#1009.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Docker linux/riscv64 environment (uname -m, Python, GCC, CMake)",
+          "evidence": "riscv64, Python 3.12.3, GCC 13.3.0, CMake 3.28.3; exit 0, log sha256 b187e6a0520e8fa731c28c5d80bf706f6263a54fb0f37f9b2168104f360870f4",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 C unit tests (src/test, -DHAVE_SANITIZERS=OFF -DHAVE_SANITIZERS_WITH_LIBATOMIC=OFF)",
+          "evidence": "31/31 tests passed in 22.81s; exit 0, log sha256 fe87f377c3dd4a80407b7fbb53ede46b229644352fc12687e8f09fcbeece90ee",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 wheel build + pytest SelfTest subset",
+          "evidence": "Built pycryptodome-4.8.0-cp39-abi3-linux_riscv64.whl; 117 passed, 6 skipped in 36.49s; exit 0, log sha256 f815ac7957cc616678d041438251ceaaba3df951f18cdaa824985c0f45909464",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and CMake cross-compilation emulator expansion",
+          "evidence": "yaml.safe_load passed on wheels.yml and integration.yml; CTestTestfile.cmake wraps targets with qemu-riscv64 -L /usr/riscv64-linux-gnu",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions run on Legrandin/pycryptodome#1009",
+          "evidence": "Runs after trusted push of commit 54eb6b33c2730af11d0e5f47abeaa78266f7b819 to riscv64",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "legrandin--pycryptodome/24@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T11:36:53.057139+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "50793888873"
+    }
+  },
+  "digests": {
+    "report": "4f92127aed02bf2d98d858dc95ea96c8e818d68d66422626dcd397f7565600cc"
+  },
+  "evidence_id": "report-legrandin--pycryptodome--24-r6-50793888873",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Switched Linux riscv64 wheel builds and C unit tests from ubuntu-24.04-riscv to GitHub-hosted ubuntu-24.04 runners using QEMU emulation, dropped build_linux_riscv from integration.yml, and updated README.rst per owner Option 2 steering and maintainer feedback on Legrandin/pycryptodome#1009."
+}
