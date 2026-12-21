@@ -24,12 +24,9 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import commands
-import controller
-import lifecycle
-import reconcile
-import worker_gate
-import worker_recovery
+from pipeline import commands, lifecycle, reconcile, worker_recovery
+from pipeline.steps import decide as controller
+from scripts import worker_gate
 from tests import helpers
 from tests.helpers import apply_command, policy, runner_loss
 from tests.test_observation import TestExactHeadCiReconciliation
@@ -98,13 +95,13 @@ def collected(temporary, artifact_ids):
 
 def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00"):
     observed = TestExactHeadCiReconciliation.snapshot(pending=False)
-    with mock.patch("observe_ci.collect.branch_head", return_value={"head": HEAD}), \
-         mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-         mock.patch("observe_ci.collect.ci_snapshot", return_value=observed), \
-         mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
+    with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": HEAD}), \
+         mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
+         mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=observed), \
+         mock.patch("pipeline.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
         return reconcile.tick(
             helpers.NoReadApi(), reconcile.Snapshot(
-                {"c": copy.deepcopy(record)}, {}, {},
+                {"c": copy.deepcopy(record)}, {},
                 dict(REASONS) | (helpers.committed_history(record)
                                  if (record.get("active_task") or {}).get("generation") is not None
                                  else {})),
@@ -378,7 +375,7 @@ class TestLiveR6SelfHeals(unittest.TestCase):
             # Outside the canary's own recovery, which holds this record.
             rec = dict(rec, contribution_id="example--proj/12")
             res = controller.tick(contributions={"c": rec}, consumed={},
-                                  projects={}, policy=policy(), inputs=controller.Inputs(
+                                  policy=policy(), inputs=controller.Inputs(
                                       now=datetime.fromisoformat("2026-11-22T11:30:00+00:00")))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]
 

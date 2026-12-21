@@ -18,12 +18,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import controller
-import effects
-import engine
-import reconcile
-import review_loop
-import worker_gate
+from pipeline import effects, engine, reconcile
+from pipeline.steps import decide as controller
+from scripts import review_loop, worker_gate
 from tests.helpers import NOW, SHA_A, contribution, policy
 from tests.test_worker_report import CID, HISTORY, report
 
@@ -115,7 +112,7 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(self.check(loop())["rounds"], 2)
 
     def test_the_schema_bounds_the_loop(self):
-        import schemas
+        from pipeline import schemas
         for bad in (loop(rounds=4), loop(stopped="because"), loop(digest="x"), loop(text_digest="x"), loop(finding(severity="blocker")),
                     loop(*[finding("P2", "deferred", 1, None)] * 11),
                     loop(finding(title="x" * 151)), loop(summary="x" * 1001)):
@@ -414,7 +411,7 @@ class TestComment(unittest.TestCase):
         import urllib.error
         from unittest import mock
 
-        import review_response
+        from scripts import review_response
 
         class Page:
             def __enter__(self):
@@ -485,8 +482,8 @@ def tick(rec, pubs=(), *, effect_outcomes=None, branch=CANDIDATE):
     ``effect_outcomes`` are the outcomes of the effects pass of the run."""
     from unittest import mock
 
-    snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
-    with mock.patch("reconcile.collect.branch_head", return_value={"head": branch}):
+    snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
+    with mock.patch("pipeline.reconcile.collect.branch_head", return_value={"head": branch}):
         return reconcile.tick(None, snap, policy=POLICY, now=datetime.fromisoformat(NOW),
                               publications=list(pubs),
                               observe=False, effect_outcomes=effect_outcomes)
@@ -713,7 +710,7 @@ class TestOldWork(unittest.TestCase):
 
 
     def test_the_gate_of_a_failure_before_the_agent_keeps_the_review_count(self):
-        import controller
+        from pipeline.steps import decide as controller
         aw = dict(running()["active_task"], review_free=2)
         new, _event, _why = controller.terminal_task(
             dict(running(), active_task=aw), aw, "cancelled", now=datetime.fromisoformat(NOW),

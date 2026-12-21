@@ -19,9 +19,7 @@ from unittest import mock
 
 import yaml
 
-import collect
-import pipeline_failure
-import reconcile
+from pipeline import collect, pipeline_failure, reconcile
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-widget-gateway"
@@ -174,7 +172,7 @@ class TestWorkflowContract(unittest.TestCase):
         run, jobs = live()
         for name in ("worker", "planner"):
             steps = self.frontmatter(f"{name}.md")["pre-agent-steps"]
-            [resolve] = [s for s in steps if "task_file.py resolve" in s.get("run", "")]
+            [resolve] = [s for s in steps if "-m scripts.task_file resolve" in s.get("run", "")]
             self.assertTrue(resolve["name"].startswith("Resolve the task and fetch the pinned"))
             self.assertNotIn(resolve["name"],
                              pipeline_failure.CONTRIBUTION_STEPS[f"{name}.lock.yml"])

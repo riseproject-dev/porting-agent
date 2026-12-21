@@ -4,7 +4,7 @@
 
 import unittest
 
-import collect
+from pipeline import collect
 
 SHA_M = "a" * 40
 SHA_T = "b" * 40

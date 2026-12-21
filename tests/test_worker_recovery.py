@@ -10,9 +10,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import lifecycle
-import reconcile
-import worker_recovery
+from pipeline import lifecycle, reconcile, worker_recovery
 from tests.helpers import contribution, policy
 
 ROOT = Path(__file__).parents[1]
@@ -70,7 +68,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
             return reconcile.tick(
                 None,
                 reconcile.Snapshot(
-                    {"c": record}, {}, {project["project_id"]: project}, {}
+                    {"c": record}, {}, {}
                 ),
                 policy=policy(read_only=False),
                 now=datetime.fromisoformat(now),
@@ -99,7 +97,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
         self.assertFalse(any(kind == "events" for kind, _item in repeated.staged))
 
     def test_blocked_outcomes_charge_failed_tasks_and_its_exhaustion_waits_for_a_human(self):
-        import controller
+        from pipeline.steps import decide as controller
 
         record = contribution(phase="development", activity="agent_running")
         proposal = json.loads((FIXTURE / "proposal.json").read_text())
@@ -140,7 +138,7 @@ class TestWorkerBlockedRecovery(unittest.TestCase):
 
         def select(record):
             res = controller.tick(contributions={"c": record}, consumed={},
-                                  projects={}, policy=policy(),
+                                  policy=policy(),
                                   inputs=controller.Inputs(now=datetime.fromisoformat(
                                       "2026-11-22T06:00:00+00:00")))
             return res, [item for kind, item in res.staged if kind == "contributions"][-1]

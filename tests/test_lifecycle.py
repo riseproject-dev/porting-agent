@@ -6,11 +6,8 @@ import json
 import re
 import unittest
 
-import commands
-import controller
-import engine
-import lifecycle
-import schemas
+from pipeline import commands, engine, lifecycle, schemas
+from pipeline.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,
@@ -454,7 +451,7 @@ if __name__ == "__main__":
 
 class TestStopEndsRequestedWork(unittest.TestCase):
     def test_stop_commands_clear_active_task(self):
-        import commands as C
+        from pipeline import commands as C
         from tests.helpers import NOW, contribution
         rec = contribution(phase="planning", activity="agent_running", revision=1)
         rec["active_task"] = {"dedupe_key": "k", "task": "planning", "revision": 1,

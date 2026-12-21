@@ -17,12 +17,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import engine
-import reconcile
-import state
-import task_history
-import worker_report
-from common import canonical_json
+from pipeline import engine, reconcile, state, task_history, worker_report
+from pipeline.common import canonical_json
 from tests import test_development_table as dev
 from tests import test_upstream_review_table as up
 from tests.helpers import NOW, SHA_A, SHA_B, policy
@@ -432,7 +428,7 @@ class TestLargeReport(unittest.TestCase):
                 self.assertEqual("No report of this task was stored" in evidence["summary"],
                                  name != "valid")
                 # The history of the next task carries the reason.
-                import task_history
+                from pipeline import task_history
                 entry = task_history._report_entry(evidence)
                 self.assertEqual(entry["check"]["reason"], "the worker report is missing")
                 self.assertEqual(entry["check"]["stage"], "review_loop")

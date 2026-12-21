@@ -16,13 +16,9 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-import app_token
-import collect
-import effects
-import provisioning
-import reconcile
-import status_ledger
-from common import CONTROL_REPO, FORK_ORG
+from pipeline import app_token, effects, provisioning, reconcile, status_ledger, tokens
+from pipeline.common import CONTROL_REPO, FORK_ORG
+from tests import helpers
 from tests.helpers import NOW, SHA_B, SHA_C, contribution, policy
 from tests.test_provisioning import FORK, UP, Api, recorded, request
 
@@ -53,7 +49,10 @@ class Pass:
 
         with mock.patch.object(provisioning, "WriteApi", writer), \
                 mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "77"}):
-            self.outcome = provisioning.run(api, records, policy_, mint or default_mint)
+            self.outcomes = provisioning.run(api, records, policy_, mint or default_mint,
+                                             sleep=lambda _s: None)
+        # The outcome of the one request of a pass over one request.
+        self.outcome = next(iter(self.outcomes.values()), None)
 
 
 class TestRun(unittest.TestCase):
@@ -90,12 +89,47 @@ class TestRun(unittest.TestCase):
         self.assertEqual([repositories for _p, repositories in done.mints], [["proj"]])
         self.assertFalse(any(p.endswith("/forks") for _m, p, _b in api.writes))
 
-    def test_one_request_a_pass_the_least_failed_first(self):
-        failing = request(contribution_id="a--a/1")
-        failing["budget"] = dict(failing["budget"], github_failures=dict(
-            failing["budget"]["github_failures"], count=2))
-        done = Pass(Api(), failing, request())
-        self.assertEqual(done.outcome["contribution_id"], request()["contribution_id"])
+    def test_every_due_request_is_provisioned_in_one_pass(self):
+        """No request waits for another: the pass provisions each due one,
+        and mints the fork token of each."""
+        records = [request(contribution_id=f"p{n}--proj/{n}") for n in (1, 2, 3)]
+
+        def preflight(_api, record, _policy):
+            n = record["contribution_id"][1]
+            return {"contribution_id": record["contribution_id"], "revision": record["revision"],
+                    "base_sha": SHA_C, "fork": f"org/proj{n}", "fork_name": f"proj{n}",
+                    "recorded": False, "create": n != "1"}
+
+        created = []
+
+        def start(_reader, creator, plan):
+            created.append((plan["fork"], creator is not None))
+            return dict(plan, created=plan["create"]), plan["create"]
+
+        waited = []
+
+        def wait(_reader, plans, sleep):
+            waited.append([plan["fork"] for plan in plans])
+            return {plan["fork"]: None for plan in plans}
+
+        with mock.patch.multiple(provisioning, preflight=preflight, start=start,
+                                 wait_for_forks=wait, initialize=lambda _api, plan: plan):
+            done = Pass(Api(), *records)
+        self.assertEqual(set(done.outcomes), {r["contribution_id"] for r in records})
+        self.assertEqual({o["status"] for o in done.outcomes.values()}, {"provisioned"})
+        # The forks it creates are waited for together, once.
+        self.assertEqual(created, [("org/proj1", False), ("org/proj2", True), ("org/proj3", True)])
+        self.assertEqual(waited, [["org/proj2", "org/proj3"]])
+        # One creation token serves the pass; each fork has its own token.
+        self.assertEqual([repositories for _p, repositories in done.mints],
+                         [None, ["proj1"], ["proj2"], ["proj3"]])
+
+    def test_two_requests_of_one_pass_never_share_a_fork(self):
+        """The later request of the same upstream is left for the next pass,
+        which finds the fork used by the first (``branch_user``)."""
+        later = dict(request(contribution_id="example--proj/99"), created_at="2026-12-01T00:00:00+00:00")
+        done = Pass(Api(), request(), later)
+        self.assertEqual(list(done.outcomes), [request()["contribution_id"]])
         self.assertEqual(len(done.mints), 1)
 
     def test_a_clash_is_a_definite_outcome_and_mints_nothing(self):
@@ -150,10 +184,10 @@ class TestRun(unittest.TestCase):
         done = Pass(api, rec)
         self.assertEqual((done.outcome["status"], done.outcome["replaced_head"], api.head),
                          ("provisioned", SHA_B, SHA_C))
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=done.outcome, observe=False)
+                                provision=helpers.provisions(done.outcome), observe=False)
         event = [r for k, r in result.staged if k == "events"][0]
         self.assertEqual((event["kind"], event["details"]["replaced_head"],
                           event["details"]["head"]), ("provision_fork", SHA_B, SHA_C))
@@ -212,10 +246,10 @@ class TestRun(unittest.TestCase):
         rec = request()
         api = Api(exists=False)
         outcome = Pass(api, rec).outcome
-        snap = reconcile.Snapshot({"c": rec}, {}, {}, {})
+        snap = reconcile.Snapshot({"c": rec}, {}, {})
         result = reconcile.tick(api, snap, policy=OPEN, now=datetime.fromisoformat(NOW),
                                 publications=[],
-                                provision=outcome, observe=False)
+                                provision=helpers.provisions(outcome), observe=False)
         self.assertEqual([r["kind"] for k, r in result.staged if k == "events"][0], "provision_fork")
         final = [r for k, r in result.staged if k == "contributions"][-1]
         self.assertEqual((final["phase"], final["fork"]["name"], final["fork"]["head_sha"]),
@@ -223,28 +257,14 @@ class TestRun(unittest.TestCase):
 
 
 class TestReconcilerPass(unittest.TestCase):
-    """``reconcile.provisioning_pass``: where the pass runs and with what."""
+    """``reconcile.provisioning_pass``: with what the pass runs."""
 
-    def run_pass(self, env, records=None, **patches):
-        snap = reconcile.Snapshot({"c": request()} if records is None else records, {}, {}, {})
+    def run_pass(self, env, api, records=None, **patches):
+        snap = reconcile.Snapshot({"c": request()} if records is None else records, {}, {})
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.multiple(provisioning, **patches) if patches else mock.patch.dict({}):
-            out = reconcile.provisioning_pass(snap, OPEN, reconcile.fork_minter())
-            return out, dict(os.environ)
-
-    def test_only_a_trusted_run_on_main_writes_to_a_fork(self):
-        for name, value in (("GITHUB_ACTIONS", "false"), ("GITHUB_REPOSITORY", "someone/fork"),
-                            ("GITHUB_REF", "refs/heads/feature"), ("GITHUB_REF", None)):
-            env = dict(TRUSTED, **APP, **{name: value})
-            if value is None:
-                del env[name]
-            with self.subTest(name=name, value=value), \
-                    mock.patch.object(collect, "Api", self.fail), \
-                    mock.patch.object(app_token, "mint", self.fail):
-                out, left = self.run_pass(env, run=self.fail)
-            self.assertIsNone(out)
-            # The App's key leaves the environment in every case.
-            self.assertFalse(set(APP) & set(left))
+            out = reconcile.provisioning_pass(api, snap, OPEN, tokens.fork_minter())
+            return next(iter(out.values()), None), dict(os.environ)
 
     def test_the_tokens_are_minted_from_the_fork_organization_app_only(self):
         api = Api(exists=False)
@@ -254,40 +274,25 @@ class TestReconcilerPass(unittest.TestCase):
             mints.append((client_id, private_key, owner, repositories))
             return "minted"
 
-        tokens = []
-        with mock.patch.object(collect, "Api", lambda **kwargs: api), \
-                mock.patch.object(app_token, "mint", mint):
-            out, left = self.run_pass(dict(TRUSTED, **APP, **OTHER_TOKENS),
-                                      WriteApi=lambda token: tokens.append(token) or api)
+        minted = []
+        with mock.patch.object(app_token, "mint", mint):
+            out, left = self.run_pass(dict(TRUSTED, **APP, **OTHER_TOKENS), api,
+                                      WriteApi=lambda token: minted.append(token) or api)
         self.assertEqual(out["status"], "provisioned")
         self.assertEqual(mints, [("client", "key", FORK_ORG, None),
                                  ("client", "key", FORK_ORG, ["proj"])])
-        self.assertEqual(tokens, ["minted", "minted"])
+        self.assertEqual(minted, ["minted", "minted"])
+        # The App's key leaves the environment.
         self.assertFalse(set(APP) & set(left))
 
     def test_missing_credentials_fail_the_run_and_no_other_token_is_used(self):
         api = Api()
-        with mock.patch.object(collect, "Api", lambda **kwargs: api), \
-                self.assertRaisesRegex(app_token.MintError, "not set"):
-            self.run_pass(dict(TRUSTED, **OTHER_TOKENS), WriteApi=self.fail)
+        with self.assertRaisesRegex(app_token.MintError, "not set"):
+            self.run_pass(dict(TRUSTED, **OTHER_TOKENS), api, WriteApi=self.fail)
         self.assertEqual(api.writes, [])
 
-    def test_only_a_trusted_run_on_main_makes_an_effect(self):
-        snap = reconcile.Snapshot({"c": request()}, {}, {}, {})
-        now = datetime.fromisoformat(NOW)
-        for name, value in (("GITHUB_ACTIONS", "false"), ("GITHUB_REPOSITORY", "someone/fork"),
-                            ("GITHUB_REF", "refs/heads/feature"), ("GITHUB_REF", None)):
-            env = dict(TRUSTED, **{name: value})
-            if value is None:
-                del env[name]
-            with self.subTest(name=name, value=value), \
-                    mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(collect, "Api", self.fail), \
-                    mock.patch.object(effects, "run", self.fail):
-                self.assertEqual(reconcile.effects_pass(snap, OPEN, self.fail, "issue", now), {})
-
     def test_the_effects_pass_gets_the_minter_and_the_issue_token_it_is_given(self):
-        snap = reconcile.Snapshot({"c": request()}, {}, {}, {"e": {"evidence_id": "e"}})
+        snap = reconcile.Snapshot({"c": request()}, {}, {"e": {"evidence_id": "e"}})
         now = datetime.fromisoformat(NOW)
         calls = []
 
@@ -301,10 +306,9 @@ class TestReconcilerPass(unittest.TestCase):
         for issue_token in ("issue", ""):
             with self.subTest(issue_token=issue_token), \
                     mock.patch.dict(os.environ, dict(TRUSTED, **OTHER_TOKENS), clear=True), \
-                    mock.patch.object(collect, "Api", lambda **kwargs: "reader"), \
                     mock.patch.object(status_ledger, "Api", lambda token: ("issues", token)), \
                     mock.patch.object(effects, "run", run):
-                out = reconcile.effects_pass(snap, OPEN, mint, issue_token, now)
+                out = reconcile.effects_pass("reader", snap, OPEN, mint, issue_token, now)
             self.assertEqual(out, {"c": {"effect": "none"}})
             reader, records, evidence, policy_, minter, at, issue_api = calls.pop()
             self.assertEqual((reader, records, evidence, policy_, at),
@@ -314,20 +318,18 @@ class TestReconcilerPass(unittest.TestCase):
             # comment, and no other token takes its place.
             self.assertEqual(issue_api, ("issues", "issue") if issue_token else None)
 
-    def test_the_reconcile_command_takes_its_credentials_out_of_the_environment(self):
-        source = (ROOT / "reconcile.py").read_text()
-        command = source[source.index("def cmd_reconcile("):]
+    def test_the_tick_takes_its_credentials_out_of_the_environment(self):
+        source = (ROOT / "pipeline/tick.py").read_text()
+        command = source[source.index("def run("):]
         self.assertEqual(command.count("fork_minter()"), 1)
         self.assertEqual(command.count('os.environ.get("GH_TOKEN", "")'), 1)
         self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", source)
         self.assertLess(command.index("fork_minter()"), command.index("provisioning_pass("))
         self.assertLess(command.index("provisioning_pass("), command.index("effects_pass("))
-        for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
-            self.assertNotIn(token, source[source.index("def trusted_run("):
-                                           source.index("def cmd_reconcile(")])
+        self.assertNotIn("GITHUB_TOKEN", source)
 
     def test_the_pass_reads_no_other_token(self):
-        for name in ("provisioning.py", "app_token.py"):
+        for name in ("pipeline/provisioning.py", "pipeline/app_token.py"):
             source = (ROOT / name).read_text()
             for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
                 self.assertNotIn(token, source, name)

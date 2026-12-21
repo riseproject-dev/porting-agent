@@ -15,13 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import collect
-import engine
-import handoff
-import lifecycle
-import schemas
-import state
-from common import canonical_json
+from pipeline import collect, engine, handoff, lifecycle, schemas, state
+from pipeline.common import canonical_json
 from tests.helpers import policy
 from tests.test_handoff import World, at
 from tests.test_live_submission_gate import CI_EVIDENCE, HEAD, comment
@@ -99,9 +94,9 @@ class TestTheHandEditedRecord(unittest.TestCase):
         # `riscv64` is missing and no pull request of the fork is open from
         # it (PR #2 is from `riscv64-dev`, PR #1 is closed): the build of
         # `riscv64` may write it.
-        with mock.patch("collect.branch_head",
+        with mock.patch("pipeline.collect.branch_head",
                         lambda _a, _f, ref: {"head": HEAD} if ref == "riscv64-dev" else None), \
-                mock.patch("collect.fork_pull_requests", lambda _a, _f, ref: []):
+                mock.patch("pipeline.collect.fork_pull_requests", lambda _a, _f, ref: []):
             self.assertIsNone(handoff.upstream_branch_blocked(object(), world.record))
 
     def test_the_fork_pr_inventory_asks_for_open_prs_from_riscv64_only(self):

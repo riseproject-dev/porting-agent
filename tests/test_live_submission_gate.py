@@ -10,18 +10,15 @@ keep it, only table verbs move it, and it never loses the fork, the
 development PR, the head, or the evidence.
 """
 
+import contextlib
 import json
 import unittest
 from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import collect
-import controller
-import engine
-import lifecycle
-import observe_ci
-import reconcile
+from pipeline import collect, engine, lifecycle, observe_ci, reconcile
+from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import OWNER, policy
 
@@ -67,14 +64,15 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
     def tick(self, record, *, comments=(), publications=(), snapshot=None, head=HEAD, feedback=None,
              slots=True):
         contributions = {"c": record}
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-             mock.patch("observe_ci.collect.development_review_feedback", return_value=feedback), \
-             mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
-            return reconcile.tick(
-                helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
-                                             {CI_EVIDENCE: load("evidence-ci.json")}),
-                policy=policy() if slots else helpers.without_slots(policy()), now=T,
-                publications=list(publications), comments=list(comments), task_runs=[])
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+             mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=feedback), \
+             mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
+            with contextlib.nullcontext() if slots else helpers.no_allocation():
+                return reconcile.tick(
+                    helpers.NoReadApi(), reconcile.Snapshot(contributions, {},
+                                                 {CI_EVIDENCE: load("evidence-ci.json")}),
+                    policy=policy(), now=T,
+                    publications=list(publications), comments=list(comments), task_runs=[])
 
     def passed(self, head=HEAD, conclusion="success", status="completed"):
         run = {"id": 45008094068, "head_sha": head, "run_attempt": 1, "status": status,
@@ -112,8 +110,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
     def test_no_task_is_ever_selected_for_the_gate(self):
         for record in (gate_record(), dict(gate_record(), paused=True, paused_at=NOW, paused_by="human")):
             result = controller.tick(
-                contributions={"c": record}, consumed={}, projects={},
-                policy=policy(), inputs=controller.Inputs(now=T))
+                contributions={"c": record}, consumed={}, policy=policy(), inputs=controller.Inputs(now=T))
             self.assertEqual(result.requested_effects, [])
             self.assertEqual(result.staged, [])
             self.assertIsNone(controller._actionable(record))
@@ -358,7 +355,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
 
     def test_observation_leaves_other_handoff_states_alone(self):
         record = dict(gate_record(), activity="preparing", pending_human_action=None)
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": "c" * 40}):
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": "c" * 40}):
             observation = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual([kind for kind, _ in observation.staged], [])
         self.assertEqual(observation.report[0]["note"],

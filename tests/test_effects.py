@@ -20,20 +20,23 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import app_token
-import ci_rerun
-import collect
-import controller
-import dev_pr
-import effects
-import engine
-import handoff
-import lifecycle
-import provisioning
-import reconcile
-import schemas
-import status_ledger
-from common import CONTROL_REPO
+from pipeline import (
+    app_token,
+    collect,
+    dev_pr,
+    effects,
+    engine,
+    handoff,
+    lifecycle,
+    provisioning,
+    reconcile,
+    schemas,
+    status_ledger,
+    tokens,
+)
+from pipeline.common import CONTROL_REPO
+from pipeline.steps import decide as controller
+from scripts import ci_rerun
 from tests.helpers import (
     NOW,
     OWNER,
@@ -879,7 +882,7 @@ def tick(rec, out=None, *, at=T, pol=OPEN, evidence=None, **inputs):
     made = {} if out is None else {rec["contribution_id"]: out}
     with contextlib.redirect_stderr(io.StringIO()):
         return controller.tick(
-            contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={}, policy=pol,
+            contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=pol,
             evidence=evidence,
             inputs=controller.Inputs(now=at, effects=made,
                                      **inputs))
@@ -1098,7 +1101,7 @@ class TestFoldDevelopmentPR(unittest.TestCase):
         other = pr_outcome(dict(rec, contribution_id="example--gone/9"))
         with contextlib.redirect_stderr(io.StringIO()):
             result = controller.tick(
-                contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={}, policy=OPEN,
+                contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=OPEN,
                 inputs=controller.Inputs(now=T,
                                          effects={"example--gone/9": other}))
         self.assertEqual((result.report["effects"], staged(result, "events")), ([], []))
@@ -1316,12 +1319,11 @@ class TestNoOperationRecord(unittest.TestCase):
     remote again, and `.state/operations/` is no state."""
 
     def test_operations_is_no_state_kind(self):
-        import common
-        import state
+        from pipeline import common, state
 
         self.assertNotIn("operations", common.STATE_KINDS)
         self.assertEqual(set(common.STATE_KINDS),
-                         {"projects", "contributions", "commands", "events", "evidence"})
+                         {"contributions", "commands", "events", "evidence"})
         path = ".state/operations/op-020bafef652385afa2495733.json"
         self.assertEqual(state.check_blob(path, b"{}", OPEN),
                          [f"{path}: not under an allowed .state/<kind>/ directory"])
@@ -1333,7 +1335,7 @@ class TestNoOperationRecord(unittest.TestCase):
                 self.assertFalse((Path(directory) / ".state" / kind).exists())
 
     def test_a_commit_that_writes_an_operation_is_refused(self):
-        import state
+        from pipeline import state
         from tests.helpers import git
 
         with tempfile.TemporaryDirectory() as directory:
@@ -1353,7 +1355,7 @@ class TestNoOperationRecord(unittest.TestCase):
                         report.problems)
 
     def test_the_tick_stages_no_other_kind_than_the_state_has(self):
-        import common
+        from pipeline import common
 
         rec = unpublished()
         for out in (pr_outcome(rec), failed(rec, effects.DEVELOPMENT_PR), None):
@@ -1377,7 +1379,7 @@ class TestNoOperationRecord(unittest.TestCase):
                                         "submission_comment"), "github_failures"))
 
     def test_no_command_resolves_an_operation(self):
-        import commands
+        from pipeline import commands
 
         with self.assertRaisesRegex(commands.CommandError, "unknown command"):
             commands.parse("/upstreaming resolve-operation operation=op-"
@@ -1401,7 +1403,7 @@ class TestNoOperationRecord(unittest.TestCase):
 
 
 # --------------------------------------------------------------------------
-# Where the pass runs (``reconcile``)
+# The pass of the tick (``reconcile``)
 
 TRUSTED = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": CONTROL_REPO,
            "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ID": "77"}
@@ -1409,61 +1411,23 @@ APP = {"RISEPROJECT_UPSTREAMING_APP_CLIENT_ID": "client",
        "RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY": "key"}
 # Tokens a pass must never take in place of an App token.
 OTHER_TOKENS = {"GITHUB_TOKEN": "workflow", "GH_TOKEN": "read"}
-UNTRUSTED = (("GITHUB_ACTIONS", "false"), ("GITHUB_ACTIONS", None),
-             ("GITHUB_REPOSITORY", "someone/fork"), ("GITHUB_REF", "refs/heads/feature"),
-             ("GITHUB_REF", "refs/pull/3/merge"), ("GITHUB_REF", None))
-
-
-def environment(name=None, value=None, **more):
-    env = dict(TRUSTED, **more)
-    if name is not None and value is None:
-        del env[name]
-    elif name is not None:
-        env[name] = value
-    return env
 
 
 def snapshot(*records, evidence=None):
-    return reconcile.Snapshot({r["contribution_id"]: r for r in records}, {}, {},
+    return reconcile.Snapshot({r["contribution_id"]: r for r in records}, {},
                               dict(evidence or {}))
 
 
-class TestTrustedRun(unittest.TestCase):
-    def test_only_the_controller_run_on_main_of_the_control_repository(self):
-        with mock.patch.dict(os.environ, TRUSTED, clear=True):
-            self.assertTrue(reconcile.trusted_run())
-        for name, value in UNTRUSTED:
-            with self.subTest(name=name, value=value), \
-                    mock.patch.dict(os.environ, environment(name, value), clear=True):
-                self.assertFalse(reconcile.trusted_run())
-        with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertFalse(reconcile.trusted_run())
-
-    def test_no_pass_outside_the_trusted_run(self):
-        snap = snapshot(unpublished(), contribution(phase="queued", activity="provisioning",
-                                                    fork=None))
-        mint = Mint()
-        for name, value in UNTRUSTED:
-            with self.subTest(name=name, value=value), \
-                    mock.patch.dict(os.environ, environment(name, value, **APP), clear=True), \
-                    mock.patch.object(collect, "Api", side_effect=self.fail), \
-                    mock.patch.object(effects, "run", side_effect=self.fail), \
-                    mock.patch.object(provisioning, "run", side_effect=self.fail), \
-                    mock.patch.object(status_ledger, "Api", side_effect=self.fail):
-                self.assertEqual(reconcile.effects_pass(snap, OPEN, mint, "issue-token", T), {})
-                self.assertIsNone(reconcile.provisioning_pass(snap, OPEN, mint))
-        self.assertEqual(mint.calls, [])
-
-    def test_the_trusted_run_makes_the_pass_on_the_committed_records(self):
+class TestEffectsPass(unittest.TestCase):
+    def test_the_pass_works_on_the_committed_records(self):
         rec = unpublished()
         snap = snapshot(rec, evidence=rewrite())
         mint, reader, made = Mint(), object(), {rec["contribution_id"]: {"status": "confirmed"}}
         with mock.patch.dict(os.environ, TRUSTED, clear=True), \
-                mock.patch.object(collect, "Api", return_value=reader) as api, \
                 mock.patch.object(effects, "run", return_value=made) as run:
-            self.assertEqual(reconcile.effects_pass(snap, OPEN, mint, "issue-token", T), made)
-            # A client that writes never reads through the HTTP cache.
-            api.assert_called_once_with(cache=False)
+            # The pass reads with the reader of the tick, through its cache.
+            self.assertEqual(reconcile.effects_pass(reader, snap, OPEN, mint, "issue-token", T),
+                             made)
             args, kwargs = run.call_args
             self.assertEqual(args, (reader, [rec], rewrite(), OPEN, mint))
             self.assertEqual(kwargs["now"], T)
@@ -1472,7 +1436,7 @@ class TestTrustedRun(unittest.TestCase):
             self.assertEqual(kwargs["issue_api"].token, "issue-token")
             # Without it no package is posted, and no other token stands in.
             with mock.patch.dict(os.environ, OTHER_TOKENS):
-                reconcile.effects_pass(snap, OPEN, mint, "", T)
+                reconcile.effects_pass(reader, snap, OPEN, mint, "", T)
             self.assertIsNone(run.call_args.kwargs["issue_api"])
         self.assertEqual(mint.calls, [])
 
@@ -1485,18 +1449,18 @@ class TestTrustedRun(unittest.TestCase):
 
         with mock.patch.dict(os.environ, dict(TRUSTED, **APP, **OTHER_TOKENS), clear=True), \
                 mock.patch.object(app_token, "mint", mint):
-            fork_mint = reconcile.fork_minter()
+            fork_mint = tokens.fork_minter()
             # The App's key leaves the environment before anything else runs.
             self.assertFalse(set(APP) & set(os.environ))
             self.assertEqual(minted, [])
             self.assertEqual(fork_mint(effects.FORK_PERMISSIONS, ["proj"]), "minted")
-        from common import FORK_ORG
+        from pipeline.common import FORK_ORG
         self.assertEqual(minted, [("client", "key", FORK_ORG, effects.FORK_PERMISSIONS,
                                    ["proj"])])
 
     def test_the_pass_reads_no_workflow_token(self):
         root = Path(__file__).resolve().parents[1]
-        for name in ("effects.py", "dev_pr.py", "app_token.py"):
+        for name in ("pipeline/effects.py", "pipeline/dev_pr.py", "pipeline/app_token.py"):
             source = (root / name).read_text()
             for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
                 self.assertNotIn(token, source, name)
@@ -1510,12 +1474,12 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
     def effects_pass(self, env, snap):
         stderr = io.StringIO()
         with mock.patch.dict(os.environ, env, clear=True), \
-                mock.patch.object(collect, "Api", return_value=Reader()), \
                 mock.patch.object(dev_pr, "Api", side_effect=self.fail), \
                 contextlib.redirect_stderr(stderr):
-            mint = reconcile.fork_minter()
+            mint = tokens.fork_minter()
             left = dict(os.environ)
-            return reconcile.effects_pass(snap, OPEN, mint, "", T), stderr.getvalue(), left
+            return (reconcile.effects_pass(Reader(), snap, OPEN, mint, "", T), stderr.getvalue(),
+                    left)
 
     def test_missing_credentials_fail_the_effect_and_no_other_token_is_taken(self):
         # No App credentials: the development PR that is due cannot get its
@@ -1553,11 +1517,10 @@ class TestFailedMintOfAnEffect(unittest.TestCase):
         App credentials do not fail it."""
         snap = snapshot(contribution())
         with mock.patch.dict(os.environ, TRUSTED, clear=True), \
-                mock.patch.object(collect, "Api", return_value=Reader()), \
                 mock.patch.object(app_token, "mint", side_effect=self.fail):
-            mint = reconcile.fork_minter()
-            self.assertEqual(reconcile.effects_pass(snap, OPEN, mint, "", T), {})
-            self.assertIsNone(reconcile.provisioning_pass(snap, OPEN, mint))
+            mint = tokens.fork_minter()
+            self.assertEqual(reconcile.effects_pass(Reader(), snap, OPEN, mint, "", T), {})
+            self.assertEqual(reconcile.provisioning_pass(Reader(), snap, OPEN, mint), {})
 
 
 if __name__ == "__main__":

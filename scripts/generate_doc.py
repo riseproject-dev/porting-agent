@@ -20,9 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import engine  # noqa: E402
-import lifecycle  # noqa: E402
-import task_build  # noqa: E402
+from pipeline import engine, lifecycle, task_build  # noqa: E402
 
 CONTROL_REPO = "riseproject-dev/porting-agent"
 GITHUB = "https://github.com"
@@ -625,7 +623,7 @@ def event_summary(verb: str, source: str | None, target: str | None, kind: str) 
         if not text and target in lifecycle.LIFECYCLE:
             text = _first_sentence(lifecycle.LIFECYCLE[target].description)
         return text
-    import status_ledger
+    from pipeline import status_ledger
 
     return _first_sentence(status_ledger.RECORDED_KINDS.get(kind, ""))
 

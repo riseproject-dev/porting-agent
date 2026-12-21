@@ -9,9 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import engine
-import lifecycle
-import status_ledger
+from pipeline import engine, lifecycle, status_ledger
 from tests.helpers import NOW, SHA_A, awaiting_submission, contribution, take
 
 
@@ -134,7 +132,7 @@ class TestStatusLedger(unittest.TestCase):
         parked = contribution(phase="parked", activity="idle", revision=8, parked_reason="x",
                               previous_phase="development")
         out = take(parked, "abandon", policy=policy(), now=NOW, cause_id="c",
-                                      command=__import__("commands").parse(
+                                      command=__import__("pipeline.commands", fromlist=["parse"]).parse(
                                           '/upstreaming abandon revision=8 reason="done"'))
         self.assertTrue(out.accepted, out.reason)
         body = status_ledger.render(dict(out.event, sequence=9), out.record,
@@ -148,7 +146,7 @@ class TestStatusLedger(unittest.TestCase):
     def test_ledger_never_offers_a_retired_command(self):
         """In every admitted state, paused or not, the offered commands are
         commands of the grammar, never retired, and each parses."""
-        import commands
+        from pipeline import commands
         states = sorted(set(lifecycle.LIFECYCLE))
         for state, paused in itertools.product(states, (False, True)):
             phase, activity = state.split(".")
@@ -221,7 +219,7 @@ class TestStatusLedger(unittest.TestCase):
     def test_publish_appends_one_app_authored_comment_for_written_event(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td); _record, _event, path = self.records(root); api = FakeApi()
-            with patch("status_ledger.Api", return_value=api):
+            with patch("pipeline.status_ledger.Api", return_value=api):
                 receipts = status_ledger.publish(root, {"written": [path]}, "token", "https://github.com/run")
             self.assertEqual(receipts[0]["status"], "created")
             self.assertEqual([call[0] for call in api.calls], ["GET", "POST", "GET"])
@@ -234,7 +232,7 @@ class TestStatusLedger(unittest.TestCase):
             cpath.write_text(json.dumps(dict(record, parked_reason="No patch, see [plan-1] and plan-2")))
             (root / ".state/evidence").mkdir()
             (root / ".state/evidence/plan-1.json").write_text("{}")
-            with patch("status_ledger.Api", return_value=api):
+            with patch("pipeline.status_ledger.Api", return_value=api):
                 status_ledger.publish(root, {"written": [path]}, "token", "https://github.com/run")
             self.assertIn("see [[`plan-1`](https://github.com/riseproject-dev/porting-agent/blob/main/"
                           ".state/evidence/plan-1.json)] and plan-2", api.comment["body"])
@@ -244,7 +242,7 @@ class TestStatusLedger(unittest.TestCase):
             root = Path(directory)
             self.records(root)
             api = FakeApi()
-            with patch("status_ledger.Api", return_value=api):
+            with patch("pipeline.status_ledger.Api", return_value=api):
                 receipts = status_ledger.publish(
                     root, {"written": []}, "token", "https://github.com/run-2"
                 )
@@ -399,7 +397,7 @@ class TestOnlyHumanStepsReachTheIssue(unittest.TestCase):
             root = Path(td)
             paths = self.write(root, record, [event])
             api = FakeApi()
-            with patch("status_ledger.Api", return_value=api):
+            with patch("pipeline.status_ledger.Api", return_value=api):
                 for _tick in range(2):
                     receipts = status_ledger.publish(root, {"written": paths}, "token", "run")
                     self.assertEqual(receipts, [{"event": paths[0], "status": "status_page_only"}])
@@ -422,7 +420,7 @@ class TestOnlyHumanStepsReachTheIssue(unittest.TestCase):
             posted = {"id": 1, "user": {"login": "riseproject-dev[bot]"},
                       "body": "x <!-- upstreaming-ledger:example--proj/12:0 -->"}
             api = PostedApi([posted])
-            with patch("status_ledger.Api", return_value=api):
+            with patch("pipeline.status_ledger.Api", return_value=api):
                 receipts = status_ledger.publish(root, {"written": paths}, "token", "run")
         self.assertEqual([r["status"] for r in receipts], ["existing", "status_page_only", "created"])
         self.assertEqual([c[0] for c in api.calls], ["GET", "POST", "GET"])
@@ -566,7 +564,7 @@ class TestWordingIsTheTable(unittest.TestCase):
                          "tries of GitHub calls and reads")
 
     def test_a_provisioning_failure_renders_a_fixed_sentence_per_code(self):
-        import provisioning
+        from pipeline import provisioning
         self.assertEqual(set(status_ledger.PROVISIONING_FAILURE_GUIDANCE),
                          set(provisioning.FAILURES))
         waiting = contribution(phase="queued", activity="waiting_human", fork=None,
@@ -690,7 +688,7 @@ class TestWordingIsTheTable(unittest.TestCase):
             for e in (event, reminder):
                 (events / f"{e['sequence']:08d}.json").write_text(json.dumps(e))
             api = FakeApi()
-            with patch("status_ledger.Api", return_value=api):
+            with patch("pipeline.status_ledger.Api", return_value=api):
                 status_ledger.publish(root, {"written": []}, "token", "https://github.com/run")
         posted = [body["body"] for method, _path, body in api.calls if method == "POST"]
         self.assertEqual(len(posted), 2)
@@ -701,7 +699,7 @@ class TestWordingIsTheTable(unittest.TestCase):
         self.assertTrue(posted[1].startswith("Reminder: "))
 
     def test_spent_provisioning_attempts_name_the_count_and_the_last_cause(self):
-        import provisioning
+        from pipeline import provisioning
         self.assertEqual(set(status_ledger.PROVISIONING_TEMPORARY_GUIDANCE),
                          set(provisioning.TEMPORARY))
         waiting = contribution(phase="queued", activity="waiting_human", fork=None,

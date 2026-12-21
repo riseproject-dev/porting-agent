@@ -15,14 +15,17 @@ import itertools
 import unittest
 from datetime import datetime
 
-import collect
-import commands
-import engine
-import lifecycle
-import reconcile
-import schemas
-import status_ledger
-import tasks
+from pipeline import (
+    collect,
+    commands,
+    engine,
+    lifecycle,
+    reconcile,
+    schemas,
+    status_ledger,
+    tasks,
+)
+from tests import helpers
 from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
 
 POLICY = policy(read_only=False)
@@ -122,7 +125,7 @@ def reject_then_wait(case, record, research, pypi=None):
     case.assertEqual(verb_of(staged), "reject_plan")
     case.assertEqual((engine.state_key(rejected), rejected["budget"]["failed_tasks"]),
                      ("planning.idle", limit))
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {}, {})
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rejected)}, {}, {})
     out = reconcile.tick(None, snapshot, policy=POLICY,
                          now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                          publications=[],
@@ -551,7 +554,7 @@ class TestCloseConfirmedFromPyPI(unittest.TestCase):
         publication = result(record, copy.deepcopy(DECISIONS["close"]))
 
         def tick(reader):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
             return reconcile.tick(None, snapshot, policy=POLICY,
                                   now=datetime.fromisoformat("2026-11-23T10:00:00+00:00"),
                                   publications=[copy.deepcopy(publication)],
@@ -595,10 +598,10 @@ class TestOverrideEndToEnd(unittest.TestCase):
 
     def tick(self, record, publications=(), comments=(), now="2026-11-23T10:00:00+00:00",
              api=None, provision=None):
-        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {})
+        snapshot = reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {})
         out = reconcile.tick(api, snapshot, policy=POLICY, now=datetime.fromisoformat(now),
                              publications=list(publications), comments=list(comments), observe=False,
-                             task_runs=[], provision=provision,
+                             task_runs=[], provision=helpers.provisions(provision),
                              upstream_snapshots={"example/proj": SOURCE})
         staged = [r for kind, r in out.staged if kind == "contributions"]
         return (staged[-1] if staged else record), out

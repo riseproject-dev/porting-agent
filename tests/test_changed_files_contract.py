@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import worker_gate
+from scripts import worker_gate
 from tests import helpers
 from tests.helpers import commit_files, git
 from tests.test_fork_push import WORKFLOW, _ForkFixture

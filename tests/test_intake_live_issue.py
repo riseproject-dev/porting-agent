@@ -9,10 +9,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import canary
-import intake
-import reconcile
-import state
+from pipeline import canary, intake, reconcile, state
 from tests.helpers import NOW, OWNER, SHA_C, STRANGER, policy
 
 ROOT = Path(__file__).parents[1]
@@ -81,7 +78,7 @@ class TestCanonicalIssueBody(unittest.TestCase):
 
     def test_reconciliation_accepts_and_durably_freezes_issue_one(self):
         issue = canonical_issue()
-        snapshot = reconcile.Snapshot({}, {}, {}, {})
+        snapshot = reconcile.Snapshot({}, {}, {})
         result = reconcile.tick(
             None,
             snapshot,
@@ -136,7 +133,7 @@ class TestCanonicalIssueBody(unittest.TestCase):
 
         later = reconcile.tick(
             ForkApi(),
-            reconcile.Snapshot({record["contribution_id"]: record}, {}, {}, {}),
+            reconcile.Snapshot({record["contribution_id"]: record}, {}, {}),
             policy=self.policy,
             now=datetime.fromisoformat(NOW),
             publications=[],
@@ -152,9 +149,10 @@ class TestCanonicalIssueBody(unittest.TestCase):
                     "base_sha": SHA_C,
                 }
             },
-            provision={"contribution_id": record["contribution_id"],
-                       "revision": record["revision"], "base_sha": SHA_C,
-                       "status": "provisioned", "failure": None},
+            provision={record["contribution_id"]: {
+                "contribution_id": record["contribution_id"],
+                "revision": record["revision"], "base_sha": SHA_C,
+                "status": "provisioned", "failure": None}},
         )
         requested = [r for kind, r in later.staged if kind == "contributions"][-1]
         self.assertEqual(requested["fork"], {

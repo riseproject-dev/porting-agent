@@ -9,11 +9,9 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import ci_rerun
-import commands
-import engine
-import lifecycle as lc
-import schemas
+from pipeline import commands, engine, schemas
+from pipeline import lifecycle as lc
+from scripts import ci_rerun
 from tests.helpers import (
     NOW,
     OWNER,
@@ -256,7 +254,7 @@ class TestTableIsExercised(unittest.TestCase):
         self.assertEqual(set(engine.PIPELINE_VERBS) | engine.UNWIRED_VERBS, verbs)
         self.assertEqual(set(engine.PIPELINE_VERBS) & engine.UNWIRED_VERBS, set())
         for verb, module in engine.PIPELINE_VERBS.items():
-            source = (ROOT / f"{module}.py").read_text()
+            source = (ROOT / f"{module.replace('.', '/')}.py").read_text()
             with self.subTest(verb=verb):
                 self.assertIn("engine.", source)
                 command = any(t.command for _s, v, t, _t in all_rows() if v == verb)
@@ -473,7 +471,7 @@ class TestTableDecisions(unittest.TestCase):
     """Pending feedback, the review rows of the gate, rerun counts per head,
     and the budgets a task request charges."""
 
-    FACTS = {"worker_slot_free"}
+    FACTS = frozenset()
 
     def fix_needed(self, **fields):
         return contribution(phase="development", activity="fix_needed", **fields)
@@ -785,7 +783,7 @@ class TestTableDecisions(unittest.TestCase):
         rec = contribution(phase="upstream_review", activity="fix_needed",
                            upstream_pr=copy.deepcopy(SAMPLE["upstream_pr"]),
                            pending_feedback_evidence_ids=["review-1"])
-        facts = {"worker_slot_free"}
+        facts = frozenset()
         args = dict(policy=POLICY, now=NOW, facts=facts,
                     values={"active_task": dict(SAMPLE["active_task"])})
         self.assertFalse(take(rec, "request_upstream_revision", **args).accepted)
@@ -909,7 +907,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
             fix = contribution(phase="development", activity="fix_needed")
             take(
                 fix, "request_patch", policy=POLICY, now=NOW,
-                facts={"worker_slot_free"},
+                facts=frozenset(),
                 values={"active_task": dict(SAMPLE["active_task"]),
                         lc.TASK_FEEDBACK: ["review-1"]})
         with self.assertRaises(lc.TransitionError):
@@ -923,7 +921,7 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
             with self.subTest(missing=missing):
                 unbound = dict(rec, upstream=dict(rec["upstream"], **{missing: None}))
                 out = take(unbound, "dispatch_planning", policy=POLICY,
-                                              now=NOW, facts={"worker_slot_free"},
+                                              now=NOW, facts=frozenset(),
                                               values={"active_task": work})
                 self.assertFalse(out.accepted)
                 self.assertEqual(out.reason,
@@ -934,14 +932,14 @@ class TestEngineRefusesWhatTheTableDoesNotState(unittest.TestCase):
         rec = contribution(phase="planning", activity="idle")
         work = dict(SAMPLE["active_task"])
         out = take(rec, "dispatch_planning", policy=POLICY, now=NOW,
-                                      facts={"worker_slot_free"}, values={"active_task": work})
+                                      facts=frozenset(), values={"active_task": work})
         self.assertTrue(out.accepted, out.reason)
         self.assertEqual(out.record["budget"]["attempts_used"], 1)
         self.assertEqual(out.event["details"]["charged"], ["task_total"])
         self.assertEqual(out.charged, ())
         spent = dict(rec, budget=dict(rec["budget"], attempts_used=lc.budget_limit("task_total", POLICY)))
         refused = take(spent, "dispatch_planning", policy=POLICY, now=NOW,
-                                          facts={"worker_slot_free"}, values={"active_task": work})
+                                          facts=frozenset(), values={"active_task": work})
         self.assertEqual((refused.accepted, refused.reason), (False, "task_total is exhausted"))
         waiting = take(spent, "exhaust_task_total", policy=POLICY, now=NOW)
         self.assertEqual(engine.state_key(waiting.record), "planning.waiting_human")
@@ -1208,7 +1206,8 @@ def fenced_writes(path: Path) -> list[str]:
 
 
 def pipeline_modules() -> list[Path]:
-    return sorted(p for p in (*ROOT.glob("*.py"), *ROOT.glob("scripts/*.py")))
+    return sorted(p for p in (*ROOT.glob("pipeline/**/*.py"),
+                               *ROOT.glob("scripts/*.py")))
 
 
 class TestSingleWritePath(unittest.TestCase):

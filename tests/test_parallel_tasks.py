@@ -12,10 +12,9 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import controller
-import reconcile
-import tasks
-from common import load_policy
+from pipeline import reconcile, tasks
+from pipeline.common import load_policy
+from pipeline.steps import decide as controller
 from tests.helpers import contribution, policy
 from tests.test_plan_gate import plan
 
@@ -32,8 +31,8 @@ def due(n: int) -> dict:
 
 
 class TestParallelTasks(unittest.TestCase):
-    def test_the_cap_on_runs_in_flight_is_the_policy(self):
-        self.assertEqual(load_policy()["concurrency"]["coding_workers"], 16)
+    def test_no_cap_on_runs_in_flight_is_in_the_policy(self):
+        self.assertNotIn("concurrency", load_policy())
 
     def test_two_contributions_due_together_get_a_run_each_and_both_fold(self):
         pol = policy(read_only=False)
@@ -48,7 +47,7 @@ class TestParallelTasks(unittest.TestCase):
                                "reason_ids": [], "feedback_evidence_ids": []}
         records["busy"] = busy
         res = controller.tick(contributions=copy.deepcopy(records), consumed={},
-                              projects={}, policy=pol,
+                              policy=pol,
                               inputs=controller.Inputs(now=T))
         # 1. Both due contributions get a task of their own; the busy one none.
         selected = sorted(item["contribution"] for item in res.report["selected"])
@@ -76,7 +75,7 @@ class TestParallelTasks(unittest.TestCase):
                          "artifact": {"digest": "sha256:" + str(n) * 64}})
         snap = reconcile.Snapshot(contributions={f"c{i}": claimed[cid]
                                                  for i, cid in enumerate(sorted(selected))},
-                                  consumed={}, projects={}, evidence={})
+                                  consumed={}, evidence={})
         out = reconcile.tick(None, snap, policy=pol, now=T, publications=pubs, observe=False)
         folded = {r["contribution_id"]: r for k, r in out.staged if k == "contributions"}
         # Each plan admits development on the fork its record names, and the

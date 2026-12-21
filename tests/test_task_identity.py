@@ -11,21 +11,17 @@ that names it, so the resume starts exactly that counter again.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import subprocess
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import ci_evidence
-import commands
-import controller
-import engine
-import isolation
-import lifecycle as lc
-import reconcile
-import schemas
-import tasks
+from pipeline import ci_evidence, commands, engine, isolation, reconcile, schemas, tasks
+from pipeline import lifecycle as lc
+from pipeline.steps import decide as controller
+from tests import helpers
 from tests.helpers import (
     NOW,
     SHA_A,
@@ -69,12 +65,11 @@ def select(record, *, evidence=None, now=T, slots=1, provisioned=False):
     """One controller tick on ``record``; with ``provisioned``, the tick has
     the outcome of a provisioning pass that created the fork, read back."""
     provisions = {record["contribution_id"]: provision(record)} if provisioned else {}
-    res = controller.tick(contributions={"c": record}, consumed={}, projects={},
-                          policy=policy(concurrency=dict(POLICY["concurrency"],
-                                                         coding_workers=slots)),
-                          inputs=controller.Inputs(now=now,
-                                                   provisions=provisions),
-                          evidence=evidence or {})
+    with contextlib.nullcontext() if slots else helpers.no_allocation():
+        res = controller.tick(contributions={"c": record}, consumed={}, policy=policy(),
+                              inputs=controller.Inputs(now=now,
+                                                       provisions=provisions),
+                              evidence=evidence or {})
     staged = [r for kind, r in res.staged if kind == "contributions"]
     return res, (staged[-1] if staged else record)
 
@@ -305,7 +300,7 @@ class TestAllocation(unittest.TestCase):
         res, same = select(begun)
         self.assertEqual((kinds(res), same), ([], begun))
         # The fork read back begins planning, and the task is allocated from
-        # `planning.idle` when a worker slot is free.
+        # `planning.idle`.
         res, after = select(begun, provisioned=True)
         self.assertEqual(kinds(res), ["provision_fork", "dispatch_planning"])
         self.assertEqual(engine.state_key(after), "planning.agent_running")
@@ -315,7 +310,7 @@ class TestAllocation(unittest.TestCase):
         self.assertEqual(after["budget"]["attempts_used"], 1)
         self.assertEqual(after["active_task"]["dedupe_key"], "example--proj/12@g0.r0:planning")
         self.assertEqual(res.requested_effects[0]["generation"], 0)
-        # Without a worker slot the request is still provisioned, and waits
+        # Without an allocation the request is still provisioned, and waits
         # in `planning.idle` with no task.
         res, waiting = select(record, slots=0)
         self.assertEqual((kinds(res), engine.state_key(waiting)),

@@ -17,13 +17,7 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import engine
-import lifecycle
-import observe_ci
-import reconcile
-import schemas
-import state
-import tasks
+from pipeline import engine, lifecycle, observe_ci, reconcile, schemas, state, tasks
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, ci_record, contribution, policy
 from tests.test_late_results import ci_snapshot
@@ -38,7 +32,7 @@ class World:
     folded back into its snapshot."""
 
     def __init__(self, record: dict, evidence: dict | None = None):
-        self.snap = reconcile.Snapshot({"c": record}, {}, {}, dict(evidence or {}))
+        self.snap = reconcile.Snapshot({"c": record}, {}, dict(evidence or {}))
         self.n = 0
         self.comment_id = 900
 
@@ -55,9 +49,9 @@ class World:
         now = T0 + timedelta(minutes=10 * self.n)
         self.n += 1
         head = self.rec["fork"]["head_sha"]
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-                mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-                mock.patch("observe_ci.collect.ci_snapshot",
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+                mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
+                mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                            return_value=ci_snapshot(head, verdict)), \
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(helpers.NoReadApi(), copy.deepcopy(self.snap), policy=P, now=now,
@@ -228,10 +222,10 @@ class TestLegacyWritersKeepTheWait(unittest.TestCase):
         from tests.test_late_results import FEEDBACK
         record = self.record()
         world = World(record, {"ci-0": ci_record("ci-0", SHA_A, failing=FAILING)})
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": "f" * 40}), \
-                mock.patch("observe_ci.collect.development_review_feedback",
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": "f" * 40}), \
+                mock.patch("pipeline.observe_ci.collect.development_review_feedback",
                            return_value=FEEDBACK), \
-                mock.patch("observe_ci.collect.ci_snapshot",
+                mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                            return_value=ci_snapshot("f" * 40, "passed")):
             obs = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=P, now=record["updated_at"],
                                      evidence=world.snap.evidence)

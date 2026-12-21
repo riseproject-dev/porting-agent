@@ -13,14 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import collect
-import commit_rules
-import engine
-import lifecycle
-import schemas
-import status_ledger
-import tasks
-import worker_gate
+from pipeline import collect, commit_rules, engine, lifecycle, schemas, status_ledger, tasks
+from scripts import worker_gate
 from tests import helpers, test_plan_gate
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, policy, take
 from tests.test_development_table import final, kinds, record, tick
@@ -83,7 +77,7 @@ class FakeGitHub:
 
 
 def observed(rec, gh, plan, **kw):
-    with mock.patch("collect.compare_commits", side_effect=gh.compare):
+    with mock.patch("pipeline.collect.compare_commits", side_effect=gh.compare):
         return tick(rec, verdict="passed", evidence={"plan-1": plan}, api=gh, **kw)
 
 
@@ -137,7 +131,7 @@ class TestObservation(unittest.TestCase):
             self.assertEqual(kinds(out), ["nominate_for_handoff"])
             self.assertEqual(gh.compared, [])
         gh = FakeGitHub([], [])
-        with mock.patch("collect.compare_commits", side_effect=gh.compare):
+        with mock.patch("pipeline.collect.compare_commits", side_effect=gh.compare):
             out = tick(record(), verdict="passed", evidence={}, api=gh)
         self.assertEqual(kinds(out), ["nominate_for_handoff"])
 
@@ -182,7 +176,7 @@ class TestObservation(unittest.TestCase):
         def failing(*_a):
             raise collect.CollectError("GET compare: 502")
         rec = record()
-        with mock.patch("collect.compare_commits", side_effect=failing):
+        with mock.patch("pipeline.collect.compare_commits", side_effect=failing):
             out = tick(rec, verdict="passed", evidence={"plan-1": plan_evidence(CHANGELOG)},
                        api=FakeGitHub([], []))
         self.assertNotIn("nominate_for_handoff", kinds(out))

@@ -5,10 +5,7 @@ says what the command does."""
 
 import unittest
 
-import command_feedback
-import commands
-import engine
-import status_ledger
+from pipeline import command_feedback, commands, engine, status_ledger
 from tests.helpers import OWNER, SHA_A, awaiting_submission, policy, take
 from tests.test_live_submission_gate import HEAD, NOW, SUBMIT
 

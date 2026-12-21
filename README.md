@@ -20,8 +20,8 @@
 ```sh
 uv run python -m unittest discover -s tests -t . -v
 uv run python scripts/dependencies/sync.py
-uv run python -m lifecycle check
-uv run python -m state validate
+uv run python scripts/check-lifecycle.py
+uv run python scripts/check-state.py
 uv run ruff check .
 uv run python scripts/audit_repository_settings.py --snapshot tests/fixtures/repository-settings.json
 scripts/check_gh_aw.sh /path/to/pinned-gh-aw
@@ -29,16 +29,31 @@ scripts/check_gh_aw.sh /path/to/pinned-gh-aw
 
 The final command checks that the planner and worker locks are current for the pinned gh-aw v1.4.12.
 
-Local and read-only entry points are owned by their root modules:
+The code lives in two packages. `pipeline/` is the controller and everything it shares: the lifecycle table and its engine, the state, the reads and writes of GitHub, and `python -m pipeline tick`. `scripts/` holds the modules the planner and worker workflows run (`python -m scripts.X`) and the tools of the repository; they import `pipeline`.
+
+Local and read-only entry points:
 
 ```sh
-python -m state validate
-python -m state check-diff BASE CANDIDATE
-python -m lifecycle check
-python -m triggers audit
-python -m commands parse FILE
-python -m reconcile --offline
+python scripts/check-state.py
+python -m pipeline.state check-diff BASE CANDIDATE
+python scripts/check-lifecycle.py
+python -m pipeline.triggers audit
+python -m pipeline.commands parse FILE
+python -m pipeline tick --offline
+python -m pipeline migrate --pending
 ```
+
+A tick of the controller runs on a workstation the way the `tick` job runs it. It reads and writes GitHub with `GH_TOKEN`, and the fork organization's App credentials (`RISEPROJECT_UPSTREAMING_APP_CLIENT_ID`, `RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY`) let it make the effects on forks:
+
+```sh
+export GH_TOKEN=$(gh auth token)
+uv run --locked python -m pipeline tick --dry-run \
+    --http-cache ~/.cache/porting-agent/http-cache.sqlite --report /tmp/report.json -v
+```
+
+`--dry-run` logs every write and sends none, and writes no state. Without it the tick makes every write, writes the state into the checkout and commits it on the checked-out branch; `--push` also pushes that commit to `origin/main`. A tick that writes races the scheduled `Controller` runs: disable `controller.yml` first.
+
+`python -m pipeline loop --interval 1m [tick options]` runs one tick after another in the same process, each starting one interval (`30s`, `1m`, `1h`) after the start of the one before, with the options of `tick`. A tick that fails is logged and the loop goes on; Ctrl-C stops it. The loop does not pull: with `--push`, a commit another controller pushed to `main` makes every later push fail until the checkout is updated.
 
 ## Documentation
 

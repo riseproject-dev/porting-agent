@@ -32,14 +32,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import commands
-import common
-import controller
-import effects
-import engine
-import lifecycle as lc
-import reconcile
-import status_ledger
+from pipeline import commands, common, effects, engine, reconcile, status_ledger
+from pipeline import lifecycle as lc
+from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import OWNER, apply_command, policy
 from tests.test_late_results import ci_snapshot
@@ -65,11 +60,11 @@ BASE = live()["upstream"]["base_sha"]
 
 
 def tick(rec: dict, *, now=T, pipeline=VERSION, observe=False, head=HEAD, effect_outcomes=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {},
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {},
                                   {report()["evidence_id"]: report()})
-    with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-            mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-            mock.patch("observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, "pending")), \
+    with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+            mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
+            mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, "pending")), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot, policy=POLICY,
                               now=now, publications=[],
@@ -292,9 +287,9 @@ class TestTheAutomaticResume(unittest.TestCase):
         for names in (("c",), ("c", "d")):
             records = {"c": first, "d": second}
             snapshot = lambda: reconcile.Snapshot(
-                {k: copy.deepcopy(records[k]) for k in names}, {}, {},
+                {k: copy.deepcopy(records[k]) for k in names}, {},
                 {report()["evidence_id"]: report()})
-            with mock.patch("reconcile._heal_invariant", broken), \
+            with mock.patch("pipeline.reconcile._heal_invariant", broken), \
                     contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot(), policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)
@@ -305,7 +300,7 @@ class TestTheAutomaticResume(unittest.TestCase):
                                     for r in committed.values()), names)
                 # The next tick, on the same code, resumes neither and stops nothing.
                 again = reconcile.Snapshot(
-                    {k: r for k, r in zip(names, committed.values())}, {}, {},
+                    {k: r for k, r in zip(names, committed.values())}, {},
                     {report()["evidence_id"]: report()})
                 out = reconcile.tick(None, again, policy=POLICY, now=T, publications=[], observe=False,
                                      pipeline=new)
@@ -376,8 +371,8 @@ class TestARestopThatFails(unittest.TestCase):
             return real(rec, verb, **kw)
 
         stopped = dict(live(), paused_at_commit="1" * 64)
-        snap = reconcile.Snapshot({"a": stopped}, {}, {}, {report()["evidence_id"]: report()})
-        with mock.patch("engine.try_apply_transition", bad), \
+        snap = reconcile.Snapshot({"a": stopped}, {}, {report()["evidence_id"]: report()})
+        with mock.patch("pipeline.engine.try_apply_transition", bad), \
                 contextlib.redirect_stderr(io.StringIO()):
             out = reconcile.tick(None, snap, policy=POLICY, now=T, publications=[], observe=False,
                                  pipeline="2" * 64)

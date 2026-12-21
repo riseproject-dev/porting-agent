@@ -3,7 +3,7 @@
 """The controller launches one planner or worker run per task and recovers a
 task from its own run: the run is named by the task id, a run that never
 starts or ends without a usable Result is retried within `failed_tasks`, and
-the runs in flight are capped by `concurrency.coding_workers`."""
+no cap applies to the runs in flight."""
 
 from __future__ import annotations
 
@@ -13,11 +13,8 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-import reconcile
-import run_result
-import schemas
-import task_file
-import tasks
+from pipeline import reconcile, schemas, tasks
+from scripts import run_result, task_file
 from tests.helpers import NOW, committed_history, contribution, holding_task, policy
 
 POLICY = policy()
@@ -195,16 +192,14 @@ class TaskRunRecovery(unittest.TestCase):
 
 
 class TaskLaunches(unittest.TestCase):
-    def launch(self, records: list[dict], runs, *, workers: int = 2):
+    def launch(self, records: list[dict], runs):
         contributions = {str(i): r for i, r in enumerate(records)}
         evidence = {}
         for r in records:
             evidence.update(committed_history(r))
         out = reconcile.TickOutput(report={"controller": {"alerts": []}})
-        pol = copy.deepcopy(POLICY)
-        pol["concurrency"]["coding_workers"] = workers
         launches = reconcile.task_launches(contributions, out, evidence, runs=runs,
-                                           policy=pol, now=NOW, skip=frozenset())
+                                           policy=POLICY, now=NOW, skip=frozenset())
         return launches, out
 
     def other(self, number: int, requested: str) -> dict:
@@ -240,20 +235,15 @@ class TaskLaunches(unittest.TestCase):
                                            now=NOW, skip=frozenset())
         self.assertEqual(launches, [])
 
-    def test_runs_in_flight_count_against_the_cap(self):
+    def test_every_committed_task_is_launched_whatever_runs_are_in_flight(self):
         first = self.other(1, "2026-11-18T10:00:00+00:00")
         second = self.other(2, "2026-11-18T11:00:00+00:00")
-        busy = run("example--proj/9@g0.r1:planning", status="in_progress")
-        launches, out = self.launch([second, first], runs=[busy], workers=2)
-        self.assertEqual([item["contribution_id"] for item in launches], ["example--proj/1"])
-        self.assertEqual(out.report["task_launch_deferred"][0]["contribution"], "example--proj/2")
-
-    def test_a_launched_task_not_listed_yet_counts_as_in_flight(self):
-        launched = self.other(1, "2026-11-18T10:00:00+00:00")
-        launched["active_task"]["launched_at"] = NOW
-        waiting = self.other(2, "2026-11-18T11:00:00+00:00")
-        launches, _ = self.launch([launched, waiting], runs=[], workers=1)
-        self.assertEqual(launches, [])
+        busy = [run(f"example--proj/{n}@g0.r1:planning", status="in_progress")
+                for n in range(20, 60)]
+        launches, out = self.launch([second, first], runs=busy)
+        self.assertEqual([item["contribution_id"] for item in launches],
+                         ["example--proj/1", "example--proj/2"])
+        self.assertNotIn("task_launch_deferred", out.report)
 
     def test_a_task_that_has_a_run_is_never_launched_again(self):
         rec = running(launched_at=None)

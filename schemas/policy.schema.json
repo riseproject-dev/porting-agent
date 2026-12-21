@@ -13,7 +13,6 @@
     "native_runner_label",
     "command_authority",
     "intake",
-    "concurrency",
     "retries",
     "human_sla_business_days",
     "recovery_minutes",
@@ -69,9 +68,7 @@
       "additionalProperties": false,
       "required": [
         "max_request_bytes",
-        "max_distributions",
-        "max_requests_per_actor_per_day",
-        "max_active_per_upstream"
+        "max_distributions"
       ],
       "properties": {
         "max_request_bytes": {
@@ -79,29 +76,6 @@
         },
         "max_distributions": {
           "type": "integer"
-        },
-        "max_requests_per_actor_per_day": {
-          "type": "integer"
-        },
-        "max_active_per_upstream": {
-          "const": 1
-        }
-      }
-    },
-    "concurrency": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "coding_workers",
-        "writer_operations_per_fork"
-      ],
-      "properties": {
-        "coding_workers": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "writer_operations_per_fork": {
-          "const": 1
         }
       }
     },

@@ -11,12 +11,9 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-import commit_rules
-import fork_push
-import lifecycle as lc
-import review_loop
-import submission
-import tasks
+from pipeline import commit_rules, tasks
+from pipeline import lifecycle as lc
+from scripts import fork_push, review_loop, submission
 from tests.helpers import commit_files, git, init_repo
 from tests.test_commit_rules import RULES
 from tests.test_plan_gate import plan
@@ -47,7 +44,7 @@ class TestCheck(unittest.TestCase):
             "HEAD:refs/heads/riscv64-dev")
         self.runs = 0
         # The review loop has its own tests below and in test_review_loop.py.
-        self.loop = self.enterContext(unittest.mock.patch("review_loop.check", return_value={"rounds": 2}))
+        self.loop = self.enterContext(unittest.mock.patch("scripts.review_loop.check", return_value={"rounds": 2}))
 
     def tearDown(self):
         fork_push.URL_TEMPLATE, extra = self.saved
@@ -280,11 +277,11 @@ class TestCheck(unittest.TestCase):
                  for i in range(submission.MAX_COMMITS + 9)]
         mbox = self.intermediate(*steps)
         never = unittest.mock.Mock(side_effect=AssertionError("validated a commit"))
-        with unittest.mock.patch("publisher.validate_update", never), \
-                unittest.mock.patch("submission.intermediate_problems", never), \
-                unittest.mock.patch("handoff.rebuild_without_debug", never):
+        with unittest.mock.patch("pipeline.publisher.validate_update", never), \
+                unittest.mock.patch("scripts.submission.intermediate_problems", never), \
+                unittest.mock.patch("pipeline.handoff.rebuild_without_debug", never):
             # The mbox is counted before anything is rebuilt.
-            with unittest.mock.patch("fork_push.rebuild", never):
+            with unittest.mock.patch("scripts.fork_push.rebuild", never):
                 started = time.monotonic()
                 out = self.check(mbox)
                 self.assertLess(time.monotonic() - started, 2)
@@ -292,7 +289,7 @@ class TestCheck(unittest.TestCase):
             self.assertIn("more than 50 commits", "\n".join(out["reasons"]))
             # The rebuilt series is counted before any commit is validated,
             # whatever the mbox count.
-            with unittest.mock.patch("commit_rules.mbox_starts", return_value=[]):
+            with unittest.mock.patch("pipeline.commit_rules.mbox_starts", return_value=[]):
                 out = self.check(mbox)
             self.assertEqual(out["verdict"], "fail")
             self.assertIn(f"has {submission.MAX_COMMITS + 11} commits, more than 50",

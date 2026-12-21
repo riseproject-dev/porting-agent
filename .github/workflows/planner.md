@@ -54,8 +54,7 @@ engine:
 model: google/gemini-4-neon
 concurrency:
   # One group per run: runs of this workflow are not serialized, so planner
-  # and worker runs execute in parallel, limited by the runners and by the
-  # controller's cap on tasks in flight (`concurrency.coding_workers`).
+  # and worker runs execute in parallel, limited only by the runners.
   group: "gh-aw-${{ github.workflow }}-${{ github.run_id }}"
   job-discriminator: ${{ github.run_id }}
 network:
@@ -162,7 +161,7 @@ pre-agent-steps:
       # the control repository: the task is read at the commit this run
       # runs, checked against every input, and every later check reads it.
       # Only its evidence id is printed, never its content.
-      python3 task_file.py resolve --out /tmp/gh-aw/agent/task.json
+      python3 -m scripts.task_file resolve --out /tmp/gh-aw/agent/task.json
       [ "$(jq -r .task /tmp/gh-aw/agent/task.json)" = planning ] \
         || { echo "the planner only takes planning tasks"; exit 1; }
       task=/tmp/gh-aw/agent/task.json
@@ -268,13 +267,13 @@ jobs:
         run: |
           set -euo pipefail
           uv run --locked \
-            python -m plan_gate --resolve-task "$RUNNER_TEMP/planning-gate/task.json"
+            python -m scripts.plan_gate --resolve-task "$RUNNER_TEMP/planning-gate/task.json"
       - name: Require complete research before the plan is uploaded
         working-directory: control
         run: |
           set -euo pipefail
           uv run --locked \
-            python -m plan_gate \
+            python -m scripts.plan_gate \
               --staging "$RUNNER_TEMP/planning-gate/staging" \
               --resolved-task "$RUNNER_TEMP/planning-gate/task.json"
   record:
@@ -313,15 +312,15 @@ jobs:
           mkdir -p ../in
           rc=0
           uv run --locked \
-            python -m run_result --run-id "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            python -m scripts.run_result --run-id "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
               --out ../in || rc=$?
           if [ "$rc" = 0 ]; then
             [ "$(jq -r .task ../in/task.json)" = planning ] || { echo "the planner only takes planning tasks"; exit 1; }
             uv run --locked \
-              python -m artifact extract ../in/proposal.zip ../in
+              python -m scripts.artifact extract ../in/proposal.zip ../in
             # Independently re-check the artifact before recording it.
             uv run --locked \
-              python -c 'import json; from plan_gate import validate; validate(json.load(open("../in/plan.json")), json.load(open("../in/proposal.json")), json.load(open("../in/task.json")))'
+              python -c 'import json; from scripts.plan_gate import validate; validate(json.load(open("../in/plan.json")), json.load(open("../in/proposal.json")), json.load(open("../in/task.json")))'
             jq -n '{status:"planning", failure_class:null, reason:null, stage:"result"}' > ../in/outcome.json
           fi
           jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
@@ -384,7 +383,7 @@ jobs:
           [ "$(jq -r .status "$outcome")" = planning ] || { echo "verified planning unavailable; no comment"; exit 0; }
           input() { [ -f "../publication/in/$1" ] && printf '../publication/in/%s' "$1" || printf '../publication/%s' "$1"; }
           uv run --locked \
-            python -m plan_comment \
+            python -m scripts.plan_comment \
               --plan "$(input plan.json)" --proposal "$(input proposal.json)" \
               --task "$(input task.json)" --result "$(input result.json)" \
               --out ../notification/outcome.json
@@ -854,7 +853,7 @@ Before upload, run this exact fail-fast validation from the workspace root:
 ```bash
 set -euo pipefail
 uv run --locked \
-  python -m plan_gate \
+  python -m scripts.plan_gate \
     --plan porting-out/plan.json \
     --proposal porting-out/proposal.json \
     --task /tmp/gh-aw/agent/task.json

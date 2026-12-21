@@ -16,8 +16,7 @@ import unittest
 
 import requests
 
-import collect
-import isolation
+from pipeline import collect, isolation
 
 URL = "/repos/riseproject-upstreaming/proj/branches/riscv64"
 

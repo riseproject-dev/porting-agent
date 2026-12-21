@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 # Trusted lifecycle reconciliation. No model credential is used. The
-# reconcile job makes every remote effect of the pipeline itself. On a fork it
+# tick job makes every remote effect of the pipeline itself. On a fork it
 # uses tokens of the fork organization's App that it mints just before the
 # call that needs each, restricted to the one fork: it creates the fork and
 # the development branch of a request, opens the development pull request of
@@ -16,7 +16,12 @@ on:
   push:
     branches: [main]
     paths:
-      - '*.py'
+      - 'pipeline/**'
+      # A state commit of the controller starts the tick that reads it, and
+      # a migration commit (the state and the removal of its migration) the
+      # run that reads the migrated state.
+      - '.state/**'
+      - 'migrations/**'
       - 'policy.yaml'
       - 'pyproject.toml'
       - 'schemas/**'
@@ -86,13 +91,12 @@ jobs:
       - run: echo "event accepted for reconciliation"
 
   # The migrations of `.state` (docs/state-machine/engine.md, "The migration
-  # job"), before anything reads the state. When one rewrote a file, or a
-  # one-shot migration ran, this job publishes one commit on `main`, with the
-  # state written and the removal of the one-shot migrations that ran, and
-  # launches the controller again, which then reads the migrated state, and
-  # the reconcile job is skipped.
-  # It shares the concurrency group of the reconcile job, so it never commits
-  # while a reconciliation of another run is in progress.
+  # job"), before anything reads the state. When a one-shot migration ran,
+  # this job pushes one commit on `main`, with the state written and the
+  # removal of the one-shot migrations that ran; the push starts the next
+  # run, which reads the migrated state, and the tick job is skipped.
+  # It shares the concurrency group of the tick job, so it never commits
+  # while a tick of another run is in progress.
   migrate:
     needs: filter
     runs-on: ubuntu-latest
@@ -117,13 +121,13 @@ jobs:
           enable-cache: false
       - name: Is the policy read-only?
         id: policy
-        run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
+        run: echo "read_only=$(uv run --locked python -c 'from pipeline import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       - name: Is a one-shot migration pending?
         id: pending
-        run: echo "pending=$(uv run --locked python -m migrate --pending)" >> "$GITHUB_OUTPUT"
+        run: echo "pending=$(uv run --locked python -m pipeline migrate --pending)" >> "$GITHUB_OUTPUT"
       # Minted once, when a one-shot migration is pending: the migration
-      # reads GitHub with it (read only), and the publication below pushes
-      # with it. A failed mint fails the job; no other token is ever used.
+      # reads GitHub with it (read only), and the push below pushes with it.
+      # A failed mint fails the job; no other token is ever used.
       - name: Mint the control App token
         id: control-token
         if: steps.pending.outputs.pending == 'true'
@@ -136,49 +140,39 @@ jobs:
           permission-contents: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
           permission-actions: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
           permission-issues: read
+      # The migrations and their commit (`python -m pipeline migrate`): the
+      # state they wrote and the removal of the one-shot migrations that ran,
+      # as one validated commit in the checkout. It does not push.
       - name: Migrate the committed state
         id: migrate
         env:
-          PORTING_MIGRATION_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          uv run --locked python -m migrate | tee migrated.out
-          if [ -s migrated.out ]; then
-            echo "migrated=true" >> "$GITHUB_OUTPUT"
-            {
-              echo '## State migration'
-              echo '```'
-              cat migrated.out
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          rm -f migrated.out
-      - name: Publish the migration as one validated commit on main
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
-        env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
+          # The author and committer of the migration commit: the bot user
+          # of the App.
           APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
-          scripts/git_identity.sh
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m state_commit --migration \
-            --message "porting-agent: migrate state (run ${GITHUB_RUN_ID})" \
-            | tee state-commit.out
-          # state_commit prints a commit sha when it published.
-          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'
-      - name: Launch the controller run that reads the migrated state
+          uv run --locked python -m pipeline migrate --report migration.json
+          echo "migrated=$(jq -r '.migrated' migration.json)" >> "$GITHUB_OUTPUT"
+      # The migration commit, pushed as a fast-forward of main with the
+      # control App token. The push starts the next run of this workflow.
+      - name: Push the migration commit
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          set -euo pipefail
+          sha=$(jq -r '.state_commit // empty' migration.json)
+          [ -n "$sha" ] || { echo "the migration made no commit" >&2; exit 1; }
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "${sha}:refs/heads/main"
 
-  reconcile:
+  tick:
     needs: migrate
-    # A run that migrated the state does not reconcile: the run it launched does.
+    # A run that migrated the state does not tick: the run its push starts does.
     if: needs.migrate.outputs.migrated != 'true'
     runs-on: ubuntu-latest
-    # The reconcile step may wait up to 15 minutes for a fork it created to
+    # The tick may wait up to 15 minutes for a fork it created to
     # answer with its git data (`provisioning.FORK_WAIT_SECONDS`).
     timeout-minutes: 30
     concurrency:
@@ -204,7 +198,7 @@ jobs:
           enable-cache: false
       - name: Is the policy read-only?
         id: policy
-        run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
+        run: echo "read_only=$(uv run --locked python -c 'from pipeline import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       # One token of the control App serves every step of the job: the reads
       # of GitHub (runs, artifacts, jobs, issues, commits), the state commit,
       # the submission package and the projections onto the tracking issues,
@@ -236,281 +230,64 @@ jobs:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: porting-http-cache-
-      - name: Collect verified planner and worker outcomes
+      # The tick (docs/state-machine/engine.md, "When a tick runs") makes
+      # every read of GitHub and every remote effect of the pipeline itself,
+      # through the HTTP cache: it collects the planner and worker Results,
+      # provisions forks and makes the effects that are due, folds what it
+      # read into the state, projects the committed state onto the tracking
+      # issues and launches the runs of the committed tasks, and makes one
+      # validated state-only commit in the checkout. It does not push.
+      - name: Tick
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p publications
-          # What this step could not collect, for the recovery of the task
-          # of a completed run: `<run> <reason>` lines, and the runs it listed
-          # when it listed all of them.
-          uncollected() { printf '%s %s\n' "$1" "$2" >> publications/.uncollected; }
-          listed=true
-          # When the listing started: a run created after it is not in the
-          # inventory for want of being listed, not for being out of reach.
-          date -u +%Y-%m-%dT%H:%M:%SZ > publications/.listed-at
-          # The artifacts the state already holds: an artifact a record lists
-          # in `processed_results` was folded (or recorded as a late effect)
-          # by an earlier tick, so it is neither downloaded nor verified
-          # again.
-          { jq -r '(.processed_results // [])[]' \
-              .state/contributions/*.json 2>/dev/null || true; } \
-            | sort -u > "$RUNNER_TEMP/processed-publications"
-          # One listing of the repository's publication artifacts, keyed by
-          # run, instead of a listing per run.
-          if index=$(scripts/artifact_index.sh porting-publication); then :; else
-            echo "publication artifact index unavailable this tick" >&2; index=; listed=false
-          fi
-          workflows="planner.lock.yml worker.lock.yml"
-          for workflow in $workflows; do
-            runs=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?per_page=100" \
-              --jq '.workflow_runs[].id') \
-              || { echo "$workflow run inventory unavailable this tick" >&2; runs=; listed=false; }
-            printf '%s\n' "$runs" > "$RUNNER_TEMP/listing-$workflow"
-          done
-          # The listing lags behind the state of a run by minutes, and a run
-          # that has a publication artifact is a run the collector knows
-          # exists: an indexed run no listing holds is confirmed by a direct
-          # read (its workflow file and this repository) and added to its workflow's runs
-          # and to the inventory, so it is neither missed nor called outside
-          # the inventory. At most MAX_RUN_READS (20) runs are read, newest first.
-          cat "$RUNNER_TEMP"/listing-* | sort -u > "$RUNNER_TEMP/listed-all"
-          printf '%s\n' "$index" | scripts/indexed_runs.sh --skip "$RUNNER_TEMP/listed-all" \
-            > "$RUNNER_TEMP/indexed-found" || { echo "some indexed publication runs could not be read this tick" >&2; listed=false; }
-          while read -r run _id _expires path status branch event _title; do
-            [ -n "$run" ] || continue
-            case "$path" in
-              .github/workflows/planner.lock.yml|.github/workflows/worker.lock.yml) ;;
-              *) continue ;;
-            esac
-            printf '%s\n' "$run" >> "$RUNNER_TEMP/listing-${path##*/}"
-          done < "$RUNNER_TEMP/indexed-found"
-          for workflow in $workflows; do
-            runs=$(cat "$RUNNER_TEMP/listing-$workflow")
-            printf '%s\n' "$runs" >> publications/.inventory
-            printf '%s\n' "$runs" | while read -r run; do
-              [ -n "$run" ] || continue
-              mine=$(printf '%s\n' "$index" | awk -v r="$run" '$1 == r { print $2, $3 }')
-              [ -n "$mine" ] || continue
-              if [ "$(printf '%s\n' "$mine" | wc -l)" -gt 1 ]; then
-                echo "expected one publication artifact for $run" >&2
-                uncollected "$run" ambiguous
-                continue
-              fi
-              id=${mine%% *}
-              expires=${mine#* }
-              if grep -qx "$id" "$RUNNER_TEMP/processed-publications"; then
-                printf '%s %s\n' "$run" "$id" >> publications/.processed
-                continue
-              fi
-              mkdir -p "publications/$run"
-              gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "publications/$run/a.zip" \
-                || { rm -rf "publications/$run"; uncollected "$run" download_failed; continue; }
-              unzip -q -o -j "publications/$run/a.zip" -d "publications/$run" \
-                || { rm -rf "publications/$run"; uncollected "$run" download_failed; continue; }
-              printf '%s' "$id" > "publications/$run/artifact-id"
-              # When GitHub deletes the artifact: a rewrite expires with it.
-              printf '%s' "$expires" > "publications/$run/artifact-expires-at"
-              task=$(jq -r '.task // empty' "publications/$run/task.json" 2>/dev/null || true)
-              # A planner or worker artifact is the Result of its own run.
-              worker_run=$run
-              rm -f "publications/$run/worker-run-id"
-              if [ ! -f "publications/$run/outcome.json" ]; then
-                if [ "$task" = planning ] && [ -f "publications/$run/result.json" ] \
-                    && [ -f "publications/$run/proposal.json" ] && [ -f "publications/$run/plan.json" ]; then
-                  uv run --locked python -m planning_recovery \
-                    --directory "publications/$run" --run-id "$worker_run" \
-                    || { echo "trusted planning recovery rejected $run" >&2; rm -rf "publications/$run"; uncollected "$run" rejected; continue; }
-                else
-                  echo "incomplete publication for $run" >&2
-                  rm -rf "publications/$run"
-                  uncollected "$run" rejected
-                  continue
-                fi
-              fi
-              if [ "$task" != planning ] && [ -f "publications/$run/outcome.json" ] \
-                  && [ -f "publications/$run/proposal.json" ] && [ -f "publications/$run/result.json" ]; then
-                uv run --locked python -m worker_recovery \
-                  --directory "publications/$run" --run-id "$worker_run" \
-                  || { echo "trusted worker recovery rejected $run" >&2; rm -rf "publications/$run"; uncollected "$run" rejected; continue; }
-              fi
-            done
-          done
-          # An inventory missing a run listing is not an inventory.
-          [ "$listed" = true ] || rm -f publications/.inventory publications/.listed-at
-      - name: Reconcile deterministic state locally
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-          PORTING_HTTP_CACHE: ${{ runner.temp }}/porting-http-cache/http-cache.sqlite
+          # The author and committer of the state commit: the bot user of
+          # the App.
+          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
           # The retention of the worker's publication artifact, as its
           # generated lock sets it, for the expiry of a submission rewrite.
           UPSTREAMING_ARTIFACT_RETENTION_DAYS: ${{ vars.GH_AW_DEFAULT_ARTIFACT_RETENTION_DAYS || '30' }}
-          # A controller run a human launched acts on everything due at that
-          # moment, and releases every hold for a failure of the pipeline once.
-          MANUAL: ${{ github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR && 'true' || '' }}
-          # The reconciler makes the remote effects itself: the fork and the
-          # development branch of one request in `queued.provisioning`
-          # (`provisioning.run`), and the development PR, the tests of a head,
-          # the upstream branch and the submission package (`effects.run`).
-          # It mints each token of the fork organization's App just before
-          # the call that needs it, once, restricted to the one fork, and
-          # posts the submission package with the control App token above. A
-          # failed mint fails this step: the workflow token is never used in
+          # The tick mints each token of the fork organization's App just
+          # before the call that needs it, once, restricted to the one fork.
+          # A failed mint fails this step: the workflow token is never used in
           # its place.
           RISEPROJECT_UPSTREAMING_APP_CLIENT_ID: ${{ steps.policy.outputs.read_only == 'false' && vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}
           RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
-        run: |
-          set -euo pipefail
-          uv run --locked python -m reconcile --publications publications \
-            --report report.json \
-            ${MANUAL:+--manual}
-          {
-            echo '## Porting reconciliation'
-            echo '```json'
-            cat report.json
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      # Saved whenever the reconcile step ran, also after it failed: the
-      # entries it revalidated are kept for the next run, and every entry is
-      # checked again when the file is opened (collect._prune).
+        run: >-
+          uv run --locked python -m pipeline tick
+          --http-cache "${{ runner.temp }}/porting-http-cache/http-cache.sqlite"
+          --report report.json
+          --log controller.log
+          ${{ case(github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR, '--manual', '') }}
+      # Saved whenever the tick ran, also after it failed: the entries it
+      # revalidated are kept for the next run, and every entry is checked
+      # again when the file is opened (collect._prune).
       - name: Save the HTTP cache
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.ref_name == github.event.repository.default_branch }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Report a task held for a failure of the pipeline
-        run: |
-          set -euo pipefail
-          jq -r '(.task_recovery // [])[] | select(.held) | "::warning title=Held for a failure of the pipeline::\(.contribution): \(.alert)"' report.json
-      - name: Publish one validated state-only commit on main
-        id: state-commit
+      # The state commit of the tick (`state_commit` in the report), pushed
+      # as a fast-forward of main with the control App token. The push
+      # starts the next run of this workflow (`.state/**`), which projects
+      # the state onto the tracking issues and launches the runs of its
+      # tasks; the chain stops at the first tick that commits nothing.
+      - name: Push the state commit
         if: steps.policy.outputs.read_only == 'false'
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
-          scripts/git_identity.sh
+          sha=$(jq -r '.state_commit // empty' report.json)
+          [ -n "$sha" ] || exit 0
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m state_commit \
-            --message "porting-agent: reconcile state (run ${GITHUB_RUN_ID})" \
-            | tee state-commit.out
-          # state_commit prints a commit sha when it published and
-          # "no state changes" when it did not.
-          if tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'; then
-            echo "committed=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Publish comments for recovered verified planning runs
-        if: steps.policy.outputs.read_only == 'false'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-          PORTING_COMMENT_AUTHOR: riseproject-dev[bot]
-          PORTING_PLAN_RECOVERY: '1'
-        run: |
-          set -euo pipefail
-          mkdir -p recovered-plan-comments
-          for marker in publications/*/recovered-planning; do
-            [ -f "$marker" ] || continue
-            directory=${marker%/recovered-planning}
-            run=${directory##*/}
-            uv run --locked python -m plan_comment \
-              --plan "$directory/plan.json" --proposal "$directory/proposal.json" \
-              --task "$directory/task.json" --result "$directory/result.json" \
-              --out "recovered-plan-comments/$run.json"
-          done
-      # These projections run only after durable state publication. Each scans
-      # committed receipts/events and is idempotent, so a later tick repairs a
-      # failure between the state commit and its human-facing projection.
-      - name: Mark command receipts complete
-        if: steps.policy.outputs.read_only == 'false'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m command_reactions --out command-reactions/receipts.json
-      - name: Append lifecycle entries to tracking issues
-        if: steps.policy.outputs.read_only == 'false'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: >-
-          uv run --locked python -m status_ledger --report report.json --run-url "$RUN_URL"
-          --out status-ledger/receipts.json
-      - name: Set the status, labels and links footer of the tracking issues
-        if: steps.policy.outputs.read_only == 'false'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m issue_status --out issue-status/receipts.json
-      - name: Explain rejected commands on their tracking issues
-        if: steps.policy.outputs.read_only == 'false'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m command_feedback --out command-feedback/receipts.json
-      - name: Launch the planner and worker runs of the committed tasks
-        # One run per task, after the state commit that records the task
-        # file and the launch (`active_task.launched_at`): a run reads its
-        # task at the commit it runs. A launch that fails does not stop the
-        # others and fails the step; its task has no run, which the task
-        # recovery of a later tick retries. The dispatch API answers with the
-        # id of the run it created, which `task_launch` writes into the
-        # checkout as `run_id` of the task file for the next step to publish.
-        id: launch
-        if: >-
-          steps.policy.outputs.read_only == 'false' &&
-          steps.state-commit.outputs.committed == 'true'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: uv run --locked python -m task_launch launch --report report.json
-      - name: Record the run ids of the launched runs in the state
-        # Published as every state commit is: the identity of the App, its
-        # token on the remote, and a commit sha printed by `state_commit`.
-        # It runs when a launch failed too, so the runs that started are
-        # recorded.
-        # When this commit is not published, the next tick that lists the
-        # run records its id (`reconcile.listed_run_ids`).
-        if: >-
-          !cancelled() &&
-          steps.policy.outputs.read_only == 'false' &&
-          steps.launch.outcome != 'skipped'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-          APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
-        run: |
-          set -euo pipefail
-          scripts/git_identity.sh
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m state_commit \
-            --message "porting-agent: record launched runs (run ${GITHUB_RUN_ID})" \
-            | tee state-commit.out
-          # state_commit prints a commit sha when it published and
-          # "no state changes" when no launch answered with a run id.
-          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}|no state changes'
-      - name: Follow up after a state commit
-        # A commit can make a task due that only a later tick sees. The follow-up
-        # run commits only if it changes something, so the chain stops by
-        # itself, and the concurrency group coalesces it with any other
-        # pending run.
-        if: >-
-          !cancelled() &&
-          steps.policy.outputs.read_only == 'false' &&
-          steps.state-commit.outputs.committed == 'true'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+          git push origin "${sha}:refs/heads/main"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
           name: porting-control-receipts
           path: |
             report.json
-            recovered-plan-comments/*.json
-            status-ledger/receipts.json
-            command-feedback/receipts.json
-            command-reactions/receipts.json
+            controller.log
           if-no-files-found: ignore
           retention-days: 30

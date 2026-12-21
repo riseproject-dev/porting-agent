@@ -15,11 +15,8 @@ import copy
 import unittest
 from pathlib import Path
 
-import collect
-import engine
-import lifecycle
-import review_response
-import worker_gate
+from pipeline import collect, engine, lifecycle
+from scripts import review_response, worker_gate
 from tests import test_late_results as late
 from tests.helpers import NOW, SHA_A, policy
 

@@ -7,12 +7,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import collect
-import command_feedback
-import controller
-import issue_status
-import lifecycle
-import status_ledger
+from pipeline import collect, command_feedback, issue_status, lifecycle, status_ledger
+from pipeline.steps import decide as controller
 from tests.helpers import NOW, contribution, policy
 
 T = datetime.fromisoformat(NOW)
@@ -90,7 +86,7 @@ class TestTick(unittest.TestCase):
             "body": "request", "labels": [{"name": "upstreaming-request"}]}
             for r in records.values() if r["tracking_issue"]["number"] not in deleted}
         return controller.tick(
-            contributions=records, consumed={}, projects={}, policy=policy(),
+            contributions=records, consumed={}, policy=policy(),
             inputs=controller.Inputs(now=T, tracking_issues=raws,
                                      deleted_issues=frozenset(deleted)))
 

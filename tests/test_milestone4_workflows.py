@@ -9,9 +9,9 @@ from pathlib import Path
 
 import yaml
 
-import controller
-import tasks
-from common import load_policy
+from pipeline import inventory, tasks
+from pipeline.common import load_policy
+from pipeline.steps import decide as controller
 from tests.helpers import task_node
 
 ROOT = Path(__file__).parents[1]
@@ -48,10 +48,10 @@ class TestAgentWorkflowContracts(unittest.TestCase):
             ]
             self.assertEqual(len(setup), 1)
 
-    def test_the_runs_in_flight_are_capped_by_the_policy(self):
-        """The controller counts the planner and worker runs in flight against
-        `concurrency.coding_workers` before it launches another."""
-        self.assertEqual(load_policy()["concurrency"]["coding_workers"], 16)
+    def test_no_cap_on_the_runs_in_flight(self):
+        """The controller launches every committed task: only the runners
+        bound how many planner and worker runs execute at once."""
+        self.assertNotIn("concurrency", load_policy())
         self.assertFalse((WORKFLOWS / "dispatcher.md").exists())
         self.assertFalse((WORKFLOWS / "dispatcher.lock.yml").exists())
 
@@ -72,9 +72,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
         contribution = json.loads(
             (ROOT / "tests/fixtures/canary-queued-state.json").read_text()
         )
-        project = json.loads(
-            (ROOT / "tests/fixtures/canary-project.json").read_text()
-        )
         issue = {
             "id": contribution["tracking_issue"]["id"],
             "number": 1,
@@ -86,7 +83,6 @@ class TestAgentWorkflowContracts(unittest.TestCase):
             return controller.tick(
                 contributions={"c": record},
                 consumed={},
-                projects={project["project_id"]: project},
                 policy=load_policy(),
                 inputs=controller.Inputs(
                     now=datetime.fromisoformat("2026-11-22T02:30:00+00:00"),
@@ -186,16 +182,16 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             for step in pre_steps
             if step.get("name") == "Require complete research before the plan is uploaded"
         )
-        self.assertIn("python -m plan_gate", gate["run"])
+        self.assertIn("python -m scripts.plan_gate", gate["run"])
         record = planner["jobs"]["record"]
         # A Result the safe outputs staged is recorded even when the agent
         # job failed after the session ended.
         self.assertEqual(record["if"], "${{ !cancelled() && needs.safe_outputs.result == 'success' && "
                                        "needs.safe_outputs.outputs.upload_artifact_count == '1' }}")
         record_text = str(record)
-        self.assertIn("python -m run_result", record_text)
-        self.assertIn("python -m artifact", record_text)
-        self.assertIn("from plan_gate import validate", record_text)
+        self.assertIn("python -m scripts.run_result", record_text)
+        self.assertIn("python -m scripts.artifact", record_text)
+        self.assertIn("from scripts.plan_gate import validate", record_text)
         self.assertIn("porting-publication", record_text)
 
     def test_worker_and_planner_continue_controller_explicitly(self):
@@ -235,19 +231,20 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             self.assertNotIn(removed, controller_text)
         self.assertNotIn("collect_receipts", controller_text)
         self.assertNotIn("operation", controller_text.lower())
-        self.assertIn('workflows="planner.lock.yml worker.lock.yml"', controller_text)
-        self.assertIn("actions/workflows/$workflow/runs?per_page=100", controller_text)
-        self.assertIn("scripts/artifact_index.sh porting-publication", controller_text)
-        self.assertIn("python -m task_launch launch --report report.json", controller_text)
+        # The tick collects the Results itself (``pipeline.inventory``).
+        self.assertEqual(inventory.WORKFLOWS, ("planner.lock.yml", "worker.lock.yml"))
+        self.assertNotIn("gh api", controller_text[controller_text.index("  tick:\n"):])
+        # The tick launches the runs of the committed tasks itself.
+        self.assertIn("launch.launch_all(", (ROOT / "pipeline/tick.py").read_text())
         self.assertNotIn("dispatcher", controller_text)
         # No workflow provisions the fork: the reconcile step does, with the
         # two App tokens it mints itself (each once) and no other token.
         self.assertFalse((WORKFLOWS / "provision.yml").exists())
         self.assertNotIn("provision.yml", controller_text)
         self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 1)
-        steps = controller_workflow["jobs"]["reconcile"]["steps"]
+        steps = controller_workflow["jobs"]["tick"]["steps"]
         names = [step.get("name") for step in steps]
-        reconcile = names.index("Reconcile deterministic state locally")
+        reconcile = names.index("Tick")
         # The reconcile step posts the submission package with the control
         # App token of the job; no fork token and no workflow token is handed
         # to any step.

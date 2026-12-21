@@ -17,15 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-import artifact
-import controller
-import fork_push
-import lifecycle
-import observe_ci
-import reconcile
-import run_result
-import schemas
-import tasks
+from pipeline import lifecycle, observe_ci, reconcile, schemas, tasks
+from pipeline.steps import decide as controller
+from scripts import artifact, fork_push, run_result
 from tests import helpers
 from tests.helpers import (
     NOW,
@@ -43,7 +37,7 @@ def engine_state(record):
 
 
 class FakeApi:
-    """Answers the GET paths collect.py uses, from in-memory data."""
+    """Answers the GET paths pipeline/collect.py uses, from in-memory data."""
 
     def __init__(self, heads, runs=None, jobs=None):
         self.heads, self.runs, self.jobs = heads, runs or {}, jobs or {}
@@ -53,7 +47,7 @@ class FakeApi:
             repo = path.split("/repos/")[1].split("/branches/")[0]
             h = self.heads.get(repo)
             if h is None:
-                from collect import CollectError
+                from pipeline.collect import CollectError
                 raise CollectError("HTTP 404")
             return {"name": urllib.parse.unquote(path.rsplit("/branches/", 1)[1]), "commit": {"sha": h, "commit": {"tree": {"sha": "t" * 40}}, "parents": []}}
         if path.startswith("/repos/") and path.count("/") == 3:
@@ -123,8 +117,8 @@ class TestPipeline(unittest.TestCase):
         """The worker reviews its patch in its own run and the run pushes its
         commits; the controller reads the head on the branch."""
         pol = policy(read_only=False)
-        # 1. Controller selects a development patch; tasks.py names its run.
-        res = controller.tick(contributions={"c": self.rec}, consumed={}, projects={}, policy=pol,
+        # 1. Controller selects a development patch; pipeline/tasks.py names its run.
+        res = controller.tick(contributions={"c": self.rec}, consumed={}, policy=pol,
                               inputs=controller.Inputs(now=self.now))
         self.assertEqual(len(res.requested_effects), 1)
         # The committed request: the record the publish job and the
@@ -193,7 +187,7 @@ class TestPipeline(unittest.TestCase):
         new_head = self.fork_head()
         # The commit on the branch is the worker's own.
         self.assertEqual(new_head, committed)
-        with mock.patch("worker_gate.validate", return_value={"status": "accepted"}):
+        with mock.patch("scripts.worker_gate.validate", return_value={"status": "accepted"}):
             outcome["check"] = fork_push.check(
                 record=claimed, task=task, proposal=proposal, prepared=prepared, work=work,
                 mbox=out / "patches.mbox", report=None, agent_log=None)
@@ -208,7 +202,7 @@ class TestPipeline(unittest.TestCase):
         jobs = {7: [{"id": 70, "run_id": 7, "name": "build riscv64", "status": "completed",
                      "conclusion": "success", "started_at": "x", "labels": ["ubuntu-24.04-riscv"]}]}
         api = FakeApi({"riseproject-upstreaming/proj": new_head}, runs, jobs)
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
         pub = dict(outcome, artifact=art.__dict__, task=task, worker_run_id="4242",
                    publication_artifact_id=903,
                    changed_files=outcome["check"].pop("changed_files"))
@@ -233,7 +227,7 @@ class TestPipeline(unittest.TestCase):
         # A blocked proposal is a delivered Result, but nothing is pushed.
         rec = dict(self.rec, activity="agent_running")
         api = FakeApi({"riseproject-upstreaming/proj": self.base})
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
         pub = {"status": "rejected", "reason": "nothing to publish (outcome blocked)", "operation": None,
                "artifact": None, "task": {"contribution_id": rec["contribution_id"], "revision": rec["revision"]}}
         tick = reconcile.tick(api, snap, policy=policy(), now=self.now, publications=[pub], observe=False)
@@ -258,10 +252,10 @@ class TestPushResults(unittest.TestCase):
                      "generation": 0, "dedupe_key": self.rec["active_task"]["dedupe_key"]}
 
     def tick(self, rec, pubs, now=None):
-        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, projects={}, evidence={})
+        snap = reconcile.Snapshot(contributions={"c": rec}, consumed={}, evidence={})
         # The controller reads the branch for a pushed, failed or stale push:
         # here it is still at the head the task started from.
-        with mock.patch("reconcile.collect.branch_head",
+        with mock.patch("pipeline.reconcile.collect.branch_head",
                         return_value={"head": self.task.get("expected_head")}):
             return reconcile.tick(None, snap, policy=policy(read_only=False), now=now or self.now,
                                   publications=pubs,
@@ -383,7 +377,7 @@ class TestTaskPayloadBudget(unittest.TestCase):
         """The task file names the plan by path and SHA-256 of the committed
         file; the commit is the one of the reference to the task file, which
         the resolver adds (with the URL)."""
-        import task_build
+        from pipeline import task_build
         evidence = {"plan-c-r10": {"evidence_id": "plan-c-r10", "kind": "plan",
                                    "data": {"full": "research"}}}
         with tempfile.TemporaryDirectory() as td:
@@ -434,7 +428,7 @@ class TestTaskRunRecovery(unittest.TestCase):
     def tick(self, runs, readings=None, rec=None, now=None, observe=False):
         rec = rec or self.rec
         snap = reconcile.Snapshot(contributions={"c": rec}, consumed={},
-                                  projects={}, evidence=helpers.committed_history(rec)
+                                  evidence=helpers.committed_history(rec)
                                   if rec.get("active_task") else {})
         api = helpers.NoReadApi() if observe else None
         with mock.patch.object(observe_ci, "observe", return_value=observe_ci.Observation()):

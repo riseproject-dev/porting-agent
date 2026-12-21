@@ -18,20 +18,22 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import ci_evidence
-import ci_logs
-import ci_rerun
-import collect
-import commands
-import common
-import controller
-import effects
-import engine
-import lifecycle
-import observe_ci
-import reconcile
-import schemas
-import task_history
+from pipeline import (
+    ci_evidence,
+    ci_logs,
+    collect,
+    commands,
+    common,
+    effects,
+    engine,
+    lifecycle,
+    observe_ci,
+    reconcile,
+    schemas,
+    task_history,
+)
+from pipeline.steps import decide as controller
+from scripts import ci_rerun
 from tests import helpers, test_ci_rerun
 from tests.helpers import (
     NOW,
@@ -72,7 +74,7 @@ def running(**fields):
 def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, feedback=None,
          now=T, evidence=None, runs=(), queue=None, pull=None, ci=None,
          lost=(), cancels=None, api=None, effect_outcomes=None, provision=None):
-    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, dict(evidence or {}))
+    snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, dict(evidence or {}))
     # ``queue`` names, by task id, the tasks whose run completed (`completed`)
     # without a Result; without it or ``runs`` the runs are not listed.
     task_runs, readings = None, {}
@@ -95,19 +97,19 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
             return {"pr_mismatch": pull}
         return copy.deepcopy(feedback)
 
-    with mock.patch("observe_ci.collect.branch_head", return_value={"head": head}), \
-            mock.patch("observe_ci.collect.development_review_feedback",
+    with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+            mock.patch("pipeline.observe_ci.collect.development_review_feedback",
                        side_effect=review_feedback), \
-            mock.patch("observe_ci.collect.ci_snapshot",
+            mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                        return_value=ci or ci_snapshot(head, verdict)), \
-            mock.patch("observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
-            mock.patch("reconcile.read_provision",
+            mock.patch("pipeline.observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
+            mock.patch("pipeline.reconcile.read_provision",
                        side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
                               policy=POLICY, now=now, publications=list(publications), observe=observe,
                               task_runs=task_runs, run_readings=readings,
-                              effect_outcomes=effect_outcomes, provision=provision)
+                              effect_outcomes=effect_outcomes, provision=helpers.provisions(provision))
 
 
 def final(output, rec):
@@ -385,9 +387,9 @@ class TestPushedResults(unittest.TestCase):
         out = tick(rec, [result], head="e" * 40, observe=False)
         self.assertEqual(kinds(out)[:1], ["discard_stale_patch"])
         # A branch that cannot be read decides nothing.
-        with mock.patch("reconcile.collect.branch_head",
+        with mock.patch("pipeline.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result], observe=False)
@@ -397,9 +399,9 @@ class TestPushedResults(unittest.TestCase):
         rec = running()
         result = pushed(rec)
         result.pop("branch_head")
-        with mock.patch("reconcile.collect.branch_head",
+        with mock.patch("pipeline.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
-            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
+            snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
                 out = reconcile.tick(None, snapshot, policy=POLICY, now=T,
                                      publications=[result], observe=False)
@@ -643,9 +645,9 @@ class TestObservation(unittest.TestCase):
         rec = record()
         snapshot = ci_snapshot(SHA_A, "passed")
         snapshot.runs[0]["conclusion"] = "action_required"
-        with mock.patch("observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-                mock.patch("observe_ci.collect.development_review_feedback", return_value=None), \
-                mock.patch("observe_ci.collect.ci_snapshot", return_value=snapshot):
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+                mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
+                mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot):
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=POLICY, now=NOW)
         self.assertEqual(observed.staged, [])
         self.assertEqual(observed.report[0]["ci"]["state"], "access_wait")
@@ -791,7 +793,7 @@ class TestObservation(unittest.TestCase):
         contract = {"required_job_patterns": ["riscv64"], "expected_wheels": [],
                     "required_runner_label": "other-label"}
         rec = record()
-        with mock.patch("observe_ci.contract_for", return_value=contract):
+        with mock.patch("pipeline.observe_ci.contract_for", return_value=contract):
             # An executed job on a runner without the label is a failure.
             out = tick(rec, verdict="passed")
             self.assertEqual(kinds(out)[0], "record_ci_failure")
@@ -1024,7 +1026,7 @@ class TestCiRerun(unittest.TestCase):
         """An allocation that would name a task whose run ended, or that
         returned a Result in this tick, is a task without a usable Result: a
         fresh task is allocated, never a relaunch."""
-        import tasks
+        from pipeline import tasks
         due = record("fix_needed", last_ci_evidence_id=observed_ci_id())
         key = tasks.task_key(due["contribution_id"], 0, due["revision"], "development_repair")
         fresh = tasks.task_key(due["contribution_id"], 0, due["revision"] + 1, "development_repair")
@@ -1497,7 +1499,7 @@ class TestSpentWork(unittest.TestCase):
         # A revision Result that left the revision unchanged (`no_change` or
         # stale) is followed by failing CI at the same revision: the revision
         # task names the graph that already returned that Result.
-        import tasks
+        from pipeline import tasks
         rec = record("fix_needed", phase="upstream_review", revision=3,
                      last_ci_evidence_id=observed_ci_id())
         rec["upstream_pr"] = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
@@ -1636,14 +1638,14 @@ class TestNoLegacyDevelopmentWrites(unittest.TestCase):
     def test_the_selection_requests_no_task_outside_the_table(self):
         legacy = record("idle")
         res = controller.tick(contributions={"c": legacy}, consumed={},
-                              projects={}, policy=POLICY,
+                              policy=POLICY,
                               inputs=controller.Inputs(now=T))
         self.assertEqual((res.requested_effects, res.staged), ([], []))
 
 
 class TestLedger(unittest.TestCase):
     def test_a_development_pr_mismatch_is_quoted(self):
-        import status_ledger
+        from pipeline import status_ledger
         rec = record()
         out = tick(rec, pull="development PR 1 does not exist")
         event = next(e for kind, e in out.staged if kind == "events")

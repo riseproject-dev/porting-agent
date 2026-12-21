@@ -8,9 +8,8 @@ from pathlib import Path
 
 import yaml
 
-import fork_push
-import provisioning
-import publisher
+from pipeline import provisioning, publisher
+from scripts import fork_push
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -87,7 +86,7 @@ class TestDestinationTokenBoundaries(unittest.TestCase):
         # The fork name comes from the check before any token, which reads it
         # from the trusted task and confirms the fork's id and owner.
         result = next(step for step in steps if step.get("id") == "result")
-        self.assertIn("python -m fork_push prepare", result["run"])
+        self.assertIn("python -m scripts.fork_push prepare", result["run"])
         self.assertNotIn("UPSTREAMING_FORK_TOKEN", str(result.get("env") or {}))
         check = next(step for step in steps if step.get("id") == "check")
         self.assertNotIn("UPSTREAMING_FORK_TOKEN", str(check.get("env") or {}))
@@ -139,13 +138,13 @@ class TestPublicationAndPRContracts(unittest.TestCase):
     def test_destination_writes_have_no_policy_switch(self):
         """A patch task always writes the provisioned fork: the policy has no
         switch that defers destination writes, and no module reads one."""
-        import schemas
-        from common import load_policy
+        from pipeline import schemas
+        from pipeline.common import load_policy
         current = load_policy()
         self.assertNotIn("destination_writes", current)
         with self.assertRaises(schemas.SchemaError):
             schemas.validate("policy", dict(current, destination_writes=False))
-        for module in ROOT.glob("*.py"):
+        for module in (*ROOT.glob("pipeline/**/*.py"), *ROOT.glob("scripts/*.py")):
             with self.subTest(module=module.name):
                 self.assertNotIn("destination_writes", module.read_text())
 
@@ -157,19 +156,18 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         )
         self.assertFalse((WORKFLOWS / "publish-retry.yml").exists())
         worker = (WORKFLOWS / "worker.md").read_text()
-        for command in ("python -m run_result", "python -m fork_push prepare",
-                        "python -m fork_push push", "python -m fork_push check"):
+        for command in ("python -m scripts.run_result", "python -m scripts.fork_push prepare",
+                        "python -m scripts.fork_push push", "python -m scripts.fork_push check"):
             self.assertIn(command, worker)
-        self.assertLess(worker.index("python -m fork_push push"),
-                        worker.index("python -m fork_push check"))
+        self.assertLess(worker.index("python -m scripts.fork_push push"),
+                        worker.index("python -m scripts.fork_push check"))
 
     def test_the_controller_opens_the_development_pr_itself(self):
         """No workflow of its own opens the development PR or writes the
         upstream branch: the reconcile step of the controller makes the
         call (`effects.run`), so there is nothing to launch and no receipt
         to collect."""
-        import dev_pr
-        import effects
+        from pipeline import dev_pr, effects
 
         for removed in ("dev-pr.yml", "handoff.yml", "provision.yml", "publish-retry.yml"):
             self.assertFalse((WORKFLOWS / removed).exists(), removed)
@@ -204,7 +202,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
                         "--handoff-runs", "--development-pr-runs", "publish-retry",
                         "proposal_publications"):
             self.assertNotIn(removed, text, removed)
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        steps = workflow("controller.yml")["jobs"]["tick"]["steps"]
         names = [step.get("name") for step in steps]
         # The package comment is posted with the one App token of the job,
         # minted once before the reconcile step: a failed mint fails the job,
@@ -221,7 +219,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
                               "${{ steps.policy.outputs.read_only == 'false' && 'write' || '' }}"})
         self.assertFalse([name for name in names if "retry" in str(name).lower()])
         reconcile = next(step for step in steps
-                         if step.get("name") == "Reconcile deterministic state locally")
+                         if step.get("name") == "Tick")
         self.assertLess(steps.index(mint), steps.index(reconcile))
         self.assertEqual(reconcile["env"]["GH_TOKEN"], "${{ steps.control-token.outputs.token }}")
         self.assertNotIn("UPSTREAMING_ISSUE_TOKEN", text)

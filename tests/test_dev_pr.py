@@ -15,12 +15,8 @@ import unittest
 from datetime import datetime
 from unittest.mock import patch
 
-import commands
-import controller
-import dev_pr
-import effects
-import engine
-import lifecycle
+from pipeline import commands, dev_pr, effects, engine, lifecycle
+from pipeline.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,
@@ -145,14 +141,14 @@ class FakeApi:
 def open_pr(api, rec=None, head=SHA_B):
     """``dev_pr.open_pr`` against ``api``, with the workflows of the fork
     configured through the same fake."""
-    with patch("dev_pr.Api", side_effect=AssertionError("the API is given")), \
-            patch("dev_pr.provisioning.WriteApi", return_value=api):
+    with patch("pipeline.dev_pr.Api", side_effect=AssertionError("the API is given")), \
+            patch("pipeline.dev_pr.provisioning.WriteApi", return_value=api):
         return dev_pr.open_pr(rec or api.rec, head, "token", api=api)
 
 
 def bootstrap(api, rec=None):
-    with patch("dev_pr.Api", side_effect=AssertionError("the API is given")), \
-            patch("dev_pr.provisioning.WriteApi", return_value=api):
+    with patch("pipeline.dev_pr.Api", side_effect=AssertionError("the API is given")), \
+            patch("pipeline.dev_pr.provisioning.WriteApi", return_value=api):
         return dev_pr.bootstrap_ci(rec or api.rec, "token", api=api)
 
 
@@ -318,7 +314,7 @@ class TestOpenPR(unittest.TestCase):
         self.assertEqual(api.writes, [])
 
     def test_a_missing_branch_without_an_old_pr_is_refused(self):
-        from collect import CollectError
+        from pipeline.collect import CollectError
 
         api = FakeApi(published())
         real = api.get
@@ -467,8 +463,7 @@ def run(rec, outcome=None, minutes=0, **inputs):
     from datetime import timedelta
 
     made = {} if outcome is None else {rec["contribution_id"]: outcome}
-    res = controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, projects={},
-                          policy=OPEN,
+    res = controller.tick(contributions={"c": copy.deepcopy(rec)}, consumed={}, policy=OPEN,
                           inputs=controller.Inputs(now=T0 + timedelta(minutes=minutes),
                                                    effects=made, **inputs))
     current = ([value for kind, value in res.staged if kind == "contributions"] or [rec])[-1]
@@ -484,8 +479,8 @@ def confirmed(rec, api=None):
         def get(self, path):
             return api.get(path)
 
-    with patch("dev_pr.Api", return_value=api), \
-            patch("dev_pr.provisioning.WriteApi", return_value=api):
+    with patch("pipeline.dev_pr.Api", return_value=api), \
+            patch("pipeline.dev_pr.provisioning.WriteApi", return_value=api):
         return effects.run_one(rec, effects.DEVELOPMENT_PR, reader=Reader(), evidence={},
                                mint=lambda _permissions, _repositories: "token")
 
@@ -657,8 +652,8 @@ class TestBootstrapThroughThePass(unittest.TestCase):
             def get(self, path):
                 return api.get(path)
 
-        with patch("dev_pr.Api", return_value=api), \
-                patch("dev_pr.provisioning.WriteApi", return_value=api):
+        with patch("pipeline.dev_pr.Api", return_value=api), \
+                patch("pipeline.dev_pr.provisioning.WriteApi", return_value=api):
             return effects.run_one(rec, effects.CI_BOOTSTRAP, reader=Reader(), evidence={},
                                    mint=lambda _permissions, _repositories: "token")
 

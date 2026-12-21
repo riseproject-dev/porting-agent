@@ -11,15 +11,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import collect
-import controller
-import engine
-import intake
-import issue_links
-import issue_status
-import lifecycle
-import reconcile
-from common import ABANDONED_LABEL, INTAKE_LABEL, PARKED_LABEL
+from pipeline import collect, engine, intake, issue_links, issue_status, lifecycle, reconcile
+from pipeline.common import ABANDONED_LABEL, INTAKE_LABEL, PARKED_LABEL
+from pipeline.steps import decide as controller
 from scripts import audit_repository_settings
 from tests.helpers import NOW, OWNER, awaiting_submission, comment, contribution, policy
 
@@ -469,8 +463,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
         closed = dict(issue_object(number, "Not planned", state="closed"),
                       body=record["tracking_issue"]["description"])
         return controller.tick(
-            contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
-            policy=POLICY, inputs=controller.Inputs(
+            contributions={"c": copy.deepcopy(record)}, consumed={}, policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=list(issues), comments=list(comments),
                 tracking_issues={number: closed} if tracking is None else tracking))
 
@@ -495,7 +488,7 @@ class TestClosedTrackingIssues(unittest.TestCase):
                 f"head={record['fork']['head_sha']}")
         number = record["tracking_issue"]["number"]
         output = reconcile.tick(
-            None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
+            None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
             policy=POLICY, now=datetime.fromisoformat(NOW), publications=[],
             observe=False, task_runs=[], 
             comments=self.command(record, text),
@@ -662,17 +655,18 @@ class TestDeclarations(unittest.TestCase):
                             for p in audit_repository_settings.label_problems(settings)))
 
     def test_the_controller_sets_statuses_with_the_control_token(self):
+        """The tick sets them, with the control App token of the job, and a
+        failure of the projection never stops the tick."""
         import yaml
         controller_yml = yaml.safe_load((ROOT / ".github/workflows/controller.yml").read_text())
-        step = next(s for s in controller_yml["jobs"]["reconcile"]["steps"]
-                    if s.get("name") == "Set the status, labels and links footer of the tracking issues")
+        step = next(s for s in controller_yml["jobs"]["tick"]["steps"]
+                    if s.get("name") == "Tick")
         self.assertEqual(step["env"]["GH_TOKEN"],
                          "${{ steps.control-token.outputs.token }}")
-        self.assertTrue(step["continue-on-error"])
-        self.assertIn("python -m issue_status", step["run"])
         self.assertNotIn("github.token", json.dumps(step))
         self.assertNotIn("secrets.GITHUB_TOKEN", json.dumps(step))
-
+        source = (ROOT / "pipeline/steps/projections.py").read_text()
+        self.assertIn('"issue_status", lambda: issue_status.project(', source)
 
 if __name__ == "__main__":
     unittest.main()

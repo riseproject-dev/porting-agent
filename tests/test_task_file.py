@@ -15,9 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import task_build
-import task_file
-import tasks
+from pipeline import task_build, tasks
+from scripts import task_file
 from tests import live_widget as live
 from tests.helpers import policy
 
@@ -124,7 +123,7 @@ class TestResolve(unittest.TestCase):
                 self.refused(None, "malformed", f)
 
     def test_the_resolved_task_is_validated_by_a_caller_that_has_the_schemas(self):
-        import schemas
+        from pipeline import schemas
         resolved = task_file.resolve(self.f.inputs, self.f.fetch,
                                      validate=lambda t: schemas.validate("task", t))
         self.assertEqual(resolved, self.f.resolve())
@@ -146,7 +145,7 @@ class TestCommandLine(unittest.TestCase):
                    "GITHUB_SHA": inputs["ref"]}
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "out" / "task.json"
-            with mock.patch("task_file.gh_fetch", side_effect=fixture.fetch), \
+            with mock.patch("scripts.task_file.gh_fetch", side_effect=fixture.fetch), \
                     mock.patch.dict("os.environ", environ), \
                     contextlib.redirect_stdout(io.StringIO()) as printed, \
                     contextlib.redirect_stderr(io.StringIO()) as failed:

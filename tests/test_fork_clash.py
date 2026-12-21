@@ -15,13 +15,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import comment_links
-import controller
-import engine
-import provisioning
-import reconcile
-import schemas
-import status_ledger
+from pipeline import comment_links, engine, provisioning, reconcile, schemas, status_ledger
+from pipeline.steps import decide as controller
+from tests import helpers
 from tests.helpers import policy
 
 DIRECTORY = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"
@@ -152,9 +148,9 @@ def world(case: str, *, other: bool = True):
         {"contribution_id": rec["contribution_id"], "revision": rec["revision"],
          "base_sha": rec["upstream"]["base_sha"]}, error)
     records = {"a": rec} | ({"b": used} if other else {})
-    snap = reconcile.Snapshot(records, {}, {}, {})
+    snap = reconcile.Snapshot(records, {}, {})
     result = reconcile.tick(object(), snap, policy=policy(read_only=False),
-                            now=datetime.fromisoformat(NOW), publications=[], provision=out, observe=False)
+                            now=datetime.fromisoformat(NOW), publications=[], provision=helpers.provisions(out), observe=False)
     staged = {}
     for kind, item in result.staged:
         staged[kind] = item

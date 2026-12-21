@@ -12,11 +12,8 @@ from __future__ import annotations
 
 import unittest
 
-import collect
-import conversation as conversation_
-import observe_ci
-import task_history
-import tasks
+from pipeline import collect, observe_ci, task_history, tasks
+from pipeline import conversation as conversation_
 from tests.helpers import NOW, OWNER, SHA_A, policy
 from tests.test_upstream_review_table import record
 

@@ -14,9 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-import collect
-import dev_pr
-import provisioning
+from pipeline import collect, dev_pr, provisioning
 from tests.test_collect_read_errors import Response, Session
 
 
@@ -91,10 +89,11 @@ class CacheCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.path = os.path.join(self.tmp.name, "cache", "http-cache.sqlite")
         # The loopback server is reached directly, not through a proxy.
-        env = mock.patch.dict(os.environ, {"no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1",
-                                           collect.HTTP_CACHE_ENV: self.path})
+        env = mock.patch.dict(os.environ, {"no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"})
         env.start()
         self.addCleanup(env.stop)
+        collect.configure(http_cache=self.path)
+        self.addCleanup(collect.configure)
         self.addCleanup(self.forget_sessions)
 
     def forget_sessions(self):
@@ -292,7 +291,7 @@ class TestCacheFailure(CacheCase):
     def test_a_cache_that_cannot_be_opened_is_not_a_failure(self):
         blocker = Path(self.tmp.name, "blocker")
         blocker.write_text("a file, not a directory")
-        os.environ[collect.HTTP_CACHE_ENV] = str(blocker / "http-cache.sqlite")
+        collect.configure(http_cache=str(blocker / "http-cache.sqlite"))
         self.assertEqual(self.api().get("/doc"), {"v": 1})
         self.assertTrue(collect._CACHE_DISABLED)
 
@@ -328,13 +327,16 @@ class TestWhatIsNotCached(CacheCase):
         api.get_bytes("/doc")
         self.assertEqual(self.conditional(), [None, None])
 
-    def test_the_clients_that_write_never_read_through_the_cache(self):
+    def test_the_clients_that_write_read_through_the_same_revalidated_cache(self):
+        """Every read of the tick goes through the cache, the reads of the
+        clients that write included: each is revalidated, so a read-back
+        after a write still asks the server."""
         for client in (provisioning.WriteApi("t"), dev_pr.Api(token="t")):
             client.base = self.server.base
             client.get("/doc")
             client.get("/doc")
-        self.assertEqual(self.conditional(), [None] * 4)
-        self.assertFalse(Path(self.path).exists())
+        self.assertEqual(self.conditional(), [None, '"e1"', '"e1"', '"e1"'])
+        self.assertTrue(Path(self.path).exists())
 
     def test_a_write_client_follows_no_redirect(self):
         client = provisioning.WriteApi("t")
@@ -357,8 +359,8 @@ class TestWhatIsNotCached(CacheCase):
         self.assertFalse(session.settings.cache_control)
         self.assertFalse(session.settings.stale_if_error)
 
-    def test_without_the_variable_no_cache_file_is_created(self):
-        del os.environ[collect.HTTP_CACHE_ENV]
+    def test_without_a_cache_file_no_cache_file_is_created(self):
+        collect.configure()
         api = self.api()
         api.get("/doc")
         api.get("/doc")

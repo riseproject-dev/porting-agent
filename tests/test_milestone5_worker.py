@@ -11,10 +11,8 @@ from pathlib import Path
 
 import yaml
 
-import capacity
-import reconcile
-import schemas
-import worker_gate
+from pipeline import capacity, reconcile, schemas
+from scripts import worker_gate
 from tests import helpers
 from tests.helpers import contribution, policy
 

@@ -8,11 +8,8 @@ import io
 import json
 import unittest
 
-import reconcile
-import schemas
-import task_build
-import task_launch
-import tasks
+from pipeline import reconcile, schemas, task_build, tasks
+from pipeline.steps import launch as task_launch
 from tests.helpers import NOW, contribution, holding_task
 
 

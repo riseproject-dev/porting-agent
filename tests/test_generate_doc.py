@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import lifecycle
+from pipeline import lifecycle
 from scripts import generate_doc
 
 FORK = "riseproject-upstreaming/bravo"
@@ -212,7 +212,7 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
             labels[step] = generate_doc.status_label(dict(rec, **held))
         self.assertEqual(labels, {
             "rewrite": "Ready for upstream (step 1 of 4, the rewrite of the series: "
-                       "next: request_submission_rewrite, once worker slot free)",
+                       "next: request_submission_rewrite)",
             "upstream_branch": "Ready for upstream (step 2 of 4, the upstream branch: "
                                + labels["upstream_branch"].partition(": ")[2],
             "tests": "Ready for upstream (step 3 of 4, the tests on the clean head: "
@@ -230,10 +230,10 @@ class TestGenerateUpstreamingDoc(unittest.TestCase):
         self.assertEqual(generate_doc.status_label(dict(rec, paused=True, **held)),
                          f"Paused ({labels['package']})")
 
-    def test_task_that_is_due_names_the_guard_it_waits_on(self):
+    def test_task_that_is_due_names_its_row(self):
         from tests.helpers import contribution
         label = generate_doc.status_label(contribution(activity="fix_needed"))
-        self.assertEqual(label, "Development (next: request_patch, once worker slot free)")
+        self.assertEqual(label, "Development (next: request_patch)")
         exhausted = contribution(activity="fix_needed")
         exhausted["budget"]["attempts_used"] = 99
         self.assertEqual(generate_doc.status_label(exhausted),
@@ -663,7 +663,7 @@ class TestEventLog(unittest.TestCase):
         self.assertNotIn('href="https://github.com/a/b', page)
 
     def test_the_event_that_starts_a_task_links_the_run_of_its_task_file(self):
-        import task_build
+        from pipeline import task_build
         rec = record()
 
         def task(key, kind, **over):

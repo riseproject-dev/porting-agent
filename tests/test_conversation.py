@@ -10,10 +10,8 @@ import json
 import unittest
 from datetime import datetime, timezone
 
-import collect
-import conversation
-import schemas
-from common import CONTROL_REPO
+from pipeline import collect, conversation, schemas
+from pipeline.common import CONTROL_REPO
 from tests.helpers import NOW, OWNER, STRANGER, contribution, policy
 from tests.test_collect_read_errors import Response, Session
 

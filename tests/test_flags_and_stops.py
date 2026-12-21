@@ -19,14 +19,9 @@ import itertools
 import unittest
 from datetime import datetime, timedelta
 
-import command_feedback
-import commands
-import controller
-import engine
-import lifecycle as lc
-import reconcile
-import schemas
-import status_ledger
+from pipeline import command_feedback, commands, engine, reconcile, schemas, status_ledger
+from pipeline import lifecycle as lc
+from pipeline.steps import decide as controller
 from tests import test_live_submission_gate as live_handoff
 from tests.helpers import (
     NOW,
@@ -350,7 +345,7 @@ class TestLongStopResume(unittest.TestCase):
 
 class TestReminders(unittest.TestCase):
     def ticks(self, record, now):
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}, {}),
+        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 observe=False, task_runs=[])
         return final(output, record), events(output)
@@ -409,7 +404,7 @@ class TestReminders(unittest.TestCase):
         resume = {"issue_number": record["tracking_issue"]["number"], "comment": {
             "id": 7, "body": f'/upstreaming resume revision={record["revision"]} reason="back"',
             "user": dict(OWNER)}}
-        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {}, {},
+        output = reconcile.tick(None, reconcile.Snapshot({"c": copy.deepcopy(record)}, {},
                                                          {}),
                                 policy=POLICY, now=datetime.fromisoformat(now), publications=[],
                                 comments=[resume],
@@ -459,7 +454,7 @@ class TestReminders(unittest.TestCase):
         from unittest import mock
 
         record = table_record("development.waiting_human", pending="task_failed")
-        with mock.patch("controller.reminder_details", side_effect=RuntimeError("injected")):
+        with mock.patch("pipeline.steps.decide.reminder_details", side_effect=RuntimeError("injected")):
             after, evs = self.ticks(record, "2026-12-30T10:00:00+00:00")
         self.assertEqual([e["kind"] for e in evs], ["pause_on_processing_error"])
         self.assertEqual(evs[0]["details"]["step"], "reminder")
@@ -515,8 +510,7 @@ class TestControllerStops(unittest.TestCase):
 
     def identity_tick(self, record, comments=()):
         result = controller.tick(
-            contributions={"c": copy.deepcopy(record)}, consumed={}, projects={},
-            policy=POLICY, inputs=controller.Inputs(
+            contributions={"c": copy.deepcopy(record)}, consumed={}, policy=POLICY, inputs=controller.Inputs(
                 now=datetime.fromisoformat(NOW), issues=[], comments=list(comments),
                 upstream_snapshots=self.snapshot()))
         return result

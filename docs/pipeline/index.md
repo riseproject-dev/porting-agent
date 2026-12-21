@@ -37,7 +37,7 @@ flowchart LR
 
 ## Branches
 
-Each contribution has a fork of its own in `riseproject-upstreaming`, one per upstream repository, with the same two branches, and each has its own writers. The names are defined in one place (`branches.py`), and no automated writer writes any other branch of the fork.
+Each contribution has a fork of its own in `riseproject-upstreaming`, one per upstream repository, with the same two branches, and each has its own writers. The names are defined in one place (`pipeline/branches.py`), and no automated writer writes any other branch of the fork.
 
 | Branch | Purpose | Written by |
 |:-------|:--------|:-----------|

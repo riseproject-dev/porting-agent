@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import state
+from pipeline import state
 from tests.helpers import policy
 
 ROOT = Path(__file__).resolve().parent.parent

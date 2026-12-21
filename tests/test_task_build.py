@@ -9,12 +9,8 @@ import hashlib
 import unittest
 from unittest import mock
 
-import schemas
-import state
-import task_build
-import task_history
-import tasks
-from common import canonical_json
+from pipeline import schemas, state, task_build, task_history, tasks
+from pipeline.common import canonical_json
 from tests import live_widget as live
 from tests import test_development_table as dev
 from tests.helpers import policy
@@ -178,7 +174,8 @@ class TestTick(unittest.TestCase):
 
     def test_a_task_file_recorded_after_the_request_launches_the_run(self):
         """A task an earlier tick requested, whose history is recorded but not
-        its task file, is not launched; the tick that records the file
+        its task file, is not launched; the tick that records the file does
+        not launch it either, and the tick that finds the file committed
         launches its run."""
         out = self.allocate()
         record = dev.final(out, None)
@@ -188,15 +185,20 @@ class TestTick(unittest.TestCase):
         again = dev.tick(record, evidence=evidence, runs=listed)
         [entry] = again.report["work_task"]
         self.assertNotIn("dispatch", entry)
-        self.assertEqual(again.report["task_launches"],
-                         [tasks.launch(tasks.request_from_active(record))])
-        self.assertTrue([e for k, e in again.staged if k == "evidence" and e["kind"] == "task"])
+        self.assertEqual(again.report["task_launches"], [])
+        files = {e["evidence_id"]: e for k, e in again.staged
+                 if k == "evidence" and e["kind"] == "task"}
+        self.assertTrue(files)
         self.assertEqual(out.report["task_launches"], [])
+        committed = dev.tick(dev.final(again, record), evidence=dict(evidence, **files),
+                             runs=listed)
+        self.assertEqual(committed.report["task_launches"],
+                         [tasks.launch(tasks.request_from_active(record))])
 
     def test_a_deferred_history_defers_the_task_file(self):
 
-        import collect
-        with mock.patch("conversation.read", side_effect=collect.CollectError("HTTP 502")):
+        from pipeline import collect
+        with mock.patch("pipeline.conversation.read", side_effect=collect.CollectError("HTTP 502")):
             out = self.allocate()
         self.assertFalse([e for k, e in out.staged if k == "evidence" and e["kind"] == "task"])
         [entry] = out.report["work_task"]

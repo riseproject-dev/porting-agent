@@ -160,8 +160,8 @@ DECISIONS: tuple[Item, ...] = (
         "Capacity waits",
         "Whether lack of capacity is an activity.",
         "It is not. There is no `waiting_capacity` state or flag: the contribution stays in "
-        "its state while a guard such as a free worker slot does not hold, and the status "
-        "page shows the unmet guard. No runner queue is a guard: the planner and the worker "
+        "its state while a guard such as a bound upstream identity does not hold, and the "
+        "status page shows the unmet guard. No cap applies to the tasks in flight. No runner queue is a guard: the planner and the worker "
         "run on GitHub-hosted runners.",
         ("planning.idle", "planning.agent_running", "development.agent_running"),
         edges=(("planning.idle", "dispatch_planning"),
@@ -438,7 +438,7 @@ DECISIONS: tuple[Item, ...] = (
         "Which rows bump the revision.",
         "One rule: revision +1 on every transition that invalidates requested or approved "
         "work, and on every resume, flags included. No other row bumps; `provision_fork` has "
-        "no bump. `python -m lifecycle check` enforces the rule on every row.",
+        "no bump. `scripts/check-lifecycle.py` enforces the rule on every row.",
         ("queued.provisioning",
          "planning.idle",
          "handoff.preparing",
@@ -1224,7 +1224,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "Evidence is never removed from the store. A record in a state where a task is "
         "allocated or its exhaustion decided, whose `last_ci_evidence_id` names missing "
         "evidence, is never deferred silently and never read as \"no failing job\": "
-        "`controller.MissingEvidence` in step `task_selection` takes "
+        "`decide.MissingEvidence` in step `task_selection` takes "
         "`pause_on_processing_error`, with the missing id in `paused_reason`. States that "
         "allocate no task (gates and waits, such as `handoff.awaiting_submission`) do not read "
         "it.",
@@ -1256,7 +1256,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "without a class, does against the plan's decision.",
         "An override applies against a decision park only when it names a class and 1 to 64 "
         "safe paths. `/upstreaming refresh` refuses any other form "
-        "(`controller.PARTIAL_OVERRIDE`), so only a record written before that refusal can "
+        "(`decide.PARTIAL_OVERRIDE`), so only a record written before that refusal can "
         "hold a partial one. Such a record is neither admitted nor parked (the guard of "
         "`park_planning` is \"no admission_override recorded\"): the Result takes `reject_plan` "
         "within `failed_tasks`, with the override and the refresh kept, then "
@@ -1553,8 +1553,7 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "`submit_upstream` records `handoff_approval` (command, actor, exact revision and head, "
         "and `evidence_ids`: the CI evidence, then the plan the approval saw) and clears the "
         "pending action. The rewrite task is allocated in "
-        "`handoff.preparing` by `request_submission_rewrite` in the same tick when a worker "
-        "slot is free, and in a later tick otherwise.",
+        "`handoff.preparing` by `request_submission_rewrite` in the same tick.",
         ("handoff.awaiting_submission", "handoff.preparing"),
         edges=(("handoff.awaiting_submission", "submit_upstream"),
                ("handoff.preparing", "request_submission_rewrite")),
@@ -2928,10 +2927,10 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "begin, and can the request still be withdrawn while it waits?",
         "`begin_provisioning` is taken in the first tick that processes the bound request "
         "while it is not paused. A later pass creates the fork from `queued.provisioning`, "
-        "and `provision_fork` leads to `planning.idle` whether or not a worker slot is free, "
-        "never in the commit that allocates the task: `dispatch_planning` or "
+        "and `provision_fork` leads to `planning.idle`, never in the commit that allocates "
+        "the task: `dispatch_planning` or "
         "`exhaust_task_total` is taken from `planning.idle` in a later tick, as decision 14 "
-        "states. A request that waits for a worker slot waits in `planning.idle`, where "
+        "states. A request that waits for its planning task waits in `planning.idle`, where "
         "`withdraw_request` applies with the same guards as before planning (intake label "
         "removed, no task requested, no plan, no refresh recorded), so removing the intake "
         "label still withdraws it; the fork it got is left as it is. This completes decision "
@@ -3090,7 +3089,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "The writers of one fork",
         "How do the trusted writers of a contribution fork keep out of each other's way?",
-        "The controller writes a fork only in its reconcile job, whose concurrency group "
+        "The controller writes a fork only in its tick job, whose concurrency group "
         "`porting-agent-controller` runs one reconciliation at a time and cancels none, so "
         "two effects of the controller never write one fork at once, and it creates the fork "
         "and the development branch before any other write. The other writer is the push job "
@@ -3107,11 +3106,9 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
         "How are the runs of several tasks launched when several contributions have a task "
         "due?",
         "The controller launches the run of every task whose task file is committed, oldest "
-        "request first, while fewer than `concurrency.coding_workers` planner and worker runs "
-        "are in flight: the runs the listing shows as not completed, and the launched tasks "
-        "whose run is not listed yet. A task left out by the cap waits, without a row or a "
-        "charge, and is launched by a later tick once a run ends. No row or budget changes; "
-        "the launch is recorded in `active_task.launched_at`.",
+        "request first, whatever the number of runs in flight: only the runners bound how "
+        "many run at once. No row or budget changes; the launch is recorded in "
+        "`active_task.launched_at`.",
         ("development.agent_running", "development.waiting_human"),
         edges=(("development.agent_running", "allocate_task_retry"),
                ("development.agent_running", "exhaust_failed_tasks")),
@@ -3153,11 +3150,9 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "Tasks run in parallel across contributions",
         "How many tasks may be in flight at once?",
-        "`concurrency.coding_workers` was 1, so one task ran at a time across all "
-        "contributions. It is now 16, so the controller allocates every contribution that is "
-        "due, one task each, launches one run per task, and their Results fold in the same "
-        "tick. The controller counts the planner and worker runs in flight against it before "
-        "it launches another, and the runners bound how many run at once. One task per "
+        "No cap applies to the tasks in flight: the controller allocates every contribution "
+        "that is due, one task each, launches one run per task, and their Results fold in the "
+        "same tick. Only the runners bound how many runs execute at once. One task per "
         "contribution, one writer per fork and the one fast-forward state commit do not "
         "change. No row, budget, or record field changes.",
         ("planning.idle", "planning.agent_running", "development.fix_needed",

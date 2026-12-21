@@ -15,9 +15,8 @@ from __future__ import annotations
 import copy
 import unittest
 
-import commands
-import engine
-import lifecycle as lc
+from pipeline import commands, engine
+from pipeline import lifecycle as lc
 from tests.helpers import NOW, contribution
 from tests.test_engine import POLICY, all_rows, scenario
 
@@ -152,7 +151,7 @@ class TestEveryGuardRefusesWithItsKind(unittest.TestCase):
         rec = contribution(activity="fix_needed", plan_evidence_id="plan-1", scope_paths=["a"],
                            paused=True, paused_by="human", paused_at=NOW)
         out = engine.preconditions(rec, "request_patch", policy=POLICY, now=NOW,
-                                   facts={"worker_slot_free"},
+                                   facts=frozenset(),
                                    values={"active_task": {}})
         self.assertEqual(out.kind, engine.Refusal.PAUSED)
 

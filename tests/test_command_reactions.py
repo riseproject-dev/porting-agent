@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import command_reactions
-from status_ledger import LedgerError
+from pipeline import command_reactions
+from pipeline.status_ledger import LedgerError
 
 
 class FakeApi:
@@ -62,7 +62,7 @@ class TestCommandReactions(unittest.TestCase):
     def test_backfills_accepted_and_rejected_terminal_receipts(self):
         with tempfile.TemporaryDirectory() as directory:
             api = FakeApi()
-            with patch("command_reactions.Api", return_value=api):
+            with patch("pipeline.command_reactions.Api", return_value=api):
                 result = command_reactions.publish(self.root(directory), "token")
         self.assertEqual([item["status"] for item in result], ["created", "created"])
         self.assertEqual(api.reactions[7][0]["content"], "+1")
@@ -75,7 +75,7 @@ class TestCommandReactions(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             api = FakeApi(existing)
-            with patch("command_reactions.Api", return_value=api):
+            with patch("pipeline.command_reactions.Api", return_value=api):
                 result = command_reactions.publish(self.root(directory), "token")
         self.assertEqual([item["status"] for item in result], ["existing", "existing"])
         self.assertFalse(any(call[0] in {"POST", "DELETE"} for call in api.calls))
@@ -87,7 +87,7 @@ class TestCommandReactions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = self.root(directory, result7="rejected")
             api = FakeApi(existing)
-            with patch("command_reactions.Api", return_value=api):
+            with patch("pipeline.command_reactions.Api", return_value=api):
                 result = command_reactions.publish(root, "token")
         self.assertEqual(result[0]["status"], "updated")
         self.assertEqual(
@@ -99,12 +99,12 @@ class TestCommandReactions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = self.root(directory)
             failing = FakeApi(fail_posts=True)
-            with patch("command_reactions.Api", return_value=failing), patch(
-                "command_reactions._retry", side_effect=lambda call: call()
+            with patch("pipeline.command_reactions.Api", return_value=failing), patch(
+                "pipeline.command_reactions._retry", side_effect=lambda call: call()
             ), self.assertRaises(LedgerError):
                 command_reactions.publish(root, "token")
             recovered = FakeApi()
-            with patch("command_reactions.Api", return_value=recovered):
+            with patch("pipeline.command_reactions.Api", return_value=recovered):
                 result = command_reactions.publish(root, "token")
         self.assertEqual([item["status"] for item in result], ["created", "created"])
 

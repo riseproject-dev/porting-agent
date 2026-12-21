@@ -10,8 +10,8 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-import artifact
-from common import repository_root
+from pipeline.common import repository_root
+from scripts import artifact
 
 
 class TestExtract(unittest.TestCase):
@@ -45,14 +45,14 @@ class TestExtract(unittest.TestCase):
         )
         archive = self.zip({"porting-out/proposal.json": "{}"})
         self.assertEqual(
-            repository_root(), Path(artifact.__file__).resolve().parent
+            repository_root(), Path(artifact.__file__).resolve().parent.parent
         )
         # The control state is a frozen copy of the record, never the live `.state`.
         control = self.d / "control"
         (control / ".state/contributions").mkdir(parents=True)
         shutil.copy(Path(__file__).parent / "fixtures/live-ciso8601-gate/contribution.json",
                     control / ".state/contributions/closeio--ciso8601--1.json")
-        with mock.patch("artifact.repository_root", return_value=control):
+        with mock.patch("scripts.artifact.repository_root", return_value=control):
             self.assertEqual(artifact.main(["artifact", "extract", str(archive), str(out)]), 0)
         record = json.loads((out / "record.json").read_text())
         self.assertEqual(record["contribution_id"], "closeio--ciso8601/1")

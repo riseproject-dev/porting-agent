@@ -25,21 +25,21 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## Release acceptance has no recorded PyPI contract
 
-- **Where:** `release_wait.idle`; `release.acceptance_contract` and the release observation in `observe_ci.py`.
+- **Where:** `release_wait.idle`; `release.acceptance_contract` and the release observation in `pipeline/observe_ci.py`.
 - **Today:** the PyPI acceptance contract (frozen matrix rows) is read from the target contract the record names (`target_contract_id`), but nothing records a target contract. A record without one is decided on its own channel: the PyPI release of its `distributions` (a linux riscv64 wheel of the first release that contains the merge), else the GitHub release of its upstream repository. The matrix of interpreters, ABIs, and libc floors is therefore never checked for a live contribution. A named contract with no distribution or row takes `require_release_intervention` with `release_contract_missing`, whose resume returns to `release_wait.idle` and asks again.
 - **Table:** `verify_release` requires verified release coverage that satisfies the acceptance contract; `release_wait.*` has no other exit.
 - **Required:** a producer of the frozen release matrix (the target contract's distributions and rows) for a project that releases to PyPI, and a table decision on how a contribution leaves `release_wait` when the release can never be verified (today only `/upstreaming` commands close it).
 
 ## Release verification does not run the install probe
 
-- **Where:** `verify_release` in the release observation; `probe.py`.
+- **Where:** `verify_release` in the release observation; `pipeline/probe.py`.
 - **Today:** release coverage is verified from release metadata and from the provenance of the release tag (it must contain the merge commit). With a target contract, the official PyPI metadata is checked: non-yanked wheels with a sha256 digest, uploaded after the merge, whose tags cover every row. Without one, which is every record today, two other paths are used. A record that lists `distributions` takes, for each distribution, the oldest official PyPI release uploaded after the merge, whose tag contains the merge commit, that has a non-yanked linux riscv64 wheel. No digest or row is checked. A record with no distributions takes the oldest GitHub release of its upstream repository that was published at or after the merge, whose tag contains the merge commit, and that has an asset whose name says linux and riscv64. Prereleases are skipped unless the repository has no stable release, and at most 20 candidates are read. Nothing is downloaded, inspected, installed, or imported. The evidence record's limitations say so ("the wheels are not installed" for PyPI, and that the release assets are matched by name and not downloaded or run for GitHub).
 - **Table:** `verify_release` requires "verified release coverage satisfies the acceptance contract".
 - **Required:** a decision on whether release acceptance requires the install-and-import probe in a clean target environment, then a trusted probe run before `verify_release`.
 
 ## Release coverage is read from PyPI and GitHub releases only
 
-- **Where:** `release_wait.idle` (`verify_release`, `require_release_intervention`, `record_release_incomplete`); `release.py`.
+- **Where:** `release_wait.idle` (`verify_release`, `require_release_intervention`, `record_release_incomplete`); `pipeline/release.py`.
 - **Today:** the release observation reads PyPI for a record that names a target contract or lists distributions, and the GitHub releases of the upstream repository for one that does neither. A project that releases only through another channel (crates.io, npm, Go modules, Maven, container images, distribution packages) is never verified from that channel, and a GitHub release is accepted on the name of an asset (`linux` and `riscv64`), and a PyPI release without a contract on the platform tag of a wheel, not on its content.
 - **Table:** `verify_release` requires verified release coverage that satisfies the acceptance contract, whatever channel the project releases through.
 - **Required:** a trusted reader of the other release channels the plan records in `project.release_channels`, and a check of the artifact itself (download and run, or its checksum).
@@ -102,7 +102,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The review loop comment is posted once, without retry
 
-- **Where:** `review_loop.py` (`comment`), the step "Post the review loop summary on the pushed commit" of `worker.md`.
+- **Where:** `scripts/review_loop.py` (`comment`), the step "Post the review loop summary on the pushed commit" of `worker.md`.
 - **Today:** the summary of the loop is posted as a comment on the pushed commit by the push job after the push, with the push token, once. A failed post is only logged: no receipt, no alert, no later attempt. A contribution whose post failed has no summary on its development PR.
 - **Table:** not a row of the table; the post changes no state.
 - **Required:** nothing, by the owner's decision that a failed post is only logged.
@@ -115,31 +115,31 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## Failed GitHub calls are counted across effects
 
-- **Where:** `controller._count_failed_call`, `controller._effect_waits`, `effects.calls_spent`, the budget `github_failures` of `lifecycle.BUDGETS`.
+- **Where:** `decide._count_failed_call`, `decide._effect_waits`, `effects.calls_spent`, the budget `github_failures` of `lifecycle.BUDGETS`.
 - **Today:** `budget.github_failures` is started again only by the row that confirms an effect (`provision_fork`, `open_development_pr`, `confirm_clean_head`, `confirm_submission_package`), by a tick that reads the upstream while every counted failure is a failed read, and by the resume that names it. A record that leaves the state of an effect by another row (`return_for_repair`, `expire_submission_rewrite`) keeps the count, so the next effect of the contribution, also another kind of effect, starts with the failed calls of the earlier one and reaches its human wait after fewer failed passes. The counter also holds the failed reads of the upstream of the same step: in `development.fix_needed`, failed reads can bring the count to the limit before any call of the development PR failed, and `effects.calls_spent` then reports the calls as spent, so the wait `development_pr_not_opened` can be entered for reads that failed. A successful read does not start a count that holds a failed call again.
 - **Table:** `github_failures` counts the failed GitHub calls and reads in a row of the step the contribution is in, starts again on the first success, and its exhaustion names what kept failing.
 - **Required:** start the count again when the step it counted stops being due, and decide the exhaustion of a failed call from the failed calls alone (`budget.github_failures.count` minus `reads`), or a decision that one count per contribution is meant.
 
 ## The observed development head never reaches the tick
 
-- **Where:** `reconcile._tick` (`observed_dev_heads`), `controller.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
+- **Where:** `reconcile._tick` (`observed_dev_heads`), `decide.pushed_head_without_pr`, the head check before a task is requested in `development.fix_needed`.
 - **Today:** `reconcile._tick` takes the observed head of the development branch from the observation entries that carry `development: true`, and no observation writes that key, so the tick always gets an empty map. In `development.fix_needed` the controller uses the recorded head: it opens the development PR for the recorded head, and it does not defer a task because the branch is at another head than the recorded one.
 - **Table:** a head on the development branch that differs from the recorded one is recorded (`record_head_change`) before a task is requested, and the development PR is opened for the head on the branch.
 - **Required:** have the CI observation mark its development entries, or read the observed head from the entries the observation writes today.
 
 ## A review written while a worker runs is lost when the worker pushes
 
-- **Where:** `conversation.feedback_for_head`, `collect._review_feedback`, the observation of `development.agent_running` and `upstream_review.agent_running` in `observe_ci.py`.
+- **Where:** `conversation.feedback_for_head`, `collect._review_feedback`, the observation of `development.agent_running` and `upstream_review.agent_running` in `pipeline/observe_ci.py`.
 - **Today:** review feedback is bound to the recorded head by the commit it names or by the time it was written, compared with the committer date of the head. The running states are not observed, so a comment written on the head a task started from, while its worker runs, is not read then; once the worker pushes, the new head was committed after the comment, the comment and its review name the earlier head, and the comment is never read. The committer date also stands for the time the head reached the branch: a comment on an earlier head written between the commit and the push of the current head is read as feedback on it.
 - **Table:** `record_actionable_review` records authorized actionable review feedback on the development PR and the upstream PR; no row drops such feedback unread.
 - **Required:** bind a comment to the head the branch held when it was written (the time the head was recorded or observed, `record_head_change` and `record_pushed_patch`), so a comment written during a run is read on the next head.
 
 ## The HTTP cache is restored from a cache every job on main can write
 
-- **Where:** the "Restore the HTTP cache" step of the `reconcile` job in `controller.yml`; `collect.py` (`PORTING_HTTP_CACHE`).
-- **Today:** the cache of the controller's reads is restored from `actions/cache`, which jobs running on `main` can write. AWF excludes the Actions runtime token from Pi, but cache entries still lack trusted-producer authentication and runner compromise remains a risk. An entry planted with a real validator (`ETag` or `Last-Modified`) and a forged body is served after a 304. The open-time checks of `collect.py` (rows without validators, null or future expiry, unreadable rows, redirect aliases, the 256 MiB bound) do not detect it. The owner accepted this risk.
+- **Where:** the "Restore the HTTP cache" step of the `tick` job in `controller.yml`; `pipeline/collect.py` (`collect.configure`, `python -m pipeline tick --http-cache`).
+- **Today:** the cache of the controller's reads is restored from `actions/cache`, which jobs running on `main` can write. AWF excludes the Actions runtime token from Pi, but cache entries still lack trusted-producer authentication and runner compromise remains a risk. An entry planted with a real validator (`ETag` or `Last-Modified`) and a forged body is served after a 304. Every read of the tick goes through the cache, the read-back of a remote effect included, so a forged entry can also make an effect look confirmed. The open-time checks of `pipeline/collect.py` (rows without validators, null or future expiry, unreadable rows, redirect aliases, the 256 MiB bound) do not detect it. The owner accepted this risk.
 - **Table:** not a row of the table.
-- **Required:** a signature over the file, made and checked with a key only the `reconcile` job holds, or sandboxing the planner and worker agents so that they cannot reach the runtime token.
+- **Required:** a signature over the file, made and checked with a key only the `tick` job holds, or sandboxing the planner and worker agents so that they cannot reach the runtime token.
 
 ## A planner or worker run queued for a runner is waited for until GitHub cancels it
 
@@ -151,14 +151,28 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 ## A run beyond the newest hundred is not found
 
 - **Where:** `collect.task_runs`, `reconcile.task_run_of`, `reconcile.task_launches`.
-- **Today:** the controller finds the run of a task by its name among the newest 100 runs of each of the planner and worker workflows. The runs in flight are at most `concurrency.coding_workers` (16), but a run that stays in flight while more than 100 runs of its workflow are created after it is no longer listed: its task reads as a task whose run never started and is retried within `failed_tasks`, and a Result the run delivers later is recorded as a late effect.
+- **Today:** the controller finds the run of a task by its name among the newest 100 runs of each of the planner and worker workflows. No cap bounds the runs in flight, so a run that stays in flight while more than 100 runs of its workflow are created after it is no longer listed: its task reads as a task whose run never started and is retried within `failed_tasks`, and a Result the run delivers later is recorded as a late effect.
 - **Table:** "the run of the task ended, or never started, without a usable Result" holds for a launched task whose run is not listed 30 minutes after its launch.
 - **Required:** a direct read of the run of a launched task by the run id the dispatch answered (`run_id` of its task file) instead of the listing; the id is recorded, but nothing reads the run by it yet.
 
+## A launch whose state commit is not pushed can be launched again
+
+- **Where:** `pipeline.tick._run` (the launches of the tick before its state commit), `reconcile.task_launches`, the step "Push the state commit" of `controller.yml`.
+- **Today:** a tick dispatches the runs of the tasks it selected and records each launch (`active_task.launched_at`, `run_id` of the task file) in its state commit, which a later step pushes. When that push fails (`main` moved while the tick ran) the record of the launch is lost, and the next tick selects the task again: it is not launched twice when the listing of runs already shows the run under its task id (`spent_tasks`), but GitHub's run listings lag behind a dispatch by up to minutes, and a tick in that window dispatches a second run of the same task.
+- **Table:** a task id that already has a run is never launched again.
+- **Required:** a read of the run by the id the dispatch answered, or a record of the dispatch that outlives a failed push, before a task is launched again.
+
+## The shared code and the controller are one package
+
+- **Where:** `pipeline/` and the planner and worker modules of `scripts/`; no table row.
+- **Today:** the foundations the planner and worker modules use import controller code: `pipeline.collect` imports `handoff`, `intake`, `conversation`, `commands` and `scripts.ci_rerun`; `pipeline.handoff` imports `scripts.submission` and `scripts.fork_push`; `pipeline.isolation` imports `collect` and `state`; `pipeline.state` imports `migrate`. The imports form cycles across `pipeline/` and `scripts/`, so the code a planner or worker run needs cannot be separated from the controller, and both live in one package.
+- **Table:** the table does not mention the layout of the code.
+- **Required:** move each function to the module that owns it so the foundations import no controller code, then split the shared code into a package the controller and the workflow modules both import, with no import back.
+
 ## The status of a tracking issue depends on a GitHub preview and is set after the state commit
 
-- **Where:** `issue_status` and the controller step "Set the status, labels and links footer of the tracking issues"; no table row.
-- **Today:** the status is projected onto the tracking issue after the state commit, with a best-effort write that a failure leaves for the next tick; GitHub issue statuses are a public preview, so a repository outside it gets the labels only and a warning per run. GitHub also moves statuses by itself (a linked pull request, an assignee), so the status can differ from the lifecycle until the next tick sets it back, and the next tick may move it again. The status of the issue in the organization project "Porting Agent" is projected by the same step, with the same best-effort writes, and the project's own workflows can move it the same way.
+- **Where:** `issue_status`, called by the projections of the tick (`pipeline.steps.projections`); no table row.
+- **Today:** the status is projected onto the tracking issue by the tick that finds the state commit on `origin/main`, with a best-effort write that a failure leaves for the next tick; GitHub issue statuses are a public preview, so a repository outside it gets the labels only and a warning per run. GitHub also moves statuses by itself (a linked pull request, an assignee), so the status can differ from the lifecycle until the next tick sets it back, and the next tick may move it again. The status of the issue in the organization project "Porting Agent" is projected by the same step, with the same best-effort writes, and the project's own workflows can move it the same way.
 - **Table:** the table does not mention the status or the project status; every `handoff` state maps to `In review` although the upstream PR is not open yet, as decided by the owner.
 - **Required:** none for the lifecycle; once the API leaves the preview, the version header and the preview warnings can be dropped.
 
@@ -171,7 +185,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The fork resources of a contribution withdrawn for a deleted tracking issue are kept
 
-- **Where:** `withdraw_deleted_issue`, `controller.tick`.
+- **Where:** `withdraw_deleted_issue`, `decide.tick`.
 - **Today:** the withdrawal closes the record and releases its task; the fork, `riscv64-dev`, and an open development PR are left as they are, like those of every other withdrawal.
 - **Table:** `withdraw_deleted_issue` ends the contribution from every non-terminal state and names no cleanup.
 - **Required:** none for the lifecycle; a person closes the development PR and deletes the fork resources if they are not wanted.

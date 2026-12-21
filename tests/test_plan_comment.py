@@ -5,7 +5,7 @@ import re
 import unittest
 from unittest.mock import patch
 
-import plan_comment
+from scripts import plan_comment
 from tests.test_plan_gate import plan, proposal, task
 
 
@@ -159,7 +159,7 @@ class TestPlanComment(unittest.TestCase):
         self.assertIn("  - setup: `actions/setup-python`", ci)
 
     def test_the_optional_fields_validate_and_older_plans_stay_valid(self):
-        import schemas
+        from pipeline import schemas
         value = plan()
         schemas.validate("plan", value)
         value["highlights"] = ["It builds wheels."]
@@ -279,7 +279,7 @@ class TestPlanComment(unittest.TestCase):
 
     def publish(self, comments, result=None, today="2026-12-01"):
         fake, calls = self.api(comments)
-        with patch("plan_comment.request", side_effect=fake):
+        with patch("scripts.plan_comment.request", side_effect=fake):
             receipt = plan_comment.publish(plan(), proposal(), self.task(), result or self.result(), "token", "99",
                                            self.APP, today)
         return receipt, calls
@@ -360,7 +360,7 @@ class TestPlanComment(unittest.TestCase):
         self.assertEqual(len(listings), 3)
         self.assertEqual(len([m for m, _ in calls if m == "POST"]), 1)
         full = [self.comment(i, "x", "someone") for i in range(1, 100 * plan_comment._MAX_PAGES + 1)]
-        with patch("plan_comment.request", side_effect=self.api(full)[0]):
+        with patch("scripts.plan_comment.request", side_effect=self.api(full)[0]):
             with self.assertRaises(plan_comment.CommentError):
                 plan_comment.publish(plan(), proposal(), self.task(), self.result(), "token", "99", self.APP)
 
@@ -369,7 +369,7 @@ class TestPlanComment(unittest.TestCase):
         value = self.task(); value["revision"] = revision
         p, q = plan(), proposal()
         p["expected_revision"] = q["expected_revision"] = revision
-        with patch("plan_comment.request", side_effect=fake):
+        with patch("scripts.plan_comment.request", side_effect=fake):
             receipt = plan_comment.publish(p, q, value, result, "token", "99", self.APP, today)
         return receipt, calls
 

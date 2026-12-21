@@ -19,8 +19,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import engine
-import lifecycle as lc
+from pipeline import engine
+from pipeline import lifecycle as lc
 from tests.helpers import NOW
 from tests.test_engine import POLICY, all_rows, scenario
 

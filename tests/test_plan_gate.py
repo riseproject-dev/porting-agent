@@ -10,13 +10,10 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import collect
-import commit_rules
-import controller
-import plan_gate
-import schemas
-import tasks
-from common import sha256_text
+from pipeline import collect, commit_rules, schemas, tasks
+from pipeline.common import sha256_text
+from pipeline.steps import decide as controller
+from scripts import plan_gate
 from tests.helpers import NOW, SHA_A, contribution, policy, task_node
 
 ISSUE_URL = "https://github.com/riseproject-dev/porting-agent/issues/12"
@@ -167,7 +164,7 @@ class TestPlanCompleteness(unittest.TestCase):
                 plan_gate.validate(d, proposal(), task())
 
     def test_a_short_line_is_one_line_of_at_most_240_characters(self):
-        import schemas
+        from pipeline import schemas
         for bad in ("two\nlines here", "x" * 241, "short"):
             d = plan()
             d["proposal"]["why"] = [bad]
@@ -182,7 +179,7 @@ class TestPlanCompleteness(unittest.TestCase):
             root = Path(td)
             for name, value in (("plan", plan()), ("proposal", proposal()), ("task", task())):
                 (root / f"{name}.json").write_text(json.dumps(value))
-            command = [sys.executable, "-m", "plan_gate",
+            command = [sys.executable, "-m", "scripts.plan_gate",
                        "--plan", str(root / "plan.json"), "--proposal", str(root / "proposal.json"),
                        "--task", str(root / "task.json")]
             self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)
@@ -400,7 +397,7 @@ class TestImmutableTrackingIssue(unittest.TestCase):
         rec["tracking_issue"] = {"id": 5000, "number": 12}
         issue = {"id": 5000, "number": 12, "body": body,
                  "labels": [{"name": controller.INTAKE_LABEL}]}
-        result = controller.tick(contributions={"c": rec}, consumed={}, projects={}, policy=policy(read_only=False),
+        result = controller.tick(contributions={"c": rec}, consumed={}, policy=policy(read_only=False),
                                  inputs=controller.Inputs(now=datetime.fromisoformat(NOW),
                                                           tracking_issues={12: issue}))
         claimed = [r for k, r in result.staged if k == "contributions"][-1]

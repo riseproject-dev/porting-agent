@@ -4,8 +4,7 @@
 
 import unittest
 
-import commands
-import intake
+from pipeline import commands, intake
 from tests.helpers import NOW, OWNER, STRANGER, comment, policy
 
 # Explicit legacy "Package build request" body retained for compatibility.
@@ -265,19 +264,12 @@ class TestIntake(unittest.TestCase):
 
     def test_admission(self):
         r = intake.parse_request(issue(), self.p)
-        kw = dict(policy=self.p, active_by_upstream={}, parked_upstreams=[], known_issue_ids=[],
-                  requests_today_by_actor=0)
+        kw = dict(policy=self.p, parked_upstreams=[], known_issue_ids=[])
         self.assertEqual(intake.admission_decision(r, accepted_by=None, **kw)[0], "await_acceptance")
         self.assertEqual(intake.admission_decision(r, accepted_by=OWNER["id"], **kw)[0], "accept")
         self.assertEqual(intake.admission_decision(r, accepted_by=OWNER["id"],
-                                                   **dict(kw, active_by_upstream={"Example/Proj": "c1"}))[0],
-                         "duplicate")
-        self.assertEqual(intake.admission_decision(r, accepted_by=OWNER["id"],
                                                    **dict(kw, parked_upstreams=["example/proj"]))[0],
                          "parked")
-        self.assertEqual(intake.admission_decision(r, accepted_by=None,
-                                                   **dict(kw, requests_today_by_actor=5))[0],
-                         "rate_limited")
         self.assertEqual(intake.admission_decision(r, accepted_by=OWNER["id"],
                                                    **dict(kw, known_issue_ids=[77]))[0], "duplicate")
 
@@ -303,7 +295,7 @@ class TestFreeformAndAcceptance(unittest.TestCase):
             intake.parse_request(dict(issue(body=body), title="something else"), self.p)
 
     def test_label_added_by_owner_accepts(self):
-        import collect
+        from pipeline import collect
 
         class Api:
             def paginate_all(self, path, **kwargs):
