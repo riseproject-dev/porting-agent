@@ -170,7 +170,7 @@ class TestCommentOfAReviewOnTheHead(unittest.TestCase):
     development PR names that commit; the review that submits it names the
     head, and binds it to the head."""
 
-    def feedback(self, review_commit):
+    def feedback(self, review_commit, head_at="2026-11-20T09:00:00Z"):
         class Api:
             def paginate_all(self, path, **kwargs):
                 if kwargs.get("report") is not None:
@@ -190,9 +190,10 @@ class TestCommentOfAReviewOnTheHead(unittest.TestCase):
                 return []
 
             def get(self, path):
-                # The head was committed after the comment was written.
+                # By default the head was committed after the comment was
+                # written.
                 assert path.endswith(f"/commits/{SHA_A}"), path
-                return {"commit": {"committer": {"date": "2026-11-20T09:00:00Z"}}}
+                return {"commit": {"committer": {"date": head_at}}}
 
         rec = late.running("development")
         rec.update(phase="handoff", activity="awaiting_submission")
@@ -207,6 +208,14 @@ class TestCommentOfAReviewOnTheHead(unittest.TestCase):
 
     def test_a_comment_of_a_review_on_an_earlier_head_is_not(self):
         self.assertIsNone(self.feedback("c" * 40))
+
+    def test_a_comment_from_the_view_of_an_earlier_commit_after_the_head_is_feedback(self):
+        # Written from the view of a commit of the series below a debug head:
+        # the comment and its review both name that commit, and only the time
+        # says it was written on the candidate head.
+        result = self.feedback("b" * 40, head_at="2026-11-20T07:00:00Z")
+        self.assertEqual(result["comment_ids"], [41])
+        self.assertEqual(result["comments"][0]["commit_id"], "b" * 40)
 
 
 if __name__ == "__main__":

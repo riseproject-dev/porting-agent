@@ -127,6 +127,13 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Table:** a head on the development branch that differs from the recorded one is recorded (`record_head_change`) before a task is requested, and the development PR is opened for the head on the branch.
 - **Required:** have the CI observation mark its development entries, or read the observed head from the entries the observation writes today.
 
+## A review written while a worker runs is lost when the worker pushes
+
+- **Where:** `conversation.feedback_for_head`, `collect._review_feedback`, the observation of `development.agent_running` and `upstream_review.agent_running` in `observe_ci.py`.
+- **Today:** review feedback is bound to the recorded head by the commit it names or by the time it was written, compared with the committer date of the head. The running states are not observed, so a comment written on the head a task started from, while its worker runs, is not read then; once the worker pushes, the new head was committed after the comment, the comment and its review name the earlier head, and the comment is never read. The committer date also stands for the time the head reached the branch: a comment on an earlier head written between the commit and the push of the current head is read as feedback on it.
+- **Table:** `record_actionable_review` records authorized actionable review feedback on the development PR and the upstream PR; no row drops such feedback unread.
+- **Required:** bind a comment to the head the branch held when it was written (the time the head was recorded or observed, `record_head_change` and `record_pushed_patch`), so a comment written during a run is read on the next head.
+
 ## The HTTP cache is restored from a cache every job on main can write
 
 - **Where:** the "Restore the HTTP cache" step of the `reconcile` job in `controller.yml`; `collect.py` (`PORTING_HTTP_CACHE`).
