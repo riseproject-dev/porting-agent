@@ -17,14 +17,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-import artifact
-import fork_push
 import lifecycle
-import run_result
 import schemas
 import tasks
 from controller import observe_ci, reconcile
 from controller.steps import decide as controller
+from scripts import artifact, fork_push, run_result
 from tests import helpers
 from tests.helpers import (
     NOW,
@@ -192,7 +190,7 @@ class TestPipeline(unittest.TestCase):
         new_head = self.fork_head()
         # The commit on the branch is the worker's own.
         self.assertEqual(new_head, committed)
-        with mock.patch("worker_gate.validate", return_value={"status": "accepted"}):
+        with mock.patch("scripts.worker_gate.validate", return_value={"status": "accepted"}):
             outcome["check"] = fork_push.check(
                 record=claimed, task=task, proposal=proposal, prepared=prepared, work=work,
                 mbox=out / "patches.mbox", report=None, agent_log=None)

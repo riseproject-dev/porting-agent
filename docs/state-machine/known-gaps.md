@@ -102,7 +102,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The review loop comment is posted once, without retry
 
-- **Where:** `review_loop.py` (`comment`), the step "Post the review loop summary on the pushed commit" of `worker.md`.
+- **Where:** `scripts/review_loop.py` (`comment`), the step "Post the review loop summary on the pushed commit" of `worker.md`.
 - **Today:** the summary of the loop is posted as a comment on the pushed commit by the push job after the push, with the push token, once. A failed post is only logged: no receipt, no alert, no later attempt. A contribution whose post failed has no summary on its development PR.
 - **Table:** not a row of the table; the post changes no state.
 - **Required:** nothing, by the owner's decision that a failed post is only logged.

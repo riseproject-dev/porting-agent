@@ -54,7 +54,6 @@ from datetime import datetime, timedelta
 from typing import Any, Callable
 
 import app_token
-import ci_rerun
 import collect
 import engine
 import handoff
@@ -62,6 +61,7 @@ import isolation
 import lifecycle
 from branches import DEV_REF
 from controller import dev_pr
+from scripts import ci_rerun
 
 # The permissions of the fork token of an effect, restricted to the one
 # fork: it pushes the upstream branch (contents, and workflows when the

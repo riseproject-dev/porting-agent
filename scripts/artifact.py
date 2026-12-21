@@ -7,7 +7,7 @@ Accept only regular files with fixed names at the top level, bounded
 sizes, no links or path components. Also writes ``record.json`` from the
 trusted control checkout (the agent never supplies the contribution record).
 
-    python -m artifact extract proposal.zip OUTDIR
+    python -m scripts.artifact extract proposal.zip OUTDIR
 """
 
 from __future__ import annotations

@@ -9,11 +9,11 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import ci_rerun
 import commands
 import engine
 import lifecycle as lc
 import schemas
+from scripts import ci_rerun
 from tests.helpers import (
     NOW,
     OWNER,

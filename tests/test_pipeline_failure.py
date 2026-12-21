@@ -174,7 +174,7 @@ class TestWorkflowContract(unittest.TestCase):
         run, jobs = live()
         for name in ("worker", "planner"):
             steps = self.frontmatter(f"{name}.md")["pre-agent-steps"]
-            [resolve] = [s for s in steps if "task_file.py resolve" in s.get("run", "")]
+            [resolve] = [s for s in steps if "-m scripts.task_file resolve" in s.get("run", "")]
             self.assertTrue(resolve["name"].startswith("Resolve the task and fetch the pinned"))
             self.assertNotIn(resolve["name"],
                              pipeline_failure.CONTRIBUTION_STEPS[f"{name}.lock.yml"])

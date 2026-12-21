@@ -48,7 +48,7 @@ A task whose payload carries a history (``context.history``) must also
 return a valid worker report (``worker_report.check``); one without it is a
 task without a usable Result.
 
-    python -m submission check-rewrite --task T --result R --mbox M --report P --out O
+    python -m scripts.submission check-rewrite --task T --result R --mbox M --report P --out O
 """
 
 from __future__ import annotations
@@ -62,11 +62,10 @@ from pathlib import Path
 from typing import Any
 
 import commit_rules
-import fork_push
 import publisher
-import review_loop
 import schemas
 import worker_report
+from scripts import fork_push, review_loop
 
 REWRITE = "submission_rewrite"
 PASS, FAIL = "pass", "fail"
@@ -371,7 +370,7 @@ def check_rewrite(task: dict, rewrite: dict, mbox: bytes | None, *,
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m submission")
+    parser = argparse.ArgumentParser(prog="python -m scripts.submission")
     parser.add_argument("command", choices=["check-rewrite"])
     parser.add_argument("--task", type=Path, required=True)
     parser.add_argument("--result", type=Path, required=True,

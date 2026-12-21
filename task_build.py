@@ -25,11 +25,11 @@ from pathlib import Path
 from typing import Callable
 
 import schemas
-import task_file
 import task_history
 import tasks
 import worker_report
 from common import STATE_ROOT, canonical_json, safe_id
+from scripts import task_file
 
 KIND = "task"
 

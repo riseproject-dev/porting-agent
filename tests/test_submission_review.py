@@ -12,11 +12,9 @@ import unittest.mock
 from pathlib import Path
 
 import commit_rules
-import fork_push
 import lifecycle as lc
-import review_loop
-import submission
 import tasks
+from scripts import fork_push, review_loop, submission
 from tests.helpers import commit_files, git, init_repo
 from tests.test_commit_rules import RULES
 from tests.test_plan_gate import plan
@@ -47,7 +45,7 @@ class TestCheck(unittest.TestCase):
             "HEAD:refs/heads/riscv64-dev")
         self.runs = 0
         # The review loop has its own tests below and in test_review_loop.py.
-        self.loop = self.enterContext(unittest.mock.patch("review_loop.check", return_value={"rounds": 2}))
+        self.loop = self.enterContext(unittest.mock.patch("scripts.review_loop.check", return_value={"rounds": 2}))
 
     def tearDown(self):
         fork_push.URL_TEMPLATE, extra = self.saved
@@ -281,10 +279,10 @@ class TestCheck(unittest.TestCase):
         mbox = self.intermediate(*steps)
         never = unittest.mock.Mock(side_effect=AssertionError("validated a commit"))
         with unittest.mock.patch("publisher.validate_update", never), \
-                unittest.mock.patch("submission.intermediate_problems", never), \
+                unittest.mock.patch("scripts.submission.intermediate_problems", never), \
                 unittest.mock.patch("handoff.rebuild_without_debug", never):
             # The mbox is counted before anything is rebuilt.
-            with unittest.mock.patch("fork_push.rebuild", never):
+            with unittest.mock.patch("scripts.fork_push.rebuild", never):
                 started = time.monotonic()
                 out = self.check(mbox)
                 self.assertLess(time.monotonic() - started, 2)

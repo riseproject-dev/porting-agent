@@ -24,10 +24,10 @@ import collect
 import commands
 import engine
 import lifecycle
-import review_response
 import schemas
 import status_ledger
 from controller import reconcile, release
+from scripts import review_response
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, SHA_B, SHA_C, apply_command, contribution, policy
 from tests.test_late_results import WORK, ci_snapshot, publication

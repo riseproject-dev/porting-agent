@@ -10,8 +10,8 @@ import re
 from pathlib import Path
 
 from common import canonical_json
-from plan_gate import validate
-from run_result import PROPOSAL_ARTIFACT
+from scripts.plan_gate import validate
+from scripts.run_result import PROPOSAL_ARTIFACT
 
 MAX_FILE_BYTES = 512 * 1024
 

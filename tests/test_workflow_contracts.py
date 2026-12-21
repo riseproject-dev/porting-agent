@@ -83,7 +83,7 @@ class TestWorkflowContracts(unittest.TestCase):
         notify = lock["jobs"]["notify"]
         self.assertEqual(set(notify["needs"]), {"safe_outputs", "record"})
         self.assertNotIn("issues", notify["permissions"])
-        self.assertIn("python -m plan_comment", str(notify))
+        self.assertIn("python -m scripts.plan_comment", str(notify))
         self.assertIn("porting-publication", str(notify))
 
     def test_plan_comments_use_the_control_app_identity(self):
@@ -146,9 +146,9 @@ class TestWorkflowContracts(unittest.TestCase):
                 self.assertNotIn("work-queue", src["tools"])
                 text = (WORKFLOWS / f"{name}.md").read_text()
                 self.assertNotIn('fs.writeFileSync("/tmp/gh-aw/agent/task.json"', text)
-                resolve = text.index("python3 task_file.py resolve --out /tmp/gh-aw/agent/task.json")
+                resolve = text.index("python3 -m scripts.task_file resolve --out /tmp/gh-aw/agent/task.json")
                 self.assertLess(resolve, text.index("task=/tmp/gh-aw/agent/task.json"))
-                self.assertIn("python -m run_result", text)
+                self.assertIn("python -m scripts.run_result", text)
                 self.assertIn("            in/inputs.json\n", text)
                 for script in run_scripts(src):
                     self.assertNotIn("${{ inputs.", script)
@@ -252,10 +252,10 @@ class TestWorkflowContracts(unittest.TestCase):
         step = next(s for s in push["steps"] if s.get("id") == "result")
         run = step["run"]
         start = run.index("submission_rewrite")
-        self.assertIn('echo "push=false"', run[start:run.index("python -m submission check")])
+        self.assertIn('echo "push=false"', run[start:run.index("python -m scripts.submission check")])
         # The step's token reads the Result only; the checks run without it.
-        self.assertIn("unset GH_TOKEN", run[start:run.index("python -m submission check")])
-        self.assertIn("python -m submission check-rewrite", run[start:])
+        self.assertIn("unset GH_TOKEN", run[start:run.index("python -m scripts.submission check")])
+        self.assertIn("python -m scripts.submission check-rewrite", run[start:])
         # An artifact that cannot be read is a task without a usable Result.
         self.assertIn('status:"rejected", failure_class:"validation"', run[start:])
         # The token step runs only for a push, which a rewrite never is.
@@ -433,7 +433,7 @@ class TestWorkflowContracts(unittest.TestCase):
                     self.assertIn(path.name, ("worker.md", "planner.md"))
                     self.assertRegex(
                         direct.group(1).strip(),
-                        r'^python3 task_file\.py resolve --out /tmp/gh-aw/agent/task\.json',
+                        r'^python3 -m scripts\.task_file resolve --out /tmp/gh-aw/agent/task\.json',
                     )
 
     def test_the_tick_commits_and_a_step_of_its_own_pushes(self):
@@ -997,8 +997,8 @@ class TestHistoryAndReports(unittest.TestCase):
     def test_the_worker_is_told_the_report_size_limit(self):
         # The worker learns the cap the gate and the artifact extraction
         # apply, before it spends a run on a report that is refused.
-        import artifact
         import worker_report
+        from scripts import artifact
 
         self.assertEqual(worker_report.MAX_REPORT_BYTES, 32 * 1024)
         self.assertEqual(artifact.ALLOWED["report.json"], worker_report.MAX_REPORT_BYTES)
@@ -1023,7 +1023,7 @@ class TestHistoryAndReports(unittest.TestCase):
                 post = next(s for s in jobs["push"]["steps"] if s.get("name") ==
                             "Post the review loop summary on the pushed commit")
                 self.assertIs(post["continue-on-error"], True)
-                self.assertIn("python -m review_loop comment", post["run"])
+                self.assertIn("python -m scripts.review_loop comment", post["run"])
                 self.assertEqual(set(post["env"]), {"UPSTREAMING_FORK_TOKEN"})
                 upload = next(s for s in jobs["push"]["steps"]
                               if s.get("with", {}).get("name") == "porting-publication")
@@ -1061,7 +1061,7 @@ class TestHistoryAndReports(unittest.TestCase):
                 self.assertEqual(permissions, {"permission-pull-requests": "write"})
                 self.assertEqual(token["with"]["owner"], "riseproject-upstreaming")
                 self.assertEqual(token["with"]["repositories"], "${{ steps.result.outputs.fork_name }}")
-                respond = next(s for s in steps if "python -m review_response" in s.get("run", ""))
+                respond = next(s for s in steps if "python -m scripts.review_response" in s.get("run", ""))
                 self.assertIn(gate, respond["if"])
                 self.assertIn("steps.response-token.outcome == 'success'", respond["if"])
                 self.assertIs(respond["continue-on-error"], True)

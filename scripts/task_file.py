@@ -15,7 +15,7 @@ are filled with that commit (and the plan ``url``).
 Standard library only: the pre-agent steps run it with the runner's
 ``python3`` and ``gh``.
 
-    python3 task_file.py resolve --out TASK.json
+    python3 -m scripts.task_file resolve --out TASK.json
 
 reads the inputs from the environment (``CONTRIBUTION_ID``, ``TASK_ID``,
 ``REVISION``, ``TASK_FILE`` and ``GITHUB_SHA``), prints the evidence id of the
@@ -203,7 +203,7 @@ def resolve(inputs: object, fetch: Callable[[str, str, str], bytes] | None = Non
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="task_file.py")
+    parser = argparse.ArgumentParser(prog="python3 -m scripts.task_file")
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("resolve", help="resolve the task of this run from its dispatch "
                                          "inputs in the environment")

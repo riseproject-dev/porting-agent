@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import review_response
+from scripts import review_response
 
 
 class FakeApi:
@@ -75,7 +75,7 @@ class TestReviewResponse(unittest.TestCase):
                             {"id": 41, "user": {"id": 2, "login": "someone"}, "body": "x"}]
                 return super().call(method, path, data, attempts)
         api = Api()
-        with mock.patch("review_response.authority_ids", return_value={1}):
+        with mock.patch("scripts.review_response.authority_ids", return_value={1}):
             actions = review_response.apply(api, record=record, task=task, proposal=proposal,
                                             outcome=outcome)
         refused = [a["comment_id"] for a in actions if a["action"] == "refused"]

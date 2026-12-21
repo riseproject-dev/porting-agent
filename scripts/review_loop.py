@@ -31,7 +31,7 @@ findings, not that the reviews happened.
   as a comment on the commit the worker's publication pushed; it shows in the
   development PR of that commit.
 
-    python -m review_loop comment --task T --report R --fork F --head SHA
+    python -m scripts.review_loop comment --task T --report R --fork F --head SHA
 """
 
 from __future__ import annotations
@@ -284,9 +284,9 @@ def comment(api: Any, fork: str, head: str, body: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     import re
 
-    import review_response
+    from scripts import review_response
 
-    parser = argparse.ArgumentParser(prog="python -m review_loop")
+    parser = argparse.ArgumentParser(prog="python -m scripts.review_loop")
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("comment", help="post the summary of the review loop on the pushed commit")
     c.add_argument("--task", type=Path, required=True)

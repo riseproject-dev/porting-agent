@@ -1802,7 +1802,7 @@ def classify_interruptions(api: Api, full_name: str, snap: CiSnapshot) -> None:
     read; a cancelled job beyond them is ``unknown``. The annotation text is
     only matched against those constants, never stored or rendered. A read
     error propagates like any other snapshot read."""
-    import ci_rerun
+    from scripts import ci_rerun
 
     def completed(conclusion: str) -> set[int]:
         jobs = [j for jobs in snap.jobs_by_run.values() for j in jobs

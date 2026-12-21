@@ -21,7 +21,6 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import branches
-import ci_rerun
 import collect
 import commands
 import engine
@@ -41,6 +40,7 @@ from common import (
     validate_scope_paths,
 )
 from controller import effects
+from scripts import ci_rerun
 
 
 @dataclass

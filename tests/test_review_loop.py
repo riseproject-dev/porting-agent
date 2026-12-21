@@ -19,10 +19,9 @@ from datetime import datetime
 from pathlib import Path
 
 import engine
-import review_loop
-import worker_gate
 from controller import effects, reconcile
 from controller.steps import decide as controller
+from scripts import review_loop, worker_gate
 from tests.helpers import NOW, SHA_A, contribution, policy
 from tests.test_worker_report import CID, HISTORY, report
 
@@ -413,7 +412,7 @@ class TestComment(unittest.TestCase):
         import urllib.error
         from unittest import mock
 
-        import review_response
+        from scripts import review_response
 
         class Page:
             def __enter__(self):

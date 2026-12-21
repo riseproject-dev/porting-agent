@@ -338,7 +338,7 @@ class TestResultAfterTheWorkWasStopped(unittest.TestCase):
 
     def test_a_result_of_task_of_another_phase_is_late(self):
         """Each phase requests its own task only (`reconcile.TASK_PHASE`)."""
-        import submission
+        from scripts import submission
         development = running("development")
         planning = running("planning")
         planning_task = dict(planning["active_task"])

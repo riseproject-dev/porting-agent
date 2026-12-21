@@ -9,8 +9,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import plan_gate
 from controller import planning_recovery, reconcile
+from scripts import plan_gate
 from tests.helpers import policy, without_slots
 from tests.test_plan_gate import guidelines, project
 

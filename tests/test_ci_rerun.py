@@ -15,11 +15,11 @@ from pathlib import Path
 from unittest import mock
 
 import ci_evidence
-import ci_rerun
 import collect
 import engine
 import lifecycle
 import schemas
+from scripts import ci_rerun
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
 FIXTURES = Path(__file__).parent / "fixtures"

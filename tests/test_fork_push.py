@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import fork_push
 import tasks
+from scripts import fork_push
 from tests.helpers import commit_files, contribution, git, init_repo
 
 NOW = "2026-11-18T12:00:00+00:00"
@@ -110,7 +110,7 @@ class _ForkFixture:
         if outcome["status"] == "pushed":
             path = self.root / "patches.mbox"
             path.write_bytes(mbox)
-            with mock.patch("worker_gate.validate",
+            with mock.patch("scripts.worker_gate.validate",
                             return_value=gate or {"status": "accepted"}):
                 outcome["check"] = fork_push.check(
                     record=self.record, task=self.task, proposal=proposal, prepared=prepared,
@@ -236,14 +236,14 @@ class TestPush(_ForkFixture, unittest.TestCase):
             if len(calls) in (1, 2):  # the read before the push, then the first read-back
                 raise fork_push.PushInfraError("HTTP 502")
             return real(*args)
-        with mock.patch("fork_push.read_branch", side_effect=flaky), \
-                mock.patch("fork_push.time.sleep"):
+        with mock.patch("scripts.fork_push.read_branch", side_effect=flaky), \
+                mock.patch("scripts.fork_push.time.sleep"):
             outcome = fork_push.push(prepared, work=self.current, token=None)
         self.assertEqual((outcome["status"], self.fork_head()), ("pushed", head))
         # A branch that cannot be read at all is reported, never guessed.
-        with mock.patch("fork_push.read_branch",
+        with mock.patch("scripts.fork_push.read_branch",
                         side_effect=fork_push.PushInfraError("HTTP 502")), \
-                mock.patch("fork_push.time.sleep"):
+                mock.patch("scripts.fork_push.time.sleep"):
             outcome = fork_push.push(prepared, work=self.current, token=None)
         self.assertEqual(outcome["status"], "push_failed")
         self.assertIn("could not be read back", outcome["reason"])
@@ -258,8 +258,8 @@ class TestPush(_ForkFixture, unittest.TestCase):
 class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
     def test_a_failed_gate_rejects_the_pushed_head_and_keeps_it(self):
         mbox, bundle, head = self.series({WORKFLOW: "on: [push]\njobs: {riscv64: {}}\n"})
-        with mock.patch("worker_gate.validate",
-                        side_effect=__import__("worker_gate").ReviewLoopRejected("a P0 is open")):
+        with mock.patch("scripts.worker_gate.validate",
+                        side_effect=__import__("scripts.worker_gate", fromlist=["x"]).ReviewLoopRejected("a P0 is open")):
             self.current = self.work()
             prepared = self.prepare(self.proposal(head, mbox), bundle)
             outcome = fork_push.push(prepared, work=self.current, token=None)
@@ -320,7 +320,7 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
         proposal = self.proposal(head, mbox, changed_files=["src/a.c"])
         self.current = self.work()
         prepared = self.prepare(proposal, bundle)
-        with mock.patch("worker_gate.validate", side_effect=KeyError("review_loop")):
+        with mock.patch("scripts.worker_gate.validate", side_effect=KeyError("review_loop")):
             check = fork_push.check(record=self.record, task=self.task, proposal=proposal,
                                     prepared=prepared, work=self.current,
                                     mbox=self.root / "missing.mbox", report=None, agent_log=None)

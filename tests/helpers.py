@@ -69,8 +69,8 @@ def committed_history(record: dict, policy_: dict | None = None) -> dict[str, di
     """The committed ``work_history`` and ``task`` evidence of the record's
     requested task, by evidence id, recorded when the task was requested:
     what the tick that allocated it committed with it."""
-    import task_file
     import task_history
+    from scripts import task_file
     aw = record["active_task"]
     history = task_history.build(record, aw, {}, policy=policy_ or policy(),
                                  now=aw["requested_at"])
@@ -364,7 +364,7 @@ def accepted_loop(testcase) -> Path:
     from unittest import mock
 
     testcase.enterContext(mock.patch("worker_report.check_path", return_value={"review_loop": {}}))
-    testcase.enterContext(mock.patch("review_loop.check"))
+    testcase.enterContext(mock.patch("scripts.review_loop.check"))
     return Path("report.json")
 
 
@@ -374,7 +374,7 @@ def without_review_loop(testcase):
     loop has its own, in ``tests/test_review_loop.py``)."""
     from unittest import mock
 
-    testcase.enterContext(mock.patch("review_loop.check"))
+    testcase.enterContext(mock.patch("scripts.review_loop.check"))
 
 
 def task_node(request: dict, record: dict, *, allowed_paths: list[str],

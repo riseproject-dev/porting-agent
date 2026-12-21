@@ -16,7 +16,7 @@ gate reads it.
 The task of the run is resolved from its dispatch inputs (``task_file``),
 at the commit the run runs, and written as ``task.json``.
 
-    python -m run_result --run-id N --repo OWNER/REPO --out DIR [--inputs FILE]
+    python -m scripts.run_result --run-id N --repo OWNER/REPO --out DIR [--inputs FILE]
 
 The inputs are read from the environment of the run itself, or, for the
 publish-only retry of an earlier run, from ``--inputs`` (the ``inputs.json``
@@ -38,7 +38,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import schemas
-import task_file
+from scripts import task_file
 
 PROPOSAL_ARTIFACT = "porting-out"
 _RUN_ID = re.compile(r"^[1-9][0-9]{0,19}$")
@@ -98,7 +98,7 @@ def _write_status(out: Path, status: str, failure_class: str, reason: str) -> No
 def main(argv: list[str] | None = None) -> int:
     from collect import Api, CollectError
 
-    parser = argparse.ArgumentParser(prog="python -m run_result")
+    parser = argparse.ArgumentParser(prog="python -m scripts.run_result")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--out", required=True, type=Path)

@@ -171,7 +171,7 @@ class TestChangedFilesBounds(unittest.TestCase):
         import tempfile
         from pathlib import Path
 
-        import worker_gate
+        from scripts import worker_gate
         from tests.test_milestone5_worker import proposal, task
 
         def run(count):

@@ -32,16 +32,15 @@ from pathlib import Path
 from unittest import mock
 
 import app_token
-import ci_rerun
 import collect
 import engine
 import handoff
 import lifecycle
 import status_ledger
-import submission
 from common import CONTROL_REPO
 from controller import effects, reconcile
 from controller.steps import decide as controller
+from scripts import ci_rerun, submission
 from tests.helpers import OWNER, STRANGER, description, policy, refusal, steering_list, take
 from tests.test_live_submission_gate import (
     CI_EVIDENCE,
@@ -3159,7 +3158,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
     after every check, and only when something has to be written."""
 
     def setUp(self):
-        import fork_push
+        from scripts import fork_push
         from tests.helpers import commit_files, contribution, git, init_repo
 
         self.git, self.commit_files = git, commit_files
@@ -3183,7 +3182,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         self.events: list[str] = []
 
     def tearDown(self):
-        import fork_push
+        from scripts import fork_push
         fork_push.URL_TEMPLATE, extra = self.saved
         fork_push.TEST_EXTRA_CONFIG[:] = extra
         self.tmp.cleanup()
@@ -3230,7 +3229,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         rewrite = {"schema_version": 1, "contribution_id": "example--proj/12", "expected_revision": 4,
                    "expected_head": approved, "verdict": "pass", "reasons": [], "title": "Build",
                    "body": "Body", "series_digest": hashlib.sha256(mbox).hexdigest()}
-        with mock.patch("review_loop.check", return_value={"rounds": 2}):
+        with mock.patch("scripts.review_loop.check", return_value={"rounds": 2}):
             checked = submission.check_rewrite(task, rewrite, mbox,
                                                workdir=self.root / f"check-{approved[:6]}")
         self.assertEqual((checked["verdict"], checked["reasons"]), ("pass", []))
@@ -3340,7 +3339,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
                                        "read riscv64"])
 
     def test_the_series_is_checked_then_the_branch_is_read_then_the_token_is_minted(self):
-        import fork_push
+        from scripts import fork_push
         approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
         mbox = self.reviewed_series(approved, "Build riscv64 wheels")
         state = self.state(approved, mbox)
@@ -3486,7 +3485,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
     def test_the_token_never_reaches_a_command_line(self):
         import subprocess as sp
 
-        import fork_push
+        from scripts import fork_push
         approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
         mbox = self.reviewed_series(approved, "Build riscv64 wheels")
         state = self.state(approved, mbox)
@@ -3515,7 +3514,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         """The series is rebuilt and checked without any token; what is
         pushed afterwards is verified by its digest, head and tree, and
         nothing is fetched for it."""
-        import fork_push
+        from scripts import fork_push
         approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
                                     ("Test riscv64", {"setup.py": "c\n"}))
         mbox = self.reviewed_series(approved, "Build riscv64 wheels", "Test riscv64 wheels")
@@ -3528,7 +3527,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             self.assertIsNone(token)
             return real_auth(token)
 
-        with mock.patch("fork_push._auth_env", anonymous):
+        with mock.patch("scripts.fork_push._auth_env", anonymous):
             out = handoff.check_upstream_series(record, plan, series=mbox, workdir=work)
         self.assertEqual(out, {"head": checked["head"], "needs_ci": False})
         self.assertEqual(handoff.verify_prepared(work, plan, mbox), checked["head"])

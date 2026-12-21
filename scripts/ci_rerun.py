@@ -32,8 +32,8 @@ Either way the attempts read back are recorded in ``ci_rerun`` of the
 record, and the CI observation decides nothing from a snapshot that shows
 an older attempt of one of those runs (``awaited``).
 
-    python -m ci_rerun preflight --record R --task T --proposal P --out O
-    python -m ci_rerun publish --record R --task T --out O
+    python -m scripts.ci_rerun preflight --record R --task T --proposal P --out O
+    python -m scripts.ci_rerun publish --record R --task T --out O
 
 The fork token comes from ``UPSTREAMING_FORK_TOKEN`` (``publish``) and is
 used for the rerun request only; the fork is read with the job's own token
@@ -54,11 +54,11 @@ from typing import Any, Callable
 import ci_evidence
 import collect
 import engine
-import fork_push
 import lifecycle
 import schemas
 from branches import DEV_REF, UPSTREAM_REF
 from common import FORK_ORG
+from scripts import fork_push
 
 
 def watches_interrupted(record: dict) -> bool:

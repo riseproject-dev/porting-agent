@@ -16,8 +16,8 @@ from pathlib import Path
 from unittest import mock
 
 import task_build
-import task_file
 import tasks
+from scripts import task_file
 from tests import live_widget as live
 from tests.helpers import policy
 
@@ -146,7 +146,7 @@ class TestCommandLine(unittest.TestCase):
                    "GITHUB_SHA": inputs["ref"]}
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "out" / "task.json"
-            with mock.patch("task_file.gh_fetch", side_effect=fixture.fetch), \
+            with mock.patch("scripts.task_file.gh_fetch", side_effect=fixture.fetch), \
                     mock.patch.dict("os.environ", environ), \
                     contextlib.redirect_stdout(io.StringIO()) as printed, \
                     contextlib.redirect_stderr(io.StringIO()) as failed:

@@ -604,7 +604,7 @@ def upstream_branch_at(api: collect.Api, record: dict) -> str:
 
 def _git(repo: Path, *args: str, check: bool = True, input: bytes | None = None,
          extra_config: list[str] | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
-    import fork_push
+    from scripts import fork_push
     return fork_push._git(repo, *args, check=check, input=input, extra_config=extra_config, env=env)
 
 
@@ -735,8 +735,7 @@ def check_upstream_series(record: dict, plan: dict, *, series: bytes, workdir: P
     candidate head's), which is when a CI dispatch may be needed. Raises
     ``HandoffInvalid`` for a series that is not the reviewed one and
     ``HandoffError`` when the series cannot be fetched."""
-    import fork_push
-    import submission
+    from scripts import fork_push, submission
 
     review = plan["review"]
     if hashlib.sha256(series).hexdigest() != plan["digest"]:
@@ -801,7 +800,7 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
     conflicts), ``HandoffBlocked`` (a pull request is open from the branch,
     or the development branch is missing) and ``HandoffError`` (a failed or
     unclear call); ``app_token.MintError`` leaves as it is."""
-    import fork_push
+    from scripts import fork_push
 
     plan = upstream_branch_plan(record, evidence)
     review, fork = plan["review"], plan["fork"]

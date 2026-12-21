@@ -17,10 +17,9 @@ import json
 import re
 from pathlib import Path
 
-import fork_push
 import schemas
-import worker_gate
 from common import canonical_json
+from scripts import fork_push, worker_gate
 
 
 class WorkerRecoveryError(ValueError):

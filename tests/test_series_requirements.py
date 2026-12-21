@@ -20,7 +20,7 @@ import lifecycle
 import schemas
 import status_ledger
 import tasks
-import worker_gate
+from scripts import worker_gate
 from tests import helpers, test_plan_gate
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, policy, take
 from tests.test_development_table import final, kinds, record, tick

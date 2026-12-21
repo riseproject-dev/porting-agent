@@ -13,13 +13,11 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-import artifact
 import isolation
 import schemas
 import state
-import submission
-import worker_gate
 import worker_report
+from scripts import artifact, submission, worker_gate
 
 HISTORY = "e" * 64
 CID = "example--proj/12"
@@ -232,7 +230,7 @@ class TestRecovery(unittest.TestCase):
             directory = Path(root)
             (directory / "record.json").write_text("{}")
             outcome = {"status": "rejected"}
-            with mock.patch("worker_gate.validate",
+            with mock.patch("scripts.worker_gate.validate",
                             side_effect=worker_gate.WorkerGateError("no")) as gate:
                 self.assertIs(worker_recovery._recover_no_change(directory, "1", task(), {},
                                                                  outcome), outcome)

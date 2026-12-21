@@ -26,10 +26,10 @@ from pathlib import Path
 
 import collect
 import issue_status
-import plan_comment
 import status_ledger
 from common import CONTROL_REPO
 from controller import command_feedback, command_reactions
+from scripts import plan_comment
 
 LOG = logging.getLogger("porting.controller.projections")
 COMMENT_AUTHOR = "riseproject-dev[bot]"

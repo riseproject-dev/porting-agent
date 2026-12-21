@@ -20,7 +20,6 @@ from unittest import mock
 
 import ci_evidence
 import ci_logs
-import ci_rerun
 import collect
 import commands
 import common
@@ -30,6 +29,7 @@ import schemas
 import task_history
 from controller import effects, observe_ci, reconcile
 from controller.steps import decide as controller
+from scripts import ci_rerun
 from tests import helpers, test_ci_rerun
 from tests.helpers import (
     NOW,

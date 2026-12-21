@@ -12,11 +12,11 @@ from pathlib import Path
 
 import collect
 import commit_rules
-import plan_gate
 import schemas
 import tasks
 from common import sha256_text
 from controller.steps import decide as controller
+from scripts import plan_gate
 from tests.helpers import NOW, SHA_A, contribution, policy, task_node
 
 ISSUE_URL = "https://github.com/riseproject-dev/porting-agent/issues/12"
@@ -182,7 +182,7 @@ class TestPlanCompleteness(unittest.TestCase):
             root = Path(td)
             for name, value in (("plan", plan()), ("proposal", proposal()), ("task", task())):
                 (root / f"{name}.json").write_text(json.dumps(value))
-            command = [sys.executable, "-m", "plan_gate",
+            command = [sys.executable, "-m", "scripts.plan_gate",
                        "--plan", str(root / "plan.json"), "--proposal", str(root / "proposal.json"),
                        "--task", str(root / "task.json")]
             self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)

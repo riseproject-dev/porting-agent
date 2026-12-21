@@ -21,10 +21,9 @@ from pathlib import Path
 from unittest import mock
 
 import pipeline_failure
-import plan_gate
 import task_build
-import task_file
 import tasks
+from scripts import plan_gate, task_file
 from tests import test_plan_gate as gate
 from tests.helpers import policy
 
@@ -138,7 +137,7 @@ class TestCommandLine(unittest.TestCase):
     def run_gate(self, argv, live, env=None):
         import os
         with mock.patch.dict(os.environ, live.environ()), \
-                mock.patch("task_file.gh_fetch", side_effect=live.fetch), \
+                mock.patch("scripts.task_file.gh_fetch", side_effect=live.fetch), \
                 mock.patch("sys.argv", ["plan_gate", *argv]), \
                 contextlib.redirect_stdout(io.StringIO()) as out, \
                 contextlib.redirect_stderr(io.StringIO()) as err:

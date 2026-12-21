@@ -18,7 +18,6 @@ from unittest import mock
 
 import collect
 import issue_status
-import plan_comment
 import provisioning
 import state
 import status_ledger
@@ -26,6 +25,7 @@ from common import CONTROL_REPO, canonical_json
 from controller import effects, tick, tokens
 from controller.options import TickOptions
 from controller.steps import launch
+from scripts import plan_comment
 from tests.helpers import contribution, policy
 from tests.test_effects import Reader, unpublished
 

@@ -528,7 +528,7 @@ def check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Pat
 def _check(*, record: dict, task: dict, proposal: dict, prepared: dict, work: Path,
            mbox: Path, report: Path | None, agent_log: Path | None,
            rejected: Callable[[str, str], dict]) -> dict:
-    import worker_gate
+    from scripts import worker_gate
 
     try:
         gate = worker_gate.validate(task, proposal, mbox, report, agent_log)
@@ -597,15 +597,15 @@ def _load(path: Path) -> dict:
 def main(argv=None) -> int:
     """CLI of the worker run's push job.
 
-    python -m fork_push prepare --record R --task T --proposal P --bundle B --work W --out O
-    python -m fork_push push --prepared O --work W --out OUT
-    python -m fork_push check --record R --task T --proposal P --prepared O --work W \
+    python -m scripts.fork_push prepare --record R --task T --proposal P --bundle B --work W --out O
+    python -m scripts.fork_push push --prepared O --work W --out OUT
+    python -m scripts.fork_push check --record R --task T --proposal P --prepared O --work W \
         --mbox M [--report REP] [--agent-log LOG] --outcome OUT
 
     The fork token comes from UPSTREAMING_FORK_TOKEN (push only)."""
     from collect import Api, branch_head, repository
 
-    ap = argparse.ArgumentParser(prog="python -m fork_push")
+    ap = argparse.ArgumentParser(prog="python -m scripts.fork_push")
     ap.add_argument("cmd", choices=["prepare", "push", "check"])
     for name in ("--record", "--task", "--proposal", "--bundle", "--prepared", "--mbox",
                  "--report", "--agent-log", "--out", "--outcome"):

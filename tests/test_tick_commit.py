@@ -255,13 +255,13 @@ class TestProjections(unittest.TestCase):
             other = Path(tmp) / "12"
             other.mkdir()
             (run / "recovered-planning").write_text("")
-            with mock.patch("plan_comment.publish", return_value={"status": "published"}) as post:
+            with mock.patch("scripts.plan_comment.publish", return_value={"status": "published"}) as post:
                 self.assertEqual(projections.recovered_plan_comments(Path(tmp), "t"),
                                  [{"status": "published"}])
             plan, proposal, task, result, token, _, author = post.call_args.args
             self.assertEqual((plan, task, token, author),
                              ({"name": "plan"}, {"name": "task"}, "t", "riseproject-dev[bot]"))
-            with mock.patch("plan_comment.publish", side_effect=collect.DryRun("POST c")):
+            with mock.patch("scripts.plan_comment.publish", side_effect=collect.DryRun("POST c")):
                 self.assertEqual(projections.recovered_plan_comments(Path(tmp), "t"),
                                  [{"run": "11", "dry_run": "POST c"}])
         self.assertEqual(projections.recovered_plan_comments(None, "t"), [])

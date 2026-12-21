@@ -10,7 +10,6 @@ from __future__ import annotations
 import unittest
 
 import branches
-import ci_rerun
 import collect
 import engine
 import handoff
@@ -19,6 +18,7 @@ import provisioning
 import publisher
 import schemas
 from controller import dev_pr, observe_ci, reconcile
+from scripts import ci_rerun
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
 

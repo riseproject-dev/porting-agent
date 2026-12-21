@@ -12,11 +12,10 @@ import re
 from pathlib import Path
 
 import commit_rules
-import review_loop
-import review_response
 import schemas
 import worker_report
 from common import DEBUG_WORKFLOW_GLOBS, validate_scope_paths
+from scripts import review_loop, review_response
 from tasks import WRITE_TASKS
 
 MAX_MBOX_BYTES = 4 * 1024 * 1024
@@ -409,7 +408,7 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m worker_gate")
+    parser = argparse.ArgumentParser(prog="python -m scripts.worker_gate")
     parser.add_argument("--task", type=Path, required=True)
     parser.add_argument("--proposal", type=Path, required=True)
     parser.add_argument("--mbox", type=Path, required=True)

@@ -11,7 +11,7 @@ import unittest.mock
 from pathlib import Path
 
 import commit_rules
-import worker_gate
+from scripts import worker_gate
 from tests import helpers
 from tests.test_milestone5_worker import proposal, task
 from tests.test_plan_gate import plan

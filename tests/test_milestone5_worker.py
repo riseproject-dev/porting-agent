@@ -13,8 +13,8 @@ import yaml
 
 import capacity
 import schemas
-import worker_gate
 from controller import reconcile
+from scripts import worker_gate
 from tests import helpers
 from tests.helpers import contribution, policy
 

@@ -15,10 +15,10 @@ import collect
 import isolation
 import state
 import task_build
-import task_file
 import task_history
 import tasks
 from common import canonical_json
+from scripts import task_file
 from tests import test_development_table as dev
 from tests.helpers import NOW, SHA_A, SHA_B, ci_record, contribution, policy
 from tests.test_worker_report import report

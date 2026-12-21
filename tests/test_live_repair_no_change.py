@@ -26,9 +26,9 @@ from unittest import mock
 
 import commands
 import lifecycle
-import worker_gate
 from controller import reconcile, worker_recovery
 from controller.steps import decide as controller
+from scripts import worker_gate
 from tests import helpers
 from tests.helpers import apply_command, policy, runner_loss
 from tests.test_observation import TestExactHeadCiReconciliation

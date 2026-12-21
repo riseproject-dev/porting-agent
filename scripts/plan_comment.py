@@ -15,7 +15,7 @@ from pathlib import Path
 import collect
 from comment_links import link, link_references, linkify, quiet_mentions
 from common import CONTROL_REPO, canonical_json
-from plan_gate import validate
+from scripts.plan_gate import validate
 
 
 class CommentError(ValueError):

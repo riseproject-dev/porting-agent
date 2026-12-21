@@ -25,8 +25,8 @@ from packaging.version import InvalidVersion, Version
 
 import commit_rules
 import schemas
-import task_file
 from common import sha256_text, validate_scope_paths
+from scripts import task_file
 
 RESEARCH_CATEGORIES = (
     "tracking_issue", "upstream_issues", "upstream_pull_requests", "ci_history",

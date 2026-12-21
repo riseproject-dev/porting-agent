@@ -187,16 +187,16 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             for step in pre_steps
             if step.get("name") == "Require complete research before the plan is uploaded"
         )
-        self.assertIn("python -m plan_gate", gate["run"])
+        self.assertIn("python -m scripts.plan_gate", gate["run"])
         record = planner["jobs"]["record"]
         # A Result the safe outputs staged is recorded even when the agent
         # job failed after the session ended.
         self.assertEqual(record["if"], "${{ !cancelled() && needs.safe_outputs.result == 'success' && "
                                        "needs.safe_outputs.outputs.upload_artifact_count == '1' }}")
         record_text = str(record)
-        self.assertIn("python -m run_result", record_text)
-        self.assertIn("python -m artifact", record_text)
-        self.assertIn("from plan_gate import validate", record_text)
+        self.assertIn("python -m scripts.run_result", record_text)
+        self.assertIn("python -m scripts.artifact", record_text)
+        self.assertIn("from scripts.plan_gate import validate", record_text)
         self.assertIn("porting-publication", record_text)
 
     def test_worker_and_planner_continue_controller_explicitly(self):

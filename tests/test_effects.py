@@ -21,7 +21,6 @@ from pathlib import Path
 from unittest import mock
 
 import app_token
-import ci_rerun
 import collect
 import engine
 import handoff
@@ -32,6 +31,7 @@ import status_ledger
 from common import CONTROL_REPO
 from controller import dev_pr, effects, reconcile, tokens
 from controller.steps import decide as controller
+from scripts import ci_rerun
 from tests.helpers import (
     NOW,
     OWNER,

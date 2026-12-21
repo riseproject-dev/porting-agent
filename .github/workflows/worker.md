@@ -223,7 +223,7 @@ pre-agent-steps:
       # the control repository: the task is read at the commit this run
       # runs, checked against every input, and every later check reads it.
       # Only its evidence id is printed, never its content.
-      python3 task_file.py resolve --out /tmp/gh-aw/agent/task.json
+      python3 -m scripts.task_file resolve --out /tmp/gh-aw/agent/task.json
       [ "$(jq -r .task /tmp/gh-aw/agent/task.json)" != planning ] \
         || { echo "planning tasks run in the planner"; exit 1; }
       task=/tmp/gh-aw/agent/task.json
@@ -388,7 +388,7 @@ jobs:
           set -euo pipefail
           mkdir -p ../in
           rc=0
-          uv run --locked python -m run_result --run-id "$GITHUB_RUN_ID" \
+          uv run --locked python -m scripts.run_result --run-id "$GITHUB_RUN_ID" \
             --repo "$GITHUB_REPOSITORY" --out ../in || rc=$?
           if [ "$rc" != 0 ]; then
             echo "push=false" >> "$GITHUB_OUTPUT"
@@ -420,23 +420,23 @@ jobs:
             unset GH_TOKEN
             echo "push=false" >> "$GITHUB_OUTPUT"
             check_rc=0
-            uv run --locked python -m artifact extract ../in/proposal.zip ../in || check_rc=$?
+            uv run --locked python -m scripts.artifact extract ../in/proposal.zip ../in || check_rc=$?
             if [ "$check_rc" != 0 ]; then
               jq -n '{status:"rejected", failure_class:"validation", stage:"submission_check", reason:"the Result artifact is malformed"}' \
                 > ../in/outcome.json
             else
-              uv run --locked python -m submission check-rewrite --task ../in/task.json \
+              uv run --locked python -m scripts.submission check-rewrite --task ../in/task.json \
                 --result ../in/proposal.json --mbox ../in/patches.mbox \
                 --report ../in/report.json "${log_args[@]}" --out ../in/outcome.json
             fi
             jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          uv run --locked python -m artifact extract ../in/proposal.zip ../in
+          uv run --locked python -m scripts.artifact extract ../in/proposal.zip ../in
           if [ "$(jq -r .outcome ../in/proposal.json)" = patch ]; then
             # A patch is pushed first; every check of its content runs on the
             # pushed commits in the step after the push.
-            uv run --locked python -m fork_push prepare \
+            uv run --locked python -m scripts.fork_push prepare \
               --record ../in/record.json --task ../in/task.json \
               --proposal ../in/proposal.json --bundle ../in/series.bundle \
               --work ../work --out ../in/prepared.json
@@ -448,7 +448,7 @@ jobs:
           else
             echo "push=false" >> "$GITHUB_OUTPUT"
             gate_rc=0
-            uv run --locked python -m worker_gate --task ../in/task.json \
+            uv run --locked python -m scripts.worker_gate --task ../in/task.json \
               --proposal ../in/proposal.json --mbox ../in/patches.mbox \
               --report ../in/report.json "${log_args[@]}" --out ../in/worker-gate.json || gate_rc=$?
             gate_status=$(jq -r .status ../in/worker-gate.json)
@@ -461,7 +461,7 @@ jobs:
               # A failure the development worker found not caused by the
               # patch: the failed jobs are rerun on the exact head when
               # `request_ci_rerun` applies, with a token of its own.
-              uv run --locked python -m ci_rerun preflight \
+              uv run --locked python -m scripts.ci_rerun preflight \
                 --record ../in/record.json --task ../in/task.json \
                 --proposal ../in/proposal.json --out ../in/rerun.json
               jq -r '"rerun=" + (.rerun|tostring), "rerun_fork=" + .fork_name' \
@@ -514,7 +514,7 @@ jobs:
           UPSTREAMING_FORK_TOKEN: ${{ steps.push-token.outputs.token }}
         run: |
           set -euo pipefail
-          uv run --locked python -m fork_push push --prepared ../in/prepared.json \
+          uv run --locked python -m scripts.fork_push push --prepared ../in/prepared.json \
             --work ../work --out ../in/outcome.json || true
           jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
       - name: Check the pushed commits
@@ -525,7 +525,7 @@ jobs:
           set -euo pipefail
           log_args=()
           [ -f ../in/agent-stdio.log ] && log_args=(--agent-log ../in/agent-stdio.log)
-          uv run --locked python -m fork_push check \
+          uv run --locked python -m scripts.fork_push check \
             --record ../in/record.json --task ../in/task.json --proposal ../in/proposal.json \
             --prepared ../in/prepared.json --work ../work --mbox ../in/patches.mbox \
             --report ../in/report.json "${log_args[@]}" --outcome ../in/outcome.json
@@ -550,7 +550,7 @@ jobs:
           set -euo pipefail
           # Once, after the push, with no retry: a failed post is only logged.
           if [ "$(jq -r .status ../in/outcome.json)" = pushed ] && [ -f ../in/report.json ]; then
-            uv run --locked python -m review_loop comment --task ../in/task.json \
+            uv run --locked python -m scripts.review_loop comment --task ../in/task.json \
               --report ../in/report.json --fork "$(jq -r .fork ../in/task.json)" \
               --head "$(jq -r .head ../in/outcome.json)"
           fi
@@ -580,7 +580,7 @@ jobs:
           # artifact. A Result that only answers questions is answered the
           # same way, on the unchanged head.
           rc=0
-          uv run --locked python -m review_response --record ../in/record.json \
+          uv run --locked python -m scripts.review_response --record ../in/record.json \
             --task ../in/task.json --proposal ../in/proposal.json \
             --outcome ../in/outcome.json --out ../in/feedback-responses.json || rc=$?
           if [ "$rc" != 0 ]; then
@@ -608,7 +608,7 @@ jobs:
         run: |
           set -euo pipefail
           rc=0
-          uv run --locked python -m ci_rerun publish \
+          uv run --locked python -m scripts.ci_rerun publish \
             --record ../in/record.json --task ../in/task.json --out ../in/outcome.json || rc=$?
           jq . ../in/outcome.json >> "$GITHUB_STEP_SUMMARY"
           exit $(( rc == 1 || rc == 3 ? 0 : rc ))

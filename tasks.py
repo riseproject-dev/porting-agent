@@ -24,8 +24,8 @@ from typing import Callable
 
 import commit_rules
 import lifecycle
-import task_file
 from common import scope_covers
+from scripts import task_file
 
 # Two agent workflows: planning runs (read and report, cheaper model, no
 # publish job) and patch work (stronger model, trusted publish job), which
