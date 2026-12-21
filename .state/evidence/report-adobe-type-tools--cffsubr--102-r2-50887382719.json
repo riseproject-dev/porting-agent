@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "data": {
+    "artifact": {
+      "artifact_id": 17478500304,
+      "run_id": "50887382719"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml"
+    ],
+    "head_after": "5dc3658c7744f31d8d94bb8fa199ca7e6a7146c7",
+    "head_before": "fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+    "patch": {
+      "base": "fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+      "head": "5dc3658c7744f31d8d94bb8fa199ca7e6a7146c7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cffsubr"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/build_wheels.yml in commit 5dc3658c7744f31d8d94bb8fa199ca7e6a7146c7 ({debug} Disable macos-latest runner in build_wheels on fork) on top of expected_head fcf73bdc4f8d39e5cce2b961e604b44cff4c110f.",
+          "evidence": "GitHub Actions run 50878124834 had 0 failing jobs (ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, and windows-latest all succeeded and uploaded wheel artifacts) and 1 cancelled job (Build wheels on macos-latest, job 157042330473, cause no_runner). Workflow YAML and matrix.os verified in linux/riscv64 image (exit 0, log SHA-256 9926b8f234978437fbbaf3f0115bb850e3e646635e015c9d4f815972232730bd); 3-reviewer Round 1 passed with 3 OK verdicts.",
+          "lesson": "For no_runner cancellations on GitHub-hosted macos-* runners, a minimal 1-line {debug} commit disabling macos-* lets fork CI go green without affecting the upstream series.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest in build_wheels matrix via fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose CI run 50878124834 on riseproject-upstreaming/cffsubr head fcf73bdc4f8d39e5cce2b961e604b44cff4c110f",
+          "why": "Identify why ci-1505777238-50878124834-1 reported not_executed and verify whether any other job failed."
+        },
+        {
+          "what": "Append a fork-only {debug} commit removing macos-latest from matrix.os in .github/workflows/build_wheels.yml and validate in the linux/riscv64 reproduction image",
+          "why": "Rule 3 requires disabling no_runner macos-* matrix entries on the fork in a dedicated {debug} commit rather than requesting a rerun via no_change."
+        }
+      ],
+      "contribution_id": "adobe-type-tools--cffsubr/102",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "docker run --platform linux/riscv64 python -m build --wheel with FORCE_BUILD_LIBXML2=ON timed out after 900s under QEMU emulation; apt-get also saw 403 Forbidden from ports.ubuntu.com (packages already preinstalled). Not needed for this workflow-only {debug} repair because no source/build files changed since fcf73bdc4f8d39e5cce2b961e604b44cff4c110f, which already passed Build wheels on ubuntu-24.04-riscv in run 50878124834.",
+          "what": "Optional full local wheel rebuild in linux/riscv64 QEMU container timed out at 900s"
+        }
+      ],
+      "history_digest": "e420b98b6f785ea9038bb5adbd3882f529153d718e7b3b5fe77e7009300722a2",
+      "open_items": [
+        "Observe fork PR CI on head 5dc3658c7744f31d8d94bb8fa199ca7e6a7146c7 to confirm all four remaining build_wheels matrix jobs (ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest) complete cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a3dc39c743f111109299b8a70a87f01f70ed89f95471a0c4e04bb7ebb669be74"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions/Rule 3, tests/CI coverage/validation, simplicity/scope/security/conventions) on series digest a3dc39c743f111109299b8a70a87f01f70ed89f95471a0c4e04bb7ebb669be74. Verdicts: 3 OK, 0 P0, 0 P1, 0 P2. Stopped with clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single fork-only {debug} commit to .github/workflows/build_wheels.yml disabling macos-latest in matrix.os per Rule 3 after job 'Build wheels on macos-latest' was cancelled with cause no_runner in run 50878124834, while all four other runners including ubuntu-24.04-riscv succeeded.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML and matrix.os verification in pinned linux/riscv64 reproduction image",
+          "evidence": "uname -m == riscv64, Python 3.12.3, matrix.os == ['ubuntu-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'windows-latest'], exit 0 (log SHA-256 9926b8f234978437fbbaf3f0115bb850e3e646635e015c9d4f815972232730bd).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions run 50878124834 job and artifact inspection",
+          "evidence": "4/4 non-macOS jobs succeeded and uploaded artifacts including cffsubr-dist-ubuntu-24.04-riscv (1,110,414 bytes); only Build wheels on macos-latest was cancelled with cause no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel workflow execution on fork PR CI",
+          "evidence": "Docker-in-Docker is not supported in the worker sandbox; will be verified by fork PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "adobe-type-tools--cffsubr/102@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T19:48:51.977773+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50887382719"
+    }
+  },
+  "digests": {
+    "report": "22104db15774c9fa7dbf45010c900d2cff2fa853b1c5d85e11b69eeedce9600d"
+  },
+  "evidence_id": "report-adobe-type-tools--cffsubr--102-r2-50887382719",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single fork-only {debug} commit to .github/workflows/build_wheels.yml disabling macos-latest in matrix.os per Rule 3 after job 'Build wheels on macos-latest' was cancelled with cause no_runner in run 50878124834, while all four other runners including ubuntu-24.04-riscv succeeded."
+}

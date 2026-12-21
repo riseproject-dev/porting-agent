@@ -1,0 +1,170 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/test-publish.yaml",
+      "devscripts/CI/ghactions-release",
+      "docs/news.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 75,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI(GHActions):",
+          "Build(release):",
+          "Build(devscripts):",
+          "Build:",
+          "Tests(GHActions):",
+          "Docs(news):",
+          "Docs:",
+          "Fix(...):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-70e88582ff1c918f2f3ba10113f03d09",
+        "path": ".state/evidence/history-70e88582ff1c918f2f3ba10113f03d09.json",
+        "sha256": "6018c03347665f92d86ecc8b92b6df0b5770c81c1411fd81a07836aa015412ac"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1505954072-50878133224-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Python 3.8 @ MacOS' did not execute (cancelled)",
+            "job 'Python 3.12 @ MacOS' did not execute (cancelled)",
+            "job 'Python 3.10 @ MacOS' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/test-publish.yaml run 50878133224 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`ct3` has zero required runtime dependencies (only optional extra `markdown`) and 4 direct reverse dependencies in the graph (`galaxy`, `galaxy-util`, `galaxy-web-apps`, `spatial-graph`). Comparing the graph with `SetupConfig.py` and PyPI metadata for `ct3 3.4.0.post5`: the graph records `markdown` via `core:directlyDependsOn` without distinguishing that it is an optional extra (`markdown; extra == \"filters\"` / `extra == \"markdown\"`). The graph does not capture build (`setuptools<77`, `wheel`) or test (`Markdown`, `pygments`, `tox<4`, `flake8`) dependencies, all of which were independently verified as pure-Python `none-any` wheels on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/test-publish.yaml",
+                "devscripts/CI/ghactions-release",
+                "docs/news.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/test-publish.yaml` adds the `Linux/riscv64` `uraimo/run-on-arch-action@v3` build step and `not_in_riscv64` exclusion list following the `Linux/aarch64` precedent. `devscripts/CI/ghactions-release` must install `auditwheel>=6` on `riscv64` (because `auditwheel<5.2` has no `riscv64` manylinux policy) and support deferring `twine` installation/upload to the `ubuntu-latest` host.",
+                  "paths": [
+                    ".github/workflows/test-publish.yaml",
+                    "devscripts/CI/ghactions-release"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`tox.ini` requires no `riscv64` changes (all test dependencies `Markdown`, `pygments`, `flake8` are pure-Python wheels on PyPI). `.github/workflows/test-publish.yaml` should verify the compiled `Cheetah._namemapper` extension and core tests on `linux/riscv64` (also on PRs, not only tags) while keeping QEMU runtime bounded.",
+                  "paths": [
+                    ".github/workflows/test-publish.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Tag pushes trigger PyPI upload (`twine upload`) and GitHub Releases upload (`ncipollo/release-action@v1` publishing `dist/*`). Deferring `twine upload` of `dist/*riscv64*.whl` to the `ubuntu-latest` host after the `riscv64` container finishes ensures both PyPI and GitHub Releases receive the repaired `manylinux_2_31_riscv64` wheels without needing `cryptography`/`cffi` wheels on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/test-publish.yaml",
+                    "devscripts/CI/ghactions-release"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `SetupConfig.py`, `SetupTools.py`, `setup.cfg`, and `MANIFEST.in` are architecture-independent (`platforms = \"Any\"`, single C extension with no architecture flags). Verified by building `ct3-3.4.1a1-cp312-cp312-linux_riscv64.whl` cleanly on `linux/riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/dev_guide/patching.rst` instructs contributors to update `docs/news.rst`, and both the `Linux/aarch64` commit (`b13750d8`) and open Windows ARM64 PR (`#89`) add a `CI:` bullet under `Development (master)`.",
+                  "paths": [
+                    "docs/news.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`Cheetah/c/_namemapper.c` (and `_namemapper.h`; other `.c` files are unused) contains only portable CPython C API code with zero architecture-specific macros or assembly. Compiled cleanly with `riscv64-linux-gnu-gcc` and passed `Cheetah/Tests/NameMapper.py` on `linux/riscv64`.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "QEMU emulation under `uraimo/run-on-arch-action@v3` makes running the full ~2,200-test `Test.py` suite twice slow (~5+ minutes per Python version); PR verification should test the compiled `_namemapper` extension and core suites or limit PR matrix versions to avoid CI timeouts.",
+                "`conda-forge` `linux-riscv64` Python version availability (currently 3.9-3.14, experimental in Miniforge) must be verified on fork CI to set `not_in_riscv64` accurately.",
+                "Upstream development normally targets `next`, though PR `#89` targeted `master`; confirm whether `next` and `master` have diverged before upstream submission."
+              ]
+            }
+          },
+          "evidence_id": "plan-cheetahtemplate3--cheetah3--143-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cheetahtemplate3--cheetah3--143-r0.json",
+            "sha256": "59587af5efb7d80df126fe15e68f2310b847da008f7c1cf56e2d510900aa3dee"
+          },
+          "summary": "Completed upstream research and linux/riscv64 Docker verification for CheetahTemplate3/cheetah3 (ct3). Recommending develop (configuration_integration) across .github/workflows/test-publish.yaml, devscripts/CI/ghactions-release, and docs/news.rst: Cheetah._namemapper builds cleanly and repairs to manylinux_2_31_riscv64 with auditwheel>=6, upstream already uses uraimo/run-on-arch-action@v3 + Miniforge on ubuntu-latest for Linux/aarch64 (both support riscv64), and running twine upload on the ubuntu-latest host avoids pulling cryptography/cffi inside the riscv64 container."
+        }
+      ],
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/CheetahTemplate3/cheetah3\n\n### Packages\n\nct3\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ct3.yml (cibuildwheel)\n- version analysed: 3.4.0.post5 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `Markdown`, `pygments`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "09a38898454c662abc5629ae0429a8058bc9af902791cc109a7ece32465dfeb9",
+        "id": 6703803700,
+        "number": 143,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/143"
+      }
+    },
+    "contribution_id": "cheetahtemplate3--cheetah3/143",
+    "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r2:development_repair",
+    "distributions": [
+      "ct3"
+    ],
+    "expected_head": "7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cheetah3",
+    "fork_name": "cheetah3",
+    "fork_repository_id": 1505954072,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1505954072-50878133224-1",
+      "plan-cheetahtemplate3--cheetah3--143-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 143,
+    "upstream": "CheetahTemplate3/cheetah3",
+    "upstream_facing": false,
+    "upstream_repository_id": 107327233
+  },
+  "digests": {
+    "task_id": "70e88582ff1c918f2f3ba10113f03d097b3efad6a734d4ca055f9c6bfbad283a"
+  },
+  "evidence_id": "task-70e88582ff1c918f2f3ba10113f03d09",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cheetahtemplate3--cheetah3/143@g0.r2:development_repair"
+}

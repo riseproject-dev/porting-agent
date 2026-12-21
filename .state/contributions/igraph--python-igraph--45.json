@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -79,16 +79,8 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-28992184-915-7919883155"
-  ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T18:01:25.039136+00:00"
-  },
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
   "phase": "upstream_review",
   "plan_evidence_id": "plan-igraph--python-igraph--45-r0",
   "prerequisite_ids": [],
@@ -113,7 +105,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 7,
+  "revision": 8,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -132,7 +124,7 @@
     "number": 45,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/45"
   },
-  "updated_at": "2026-12-21T18:01:25.039136+00:00",
+  "updated_at": "2026-12-21T21:12:48.066797+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8d282488551ac3f0adbce763813fc4cdc13d0809",

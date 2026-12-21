@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "details": {
+    "fork": "riseproject-upstreaming/cwcwidth",
+    "from_state": "queued.provisioning",
+    "head": "fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

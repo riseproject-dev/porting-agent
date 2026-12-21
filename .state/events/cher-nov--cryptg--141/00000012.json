@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "branch:69ad085165c0",
+    "type": "observation"
+  },
+  "contribution_id": "cher-nov--cryptg/141",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "69ad085165c0528a6579b7f2aedc9c479abcb98c",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

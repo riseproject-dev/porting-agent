@@ -1,0 +1,676 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n        python: [\"cp313\"]",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -47,7 +47,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "Ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx install cibuildwheel",
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: update",
+          "update packaging",
+          "dont trigger automake",
+          "setup mergify",
+          "add upstream url"
+        ],
+        "observations": "Human commits by `@nim65s` are very concise (4 to 27 characters), typically lowercase imperative phrases without prefixes (1 of 14 uses `ci:`), no trailing period, no commit body, and no `Signed-off-by:` trailer (only the 5 `dependabot[bot]` commits carry `Signed-off-by:`). PRs are merged via merge commits by `@nim65s` or `mergify[bot]`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 28,
+          "range": "all 28 non-merge commits on cmeel up to 9801b909dbbe1cbeff0e67e13fc766f4fba0de4e"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 28 non-merge commits in the repository (14 by `@nim65s`, 9 by `pre-commit-ci[bot]`, 5 by `dependabot[bot]`). Human commits are short, lowercase, single-line subjects without trailing periods or `Signed-off-by` trailers.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/commits/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e"
+          }
+        ],
+        "title_lengths": {
+          "max": 42,
+          "median": 29,
+          "p90": 37
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "All PRs must pass the `check-macos-linux` GitHub Actions check and `pre-commit.ci - pr` (`.mergify.yml`).",
+          "YAML files must pass `check-yaml`, `end-of-file-fixer`, and `mixed-line-ending` hooks (`.pre-commit-config.yaml`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "cmake-wheel/cmeel/CONTRIBUTING.md",
+          "cmake-wheel/.github (org-level defaults)"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root contains only `.cirrus.yml`, `.github/`, `.mergify.yml`, `.pre-commit-config.yaml`, `CMakeLists.txt`, `README.md`, and `pyproject.toml`; no CONTRIBUTING or DEVELOPMENT document exists.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/tree/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e"
+          },
+          {
+            "finding": "Repository enforces pre-commit hooks (`cmake-format`, `pre-commit-sort`, `toml-sort-fix`, `check-yaml`, `end-of-file-fixer`, `mixed-line-ending`) via `pre-commit.ci - pr`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "cmake-wheel/.github (org-level defaults)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/release.yml`; no PR template exists at root, `.github/`, or `docs/` (and `cmake-wheel/.github` returns HTTP 404).",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/tree/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Use the existing native-per-architecture GitHub Actions matrix (`ubuntu-24.04-riscv`) rather than introducing QEMU emulation or a separate CI service.",
+          "Keep the diff minimal and clean so `check-macos-linux` and `pre-commit.ci - pr` pass without formatting warnings.",
+          "Confirm all runtime and build dependencies have binary or pure-Python wheels on public PyPI."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `.github/workflows/release.yml` aligned with the native-per-architecture GitHub Actions runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`), ensure all dependency wheels exist on PyPI, and pass both `check-macos-linux` and `pre-commit.ci - pr`.",
+                "login": "nim65s",
+                "review_urls": [
+                  "https://github.com/cmake-wheel/cmeel-cddlib/pull/18",
+                  "https://github.com/cmake-wheel/pinocchio/pull/8#issuecomment-1992135958"
+                ],
+                "role": "Primary maintainer and required Mergify approver"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "cmake-wheel/cmeel-cddlib PRs touching .github/workflows/release.yml",
+          ".mergify.yml",
+          "org:cmake-wheel external PRs"
+        ],
+        "sources": [
+          {
+            "finding": "No CODEOWNERS file exists, but `.mergify.yml` names `@nim65s` as the sole required approver (`approved-reviews-by = nim65s`).",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.mergify.yml"
+          },
+          {
+            "finding": "`@nim65s` expects all dependency binary wheels to be available before enabling binary wheels for a package, and prefers unified native GitHub Actions runners.",
+            "url": "https://github.com/cmake-wheel/pinocchio/pull/8#issuecomment-1992135958"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+    "dependency_graph": {
+      "assessment": "`cmeel-cddlib` is absent from `project_graph_query`, while its runtime/build backend `cmeel`, all `cmeel[build]` dependencies, and Debian `riscv64` binaries for `cddlib` are indexed.\n\n- **Omission**: Neither `cmeel-cddlib` nor `cmeel_cddlib` exists as a `core:PackageIdentity` in the graph snapshot, so reverse dependencies of `cmeel-cddlib` could not be enumerated from the graph.\n- **Build and runtime dependencies (compared with `pyproject.toml`)**: `pyproject.toml` declares build backend `cmeel` with `requires = [\"cmeel[build]\"]` (`cmeel`, `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`), and `cmeel` automatically adds `cmeel` as the sole runtime dependency (`requires_dist: ['cmeel']` on PyPI). All five PyPI identities are present in the graph, and `cmeel` has 25 direct reverse dependencies across the `cmake-wheel` robotics stack.\n- **Upstream C library evidence**: The graph records Debian `resolute` source package `cddlib` (`094m-1.1build2`) producing `riscv64` binaries `libcdd0t64`, `libcdd-dev`, and `libcdd-tools`, corroborating that upstream `cddlib` builds cleanly on `linux/riscv64`.",
+      "canonical_project": "cmeel-cddlib",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?id ?name WHERE {\n  ?id core:identityName ?name .\n  FILTER(?name IN (\"cmeel-cddlib\", \"cmeel_cddlib\", \"cmeel\", \"cddlib\", \"cmake\", \"git-archive-all\", \"packaging\", \"wheel\"))\n}"
+      },
+      "result": {
+        "cmeel_cddlib_present": false,
+        "cmeel_reverse_dependency_count": 25,
+        "debian_cddlib_riscv64_binaries": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libcdd0t64/094m-1.1build2",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libcdd-dev/094m-1.1build2",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libcdd-tools/094m-1.1build2"
+        ],
+        "debian_cddlib_source": "https://packagegraph.github.io/d/src/debian/resolute/cddlib/094m-1.1build2",
+        "identities": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmeel",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cmake",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/git-archive-all",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/packaging",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/wheel",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/cmake"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cmake-wheel/cmeel-cddlib` packages the C library `cddlib` as Python wheels using the `cmeel` CMake PEP 517 build backend.",
+      "PyPI `cmeel-cddlib` 0.94.13 ships Linux x86_64/aarch64 and macOS wheels, with no `riscv64` wheel; the `cmeel` branch targets 0.94.14 (`cddlib` 0.94n).",
+      "All build, runtime, and test dependencies (`cmeel`, `cmake`, `wheel`, `simple503`, `cibuildwheel`) have `riscv64` or pure-Python wheels on public PyPI.",
+      "Decision: `develop` (`configuration_integration`) by adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` in `.github/workflows/release.yml`."
+    ],
+    "history": [
+      {
+        "decision": "Open sibling PR in `cmake-wheel/cmeel-gklib` proposing the identical 2-line addition of `ubuntu-24.04-riscv` to `wheel` and `test-wheel` in `.github/workflows/release.yml`; awaiting maintainer review from `@nim65s` with no objections recorded.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/cmake-wheel/cmeel-gklib/pull/21"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Guilhem Saurel (`@nim65s`)",
+        "role": "Primary maintainer, sole active human committer, required Mergify reviewer, and GPG release owner (`9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`) of `cmake-wheel/cmeel-cddlib` and `cmake-wheel/cmeel`.",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.mergify.yml",
+          "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.github/workflows/release.yml",
+          "https://github.com/cmake-wheel/cmeel-cddlib/pull/18"
+        ]
+      },
+      {
+        "name": "`@hrp2-14`",
+        "role": "Authorized auto-merge author listed in `.mergify.yml` (no commits or reviews recorded in `cmake-wheel/cmeel-cddlib`).",
+        "sources": [
+          "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.mergify.yml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built in `.github/workflows/release.yml` via `pipx install cibuildwheel` and `cibuildwheel` with `CIBW_BUILD=cp313-*`, `CIBW_SKIP=\"*-musllinux* *i686\"`, and `CIBW_REPAIR_WHEEL_COMMAND=\"\"`. Inside the manylinux container, the `cmeel` PEP 517 backend (`pyproject.toml`) runs `CMakeLists.txt`, which uses `ExternalProject_Add` to fetch `cddlib-0.94n.tar.gz`, run `./configure --prefix=${CMAKE_INSTALL_PREFIX}`, `make -j${CMEEL_JOBS}`, and `make install` (`run-tests = false`, `has-sitelib = false` produces a Python-version-independent `py3-none-manylinux_*` wheel). The `test-wheel` job installs `wheel` and `simple503`, creates a local PEP 503 index over `wheelhouse`, installs `cmeel`, and installs `cmeel-cddlib` from the local index. Separate `sdist` and `test-sdist` jobs run on `ubuntu-24.04` using `python -m build -nso dist .` and `python -m pip install dist/cmeel_cddlib*.tar.gz`.",
+      "build_systems": [
+        "cmeel",
+        "cmake",
+        "autotools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C",
+        "CMake",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API (`https://pypi.org/pypi/cmeel-cddlib/json`) lists latest release `0.94.13` with 8 files: `macosx_12_0_arm64`, `macosx_12_0_x86_64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `musllinux_1_1_x86_64` wheels and `cmeel_cddlib-0.94.13.tar.gz`; no `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "cmeel-cddlib",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cmeel-cddlib/"
+        },
+        {
+          "evidence": "GitHub Releases lists only `v0.94.13.c2` (published 2023-11-07), built by the older x86_64/aarch64/macOS workflow without `riscv64`.",
+          "kind": "github_release",
+          "name": "cmake-wheel/cmeel-cddlib",
+          "riscv64": "absent",
+          "url": "https://github.com/cmake-wheel/cmeel-cddlib/releases"
+        }
+      ],
+      "riscv64_toolchain": "Native `linux/riscv64` C/autotools toolchains and CPython 3.13 are supported in the `quay.io/pypa/manylinux_2_39_riscv64` container used by `cibuildwheel` (latest `4.4.0`, pure Python) on `ubuntu-24.04-riscv`. In the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`), upgrading `pip` to `26.3.1` and running `pip install --only-binary=:all: wheel 'cmeel[build]'` succeeded from public PyPI, installing `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and pure-Python wheels for `cmeel==0.62.0`, `git-archive-all==1.24.0`, `packaging==26.4`, and `wheel==0.48.0`. Upstream `cddlib` is portable ISO C already built for `riscv64` in Debian `resolute` (`libcdd0t64`, `libcdd-dev`, `libcdd-tools`) and in RISE's downstream `cmeel-cddlib` 0.94.13 wheel (`cmeel_cddlib-0.94.13-2-py3-none-manylinux_2_39_riscv64.whl`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 2-line matrix addition to `.github/workflows/release.yml` on the fork branch `riscv64-dev`.",
+        "Verify `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, and `check-macos-linux` pass in GitHub Actions on the fork.",
+        "Submit a clean single-commit PR to `cmake-wheel/cmeel-cddlib` targeting `cmeel`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "The `wheel` job matrix in `.github/workflows/release.yml` defines the Linux build runners (`ubuntu-24.04`, `ubuntu-24.04-arm`); adding `ubuntu-24.04-riscv` enables `cibuildwheel` to build `py3-none-manylinux_2_39_riscv64` wheels using its default riscv64 manylinux image.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `test-wheel` job matrix in `.github/workflows/release.yml` mirrors `wheel` and verifies wheel installation via a local `simple503` index; adding `ubuntu-24.04-riscv` tests the built riscv64 wheel natively.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/release.yml` already depends on `test-wheel`, downloads all artifacts with `merge-multiple: true`, and publishes `dist/cmeel_cddlib*.{whl,tar.gz}` to GitHub Releases and PyPI; `check` (`check-macos-linux`) automatically gates on all `test-wheel` matrix entries.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `CMakeLists.txt` are architecture-independent; `cmeel` derives wheel platform tags automatically from the manylinux container environment.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` is a three-line description with no platform or architecture support list, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "This repository holds no C/C++ sources; `CMakeLists.txt` downloads upstream `cddlib-0.94n.tar.gz`, which is portable ISO C already built for `riscv64` in Debian `resolute` and RISE `python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `ubuntu-24.04-riscv` to `strategy.matrix.os` in both the `wheel` and `test-wheel` jobs of `.github/workflows/release.yml` is a minimal, bounded `configuration_integration` patch that directly enables official `linux/riscv64` wheel building, installation testing, and PyPI/GitHub Release publication.\n\n- **Release coverage**: PyPI `cmeel-cddlib==0.94.13` ships wheels for Linux x86_64/aarch64 and macOS x86_64/arm64, with no `riscv64` wheel. The `cmeel` branch already updates to `0.94.14` (`cddlib` `0.94n`) and will publish `riscv64` wheels on the next signed `v*` tag.\n- **Dependencies**: All build (`cmeel==0.62.0`, `cmake==4.5.1` with `manylinux_2_31_riscv64` wheel, `git-archive-all`, `packaging`, `wheel`), runtime (`cmeel`), and test (`cibuildwheel`, `simple503`, and transitive deps) packages are available as wheels on public PyPI; no `pypi.riseproject.dev` extra index is required.\n- **Architecture precedent**: PR `#18` established a native-per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) using `cibuildwheel`. Adding `ubuntu-24.04-riscv` follows this precedent directly and matches the sibling `cmake-wheel` PRs such as `cmake-wheel/cmeel-gklib#21`.\n- **Release graph & fork guards**: `wheel` -> `test-wheel` -> `check` (`check-macos-linux`) and `release` (tagged `v*` only, merging all artifacts via `actions/download-artifact@v8` with `merge-multiple: true`). No fork guards block PR CI on the fork.\n- **Risks**: Low. `cibuildwheel` defaults to `quay.io/pypa/manylinux_2_39_riscv64` on `riscv64` without overriding `CIBW_MANYLINUX_RISCV64_IMAGE`, and `test-wheel` already runs `python -m pip install -U pip` before installing the wheel. If `actions/setup-python@v7` or `cibuildwheel` encounters any `ubuntu-24.04-riscv` runner quirk during fork CI, it will surface immediately in the `Build cp313 ubuntu-24.04-riscv` or `Test cp313 ubuntu-24.04-riscv` job.",
+      "required_changes": [
+        "Add `\"ubuntu-24.04-riscv\"` to `jobs.wheel.strategy.matrix.os` in `.github/workflows/release.yml`.",
+        "Add `\"ubuntu-24.04-riscv\"` to `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`."
+      ],
+      "why": [
+        "`cmeel-cddlib` on PyPI (`0.94.13`) has no `riscv64` wheel, and the `cmeel` branch (`0.94.14`) omits `riscv64` from `.github/workflows/release.yml`.",
+        "Every direct and transitive build, runtime, and test dependency already ships pure-Python or `manylinux_*_riscv64` wheels on public PyPI.",
+        "The workflow already uses a native-per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`), so adding `ubuntu-24.04-riscv` is a 2-line change."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked authoritative repository metadata, READMEs, and ReadTheDocs site for any project blog or announcement feed."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-cddlib` nor `cmake-wheel/cmeel` maintains a project blog; release notes and updates are tracked via GitHub commits, tags, and `CHANGELOG.md` in `cmake-wheel/cmeel`.",
+        "justification": "Authoritative project links in `cmake-wheel/cmeel-cddlib`, `cmake-wheel/cmeel`, and `https://cmeel.readthedocs.io/en/latest/` show no project blog or announcement site.",
+        "queries": [
+          "checked README.md and pyproject.toml of cmake-wheel/cmeel-cddlib and cmake-wheel/cmeel",
+          "checked https://cmeel.readthedocs.io/en/latest/ and cddlib/cddlib README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to GitHub source, issues, changelog, and docs; no blog or news feed is maintained.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Project URLs list only Changelog, Documentation, and Homepage on GitHub/ReadTheDocs; no blog exists.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows (only .github/workflows/release.yml plus dynamic Dependabot), recent workflow runs and all 12 jobs of runs 34878702559 and 30699658275, historical release.yml at v0.94.13.c2, and legacy .cirrus.yml."
+        },
+        "findings": "CI history shows a deliberate migration in PR `#18` (2026-01-14) away from QEMU emulation on `ubuntu-latest` and legacy `.cirrus.yml` macOS arm64 builds toward a unified native-per-architecture GitHub Actions matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) using `cibuildwheel`. All recent runs of `.github/workflows/release.yml` pass cleanly. There are no `github.repository == ...` fork guards preventing `wheel`, `test-wheel`, `sdist`, `test-sdist`, or `check` from running on forks. The `release` job downloads all uploaded artifacts with `merge-multiple: true` and publishes them to GitHub Releases and PyPI, so adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically wires `riscv64` through build, test, merge-gate (`check-macos-linux`), and release.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) cmake-wheel/cmeel-cddlib",
+          "github-authenticated actions_list(list_workflow_runs) cmake-wheel/cmeel-cddlib release.yml",
+          "github-authenticated actions_list(list_workflow_jobs) cmake-wheel/cmeel-cddlib run 34878702559 and 30699658275",
+          "github-authenticated get_file_contents .github/workflows/release.yml at ref v0.94.13.c2",
+          "local git log on fork/.github/workflows/release.yml and fork/.cirrus.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Current workflow runs `wheel`, `test-wheel`, `sdist`, `test-sdist`, and `check` (`check-macos-linux`) on `push` to `cmeel`/`v*` and `pull_request` to `cmeel`. Uses native runners `ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`, with `pipx install cibuildwheel` and `actions/setup-python@v7`. No fork guards block PR CI; `release` runs only on `refs/tags/v*` with GPG tag signature check for `@nim65s`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.github/workflows/release.yml"
+          },
+          {
+            "finding": "All 11 active jobs (`Build cp313` and `Test cp313` on all 4 runners, `sdist`, `Test sdist`, and `check-macos-linux`) succeeded in under 30 minutes; `release` was skipped on non-tag push.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/actions/runs/34878702559"
+          },
+          {
+            "finding": "Older workflow used `ubuntu-latest` + `docker/setup-qemu-action@v3` + `cmeel docker` for `aarch64`; PR `#18` replaced this with native `ubuntu-24.04-arm` + `cibuildwheel`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/v0.94.13.c2/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all files in cmake-wheel/cmeel-cddlib, the cmeel backend documentation (README, packaging-guide.md, user-guide.md, pyproject.toml), and upstream cddlib/cddlib README.md."
+        },
+        "findings": "`cmake-wheel/cmeel-cddlib` has minimal documentation (a 3-line `README.md` with no supported-platforms list). Packaging semantics are documented in `cmake-wheel/cmeel/docs/packaging-guide.md`, confirming that `cmeel` packages are configured via `pyproject.toml` and `CMakeLists.txt` without hardcoding target architectures. Upstream `cddlib/cddlib` is portable C with no architecture caveats.",
+        "highlights": [
+          "`README.md` has no supported-platforms table, so no documentation file needs updating for `riscv64`.",
+          "`cmake-wheel/cmeel` packaging docs confirm `cmeel` handles wheel tagging automatically from the build host."
+        ],
+        "queries": [
+          "local read fork/README.md, fork/pyproject.toml, fork/CMakeLists.txt, fork/.pre-commit-config.yaml, fork/.mergify.yml",
+          "github-authenticated get_file_contents cmake-wheel/cmeel README.md, pyproject.toml, docs/packaging-guide.md, docs/user-guide.md",
+          "github-authenticated get_file_contents cddlib/cddlib README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Three-line README stating only that the repo is the `cddlib` distribution for `cmeel` packages; no platform support matrix or contributor instructions.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/README.md"
+          },
+          {
+            "finding": "Documents PEP 621 / `pyproject.toml` configuration for `cmeel` packages: `requires = [\"cmeel[build]\"]`, automatic `cmeel` runtime dependency, and architecture-independent `pyproject.toml` metadata.",
+            "url": "https://github.com/cmake-wheel/cmeel/blob/cmeel/docs/packaging-guide.md"
+          },
+          {
+            "finding": "Documents `cddlib` as a C implementation of the Double Description Method with no architecture restrictions and points bug reports to GitHub Issues.",
+            "url": "https://github.com/cddlib/cddlib/blob/master/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml for cmeel-cddlib, cddlib, and cmeel."
+        },
+        "findings": "No RISE `sw-ecosystem` project report or `projects.yml` entry exists for `cmeel-cddlib`, `cddlib`, or `cmeel`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `riseproject-dev/sw-ecosystem/projects.yml` with zero matches for `cmeel-cddlib`, `cddlib`, or `cmeel`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6572 lines, grep cmeel|cddlib)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero entries matching `cmeel-cddlib`, `cddlib`, or `cmeel`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6572-line `projects.yml` contains zero lines matching `cmeel` or `cddlib`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all authoritative project metadata, READMEs, and documentation sites for cmake-wheel/cmeel-cddlib, cmake-wheel/cmeel, and cddlib/cddlib for any mailing list references."
+        },
+        "findings": "Neither `cmake-wheel/cmeel-cddlib`, `cmake-wheel/cmeel`, nor `cddlib/cddlib` operates a mailing list; all issue tracking and discussion occur on GitHub.",
+        "justification": "Authoritative metadata and documentation for `cmake-wheel/cmeel-cddlib`, `cmake-wheel/cmeel`, and `cddlib/cddlib` list GitHub Issues as the sole communication channel and advertise no mailing list.",
+        "queries": [
+          "checked README.md and pyproject.toml of cmake-wheel/cmeel-cddlib",
+          "checked README.md, pyproject.toml, and https://cmeel.readthedocs.io/en/latest/ of cmake-wheel/cmeel",
+          "checked README.md of cddlib/cddlib"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only GitHub repository URLs; no mailing list or forum is configured.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/pyproject.toml"
+          },
+          {
+            "finding": "Project Links list only Source Code, Issue Tracker (`github.com/cmake-wheel/cmeel/issues`), Changelog, and Documentation; no mailing list exists.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Directs users exclusively to the GitHub issue tracker (`github.com/cddlib/cddlib/issues`); no mailing list is listed.",
+            "url": "https://github.com/cddlib/cddlib/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all reviews and comments on cmake-wheel/cmeel-cddlib PRs, inspected .mergify.yml and GPG release verification, and searched all external PRs across org:cmake-wheel to read @nim65s review comments."
+        },
+        "findings": "Guilhem Saurel (`@nim65s`) is the primary maintainer and sole release owner of `cmake-wheel/cmeel-cddlib` and the `cmake-wheel` organization (authoring all 14 non-bot commits in `cmeel-cddlib`, controlling the GPG release key, and serving as the required reviewer in `.mergify.yml`). Across `cmake-wheel`, `@nim65s` emphasizes two concrete constraints: (1) binary wheels should only be enabled when all dependencies already have binary wheels available on PyPI (which is satisfied for `cmeel-cddlib`, a leaf package depending only on pure-Python `cmeel`), and (2) CI should stay unified on native GitHub Actions runners and pass both `check-macos-linux` and `pre-commit.ci - pr`.",
+        "highlights": [
+          "Guilhem Saurel (`@nim65s`) is the sole active maintainer, required reviewer (`.mergify.yml`), and GPG release owner.",
+          "In `cmake-wheel/pinocchio#8`, `@nim65s` required dependency binary wheels to exist first and preferred unified native GitHub Actions runners.",
+          "PRs must pass `check-macos-linux` and `pre-commit.ci - pr` (`check-yaml`, `end-of-file-fixer`, `mixed-line-ending`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) cmake-wheel/cmeel-cddlib#18 and #14",
+          "github-authenticated search_pull_requests query='org:cmake-wheel -author:nim65s -author:app/dependabot -author:app/pre-commit-ci -author:luhenry'",
+          "github-authenticated pull_request_read(get_comments, get_reviews) cmake-wheel/pinocchio#8 and cmake-wheel/cmeel#280",
+          "local read fork/.mergify.yml and fork/.github/workflows/release.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Mergify requires `check-macos-linux`, `pre-commit.ci - pr`, and approval from `@nim65s` (or authorship by `@nim65s`, `@hrp2-14`, or bots) to merge PRs.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.mergify.yml"
+          },
+          {
+            "finding": "`@nim65s` stated that binary wheels for a package require binary wheels for all its dependencies first, and later noted in `#issuecomment-3769205228` that all builds were unified on native GitHub Actions runners (`macos-15` / `macos-15-intel`).",
+            "url": "https://github.com/cmake-wheel/pinocchio/pull/8#issuecomment-1992135958"
+          },
+          {
+            "finding": "Release job imports `https://github.com/nim65s.gpg` and verifies tag signature `9B1A79065D2F2B806C8A5A1C7D2ACDAF4653CF28`, confirming `@nim65s` is the sole release owner.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/.github/workflows/release.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON metadata and exact wheel filenames for cmeel-cddlib and every direct and transitive build, runtime, and test dependency, checked RISE's simple index, and inspected GitHub Releases of both cmake-wheel/cmeel-cddlib and cddlib/cddlib."
+        },
+        "findings": "All direct and transitive build, runtime, and test dependencies of `cmake-wheel/cmeel-cddlib` have compatible pure-Python or `manylinux_*_riscv64` wheels on public PyPI (`cmeel==0.62.0`, `cmake==4.5.1`, `git-archive-all==1.24.0`, `packaging==26.4`, `wheel==0.48.0`, `cibuildwheel==4.4.0`, `simple503==0.4.0`, `build==1.6.1`, and `charset_normalizer==3.5.3`). Therefore, neither `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` nor `PIP_PREFER_BINARY=true` is needed. PyPI `cmeel-cddlib==0.94.13` and GitHub Release `v0.94.13.c2` lack `riscv64` wheels; the `cmeel` branch already bumps to `0.94.14` (`cddlib` `0.94n`) awaiting the next tagged release.",
+        "queries": [
+          "https://pypi.org/pypi/cmeel-cddlib/json",
+          "https://pypi.org/pypi/cmeel/json",
+          "https://pypi.org/pypi/cmake/json",
+          "https://pypi.org/pypi/simple503/json (and full transitive dependency audit)",
+          "https://pypi.org/pypi/git-archive-all/json, packaging/json, wheel/json, build/json, cibuildwheel/json",
+          "https://pypi.riseproject.dev/simple/cmeel-cddlib/ and /simple/cmake/",
+          "github-authenticated list_releases cmake-wheel/cmeel-cddlib and cddlib/cddlib"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `0.94.13` (`requires_dist: ['cmeel']`) with wheels for `macosx_12_0_arm64`, `macosx_12_0_x86_64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `musllinux_1_1_x86_64`, plus sdist; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/cmeel-cddlib/json"
+          },
+          {
+            "finding": "`cmake==4.5.1` publishes `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` and `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl` directly on public PyPI.",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "`cmeel==0.62.0` publishes `cmeel-0.62.0-py3-none-any.whl`; its `build` extra (`cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`) and test tools (`cibuildwheel==4.4.0`, `simple503==0.4.0`, and all transitive deps including `charset_normalizer==3.5.3` with `manylinux_2_31_riscv64` wheels) are all available as wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/cmeel/json"
+          },
+          {
+            "finding": "RISE index currently hosts `cmeel_cddlib-0.94.13-2-py3-none-manylinux_2_39_riscv64.whl` built downstream; upstream does not need `pypi.riseproject.dev` to build or test `cmeel-cddlib`.",
+            "url": "https://pypi.riseproject.dev/simple/cmeel-cddlib/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified zero comments on riseproject-dev/porting-agent#115, read the complete work history file (4 conversation items, 0 prior plans, 0 prior attempts), and read the linked downstream cibuildwheel recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#115` (opened by `@luhenry`, no follow-up comments, no prior plans or attempts in `history.json`) identifies `cmake-wheel/cmeel-cddlib` as a level-0 riscv64 upstreaming candidate whose build and runtime dependencies are already available on public PyPI. The linked downstream recipe in `riseproject-dev/python-wheels` confirms that `cmeel-cddlib` builds cleanly with `cibuildwheel` on `ubuntu-24.04-riscv` producing a `py3-none-manylinux_2_39_riscv64` wheel containing `cmeel.prefix/lib/libcdd.so` and `cmeel.prefix/include/cddlib/cdd.h`, and notes that Ubuntu 24.04's stock `pip` 24.0 lacks `manylinux_*_riscv64` tags unless upgraded first (which upstream's `test-wheel` job already performs via `python -m pip install -U pip`).",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#115",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#115",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-cmeel-cddlib.yml",
+          "local read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 upstreaming for `cmake-wheel/cmeel-cddlib` (`cmeel-cddlib`). Notes it is a level-0 candidate whose runtime (`cmeel`) and build (`cmeel[build]`) dependencies are on pypi.org without needing `pypi.riseproject.dev`. Zero comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/115"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `cmeel-cddlib` (`v0.94.13.c2`) with `cibuildwheel` (`cibw-build: cp312-manylinux_riscv64`, `cibw-repair-wheel-command: ''`) and verifies `cmeel.prefix/lib/libcdd.so` (`dd_AValue` symbol via `ctypes.CDLL`) and `cmeel.prefix/include/cddlib/cdd.h` on `ubuntu-24.04-riscv` after upgrading `pip`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-cddlib.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues (0 total, hasNextPage=false) in cmake-wheel/cmeel-cddlib, all 9 issues in cmake-wheel/cmeel (hasNextPage=false), and searched cddlib/cddlib for riscv/riscv64/architecture issues."
+        },
+        "findings": "`cmake-wheel/cmeel-cddlib` has zero issues (open or closed), and neither `cmake-wheel/cmeel` nor `cddlib/cddlib` has any issues raising objections or blockers to `riscv64` support.",
+        "queries": [
+          "github-authenticated list_issues cmake-wheel/cmeel-cddlib (perPage=100, all states)",
+          "github-authenticated list_issues cmake-wheel/cmeel (perPage=30, all states)",
+          "github-authenticated search_issues cddlib/cddlib query='riscv riscv64 architecture'",
+          "github-authenticated search_issues cddlib/cddlib query='riscv riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero issues exist (open or closed) in `cmake-wheel/cmeel-cddlib`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/issues"
+          },
+          {
+            "finding": "All 9 issues in `cmake-wheel/cmeel` cover Windows sitelib, dynamic versions, Conda, PEP 829, Python 3.8/3.9, and multi-config generators; none discuss or reject `riscv64`.",
+            "url": "https://github.com/cmake-wheel/cmeel/issues"
+          },
+          {
+            "finding": "Searching `cddlib/cddlib` for `riscv` / `riscv64` returned zero issues.",
+            "url": "https://github.com/cddlib/cddlib/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 26 pull requests (open, closed, merged) in cmake-wheel/cmeel-cddlib, read the only two non-bot PRs (#14 and #18) in full, searched all PRs across org:cmake-wheel for riscv/riscv64 (15 results, incomplete_results=false), and searched cddlib/cddlib PRs."
+        },
+        "findings": "All 26 PRs in `cmake-wheel/cmeel-cddlib` were inspected: 24 are `dependabot[bot]` or `pre-commit-ci[bot]` updates, and 2 (`#14` superseded by `#18`) are packaging updates by `@nim65s`. No PR in `cmake-wheel/cmeel-cddlib` has yet proposed `riscv64`. Across the `cmake-wheel` organization, seven sibling `cmeel-*` repositories already have open PRs from `@luhenry` adding `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices of `.github/workflows/release.yml`, with no negative feedback or rejections.",
+        "queries": [
+          "github-authenticated list_pull_requests cmake-wheel/cmeel-cddlib state=all perPage=100",
+          "github-authenticated pull_request_read(get, get_diff, get_reviews, get_comments, get_files) cmake-wheel/cmeel-cddlib#18",
+          "github-authenticated pull_request_read(get, get_reviews) cmake-wheel/cmeel-cddlib#14",
+          "github-authenticated search_pull_requests query='org:cmake-wheel riscv OR riscv64'",
+          "github-authenticated pull_request_read(get_diff, get_check_runs) cmake-wheel/cmeel-gklib#21",
+          "github-authenticated search_pull_requests cddlib/cddlib query='riscv OR riscv64 OR arm64 OR aarch64'"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#18` (`update packaging`, by `@nim65s`, 2026-01-14) migrated `.github/workflows/release.yml` from QEMU-on-`ubuntu-latest` to native runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) with `cibuildwheel`, updated `cddlib` to `0.94n` (`0.94.14`), and updated `.mergify.yml`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/pull/18"
+          },
+          {
+            "finding": "Closed unmerged PR `#14` (`update packaging`, by `@nim65s`, 2025-11-01) was superseded by PR `#18`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/pull/14"
+          },
+          {
+            "finding": "Open sibling PR `cmake-wheel/cmeel-gklib#21` (by `@luhenry`, 2026-12-17) adds `ubuntu-24.04-riscv` to `strategy.matrix.os` in both `wheel` and `test-wheel` in `.github/workflows/release.yml` (2 lines changed). Six other sibling PRs (`cmake-wheel/cmeel-coinutils#27`, `cmake-wheel/cmeel-zlib#23`, `cmake-wheel/cmeel-qhull#28`, `cmake-wheel/cmeel-tinyxml2#31`, `cmake-wheel/cmeel-console-bridge#29`, `cmake-wheel/cmeel-octomap#32`) are also open with no maintainer objections.",
+            "url": "https://github.com/cmake-wheel/cmeel-gklib/pull/21"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked project URLs in cmake-wheel/cmeel-cddlib/pyproject.toml (homepage points only to GitHub) and fetched the official cmeel documentation site at https://cmeel.readthedocs.io/en/latest/."
+        },
+        "findings": "`cmake-wheel/cmeel-cddlib` has no standalone website; its `homepage` points to GitHub. The `cmeel` build backend publishes documentation at `https://cmeel.readthedocs.io/en/latest/`, which mirrors `cmake-wheel/cmeel/docs/` and contains no restrictions against `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content https://cmeel.readthedocs.io/en/latest/",
+          "github-authenticated get_file_contents cmake-wheel/cmeel .readthedocs.yaml and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Official `cmeel` ReadTheDocs site mirrors `cmake-wheel/cmeel/docs/` (packaging guide, user guide, module reference, changelog) and links to GitHub for source and issues; no `riscv64` caveats or separate community channels.",
+            "url": "https://cmeel.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "`[project.urls]` lists only `homepage = \"https://github.com/cmake-wheel/cmeel-cddlib\"` and `upstream = \"https://github.com/cddlib/cddlib\"`; there is no standalone project website for `cmeel-cddlib`.",
+            "url": "https://github.com/cmake-wheel/cmeel-cddlib/blob/9801b909dbbe1cbeff0e67e13fc766f4fba0de4e/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`cmake-wheel/cmeel-cddlib` is a thin `cmeel` wrapper around the upstream ISO C library `cddlib` (`cddlib/cddlib`, currently pinning `0.94n` / wheel version `0.94.14` on the `cmeel` branch, with `0.94.13` as the latest PyPI release). Its GitHub Actions workflow `.github/workflows/release.yml` already uses a native-per-architecture runner topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) with `cibuildwheel` to build and test `py3-none-*` wheels and publish them to GitHub Releases and PyPI on signed `v*` tags.\n\nNo upstream issue or pull request in `cmake-wheel/cmeel-cddlib` addresses `riscv64`, and no `sw-ecosystem` project report exists for it. Every direct and transitive build, runtime, and test dependency has a pure-Python (`py3-none-any`) or `manylinux_*_riscv64` wheel on public PyPI (including `cmake==4.5.1` publishing `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), so no extra index is required. A bounded 2-line `configuration_integration` change adding `ubuntu-24.04-riscv` to `strategy.matrix.os` in `wheel` and `test-wheel` in `.github/workflows/release.yml` matches the repository's native runner precedent and sibling `cmake-wheel` riscv64 pull requests.",
+    "tracking_issue_description_digest": "036e65474ed72539a97778f2cae810a4ff5ed297bb790fd72c2d109000559631"
+  },
+  "digests": {
+    "artifact": "sha256:197a82378cc660c593781b6bfba46bd538013e9665d07a20cdd18556942dd188"
+  },
+  "evidence_id": "plan-cmake-wheel--cmeel-cddlib--115-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research for cmake-wheel/cmeel-cddlib. PyPI cmeel-cddlib 0.94.13 lacks riscv64 wheels, while all direct and transitive build, runtime, and test dependencies (cmeel, cmake, git-archive-all, packaging, wheel, cibuildwheel, simple503) have pure-Python or manylinux_*_riscv64 wheels on public PyPI. Recommending develop (configuration_integration) scoped to .github/workflows/release.yml to add ubuntu-24.04-riscv to the wheel and test-wheel native runner matrices."
+}

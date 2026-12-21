@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "release-4f2b38ab1957-6fb051d2d3327dae",
+    "type": "observation"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "pylsqpack: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "6fb051d2d3327dae",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {}
+}

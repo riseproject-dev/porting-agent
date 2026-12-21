@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "explosion--cymem/21",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "ecc869b0b48e5e697433d2ac16d7b2ea59a44b4f",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-8730e8712aa42ac07c25be59d269c254",
+        "path": ".state/evidence/history-8730e8712aa42ac07c25be59d269c254.json",
+        "sha256": "bbb79bf283261afba8d2091db6ccb4798dc49bfa7b0eeae67ab75e0426fcd585"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cymem` `2.0.16` has zero runtime dependencies and unblocks `preshed`, `thinc`, and `spacy` on PyPI. The graph matches `setup.py` and `pyproject.toml` (only PEP 517 build requirements `setuptools` and `cython>=3.1`, plus test requirement `pytest` in `requirements.txt`, all pure-Python on PyPI). The graph also confirms 36 `x86_64` and 36 `aarch64` wheels for `2.0.16` (0 `riscv64`) and an existing Ubuntu resolute `riscv64` binary package (`python3-cymem` depending only on `libc6` and `python3`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/cibuildwheel.yml` pins `explosion/gha-cibuildwheel` at `2ade48ac7d4fed55e9f24f73eddd8f280722a2f8` and adds `ubuntu-24.04-riscv` to `os-matrix`. `pyproject.toml` holds `[tool.cibuildwheel]` settings and the `[[tool.cibuildwheel.overrides]]` entry for `riscv64`.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`pyproject.toml` configures `test-requires = [\"pytest\"]` and `test-command = \"python -m pytest --pyargs cymem -Werror\"` for `*-manylinux_riscv64 *-musllinux_riscv64` in the real commit. `.github/workflows/tests.yml` receives workflow-only `{debug}` fork-CI adjustments during development.",
+                  "paths": [
+                    ".github/workflows/tests.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/cibuildwheel.yml` invokes `explosion/gha-cibuildwheel`, whose `create_release` job collects all `cibw-*` artifacts from `os-matrix` and attaches them to the draft GitHub release for `explosion/wheelmonger` to publish to PyPI.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines PEP 517 build requirements (`setuptools`, `cython>=3.1`) and all `[tool.cibuildwheel]` packaging and `riscv64` override options; `setup.py` needs no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains no platform or architecture support matrix and no `docs/` directory exists, so no documentation edits are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`cymem/cymem.pyx` and `cymem/cymem.pxd` are portable Cython/C++ with no assembly, intrinsics, or architecture checks; prior `linux/riscv64` Docker verification confirmed a clean build and passing `pytest` suite with zero source changes.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-explosion--cymem--21-r6",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-explosion--cymem--21-r6.json",
+            "sha256": "87b4bbc9eb8642f2cf9745f05fcf866045289936dc1f33ef6402b44d3c258451"
+          },
+          "summary": "Refreshed plan for explosion/cymem (v2.0.16, tracking issue #21, existing fork PR riseproject-upstreaming/cymem#1). Decision remains develop (configuration_integration) with allowed_paths [.github/workflows/*, pyproject.toml]. Prior handoff stalled with clean_head_ci_missing because {debug} commit a03cc44 edited pyproject.toml, causing the clean head to differ from the candidate head in a non-workflow file while tests.yml cannot be dispatched on the clean head. Per owner refresh direction, the riscv64 cibuildwheel pytest override in pyproject.toml moves into a real (non-{debug}) commit alongside the .github/workflows/cibuildwheel.yml os-matrix update, and all {debug} commits are restricted strictly to .github/workflows/* files. Note also that .github/workflows/cibuildwheel.yml is now active on the fork as of 2026-12-21, enabling fork PR CI validation of native ubuntu-24.04-riscv wheel builds."
+        },
+        {
+          "evidence_id": "ci-1499409598-50835566667-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/cibuildwheel.yml run 50835566667 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/explosion/cymem\n\n### Packages\n\ncymem\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cymem.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/cymem\n- version analysed: 2.0.16 (no riscv64 wheel on pypi.org)\n- build requirements: `cython>=3.1`, `setuptools`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- unblocks 2 other python-wheels ports that need it from pypi.riseproject.dev\n- Ubuntu 26.04 riscv64 package: `python3-cymem`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "4d4608415a608a9327fb95a31e84a5778b6bbce101834ba280bc76a21855504f",
+        "id": 6703323121,
+        "number": 21,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/21"
+      }
+    },
+    "contribution_id": "explosion--cymem/21",
+    "dedupe_key": "explosion--cymem/21@g0.r8:submission_rewrite",
+    "distributions": [
+      "cymem"
+    ],
+    "expected_head": "6bbe59bc7271cf74b3bda424085319d68353f3db",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cymem",
+    "fork_name": "cymem",
+    "fork_repository_id": 1499409598,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-explosion--cymem--21-r6",
+      "ci-1499409598-50835566667-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 8,
+    "task": "submission_rewrite",
+    "tracking_issue": 21,
+    "upstream": "explosion/cymem",
+    "upstream_facing": false,
+    "upstream_repository_id": 24161806
+  },
+  "digests": {
+    "task_id": "8730e8712aa42ac07c25be59d269c254892d9f9123f8b22dc34dd510eed5873a"
+  },
+  "evidence_id": "task-8730e8712aa42ac07c25be59d269c254",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task explosion--cymem/21@g0.r8:submission_rewrite"
+}

@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "data": {
+    "artifact": {
+      "artifact_id": 17477994090,
+      "run_id": "50864015224"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "the push did not land: remote: Permission to riseproject-upstreaming/componentize-py.git denied to riseproject-upstreaming[bot].\nfatal: unable to access 'https://github.com/riseproject-upstreaming/componentize-py.git/': The requested URL returned error: 403\n",
+      "stage": "infrastructure"
+    },
+    "head_after": null,
+    "head_before": "d9acde8ccefa32353e6fac348d370a24be261b4c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "changed_files": [
+          ".github/workflows/release.yaml",
+          "build.rs"
+        ],
+        "diagnosis": "Added Linux riscv64 release cross-compilation and native build support following the verified plan (plan-bytecodealliance--componentize-py--130-r0) and upstream aarch64 precedent.\n\nHistory and precedent verified:\n- Upstream `.github/workflows/release.yaml` (commits `3096fbb`, `0a440e3`, `4cf446c`, PRs `bytecodealliance/componentize-py#112`, `#169`, `#263`) cross-compiles Linux `aarch64` on the shared `ubuntu-latest` runner via `PyO3/maturin-action@v1` and `gcc-aarch64-linux-gnu` + `cargo build --release --target aarch64-unknown-linux-gnu`. Following this topology, `riscv64` is added on `ubuntu-latest` rather than introducing a separate runner.\n- `PyO3/maturin-action@v1` (`src/index.ts` and `src/containers.ts`) maps `target: riscv64` to `riscv64gc-unknown-linux-gnu` and provides `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (`2_39`) and `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (`2_31`/`auto`), with no `2_28` container for `riscv64`. Parameterizing `manylinux: ${{ matrix.config.manylinux || '2_28' }}` uses `2_39` for `riscv64` while keeping `2_28` for all existing targets.\n- `WebAssembly/wasi-sdk` (`wasi-sdk-35`, `.github/workflows/main.yml`) publishes `wasi-sdk-35.0-riscv64-linux.tar.gz`. Upstream `build.rs` (PRs `#188`, `#270`) auto-downloads WASI-SDK only for `x86_64` and `aarch64`.\n- No extra PyPI index is required: `pyproject.toml` declares `maturin>=1.0,<2.0` (which publishes `manylinux_2_39_riscv64` wheels on public PyPI) and zero Python runtime or test dependencies.\n- Upstream `.github/workflows/release.yaml` only triggers on `push` (`main`, `v*`) and `workflow_dispatch`, with no `pull_request` trigger. A separate `{debug}` commit adds `pull_request: branches: [main]` so fork development PR CI exercises the Linux `riscv64` wheel and CLI tarball builds without altering release or canary guards.\n\nConstraint checklist:\n- [x] Add `riscv64` matrix row on `ubuntu-latest` in `.github/workflows/release.yaml` (`maturin_target: \"riscv64\"`, `manylinux: \"2_39 [truncated: 1442 more characters]",
+        "expected_head": "d9acde8ccefa32353e6fac348d370a24be261b4c",
+        "head": "07d8d90e627c0cc4f6858373eee600602004e310",
+        "operation": "append",
+        "outcome": "patch",
+        "patch_digest": "ebf56bdfddaa186e0238730c84669dff3575b6ab3a22680546a6e3f288f7e6b3",
+        "progress": "requirement_fixed",
+        "proposed_tree": "182215ab80ba081a59a23846006cd89a73891d1a",
+        "validation_not_performed": [
+          "Full `cargo test --release` with `wasmtime-cli` and full `PyO3/maturin-action@v1` cross-compilation (`ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` and `gcc-riscv64-linux-gnu` release link) were not run locally in the sandbox; they will be exercised by GitHub Actions CI on the fork development PR via `.github/workflows/test.yaml` and `.github/workflows/release.yaml`.",
+          "`gh act` workflow simulation was not run because direct `linux/riscv64` container validation passed and fork PR CI will run the real GitHub Actions workflows."
+        ],
+        "validation_performed": [
+          "Ran `bash .github/workflows/lint.sh` (`cargo fmt --all -- --check` and `cargo clippy --all-targets --all-features` in root and `runtime/`) inside `linux/riscv64` reproduction image: passed (exit 0).",
+          "Ran `rustup target add wasm32-wasip2 wasm32-wasip3 && cargo check --bin componentize-py` inside `linux/riscv64` reproduction image: `build.rs` downloaded `wasi-sdk-35.0-riscv64-linux.tar.gz` and `cpython-v3.15.2-wasi-sdk-35.tar.zst`, ran `make_pyo3_config`, built both `wasm32-wasip2` and `wasm32-wasip3` `libcomponentize_py_runtime.so.zst` artifacts, and checked `componentize-py` cleanly (exit 0).",
+          "Validated `.github/workflows/release.yaml` YAML syntax with Python `yaml.safe_load`.",
+          "Completed 1 round of 3-reviewer independent review loop (correctness/regressions, tests/CI/security, simplicity/scope/conventions): all 3 reviewers returned OK with 0 findings."
+        ]
+      },
+      "series": {
+        "bytes": 6961,
+        "sha256": "ebf56bdfddaa186e0238730c84669dff3575b6ab3a22680546a6e3f288f7e6b3",
+        "text": "From 70f1f2b9be035253e20b1d253b1e698dc71304c3 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 20:47:07 +0000\nSubject: [PATCH 1/2] Add Linux riscv64 support to release workflow and\n build.rs\n\nAdd Linux riscv64 cross-compilation to .github/workflows/release.yaml\nfollowing the existing aarch64 pattern on ubuntu-latest:\n\n- Add a riscv64 matrix entry targeting riscv64gc-unknown-linux-gnu with\n  maturin_target riscv64 and manylinux 2_39.\n- Parameterize the maturin-action manylinux input per matrix row,\n  defaulting to 2_28 for existing targets.\n- Install gcc-riscv64-linux-gnu and g++-riscv64-linux-gnu and configure\n  the Cargo linker for riscv64gc-unknown-linux-gnu standalone CLI builds.\n\nUpdate build.rs for native linux/riscv64 builds:\n\n- Add (\"riscv64\", \"linux\") to find_wasi_sdk so native Linux riscv64\n  builds automatically download wasi-sdk-35.0-riscv64-linux.tar.gz.\n- Restrict the cygpath invocation in make_pyo3_config to Windows so\n  Linux builds under user-mode emulation do not panic when cygpath is\n  absent.\n---\n .github/workflows/release.yaml | 21 ++++++++++++++++++-\n build.rs                       | 37 ++++++++++++++++++++++------------\n 2 files changed, 44 insertions(+), 14 deletions(-)\n\ndiff --git a/.github/workflows/release.yaml b/.github/workflows/release.yaml\nindex b505cea..1a46e17 100644\n--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -45,6 +45,17 @@ jobs:\n               target: \"aarch64-unknown-linux-gnu\",\n               targetDir: \"target/aarch64-unknown-linux-gnu/release\",\n             }\n+          - {\n+              os: \"ubuntu-latest\",\n+              arch: \"riscv64\",\n+              maturin_target: \"riscv64\",\n+              manylinux: \"2_39\",\n+              wasiSDK: \"x86_64-linux\",\n+              extension: \"\",\n+              buildArgs: \"--target riscv64gc-unknown-linux-gnu\",\n+              target: \"riscv64gc-unknown-linux-gnu\",\n+              targetDir: \"target/riscv64gc-unknown-linux-gnu/release\",\n+            }\n           - {\n               os: \"macos-latest\",\n               arch: \"amd64\",\n@@ -118,7 +129,7 @@ jobs:\n         with:\n           target: ${{ matrix.config.maturin_target }}\n           args: --release --out dist --features pyo3\n-          manylinux: 2_28\n+          manylinux: ${{ matrix.config.manylinux || '2_28' }}\n           before-script-linux: |\n             rustup target add wasm32-wasip2 wasm32-wasip3\n \n@@ -130,6 +141,14 @@ jobs:\n           echo '[target.aarch64-unknown-linux-gnu]' >> ${HOME}/.cargo/config.toml\n           echo 'linker = \"aarch64-linux-gnu-gcc\"' >> ${HOME}/.cargo/config.toml\n \n+      - name: Set up cross-compiled linux riscv64 build\n+        if: matrix.config.target == 'riscv64gc-unknown-linux-gnu'\n+        run: |\n+          sudo apt update\n+          sudo apt install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu\n+          echo '[target.riscv64gc-unknown-linux-gnu]' >> ${HOME}/.cargo/config.toml\n+          echo 'linker = \"riscv64-linux-gnu-gcc\"' >> ${HOME}/.cargo/config.toml\n+\n       - name: Build\n         shell: bash\n         run: cargo build --release ${{ matrix.config.buildArgs  }}\ndiff --git a/build.rs b/build.rs\nindex 3a58b91..f44cf53 100644\n--- a/build.rs\n+++ b/build.rs\n@@ -128,11 +128,17 @@ fn find_wasi_sdk(out_dir: &Path) -> Result<PathBuf> {\n         };\n         // same as the github release pipeline, allow overriding source repo\n         let source = env::var(\"WASI_SDK_SOURCE\").unwrap_or(\"WebAssembly\".to_string());\n-        // Wasi-sdk currently releases for x86_64 and arm64 linux, macos, and windows\n+        // Wasi-sdk currently releases for x86_64 and arm64 linux, macos, and windows,\n+        // as well as riscv64 linux\n         let (arch, os) = match (env::consts::ARCH, env::consts::OS) {\n             pair @ (\"x86_64\", \"linux\" | \"windows\" | \"macos\") => pair,\n             (\"aarch64\", os @ (\"linux\" | \"windows\" | \"macos\")) => (\"arm64\", os),\n-            _ => bail!(\"Unsupported platform for automatic wasi-sdk download: {} {}\", env::consts::ARCH, env::consts::OS),\n+            pair @ (\"riscv64\", \"linux\") => pair,\n+            _ => bail!(\n+                \"Unsupported platform for automatic wasi-sdk download: {} {}\",\n+                env::consts::ARCH,\n+                env::consts::OS\n+            ),\n         };\n         Ok(format!(\"https://github.com/{source}/wasi-sdk/releases/download/wasi-sdk-{version}/wasi-sdk-{version}.0-{arch}-{os}.tar.gz\"))\n     })?;\n@@ -471,19 +477,24 @@ fn run(command: &mut Command) -> Result<Vec<u8>> {\n \n fn make_pyo3_config(target: &str, repo_dir: &Path) -> Result<()> {\n     let out_dir = env::var(\"OUT_DIR\")?;\n-    let mut cpython_wasi_dir = repo_dir.join(\"cpython/builddir\").join(target);\n-    let mut cygpath = Command::new(\"cygpath\");\n-    cygpath.arg(\"-w\").arg(&cpython_wasi_dir);\n-    if let Ok(output) = cygpath.output() {\n-        if output.status.success() {\n-            cpython_wasi_dir = PathBuf::from(String::from_utf8(output.stdout)?.trim());\n+    let cpython_wasi_dir = repo_dir.join(\"cpython/builddir\").join(target);\n+    #[cfg(target_os = \"windows\")]\n+    let cpython_wasi_dir = {\n+        let mut cygpath = Command::new(\"cygpath\");\n+        cygpath.arg(\"-w\").arg(&cpython_wasi_dir);\n+        if let Ok(output) = cygpath.output() {\n+            if output.status.success() {\n+                PathBuf::from(String::from_utf8(output.stdout)?.trim())\n+            } else {\n+                panic!(\n+                    \"cygpath failed: {}\",\n+                    String::from_utf8_lossy(&output.stderr)\n+                );\n+            }\n         } else {\n-            panic!(\n-                \"cygpath failed: {}\",\n-                String::from_utf8_lossy(&output.stderr)\n-            );\n+            cpython_wasi_dir\n         }\n-    }\n+    };\n \n     let mut pyo3_config = fs::read_to_string(repo_dir.join(\"pyo3-config.txt\"))?;\n     writeln!(\n-- \n2.56.1\n\n\nFrom 07d8d90e627c0cc4f6858373eee600602004e310 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 20:47:22 +0000\nSubject: [PATCH 2/2] {debug} trigger release workflow on pull_request for fork\n CI\n\nEnable pull_request runs against main on the fork so development PR CI\nexercises the Linux riscv64 wheel and standalone binary builds in\n.github/workflows/release.yaml (upstream only triggers release.yaml on\npush to main/v* tags and workflow_dispatch).\n---\n .github/workflows/release.yaml | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/.github/workflows/release.yaml b/.github/workflows/release.yaml\nindex 1a46e17..6c18535 100644\n--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -8,6 +8,8 @@ on:\n       - \"examples/**/README.md\"\n       - \"README.md\"\n       - \"CONTRIBUTING.md\"\n+  pull_request:\n+    branches: [main]\n   workflow_dispatch:\n \n env:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64 row on ubuntu-latest in .github/workflows/release.yaml with manylinux: 2_39 and gcc-riscv64-linux-gnu, updated build.rs find_wasi_sdk for (\"riscv64\", \"linux\"), guarded cygpath in make_pyo3_config to Windows, and added a {debug} pull_request trigger.",
+          "evidence": "Verified in linux/riscv64 container: lint.sh and cargo check --bin componentize-py (downloading wasi-sdk-35.0-riscv64-linux and building wasip2/wasip3 runtimes) exited 0 (log sha256 68af8f1c9a759de89bc7ceeb51ce1b9ca093e777e4d0ec2cdfbe163346df0cb6, b642d9729bd70993c5cf55611f610321828af44f6029e0c97bcbd743e09e4dd2). All 3 reviewers returned OK.",
+          "lesson": "Under QEMU user-mode emulation on Linux, Command::new(\"cygpath\").output() can return Ok(exit 127) instead of Err(NotFound); gating cygpath behind #[cfg(target_os = \"windows\")] eliminates the panic cleanly.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-latest cross-compilation + native build.rs support"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 cross-compilation matrix row, manylinux parameterization, and riscv64 cross-linker setup to .github/workflows/release.yaml",
+          "why": "Follow upstream's existing ubuntu-latest aarch64 cross-compilation topology to build both manylinux_2_39_riscv64 wheels and linux-riscv64 CLI tarballs."
+        },
+        {
+          "what": "Add (\"riscv64\", \"linux\") WASI-SDK download support and #[cfg(target_os = \"windows\")] cygpath guard to build.rs",
+          "why": "Enable out-of-the-box native linux/riscv64 builds using wasi-sdk-35.0-riscv64-linux.tar.gz and prevent a cygpath panic under Linux user-mode emulation."
+        },
+        {
+          "what": "Add separate {debug} commit adding pull_request: branches: [main] to .github/workflows/release.yaml",
+          "why": "Upstream release.yaml has no pull_request trigger; fork development PR CI needs it to execute the new riscv64 release job."
+        }
+      ],
+      "contribution_id": "bytecodealliance--componentize-py/130",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "exit 101, log sha256 bf411fc2fbc566f35240b69eeea1734c1a3f188f54fe3cbd47a3ae2a84afd9de; fixed by guarding cygpath in make_pyo3_config with #[cfg(target_os = \"windows\")] and re-verified passing (exit 0).",
+          "what": "Initial cargo check --bin componentize-py in linux/riscv64 panicked at build.rs:487 (cygpath failed:)"
+        }
+      ],
+      "history_digest": "1873bba6da66a935628e8c17ddea4014492fdf3095840abb0eecf0e2273f91e1",
+      "open_items": [
+        "Fork PR CI will verify end-to-end PyO3/maturin-action@v1 cross-compilation (ghcr.io/rust-cross/manylinux_2_39-cross:riscv64) and gcc-riscv64-linux-gnu linking of C/C++ crates (zstd-sys, ring, aws-lc-sys) on ubuntu-latest."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ebf56bdfddaa186e0238730c84669dff3575b6ab3a22680546a6e3f288f7e6b3"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel covering correctness/regressions, tests/validation/CI/security, and simplicity/scope/conventions against series digest ebf56bdfddaa186e0238730c84669dff3575b6ab3a22680546a6e3f288f7e6b3; all 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 cross-compilation (manylinux 2_39 wheel via PyO3/maturin-action@v1 and standalone CLI tarball via gcc-riscv64-linux-gnu) to .github/workflows/release.yaml, added native linux/riscv64 WASI-SDK auto-download and Windows-only cygpath guard to build.rs, and added a {debug} pull_request trigger for fork CI. Validated in linux/riscv64 and reviewed cleanly in 1 review round.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 lint.sh (cargo fmt + cargo clippy on root and runtime)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 db4316b7caac934dfb1a9426a228334698245a8ad89ee26fc7dc7d041b0ea302 and b642d9729bd70993c5cf55611f610321828af44f6029e0c97bcbd743e09e4dd2).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build.rs WASI-SDK 35 download, runtime build (wasip2+wasip3), and cargo check --bin componentize-py",
+          "evidence": "exit 0 (log sha256 68af8f1c9a759de89bc7ceeb51ce1b9ca093e777e4d0ec2cdfbe163346df0cb6 and b642d9729bd70993c5cf55611f610321828af44f6029e0c97bcbd743e09e4dd2).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/release.yaml",
+          "evidence": "python3 yaml.safe_load succeeded (6 matrix rows, triggers: push, pull_request, workflow_dispatch).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions cross-compilation (maturin-action manylinux_2_39 + gcc-riscv64-linux-gnu)",
+          "evidence": "Deferred to fork development PR CI triggered by the {debug} pull_request commit.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "push_failed",
+    "verb": "allocate_task_retry",
+    "work": {
+      "dedupe_key": "bytecodealliance--componentize-py/130@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T17:43:01.600364+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50864015224"
+    }
+  },
+  "digests": {
+    "report": "34b0b4a66d5193075998cace1d0ebc3179ea09f66abec662f37cd829f4c09d44"
+  },
+  "evidence_id": "report-bytecodealliance--componentize-py--130-r1-50864015224",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 cross-compilation (manylinux 2_39 wheel via PyO3/maturin-action@v1 and standalone CLI tarball via gcc-riscv64-linux-gnu) to .github/workflows/release.yaml, added native linux/riscv64 WASI-SDK auto-download and Windows-only cygpath guard to build.rs, and added a {debug} pull_request trigger for fork CI. Validated in linux/riscv64 and reviewed cleanly in 1 review round."
+}

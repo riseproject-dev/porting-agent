@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "ssciwr--clang-format-wheel/109",
+  "details": {
+    "fork": "riseproject-upstreaming/clang-format-wheel",
+    "from_state": "queued.provisioning",
+    "head": "2800abe649a40549e764b1d0512e4c3d288a118e",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

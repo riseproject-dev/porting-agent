@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 8,
-    "failed_tasks": 2,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -54,8 +54,12 @@
     "head": "df2e7d836eec30ece0581fbdf786c31d7e10ad56",
     "revision": 8
   },
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1499384209-50859578878-1",
+    "head": "882d88e8db45a902cd91c04c9e500d6f54143f49",
+    "revision": 10
+  },
+  "last_ci_evidence_id": "ci-1499384209-50859578878-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -69,8 +73,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T21:12:48.066797+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-apache--tvm-ffi--19-r1",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -116,7 +126,7 @@
     "number": 19,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/19"
   },
-  "updated_at": "2026-12-21T17:43:01.600364+00:00",
+  "updated_at": "2026-12-21T21:12:48.066797+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",

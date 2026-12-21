@@ -1,0 +1,354 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "7c7f07b964be2bd2b6a55fce48ccb0a654a54d5e",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042358610,
+        "name": "Python 3.9 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042358919,
+        "name": "Python 3.8 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042358923,
+        "name": "Python 3.12 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359015,
+        "name": "Python 3.11 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359019,
+        "name": "Python 2.7 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359060,
+        "name": "Python 3.13 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359068,
+        "name": "Python =3.9[build=*_pypy] @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042359078,
+        "name": "Python 3.10 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359100,
+        "name": "Python 3.8 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359123,
+        "name": "Python 3.7 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359151,
+        "name": "Python 3.10 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359158,
+        "name": "Python 3.6 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042359204,
+        "name": "Python 3.14 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359208,
+        "name": "Python 3.14 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042359219,
+        "name": "Python 3.15 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359231,
+        "name": "Python 3.11 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359267,
+        "name": "Python 3.15 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359278,
+        "name": "Python 3.15 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042359286,
+        "name": "Python 3.11 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359291,
+        "name": "Python 3.10 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359295,
+        "name": "Python 3.12 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359314,
+        "name": "Python 3.6 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042359365,
+        "name": "Python 3.13 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359395,
+        "name": "Python 3.7 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359415,
+        "name": "Python 3.12 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359502,
+        "name": "Python 3.13 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359556,
+        "name": "Python 3.14 @ Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042359634,
+        "name": "Python 3.8 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157042359688,
+        "name": "Python 3.9 @ MacOS",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157042360744,
+        "name": "Python 3.9 @ w32",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cheetah3",
+    "repository_id": 1505954072,
+    "run_attempt": 1,
+    "run_id": 50878133224,
+    "test_merge_sha": null,
+    "workflow_id": 462782460,
+    "workflow_path": ".github/workflows/test-publish.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "debug_present": false,
+  "evidence_id": "ci-1505954072-50878133224-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Python 3.8 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.12 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.10 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.14 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.15 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.11 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.13 @ MacOS' did not execute (cancelled)",
+    "job 'Python 3.9 @ MacOS' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test-publish.yaml run 50878133224 attempt 1: not_executed"
+}

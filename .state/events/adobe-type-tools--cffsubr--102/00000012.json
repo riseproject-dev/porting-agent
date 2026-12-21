@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "branch:5dc3658c7744",
+    "type": "observation"
+  },
+  "contribution_id": "adobe-type-tools--cffsubr/102",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5dc3658c7744f31d8d94bb8fa199ca7e6a7146c7",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

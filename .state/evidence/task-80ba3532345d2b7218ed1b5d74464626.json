@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "5a240f5b39d5f485a135098199fddfc890c1a955",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:",
+          "pre-commit:",
+          "cmeel:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-80ba3532345d2b7218ed1b5d74464626",
+        "path": ".state/evidence/history-80ba3532345d2b7218ed1b5d74464626.json",
+        "sha256": "018e10530c3d2b47e62aa67b21e86d4cef6a3d79382e9e08cb38969e52b5b27a"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-cppad` is absent from the PyPI snapshot in `project-graph`, while its runtime dependency `cmeel` is present with 0 direct PyPI dependencies and upstream `cppad` is already packaged for `riscv64` in Debian resolute.\n\n- **Omission in graph**: `cmeel-cppad` does not appear as a `core:PackageIdentity` in the PyPI partition of `project-graph` (only `cmeel-console-bridge` and `cmeel-cereal` appear under `cmeel-c*`), so its PyPI reverse dependencies cannot be enumerated from the graph alone.\n- **Checkout comparison**: `fork/pyproject.toml` declares `build-system.requires = [\"cmeel[build]\"]` (`cmeel`, `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`) and runtime dependency `cmeel` (injected automatically by the `cmeel` backend, confirmed in PyPI `requires_dist: [\"cmeel\"]`).\n- **Debian corroboration**: `project-graph` confirms `libcppad-dev`, `libcppad-lib2200.0`, and `libcppad-doc` exist in Debian resolute for `riscv64`, corroborating that upstream `CppAD` builds cleanly on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `wheel` job matrix in `.github/workflows/release.yml` needs `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test-wheel` job matrix in `.github/workflows/release.yml` needs `ubuntu-24.04-riscv` (and, if Python 3.13 is not pre-cached on `ubuntu-24.04-riscv`, the `mirror` input on `actions/setup-python@v7`).",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` downloads all `artifact-*` outputs with `merge-multiple: true` and uploads `dist/cmeel_cppad*.{whl,tar.gz}` to GitHub Releases and PyPI; adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically wires `riscv64` into releases.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `cmeel` with `has-sitelib = false`, `run-tests = false`, and `source = \"CppAD\"`, with no architecture-specific settings; downstream builds confirm it produces a valid `py3-none-manylinux_2_39_riscv64` wheel unmodified.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains only badges and a one-line description with no platform or architecture matrix, and there is no `docs/` directory.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "This repository contains no native source files; `CppAD` is a git submodule pointing to `coin-or/CppAD` at `f7d1601aa71dcf78c4342b069520a43d3cf9fac1`, which builds cleanly on `riscv64` without patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-cppad--116-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-cppad--116-r0.json",
+            "sha256": "a9f39b5aa0a3a5e48d664551a86308b8b0ab019f60dbe71385af0985cfe50cf7"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `cmake-wheel/cmeel-cppad`: add native `ubuntu-24.04-riscv` wheel build and test jobs plus `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` to `.github/workflows/release.yml`. All direct and transitive dependencies are on public PyPI with pure-Python or riscv64 wheels, and upstream `CppAD` builds cleanly on riscv64 without patches."
+        }
+      ],
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-cppad\n\n### Packages\n\ncmeel-cppad\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-cppad.yml (cibuildwheel)\n- version analysed: 20250000.2 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "8af6ebfdf0328d4390abd9ecc631e556069be8fd71c9996b8b5a1078e0651f6c",
+        "id": 6703727321,
+        "number": 116,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/116"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-cppad/116",
+    "dedupe_key": "cmake-wheel--cmeel-cppad/116@g0.r1:development_patch",
+    "distributions": [
+      "cmeel-cppad"
+    ],
+    "expected_head": "5a240f5b39d5f485a135098199fddfc890c1a955",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-cppad",
+    "fork_name": "cmeel-cppad",
+    "fork_repository_id": 1506126028,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-cppad--116-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 116,
+    "upstream": "cmake-wheel/cmeel-cppad",
+    "upstream_facing": false,
+    "upstream_repository_id": 514866279
+  },
+  "digests": {
+    "task_id": "80ba3532345d2b7218ed1b5d74464626abcd2bd00e133d531509960620e7286d"
+  },
+  "evidence_id": "task-80ba3532345d2b7218ed1b5d74464626",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task cmake-wheel--cmeel-cppad/116@g0.r1:development_patch"
+}

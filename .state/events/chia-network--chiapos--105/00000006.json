@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "development-pr-1-6484ace181da8e63c35d8cca7557df00e5315b2c",
+    "type": "tick"
+  },
+  "contribution_id": "chia-network--chiapos/105",
+  "details": {
+    "adopted": true,
+    "disabled_workflows": [
+      ".github/workflows/codeql-analysis.yml",
+      ".github/workflows/dependency-review.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "cher-nov--cryptg/141",
+  "data": {
+    "artifact": {
+      "artifact_id": 17478874892,
+      "run_id": "50891376984"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "69ad085165c0528a6579b7f2aedc9c479abcb98c",
+    "head_before": "9085590398d78aea57325ea2cae54a6b07c45608",
+    "patch": {
+      "base": "9085590398d78aea57325ea2cae54a6b07c45608",
+      "head": "69ad085165c0528a6579b7f2aedc9c479abcb98c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cryptg"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed 'macos-15' from jobs.build_wheels.strategy.matrix.os and removed the macos-15/arm64/aarch64-apple-darwin row from strategy.matrix.include in .github/workflows/wheels.yml in commit 69ad085165c0528a6579b7f2aedc9c479abcb98c ({debug} disable macos-15 matrix entries on fork), leaving the non-debug riscv64 commit 9085590398d78aea57325ea2cae54a6b07c45608 untouched.",
+          "evidence": "Commit 69ad085165c0528a6579b7f2aedc9c479abcb98c; yaml.safe_load exit 0; riscv64 Docker wheel build (cryptg-0.6.1-cp312-cp312-linux_riscv64.whl) and smoke test exit 0 (log sha256 61bd19b3e815d62b7116f9303ca94a8626b9afeb0eba4a225176f014f025e918); 3/3 reviewers OK.",
+          "lesson": "Both macos-15 matrix rows on riseproject-upstreaming/cryptg hit no_runner cancellation; isolating their removal in a {debug} commit lets fork CI pass while preserving upstream macOS wheel builds.",
+          "outcome": "adopted",
+          "title": "Disable macos-15 matrix entries in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a {debug} commit removing macos-15 from jobs.build_wheels.strategy.matrix.os and strategy.matrix.include in .github/workflows/wheels.yml.",
+          "why": "In fork CI run 50878148046, all Linux (including riscv64), Windows, and sdist jobs succeeded, while both macos-15 jobs ('Build wheels on auto for macos-15' and 'Build wheels on arm64 for macos-15') were cancelled with cause no_runner; Rule 3 requires disabling no_runner macos-* matrix entries in a separate {debug} commit."
+        }
+      ],
+      "contribution_id": "cher-nov--cryptg/141",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "docker run --platform linux/riscv64 pip wheel timed out after 900s; resolved by pre-installing setuptools>=70.1, wheel>=0.42.0, and setuptools-rust>=1.7.0 (pure-Python wheels) in a venv and running pip wheel --no-build-isolation --no-deps (exit 0).",
+          "what": "Initial local pip wheel reproduction with default build isolation timed out at 900s while resolving setuptools[core] -> jaraco.text -> typer -> pydantic-core (sdist) -> maturin (sdist) under QEMU."
+        }
+      ],
+      "history_digest": "6e7f210610b2eb254a3f54a7e38cfc9c7cf5830d56e8b19bd3c3f187ebe07a3a",
+      "open_items": [
+        "Observe the fork GitHub Actions run of .github/workflows/wheels.yml after push to confirm all remaining Linux (including riscv64), Windows, and sdist jobs succeed with no cancelled jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "653373efebe0af6cd4ba9a6407cddb0ccfd2000419457bb277a1979d84aa95d4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series digest 653373efebe0af6cd4ba9a6407cddb0ccfd2000419457bb277a1979d84aa95d4 covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit to .github/workflows/wheels.yml disabling the macos-15 matrix entries that were cancelled with no_runner in fork CI run 50878148046, verified YAML syntax and a native linux/riscv64 wheel build + smoke test in the reproduction image, and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax check on fork/.github/workflows/wheels.yml",
+          "evidence": "yaml.safe_load(open('fork/.github/workflows/wheels.yml')) exited 0; zero macos entries remain in matrix.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build and functional smoke test in reproduction image",
+          "evidence": "Built cryptg-0.6.1-cp312-cp312-linux_riscv64.whl and passed encrypt_ige, decrypt_ige, and factorize_pq_pair assertions (exit 0, log sha256 61bd19b3e815d62b7116f9303ca94a8626b9afeb0eba4a225176f014f025e918).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions Build workflow on new head",
+          "evidence": "Will be observed by fork CI after push; gh act was not used.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cher-nov--cryptg/141@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T20:06:22.652333+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50891376984"
+    }
+  },
+  "digests": {
+    "report": "412c6344eeebb933c67a32dc80d24a92fbe393592d3a7d12e9fba72d2a9f91c1"
+  },
+  "evidence_id": "report-cher-nov--cryptg--141-r2-50891376984",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit to .github/workflows/wheels.yml disabling the macos-15 matrix entries that were cancelled with no_runner in fork CI run 50878148046, verified YAML syntax and a native linux/riscv64 wheel build + smoke test in the reproduction image, and passed a 1-round 3-reviewer review loop cleanly."
+}

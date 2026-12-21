@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "run-result_unusable",
+    "type": "tick"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "failure_class": "infrastructure",
+    "from_state": "development.agent_running",
+    "reason": "the push did not land: remote: Permission to riseproject-upstreaming/componentize-py.git denied to riseproject-upstreaming[bot].\nfatal: unable to access 'https://github.com/riseproject-upstreaming/componentize-py.git/': The requested URL returned error: 403\n",
+    "report_evidence_id": "report-bytecodealliance--componentize-py--130-r1-50864015224",
+    "result_status": "push_failed",
+    "run_state": "result_unusable",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "why": "the push did not land: remote: Permission to riseproject-upstreaming/componentize-py.git denied to riseproject-upstreaming[bot]. fatal: unable to access 'https://github.com/riseproject-upstreaming/componentize-py.git/': The requested URL returned error: 403",
+    "work": "bytecodealliance--componentize-py/130@g0.r1:development_patch"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "revision": 2
+  }
+}

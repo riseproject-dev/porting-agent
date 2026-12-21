@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "development-pr-1-76a4f96c30859ea3d16936bc0e81e327a06be57d",
+    "type": "tick"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "adopted": true,
+    "disabled_workflows": [
+      ".github/workflows/claude-code-review.yml",
+      ".github/workflows/claude-fix.yml",
+      ".github/workflows/claude-loop.yml",
+      ".github/workflows/sync-cli.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

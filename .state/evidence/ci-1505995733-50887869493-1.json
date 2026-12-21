@@ -1,0 +1,241 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157076131154,
+        "name": "Check commit signing",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076131344,
+        "name": "Check - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132112,
+        "name": "sdist - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132160,
+        "name": "Wheel - macOS 3.11 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132503,
+        "name": "Wheel - Ubuntu 3.13 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132519,
+        "name": "Wheel - Windows 3.14 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132544,
+        "name": "Wheel - macOS 3.12 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132545,
+        "name": "Wheel - Ubuntu 3.14 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132552,
+        "name": "Wheel - Windows 3.11 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132558,
+        "name": "Wheel - Ubuntu 3.13 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132602,
+        "name": "Wheel - Windows 3.13 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132624,
+        "name": "Wheel - Ubuntu 3.11 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132630,
+        "name": "Wheel - macOS 3.13 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132662,
+        "name": "Wheel - Ubuntu 3.11 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132702,
+        "name": "Wheel - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132713,
+        "name": "Wheel - macOS 3.14 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132719,
+        "name": "Wheel - Windows 3.12 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132764,
+        "name": "Wheel - Ubuntu 3.14 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157076132820,
+        "name": "Wheel - Ubuntu 3.12 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157076134450,
+        "name": "dependency-review",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157092072273,
+        "name": "Upload to PyPI - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/chiabip158",
+    "repository_id": 1505995733,
+    "run_attempt": 1,
+    "run_id": 50887869493,
+    "test_merge_sha": null,
+    "workflow_id": 462821676,
+    "workflow_path": ".github/workflows/dependency-review.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "debug_present": false,
+  "evidence_id": "ci-1505995733-50887869493-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Check commit signing' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/dependency-review.yml run 50887869493 attempt 1: failed"
+}

@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-21T21:12:48.066797+00:00",
+  "cause": {
+    "id": "ci-silent-a953065c6a68-r2",
+    "type": "observation"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "a953065c6a68b002f6e03adbc0356392e573261b",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "disabled_because": "job release writes contents and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/ci.yml",
+        "state": "disabled_manually"
+      },
+      {
+        "disabled_because": "triggered by pull_request_target",
+        "path": ".github/workflows/issue-manager.yml",
+        "state": "disabled_fork",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/poetry-upgrade.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50900023609
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

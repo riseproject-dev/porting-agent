@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -89,16 +89,8 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-19378935-1009-7919731307"
-  ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T17:24:34.526094+00:00"
-  },
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
   "phase": "upstream_review",
   "plan_evidence_id": "plan-legrandin--pycryptodome--24-r0",
   "prerequisite_ids": [],
@@ -124,7 +116,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 8,
+  "revision": 9,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -145,7 +137,7 @@
     "number": 24,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/24"
   },
-  "updated_at": "2026-12-21T17:24:34.526094+00:00",
+  "updated_at": "2026-12-21T21:12:48.066797+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "a43666b9e58adf0c2d6beb0102dbebd0eaf050c6",

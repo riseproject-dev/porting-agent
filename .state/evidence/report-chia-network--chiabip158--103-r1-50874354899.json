@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "data": {
+    "artifact": {
+      "artifact_id": 17475066048,
+      "run_id": "50874354899"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/rust.yml",
+      "README.md"
+    ],
+    "head_after": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+    "head_before": "8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542",
+    "patch": {
+      "base": "8d3d4b7ba479b66c3dbd41c065a7cd5136e2f542",
+      "head": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chiabip158"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv: [ubuntu-24.04-riscv] under Ubuntu and {name: RISC-V, matrix: riscv} under arch in build.yml and rust.yml with full-object macOS/Windows excludes. Used actions/setup-python@v7.1.0 with the RISE python-versions mirror on riscv64 rows, set CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39, guarded yum with POSIX if/command -v yum, and extended Ubuntu Clang install in rust.yml to RISC-V.",
+          "evidence": "Commit 24ee42e9bb3e1045ebb16aab0d381157659630d4; Python wheel build + pytest passed (exit 0, log sha256 aad43e8c31b63dfcadcfe84263cae8bd458eeb8a8220e1ec7b074d38e9ae5c31); YAML/matrix checks passed; 3-reviewer round 1 passed with 0 P0/P1 findings.",
+          "lesson": "Chia-Network/actions/setup-python@main does not expose mirror, so branching only matrix.arch.matrix == 'riscv' to actions/setup-python@v7.1.0 keeps non-riscv rows unchanged while satisfying Rule 10.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix rows with RISE setup-python mirror"
+        },
+        {
+          "description": "Removed the ARM arch entry and Windows+ARM exclude from build.yml and rust.yml in a fork-only {debug} commit at HEAD so GitHub-hosted jobs and dependent upload/publish jobs execute on riseproject-upstreaming/chiabip158.",
+          "evidence": "Commit a9a3f698d9a93f8963f546ea9886078d118632bb; upstream run https://github.com/Chia-Network/chiabip158/actions/runs/50841457159 confirms [Linux, ARM64] and [macOS, ARM64] are private self-hosted runners.",
+          "lesson": "Keeping self-hosted runner removal in a {debug} commit touching only .github/workflows/* avoids 24h queue stalls on the fork without altering the upstreamable commit.",
+          "outcome": "adopted",
+          "title": "Separate {debug} commit disabling self-hosted ARM64 runners on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv matrix rows to build.yml and rust.yml, configure setup-python mirror and manylinux_2_39 yum guard, and update README.md",
+          "why": "Follow plan-chia-network--chiabip158--103-r0 and the project's native per-architecture runner topology to build, test, and publish manylinux_2_39_riscv64 wheels and test Rust bindings on riscv64."
+        },
+        {
+          "what": "Disable Chia-Network private self-hosted ARM64 runners in a separate {debug} commit on the fork",
+          "why": "Prevent fork CI runs from hanging on non-existent [Linux, ARM64] and [macOS, ARM64] self-hosted runners while keeping Commit 1 clean for upstream."
+        }
+      ],
+      "contribution_id": "chia-network--chiabip158/103",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "701f371701d7c9ed9ba6dbba306dadfb4dcdfd4f358354968a0e02f51a5d6623",
+      "open_items": [
+        "Confirm full GitHub Actions CI passes on the fork for Wheel - Ubuntu 3.11..3.14 RISC-V, Check, sdist, and Build - Ubuntu RISC-V.",
+        "Upstream requires signed commits (check-commit-signing.yml); verify how fork CI handles bot-pushed commits and ensure signed commits before upstream submission."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted build-wheels only uses host Python for pipx/cibuildwheel and upstream maintainers might ask about using the RISE python-versions mirror on actions/setup-python@v7.1.0.",
+            "resolution": "Deferred: Rule 10 explicitly requires actions/setup-python@v7.1.0 with mirror https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional mirrorless host Python for build-wheels on riscv64"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted line 63 of README.md wraps at 91 characters instead of <= 79 characters after adding riscv64.",
+            "resolution": "Deferred: purely stylistic line-wrap note with no functional impact.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "README.md line 63 length (91 chars)"
+          }
+        ],
+        "round_digests": [
+          "2b08806ccec98d1153a89bc71dc0995d0f6b765a86d1f87533d9bbcab69b835f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation/security: OK; simplicity/scope/conventions: OK with notes). Zero P0 or P1 findings; 2 P2 notes deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Ubuntu riscv64 jobs to .github/workflows/build.yml and .github/workflows/rust.yml, updated README.md, and added a fork-only {debug} commit disabling Chia-Network's private self-hosted ARM64 runners. Verified Python wheel build and pytest (2/2 passed) in the riscv64 reproduction image and completed a 3-reviewer review loop with 0 P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Python wheel build and pytest in riscv64 container",
+          "evidence": "exit 0; built chiabip158-0.1.dev191-cp312-cp312-linux_riscv64.whl and passed 2/2 pytest tests; log sha256 aad43e8c31b63dfcadcfe84263cae8bd458eeb8a8220e1ec7b074d38e9ae5c31",
+          "result": "passed"
+        },
+        {
+          "check": "Rust cargo test --release and cargo fmt in riscv64 container",
+          "evidence": "cargo test --release passed 4/4 tests in 27.83s and cargo fmt -- --check passed using preinstalled libclang-18 (subsequent cargo clippy compilation hit 900s QEMU timeout)",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parsing, matrix expansion, and git diff --check",
+          "evidence": "python3 yaml.safe_load + matrix expansion verified all non-excluded combinations resolve valid runners for Commit 1 and Commit 2; git diff --check exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (Round 1)",
+          "evidence": "0 P0, 0 P1, 2 deferred P2 notes on series digest 2b08806ccec98d1153a89bc71dc0995d0f6b765a86d1f87533d9bbcab69b835f",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiabip158/103@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:41:14.384673+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50874354899"
+    }
+  },
+  "digests": {
+    "report": "3a9fd9d8da7d74f259364df5c01515740d04e288f01fd86b911b6fa06caf0e4d"
+  },
+  "evidence_id": "report-chia-network--chiabip158--103-r1-50874354899",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Ubuntu riscv64 jobs to .github/workflows/build.yml and .github/workflows/rust.yml, updated README.md, and added a fork-only {debug} commit disabling Chia-Network's private self-hosted ARM64 runners. Verified Python wheel build and pytest (2/2 passed) in the riscv64 reproduction image and completed a 3-reviewer review loop with 0 P0/P1 findings."
+}

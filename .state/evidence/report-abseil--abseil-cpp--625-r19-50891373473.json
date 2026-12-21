@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-21T21:12:48.066797+00:00",
+  "contribution_id": "abseil--abseil-cpp/625",
+  "data": {
+    "artifact": {
+      "artifact_id": 17481152043,
+      "run_id": "50891373473"
+    },
+    "changed_files": [
+      "absl/crc/internal/crc_riscv_zbc.cc",
+      "absl/crc/internal/crc_riscv_zvbc.cc"
+    ],
+    "head_after": "da23be5499ccb9c577a558fa585e55f438745240",
+    "head_before": "1a2bc7f2b19791beb2c7b0cddd7d1f22c7834733",
+    "patch": {
+      "base": "1a2bc7f2b19791beb2c7b0cddd7d1f22c7834733",
+      "head": "da23be5499ccb9c577a558fa585e55f438745240",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/abseil-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initially appended commit f9d4253e fixing ClmulArg in crc_riscv_zbc.cc and crc_riscv_zvbc.cc and adding vlse64 strided loads for GCC baseline builds in crc_riscv_zvbc.cc.",
+          "evidence": "All 4 debian:forky CI matrix legs and direct ubuntu-24.04-riscv reproduction passed, but Round 1 Reviewer 3 raised P1: owner comment 7915368311 requires 6 per-feature commits with no trailing fixup commits, and submission_rewrite cannot reorder commits to fold a 7th commit back into commits 3 and 4.",
+          "lesson": "When allowed_operations includes rewrite, fold fixes directly into the feature commits that introduced them so every intermediate commit builds cleanly and submission_rewrite can preserve the exact per-feature layout.",
+          "outcome": "abandoned",
+          "title": "Append a standalone fixup commit on top of expected_head"
+        },
+        {
+          "description": "Derived ClmulArg via decltype(__builtin_riscv_clmul_64(0, 0)) in crc_riscv_zbc.cc (folded into commit 3, 24f0b95) and crc_riscv_zvbc.cc (folded into commit 4, d7c9f1c), added LoadPairM{4,2,1} using vlse64 when GCC compiles without +v in -march (commit 4), and replayed commits 5, 6, and the 3 {debug} workflow commits unchanged on top.",
+          "evidence": "Identical final tree to f9d4253e (git diff empty); all 4 debian:forky CI legs (14/14 CTest runs across VLEN 128, VLEN 256, Zbc/Zbkc, baseline rv64gc) and direct linux/riscv64 GCC 14 reproduction (4/4, log sha256 559b7ad8f2baa46c68b6103302c536ef39d45b96b7f52d6d421327e3bb93bea8) passed; Round 2 reviewers returned Verdict: OK with 0 findings on series sha256 98f13633d7589bf9678404a37a1e8aefaf340b08d95036de4d902065d0b025d7.",
+          "lesson": "decltype(__builtin_riscv_clmul_64(0, 0)) portably tracks Clang <= 20 vs Clang >= 21 / GCC builtin signedness, and vlse64 avoids GCC's [[gnu::target]] RVV tuple stack-spill miscompilation while keeping vlseg2e64 on Clang and -march=+v builds.",
+          "outcome": "adopted",
+          "title": "Rewrite from base_sha folding ClmulArg and vlse64 fixes into commits 3 and 4"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose all three failing riscv64-qemu CI jobs from run 50883688819 (Clang 21 baseline rv64gc, Clang 21 rv64gcv+extensions, GCC baseline rv64gc)",
+          "why": "Task reason_ids named ci-1500622685-50883688819-1 with compile failures on Clang 21 and runtime CRC32C mismatches on GCC 16 baseline rv64gc."
+        },
+        {
+          "what": "Fix Clang 21 -Wsign-conversion on __builtin_riscv_clmul{,h}_64 and GCC [[gnu::target]] vlseg2e64 miscompilation, validate across all 4 CI matrix legs and the pinned riscv64 image, and fold fixes into commits 3 and 4",
+          "why": "Repair all CI failures while preserving the owner-required 6-commit per-feature history (comment 7915368311) for submission rewrite."
+        }
+      ],
+      "contribution_id": "abseil--abseil-cpp/625",
+      "expected_revision": 19,
+      "failures": [],
+      "history_digest": "6f2dc996063e8842f1abcf590adf2ab97c8096d7010d90b32ccb8b44ee105d84",
+      "open_items": [
+        "Live GitHub Actions execution of all jobs on riseproject-upstreaming/abseil-cpp#1 will be observed after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Owner comment 7915368311 requires 6 one-commit-per-feature commits with no fixup commits, and submission_rewrite cannot reorder commits to fold a trailing commit back into commits 3 and 4.",
+            "resolution": "Rewrote from base_sha folding fixes into commits 3 (24f0b95) and 4 (d7c9f1c) and replaying commits 5-6 plus 3 {debug} commits unchanged; verified fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Appending a 7th fixup commit conflicts with owner-required 6-commit per-feature series"
+          }
+        ],
+        "round_digests": [
+          "dd704f70e61c88520175c2c9f05c38f92edb7bc405aae8462cf7204f6c3b69a1",
+          "98f13633d7589bf9678404a37a1e8aefaf340b08d95036de4d902065d0b025d7"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with fresh read-only reviewers (3 in Round 1, 2 in Round 2). Round 1 found 0 correctness/test issues and 1 P1 (fold fixes into commits 3 and 4 via rewrite to preserve the 6-commit per-feature series). Rewrote from base_sha and Round 2 returned Verdict: OK from both reviewers on final series sha256 98f13633d7589bf9678404a37a1e8aefaf340b08d95036de4d902065d0b025d7 with 0 open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed all three failing riscv64 QEMU CI jobs from run 50883688819: derived ClmulArg via decltype(__builtin_riscv_clmul_64(0, 0)) for Clang 21 -Wsign-conversion compatibility, and replaced vlseg2e64 with vlse64 strided loads on GCC baseline builds lacking +v in -march to avoid a GCC 16 segment-tuple stack-spill miscompilation. Folded both fixes into commits 3 and 4 via rewrite from base_sha, preserving the 6-commit per-feature structure plus 3 {debug} workflow commits.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 CMake+Ninja (-march=rv64gc -Werror) build and ctest of absl_crc32c_test and absl_crc_memcpy_test with gcc-14/g++-14 in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0 (4/4 passed, log sha256 559b7ad8f2baa46c68b6103302c536ef39d45b96b7f52d6d421327e3bb93bea8).",
+          "result": "passed"
+        },
+        {
+          "check": "Full 4-leg riscv64-qemu CI matrix in debian:forky (GCC 16.2.0 and Clang 21.1.8, baseline rv64gc and rv64gcv_zba_zbb_zbc_zbs_zvbc_zvkned, QEMU 11.1.4 at VLEN 128, VLEN 256, scalar Zbc/Zbkc, and baseline rv64gc)",
+          "evidence": "exit 0; all 14 CTest invocations passed 100% (18/18 per full profile, 4/4 per scalar Zbc/Zbkc profile).",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution on riseproject-upstreaming/abseil-cpp#1",
+          "evidence": "Runs automatically on GitHub Actions after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "abseil--abseil-cpp/625@g0.r19:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T20:06:22.652333+00:00",
+      "revision": 19,
+      "task": "development_repair",
+      "worker_run_id": "50891373473"
+    }
+  },
+  "digests": {
+    "report": "2ed5bf65a5aa36080c6292ebbb22b8dc79fd217b4883c1e8d680ccd4209fe8f3"
+  },
+  "evidence_id": "report-abseil--abseil-cpp--625-r19-50891373473",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed all three failing riscv64 QEMU CI jobs from run 50883688819: derived ClmulArg via decltype(__builtin_riscv_clmul_64(0, 0)) for Clang 21 -Wsign-conversion compatibility, and replaced vlseg2e64 with vlse64 strided loads on GCC baseline builds lacking +v in -march to avoid a GCC 16 segment-tuple stack-spill miscompilation. Folded both fixes into commits 3 and 4 via rewrite from base_sha, preserving the 6-commit per-feature structure plus 3 {debug} workflow commits."
+}
