@@ -23,9 +23,8 @@ from urllib.parse import urlsplit
 from packaging.utils import InvalidWheelFilename, parse_wheel_filename
 from packaging.version import InvalidVersion, Version
 
-import commit_rules
-import schemas
-from common import sha256_text, validate_scope_paths
+from pipeline import commit_rules, schemas
+from pipeline.common import sha256_text, validate_scope_paths
 from scripts import task_file
 
 RESEARCH_CATEGORIES = (

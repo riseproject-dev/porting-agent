@@ -9,10 +9,8 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import commands
-import engine
-import lifecycle as lc
-import schemas
+from pipeline import commands, engine, schemas
+from pipeline import lifecycle as lc
 from scripts import ci_rerun
 from tests.helpers import (
     NOW,
@@ -1208,7 +1206,7 @@ def fenced_writes(path: Path) -> list[str]:
 
 
 def pipeline_modules() -> list[Path]:
-    return sorted(p for p in (*ROOT.glob("*.py"), *ROOT.glob("controller/**/*.py"),
+    return sorted(p for p in (*ROOT.glob("pipeline/**/*.py"),
                                *ROOT.glob("scripts/*.py")))
 
 

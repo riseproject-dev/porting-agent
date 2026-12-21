@@ -7,10 +7,9 @@ table command applies exactly in the states whose rows take it."""
 import copy
 import unittest
 
-import commands
-import engine
-import lifecycle as lc
-from controller.steps import decide as controller
+from pipeline import commands, engine
+from pipeline import lifecycle as lc
+from pipeline.steps import decide as controller
 from tests.helpers import NOW, SHA_A, SHA_B, apply_command, contribution
 
 UPSTREAM_PR = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
@@ -118,8 +117,7 @@ class TestGrammarIsTheTable(unittest.TestCase):
         import json
         from pathlib import Path
 
-        import schemas
-        import state
+        from pipeline import schemas, state
         dash = "\u2014"
         for verb, extra in (("park", "revision=1 "),
                             ("refresh", "revision=1 ")):
@@ -131,7 +129,7 @@ class TestGrammarIsTheTable(unittest.TestCase):
                         self.assertRaises(commands.CommandError) as raised:
                     commands.parse(f'/upstreaming {verb} {extra}reason="{reason}"')
                 self.assertIn("longer than 2000 characters", str(raised.exception))
-        schema = json.loads((Path(schemas.__file__).parent / "schemas" /
+        schema = json.loads((Path(schemas.__file__).parents[1] / "schemas" /
                              "command.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(commands.REASON_LIMIT,
                          schema["properties"]["args"]["additionalProperties"]["maxLength"])

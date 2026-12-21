@@ -51,13 +51,9 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-import ci_evidence
-import collect
-import engine
-import lifecycle
-import schemas
-from branches import DEV_REF, UPSTREAM_REF
-from common import FORK_ORG
+from pipeline import ci_evidence, collect, engine, lifecycle, schemas
+from pipeline.branches import DEV_REF, UPSTREAM_REF
+from pipeline.common import FORK_ORG
 from scripts import fork_push
 
 
@@ -269,7 +265,7 @@ def expected_head(record: dict, evidence: dict) -> str | None:
     CI on the clean head (``handoff.ci_head``, from the accepted submission rewrite
     in ``evidence``)."""
     if record.get("phase") == "handoff":
-        import handoff
+        from pipeline import handoff
 
         if not record.get("clean_head_sha"):
             return None
@@ -435,7 +431,7 @@ def publish(*, record: dict, task: dict, api: Api, policy: dict, now: str,
     """Rerun the failed jobs of the exact head for a ``no_change`` Result,
     after the final check before a fork write (``lifecycle.publication_check``),
     and return the outcome the reconciler folds."""
-    from tasks import task_identity
+    from pipeline.tasks import task_identity
 
     fork, head = task["fork"], task["expected_head"]
     try:
@@ -505,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
     from datetime import datetime, timezone
 
-    from common import load_policy
+    from pipeline.common import load_policy
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=["preflight", "publish"])

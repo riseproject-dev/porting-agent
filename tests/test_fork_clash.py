@@ -15,13 +15,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import comment_links
-import engine
-import provisioning
-import schemas
-import status_ledger
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import comment_links, engine, provisioning, reconcile, schemas, status_ledger
+from pipeline.steps import decide as controller
 from tests.helpers import policy
 
 DIRECTORY = Path(__file__).parent / "fixtures" / "live-widget-fork-clash"

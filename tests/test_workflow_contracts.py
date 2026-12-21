@@ -11,8 +11,7 @@ from pathlib import Path
 
 import yaml
 
-import provisioning
-from controller import report
+from pipeline import provisioning, report
 
 ROOT = Path(__file__).parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
@@ -212,7 +211,7 @@ class TestWorkflowContracts(unittest.TestCase):
             self.assertIn(word, planner)
 
     def test_task_instructions_name_no_wheel(self):
-        import tasks
+        from pipeline import tasks
         for task in ("planning", "development_patch"):
             with self.subTest(task=task):
                 self.assertNotIn("wheel", tasks._INSTRUCTIONS[task])
@@ -288,7 +287,7 @@ class TestWorkflowContracts(unittest.TestCase):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         step = next(s for s in steps if s.get("name") == "Tick")
         self.assertEqual({k: v for k, v in step["env"].items() if k in credentials}, credentials)
-        self.assertIn("python -m controller tick", step["run"])
+        self.assertIn("python -m pipeline tick", step["run"])
         # A failed mint fails the step, and with it the run.
         self.assertNotIn("continue-on-error", step)
 
@@ -454,7 +453,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertIn('git push origin "${sha}:refs/heads/main"', push["run"])
         self.assertNotIn("--force", push["run"])
         subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
-        self.assertNotIn("python -m state_commit", str(steps))
+        self.assertNotIn("python -m pipeline.state_commit", str(steps))
         self.assertNotIn("gh workflow run", str(steps))
         self.assertEqual(controller["jobs"]["reconcile"]["concurrency"]["group"],
                          "porting-agent-controller")
@@ -469,7 +468,7 @@ class TestWorkflowContracts(unittest.TestCase):
             "Mint the control App token", "Restore the HTTP cache", "Tick",
             "Save the HTTP cache", "Push the state commit", "actions/upload-artifact"])
         tick = steps[5]
-        self.assertTrue(tick["run"].startswith("uv run --locked python -m controller tick "))
+        self.assertTrue(tick["run"].startswith("uv run --locked python -m pipeline tick "))
         self.assertEqual(tick["env"]["APP_SLUG"], "${{ steps.control-token.outputs.app-slug }}")
         upload = steps[-1]
         self.assertEqual(upload["if"], "always()")
@@ -504,7 +503,7 @@ class TestWorkflowContracts(unittest.TestCase):
         controller = workflow("controller.yml")
         trigger = controller.get("on", controller.get(True))["push"]
         self.assertEqual(trigger["branches"], ["main"])
-        for path in ("*.py", "controller/**", ".state/**", ".github/workflows/**"):
+        for path in ("pipeline/**", "scripts/**", ".state/**", ".github/workflows/**"):
             self.assertIn(path, trigger["paths"])
         self.assertIn("github.event_name == 'push'", controller["jobs"]["filter"]["if"])
     def test_a_run_that_migrated_the_state_commits_relaunches_and_skips_the_reconcile_job(self):
@@ -535,7 +534,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertEqual(steps[names.index("Is a one-shot migration pending?")]["id"], "pending")
         self.assertNotIn("github.token", str(job))
         self.assertNotIn("GITHUB_TOKEN", str(job))
-        self.assertIn("python -m migrate", migrate["run"])
+        self.assertIn("python -m pipeline.migrate", migrate["run"])
         self.assertIn('echo "migrated=true" >> "$GITHUB_OUTPUT"', migrate["run"])
         subprocess.run(["bash", "-n"], input=migrate["run"].encode(), check=True)
         # Everything after it runs only for a migration that may be published.
@@ -552,7 +551,7 @@ class TestWorkflowContracts(unittest.TestCase):
         commit = steps[names.index("Publish the migration as one validated commit on main")]
         self.assertEqual(commit["env"]["GH_TOKEN"], CONTROL_TOKEN)
         # The same commit removes the one-shot migrations that ran.
-        self.assertIn("python -m state_commit --migration", commit["run"])
+        self.assertIn("python -m pipeline.state_commit --migration", commit["run"])
         self.assertIn("porting-agent: migrate state (run ${GITHUB_RUN_ID})", commit["run"])
         # The reconcile job may wait for a fork it created.
         self.assertGreaterEqual(int(jobs["reconcile"]["timeout-minutes"]) * 60,
@@ -574,7 +573,7 @@ class TestWorkflowContracts(unittest.TestCase):
              # The migration reads the tracking issues.
              "permission-issues": "read"})
         # The reconcile job itself migrates nothing.
-        self.assertNotIn("python -m migrate", str(reconcile_job["steps"]))
+        self.assertNotIn("python -m pipeline.migrate", str(reconcile_job["steps"]))
 
     def test_controller_posts_append_only_app_authored_issue_ledger(self):
         controller = workflow("controller.yml")
@@ -587,7 +586,7 @@ class TestWorkflowContracts(unittest.TestCase):
         # The tick projects the ledger with the control App token.
         tick = next(step for step in steps if step.get("name") == "Tick")
         self.assertEqual(tick["env"]["GH_TOKEN"], CONTROL_TOKEN)
-        text = (ROOT / "controller/steps/projections.py").read_text()
+        text = (ROOT / "pipeline/steps/projections.py").read_text()
         for call in ("status_ledger.publish", "command_feedback.publish",
                      "command_reactions.publish", "issue_status.project"):
             self.assertIn(call, text)
@@ -621,7 +620,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertFalse(reconcile["concurrency"]["cancel-in-progress"])
         # The tick marks the receipts complete (`command_reactions`).
         self.assertIn("command_reactions.publish",
-                      (ROOT / "controller/steps/projections.py").read_text())
+                      (ROOT / "pipeline/steps/projections.py").read_text())
     def test_no_step_repairs_the_canonical_canary(self):
         steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
         self.assertFalse(any("canary" in (step.get("name") or "").lower()
@@ -997,7 +996,7 @@ class TestHistoryAndReports(unittest.TestCase):
     def test_the_worker_is_told_the_report_size_limit(self):
         # The worker learns the cap the gate and the artifact extraction
         # apply, before it spends a run on a report that is refused.
-        import worker_report
+        from pipeline import worker_report
         from scripts import artifact
 
         self.assertEqual(worker_report.MAX_REPORT_BYTES, 32 * 1024)
@@ -1029,7 +1028,7 @@ class TestHistoryAndReports(unittest.TestCase):
                               if s.get("with", {}).get("name") == "porting-publication")
                 self.assertIn("in/report.json", upload["with"]["path"].split())
         self.assertIn('worker_report.read(path.parent / "report.json")',
-                      (ROOT / "controller/reconcile.py").read_text())
+                      (ROOT / "pipeline/reconcile.py").read_text())
 
     def test_the_push_job_answers_addressed_feedback_with_a_pull_request_token(self):
         for name in ("worker.lock.yml",):
@@ -1179,7 +1178,7 @@ class TestWorkerRunBound(unittest.TestCase):
                 self.assertEqual(errors, [])
 
     def test_the_task_deadline_covers_a_run(self):
-        from controller.steps import decide as controller
+        from pipeline.steps import decide as controller
 
         job = int(workflow("worker.lock.yml")["jobs"]["agent"]["timeout-minutes"])
         self.assertGreaterEqual(controller.TASK_DEADLINE_HOURS * 60, job)

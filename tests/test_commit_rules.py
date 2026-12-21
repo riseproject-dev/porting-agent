@@ -10,7 +10,7 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-import commit_rules
+from pipeline import commit_rules
 from scripts import worker_gate
 from tests import helpers
 from tests.test_milestone5_worker import proposal, task
@@ -243,8 +243,7 @@ class TestWorkerGate(unittest.TestCase):
 
 class TestPayload(unittest.TestCase):
     def work(self, **evidence):
-        import task_history
-        import tasks
+        from pipeline import task_history, tasks
         from tests.helpers import contribution
         record = contribution(phase="development", activity="agent_running", revision=3)
         record.update(plan_evidence_id="plan-x", upstream=dict(
@@ -258,7 +257,7 @@ class TestPayload(unittest.TestCase):
         return record, dict(evidence, **{task_history.evidence_id("k"): {}}), tasks
 
     def test_the_task_carries_the_rules_of_a_version_2_plan_only(self):
-        import task_build
+        from pipeline import task_build
         for data, expected in ((plan(), commit_rules.from_plan(plan())),
                                (dict(plan(), schema_version=1), None)):
             plan_evidence = {"evidence_id": "plan-x", "kind": "plan", "data": copy.deepcopy(data)}
@@ -272,7 +271,7 @@ class TestPayload(unittest.TestCase):
         committed evidence: the allowed paths of the target contract, the
         reason evidence (the plan with its reference) and the commit rules
         of the plan."""
-        import task_build
+        from pipeline import task_build
         record, evidence, _work = self.work(**{
             "plan-x": {"evidence_id": "plan-x", "kind": "plan", "summary": "s" * 1500,
                        "limitations": ["l" * 400] * 4, "data": plan()},

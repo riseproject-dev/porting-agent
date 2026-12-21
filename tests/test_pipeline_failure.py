@@ -19,9 +19,7 @@ from unittest import mock
 
 import yaml
 
-import collect
-import pipeline_failure
-from controller import reconcile
+from pipeline import collect, pipeline_failure, reconcile
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "live-widget-gateway"

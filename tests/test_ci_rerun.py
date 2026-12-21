@@ -14,11 +14,7 @@ import urllib.error
 from pathlib import Path
 from unittest import mock
 
-import ci_evidence
-import collect
-import engine
-import lifecycle
-import schemas
+from pipeline import ci_evidence, collect, engine, lifecycle, schemas
 from scripts import ci_rerun
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 
@@ -766,9 +762,9 @@ class TestEngineWiring(unittest.TestCase):
     def test_every_rerun_verb_is_taken(self):
         self.assertEqual(engine.OPEN_DECISIONS, {})
         self.assertEqual(engine.UNWIRED_VERBS, frozenset())
-        for verb, module in (("request_ci_rerun", "controller.reconcile"),
-                             ("rerun_interrupted_ci", "controller.observe_ci"),
-                             ("exhaust_test_reruns", "controller.observe_ci")):
+        for verb, module in (("request_ci_rerun", "pipeline.reconcile"),
+                             ("rerun_interrupted_ci", "pipeline.observe_ci"),
+                             ("exhaust_test_reruns", "pipeline.observe_ci")):
             self.assertEqual(engine.PIPELINE_VERBS[verb], module)
         self.assertNotIn("answered_ci_run", engine.BESIDE_ROW)
         self.assertEqual(engine.BESIDE_ROW["ci_rerun_recorded"], ("ci_rerun",))

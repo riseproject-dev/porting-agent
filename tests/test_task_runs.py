@@ -13,9 +13,7 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-import schemas
-import tasks
-from controller import reconcile
+from pipeline import reconcile, schemas, tasks
 from scripts import run_result, task_file
 from tests.helpers import NOW, committed_history, contribution, holding_task, policy
 

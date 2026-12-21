@@ -14,9 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-import collect
-import provisioning
-from controller import dev_pr
+from pipeline import collect, dev_pr, provisioning
 from tests.test_collect_read_errors import Response, Session
 
 

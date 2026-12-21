@@ -11,10 +11,9 @@ from pathlib import Path
 
 import yaml
 
-import collect
-import triggers
-from common import CONTROL_REPO
-from controller.steps import decide as controller
+from pipeline import collect, triggers
+from pipeline.common import CONTROL_REPO
+from pipeline.steps import decide as controller
 from scripts import generate_doc
 from tests.helpers import NOW, contribution, policy
 
@@ -97,7 +96,7 @@ class TestTriggerIsolation(unittest.TestCase):
         )
 
     def test_code_and_workflow_deployment_wake_controller_not_status_recursion(self):
-        code = self.workflows_for(["controller/steps/decide.py"])
+        code = self.workflows_for(["pipeline/steps/decide.py"])
         self.assertIn("controller.yml", code)
         self.assertIn("validate.yml", code)
         self.assertNotIn("website.yml", code)
@@ -122,11 +121,11 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
                          "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
         push = next(step for step in steps if step.get("name") == "Push the state commit")
         self.assertIn('git push origin "${sha}:refs/heads/main"', push["run"])
-        for text in (push["run"], (ROOT / "state_commit.py").read_text(),
-                     (ROOT / "controller/commit.py").read_text()):
+        for text in (push["run"], (ROOT / "pipeline/state_commit.py").read_text(),
+                     (ROOT / "pipeline/commit.py").read_text()):
             self.assertNotIn("--force", text)
             self.assertNotIn("force-with-lease", text)
-        self.assertIn('f"HEAD:refs/heads/{branch}"', (ROOT / "controller/commit.py").read_text())
+        self.assertIn('f"HEAD:refs/heads/{branch}"', (ROOT / "pipeline/commit.py").read_text())
 
     def test_control_jobs_have_no_model_credential_and_only_scoped_destination_tokens(self):
         key = "${{ secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY }}"
@@ -153,7 +152,7 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
     def test_human_projections_follow_state_publication_and_are_retryable(self):
         """The tick projects only the state that is on origin/main, and a
         projection that fails never stops it (``projections._guarded``)."""
-        tick = (ROOT / "controller/tick.py").read_text()
+        tick = (ROOT / "pipeline/tick.py").read_text()
         self.assertIn("is_durable = not options.offline and durable(api, root)", tick)
         self.assertIn("if is_durable:\n        extra[\"projections\"] = projections.project(", tick)
         steps = self.controller["jobs"]["reconcile"]["steps"]

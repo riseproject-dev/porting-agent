@@ -3,8 +3,7 @@
 import json
 import unittest
 
-import ci_evidence
-import schemas
+from pipeline import ci_evidence, schemas
 
 HEAD = "a" * 40
 

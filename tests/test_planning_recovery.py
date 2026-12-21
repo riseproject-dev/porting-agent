@@ -9,7 +9,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from controller import planning_recovery, reconcile
+from pipeline import planning_recovery, reconcile
 from scripts import plan_gate
 from tests.helpers import policy, without_slots
 from tests.test_plan_gate import guidelines, project
@@ -165,12 +165,12 @@ class TestPlanningRecordRecovery(unittest.TestCase):
     def test_controller_recovery_is_bounded_to_trusted_planner_artifacts(self):
         text = (ROOT / ".github/workflows/controller.yml").read_text()
         # The collection of the tick runs the recovery on a planning artifact
-        # without its outcome (``controller.inventory``).
-        source = (ROOT / "controller/inventory.py").read_text()
+        # without its outcome (``pipeline.inventory``).
+        source = (ROOT / "pipeline/inventory.py").read_text()
         self.assertIn("planning_recovery.recover(directory, run)", source)
         self.assertIn("trusted planning recovery rejected", source)
         # The tick posts the plan comment of what it recovered.
-        projections = (ROOT / "controller/steps/projections.py").read_text()
+        projections = (ROOT / "pipeline/steps/projections.py").read_text()
         self.assertIn('publications.glob("*/recovered-planning")', projections)
         self.assertIn("plan_comment.publish(", projections)
         self.assertNotIn("work-queue reset", text)

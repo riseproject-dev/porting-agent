@@ -44,9 +44,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import comment_links
-import worker_report
-from common import APP_COMMIT_NAME
+from pipeline import comment_links, worker_report
+from pipeline.common import APP_COMMIT_NAME
 
 COMMENT_MARKER = "<!-- upstreaming-review-loop:{} -->"
 COMMENT_AUTHOR = APP_COMMIT_NAME
@@ -219,7 +218,7 @@ def comment_body(loop: dict, head: str, upstream: str | None = None) -> str:
     in a collapsed block. The loop and its findings are inert text; every
     text is bounded by the schema, fenced, and made free of mentions; the
     findings are at most 10."""
-    import handoff
+    from pipeline import handoff
 
     stopped = {"clean": "no reviewer found a problem worth fixing",
                "optional_only": "only optional notes were left",

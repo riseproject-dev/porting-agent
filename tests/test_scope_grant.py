@@ -8,10 +8,7 @@ from __future__ import annotations
 
 import unittest
 
-import commands
-import engine
-import schemas
-import tasks
+from pipeline import commands, engine, schemas, tasks
 from tests.helpers import NOW, apply_command, contribution
 
 GRANT = ('/upstreaming resume revision=8 paths=pyproject.toml,.github/workflows/CI.yml '
@@ -148,7 +145,7 @@ class TestResumeGrantsTheScope(unittest.TestCase):
 
 class TestTheGrantIsShown(unittest.TestCase):
     def test_the_status_of_the_resume_names_the_grant(self):
-        import status_ledger
+        from pipeline import status_ledger
         out = apply(waiting(), GRANT)
         event = dict(out.event, sequence=9)
         body = status_ledger.render(event, out.record, "https://github.com/run")
@@ -157,7 +154,7 @@ class TestTheGrantIsShown(unittest.TestCase):
 
 
     def test_a_question_offers_the_grant_and_its_command_parses(self):
-        import status_ledger
+        from pipeline import status_ledger
         for phase, verb in (("upstream_review", "resume_upstream_revision"),
                             ("development", "resume_development")):
             rec = waiting(phase=phase)

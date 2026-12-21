@@ -53,7 +53,7 @@ The report evidence also holds the patch of its attempt (`patch`):
 
 ## The output of failing CI jobs
 
-A `ci` evidence record names the jobs of a run and how each ended. When a history is built, the controller also reads the end of the log of every failing job of the newest failing runs that have none recorded yet, and stores one `ci_log` evidence record per run (`ci_logs.py`). Each log keeps its last 12 KiB, at most six jobs per run are read, and at most three runs and twelve logs per history. A log GitHub no longer has (HTTP 410) is recorded as unavailable. A read that fails for another reason, HTTP 404 included, records nothing, and the next history of the contribution reads the run again. While the log of the run a task repairs (`last_ci_evidence_id`) cannot be read, the history of that task waits, like for a conversation list that cannot be read; once the task has waited one hour (`CONVERSATION_FAILURE_GRACE`), the failed read is recorded as unavailable and the history is built.
+A `ci` evidence record names the jobs of a run and how each ended. When a history is built, the controller also reads the end of the log of every failing job of the newest failing runs that have none recorded yet, and stores one `ci_log` evidence record per run (`pipeline/ci_logs.py`). Each log keeps its last 12 KiB, at most six jobs per run are read, and at most three runs and twelve logs per history. A log GitHub no longer has (HTTP 410) is recorded as unavailable. A read that fails for another reason, HTTP 404 included, records nothing, and the next history of the contribution reads the run again. While the log of the run a task repairs (`last_ci_evidence_id`) cannot be read, the history of that task waits, like for a conversation list that cannot be read; once the task has waited one hour (`CONVERSATION_FAILURE_GRACE`), the failed read is recorded as unavailable and the history is built.
 
 ## The contribution history
 
@@ -84,7 +84,7 @@ The planner and the worker run in a checkout of the control repository, so the w
 
 ## The conversation
 
-On every tick, for every contribution that is not ended, the controller reads every page of every list of the tracking issue, the development PR and the upstream PR, through its HTTP cache, and records what is new or changed as `conversation` evidence (`conversation.py`):
+On every tick, for every contribution that is not ended, the controller reads every page of every list of the tracking issue, the development PR and the upstream PR, through its HTTP cache, and records what is new or changed as `conversation` evidence (`pipeline/conversation.py`):
 
 - the description of each place (its title and body);
 - every comment, whatever it holds, an empty one included;

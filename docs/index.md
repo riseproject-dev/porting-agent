@@ -36,7 +36,7 @@ A human then requests submission with `/upstreaming submit-upstream`. Trusted wo
 | [Pipeline]({{ '/pipeline/' | relative_url }}) | The path of a contribution from request to upstream review: requests, planning, contribution guidelines, development and its review loop, reports and history, submission and handoff. |
 | [Operations]({{ '/operations/' | relative_url }}) | Repository setup, the workflows and how they are owned, the reproduction image, recovery and retries, and the website. |
 | [Security Model]({{ '/security/' | relative_url }}) | Separation of authority, credentials by workflow, agent isolation, state publication, and the treatment of untrusted input. |
-| [State Machine]({{ '/state-machine/' | relative_url }}) | The contribution lifecycle, generated from the lifecycle table in `lifecycle.py`: the [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}), the [decisions]({{ '/state-machine/decisions/' | relative_url }}) behind it, the [Transition Engine]({{ '/state-machine/engine/' | relative_url }}) that applies it to a record, and the [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) between the code and the table. |
+| [State Machine]({{ '/state-machine/' | relative_url }}) | The contribution lifecycle, generated from the lifecycle table in `pipeline/lifecycle.py`: the [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}), the [decisions]({{ '/state-machine/decisions/' | relative_url }}) behind it, the [Transition Engine]({{ '/state-machine/engine/' | relative_url }}) that applies it to a record, and the [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) between the code and the table. |
 
 ## Contributing to these pages
 

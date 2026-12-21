@@ -15,9 +15,8 @@ from __future__ import annotations
 import copy
 import unittest
 
-import commands
-import engine
-import lifecycle as lc
+from pipeline import commands, engine
+from pipeline import lifecycle as lc
 from tests.helpers import NOW, contribution
 from tests.test_engine import POLICY, all_rows, scenario
 

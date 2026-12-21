@@ -10,12 +10,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import collect
-import commit_rules
-import schemas
-import tasks
-from common import sha256_text
-from controller.steps import decide as controller
+from pipeline import collect, commit_rules, schemas, tasks
+from pipeline.common import sha256_text
+from pipeline.steps import decide as controller
 from scripts import plan_gate
 from tests.helpers import NOW, SHA_A, contribution, policy, task_node
 
@@ -167,7 +164,7 @@ class TestPlanCompleteness(unittest.TestCase):
                 plan_gate.validate(d, proposal(), task())
 
     def test_a_short_line_is_one_line_of_at_most_240_characters(self):
-        import schemas
+        from pipeline import schemas
         for bad in ("two\nlines here", "x" * 241, "short"):
             d = plan()
             d["proposal"]["why"] = [bad]

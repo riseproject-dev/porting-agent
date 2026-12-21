@@ -9,10 +9,9 @@ from pathlib import Path
 
 import yaml
 
-import tasks
-from common import load_policy
-from controller import inventory
-from controller.steps import decide as controller
+from pipeline import inventory, tasks
+from pipeline.common import load_policy
+from pipeline.steps import decide as controller
 from tests.helpers import task_node
 
 ROOT = Path(__file__).parents[1]
@@ -236,11 +235,11 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
             self.assertNotIn(removed, controller_text)
         self.assertNotIn("collect_receipts", controller_text)
         self.assertNotIn("operation", controller_text.lower())
-        # The tick collects the Results itself (``controller.inventory``).
+        # The tick collects the Results itself (``pipeline.inventory``).
         self.assertEqual(inventory.WORKFLOWS, ("planner.lock.yml", "worker.lock.yml"))
         self.assertNotIn("gh api", controller_text[controller_text.index("  reconcile:\n"):])
         # The tick launches the runs of the committed tasks itself.
-        self.assertIn("launch.launch_all(", (ROOT / "controller/tick.py").read_text())
+        self.assertIn("launch.launch_all(", (ROOT / "pipeline/tick.py").read_text())
         self.assertNotIn("dispatcher", controller_text)
         # No workflow provisions the fork: the reconcile step does, with the
         # two App tokens it mints itself (each once) and no other token.

@@ -17,8 +17,8 @@ import ast
 import unittest
 from pathlib import Path
 
-import engine
-import lifecycle as lc
+from pipeline import engine
+from pipeline import lifecycle as lc
 
 ROOT = Path(__file__).resolve().parents[1]
 TAKERS = {"engine.try_apply_transition", "engine.try_apply_one_of", "engine.try_apply_command",
@@ -29,7 +29,7 @@ DISPOSITIONS = {engine.Skip: "Skip", engine.LateEffect: "LateEffect", engine.Rep
 
 
 def modules() -> list[Path]:
-    return sorted(p for p in (*ROOT.glob("*.py"), *ROOT.glob("controller/**/*.py"), *ROOT.glob("scripts/*.py"))
+    return sorted(p for p in (*ROOT.glob("pipeline/**/*.py"), *ROOT.glob("scripts/*.py"))
                   if p.name != "engine.py")
 
 

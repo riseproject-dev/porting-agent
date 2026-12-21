@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from comment_links import link_references, linkify
+from pipeline.comment_links import link_references, linkify
 
 
 class ResponseError(RuntimeError):
@@ -95,7 +95,7 @@ def every_page(api: Api, path: str) -> list[dict]:
 def authority_ids() -> set[int]:
     """The immutable ids of the command authority, from the policy of the
     checkout the push job runs in."""
-    from common import load_policy
+    from pipeline.common import load_policy
 
     return {int(value) for value in load_policy()["command_authority"]["actor_ids"]}
 

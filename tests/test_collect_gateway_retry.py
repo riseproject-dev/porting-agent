@@ -14,7 +14,7 @@ import unittest
 
 import requests
 
-import collect
+from pipeline import collect
 from tests.test_collect_read_errors import Response, Session
 
 PATH = "/repos/o/r/actions/runs/1/attempts/2/jobs?per_page=100"

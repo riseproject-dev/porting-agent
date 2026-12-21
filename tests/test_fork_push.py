@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import tasks
+from pipeline import tasks
 from scripts import fork_push
 from tests.helpers import commit_files, contribution, git, init_repo
 

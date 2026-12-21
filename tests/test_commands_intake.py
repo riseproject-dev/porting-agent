@@ -4,8 +4,7 @@
 
 import unittest
 
-import commands
-import intake
+from pipeline import commands, intake
 from tests.helpers import NOW, OWNER, STRANGER, comment, policy
 
 # Explicit legacy "Package build request" body retained for compatibility.
@@ -303,7 +302,7 @@ class TestFreeformAndAcceptance(unittest.TestCase):
             intake.parse_request(dict(issue(body=body), title="something else"), self.p)
 
     def test_label_added_by_owner_accepts(self):
-        import collect
+        from pipeline import collect
 
         class Api:
             def paginate_all(self, path, **kwargs):

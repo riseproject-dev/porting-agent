@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from controller import command_feedback
+from pipeline import command_feedback
 
 
 class FakeApi:
@@ -33,7 +33,7 @@ class FakeApi:
 
 class TestCommandFeedback(unittest.TestCase):
     def test_rejected_retired_command_shows_its_replacement(self):
-        import commands
+        from pipeline import commands
         for verb, replacement in command_feedback.REPLACEMENTS.items():
             with self.subTest(verb=verb):
                 self.assertIn(verb, commands.RETIRED)
@@ -52,7 +52,7 @@ class TestCommandFeedback(unittest.TestCase):
         self.assertEqual(set(command_feedback.REPLACEMENTS), set(commands.RETIRED))
 
     def test_a_resume_in_parked_is_answered_with_the_refresh_form(self):
-        import commands
+        from pipeline import commands
         receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "resume",
                    "reason": commands.PARKED_RESUME, "revision": 3}
         body = command_feedback.render(receipt, {"body": '/upstreaming resume revision=3 reason=r',
@@ -72,7 +72,7 @@ class TestCommandFeedback(unittest.TestCase):
                       body)
 
     def test_a_command_of_another_state_is_not_offered_again(self):
-        import engine
+        from pipeline import engine
         reason = engine.not_applicable("submit-upstream", "development.waiting_human")
         receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "submit-upstream",
                    "reason": reason, "revision": 14}
@@ -85,7 +85,7 @@ class TestCommandFeedback(unittest.TestCase):
         self.assertNotIn("```text", body)
 
     def test_a_resume_of_an_ended_contribution_changes_nothing(self):
-        import commands
+        from pipeline import commands
         receipt = {"comment_id": 42, "actor": {"login": "luhenry"}, "verb": "resume",
                    "reason": commands.ENDED_RESUME, "revision": 3}
         body = command_feedback.render(receipt, {"body": '/upstreaming resume revision=3 reason=r',
@@ -122,7 +122,7 @@ class TestCommandFeedback(unittest.TestCase):
             root = Path(td); directory = root / ".state/commands"; directory.mkdir(parents=True)
             (directory / "comment-42.json").write_text(json.dumps(receipt))
             api = FakeApi()
-            with patch("controller.command_feedback.Api", return_value=api):
+            with patch("pipeline.command_feedback.Api", return_value=api):
                 out = command_feedback.publish(root, "token")
         self.assertEqual(out[0]["status"], "created")
         self.assertIn("@luhenry, this command was rejected", api.created["body"])
@@ -181,7 +181,7 @@ class TestCommandFeedback(unittest.TestCase):
             receipts.mkdir(parents=True)
             (receipts / "comment-42.json").write_text(json.dumps(receipt))
             api = FakeApi(existing)
-            with patch("controller.command_feedback.Api", return_value=api):
+            with patch("pipeline.command_feedback.Api", return_value=api):
                 result = command_feedback.publish(root, "token")
         self.assertEqual(result[0], {"command_id": "comment-42", "comment_id": 77,
                                      "status": "updated"})

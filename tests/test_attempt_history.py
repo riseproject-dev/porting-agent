@@ -15,13 +15,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import ci_logs
-import collect
-import state
-import task_history
-import worker_report
-from common import canonical_json
-from controller import reconcile
+from pipeline import ci_logs, collect, reconcile, state, task_history, worker_report
+from pipeline.common import canonical_json
 from tests import test_development_table as dev
 from tests import test_late_results as late
 from tests import test_task_history as th

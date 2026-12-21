@@ -8,12 +8,15 @@ import re
 import unittest
 from pathlib import Path
 
-import commands
-import comment_links
-import handoff
-import lifecycle
-import status_ledger
-from controller import command_feedback, dev_pr
+from pipeline import (
+    command_feedback,
+    commands,
+    comment_links,
+    dev_pr,
+    handoff,
+    lifecycle,
+    status_ledger,
+)
 from scripts import plan_comment, review_loop, review_response
 from tests.helpers import NOW, SHA_A, awaiting_submission, contribution
 from tests.test_plan_gate import ISSUE_URL, plan

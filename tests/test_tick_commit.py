@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The state commit of a tick and its push (``controller.commit``), the check
+"""The state commit of a tick and its push (``pipeline.commit``), the check
 that the state of the checkout is the state of ``origin/main``
-(``controller.tick.durable``), and the projections of the committed state
-(``controller.steps.projections``)."""
+(``pipeline.tick.durable``), and the projections of the committed state
+(``pipeline.steps.projections``)."""
 
 from __future__ import annotations
 
@@ -13,11 +13,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import collect
-import state
-from common import canonical_json
-from controller import commit, tick
-from controller.steps import projections
+from pipeline import collect, commit, state, tick
+from pipeline.common import canonical_json
+from pipeline.steps import projections
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
 
@@ -90,7 +88,7 @@ class TestCommit(CommitCase):
     def test_state_that_fails_validation_is_not_committed(self):
         self.write_state()
         report = mock.Mock(ok=False, problems=["bad"])
-        with mock.patch("controller.commit.state.validate_state_diff", return_value=report):
+        with mock.patch("pipeline.commit.state.validate_state_diff", return_value=report):
             with self.assertRaises(commit.CommitError):
                 commit.commit(self.repo, self.policy, "m", self.author)
         self.assertEqual(git(self.repo, "rev-parse", "HEAD"), self.base)
@@ -168,7 +166,7 @@ class TestTheTickCommits(CommitCase):
     def run_tick(self, durable, **options):
         from types import SimpleNamespace
 
-        from controller.options import TickOptions
+        from pipeline.options import TickOptions
         self.write_state()
         git(self.repo, "add", ".")
         git(self.repo, "commit", "-q", "-m", "state")
@@ -180,25 +178,25 @@ class TestTheTickCommits(CommitCase):
                                  report={"task_launches": launches if durable else []})
         report = Path(self.tmp.name) / "report.json"
         with mock.patch.dict("os.environ", {"GH_TOKEN": "t"}), \
-                mock.patch("controller.tick.load_policy", return_value=self.policy), \
-                mock.patch("controller.tick.durable", return_value=durable), \
-                mock.patch("controller.tick.projections.project",
+                mock.patch("pipeline.tick.load_policy", return_value=self.policy), \
+                mock.patch("pipeline.tick.durable", return_value=durable), \
+                mock.patch("pipeline.tick.projections.project",
                            return_value={"issue_status": {"receipts": []}}) as project, \
-                mock.patch("controller.tick.inventory.collect_publications"), \
-                mock.patch("controller.reconcile.provisioning_pass", return_value=None), \
-                mock.patch("controller.reconcile.effects_pass", return_value={}), \
-                mock.patch("collect.intake_issues", return_value=[]), \
-                mock.patch("collect.tracking_issues", return_value={}), \
-                mock.patch("collect.command_comments", return_value=[]), \
-                mock.patch("collect.upstream_snapshots", return_value={}), \
-                mock.patch("collect.label_acceptances", return_value={}), \
-                mock.patch("collect.task_runs", return_value=[]), \
-                mock.patch("controller.reconcile.task_run_readings", return_value={}), \
-                mock.patch("controller.reconcile.tick", return_value=output) as reconcile, \
-                mock.patch("controller.tick.launch.launch_all",
+                mock.patch("pipeline.tick.inventory.collect_publications"), \
+                mock.patch("pipeline.reconcile.provisioning_pass", return_value=None), \
+                mock.patch("pipeline.reconcile.effects_pass", return_value={}), \
+                mock.patch("pipeline.collect.intake_issues", return_value=[]), \
+                mock.patch("pipeline.collect.tracking_issues", return_value={}), \
+                mock.patch("pipeline.collect.command_comments", return_value=[]), \
+                mock.patch("pipeline.collect.upstream_snapshots", return_value={}), \
+                mock.patch("pipeline.collect.label_acceptances", return_value={}), \
+                mock.patch("pipeline.collect.task_runs", return_value=[]), \
+                mock.patch("pipeline.reconcile.task_run_readings", return_value={}), \
+                mock.patch("pipeline.reconcile.tick", return_value=output) as reconcile, \
+                mock.patch("pipeline.tick.launch.launch_all",
                            return_value=([{"contribution_id": self.rec["contribution_id"],
                                            "task_id": "t-1", "run_id": 5}], [])) as launch, \
-                mock.patch("controller.tick.projections.recovered_plan_comments",
+                mock.patch("pipeline.tick.projections.recovered_plan_comments",
                            return_value=[]):
             code = tick.run(TickOptions(root=str(self.repo), report=str(report), **options))
         self.project, self.reconcile, self.launch = project, reconcile, launch
@@ -235,10 +233,10 @@ class TestTheTickCommits(CommitCase):
 
 class TestProjections(unittest.TestCase):
     def test_a_failed_projection_never_stops_the_others(self):
-        with mock.patch("controller.command_reactions.publish", side_effect=RuntimeError("down")), \
-                mock.patch("status_ledger.publish", return_value=[{"status": "created"}]), \
-                mock.patch("issue_status.project", side_effect=collect.DryRun("POST x")), \
-                mock.patch("controller.command_feedback.publish", return_value=[]):
+        with mock.patch("pipeline.command_reactions.publish", side_effect=RuntimeError("down")), \
+                mock.patch("pipeline.status_ledger.publish", return_value=[{"status": "created"}]), \
+                mock.patch("pipeline.issue_status.project", side_effect=collect.DryRun("POST x")), \
+                mock.patch("pipeline.command_feedback.publish", return_value=[]):
             out = projections.project(Path("."), "t")
         self.assertEqual(list(out), ["command_reactions", "status_ledger", "issue_status",
                                      "command_feedback"])

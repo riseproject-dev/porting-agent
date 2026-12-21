@@ -37,7 +37,7 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import schemas
+from pipeline import schemas
 from scripts import task_file
 
 PROPOSAL_ARTIFACT = "porting-out"
@@ -96,7 +96,7 @@ def _write_status(out: Path, status: str, failure_class: str, reason: str) -> No
 
 
 def main(argv: list[str] | None = None) -> int:
-    from collect import Api, CollectError
+    from pipeline.collect import Api, CollectError
 
     parser = argparse.ArgumentParser(prog="python -m scripts.run_result")
     parser.add_argument("--run-id", required=True)

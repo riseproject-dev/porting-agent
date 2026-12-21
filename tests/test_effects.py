@@ -20,17 +20,22 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import app_token
-import collect
-import engine
-import handoff
-import lifecycle
-import provisioning
-import schemas
-import status_ledger
-from common import CONTROL_REPO
-from controller import dev_pr, effects, reconcile, tokens
-from controller.steps import decide as controller
+from pipeline import (
+    app_token,
+    collect,
+    dev_pr,
+    effects,
+    engine,
+    handoff,
+    lifecycle,
+    provisioning,
+    reconcile,
+    schemas,
+    status_ledger,
+    tokens,
+)
+from pipeline.common import CONTROL_REPO
+from pipeline.steps import decide as controller
 from scripts import ci_rerun
 from tests.helpers import (
     NOW,
@@ -1314,8 +1319,7 @@ class TestNoOperationRecord(unittest.TestCase):
     remote again, and `.state/operations/` is no state."""
 
     def test_operations_is_no_state_kind(self):
-        import common
-        import state
+        from pipeline import common, state
 
         self.assertNotIn("operations", common.STATE_KINDS)
         self.assertEqual(set(common.STATE_KINDS),
@@ -1331,7 +1335,7 @@ class TestNoOperationRecord(unittest.TestCase):
                 self.assertFalse((Path(directory) / ".state" / kind).exists())
 
     def test_a_commit_that_writes_an_operation_is_refused(self):
-        import state
+        from pipeline import state
         from tests.helpers import git
 
         with tempfile.TemporaryDirectory() as directory:
@@ -1351,7 +1355,7 @@ class TestNoOperationRecord(unittest.TestCase):
                         report.problems)
 
     def test_the_tick_stages_no_other_kind_than_the_state_has(self):
-        import common
+        from pipeline import common
 
         rec = unpublished()
         for out in (pr_outcome(rec), failed(rec, effects.DEVELOPMENT_PR), None):
@@ -1375,7 +1379,7 @@ class TestNoOperationRecord(unittest.TestCase):
                                         "submission_comment"), "github_failures"))
 
     def test_no_command_resolves_an_operation(self):
-        import commands
+        from pipeline import commands
 
         with self.assertRaisesRegex(commands.CommandError, "unknown command"):
             commands.parse("/upstreaming resolve-operation operation=op-"
@@ -1450,13 +1454,13 @@ class TestEffectsPass(unittest.TestCase):
             self.assertFalse(set(APP) & set(os.environ))
             self.assertEqual(minted, [])
             self.assertEqual(fork_mint(effects.FORK_PERMISSIONS, ["proj"]), "minted")
-        from common import FORK_ORG
+        from pipeline.common import FORK_ORG
         self.assertEqual(minted, [("client", "key", FORK_ORG, effects.FORK_PERMISSIONS,
                                    ["proj"])])
 
     def test_the_pass_reads_no_workflow_token(self):
         root = Path(__file__).resolve().parents[1]
-        for name in ("controller/effects.py", "controller/dev_pr.py", "app_token.py"):
+        for name in ("pipeline/effects.py", "pipeline/dev_pr.py", "pipeline/app_token.py"):
             source = (root / name).read_text()
             for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
                 self.assertNotIn(token, source, name)

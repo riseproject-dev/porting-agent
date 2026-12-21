@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 """The collection of the planner and worker Results of a tick
-(``controller.inventory``), against a fake GitHub."""
+(``pipeline.inventory``), against a fake GitHub."""
 
 from __future__ import annotations
 
@@ -13,9 +13,8 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-import collect
-from common import CONTROL_REPO
-from controller import inventory, reconcile
+from pipeline import collect, inventory, reconcile
+from pipeline.common import CONTROL_REPO
 
 NOW = datetime(2026, 11, 23, 9, 0, tzinfo=timezone.utc)
 REPO = {"full_name": CONTROL_REPO}

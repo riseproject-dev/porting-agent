@@ -60,10 +60,8 @@ import time
 from pathlib import Path
 from typing import Callable
 
-import lifecycle
-import publisher
-import schemas
-from common import (
+from pipeline import lifecycle, publisher, schemas
+from pipeline.common import (
     APP_COMMIT_EMAIL,
     APP_COMMIT_NAME,
     DEBUG_WORKFLOW_GLOBS,
@@ -73,7 +71,7 @@ from common import (
     scope_covers,
     validate_scope_paths,
 )
-from tasks import task_identity
+from pipeline.tasks import task_identity
 
 MAX_MBOX_BYTES = 4 * 1024 * 1024
 MAX_BUNDLE_BYTES = 4 * 1024 * 1024
@@ -603,7 +601,7 @@ def main(argv=None) -> int:
         --mbox M [--report REP] [--agent-log LOG] --outcome OUT
 
     The fork token comes from UPSTREAMING_FORK_TOKEN (push only)."""
-    from collect import Api, branch_head, repository
+    from pipeline.collect import Api, branch_head, repository
 
     ap = argparse.ArgumentParser(prog="python -m scripts.fork_push")
     ap.add_argument("cmd", choices=["prepare", "push", "check"])

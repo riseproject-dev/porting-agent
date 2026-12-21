@@ -15,8 +15,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import task_build
-import tasks
+from pipeline import task_build, tasks
 from scripts import task_file
 from tests import live_widget as live
 from tests.helpers import policy
@@ -124,7 +123,7 @@ class TestResolve(unittest.TestCase):
                 self.refused(None, "malformed", f)
 
     def test_the_resolved_task_is_validated_by_a_caller_that_has_the_schemas(self):
-        import schemas
+        from pipeline import schemas
         resolved = task_file.resolve(self.f.inputs, self.f.fetch,
                                      validate=lambda t: schemas.validate("task", t))
         self.assertEqual(resolved, self.f.resolve())

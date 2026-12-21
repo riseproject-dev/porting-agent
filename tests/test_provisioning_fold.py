@@ -12,13 +12,9 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-import collect
-import commands
-import engine
-import lifecycle as lc
-import schemas
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import collect, commands, engine, reconcile, schemas
+from pipeline import lifecycle as lc
+from pipeline.steps import decide as controller
 from tests.helpers import (
     NOW,
     OWNER,

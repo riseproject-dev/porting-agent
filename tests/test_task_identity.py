@@ -17,15 +17,9 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import ci_evidence
-import commands
-import engine
-import isolation
-import lifecycle as lc
-import schemas
-import tasks
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import ci_evidence, commands, engine, isolation, reconcile, schemas, tasks
+from pipeline import lifecycle as lc
+from pipeline.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,

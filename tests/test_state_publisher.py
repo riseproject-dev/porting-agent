@@ -8,9 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import publisher
-import state
-from common import canonical_json
+from pipeline import publisher, state
+from pipeline.common import canonical_json
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
 

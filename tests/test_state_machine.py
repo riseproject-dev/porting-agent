@@ -11,8 +11,8 @@ from unittest import mock
 
 import yaml
 
-import lifecycle as lc
-from controller import reconcile
+from pipeline import lifecycle as lc
+from pipeline import reconcile
 from scripts import generate_state_machine_doc as gen
 from scripts.state_machine_decisions import (
     DECISIONS,
@@ -956,7 +956,7 @@ class TestLifecycleTable(unittest.TestCase):
                          [])
 
     def test_table_is_a_definition_without_annotations(self):
-        source = (ROOT / "lifecycle.py").read_text()
+        source = (ROOT / "pipeline/lifecycle.py").read_text()
         table = source[source.index("# Lifecycle table"):]
         for pattern in (r"\bplan (?:section|step|\d)", r"\bgap\b", r"\b\w+\.py:\d+", r"\bstatus\b", r"\bimplemented\b"):
             self.assertIsNone(re.search(pattern, table, re.IGNORECASE), pattern)

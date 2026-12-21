@@ -438,7 +438,7 @@ DECISIONS: tuple[Item, ...] = (
         "Which rows bump the revision.",
         "One rule: revision +1 on every transition that invalidates requested or approved "
         "work, and on every resume, flags included. No other row bumps; `provision_fork` has "
-        "no bump. `python -m lifecycle check` enforces the rule on every row.",
+        "no bump. `python -m pipeline.lifecycle check` enforces the rule on every row.",
         ("queued.provisioning",
          "planning.idle",
          "handoff.preparing",

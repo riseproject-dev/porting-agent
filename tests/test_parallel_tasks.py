@@ -12,10 +12,9 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-import tasks
-from common import load_policy
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import reconcile, tasks
+from pipeline.common import load_policy
+from pipeline.steps import decide as controller
 from tests.helpers import contribution, policy
 from tests.test_plan_gate import plan
 

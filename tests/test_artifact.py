@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from common import repository_root
+from pipeline.common import repository_root
 from scripts import artifact
 
 

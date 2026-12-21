@@ -9,15 +9,19 @@ from __future__ import annotations
 
 import unittest
 
-import branches
-import collect
-import engine
-import handoff
-import lifecycle
-import provisioning
-import publisher
-import schemas
-from controller import dev_pr, observe_ci, reconcile
+from pipeline import (
+    branches,
+    collect,
+    dev_pr,
+    engine,
+    handoff,
+    lifecycle,
+    observe_ci,
+    provisioning,
+    publisher,
+    reconcile,
+    schemas,
+)
 from scripts import ci_rerun
 from tests.helpers import NOW, SHA_A, SHA_B, SHA_C, contribution, policy
 

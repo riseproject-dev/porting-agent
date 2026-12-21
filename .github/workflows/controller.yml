@@ -16,8 +16,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '*.py'
-      - 'controller/**'
+      - 'pipeline/**'
       # A state commit of the controller starts the tick that reads it.
       - '.state/**'
       - 'policy.yaml'
@@ -120,10 +119,10 @@ jobs:
           enable-cache: false
       - name: Is the policy read-only?
         id: policy
-        run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
+        run: echo "read_only=$(uv run --locked python -c 'from pipeline import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       - name: Is a one-shot migration pending?
         id: pending
-        run: echo "pending=$(uv run --locked python -m migrate --pending)" >> "$GITHUB_OUTPUT"
+        run: echo "pending=$(uv run --locked python -m pipeline.migrate --pending)" >> "$GITHUB_OUTPUT"
       # Minted once, when a one-shot migration is pending: the migration
       # reads GitHub with it (read only), and the publication below pushes
       # with it. A failed mint fails the job; no other token is ever used.
@@ -145,7 +144,7 @@ jobs:
           PORTING_MIGRATION_TOKEN: ${{ steps.control-token.outputs.token }}
         run: |
           set -euo pipefail
-          uv run --locked python -m migrate | tee migrated.out
+          uv run --locked python -m pipeline.migrate | tee migrated.out
           if [ -s migrated.out ]; then
             echo "migrated=true" >> "$GITHUB_OUTPUT"
             {
@@ -165,7 +164,7 @@ jobs:
           set -euo pipefail
           scripts/git_identity.sh
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m state_commit --migration \
+          uv run --locked python -m pipeline.state_commit --migration \
             --message "porting-agent: migrate state (run ${GITHUB_RUN_ID})" \
             | tee state-commit.out
           # state_commit prints a commit sha when it published.
@@ -207,7 +206,7 @@ jobs:
           enable-cache: false
       - name: Is the policy read-only?
         id: policy
-        run: echo "read_only=$(uv run --locked python -c 'import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
+        run: echo "read_only=$(uv run --locked python -c 'from pipeline import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       # One token of the control App serves every step of the job: the reads
       # of GitHub (runs, artifacts, jobs, issues, commits), the state commit,
       # the submission package and the projections onto the tracking issues,
@@ -266,7 +265,7 @@ jobs:
           RISEPROJECT_UPSTREAMING_APP_CLIENT_ID: ${{ steps.policy.outputs.read_only == 'false' && vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}
           RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
         run: >-
-          uv run --locked python -m controller tick
+          uv run --locked python -m pipeline tick
           --http-cache "$HTTP_CACHE" --report report.json --log controller.log
           ${MANUAL:+--manual}
       # Saved whenever the tick ran, also after it failed: the entries it

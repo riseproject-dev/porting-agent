@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""``python -m controller loop``: one tick after another (``controller.loop``)."""
+"""``python -m pipeline loop``: one tick after another (``pipeline.loop``)."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ import io
 import unittest
 from unittest import mock
 
-from controller import __main__ as cli
-from controller import loop
-from controller.options import TickOptions
+from pipeline import __main__ as cli
+from pipeline import loop
+from pipeline.options import TickOptions
 
 
 class Clock:
@@ -88,14 +88,14 @@ class TestLoop(unittest.TestCase):
 
 class TestCommandLine(unittest.TestCase):
     def test_loop_passes_the_tick_options_and_the_interval(self):
-        with mock.patch("controller.loop.run", return_value=0) as run:
+        with mock.patch("pipeline.loop.run", return_value=0) as run:
             self.assertEqual(cli.main(["loop", "--interval", "30s", "--dry-run", "--push",
                                        "--http-cache", "/tmp/c.sqlite"]), 0)
         options, every = run.call_args.args
         self.assertEqual(every, 30)
         self.assertTrue(options.dry_run and options.push)
         self.assertEqual(options.http_cache, "/tmp/c.sqlite")
-        with mock.patch("controller.loop.run", return_value=0) as run:
+        with mock.patch("pipeline.loop.run", return_value=0) as run:
             cli.main(["loop"])
         self.assertEqual(run.call_args.args[1], 60)
 
@@ -105,7 +105,7 @@ class TestCommandLine(unittest.TestCase):
         self.assertIn("30s, 1m, 1h", err.getvalue())
 
     def test_tick_still_runs_one_tick(self):
-        with mock.patch("controller.tick.run", return_value=0) as run:
+        with mock.patch("pipeline.tick.run", return_value=0) as run:
             self.assertEqual(cli.main(["tick", "--offline"]), 0)
         self.assertTrue(run.call_args.args[0].offline)
 

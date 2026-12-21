@@ -5,7 +5,7 @@ import unittest
 
 import requests
 
-import collect
+from pipeline import collect
 
 
 class TestArtifactRedirect(unittest.TestCase):

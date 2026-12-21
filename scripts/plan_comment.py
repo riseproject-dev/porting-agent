@@ -12,9 +12,9 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-import collect
-from comment_links import link, link_references, linkify, quiet_mentions
-from common import CONTROL_REPO, canonical_json
+from pipeline import collect
+from pipeline.comment_links import link, link_references, linkify, quiet_mentions
+from pipeline.common import CONTROL_REPO, canonical_json
 from scripts.plan_gate import validate
 
 

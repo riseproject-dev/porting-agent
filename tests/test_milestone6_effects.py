@@ -8,8 +8,7 @@ from pathlib import Path
 
 import yaml
 
-import provisioning
-import publisher
+from pipeline import provisioning, publisher
 from scripts import fork_push
 
 ROOT = Path(__file__).parents[1]
@@ -139,13 +138,13 @@ class TestPublicationAndPRContracts(unittest.TestCase):
     def test_destination_writes_have_no_policy_switch(self):
         """A patch task always writes the provisioned fork: the policy has no
         switch that defers destination writes, and no module reads one."""
-        import schemas
-        from common import load_policy
+        from pipeline import schemas
+        from pipeline.common import load_policy
         current = load_policy()
         self.assertNotIn("destination_writes", current)
         with self.assertRaises(schemas.SchemaError):
             schemas.validate("policy", dict(current, destination_writes=False))
-        for module in ROOT.glob("*.py"):
+        for module in (*ROOT.glob("pipeline/**/*.py"), *ROOT.glob("scripts/*.py")):
             with self.subTest(module=module.name):
                 self.assertNotIn("destination_writes", module.read_text())
 
@@ -168,7 +167,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
         upstream branch: the reconcile step of the controller makes the
         call (`effects.run`), so there is nothing to launch and no receipt
         to collect."""
-        from controller import dev_pr, effects
+        from pipeline import dev_pr, effects
 
         for removed in ("dev-pr.yml", "handoff.yml", "provision.yml", "publish-retry.yml"):
             self.assertFalse((WORKFLOWS / removed).exists(), removed)

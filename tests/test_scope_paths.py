@@ -16,10 +16,13 @@ from __future__ import annotations
 import json
 import unittest
 
-import common
-import schemas
-from common import SCOPE_PATH_MAX_LENGTH, SCOPE_PATHS_MAX, validate_scope_paths, widen_scope
-from controller import reconcile
+from pipeline import common, reconcile, schemas
+from pipeline.common import (
+    SCOPE_PATH_MAX_LENGTH,
+    SCOPE_PATHS_MAX,
+    validate_scope_paths,
+    widen_scope,
+)
 from tests import helpers
 from tests.test_development_table import NOW, POLICY, publication
 from tests.test_development_table import running as _running

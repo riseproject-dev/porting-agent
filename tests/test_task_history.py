@@ -11,13 +11,8 @@ from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-import collect
-import isolation
-import state
-import task_build
-import task_history
-import tasks
-from common import canonical_json
+from pipeline import collect, isolation, state, task_build, task_history, tasks
+from pipeline.common import canonical_json
 from scripts import task_file
 from tests import test_development_table as dev
 from tests.helpers import NOW, SHA_A, SHA_B, ci_record, contribution, policy
@@ -273,14 +268,14 @@ class TestBuild(unittest.TestCase):
     def test_every_history_is_validated_against_its_schema(self):
         doc = task_history.document(record(), WORK, self.evidence())
         doc["conversation"][0]["unknown"] = 1
-        with mock.patch("task_history.document", return_value=doc):
+        with mock.patch("pipeline.task_history.document", return_value=doc):
             with self.assertRaises(Exception):
                 task_history.build(record(), WORK, self.evidence(), policy=POLICY, now=NOW)
 
     def test_a_record_that_still_matches_after_redaction_raises(self):
         evidence = {"report-1": report_evidence("report-1", at="2026-11-20T10:00:00+00:00")}
-        with mock.patch("worker_report.redact_tree", side_effect=lambda value: value), \
-                mock.patch("task_history.document",
+        with mock.patch("pipeline.worker_report.redact_tree", side_effect=lambda value: value), \
+                mock.patch("pipeline.task_history.document",
                            return_value=dict(task_history.document(record(), WORK, evidence),
                                              notice="AKIA" + "B" * 16)):
             with self.assertRaises(ValueError):
@@ -328,7 +323,7 @@ def _sha(i):
 
 
 def engine_state(record):
-    import engine
+    from pipeline import engine
     return engine.state_key(record)
 
 
@@ -358,7 +353,7 @@ class TestTick(unittest.TestCase):
         self.assertEqual(again.report["work_history"], [])
 
     def test_a_failed_conversation_read_defers_only_the_history(self):
-        with mock.patch("conversation.read", side_effect=collect.CollectError("HTTP 502")):
+        with mock.patch("pipeline.conversation.read", side_effect=collect.CollectError("HTTP 502")):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         # The allocation is committed; the history is not, and the report
         # says why.
@@ -377,7 +372,7 @@ class TestTick(unittest.TestCase):
         def read(api, cid, known, *, policy, now, final=None):
             finals.append(final)
             return [], {"unread": 1, "deferred": 0}
-        with mock.patch("ci_logs.collect_new", side_effect=read):
+        with mock.patch("pipeline.ci_logs.collect_new", side_effect=read):
             for minutes in (0, 61):
                 out = dev.tick(rec, verdict="failed", evidence=evidence,
                                now=dev.T + timedelta(minutes=minutes))
@@ -393,7 +388,7 @@ class TestTick(unittest.TestCase):
         self.assertEqual(finals, [None, rec["last_ci_evidence_id"]])
 
     def test_an_unexpected_error_pauses_the_contribution(self):
-        with mock.patch("task_history.build", side_effect=RuntimeError("boom")):
+        with mock.patch("pipeline.task_history.build", side_effect=RuntimeError("boom")):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         self.assertEqual(dev.kinds(out), ["pause_on_processing_error"])
         self.assertEqual(out.report["processing_errors"][0]["step"], "work_history")
@@ -407,7 +402,7 @@ class TestTick(unittest.TestCase):
     def test_the_conversation_is_recorded_on_every_tick_and_read_once(self):
         collected = self.collected([steer(5, "Please keep the QEMU topology.",
                                           at="2026-11-22T00:00:00Z")])
-        with mock.patch("conversation.read", return_value=collected) as read:
+        with mock.patch("pipeline.conversation.read", return_value=collected) as read:
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         # One read serves the ledger and the history of the same tick.
         read.assert_called_once()
@@ -426,13 +421,13 @@ class TestTick(unittest.TestCase):
         # A tick that reads nothing new records nothing.
         evidence = dict(self.evidence(), **{e["evidence_id"]: e for k, e in out.staged
                                             if k == "evidence"})
-        with mock.patch("conversation.read", return_value=collected):
+        with mock.patch("pipeline.conversation.read", return_value=collected):
             again = dev.tick(rec, evidence=evidence)
         self.assertFalse([e for k, e in again.staged if k == "evidence"
                           and e["kind"] == "conversation"])
 
     def test_a_terminal_contribution_is_not_read(self):
-        with mock.patch("conversation.read") as read:
+        with mock.patch("pipeline.conversation.read") as read:
             dev.tick(dict(dev.record("waiting_ci"), phase="closed", activity="none"),
                      observe=True)
         read.assert_not_called()
@@ -440,7 +435,7 @@ class TestTick(unittest.TestCase):
     def test_many_items_are_recorded_in_one_record(self):
         many = [steer(i, "z" * 150, at=f"2026-11-{1 + i // 24:02d}T{i % 24:02d}:00:00Z")
                 for i in range(1, 450)]
-        with mock.patch("conversation.read", return_value=self.collected(many)):
+        with mock.patch("pipeline.conversation.read", return_value=self.collected(many)):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         [ledger] = [e for k, e in out.staged
                     if k == "evidence" and e["kind"] == "conversation"]
@@ -470,7 +465,7 @@ class TestTick(unittest.TestCase):
                                               "no HTTP answer: GET y: timed out"})
         rec, evidence = dev.record("waiting_ci"), self.evidence()
         runs = []
-        with mock.patch("conversation.read", side_effect=read):
+        with mock.patch("pipeline.conversation.read", side_effect=read):
             for minutes in (0, 10, 20, 30, 45, 61):
                 now = dev.T + timedelta(minutes=minutes)
                 # The run of the task is not launched while its history is missing.
@@ -512,7 +507,7 @@ class TestTick(unittest.TestCase):
         # launch the run of the task; the next tick, which finds them
         # committed, does.
         self.assertEqual(out.report["task_launches"], [])
-        with mock.patch("conversation.read", side_effect=read):
+        with mock.patch("pipeline.conversation.read", side_effect=read):
             after = dev.tick(rec, verdict="failed", evidence=evidence,
                              now=dev.T + timedelta(minutes=62), runs=list(runs))
         self.assertEqual([item["task_id"] for item in after.report["task_launches"]],
@@ -522,7 +517,7 @@ class TestTick(unittest.TestCase):
 
     def test_an_unreadable_conversation_list_does_not_hold_the_task(self):
         collected = self.collected([], unreadable=["development_pr/reviews"])
-        with mock.patch("conversation.read", return_value=collected):
+        with mock.patch("pipeline.conversation.read", return_value=collected):
             out = dev.tick(dev.record("waiting_ci"), verdict="failed", evidence=self.evidence())
         self.assertEqual(dev.kinds(out), ["record_ci_failure", "request_repair"])
         [history] = [e for k, e in out.staged if k == "evidence" and e["kind"] == "work_history"]

@@ -13,10 +13,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-import isolation
-import schemas
-import state
-import worker_report
+from pipeline import isolation, schemas, state, worker_report
 from scripts import artifact, submission, worker_gate
 
 HISTORY = "e" * 64
@@ -116,7 +113,7 @@ class TestCheck(unittest.TestCase):
         self.assertIsNone(worker_report.check(task(history=False), nested))
 
     def test_the_controller_loader_keeps_the_bytes_of_the_report(self):
-        from controller import reconcile
+        from pipeline import reconcile
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root) / "9001"
             directory.mkdir()
@@ -225,7 +222,7 @@ class TestGates(unittest.TestCase):
 
 class TestRecovery(unittest.TestCase):
     def test_the_recovery_gate_reads_the_report_of_the_run(self):
-        from controller import worker_recovery
+        from pipeline import worker_recovery
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root)
             (directory / "record.json").write_text("{}")

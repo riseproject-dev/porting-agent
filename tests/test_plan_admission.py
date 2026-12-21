@@ -15,14 +15,16 @@ import itertools
 import unittest
 from datetime import datetime
 
-import collect
-import commands
-import engine
-import lifecycle
-import schemas
-import status_ledger
-import tasks
-from controller import reconcile
+from pipeline import (
+    collect,
+    commands,
+    engine,
+    lifecycle,
+    reconcile,
+    schemas,
+    status_ledger,
+    tasks,
+)
 from tests.helpers import NOW, SHA_A, SHA_C, apply_command, contribution, plan, policy, task_node
 
 POLICY = policy(read_only=False)

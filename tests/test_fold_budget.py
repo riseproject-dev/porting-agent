@@ -9,8 +9,8 @@ import copy
 import unittest
 from datetime import datetime, timezone
 
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import reconcile
+from pipeline.steps import decide as controller
 from tests.helpers import contribution, policy
 from tests.test_plan_gate import plan
 

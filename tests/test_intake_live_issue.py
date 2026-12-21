@@ -9,10 +9,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import canary
-import intake
-import state
-from controller import reconcile
+from pipeline import canary, intake, reconcile, state
 from tests.helpers import NOW, OWNER, SHA_C, STRANGER, policy
 
 ROOT = Path(__file__).parents[1]

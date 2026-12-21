@@ -8,18 +8,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import migrate
-import state
-import state_commit
-from common import canonical_json
-from controller import tick
-from controller.options import TickOptions
+from pipeline import migrate, state, state_commit, tick
+from pipeline.common import canonical_json
+from pipeline.options import TickOptions
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
 # A one-shot migration that parks nothing and pauses every record.
 MIGRATION = '''
 import json
-import state
+from pipeline import state
 
 
 def migrate(root, policy, *, now, run=None):
@@ -194,7 +191,7 @@ class TestOneShotMigrations(unittest.TestCase):
         self.commit({})
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(state.main(["validate", str(self.repo)]), 1)
-        restore = ("import state\n\n\ndef migrate(root, policy, *, now, run=None):\n"
+        restore = ("from pipeline import state\n\n\ndef migrate(root, policy, *, now, run=None):\n"
                    "    store = state.StateStore(root, policy, run=run)\n"
                    "    for rel, record in state._read_kind(root, \"contributions\"):\n"
                    "        store.stage(\"contributions\", dict(record, paused_reason=None))\n"

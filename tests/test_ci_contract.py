@@ -18,12 +18,7 @@ import json
 import unittest
 from pathlib import Path
 
-import ci_evidence
-import collect
-import commands
-import engine
-import lifecycle
-from controller import observe_ci
+from pipeline import ci_evidence, collect, commands, engine, lifecycle, observe_ci
 from tests.helpers import apply_command
 from tests.test_development_table import POLICY, T, final, kinds, tick
 

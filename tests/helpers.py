@@ -12,9 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import collect
-import lifecycle
-from common import load_policy
+from pipeline import collect, lifecycle
+from pipeline.common import load_policy
 
 # The list reads of ``conversation.read``: the comments and the timeline of
 # the tracking issue and of each pull request, and the reviews and inline
@@ -69,7 +68,7 @@ def committed_history(record: dict, policy_: dict | None = None) -> dict[str, di
     """The committed ``work_history`` and ``task`` evidence of the record's
     requested task, by evidence id, recorded when the task was requested:
     what the tick that allocated it committed with it."""
-    import task_history
+    from pipeline import task_history
     from scripts import task_file
     aw = record["active_task"]
     history = task_history.build(record, aw, {}, policy=policy_ or policy(),
@@ -97,7 +96,7 @@ def holding_task(record: dict, task: str = "development_repair") -> tuple[dict, 
     revision, and the task identity a publication of that task names
     (``lifecycle.publication_check``'s ``expected_generation`` and
     ``task_key``)."""
-    import tasks
+    from pipeline import tasks
     generation = int(record.get("generation", 0))
     key = tasks.task_key(record["contribution_id"], generation, record["revision"], task)
     held = dict(record, active_task={
@@ -240,8 +239,8 @@ class Taken:
 
 def taken(record: dict, outcome) -> Taken:
     """The test view of an outcome of the engine or of a command."""
-    import engine
-    from controller.steps import decide as controller
+    from pipeline import engine
+    from pipeline.steps import decide as controller
 
     if isinstance(outcome, engine.Applied):
         return Taken(outcome.record, True, None, outcome.event, outcome.verb, outcome.charged,
@@ -254,7 +253,7 @@ def taken(record: dict, outcome) -> Taken:
 
 def take(record: dict, verb: str, **kwargs) -> Taken:
     """``engine.try_apply_transition``, read as a test reads it."""
-    import engine
+    from pipeline import engine
 
     return taken(record, engine.try_apply_transition(record, verb, **kwargs))
 
@@ -262,7 +261,7 @@ def take(record: dict, verb: str, **kwargs) -> Taken:
 def refusal(record: dict, verb: str, **kwargs) -> str | None:
     """Why the guards of ``verb`` do not hold, or ``None`` (the effects,
     and the values they need, are not evaluated)."""
-    import engine
+    from pipeline import engine
 
     found = engine.row_admitted(record, verb, **kwargs)
     return found.detail if found else None
@@ -270,7 +269,7 @@ def refusal(record: dict, verb: str, **kwargs) -> str | None:
 
 def command(record: dict, cmd, *, command_id: str = "c", **kwargs) -> Taken:
     """``engine.try_apply_command``, read as a test reads it."""
-    import engine
+    from pipeline import engine
 
     return taken(record, engine.try_apply_command(record, cmd, cause_id=command_id, **kwargs))
 
@@ -278,7 +277,7 @@ def command(record: dict, cmd, *, command_id: str = "c", **kwargs) -> Taken:
 def resolve_command(record: dict, cmd, **kwargs) -> tuple[str | None, str | None]:
     """The one verb a command takes now by its guards, or the reasons none
     does (``engine.row_admitted`` over ``engine.command_verbs``)."""
-    import engine
+    from pipeline import engine
 
     verbs = engine.command_verbs(record, cmd)
     if not verbs:
@@ -298,7 +297,7 @@ def apply_command(record, cmd, *, command_id="c", actor=OWNER, now=NOW, policy_=
                   operations=None, upstream_pr=None):
     """A command applied as the controller applies it: through the engine
     where the table defines it, through the compatibility layer otherwise."""
-    from controller.steps import decide as controller
+    from pipeline.steps import decide as controller
 
     receipt = {"command_id": command_id, "actor": dict(actor)}
     return taken(record, controller.apply_command(record, cmd, receipt,
@@ -363,7 +362,7 @@ def accepted_loop(testcase) -> Path:
     another step of the publication (``fork_push.preflight``)."""
     from unittest import mock
 
-    testcase.enterContext(mock.patch("worker_report.check_path", return_value={"review_loop": {}}))
+    testcase.enterContext(mock.patch("pipeline.worker_report.check_path", return_value={"review_loop": {}}))
     testcase.enterContext(mock.patch("scripts.review_loop.check"))
     return Path("report.json")
 
@@ -381,7 +380,7 @@ def task_node(request: dict, record: dict, *, allowed_paths: list[str],
               context: dict | None = None) -> dict:
     """The task a run of ``request`` resolves (``tasks.task_data``, as the
     task file holds it) and the workflow that runs it."""
-    import tasks
+    from pipeline import tasks
     return {"payload": tasks.task_data(request, record, allowed_paths=allowed_paths,
                                        context=context),
             "workflow": tasks.workflow_for(request["task"])}

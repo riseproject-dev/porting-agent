@@ -18,9 +18,7 @@ from pathlib import Path
 
 import yaml
 
-import collect
-import handoff
-import provisioning
+from pipeline import collect, handoff, provisioning
 
 FIXTURE = Path(__file__).parent / "fixtures" / "workflows" / "resvg-py-CI.yaml"
 TESTPYPI = "    environment: testpypi\n    permissions:\n      id-token: write\n"

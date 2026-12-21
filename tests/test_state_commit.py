@@ -7,8 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import state
-import state_commit
+from pipeline import state, state_commit
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
 
@@ -127,7 +126,7 @@ class TestRecordsFromCheckout(unittest.TestCase):
             rec = contribution()
             path = state.record_path("contributions", rec)
             commit_files(repo, {"README.md": "x\n"})
-            from common import canonical_json
+            from pipeline.common import canonical_json
             (repo / path).parent.mkdir(parents=True)
             (repo / path).write_text(canonical_json(rec))
             (repo / "README.md").write_text("changed\n")    # outside state: ignored

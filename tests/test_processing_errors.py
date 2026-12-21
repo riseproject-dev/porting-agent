@@ -31,18 +31,21 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import collect
-import engine
-import isolation
-import lifecycle
-import state
-import status_ledger
-from common import canonical_json
-from controller import observe_ci, reconcile
-from controller import report as report_module
-from controller import tick as tick_module
-from controller.options import TickOptions
-from controller.steps import decide as controller
+from pipeline import (
+    collect,
+    engine,
+    isolation,
+    lifecycle,
+    observe_ci,
+    reconcile,
+    state,
+    status_ledger,
+)
+from pipeline import report as report_module
+from pipeline import tick as tick_module
+from pipeline.common import canonical_json
+from pipeline.options import TickOptions
+from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import (
     NOW,
@@ -139,13 +142,13 @@ def tick(records, *, publications=(), comments=(), issues=(), observe=True, verd
     snapshot = reconcile.Snapshot({r["contribution_id"]: copy.deepcopy(r) for r in records},
                                   {}, {}, {})
     with contextlib.ExitStack() as stack:
-        stack.enter_context(mock.patch("controller.observe_ci.collect.branch_head",
+        stack.enter_context(mock.patch("pipeline.observe_ci.collect.branch_head",
                                        side_effect=head or branch_head()))
-        stack.enter_context(mock.patch("controller.observe_ci.collect.development_review_feedback",
+        stack.enter_context(mock.patch("pipeline.observe_ci.collect.development_review_feedback",
                                        return_value=None))
-        stack.enter_context(mock.patch("controller.observe_ci.collect.ci_snapshot",
+        stack.enter_context(mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                                        side_effect=lambda _a, repo, sha: ci(repo, sha, verdict)))
-        stack.enter_context(mock.patch("controller.observe_ci.collect.classify_interruptions",
+        stack.enter_context(mock.patch("pipeline.observe_ci.collect.classify_interruptions",
                                        side_effect=runner_loss()))
         for target, replacement in patches:
             stack.enter_context(mock.patch(target, side_effect=replacement))
@@ -217,7 +220,7 @@ class TestOneContributionErrors(unittest.TestCase):
         baseline = tick([a, b], publications=pubs, head=head)
         self.assertEqual(record_of(baseline, A)["activity"], "waiting_ci")
         output = tick([a, b], publications=pubs, head=head, patches=[
-            ("controller.reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
+            ("pipeline.reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
         self.assert_isolated(output, a, baseline, "publication")
         # The artifact is not marked as processed: the next tick reads it again.
         self.assertEqual(record_of(output, A)["processed_results"],
@@ -234,7 +237,7 @@ class TestOneContributionErrors(unittest.TestCase):
                 raise Boom("injected failure")
             return real(key, runs)
         baseline = tick([a, b])
-        output = tick([a, b], patches=[("controller.reconcile.task_run_of", task_run_of)])
+        output = tick([a, b], patches=[("pipeline.reconcile.task_run_of", task_run_of)])
         self.assert_isolated(output, a, baseline, "task_recovery")
         self.assertEqual(output.report["task_launches"], [])
         # The pause from `development.agent_running` leads to the state in
@@ -258,7 +261,7 @@ class TestOneContributionErrors(unittest.TestCase):
         self.assertIn("evidence", [kind for kind, _r in staged_for(baseline, A)])
         real_stage = only_for(A, lambda record, obs, out: REAL["_stage"](obs, out))
         output = tick([a, b], verdict="failed", patches=[
-            ("controller.observe_ci._stage", lambda obs, out: real_stage(out.record, obs, out))])
+            ("pipeline.observe_ci._stage", lambda obs, out: real_stage(out.record, obs, out))])
         self.assert_isolated(output, a, baseline, "observation")
 
     def test_task_selection(self):
@@ -268,7 +271,7 @@ class TestOneContributionErrors(unittest.TestCase):
         baseline = tick([a, b])
         self.assertEqual([e["contribution_id"] for e in baseline.report["requested_effects"]], [A])
         output = tick([a, b], patches=[
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
         self.assert_isolated(output, a, baseline, "task_selection")
         self.assertEqual(output.report["requested_effects"], [])
 
@@ -312,7 +315,7 @@ class TestOneContributionErrors(unittest.TestCase):
                       scope_coverage_complete=True)
         a, b = contribution(**fields), other(**fields)
         output = tick([a, b], patches=[
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
         self.assertEqual([e["contribution_id"] for e in output.report["requested_effects"]], [B])
         self.assertEqual(record_of(output, B)["activity"], "agent_running")
         self.assertEqual(kinds(output, A), [VERB])
@@ -331,7 +334,7 @@ class TestOneContributionErrors(unittest.TestCase):
                 self.assertEqual(applied.report["requested_effects"], [])
                 baseline = tick([a, b])
                 output = tick([a, b], comments=comments, patches=[
-                    ("controller.steps.decide.apply_command", only_for(A, REAL["apply_command"]))])
+                    ("pipeline.steps.decide.apply_command", only_for(A, REAL["apply_command"]))])
                 self.assert_isolated(output, a, baseline, "command")
                 self.assertEqual(output.report["requested_effects"], [])
                 self.assertEqual([r for kind, r in output.staged if kind == "commands"], [])
@@ -399,7 +402,7 @@ class TestPipelineFailures(unittest.TestCase):
         with self.assertRaises(isolation.TickFailure):
             tick([a, other_waiting()], publications=[publication(a, "published")],
                  head=branch_head(FORK_B),
-                 patches=[("controller.reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
+                 patches=[("pipeline.reconcile.apply_publication", only_for(A, REAL["apply_publication"]))])
 
     def test_error_outside_any_contribution_stops_the_tick(self):
         a, b = waiting(), other_waiting()
@@ -408,13 +411,13 @@ class TestPipelineFailures(unittest.TestCase):
             raise Boom("command intake failed")
         with self.assertRaises(Boom):
             tick([a, b], comments=[comment("/upstreaming pause", 12)],
-                 patches=[("controller.steps.decide.intake.accept_command", refuse)])
+                 patches=[("pipeline.steps.decide.intake.accept_command", refuse)])
         with self.assertRaises(Boom):
-            tick([a, b], patches=[("controller.reconcile.observe_ci.dedupe", refuse)])
+            tick([a, b], patches=[("pipeline.reconcile.observe_ci.dedupe", refuse)])
         # A command on an issue that tracks no contribution belongs to none.
         with self.assertRaises(Boom):
             tick([a, b], comments=[comment("/upstreaming pause", 99)],
-                 patches=[("controller.steps.decide._apply", lambda *_a, **_k: (_ for _ in ()).throw(Boom()))])
+                 patches=[("pipeline.steps.decide._apply", lambda *_a, **_k: (_ for _ in ()).throw(Boom()))])
 
     def test_a_pause_that_cannot_be_applied_stops_the_tick(self):
         a, b = waiting(), other_waiting()
@@ -423,7 +426,7 @@ class TestPipelineFailures(unittest.TestCase):
             raise lifecycle.TransitionError("the verb does not apply")
         with self.assertRaises(isolation.TickFailure) as raised:
             tick([a, b], head=branch_head(FORK_A),
-                 patches=[("controller.reconcile.pause_on_processing_error", refuse)])
+                 patches=[("pipeline.reconcile.pause_on_processing_error", refuse)])
         self.assertIn(f"{VERB} could not be applied to {A}", str(raised.exception))
         self.assertIn("the verb does not apply", str(raised.exception))
 
@@ -444,7 +447,7 @@ class TestReportPauses(unittest.TestCase):
     paused Result is read again once, as a late Result."""
 
     def test_two_report_errors_in_one_tick_pause_both_and_stop_nothing(self):
-        import worker_report
+        from pipeline import worker_report
 
         a = contribution(activity="agent_running", active_task=dict(WORK))
         b = other(activity="agent_running", active_task=dict(WORK, dedupe_key=f"{B}@0:x"))
@@ -457,7 +460,7 @@ class TestReportPauses(unittest.TestCase):
                                                     "revision": b["revision"],
                                                     "generation": 0,
                                                     "dedupe_key": f"{B}@0:x"})],
-                   patches=[("controller.reconcile.apply_publication", refuse)])
+                   patches=[("pipeline.reconcile.apply_publication", refuse)])
         self.assertEqual(kinds(out, A), [VERB])
         self.assertEqual(kinds(out, B), [VERB])
         self.assertTrue(all(isinstance(f, isolation.ContributionPause) for f in out.failures))
@@ -468,14 +471,14 @@ class TestReportPauses(unittest.TestCase):
             self.assertIn("is lost", paused["paused_reason"])
 
     def test_the_paused_result_is_read_once_more_as_a_late_result(self):
-        import worker_report
+        from pipeline import worker_report
 
         a = contribution(activity="agent_running", active_task=dict(WORK))
         pub = publication(a, "published", artifact_id=7)
 
         def refuse(*_args, **_kwargs):
             raise worker_report.ReportError("the report is lost")
-        first = tick([a], publications=[pub], patches=[("controller.reconcile.apply_publication", refuse)])
+        first = tick([a], publications=[pub], patches=[("pipeline.reconcile.apply_publication", refuse)])
         paused = record_of(first, A)
         second = tick([paused], publications=[pub])
         self.assertEqual(kinds(second, A), ["record_late_effect"])
@@ -507,7 +510,7 @@ class TestExpectedRejections(unittest.TestCase):
         a, b = waiting(), other_waiting()
         refused = engine.CommandRefused("invalid upstream target branch")
         output = tick([a, b], comments=[comment("/upstreaming pause", 12)], patches=[
-            ("controller.steps.decide.apply_command", only_for(A, REAL["apply_command"], refused))])
+            ("pipeline.steps.decide.apply_command", only_for(A, REAL["apply_command"], refused))])
         self.assert_not_isolated(output)
         receipt = [r for kind, r in output.staged if kind == "commands"][0]
         self.assertEqual((receipt["result"], receipt["reason"]),
@@ -518,7 +521,7 @@ class TestExpectedRejections(unittest.TestCase):
         a, b = waiting(), other_waiting()
         bug = lifecycle.TransitionError("a row that cannot be taken")
         output = tick([a, b], comments=[comment("/upstreaming pause", 12)], patches=[
-            ("controller.steps.decide.apply_command", only_for(A, REAL["apply_command"], bug))])
+            ("pipeline.steps.decide.apply_command", only_for(A, REAL["apply_command"], bug))])
         self.assertEqual([e["contribution"] for e in output.report["processing_errors"]], [A])
         self.assertTrue((record_of(output, A) or a)["paused"])
 
@@ -567,7 +570,7 @@ class TestCollectorFailure(unittest.TestCase):
         self.assertEqual(output.staged, [])
         self.assertEqual({s["contribution"] for s in output.report["skipped_contributions"]}, {A, B})
         output = tick([a, b], head=branch_head(FORK_B, collect.CollectError("HTTP 503")), patches=[
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
         self.assertEqual(kinds(output, A), [VERB])
         self.assertEqual(staged_for(output, B), [])
 
@@ -714,8 +717,8 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
         stopped = take(a, VERB, policy=POLICY, now=ISO, cause_id="1", facts={"processing_error"},
                        values={"paused_reason": "processing_error: Boom", "paused_at_commit": V1}
                        ).record
-        failing = [("controller.steps.decide._actionable", only_for(A, REAL["_actionable"])),
-                   ("controller.reconcile._restop_steps", Boom("the resume failed"))]
+        failing = [("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"])),
+                   ("pipeline.reconcile._restop_steps", Boom("the resume failed"))]
         first = tick([stopped, b], patches=failing, pipeline=V2)
         decision = first.report["processing_errors"][0]["decision"]
         self.assertIn("the automatic resume of the earlier stop failed: Boom: the resume failed",
@@ -735,8 +738,8 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
             calls.append(kwargs["version"])
             return []
         again = tick([attempted, b], pipeline=V2, patches=[
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"])),
-            ("controller.reconcile._restop_steps", counted)])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"])),
+            ("pipeline.reconcile._restop_steps", counted)])
         self.assertEqual(staged_for(again, A), [])
         self.assertNotIn("the automatic resume", again.report["processing_errors"][0]["decision"])
         later = tick([attempted, b], pipeline=V3, patches=failing)
@@ -746,7 +749,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
         a = waiting(paused=True, paused_at=NOW, paused_by="human", paused_reason="hold")
         b = other_waiting()
         resume = [comment("/upstreaming resume revision=0 reason=go", 12)]
-        failing = [("controller.steps.decide.apply_command", only_for(A, REAL["apply_command"]))]
+        failing = [("pipeline.steps.decide.apply_command", only_for(A, REAL["apply_command"]))]
         output = tick([a, b], comments=resume, patches=failing)
         # No event, no receipt, and so no post on the tracking issue: only
         # the tick report and its alert.
@@ -778,7 +781,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
                                       run_id="4242", publications=[], issues=[issue()],
                                       acceptances={77: OWNER["id"]}, observe=False,
                                       upstream_snapshots=snapshots)
-        output = run([("controller.steps.decide._actionable", only_for(cid, REAL["_actionable"]))])
+        output = run([("pipeline.steps.decide._actionable", only_for(cid, REAL["_actionable"]))])
         self.assertEqual(staged_for(output, cid), [])
         self.assertEqual(output.report["processing_errors"][0]["decision"],
                          "not paused: no committed record")
@@ -794,7 +797,7 @@ class TestRepeatedErrorAndResume(unittest.TestCase):
     def test_terminal_contribution_is_not_paused(self):
         a = contribution(phase="closed", activity="idle", terminal_reason="abandoned")
         output = tick([a, other_waiting()], patches=[
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
         self.assertEqual(staged_for(output, A), [])
         self.assertIn("contribution is terminal", output.report["processing_errors"][0]["decision"])
 
@@ -909,7 +912,7 @@ class TestReconcileCommand(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             stack.enter_context(contextlib.redirect_stderr(stderr))
             stack.enter_context(contextlib.redirect_stdout(self.stdout))
-            stack.enter_context(mock.patch("controller.tick.load_policy", return_value=POLICY))
+            stack.enter_context(mock.patch("pipeline.tick.load_policy", return_value=POLICY))
             stack.enter_context(mock.patch.dict("os.environ", {"GITHUB_RUN_ID": "4242"}))
             for target, replacement in patches:
                 stack.enter_context(mock.patch(target, side_effect=replacement))
@@ -922,7 +925,7 @@ class TestReconcileCommand(unittest.TestCase):
     def test_only_the_pause_of_the_errored_contribution_is_written(self):
         before = self.files()
         result, report, stderr = self.run_reconcile([
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
         self.assertEqual(result, 0)
         self.assertEqual(sorted(report["written"]), [
             ".state/contributions/example--proj--12.json",
@@ -955,7 +958,7 @@ class TestReconcileCommand(unittest.TestCase):
             "injected failure; paused by the controller"])
         # The next tick, with the error still there, writes nothing for it.
         result, report, _stderr = self.run_reconcile([
-            ("controller.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
+            ("pipeline.steps.decide._actionable", only_for(A, REAL["_actionable"]))])
         self.assertEqual(result, 0)
         self.assertEqual([p for p in report["written"] if "example--proj--12" in p], [])
         self.assertEqual(len(report["controller"]["alerts"]), 1)
@@ -967,7 +970,7 @@ class TestReconcileCommand(unittest.TestCase):
 
         def fail(_record):
             raise Boom("injected failure")
-        result, report, stderr = self.run_reconcile([("controller.steps.decide._actionable", fail)])
+        result, report, stderr = self.run_reconcile([("pipeline.steps.decide._actionable", fail)])
         self.assertEqual(result, 1)
         self.assertIsNone(report)
         self.assertIn("reconciliation stopped: processing failed for more than one contribution",
@@ -978,7 +981,7 @@ class TestReconcileCommand(unittest.TestCase):
         before = self.files()
         # The staging boundary refuses a record: nothing at all is written.
         result, report, _stderr = self.run_reconcile([
-            ("state.StateStore.stage", lambda *_a, **_k: (_ for _ in ()).throw(
+            ("pipeline.state.StateStore.stage", lambda *_a, **_k: (_ for _ in ()).throw(
                 state.StateError("refused")))])
         self.assertIsInstance(result, state.StateError)
         self.assertIsNone(report)
@@ -993,7 +996,7 @@ class TestReconcileCommand(unittest.TestCase):
     def test_policy_error_stops_the_tick(self):
         before = self.files()
         result, report, _stderr = self.run_reconcile([
-            ("controller.tick.load_policy", lambda: (_ for _ in ()).throw(Boom("no policy")))])
+            ("pipeline.tick.load_policy", lambda: (_ for _ in ()).throw(Boom("no policy")))])
         self.assertIsInstance(result, Boom)
         self.assertEqual((report, self.files()), (None, before))
 
@@ -1026,7 +1029,7 @@ class TestProcessingErrorAnnotations(unittest.TestCase):
 class TestObserveStandsAlone(unittest.TestCase):
     def test_observe_attributes_an_error_to_the_contribution(self):
         a, b = waiting(), other_waiting()
-        with mock.patch("controller.observe_ci.collect.branch_head", side_effect=branch_head(FORK_B)), \
+        with mock.patch("pipeline.observe_ci.collect.branch_head", side_effect=branch_head(FORK_B)), \
                 self.assertRaises(isolation.ProcessingError) as raised:
             observe_ci.observe(object(), contributions={A: a, B: b}, contracts={},
                                policy=POLICY, now=ISO, skip=frozenset({A}))

@@ -24,12 +24,7 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import collect
-import commands
-import engine
-import lifecycle
-import schemas
-from controller import reconcile
+from pipeline import collect, commands, engine, lifecycle, reconcile, schemas
 from tests import helpers
 from tests.helpers import NOW, OWNER, SHA_A, SHA_B, apply_command, contribution, policy
 
@@ -127,13 +122,13 @@ def tick(record, publications=(), *, observe=False, verdict="pending", head=SHA_
                 "merged": False, "merged_at": None, "merge_commit_sha": None, "base_ref": "main",
                 "base_repository_id": 1, "head_ref": "riscv64", "head_sha": head,
                 "head_repository_id": 2}
-    with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
-            mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=feedback), \
-            mock.patch("controller.observe_ci.collect.upstream_review_feedback", return_value=feedback), \
-            mock.patch("controller.observe_ci.collect.upstream_pull", return_value=upstream), \
-            mock.patch("controller.observe_ci.collect.pypi_project", return_value=None), \
-            mock.patch("controller.observe_ci.collect.github_releases", return_value=[]), \
-            mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, verdict)), \
+    with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+            mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=feedback), \
+            mock.patch("pipeline.observe_ci.collect.upstream_review_feedback", return_value=feedback), \
+            mock.patch("pipeline.observe_ci.collect.upstream_pull", return_value=upstream), \
+            mock.patch("pipeline.observe_ci.collect.pypi_project", return_value=None), \
+            mock.patch("pipeline.observe_ci.collect.github_releases", return_value=[]), \
+            mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=ci_snapshot(head, verdict)), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(helpers.NoReadApi() if observe else None, snapshot,
                               policy=policy if slots else helpers.without_slots(policy), now=now,
@@ -529,14 +524,14 @@ class TestNoReachableRecordStopsTheTick(unittest.TestCase):
 
     # One function of every step of the tick that works on one contribution.
     INJECTIONS = {
-        "publication": "controller.reconcile.apply_publication",
-        "late_result": "controller.reconcile.engine.record_late_effect",
-        "task_recovery": "controller.reconcile.task_run_of",
-        "observed_head": "controller.observe_ci.collect.branch_head",
-        "observed_ci": "controller.observe_ci.collect.evaluate_snapshot",
-        "command": "controller.steps.decide.authorize_followup",
-        "table_command": "controller.steps.decide._apply_table_command",
-        "task_selection": "controller.steps.decide._actionable",
+        "publication": "pipeline.reconcile.apply_publication",
+        "late_result": "pipeline.reconcile.engine.record_late_effect",
+        "task_recovery": "pipeline.reconcile.task_run_of",
+        "observed_head": "pipeline.observe_ci.collect.branch_head",
+        "observed_ci": "pipeline.observe_ci.collect.evaluate_snapshot",
+        "command": "pipeline.steps.decide.authorize_followup",
+        "table_command": "pipeline.steps.decide._apply_table_command",
+        "task_selection": "pipeline.steps.decide._actionable",
     }
 
     def test_an_injected_error_in_any_step_never_stops_the_tick(self):

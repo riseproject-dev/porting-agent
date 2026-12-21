@@ -11,12 +11,10 @@ import json
 import re
 from pathlib import Path
 
-import commit_rules
-import schemas
-import worker_report
-from common import DEBUG_WORKFLOW_GLOBS, validate_scope_paths
+from pipeline import commit_rules, schemas, worker_report
+from pipeline.common import DEBUG_WORKFLOW_GLOBS, validate_scope_paths
+from pipeline.tasks import WRITE_TASKS
 from scripts import review_loop, review_response
-from tasks import WRITE_TASKS
 
 MAX_MBOX_BYTES = 4 * 1024 * 1024
 # The bytes of the question the gate passes on (the evidence cleans and bounds it again).

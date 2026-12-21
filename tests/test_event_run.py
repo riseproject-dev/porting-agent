@@ -6,8 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import schemas
-import state
+from pipeline import schemas, state
 from tests.helpers import policy
 
 EVENT = {"schema_version": 1, "contribution_id": "example--bravo/1", "sequence": 0,

@@ -61,10 +61,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-import commit_rules
-import publisher
-import schemas
-import worker_report
+from pipeline import commit_rules, publisher, schemas, worker_report
 from scripts import fork_push, review_loop
 
 REWRITE = "submission_rewrite"
@@ -135,7 +132,7 @@ def reconstruct(work: Path, *, fork: str, upstream: str, base: str, approved: st
     commits, the tree of the approved head, and the publisher's problems.
     Raises ``CheckError`` when a commit cannot be fetched and
     ``fork_push.PushRejected`` when the series does not apply."""
-    import handoff
+    from pipeline import handoff
 
     if len(commit_rules.mbox_starts(mbox)) > MAX_COMMITS:
         raise fork_push.PushRejected(f"the series has more than {MAX_COMMITS} commits")

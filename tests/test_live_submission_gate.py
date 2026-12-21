@@ -16,11 +16,8 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import collect
-import engine
-import lifecycle
-from controller import observe_ci, reconcile
-from controller.steps import decide as controller
+from pipeline import collect, engine, lifecycle, observe_ci, reconcile
+from pipeline.steps import decide as controller
 from tests import helpers
 from tests.helpers import OWNER, policy
 
@@ -66,9 +63,9 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
     def tick(self, record, *, comments=(), publications=(), snapshot=None, head=HEAD, feedback=None,
              slots=True):
         contributions = {"c": record}
-        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
-             mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=feedback), \
-             mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+             mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=feedback), \
+             mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot or self.passed()):
             return reconcile.tick(
                 helpers.NoReadApi(), reconcile.Snapshot(contributions, {}, {},
                                              {CI_EVIDENCE: load("evidence-ci.json")}),
@@ -357,7 +354,7 @@ class TestGateRecordUnderTheOrdinaryController(unittest.TestCase):
 
     def test_observation_leaves_other_handoff_states_alone(self):
         record = dict(gate_record(), activity="preparing", pending_human_action=None)
-        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": "c" * 40}):
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": "c" * 40}):
             observation = observe_ci.observe(object(), contributions={"c": record}, contracts={}, policy=policy(), now=NOW)
         self.assertEqual([kind for kind, _ in observation.staged], [])
         self.assertEqual(observation.report[0]["note"],

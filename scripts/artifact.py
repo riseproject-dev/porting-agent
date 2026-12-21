@@ -18,7 +18,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from common import repository_root
+from pipeline.common import repository_root
 
 ALLOWED = {"proposal.json": 256 * 1024, "patches.mbox": 4 * 1024 * 1024, "plan.json": 256 * 1024,
            "notes.md": 64 * 1024, "report.json": 32 * 1024,
@@ -69,7 +69,7 @@ def extract(zip_path: Path, out: Path) -> list[str]:
 
 def write_record(control_root: Path, task_path: Path, out: Path) -> None:
     """Copy the trusted contribution record named by the task from control state."""
-    from common import canonical_json, contribution_file_id
+    from pipeline.common import canonical_json, contribution_file_id
     task = json.loads(task_path.read_text())
     rec = control_root / ".state" / "contributions" / f"{contribution_file_id(task['contribution_id'])}.json"
     if not rec.is_file() or rec.is_symlink():

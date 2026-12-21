@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import lifecycle
+from pipeline import lifecycle
 from scripts import generate_doc
 
 FORK = "riseproject-upstreaming/bravo"
@@ -663,7 +663,7 @@ class TestEventLog(unittest.TestCase):
         self.assertNotIn('href="https://github.com/a/b', page)
 
     def test_the_event_that_starts_a_task_links_the_run_of_its_task_file(self):
-        import task_build
+        from pipeline import task_build
         rec = record()
 
         def task(key, kind, **over):

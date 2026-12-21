@@ -12,12 +12,8 @@ import urllib.error
 from datetime import datetime
 from pathlib import Path
 
-import collect
-import engine
-import lifecycle
-import provisioning
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import collect, engine, lifecycle, provisioning, reconcile
+from pipeline.steps import decide as controller
 from tests.helpers import (
     NOW,
     SHA_A,

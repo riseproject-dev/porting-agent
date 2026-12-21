@@ -9,12 +9,8 @@ import hashlib
 import unittest
 from unittest import mock
 
-import schemas
-import state
-import task_build
-import task_history
-import tasks
-from common import canonical_json
+from pipeline import schemas, state, task_build, task_history, tasks
+from pipeline.common import canonical_json
 from tests import live_widget as live
 from tests import test_development_table as dev
 from tests.helpers import policy
@@ -201,8 +197,8 @@ class TestTick(unittest.TestCase):
 
     def test_a_deferred_history_defers_the_task_file(self):
 
-        import collect
-        with mock.patch("conversation.read", side_effect=collect.CollectError("HTTP 502")):
+        from pipeline import collect
+        with mock.patch("pipeline.conversation.read", side_effect=collect.CollectError("HTTP 502")):
             out = self.allocate()
         self.assertFalse([e for k, e in out.staged if k == "evidence" and e["kind"] == "task"])
         [entry] = out.report["work_task"]

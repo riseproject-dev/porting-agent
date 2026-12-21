@@ -31,15 +31,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-import app_token
-import collect
-import engine
-import handoff
-import lifecycle
-import status_ledger
-from common import CONTROL_REPO
-from controller import effects, reconcile
-from controller.steps import decide as controller
+from pipeline import (
+    app_token,
+    collect,
+    effects,
+    engine,
+    handoff,
+    lifecycle,
+    reconcile,
+    status_ledger,
+)
+from pipeline.common import CONTROL_REPO
+from pipeline.steps import decide as controller
 from scripts import ci_rerun, submission
 from tests.helpers import OWNER, STRANGER, description, policy, refusal, steering_list, take
 from tests.test_live_submission_gate import (
@@ -299,14 +302,14 @@ class World:
         """The reads of the collector answered by the fake GitHub."""
         gh = self.gh
         stack = contextlib_stack(
-            mock.patch("collect.branch_head", gh.branch_head),
-            mock.patch("collect.compare_commits", gh.compare_commits),
-            mock.patch("collect.ci_snapshot", gh.ci_snapshot),
-            mock.patch("collect.upstream_pull_requests", gh.upstream_pull_requests),
-            mock.patch("collect.fork_pull_requests", gh.fork_pull_requests),
-            mock.patch("collect.development_review_feedback", return_value=None),
-            mock.patch("collect.upstream_review_feedback", return_value=None),
-            mock.patch("handoff.build_upstream_branch", self.build),
+            mock.patch("pipeline.collect.branch_head", gh.branch_head),
+            mock.patch("pipeline.collect.compare_commits", gh.compare_commits),
+            mock.patch("pipeline.collect.ci_snapshot", gh.ci_snapshot),
+            mock.patch("pipeline.collect.upstream_pull_requests", gh.upstream_pull_requests),
+            mock.patch("pipeline.collect.fork_pull_requests", gh.fork_pull_requests),
+            mock.patch("pipeline.collect.development_review_feedback", return_value=None),
+            mock.patch("pipeline.collect.upstream_review_feedback", return_value=None),
+            mock.patch("pipeline.handoff.build_upstream_branch", self.build),
             mock.patch.object(ci_rerun.Api, "mutate", lambda _api, method, path: gh.mutate(
                 method, path)))
         return stack
@@ -1395,7 +1398,7 @@ class TestCleanHeadCiDispatch(unittest.TestCase):
                 "    permissions:\n      contents: write\n"
                 "    steps:\n      - run: twine upload dist/*\n")
         self.assertTrue(handoff.workflow_dispatchable(text))
-        with mock.patch("provisioning.dispatch_problem", return_value="the job publish writes"):
+        with mock.patch("pipeline.provisioning.dispatch_problem", return_value="the job publish writes"):
             self.assertEqual(handoff.dispatch_refusal(text), "the job publish writes")
             out = self.go(self.Api(text), lambda *_a: self.fail("dispatched"))
         self.assertEqual(out, {"ci_dispatch": handoff.UNSUPPORTED, "ci_workflow": self.PATH,
@@ -3094,7 +3097,7 @@ class TestEffectRows(unittest.TestCase):
         for verb in ("confirm_clean_head", "require_branch_intervention",
                      "exhaust_github_failures", "expire_submission_rewrite",
                      "confirm_submission_package", "exhaust_github_failures"):
-            self.assertEqual(engine.PIPELINE_VERBS[verb], "controller.steps.decide", verb)
+            self.assertEqual(engine.PIPELINE_VERBS[verb], "pipeline.steps.decide", verb)
             self.assertIn(verb, controller.EFFECT_ROWS + controller.EFFECT_EXHAUSTIONS
                           + ("expire_submission_rewrite",))
         for verb in ("submit_upstream", "retract_submission", "accept_clean_head_ci",
@@ -3102,7 +3105,7 @@ class TestEffectRows(unittest.TestCase):
                      "accept_submission_rewrite", "reject_submission_rewrite"):
             self.assertIn(verb, engine.PIPELINE_VERBS)
         for verb in ("rerun_interrupted_ci", "exhaust_test_reruns"):
-            self.assertEqual(engine.PIPELINE_VERBS[verb], "controller.observe_ci")
+            self.assertEqual(engine.PIPELINE_VERBS[verb], "pipeline.observe_ci")
         self.assertEqual(engine.HELD_COMMANDS, {})
 
     def test_a_failed_call_of_a_handoff_effect_is_counted_in_the_one_budget(self):
@@ -3126,7 +3129,7 @@ class TestEffectRows(unittest.TestCase):
         self.assertNotIn("closing_internal_pr", lifecycle.ACTIVITIES)
 
     def test_retract_takes_no_reason(self):
-        import commands
+        from pipeline import commands
         self.assertNotIn("reason", lifecycle.find_edge("handoff.waiting_upstream_pr",
                                                        "retract_submission").transition.guard)
         with self.assertRaises(commands.CommandError):
@@ -3135,7 +3138,7 @@ class TestEffectRows(unittest.TestCase):
     def test_the_effects_pass_makes_the_handoff_effects(self):
         world = reviewed()
         snap = reconcile.Snapshot({"c": world.record}, {}, {}, dict(world.evidence))
-        with mock.patch("controller.effects.run",
+        with mock.patch("pipeline.effects.run",
                         return_value={CID: {"status": "confirmed"}}) as run:
             mint, reader = object(), object()
             self.assertEqual(reconcile.effects_pass(reader, snap, world.policy, mint,
@@ -3275,9 +3278,9 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             self.events.append("fork prs")
             return list(self.fork_prs)
 
-        with mock.patch("collect.branch_head", branch_head), \
-                mock.patch("collect.upstream_pull_requests", upstream_prs), \
-                mock.patch("collect.fork_pull_requests", fork_prs):
+        with mock.patch("pipeline.collect.branch_head", branch_head), \
+                mock.patch("pipeline.collect.upstream_pull_requests", upstream_prs), \
+                mock.patch("pipeline.collect.fork_pull_requests", fork_prs):
             return handoff.build_upstream_branch(record, evidence, read_api=object(),
                                                  mint=self.mint, series=mbox, **kwargs)
 
@@ -3360,7 +3363,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
                                 fork_push._url("riseproject-upstreaming/proj"), *args, check=False,
                                 env=auth)
 
-        with mock.patch("handoff.check_upstream_series", checking):
+        with mock.patch("pipeline.handoff.check_upstream_series", checking):
             result = self.build(state, mbox, push=push)
         self.assertEqual(self.events, ["check", "read riscv64-dev", "fork prs", "read riscv64",
                                        "upstream prs", "mint", "push", "read riscv64"])
@@ -3373,10 +3376,10 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             raise app_token.MintError("HTTP 403")
 
         record, evidence, _ = state
-        with mock.patch("collect.branch_head",
+        with mock.patch("pipeline.collect.branch_head",
                         lambda _a, _n, ref: {"head": self.branch(ref)} if self.branch(ref) else None), \
-                mock.patch("collect.upstream_pull_requests", lambda *_a, **_k: []), \
-                mock.patch("collect.fork_pull_requests", lambda *_a, **_k: []), \
+                mock.patch("pipeline.collect.upstream_pull_requests", lambda *_a, **_k: []), \
+                mock.patch("pipeline.collect.fork_pull_requests", lambda *_a, **_k: []), \
                 self.assertRaises(app_token.MintError):
             handoff.build_upstream_branch(record, evidence, read_api=object(), mint=no_token,
                                           series=mbox, push=lambda *_a: self.fail("pushed"))
@@ -3415,7 +3418,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
                      {"ref": "refs/heads/riscv64"})
             return {"ci_dispatch": handoff.DISPATCHED, "ci_workflow": ".github/workflows/build.yml"}
 
-        with mock.patch("handoff.dispatch_clean_head_ci", fake_dispatch_ci):
+        with mock.patch("pipeline.handoff.dispatch_clean_head_ci", fake_dispatch_ci):
             result = self.build(state, mbox,
                                 dispatch=lambda token, path, body: dispatched.append((token, path)))
             # The clean head has another tree than the candidate head: CI is

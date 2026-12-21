@@ -16,11 +16,8 @@ import jwt
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-import app_token
-import provisioning
-import status_ledger
-from common import CONTROL_REPO, FORK_ORG
-from controller import effects, reconcile, tokens
+from pipeline import app_token, effects, provisioning, reconcile, status_ledger, tokens
+from pipeline.common import CONTROL_REPO, FORK_ORG
 from tests.helpers import NOW, SHA_B, SHA_C, contribution, policy
 from tests.test_provisioning import FORK, UP, Api, recorded, request
 
@@ -283,7 +280,7 @@ class TestReconcilerPass(unittest.TestCase):
             self.assertEqual(issue_api, ("issues", "issue") if issue_token else None)
 
     def test_the_tick_takes_its_credentials_out_of_the_environment(self):
-        source = (ROOT / "controller/tick.py").read_text()
+        source = (ROOT / "pipeline/tick.py").read_text()
         command = source[source.index("def run("):]
         self.assertEqual(command.count("fork_minter()"), 1)
         self.assertEqual(command.count('os.environ.get("GH_TOKEN", "")'), 1)
@@ -293,7 +290,7 @@ class TestReconcilerPass(unittest.TestCase):
         self.assertNotIn("GITHUB_TOKEN", source)
 
     def test_the_pass_reads_no_other_token(self):
-        for name in ("provisioning.py", "app_token.py"):
+        for name in ("pipeline/provisioning.py", "pipeline/app_token.py"):
             source = (ROOT / name).read_text()
             for token in ("GITHUB_TOKEN", "GH_TOKEN", "github.token"):
                 self.assertNotIn(token, source, name)

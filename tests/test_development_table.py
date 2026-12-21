@@ -18,17 +18,21 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-import ci_evidence
-import ci_logs
-import collect
-import commands
-import common
-import engine
-import lifecycle
-import schemas
-import task_history
-from controller import effects, observe_ci, reconcile
-from controller.steps import decide as controller
+from pipeline import (
+    ci_evidence,
+    ci_logs,
+    collect,
+    commands,
+    common,
+    effects,
+    engine,
+    lifecycle,
+    observe_ci,
+    reconcile,
+    schemas,
+    task_history,
+)
+from pipeline.steps import decide as controller
 from scripts import ci_rerun
 from tests import helpers, test_ci_rerun
 from tests.helpers import (
@@ -93,13 +97,13 @@ def tick(rec, publications=(), *, observe=True, verdict="pending", head=SHA_A, f
             return {"pr_mismatch": pull}
         return copy.deepcopy(feedback)
 
-    with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": head}), \
-            mock.patch("controller.observe_ci.collect.development_review_feedback",
+    with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": head}), \
+            mock.patch("pipeline.observe_ci.collect.development_review_feedback",
                        side_effect=review_feedback), \
-            mock.patch("controller.observe_ci.collect.ci_snapshot",
+            mock.patch("pipeline.observe_ci.collect.ci_snapshot",
                        return_value=ci or ci_snapshot(head, verdict)), \
-            mock.patch("controller.observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
-            mock.patch("controller.reconcile.read_provision",
+            mock.patch("pipeline.observe_ci.collect.classify_interruptions", side_effect=runner_loss(lost, cancels)), \
+            mock.patch("pipeline.reconcile.read_provision",
                        side_effect=lambda _api, outcome, _record: outcome), \
             contextlib.redirect_stderr(io.StringIO()):
         return reconcile.tick(api or (helpers.NoReadApi() if observe else None), snapshot,
@@ -383,7 +387,7 @@ class TestPushedResults(unittest.TestCase):
         out = tick(rec, [result], head="e" * 40, observe=False)
         self.assertEqual(kinds(out)[:1], ["discard_stale_patch"])
         # A branch that cannot be read decides nothing.
-        with mock.patch("controller.reconcile.collect.branch_head",
+        with mock.patch("pipeline.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
@@ -395,7 +399,7 @@ class TestPushedResults(unittest.TestCase):
         rec = running()
         result = pushed(rec)
         result.pop("branch_head")
-        with mock.patch("controller.reconcile.collect.branch_head",
+        with mock.patch("pipeline.reconcile.collect.branch_head",
                         side_effect=collect.CollectError("HTTP 502")):
             snapshot = reconcile.Snapshot({"c": copy.deepcopy(rec)}, {}, {}, {})
             with contextlib.redirect_stderr(io.StringIO()):
@@ -641,9 +645,9 @@ class TestObservation(unittest.TestCase):
         rec = record()
         snapshot = ci_snapshot(SHA_A, "passed")
         snapshot.runs[0]["conclusion"] = "action_required"
-        with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
-                mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
-                mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=snapshot):
+        with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": SHA_A}), \
+                mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
+                mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=snapshot):
             observed = observe_ci.observe(object(), contributions={"c": rec}, contracts={}, policy=POLICY, now=NOW)
         self.assertEqual(observed.staged, [])
         self.assertEqual(observed.report[0]["ci"]["state"], "access_wait")
@@ -789,7 +793,7 @@ class TestObservation(unittest.TestCase):
         contract = {"required_job_patterns": ["riscv64"], "expected_wheels": [],
                     "required_runner_label": "other-label"}
         rec = record()
-        with mock.patch("controller.observe_ci.contract_for", return_value=contract):
+        with mock.patch("pipeline.observe_ci.contract_for", return_value=contract):
             # An executed job on a runner without the label is a failure.
             out = tick(rec, verdict="passed")
             self.assertEqual(kinds(out)[0], "record_ci_failure")
@@ -1022,7 +1026,7 @@ class TestCiRerun(unittest.TestCase):
         """An allocation that would name a task whose run ended, or that
         returned a Result in this tick, is a task without a usable Result: a
         fresh task is allocated, never a relaunch."""
-        import tasks
+        from pipeline import tasks
         due = record("fix_needed", last_ci_evidence_id=observed_ci_id())
         key = tasks.task_key(due["contribution_id"], 0, due["revision"], "development_repair")
         fresh = tasks.task_key(due["contribution_id"], 0, due["revision"] + 1, "development_repair")
@@ -1495,7 +1499,7 @@ class TestSpentWork(unittest.TestCase):
         # A revision Result that left the revision unchanged (`no_change` or
         # stale) is followed by failing CI at the same revision: the revision
         # task names the graph that already returned that Result.
-        import tasks
+        from pipeline import tasks
         rec = record("fix_needed", phase="upstream_review", revision=3,
                      last_ci_evidence_id=observed_ci_id())
         rec["upstream_pr"] = {"id": 9, "number": 9, "url": "https://github.com/example/proj/pull/9",
@@ -1641,7 +1645,7 @@ class TestNoLegacyDevelopmentWrites(unittest.TestCase):
 
 class TestLedger(unittest.TestCase):
     def test_a_development_pr_mismatch_is_quoted(self):
-        import status_ledger
+        from pipeline import status_ledger
         rec = record()
         out = tick(rec, pull="development PR 1 does not exist")
         event = next(e for kind, e in out.staged if kind == "events")

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""``python -m controller tick --dry-run``: every write to GitHub is logged
+"""``python -m pipeline tick --dry-run``: every write to GitHub is logged
 and not sent (``collect.write``), an effect a dry run stops is reported and
 never folded, and no state is written."""
 
@@ -16,15 +16,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-import collect
-import issue_status
-import provisioning
-import state
-import status_ledger
-from common import CONTROL_REPO, canonical_json
-from controller import effects, tick, tokens
-from controller.options import TickOptions
-from controller.steps import launch
+from pipeline import (
+    collect,
+    effects,
+    issue_status,
+    provisioning,
+    state,
+    status_ledger,
+    tick,
+    tokens,
+)
+from pipeline.common import CONTROL_REPO, canonical_json
+from pipeline.options import TickOptions
+from pipeline.steps import launch
 from scripts import plan_comment
 from tests.helpers import contribution, policy
 from tests.test_effects import Reader, unpublished
@@ -102,7 +106,7 @@ class TestEveryWriteClientStopsAtTheGate(DryRunCase):
 
     def test_the_fork_token_is_not_minted(self):
         with mock.patch.dict(os.environ, APP), \
-                mock.patch("app_token.mint", side_effect=AssertionError("minted")):
+                mock.patch("pipeline.app_token.mint", side_effect=AssertionError("minted")):
             mint = tokens.fork_minter()
             with self.assertRaises(collect.DryRun):
                 mint(effects.FORK_PERMISSIONS, ["proj"])
@@ -113,7 +117,7 @@ class TestEffectsUnderADryRun(DryRunCase):
     def test_a_due_effect_is_a_dry_run_outcome(self):
         rec = unpublished()
         with mock.patch.dict(os.environ, APP), \
-                mock.patch("app_token.mint", side_effect=AssertionError("minted")):
+                mock.patch("pipeline.app_token.mint", side_effect=AssertionError("minted")):
             out = effects.run(Reader(), [rec], {}, policy(), tokens.fork_minter(), now=NOW)
         outcome = out[rec["contribution_id"]]
         self.assertEqual((outcome["effect"], outcome["status"]),
@@ -141,7 +145,7 @@ class TestTheTick(unittest.TestCase):
         report = self.root / "report.json"
         stderr = io.StringIO()
         with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()), \
-                mock.patch("controller.tick.load_policy", return_value=policy()):
+                mock.patch("pipeline.tick.load_policy", return_value=policy()):
             code = tick.run(TickOptions(root=str(self.root), report=str(report), offline=True,
                                         **options))
         return code, json.loads(report.read_text())
@@ -161,7 +165,7 @@ class TestTheTick(unittest.TestCase):
 
     def test_a_read_only_policy_is_a_dry_run(self):
         before = self.files()
-        with mock.patch("controller.tick.load_policy",
+        with mock.patch("pipeline.tick.load_policy",
                         return_value=dict(policy(), read_only=True)):
             with contextlib.redirect_stderr(io.StringIO()), \
                     contextlib.redirect_stdout(io.StringIO()):
@@ -173,7 +177,7 @@ class TestTheTick(unittest.TestCase):
     def test_the_tick_needs_the_control_token_to_read(self):
         stderr = io.StringIO()
         with mock.patch.dict(os.environ, {}, clear=True), contextlib.redirect_stderr(stderr), \
-                mock.patch("controller.tick.load_policy", return_value=policy()):
+                mock.patch("pipeline.tick.load_policy", return_value=policy()):
             self.assertEqual(tick.run(TickOptions(root=str(self.root), dry_run=True)), 1)
         self.assertIn("GH_TOKEN is required", stderr.getvalue())
 

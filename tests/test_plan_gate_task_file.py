@@ -20,9 +20,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import pipeline_failure
-import task_build
-import tasks
+from pipeline import pipeline_failure, task_build, tasks
 from scripts import plan_gate, task_file
 from tests import test_plan_gate as gate
 from tests.helpers import policy

@@ -24,10 +24,8 @@ from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
-import commands
-import lifecycle
-from controller import reconcile, worker_recovery
-from controller.steps import decide as controller
+from pipeline import commands, lifecycle, reconcile, worker_recovery
+from pipeline.steps import decide as controller
 from scripts import worker_gate
 from tests import helpers
 from tests.helpers import apply_command, policy, runner_loss
@@ -97,10 +95,10 @@ def collected(temporary, artifact_ids):
 
 def tick(record, *, publications=(), runs=None, now="2026-11-22T10:50:00+00:00"):
     observed = TestExactHeadCiReconciliation.snapshot(pending=False)
-    with mock.patch("controller.observe_ci.collect.branch_head", return_value={"head": HEAD}), \
-         mock.patch("controller.observe_ci.collect.development_review_feedback", return_value=None), \
-         mock.patch("controller.observe_ci.collect.ci_snapshot", return_value=observed), \
-         mock.patch("controller.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
+    with mock.patch("pipeline.observe_ci.collect.branch_head", return_value={"head": HEAD}), \
+         mock.patch("pipeline.observe_ci.collect.development_review_feedback", return_value=None), \
+         mock.patch("pipeline.observe_ci.collect.ci_snapshot", return_value=observed), \
+         mock.patch("pipeline.observe_ci.collect.classify_interruptions", side_effect=runner_loss()):
         return reconcile.tick(
             helpers.NoReadApi(), reconcile.Snapshot(
                 {"c": copy.deepcopy(record)}, {}, {},

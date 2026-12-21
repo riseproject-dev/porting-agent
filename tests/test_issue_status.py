@@ -11,15 +11,9 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import collect
-import engine
-import intake
-import issue_links
-import issue_status
-import lifecycle
-from common import ABANDONED_LABEL, INTAKE_LABEL, PARKED_LABEL
-from controller import reconcile
-from controller.steps import decide as controller
+from pipeline import collect, engine, intake, issue_links, issue_status, lifecycle, reconcile
+from pipeline.common import ABANDONED_LABEL, INTAKE_LABEL, PARKED_LABEL
+from pipeline.steps import decide as controller
 from scripts import audit_repository_settings
 from tests.helpers import NOW, OWNER, awaiting_submission, comment, contribution, policy
 
@@ -672,7 +666,7 @@ class TestDeclarations(unittest.TestCase):
                          "${{ steps.control-token.outputs.token }}")
         self.assertNotIn("github.token", json.dumps(step))
         self.assertNotIn("secrets.GITHUB_TOKEN", json.dumps(step))
-        source = (ROOT / "controller/steps/projections.py").read_text()
+        source = (ROOT / "pipeline/steps/projections.py").read_text()
         self.assertIn('"issue_status", lambda: issue_status.project(', source)
 
 if __name__ == "__main__":

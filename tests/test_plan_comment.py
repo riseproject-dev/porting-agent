@@ -159,7 +159,7 @@ class TestPlanComment(unittest.TestCase):
         self.assertIn("  - setup: `actions/setup-python`", ci)
 
     def test_the_optional_fields_validate_and_older_plans_stay_valid(self):
-        import schemas
+        from pipeline import schemas
         value = plan()
         schemas.validate("plan", value)
         value["highlights"] = ["It builds wheels."]
