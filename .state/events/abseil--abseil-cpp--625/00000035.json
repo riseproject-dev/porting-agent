@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T11:11:39.521146+00:00",
+  "cause": {
+    "id": "comment-7909981754",
+    "type": "command"
+  },
+  "contribution_id": "abseil--abseil-cpp/625",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "queued.idle",
+    "verb": "refresh_planning"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "phase": "development",
+    "revision": 11
+  },
+  "kind": "refresh_planning",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50787373657
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "idle",
+    "phase": "queued",
+    "revision": 12
+  }
+}
