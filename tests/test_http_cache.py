@@ -453,6 +453,13 @@ class TestPyPI(CacheCase):
         with self.assertRaises(collect.CollectError):
             collect.pypi_release("../etc", session=reader(200))
 
+    def test_a_dropped_connection_or_a_gateway_error_is_sent_again(self):
+        for first in (Response(error=ConnectionResetError(104, "reset")), Response(status=503)):
+            answers = [first, Response(body=b'{"info": {}}')]
+            session = Session(lambda url, **kw: answers.pop(0))
+            self.assertEqual(collect.pypi_project("proj", session=session), {"info": {}})
+            self.assertEqual(answers, [])
+
     def test_pypi_reads_go_through_the_same_revalidated_cache(self):
         session = collect._read_session()
         with mock.patch.object(session, "get", wraps=session.get) as get:

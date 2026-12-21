@@ -175,8 +175,11 @@ jobs:
     if: needs.migrate.outputs.migrated != 'true'
     runs-on: ubuntu-latest
     # The tick may wait up to 15 minutes for a fork it created to
-    # answer with its git data (`provisioning.FORK_WAIT_SECONDS`).
-    timeout-minutes: 30
+    # answer with its git data (`provisioning.FORK_WAIT_SECONDS`), on top of
+    # the reads of every contribution (about 20 minutes for 150 of them). A
+    # job that is cut commits nothing. It stays under the hour the control
+    # App token lives, since the push at the end uses that token.
+    timeout-minutes: 55
     concurrency:
       group: porting-agent-controller
       cancel-in-progress: false

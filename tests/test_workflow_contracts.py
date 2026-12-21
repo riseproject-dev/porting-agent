@@ -243,8 +243,11 @@ class TestControllerJobs(unittest.TestCase):
         self.assertIn("report.json", upload["with"]["path"].split())
 
     def test_the_tick_job_outlasts_the_wait_for_a_fork(self):
-        self.assertGreaterEqual(int(controller_jobs()["tick"]["timeout-minutes"]) * 60,
-                                provisioning.FORK_WAIT_SECONDS * 2)
+        bound = int(controller_jobs()["tick"]["timeout-minutes"]) * 60
+        # The reads of every contribution come on top of the wait.
+        self.assertGreaterEqual(bound, provisioning.FORK_WAIT_SECONDS * 3)
+        # The control App token of the job, which pushes the state, lives one hour.
+        self.assertLess(bound, 3600)
 
     def test_a_run_that_migrated_the_state_pushes_its_commit_and_does_not_tick(self):
         """The migration commit is made in the checkout and pushed by a step

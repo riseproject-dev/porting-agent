@@ -390,6 +390,22 @@ def _read_session(cache: bool | None = None) -> requests.Session:
     return _CACHED_SESSIONS[path]
 
 
+def _retried(read_once):
+    """``read_once()``, sent again ``GATEWAY_RETRIES`` more times when it gets
+    a gateway error or a dropped connection. Any other failure, and that of
+    the last attempt, is raised."""
+    for attempt in range(GATEWAY_RETRIES + 1):
+        try:
+            return read_once()
+        except CollectError as e:
+            if e.status not in GATEWAY_STATUSES or attempt == GATEWAY_RETRIES:
+                raise
+        except _DROPPED_CONNECTIONS:
+            if attempt == GATEWAY_RETRIES:
+                raise
+        time.sleep(GATEWAY_RETRY_SECONDS * (attempt + 1))
+
+
 def _guarded(session, call):
     """``call(session)``, with the read session when ``session`` is None. A
     failure of the cache itself (``sqlite3.Error``: locked, full, read-only)
@@ -465,17 +481,7 @@ class Api:
                 self._session = _Session()
                 return read(self._session)
         try:
-            for attempt in range(GATEWAY_RETRIES + 1):
-                try:
-                    body, response_headers = read_once()
-                    break
-                except CollectError as e:
-                    if e.status not in GATEWAY_STATUSES or attempt == GATEWAY_RETRIES:
-                        raise
-                except _DROPPED_CONNECTIONS:
-                    if attempt == GATEWAY_RETRIES:
-                        raise
-                time.sleep(GATEWAY_RETRY_SECONDS * (attempt + 1))
+            body, response_headers = _retried(read_once)
         except CollectError:
             raise
         except _TRANSPORT_ERRORS as e:
@@ -1898,7 +1904,7 @@ def pypi_release(distribution: str, session=None) -> dict:
                 raise CollectError(f"PyPI {distribution}: HTTP {r.status_code}", status=r.status_code)
             return json.loads(r.content)
     try:
-        return _guarded(session, read)
+        return _retried(lambda: _guarded(session, read))
     except CollectError:
         raise
     except (*_TRANSPORT_ERRORS, ValueError) as e:
