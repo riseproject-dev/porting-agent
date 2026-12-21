@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-21T18:41:14.384673+00:00",
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "data": {
+    "artifact": {
+      "artifact_id": 17468880755,
+      "run_id": "50867741084"
+    },
+    "changed_files": [
+      ".github/workflows/test-and-build.yml"
+    ],
+    "head_after": "5386e422d962bd6ed597a03373006b4610f01873",
+    "head_before": "460a242926374b9028e2242601fd22c548fd9e03",
+    "patch": {
+      "base": "460a242926374b9028e2242601fd22c548fd9e03",
+      "head": "5386e422d962bd6ed597a03373006b4610f01873",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cyseq"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from build_wheels.strategy.matrix.os and build_wheels.strategy.matrix.include, and removed macos-15 and macos-26 from test_on_posix_oses.strategy.matrix.os in .github/workflows/test-and-build.yml in commit 5386e422d962bd6ed597a03373006b4610f01873 ({debug} Disable macOS runners on fork CI).",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/cyseq/actions/runs/50837714613 had 0 failed jobs, 31 passing jobs (including ubuntu-24.04-riscv), and 12 cancelled macOS jobs all with cause no_runner; PyYAML safe_load validated the updated workflow; linux/riscv64 Docker build and pytest passed (exit 0, log sha256 a190c23f898fbf91c4e5aa92b620550ae89b68da20d8c95e137449f554244e98); 3 independent reviewers returned OK.",
+          "lesson": "GitHub-hosted macos-* runners frequently cancel with no_runner on the development fork; disabling all macos-* entries of the affected matrices in a {debug} commit unblocks fork CI without affecting upstream.",
+          "outcome": "adopted",
+          "title": "Disable macos-* matrix entries in test-and-build.yml via a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect CI evidence ci-1505758542-50837714638-1 and fork workflow runs on 460a242926374b9028e2242601fd22c548fd9e03",
+          "why": "Determine why development CI failed on the pushed riscv64 patch series."
+        },
+        {
+          "what": "Reproduce cyseq wheel build and pytest suite in the linux/riscv64 Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction before editing."
+        },
+        {
+          "what": "Append a {debug} commit removing macos-latest, macos-15, and macos-26 matrix entries from .github/workflows/test-and-build.yml",
+          "why": "Follow Rule 3 for GitHub-hosted macos-* jobs cancelled with cause no_runner on the development fork."
+        }
+      ],
+      "contribution_id": "aboutcode-org--cyseq/149",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "QEMU-emulated build and pip upgrade exceeded 300s when running pytest collection; re-running with a 600s timeout and copying /workspace to /tmp/src succeeded cleanly with exit 0 in 1.31s pytest time.",
+          "what": "Initial Docker reproduction timed out at 300s while building directly inside /workspace"
+        }
+      ],
+      "history_digest": "d590527aecd9b4e20da5ad835a8a99800e93a8895cde598a3bc7d7e6e577b3e0",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "2595c2d30318a913dad5a169b4adc2b4fe5ac9d844098a01a3a815c1a22dd3c8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series 2595c2d30318a913dad5a169b4adc2b4fe5ac9d844098a01a3a815c1a22dd3c8 covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions. All three returned OK with no P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling all macos-* runner entries (macos-latest, macos-15, macos-26) in .github/workflows/test-and-build.yml after 12 macOS jobs were cancelled with no_runner in fork CI run 50837714613 while all Linux (including ubuntu-24.04-riscv) and Windows jobs passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest",
+          "evidence": "exit 0; uname -m=riscv64; built cyseq-0.1.4-cp312-cp312-linux_riscv64.whl; pytest -vvs passed 1/1 in 1.31s; log sha256 a190c23f898fbf91c4e5aa92b620550ae89b68da20d8c95e137449f554244e98",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix expansion",
+          "evidence": "python3 PyYAML safe_load parsed .github/workflows/test-and-build.yml cleanly with windows-latest/ubuntu-latest/ubuntu-24.04-arm/ubuntu-24.04-riscv in build_wheels and ubuntu-22.04/ubuntu-24.04/ubuntu-24.04-arm in test_on_posix_oses",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (round 1, 3 reviewers)",
+          "evidence": "All 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) returned OK with 0 findings on series sha256 2595c2d30318a913dad5a169b4adc2b4fe5ac9d844098a01a3a815c1a22dd3c8",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "aboutcode-org--cyseq/149@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:01:25.039136+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50867741084"
+    }
+  },
+  "digests": {
+    "report": "3ad226a138788d747871635e098b190666ab4cbd816256a5eb9d25bb15ad1309"
+  },
+  "evidence_id": "report-aboutcode-org--cyseq--149-r2-50867741084",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling all macos-* runner entries (macos-latest, macos-15, macos-26) in .github/workflows/test-and-build.yml after 12 macOS jobs were cancelled with no_runner in fork CI run 50837714613 while all Linux (including ubuntu-24.04-riscv) and Windows jobs passed."
+}

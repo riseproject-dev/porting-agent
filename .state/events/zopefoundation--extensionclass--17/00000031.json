@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-21T18:41:14.384673+00:00",
+  "cause": {
+    "id": "package-comment-7922753822",
+    "type": "tick"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "44250f252edfd1d8cc041571b370354e05af9fba",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/17#issuecomment-7922753822",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50871100885
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

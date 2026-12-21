@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-21T18:41:14.384673+00:00",
+  "contribution_id": "akoumjian--datefinder/152",
+  "data": {
+    "artifact": {
+      "artifact_id": 17466763748,
+      "run_id": "50867749697"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle five pre-existing CI failures in `python-package.yml` and `release-candidate-validation.yml` unrelated to our riscv64 patch when upstream `akoumjian/datefinder` has no recent executed runs?\n\nOn https://github.com/riseproject-upstreaming/datefinder/commit/3359fe1a42d1644f0ed01844cb1b7112b28ff9d0, both riscv64 jobs (`riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`) passed in https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129363, along with all other Linux/Windows wheel targets and `benchmark_duckling`. Two macOS jobs were cancelled (`macos-14` `unsupported_runner`, `macos-latest` `no_runner`), which Rule 3 allows disabling via `{debug}`.\n\nFive untouched pre-existing jobs failed from external bitrot:\n- `package-install-smoke (ubuntu-latest, 3.9)` and `build (3.9)` (https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129745): `Set up Python 3.9` fails because `ubuntu-latest` is Ubuntu 26.04 and `actions/python-versions` lacks Python 3.9 for Ubuntu 26.04.\n- `build (3.10)`, `build (3.11)`, `build (3.12)` (same run): `tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns` fails with `OSError: [Errno 36] File name too long` under unpinned `python-dateutil` 4.0.0.\n\nUpstream has no executed runs against `master` (https://github.com/akoumjian/datefinder/actions/runs/39192883848 and https://github.com/akoumjian/datefinder/actions/runs/39192883875 on akoumjian/datefinder#210 have 0 jobs), so Rule 3 does not authorize `{debug}`-disabling them, and fixing them is outside `allowed_paths`.\n\nOptions:\n1. Authorize fork-only `{debug}` commits to disable the 2 cancelled macOS runners and these 5 failing jobs while keeping upstream commits scoped to riscv64.\n2. Expand scope to fix Python 3.9/Ubuntu 26.04 and `tests/test_tz_gettz.py` in non-debug commits.\n3. Park until `akoumjian/datefinder` fixes its `master` CI.\n\nRecommendation: Option 1.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "3359fe1a42d1644f0ed01844cb1b7112b28ff9d0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing Python 3.9 jobs fail on ubuntu-latest (Ubuntu 26.04) because actions/python-versions has no Python 3.9 build for Ubuntu 26.04.",
+          "Pre-existing build (3.10/3.11/3.12) jobs in .github/workflows/python-package.yml fail in tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns with OSError Errno 36 under unpinned python-dateutil 4.0.0.",
+          "No completed upstream CI run with executed jobs exists on akoumjian/datefinder (last master push was 2026-03-25; runs 39192883848 and 39192883875 have 0 jobs), so Rule 3 requires human authorization before {debug}-disabling these 5 jobs."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle five pre-existing CI failures in `python-package.yml` and `release-candidate-validation.yml` unrelated to our riscv64 patch when upstream `akoumjian/datefinder` has no recent executed runs?\n\nOn https://github.com/riseproject-upstreaming/datefinder/commit/3359fe1a42d1644f0ed01844cb1b7112b28ff9d0, both riscv64 jobs (`riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`) passed in https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129363, along with all other Linux/Windows wheel targets and `benchmark_duckling`. Two macOS jobs were cancelled (`macos-14` `unsupported_runner`, `macos-latest` `no_runner`), which Rule 3 allows disabling via `{debug}`.\n\nFive untouched pre-existing jobs failed from external bitrot:\n- `package-install-smoke (ubuntu-latest, 3.9)` and `build (3.9)` (https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129745): `Set up Python 3.9` fails because `ubuntu-latest` is Ubuntu 26.04 and `actions/python-versions` lacks Python 3.9 for Ubuntu 26.04.\n- `build (3.10)`, `build (3.11)`, `build (3.12)` (same run): `tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns` fails with `OSError: [Errno 36] File name too long` under unpinned `python-dateutil` 4.0.0.\n\nUpstream has no executed runs against `master` (https://github.com/akoumjian/datefinder/actions/runs/39192883848 and https://github.com/akoumjian/datefinder/actions/runs/39192883875 on akoumjian/datefinder#210 have 0 jobs), so Rule 3 does not authorize `{debug}`-disabling them, and fixing them is outside `allowed_paths`.\n\nOptions:\n1. Authorize fork-only `{debug}` commits to disable the 2 cancelled macOS runners and these 5 failing jobs while keeping upstream commits scoped to riscv64.\n2. Expand scope to fix Python 3.9/Ubuntu 26.04 and `tests/test_tz_gettz.py` in non-debug commits.\n3. Park until `akoumjian/datefinder` fixes its `master` CI.\n\nRecommendation: Option 1.",
+        "expected_head": "3359fe1a42d1644f0ed01844cb1b7112b28ff9d0",
+        "failure_cluster": "upstream-ci-bitrot-py39-ubuntu2604-and-dateutil4",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was produced or reviewed because human direction is required on whether to {debug}-disable the 5 pre-existing failing jobs or expand scope."
+        ],
+        "validation_performed": [
+          "Inspected fork CI runs https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129745 and https://github.com/riseproject-upstreaming/datefinder/actions/runs/50854129363: verified both riscv64 wheel-target-validation jobs passed and diagnosed all 5 failing and 2 cancelled jobs.",
+          "Inspected upstream workflow runs on akoumjian/datefinder (runs 39192883848, 39192883875, 36696903466, 36696903678) and git history of tests/test_tz_gettz.py, pyproject.toml, and workflows.",
+          "Verified pinned linux/riscv64 reproduction image environment (uname -m = riscv64, Python 3.12.3, rustc 1.100.1)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-akoumjian--datefinder--152-r2-50867749697",
+    "report": {
+      "approaches": [
+        {
+          "description": "Report that both riscv64 jobs pass, 2 macOS jobs are cancelled, and 5 untouched pre-existing jobs fail with no upstream run evidence under Rule 3; ask whether to {debug}-disable them, expand scope to fix them, or park.",
+          "evidence": "Fork run 50854129363 passed both riscv64 jobs; upstream runs 39192883848, 39192883875, 36696903466, and 36696903678 all have 0 jobs; .github/workflows/python-package.yml and tests/test_tz_gettz.py are outside allowed_paths.",
+          "lesson": "When pre-existing upstream bitrot breaks untouched CI jobs and upstream has no executed runs in GitHub retention, do not disable them unilaterally or waste a retry on macOS-only debug commits; escalate via needs_clarification.",
+          "outcome": "adopted",
+          "title": "Ask human for direction via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited all jobs and logs from fork CI runs 50854129745 (python-package.yml) and 50854129363 (release-candidate-validation.yml).",
+          "why": "Identify which failures are caused by our series versus runner availability or pre-existing upstream bitrot."
+        },
+        {
+          "what": "Checked upstream GitHub Actions runs on akoumjian/datefinder for python-package.yml and release-candidate-validation.yml.",
+          "why": "Determine whether Rule 3's 'already fails upstream' exception applies to the 5 pre-existing failing jobs."
+        },
+        {
+          "what": "Verified pinned linux/riscv64 container environment via docker run --platform linux/riscv64.",
+          "why": "Satisfy mandatory riscv64 reproduction check before delivering needs_clarification."
+        }
+      ],
+      "contribution_id": "akoumjian--datefinder/152",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Fork runs 50854129363 and 50854129745: 'The version 3.9 with architecture x64 was not found for Ubuntu 26.04.'",
+          "what": "package-install-smoke (ubuntu-latest, 3.9) and build (3.9) failed in Set up Python 3.9."
+        },
+        {
+          "evidence": "Fork run 50854129745: OSError: [Errno 36] File name too long in python-dateutil 4.0.0 _tzdata_impl._load_tzdata on unsplit TIMEZONES_PATTERN.",
+          "what": "build (3.10), build (3.11), and build (3.12) failed in Test with pytest on tests/test_tz_gettz.py::test_tz_gettz_for_all_patterns."
+        },
+        {
+          "evidence": "Fork run 50854129363: unsupported_runner (macos-14) and no_runner (macos-latest).",
+          "what": "wheel-target-validation (macos-14) and package-install-smoke (macos-latest, 3.12) were cancelled."
+        }
+      ],
+      "history_digest": "7a37fd42cdd90adc979417a73c32a3f4432d1217f2b3a77bb385f6a46caf20e2",
+      "open_items": [
+        "Awaiting human decision on Option 1 ({debug}-disable 2 macOS runners and 5 pre-existing failing jobs), Option 2 (expand scope to fix upstream CI bitrot), or Option 3 (park)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed all fork CI failures on 3359fe1a: both riscv64 wheel targets passed, 2 macOS jobs were cancelled (no_runner/unsupported_runner), and 5 untouched pre-existing jobs failed due to Ubuntu 26.04 lacking Python 3.9 and python-dateutil 4.0.0 breaking tests/test_tz_gettz.py. Requested human clarification because upstream has no recent executed CI runs to invoke Rule 3 automatically.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI riscv64 wheel-target-validation jobs",
+          "evidence": "Run 50854129363 jobs 156958510050 (riscv64gc-unknown-linux-gnu) and 156958509952 (riscv64gc-unknown-linux-musl) both succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned linux/riscv64 reproduction image check",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m = riscv64, log sha256 3a5654f9e3ee8c2689d1c2502bf338c0ab93f4ef7d76b4b010bceca4b1c02748).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "akoumjian--datefinder/152@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T18:01:25.039136+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50867749697"
+    }
+  },
+  "digests": {
+    "report": "86aad03093de5b2717c456e9b2aee5f7448f7a4b4a46085be7bab13b58c7ed25"
+  },
+  "evidence_id": "report-akoumjian--datefinder--152-r2-50867749697",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed all fork CI failures on 3359fe1a: both riscv64 wheel targets passed, 2 macOS jobs were cancelled (no_runner/unsupported_runner), and 5 untouched pre-existing jobs failed due to Ubuntu 26.04 lacking Python 3.9 and python-dateutil 4.0.0 breaking tests/test_tz_gettz.py. Requested human clarification because upstream has no recent executed CI runs to invoke Rule 3 automatically."
+}
