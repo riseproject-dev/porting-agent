@@ -1400,6 +1400,12 @@ the same.
    removing `if: github.repository == 'owner/repo'`) go in a separate commit
    whose subject starts with `{debug}`. Never when `upstream_facing` is true.
    Debug commits enable validation only, never publication or secrets.
+   A `{debug}` commit changes only `.github/workflows/*` files. Any other
+   change (build or test configuration such as `pyproject.toml`, a CI script,
+   a test) goes in a non-debug commit, or not at all: the clean head drops the
+   `{debug}` commits, and its CI counts as the candidate head's only when the
+   two trees differ by workflow files alone; otherwise the clean head's own
+   workflow must be dispatched, which most projects' workflows do not allow.
    Development CI runs on the automatically opened same-fork PR from
    `riscv64-dev` to the frozen base. If the existing workflow already has a
    `pull_request` trigger covering that base, do not add `push: riscv64-dev` or
