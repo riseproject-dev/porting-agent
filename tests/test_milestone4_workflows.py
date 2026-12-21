@@ -233,7 +233,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertNotIn("operation", controller_text.lower())
         # The tick collects the Results itself (``pipeline.inventory``).
         self.assertEqual(inventory.WORKFLOWS, ("planner.lock.yml", "worker.lock.yml"))
-        self.assertNotIn("gh api", controller_text[controller_text.index("  reconcile:\n"):])
+        self.assertNotIn("gh api", controller_text[controller_text.index("  tick:\n"):])
         # The tick launches the runs of the committed tasks itself.
         self.assertIn("launch.launch_all(", (ROOT / "pipeline/tick.py").read_text())
         self.assertNotIn("dispatcher", controller_text)
@@ -242,7 +242,7 @@ class TestPlannerSecurityAndContinuation(unittest.TestCase):
         self.assertFalse((WORKFLOWS / "provision.yml").exists())
         self.assertNotIn("provision.yml", controller_text)
         self.assertEqual(controller_text.count("secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY"), 1)
-        steps = controller_workflow["jobs"]["reconcile"]["steps"]
+        steps = controller_workflow["jobs"]["tick"]["steps"]
         names = [step.get("name") for step in steps]
         reconcile = names.index("Tick")
         # The reconcile step posts the submission package with the control

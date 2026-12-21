@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 # Trusted lifecycle reconciliation. No model credential is used. The
-# reconcile job makes every remote effect of the pipeline itself. On a fork it
+# tick job makes every remote effect of the pipeline itself. On a fork it
 # uses tokens of the fork organization's App that it mints just before the
 # call that needs each, restricted to the one fork: it creates the fork and
 # the development branch of a request, opens the development pull request of
@@ -17,8 +17,11 @@ on:
     branches: [main]
     paths:
       - 'pipeline/**'
-      # A state commit of the controller starts the tick that reads it.
+      # A state commit of the controller starts the tick that reads it, and
+      # a migration commit (the state and the removal of its migration) the
+      # run that reads the migrated state.
       - '.state/**'
+      - 'migrations/**'
       - 'policy.yaml'
       - 'pyproject.toml'
       - 'schemas/**'
@@ -88,13 +91,12 @@ jobs:
       - run: echo "event accepted for reconciliation"
 
   # The migrations of `.state` (docs/state-machine/engine.md, "The migration
-  # job"), before anything reads the state. When one rewrote a file, or a
-  # one-shot migration ran, this job publishes one commit on `main`, with the
-  # state written and the removal of the one-shot migrations that ran, and
-  # launches the controller again, which then reads the migrated state, and
-  # the reconcile job is skipped.
-  # It shares the concurrency group of the reconcile job, so it never commits
-  # while a reconciliation of another run is in progress.
+  # job"), before anything reads the state. When a one-shot migration ran,
+  # this job pushes one commit on `main`, with the state written and the
+  # removal of the one-shot migrations that ran; the push starts the next
+  # run, which reads the migrated state, and the tick job is skipped.
+  # It shares the concurrency group of the tick job, so it never commits
+  # while a tick of another run is in progress.
   migrate:
     needs: filter
     runs-on: ubuntu-latest
@@ -122,10 +124,10 @@ jobs:
         run: echo "read_only=$(uv run --locked python -c 'from pipeline import common; print(str(common.load_policy()["read_only"]).lower())')" >> "$GITHUB_OUTPUT"
       - name: Is a one-shot migration pending?
         id: pending
-        run: echo "pending=$(uv run --locked python -m pipeline.migrate --pending)" >> "$GITHUB_OUTPUT"
+        run: echo "pending=$(uv run --locked python -m pipeline migrate --pending)" >> "$GITHUB_OUTPUT"
       # Minted once, when a one-shot migration is pending: the migration
-      # reads GitHub with it (read only), and the publication below pushes
-      # with it. A failed mint fails the job; no other token is ever used.
+      # reads GitHub with it (read only), and the push below pushes with it.
+      # A failed mint fails the job; no other token is ever used.
       - name: Mint the control App token
         id: control-token
         if: steps.pending.outputs.pending == 'true'
@@ -138,49 +140,39 @@ jobs:
           permission-contents: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
           permission-actions: ${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}
           permission-issues: read
+      # The migrations and their commit (`python -m pipeline migrate`): the
+      # state they wrote and the removal of the one-shot migrations that ran,
+      # as one validated commit in the checkout. It does not push.
       - name: Migrate the committed state
         id: migrate
         env:
-          PORTING_MIGRATION_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          uv run --locked python -m pipeline.migrate | tee migrated.out
-          if [ -s migrated.out ]; then
-            echo "migrated=true" >> "$GITHUB_OUTPUT"
-            {
-              echo '## State migration'
-              echo '```'
-              cat migrated.out
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          rm -f migrated.out
-      - name: Publish the migration as one validated commit on main
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
-        env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
+          # The author and committer of the migration commit: the bot user
+          # of the App.
           APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
-          scripts/git_identity.sh
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m pipeline.state_commit --migration \
-            --message "porting-agent: migrate state (run ${GITHUB_RUN_ID})" \
-            | tee state-commit.out
-          # state_commit prints a commit sha when it published.
-          tail -n 1 state-commit.out | grep -Eqx '[0-9a-f]{40}'
-      - name: Launch the controller run that reads the migrated state
+          uv run --locked python -m pipeline migrate --report migration.json
+          echo "migrated=$(jq -r '.migrated' migration.json)" >> "$GITHUB_OUTPUT"
+      # The migration commit, pushed as a fast-forward of main with the
+      # control App token. The push starts the next run of this workflow.
+      - name: Push the migration commit
         if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: gh workflow run controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          set -euo pipefail
+          sha=$(jq -r '.state_commit // empty' migration.json)
+          [ -n "$sha" ] || { echo "the migration made no commit" >&2; exit 1; }
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "${sha}:refs/heads/main"
 
-  reconcile:
+  tick:
     needs: migrate
-    # A run that migrated the state does not reconcile: the run it launched does.
+    # A run that migrated the state does not tick: the run its push starts does.
     if: needs.migrate.outputs.migrated != 'true'
     runs-on: ubuntu-latest
-    # The reconcile step may wait up to 15 minutes for a fork it created to
+    # The tick may wait up to 15 minutes for a fork it created to
     # answer with its git data (`provisioning.FORK_WAIT_SECONDS`).
     timeout-minutes: 30
     concurrency:

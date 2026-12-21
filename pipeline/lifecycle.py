@@ -387,7 +387,7 @@ def current_counter(name):
 #
 # ``DIAGRAM_SECTIONS`` is presentation metadata used to render the table as
 # diagrams; it selects and orders table entries but adds no transitions.
-# ``check_table`` (``python -m pipeline.lifecycle check``) verifies that the tables
+# ``check_table`` (``scripts/check-lifecycle.py``) verifies that the tables
 # are consistent.
 
 
@@ -3378,7 +3378,7 @@ DIAGRAM_PHASE_IDS = {"upstream_review": "upstream"}
 
 
 # --------------------------------------------------------------------------
-# Consistency check of the tables, run in CI as ``python -m pipeline.lifecycle check``.
+# Consistency check of the tables, run in CI as ``scripts/check-lifecycle.py``.
 
 # The revision rule. A transition bumps the revision when it is a resume,
 # when it starts a generation or a fresh task, when it changes a field
@@ -4935,24 +4935,3 @@ def table_summary() -> str:
     return (f"{len(LIFECYCLE)} states ({ends} end states), {transitions} transitions "
             f"({rule_rows} expanded from {len(RULES)} rules) with {verbs} verbs, "
             f"{len(FLAGS)} flag{'' if len(FLAGS) == 1 else 's'}, {len(BUDGETS)} budgets")
-
-
-def main(argv: list[str] | None = None) -> int:
-    import argparse
-    import sys
-
-    parser = argparse.ArgumentParser(prog="python -m pipeline.lifecycle",
-                                     description="Lifecycle table tools.")
-    parser.add_argument("command", choices=["check"],
-                        help="check: verify the consistency of the lifecycle tables")
-    parser.parse_args(argv)
-    problems = check_table()
-    for problem in problems:
-        print(f"error: {problem}", file=sys.stderr)
-    print(f"lifecycle table: {table_summary()}; "
-          + (f"{len(problems)} problems" if problems else "consistent"))
-    return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

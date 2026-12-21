@@ -212,7 +212,6 @@ class TestRepositoryHygiene(unittest.TestCase):
                 "scripts/build_daemon.sh",
                 "scripts/check_gh_aw.sh",
                 "scripts/compile_gh_aw.sh",
-                "scripts/git_identity.sh",
                 "scripts/install_gh_aw.sh",
                 "scripts/website_actions_policy.sh",
             },

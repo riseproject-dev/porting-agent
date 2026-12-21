@@ -3,9 +3,9 @@
 """The migrations of the committed state (``.state``), as the migration job
 of the controller runs them before anything reads the state.
 
-``python -m pipeline.migrate`` rewrites, in the checkout, every state file a migration
-selects and prints the paths it changed, one per line. It prints nothing when
-no migration is pending.
+``python -m pipeline migrate`` rewrites, in the checkout, every state file a
+migration selects, and makes the migration commit (``command``).
+``python -m pipeline migrate --pending`` prints whether one is pending.
 
 A change of the shape of the state ships with a one-shot migration: a module
 ``migrations/<name>.py`` of the checkout, with
@@ -23,16 +23,15 @@ A migration is one-way (it only rewrites an earlier shape into the current
 one) and repeatable: it reads the checkout and, when its ``migrate`` takes an
 ``api`` argument, GitHub through the read-only client it is given
 (``collect.Api`` with the control App token the migration job mints once,
-``MIGRATION_TOKEN_ENV``), never writing anything there, so a run that failed,
+``GH_TOKEN``), never writing anything there, so a run that failed,
 or whose commit was not published, is simply run again.
 
-The job publishes the paths as one commit on ``main`` and launches the
-controller again; the reconcile job of that run is skipped.
+The job pushes that commit to ``main``, and the push starts the next
+controller run; the ``tick`` job of the run that migrated is skipped.
 """
 
 from __future__ import annotations
 
-import argparse
 import importlib.util
 import inspect
 import os
@@ -41,12 +40,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from pipeline import state, state_commit
-from pipeline.common import load_policy, repository_root
 
 # The environment variable that holds the token a migration reads GitHub
 # with: the control App token the migration job mints once. A migration that
 # reads GitHub fails without it; no other token is ever used.
-MIGRATION_TOKEN_ENV = "PORTING_MIGRATION_TOKEN"
+MIGRATION_TOKEN_ENV = "GH_TOKEN"
 
 # Where the one-shot migrations of a checkout are, and the test of each.
 DIRECTORY = "migrations"
@@ -148,26 +146,52 @@ def run(root: Path, policy: dict, *, now: str, run: dict | None = None,
     return written + removed
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m pipeline.migrate")
-    parser.add_argument("--root")
-    parser.add_argument("--pending", action="store_true",
-                        help="print true when a one-shot migration awaits, false otherwise")
-    args = parser.parse_args(argv)
-    root = Path(args.root) if args.root else repository_root()
-    if args.pending:
-        print(str(pending(root, {})).lower())
-        return 0
+def command(root: Path, policy: dict, *, report: str | None = None, push: bool = False,
+            environ=os.environ) -> int:
+    """``python -m pipeline migrate``: run the pending migrations, and make
+    the migration commit in the checkout: the state they wrote and the
+    removal of their files, on top of ``HEAD``, as the tick makes its state
+    commit (``commit.commit``). With ``push`` it pushes that commit; the
+    ``migrate`` job pushes it in a step of its own. Under a ``read_only``
+    policy the migrated state is not committed.
+
+    The report (``report``, printed when unset) gives ``migrated`` (whether
+    anything changed), the ``paths`` changed, and the ``state_commit``. Exits
+    1 when a migration is refused or its commit cannot be made."""
+    import json
+
+    from pipeline import collect, commit
+    from pipeline.tick import run_label
+
+    # A read-only policy sends no write: the push included.
+    collect.configure(dry_run=bool(policy.get("read_only", True)))
     try:
-        written = run(root, load_policy(), now=datetime.now(timezone.utc).isoformat(),
+        changed = run(root, policy, now=datetime.now(timezone.utc).isoformat(),
                       run=state.run_from_env())
     except state.StateError as error:
         print(f"state migration refused: {error}", file=sys.stderr)
         return 1
-    for path in written:
-        print(path)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+    result: dict = {"migrated": bool(changed), "paths": changed, "state_commit": None}
+    for path in changed:
+        print(path, file=sys.stderr)
+    status = 0
+    if changed and not policy.get("read_only", True):
+        try:
+            author = commit.identity(collect.Api(environ.get(MIGRATION_TOKEN_ENV, "")), environ)
+            result["state_commit"] = commit.commit(
+                root, policy, f"porting-agent: migrate state ({run_label(environ)})", author,
+                migration=True)
+            if push and result["state_commit"]:
+                commit.push(root)
+                result["pushed"] = True
+        except (commit.CommitError, collect.CollectError, OSError,
+                state_commit.subprocess.CalledProcessError) as error:
+            print(f"the migration commit failed: {error}", file=sys.stderr)
+            result["state_commit_error"] = str(error)[:500]
+            status = 1
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    if report:
+        Path(report).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return status

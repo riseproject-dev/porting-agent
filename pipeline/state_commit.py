@@ -5,8 +5,8 @@
 * Build: a commit whose parent is the expected ``main`` tip and whose tree
   is that tip's tree plus the staged state files, using a private index (the
   working tree is never touched, so unrelated files cannot ride along). The
-  commit of the migration job (``--migration``) also removes the one-shot
-  migrations that ran, in that same commit (``state.MIGRATION_FILE``).
+  commit of a migration (``removed``) also removes the one-shot migrations
+  that ran, in that same commit (``state.MIGRATION_FILE``).
 * Validate: ``state.validate_state_diff`` against the trusted parent.
 * Publish: a plain fast-forward push of that exact commit. On rejection
   (an unrelated commit landed on ``main``), refetch, call ``recheck`` so the
@@ -162,57 +162,3 @@ def removed_migrations(root: Path, repo: Path | None = None) -> tuple[str, ...]:
                "--", "migrations", "tests").stdout
     return tuple(sorted(entry[3:] for entry in filter(None, out.split("\0"))
                         if "D" in entry[:2] and state.MIGRATION_FILE.fullmatch(entry[3:])))
-
-
-def main(argv=None) -> int:
-    """python -m pipeline.state_commit [--remote origin] [--branch main] [--message M] [--migration]
-
-    Publishes the state files changed in this checkout as one validated
-    fast-forward commit on main. With ``--migration``, the same commit
-    removes the one-shot migration files that the checkout no longer has. On a race, the records are re-applied on
-    the new tip (they are full records keyed by path), revalidated, and only
-    pushed if each record's revision has not moved backwards on the tip.
-    """
-    import argparse
-    import json
-
-    from pipeline.common import load_policy
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--remote", default="origin")
-    ap.add_argument("--branch", default="main")
-    ap.add_argument("--message", default="porting-agent: update state")
-    ap.add_argument("--migration", action="store_true")
-    a = ap.parse_args(argv)
-    root = Path(_git(Path("."), "rev-parse", "--show-toplevel").stdout.strip())
-    policy = load_policy()
-    records = records_from_checkout(root, "HEAD", retired=a.migration)
-    removed = removed_migrations(root) + retired_from_checkout(root) if a.migration else ()
-    if not records and not removed:
-        print("no state changes")
-        return 0
-
-    def recheck(tip: str) -> bool:
-        # A record on the new tip with a higher revision than ours means
-        # another writer advanced that contribution: defer to the next tick.
-        for path, rec in records.items():
-            p = _git(root, "show", f"{tip}:{path}", check=False)
-            if p.returncode != 0:
-                continue
-            cur = json.loads(p.stdout)
-            if isinstance(cur.get("revision"), int) and isinstance(rec.get("revision"), int) \
-                    and cur["revision"] > rec["revision"]:
-                return False
-        return True
-
-    try:
-        sha = publish(root, remote=a.remote, branch=a.branch, records_for=lambda tip: records,
-                      message=a.message, policy=policy, recheck=recheck, removed=removed)
-    except PublishError as e:
-        print(f"::error::{e}")
-        return 1
-    print(sha or "no state changes")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

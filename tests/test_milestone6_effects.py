@@ -202,7 +202,7 @@ class TestPublicationAndPRContracts(unittest.TestCase):
                         "--handoff-runs", "--development-pr-runs", "publish-retry",
                         "proposal_publications"):
             self.assertNotIn(removed, text, removed)
-        steps = workflow("controller.yml")["jobs"]["reconcile"]["steps"]
+        steps = workflow("controller.yml")["jobs"]["tick"]["steps"]
         names = [step.get("name") for step in steps]
         # The package comment is posted with the one App token of the job,
         # minted once before the reconcile step: a failed mint fails the job,

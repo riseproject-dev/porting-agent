@@ -446,15 +446,15 @@ def _read_kind(root: Path, kind: str) -> list[tuple[str, Any]]:
     return out
 
 
-def cmd_validate(args: argparse.Namespace) -> int:
-    """Validate the state of the checkout. While a one-shot migration is
-    pending, the state awaits it, so what is validated is the state that
-    migration leaves: the pending migrations run on a copy of ``.state`` and
-    the copy is validated; the checkout is not changed."""
+def validate_checkout(root: Path, policy: dict) -> int:
+    """Validate the state of the checkout ``root`` (``scripts/check-state.py``),
+    printing what it found; 1 when a file is invalid. While a one-shot
+    migration is pending, the state awaits it, so what is validated is the
+    state that migration leaves: the pending migrations run on a copy of
+    ``.state`` and the copy is validated; the checkout is not changed."""
     from pipeline import migrate  # imports this module
 
-    policy = load_policy()
-    root = Path(args.root) if args.root else repository_root()
+    root = Path(root)
     if not migrate.pending(root, policy):
         return _validate(root, policy)
     with tempfile.TemporaryDirectory() as tmp:
@@ -500,9 +500,6 @@ def cmd_check_diff(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m pipeline.state")
     commands = parser.add_subparsers(dest="command", required=True)
-    validate = commands.add_parser("validate")
-    validate.add_argument("root", nargs="?")
-    validate.set_defaults(handler=cmd_validate)
     check_diff = commands.add_parser("check-diff")
     check_diff.add_argument("base")
     check_diff.add_argument("candidate")

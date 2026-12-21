@@ -4,12 +4,13 @@
 its test, in the one commit that publishes the state it wrote."""
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from pipeline import migrate, state, state_commit, tick
-from pipeline.common import canonical_json
+from pipeline.common import canonical_json, load_policy
 from pipeline.options import TickOptions
 from tests.helpers import commit_files, contribution, git, init_repo, policy
 
@@ -38,8 +39,7 @@ class TestOneShotMigrations(unittest.TestCase):
         git(Path(self.tmp.name), "init", "-q", "--bare", "-b", "main", str(self.remote))
         self.repo = init_repo(Path(self.tmp.name) / "control")
         git(self.repo, "remote", "add", "origin", str(self.remote))
-        # CI runners have no global identity; the migrate job sets one with
-        # scripts/git_identity.sh before state_commit runs.
+        # Without APP_SLUG the migration commit takes git's configured identity.
         git(self.repo, "config", "user.name", "T")
         git(self.repo, "config", "user.email", "t@example.com")
         self.p = policy(read_only=False)
@@ -92,6 +92,49 @@ class TestOneShotMigrations(unittest.TestCase):
         self.assertEqual(migrate.one_shot(self.repo), [])
         self.assertFalse(migrate.pending(self.repo, self.p))
         self.assertEqual(migrate.run(self.repo, self.p, now=self.now), [])
+
+    def test_the_migrate_command_commits_the_state_and_the_removal_in_the_checkout(self):
+        base = self.commit({"migrations/pause_all.py": MIGRATION,
+                            "tests/test_migration_pause_all.py": "x\n"})
+        out = self.repo / "migration.json"
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(migrate.command(self.repo, self.p, report=str(out), environ={}), 0)
+        result = json.loads(out.read_text())
+        self.assertTrue(result["migrated"])
+        sha = result["state_commit"]
+        # One commit on top of HEAD, in the checkout: nothing is pushed.
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD"), sha)
+        self.assertEqual(git(self.repo, "rev-parse", f"{sha}^"), base)
+        self.assertEqual(git(self.remote, "rev-parse", "main"), base)
+        self.assertEqual(
+            sorted(git(self.repo, "diff-tree", "-r", "--name-status", "--no-commit-id",
+                       base, sha).splitlines()),
+            sorted([f"M\t{self.path}", "D\tmigrations/pause_all.py",
+                    "D\ttests/test_migration_pause_all.py"]))
+        self.assertEqual(git(self.repo, "status", "--porcelain", "--untracked-files=no"), "")
+        # The run that follows has nothing to migrate.
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(migrate.command(self.repo, self.p, report=str(out), environ={}), 0)
+        self.assertEqual(json.loads(out.read_text()),
+                         {"migrated": False, "paths": [], "state_commit": None})
+
+    def test_the_migrate_command_pushes_with_push_and_commits_nothing_when_read_only(self):
+        self.commit({"migrations/nothing.py": NOTHING})
+        out = self.repo / "migration.json"
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(migrate.command(self.repo, self.p, report=str(out), push=True,
+                                             environ={}), 0)
+        result = json.loads(out.read_text())
+        self.assertTrue(result["pushed"])
+        self.assertEqual(git(self.remote, "rev-parse", "main"), result["state_commit"])
+        self.commit({"migrations/nothing.py": NOTHING})
+        head = git(self.repo, "rev-parse", "HEAD")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(migrate.command(self.repo, policy(read_only=True), report=str(out),
+                                             environ={}), 0)
+        result = json.loads(out.read_text())
+        self.assertEqual((result["migrated"], result["state_commit"]), (True, None))
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD"), head)
 
     def test_a_migration_that_wrote_nothing_is_removed_all_the_same(self):
         base = self.commit({"migrations/nothing.py": NOTHING})
@@ -220,7 +263,7 @@ class TestOneShotMigrations(unittest.TestCase):
         self.rec = legacy
         self.commit({})
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(state.main(["validate", str(self.repo)]), 1)
+            self.assertEqual(state.validate_checkout(self.repo, load_policy()), 1)
         restore = ("from pipeline import state\n\n\ndef migrate(root, policy, *, now, run=None):\n"
                    "    store = state.StateStore(root, policy, run=run)\n"
                    "    for rel, record in state._read_kind(root, \"contributions\"):\n"
@@ -229,7 +272,7 @@ class TestOneShotMigrations(unittest.TestCase):
         self.commit({"migrations/restore_reason.py": restore})
         before = (self.repo / self.path).read_text()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(state.main(["validate", str(self.repo)]), 0)
+            self.assertEqual(state.validate_checkout(self.repo, load_policy()), 0)
         self.assertEqual((self.repo / self.path).read_text(), before)
         self.assertTrue((self.repo / "migrations/restore_reason.py").is_file())
 

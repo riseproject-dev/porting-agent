@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""The state commit of a tick, and its push.
+"""The state commit of a tick or of a migration, and its push.
 
-The tick writes its state into the checkout, then makes one validated,
-state-only commit on top of ``HEAD`` (``state_commit.build`` with a private
-index, checked by ``state.validate_state_diff``) and moves the checked-out
-branch to it. It does not push: the ``reconcile`` job pushes the commit in a
-step of its own, and ``python -m pipeline tick --push`` pushes it from a
-workstation. A push is a plain fast-forward of ``main``.
+The tick (and ``python -m pipeline migrate``) writes its state into the
+checkout, then makes one validated commit on top of ``HEAD``
+(``state_commit.build`` with a private index, checked by
+``state.validate_state_diff``) and moves the checked-out branch to it. It
+does not push: the ``tick`` and ``migrate`` jobs push the commit in a step of
+their own, and ``--push`` pushes it from a workstation. A push is a plain
+fast-forward of ``main``.
 """
 
 from __future__ import annotations
@@ -43,22 +44,29 @@ def identity(api: collect.Api, environ=os.environ) -> dict[str, str]:
             "GIT_COMMITTER_NAME": name, "GIT_COMMITTER_EMAIL": email}
 
 
-def commit(root: Path, policy: dict, message: str, author: dict[str, str]) -> str | None:
+def commit(root: Path, policy: dict, message: str, author: dict[str, str], *,
+           migration: bool = False) -> str | None:
     """Commit the state files the tick wrote into the checkout on top of
     ``HEAD``, and move the checked-out branch to that commit. Returns its
-    sha, or ``None`` when the state changed nothing."""
+    sha, or ``None`` when the state changed nothing.
+
+    With ``migration``, the commit also removes the one-shot migrations that
+    ran and the state files of a retired kind they deleted
+    (``state_commit.removed_migrations``, ``state_commit.retired_from_checkout``)."""
     if policy.get("read_only", True):
         raise CommitError("the policy is read-only; no state is committed")
-    records = state_commit.records_from_checkout(root, "HEAD")
-    if not records:
+    records = state_commit.records_from_checkout(root, "HEAD", retired=migration)
+    removed = (state_commit.removed_migrations(root) + state_commit.retired_from_checkout(root)
+               if migration else ())
+    if not records and not removed:
         return None
     git = state_commit._git
     parent = git(root, "rev-parse", "HEAD").stdout.strip()
-    sha = state_commit.build(root, parent, records, message, env=author)
+    sha = state_commit.build(root, parent, records, message, removed, env=author)
     if git(root, "rev-parse", f"{sha}^{{tree}}").stdout == \
             git(root, "rev-parse", f"{parent}^{{tree}}").stdout:
         return None
-    report = state.validate_state_diff(root, parent, sha, policy)
+    report = state.validate_state_diff(root, parent, sha, policy, removed)
     if not report.ok:
         raise CommitError("the state commit failed final-tree validation: "
                           + "; ".join(report.problems[:5]))

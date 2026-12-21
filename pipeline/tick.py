@@ -102,8 +102,8 @@ def _run(options: TickOptions, scratch: Path) -> int:
     # read from GitHub: no code reads an earlier shape.
     try:
         if migrate.pending(root, policy):
-            print("state awaits a migration: run `python -m pipeline.migrate` and publish its "
-                  "commit first", file=sys.stderr)
+            print("state awaits a migration: run `python -m pipeline migrate --push` "
+                  "first", file=sys.stderr)
             return 1
         store, snapshot = reconcile.load_snapshot(root, policy, run=state.run_from_env())
     except state.StateError as error:

@@ -659,7 +659,7 @@ class TestDeclarations(unittest.TestCase):
         failure of the projection never stops the tick."""
         import yaml
         controller_yml = yaml.safe_load((ROOT / ".github/workflows/controller.yml").read_text())
-        step = next(s for s in controller_yml["jobs"]["reconcile"]["steps"]
+        step = next(s for s in controller_yml["jobs"]["tick"]["steps"]
                     if s.get("name") == "Tick")
         self.assertEqual(step["env"]["GH_TOKEN"],
                          "${{ steps.control-token.outputs.token }}")

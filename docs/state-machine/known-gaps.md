@@ -136,10 +136,10 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 
 ## The HTTP cache is restored from a cache every job on main can write
 
-- **Where:** the "Restore the HTTP cache" step of the `reconcile` job in `controller.yml`; `pipeline/collect.py` (`collect.configure`, `python -m pipeline tick --http-cache`).
+- **Where:** the "Restore the HTTP cache" step of the `tick` job in `controller.yml`; `pipeline/collect.py` (`collect.configure`, `python -m pipeline tick --http-cache`).
 - **Today:** the cache of the controller's reads is restored from `actions/cache`, which jobs running on `main` can write. AWF excludes the Actions runtime token from Pi, but cache entries still lack trusted-producer authentication and runner compromise remains a risk. An entry planted with a real validator (`ETag` or `Last-Modified`) and a forged body is served after a 304. Every read of the tick goes through the cache, the read-back of a remote effect included, so a forged entry can also make an effect look confirmed. The open-time checks of `pipeline/collect.py` (rows without validators, null or future expiry, unreadable rows, redirect aliases, the 256 MiB bound) do not detect it. The owner accepted this risk.
 - **Table:** not a row of the table.
-- **Required:** a signature over the file, made and checked with a key only the `reconcile` job holds, or sandboxing the planner and worker agents so that they cannot reach the runtime token.
+- **Required:** a signature over the file, made and checked with a key only the `tick` job holds, or sandboxing the planner and worker agents so that they cannot reach the runtime token.
 
 ## A planner or worker run queued for a runner is waited for until GitHub cancels it
 

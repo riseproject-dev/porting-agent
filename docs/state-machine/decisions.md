@@ -522,7 +522,7 @@ flowchart TB
 
 Which rows bump the revision.
 
-**Decision.** One rule: revision +1 on every transition that invalidates requested or approved work, and on every resume, flags included. No other row bumps; `provision_fork` has no bump. `python -m pipeline.lifecycle check` enforces the rule on every row.
+**Decision.** One rule: revision +1 on every transition that invalidates requested or approved work, and on every resume, flags included. No other row bumps; `provision_fork` has no bump. `scripts/check-lifecycle.py` enforces the rule on every row.
 
 ```mermaid
 flowchart TB
@@ -1565,7 +1565,7 @@ flowchart TB
 
 How do the trusted writers of a contribution fork keep out of each other's way?
 
-**Decision.** The controller writes a fork only in its reconcile job, whose concurrency group `porting-agent-controller` runs one reconciliation at a time and cancels none, so two effects of the controller never write one fork at once, and it creates the fork and the development branch before any other write. The other writer is the push job of a worker run. Nothing serializes it with the controller: its push and the write of the upstream branch each carry a lease on the exact head they expect, so a branch that moved fails the write instead of being overwritten. No row, budget, or record field is involved.
+**Decision.** The controller writes a fork only in its tick job, whose concurrency group `porting-agent-controller` runs one reconciliation at a time and cancels none, so two effects of the controller never write one fork at once, and it creates the fork and the development branch before any other write. The other writer is the push job of a worker run. Nothing serializes it with the controller: its push and the write of the upstream branch each carry a lease on the exact head they expect, so a branch that moved fails the write instead of being overwritten. No row, budget, or record field is involved.
 
 ```mermaid
 flowchart TB

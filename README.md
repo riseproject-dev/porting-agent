@@ -20,8 +20,8 @@
 ```sh
 uv run python -m unittest discover -s tests -t . -v
 uv run python scripts/dependencies/sync.py
-uv run python -m pipeline.lifecycle check
-uv run python -m pipeline.state validate
+uv run python scripts/check-lifecycle.py
+uv run python scripts/check-state.py
 uv run ruff check .
 uv run python scripts/audit_repository_settings.py --snapshot tests/fixtures/repository-settings.json
 scripts/check_gh_aw.sh /path/to/pinned-gh-aw
@@ -34,15 +34,16 @@ The code lives in two packages. `pipeline/` is the controller and everything it 
 Local and read-only entry points:
 
 ```sh
-python -m pipeline.state validate
+python scripts/check-state.py
 python -m pipeline.state check-diff BASE CANDIDATE
-python -m pipeline.lifecycle check
+python scripts/check-lifecycle.py
 python -m pipeline.triggers audit
 python -m pipeline.commands parse FILE
 python -m pipeline tick --offline
+python -m pipeline migrate --pending
 ```
 
-A tick of the controller runs on a workstation the way the `reconcile` job runs it. It reads and writes GitHub with `GH_TOKEN`, and the fork organization's App credentials (`RISEPROJECT_UPSTREAMING_APP_CLIENT_ID`, `RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY`) let it make the effects on forks:
+A tick of the controller runs on a workstation the way the `tick` job runs it. It reads and writes GitHub with `GH_TOKEN`, and the fork organization's App credentials (`RISEPROJECT_UPSTREAMING_APP_CLIENT_ID`, `RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY`) let it make the effects on forks:
 
 ```sh
 export GH_TOKEN=$(gh auth token)

@@ -104,7 +104,7 @@ def controller_jobs() -> dict:
 
 
 def tick_step() -> dict:
-    [step] = running(controller_jobs()["reconcile"]["steps"], "python -m pipeline tick")
+    [step] = running(controller_jobs()["tick"]["steps"], "python -m pipeline tick")
     return step
 
 
@@ -163,7 +163,7 @@ class TestEveryWorkflow(unittest.TestCase):
         for job_name, job in controller_jobs().items():
             steps = [s for s in job.get("steps", []) if FORK_KEY in str(s)]
             with self.subTest(job=job_name):
-                self.assertEqual(steps, [tick_step()] if job_name == "reconcile" else [])
+                self.assertEqual(steps, [tick_step()] if job_name == "tick" else [])
         worker = source("worker")
         for name, part in (("pre-agent-steps", worker["pre-agent-steps"]),
                            ("post-steps", worker["post-steps"]),
@@ -194,7 +194,9 @@ class TestControllerTriggers(unittest.TestCase):
     def test_a_state_commit_or_a_change_of_the_code_wakes_it(self):
         push = triggers(workflow("controller.yml"))["push"]
         self.assertEqual(push["branches"], ["main"])
-        for path in ("pipeline/**", "scripts/**", ".state/**", ".github/workflows/**"):
+        # A migration commit may remove a migration and change no state.
+        for path in ("pipeline/**", "scripts/**", ".state/**", "migrations/**",
+                     ".github/workflows/**"):
             self.assertIn(path, push["paths"])
         self.assertIn("github.event_name == 'push'", controller_jobs()["filter"]["if"])
         self.assertFalse((triggers(workflow("controller.yml"))["workflow_dispatch"] or {}).get("inputs"))
@@ -202,7 +204,7 @@ class TestControllerTriggers(unittest.TestCase):
 
 class TestControllerJobs(unittest.TestCase):
     def test_the_state_jobs_check_out_main_without_credentials(self):
-        for job_name in ("migrate", "reconcile"):
+        for job_name in ("migrate", "tick"):
             [checkout] = using(controller_jobs()[job_name]["steps"], "actions/checkout")
             with self.subTest(job=job_name):
                 self.assertEqual(checkout["with"]["ref"], "main")
@@ -210,9 +212,9 @@ class TestControllerJobs(unittest.TestCase):
 
     def test_one_job_writes_the_state_at_a_time(self):
         jobs = controller_jobs()
-        groups = {name: jobs[name]["concurrency"] for name in ("migrate", "reconcile")}
-        self.assertEqual(groups["migrate"], groups["reconcile"])
-        self.assertIs(groups["reconcile"]["cancel-in-progress"], False)
+        groups = {name: jobs[name]["concurrency"] for name in ("migrate", "tick")}
+        self.assertEqual(groups["migrate"], groups["tick"])
+        self.assertIs(groups["tick"]["cancel-in-progress"], False)
         self.assertEqual({jobs[n]["environment"] for n in groups}, {"state"})
         self.assertNotIn("concurrency", workflow("controller.yml"))
 
@@ -224,7 +226,7 @@ class TestControllerJobs(unittest.TestCase):
         self.assertIn("github.event.issue.pull_request == null", job["if"])
 
     def test_the_tick_commits_and_a_step_of_its_own_pushes_it_as_a_fast_forward(self):
-        steps = controller_jobs()["reconcile"]["steps"]
+        steps = controller_jobs()["tick"]["steps"]
         [push] = running(steps, "git push")
         self.assertGreater(steps.index(push), steps.index(tick_step()))
         self.assertIn(READ_ONLY_GUARD, push["if"])
@@ -236,45 +238,49 @@ class TestControllerJobs(unittest.TestCase):
         self.assertFalse(running(steps, "gh workflow run"))
 
     def test_the_receipts_are_kept_whatever_the_tick_did(self):
-        [upload] = using(controller_jobs()["reconcile"]["steps"], "actions/upload-artifact")
+        [upload] = using(controller_jobs()["tick"]["steps"], "actions/upload-artifact")
         self.assertEqual(upload["if"], "always()")
         self.assertIn("report.json", upload["with"]["path"].split())
 
-    def test_the_reconcile_job_outlasts_the_wait_for_a_fork(self):
-        self.assertGreaterEqual(int(controller_jobs()["reconcile"]["timeout-minutes"]) * 60,
+    def test_the_tick_job_outlasts_the_wait_for_a_fork(self):
+        self.assertGreaterEqual(int(controller_jobs()["tick"]["timeout-minutes"]) * 60,
                                 provisioning.FORK_WAIT_SECONDS * 2)
 
-    def test_a_run_that_migrated_the_state_publishes_relaunches_and_does_not_reconcile(self):
+    def test_a_run_that_migrated_the_state_pushes_its_commit_and_does_not_tick(self):
+        """The migration commit is made in the checkout and pushed by a step
+        of its own, like the state commit of the tick; the push starts the
+        run that reads the migrated state."""
         jobs = controller_jobs()
-        job, reconcile = jobs["migrate"], jobs["reconcile"]
-        self.assertEqual(reconcile["needs"], "migrate")
+        job, tick = jobs["migrate"], jobs["tick"]
+        self.assertEqual(tick["needs"], "migrate")
         output = re.fullmatch(r"\$\{\{ steps\.([a-z-]+)\.outputs\.migrated \}\}",
                               job["outputs"]["migrated"])
         self.assertIsNotNone(output)
-        self.assertIn("needs.migrate.outputs.migrated != 'true'", reconcile["if"])
+        self.assertIn("needs.migrate.outputs.migrated != 'true'", tick["if"])
         self.assertEqual(job["permissions"], {"contents": "read"})
         steps = job["steps"]
-        [migrate] = running(steps, "python -m pipeline.migrate |")
+        [migrate] = [s for s in running(steps, "python -m pipeline migrate")
+                     if "--pending" not in s["run"]]
         self.assertEqual(migrate["id"], output.group(1))
         self.assertNotIn("if", migrate)
+        self.assertNotIn("--push", migrate["run"])
         subprocess.run(["bash", "-n"], input=migrate["run"].encode(), check=True)
         # The token is minted only when a migration is pending, before it.
         [mint] = mints(steps)
         self.assertIn("pending", mint["if"])
         self.assertLess(steps.index(mint), steps.index(migrate))
-        self.assertEqual(set(migrate["env"].values()), {token_of(mint)})
-        # Everything after it runs only for a migration that may be published.
-        after = steps[steps.index(migrate) + 1:]
-        self.assertTrue(after)
-        for step in after:
-            with self.subTest(step=step.get("name")):
-                self.assertIn(READ_ONLY_GUARD, step["if"])
-                self.assertIn(f"steps.{migrate['id']}.outputs.migrated == 'true'", step["if"])
-                self.assertEqual(step["env"]["GH_TOKEN"], token_of(mint))
-        [publish] = running(after, "python -m pipeline.state_commit --migration")
-        [launch] = running(after, "gh workflow run controller.yml")
-        self.assertLess(steps.index(publish), steps.index(launch))
-        self.assertFalse(running(reconcile["steps"], "pipeline.migrate"))
+        self.assertEqual(migrate["env"]["GH_TOKEN"], token_of(mint))
+        [push] = running(steps, "git push")
+        self.assertGreater(steps.index(push), steps.index(migrate))
+        self.assertIn(READ_ONLY_GUARD, push["if"])
+        self.assertIn(f"steps.{migrate['id']}.outputs.migrated == 'true'", push["if"])
+        self.assertEqual(push["env"]["GH_TOKEN"], token_of(mint))
+        self.assertIn(":refs/heads/main", push["run"])
+        self.assertNotRegex(push["run"], r"--force|\s\+\S+:refs/")
+        subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
+        # The push starts the next run: nothing else launches one.
+        self.assertFalse(running(steps, "gh workflow run"))
+        self.assertFalse(running(tick["steps"], "pipeline migrate"))
 
 
 class TestControllerTokens(unittest.TestCase):
@@ -304,7 +310,7 @@ class TestControllerTokens(unittest.TestCase):
         self.assertNotIn("secrets.GITHUB_TOKEN", text)
 
     def test_the_reconcile_token_writes_only_when_the_policy_allows(self):
-        steps = controller_jobs()["reconcile"]["steps"]
+        steps = controller_jobs()["tick"]["steps"]
         [mint] = mints(steps)
         self.assertNotIn("if", mint)
         [policy] = [s for s in steps if s.get("id") == "policy"]
@@ -315,10 +321,10 @@ class TestControllerTokens(unittest.TestCase):
             with self.subTest(permission=key):
                 self.assertIn(READ_ONLY_GUARD, value)
         # Under a read-only policy, the job has no write permission of its own.
-        self.assertEqual(set(controller_jobs()["reconcile"]["permissions"].values()), {"read"})
+        self.assertEqual(set(controller_jobs()["tick"]["permissions"].values()), {"read"})
 
     def test_every_step_of_the_reconcile_job_reads_with_its_token(self):
-        steps = controller_jobs()["reconcile"]["steps"]
+        steps = controller_jobs()["tick"]["steps"]
         [mint] = mints(steps)
         users = [s for s in steps if "GH_TOKEN" in (s.get("env") or {})]
         self.assertIn(tick_step(), users)

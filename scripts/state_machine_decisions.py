@@ -438,7 +438,7 @@ DECISIONS: tuple[Item, ...] = (
         "Which rows bump the revision.",
         "One rule: revision +1 on every transition that invalidates requested or approved "
         "work, and on every resume, flags included. No other row bumps; `provision_fork` has "
-        "no bump. `python -m pipeline.lifecycle check` enforces the rule on every row.",
+        "no bump. `scripts/check-lifecycle.py` enforces the rule on every row.",
         ("queued.provisioning",
          "planning.idle",
          "handoff.preparing",
@@ -3089,7 +3089,7 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
     Item(
         "The writers of one fork",
         "How do the trusted writers of a contribution fork keep out of each other's way?",
-        "The controller writes a fork only in its reconcile job, whose concurrency group "
+        "The controller writes a fork only in its tick job, whose concurrency group "
         "`porting-agent-controller` runs one reconciliation at a time and cancels none, so "
         "two effects of the controller never write one fork at once, and it creates the fork "
         "and the development branch before any other write. The other writer is the push job "

@@ -199,7 +199,7 @@ def render_index() -> str:
         "source of truth: every diagram on this page, the " + TABLE_LINK + " reference, and the "
         + DECISIONS_LINK + " page are generated from it by `scripts/generate_state_machine_doc.py`, "
         "and a test fails when a page no longer matches the table.", "",
-        "`uv run --locked python -m pipeline.lifecycle check` verifies that the table is consistent, and "
+        "`uv run --locked python scripts/check-lifecycle.py` verifies that the table is consistent, and "
         "the Agent Validation workflow runs it on every pull request and every push to `main`. "
         "It checks the structure: every target exists, every state is reachable from "
         f"`{lc.INITIAL_STATE}`, an end state (kind `terminal`) is reachable from every state, end "

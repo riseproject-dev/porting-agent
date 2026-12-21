@@ -111,7 +111,7 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.controller = yaml.safe_load(self.controller_text)
 
     def test_state_writer_is_control_repo_only_and_plain_fast_forward(self):
-        reconcile = self.controller["jobs"]["reconcile"]
+        reconcile = self.controller["jobs"]["tick"]
         self.assertEqual(reconcile["environment"], "state")
         steps = reconcile["steps"]
         token = next(step for step in steps if step.get("id") == "control-token")
@@ -146,7 +146,7 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
             holders = [step.get("name") for step in job.get("steps", [])
                        if "RISEPROJECT_UPSTREAMING_APP" in str(step)]
             self.assertEqual(holders, ["Tick"]
-                             if job_name == "reconcile" else [], job_name)
+                             if job_name == "tick" else [], job_name)
 
     def test_human_projections_follow_state_publication_and_are_retryable(self):
         """The tick projects only the state that is on origin/main, and a
@@ -154,7 +154,7 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         tick = (ROOT / "pipeline/tick.py").read_text()
         self.assertIn("is_durable = not options.offline and durable(api, root)", tick)
         self.assertIn("if is_durable:\n        extra[\"projections\"] = projections.project(", tick)
-        steps = self.controller["jobs"]["reconcile"]["steps"]
+        steps = self.controller["jobs"]["tick"]["steps"]
         self.assertFalse([s for s in steps if s.get("continue-on-error")])
 
 class TestStatusSite(unittest.TestCase):
