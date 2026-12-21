@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T11:36:53.057139+00:00",
+  "cause": {
+    "id": "ci-1499965004-50791208998-1",
+    "type": "observation"
+  },
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "details": {
+    "evidence_id": "ci-1499965004-50791208998-1",
+    "from_state": "development.waiting_ci",
+    "head": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+    "problems": [
+      "no job executed on this head"
+    ],
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50791785181
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

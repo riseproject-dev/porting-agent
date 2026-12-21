@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-21T11:36:53.057139+00:00",
+  "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+  "data": {
+    "artifact": {
+      "artifact_id": 17434050656,
+      "run_id": "50787446879"
+    },
+    "changed_files": [
+      ".github/workflows/test.yml"
+    ],
+    "head_after": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+    "head_before": "ce35fb92a54e9c954813f39fa091144258cb8b27",
+    "patch": {
+      "base": "ce35fb92a54e9c954813f39fa091144258cb8b27",
+      "head": "03c6cc47312043ff417b2f23fb732c4ac50c4191",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/backports.datetime_fromisoformat"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Considered keeping Python 3.10 and 3.11 in jobs.build while disabling lint and build-old.",
+          "evidence": "tox.ini sets envlist = py311,py310,py39,py38,py37,py36,py35,py34 with no skip_missing_interpreters; tox 4.71.1 reported skip_missing_interpreters=False and exited 1 on missing py34.",
+          "lesson": "Bare tox in jobs.build fails even on Python 3.10/3.11 cells on ubuntu-26.04, so disabling jobs.build with if: false is required.",
+          "outcome": "abandoned",
+          "title": "Prune only Python 3.7-3.9 from test.yml build matrix"
+        },
+        {
+          "description": "Appended commit 03c6cc47312043ff417b2f23fb732c4ac50c4191 adding if: false to jobs.lint (.github/workflows/lint.yml) and jobs.build / jobs.build-old (.github/workflows/test.yml).",
+          "evidence": "YAML valid; post-commit linux/riscv64 STRICT_WARNINGS=1 build and pytest passed (21 passed, 635 subtests, exit 0, log sha256 d6598a472c6bc63e60a6dbbf5b9d5f70b474e004b42c317c84ef0aba923bf79c); 3-reviewer round 1 returned 0 P0, 0 P1, 1 P2 note.",
+          "lesson": "A minimal {debug}-only workflow change satisfies owner option 1 and Rule 3's .github/workflows/* exception while keeping the upstream riscv64 series clean.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling lint, build, and build-old"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, plan.json, history.json (owner comment seq 14 authorizing option 1), fork workflow files, fork workflow states via actions_list, and actions/python-versions versions-manifest.json.",
+          "why": "Confirm the owner's decision, verify which Python versions exist for ubuntu-26.04, and check whether publish.yml is enabled on the fork."
+        },
+        {
+          "what": "Checked tox 4.71.1 skip_missing_interpreters behavior against tox.ini in the linux/riscv64 container.",
+          "why": "Determine whether build (3.10) and build (3.11) in test.yml would pass if only 3.7-3.9 were removed from the matrix."
+        },
+        {
+          "what": "Added if: false to jobs.lint in .github/workflows/lint.yml and jobs.build / jobs.build-old in .github/workflows/test.yml in a single {debug} commit, validated YAML and linux/riscv64 build/tests, and ran a 1-round 3-reviewer review loop.",
+          "why": "Unblock fork PR CI per owner option 1 without altering the upstream-bound riscv64 commit."
+        }
+      ],
+      "contribution_id": "movermeyer--backports.datetime_fromisoformat/83",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "30c9ece94c36da9e69b99b5ace93d22660e8df444de406629ee943a1ef51cc2d",
+      "open_items": [
+        ".github/workflows/publish.yml (workflow ID 457263081) is still disabled_manually on riseproject-upstreaming/backports.datetime_fromisoformat; an operator/admin must enable it on the fork so riscv64 wheel builds run on PR #1."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "With lint.yml and test.yml jobs skipped via if: false, zero CI jobs will execute on PR #1 until an operator enables .github/workflows/publish.yml (workflow ID 457263081) on riseproject-upstreaming/backports.datetime_fromisoformat.",
+            "resolution": "Deferred to operator/admin: the worker holds no GitHub write credentials to toggle workflow state; recorded in open_items and proposal diagnosis.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "publish.yml remains disabled_manually on the fork"
+          }
+        ],
+        "round_digests": [
+          "5d446626c079c215a1e9d7cac19072feb32ec1131bf56d406bbbc390785345dc"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/owner-steering, tests/CI/security, simplicity/scope/rules) on series.mbox (sha256 5d446626c079c215a1e9d7cac19072feb32ec1131bf56d406bbbc390785345dc). Verdicts: OK, OK with notes, OK (0 P0, 0 P1, 1 P2 note that publish.yml is still disabled_manually on the fork and requires operator enablement)."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-movermeyer--backports.datetime_fromisoformat--83-r2-50217609875",
+          "new_evidence": "Command authority luhenry explicitly authorized option 1 on tracking issue #83 (history conversation seq 14): fork-only {debug} commit disabling the broken lint.yml and test.yml jobs."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Following owner authorization on tracking issue #83 (option 1), appended a fork-only {debug} commit (03c6cc47312043ff417b2f23fb732c4ac50c4191) disabling the pre-existing bitrotted jobs in .github/workflows/lint.yml (lint) and .github/workflows/test.yml (build, build-old). Verified STRICT_WARNINGS=1 build and all 21 pytest tests (635 subtests) on linux/riscv64 and passed a 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 STRICT_WARNINGS=1 wheel build and pytest suite in pinned ubuntu-24.04-riscv image on HEAD 03c6cc47312043ff417b2f23fb732c4ac50c4191",
+          "evidence": "exit 0; uname -m riscv64, Python 3.12.3, 21 passed (635 subtests); log sha256 d6598a472c6bc63e60a6dbbf5b9d5f70b474e004b42c317c84ef0aba923bf79c",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/lint.yml, .github/workflows/test.yml, and .github/workflows/publish.yml",
+          "evidence": "Python yaml.safe_load succeeded for all three workflow files.",
+          "result": "passed"
+        },
+        {
+          "check": "actions/python-versions manifest check for Ubuntu 26.04 x64 and tox 4.71.1 missing-interpreter check",
+          "evidence": "0 Ubuntu 26.04 x64 builds for 3.7/3.8/3.9; tox -e py34 exited 1 with skip_missing_interpreters=False.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution of .github/workflows/publish.yml on riseproject-upstreaming/backports.datetime_fromisoformat",
+          "evidence": "actions_list shows publish.yml (id 457263081) state is disabled_manually.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "movermeyer--backports.datetime_fromisoformat/83@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T10:58:41.711008+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50787446879"
+    }
+  },
+  "digests": {
+    "report": "23575e944e4a9cb7d42342331405d6a21c3ae73d1cfeb9384944cc4dbe5ae8d2"
+  },
+  "evidence_id": "report-movermeyer--backports.datetime_fromisoformat--83-r3-50787446879",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Following owner authorization on tracking issue #83 (option 1), appended a fork-only {debug} commit (03c6cc47312043ff417b2f23fb732c4ac50c4191) disabling the pre-existing bitrotted jobs in .github/workflows/lint.yml (lint) and .github/workflows/test.yml (build, build-old). Verified STRICT_WARNINGS=1 build and all 21 pytest tests (635 subtests) on linux/riscv64 and passed a 1-round 3-reviewer review loop."
+}

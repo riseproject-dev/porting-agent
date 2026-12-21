@@ -1,0 +1,61 @@
+{
+  "collected_at": "2026-12-21T11:36:53.057139+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "comment_ids": [
+      4954057687,
+      4954064809
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "What’s the case where it’s a Debian-based distribution?",
+        "commit_id": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+        "id": 4954057687,
+        "intent": "repair",
+        "line": 30,
+        "path": ".manylinux-install.sh",
+        "review_id": 6381382983,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/ExtensionClass/pull/1#discussion_r4954057687",
+        "version": "2026-12-16T22:15:19Z"
+      },
+      {
+        "author_association": "NONE",
+        "body": "Drop that unless it’s a necessary requirements in the contributing guidelines",
+        "commit_id": "a04c8114ecc8fe14b7e03dd73e672007dd268d08",
+        "id": 4954064809,
+        "intent": "repair",
+        "line": 7,
+        "path": "CHANGES.rst",
+        "review_id": 6381391237,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/ExtensionClass/pull/1#discussion_r4954064809",
+        "version": "2026-12-16T22:15:55Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "33e138e88e3ac5bbf79d058546ad1232bedc5c2a"
+  },
+  "evidence_id": "review-1499432973-1-4954064809",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "What’s the case where it’s a Debian-based distribution?\n\nDrop that unless it’s a necessary requirements in the contributing guidelines"
+}
