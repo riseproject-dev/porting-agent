@@ -856,7 +856,10 @@ your series does not cause and cannot fix within the scope, scope or maintainer
 intent that is unclear, options with different costs), deliver
 `outcome: "needs_clarification"` with `operation: "none"`, no patch and no
 changed files, and write the question in `diagnosis`: begin with
-`QUESTION FOR A HUMAN:`, state the question in a sentence or two, then list the
+`QUESTION FOR A HUMAN:`, state the question in a sentence or two, with the
+facts it rests on as further paragraphs if it needs them (Markdown, such as a
+`-` list, emphasis, code spans or a fenced code block, renders as you write
+it), then list the
 options as `Options:` followed by a numbered list (`1.`, `2.`), then your
 recommendation as `Recommendation:`, naming the options by their number. Name each CI run, job, commit, issue or pull request you
 cite by its full GitHub URL (`https://github.com/<owner>/<repo>/actions/runs/<id>`,

@@ -969,7 +969,8 @@ def _question_blocks(details: dict, record: dict) -> list[str]:
                                 recommendation)
     blocks = []
     if _bound(question):
-        blocks.append("**Question:** " + _markdown(question))
+        blocks.append("**Question:**\n" + "\n".join(
+            ("> " + line) if line else ">" for line in _markdown_lines(question)))
     items = [_markdown(o) for o in listed]
     if items:
         blocks.append("**Options:**\n\n" + "\n".join(f"{n}. {i}" for n, i in enumerate(items, 1)))
@@ -1201,6 +1202,44 @@ def _markdown(text) -> str:
         at = m.end()
     out.append(_defuse(body[at:]))
     return "".join(out)
+
+
+_FENCE = re.compile(r"(```+|~~~+)")
+# The indentation kept on a line: enough for a list nested a few levels.
+MAX_INDENT = 12
+
+
+def _markdown_lines(text) -> list[str]:
+    """Recorded text as readable block Markdown, one line per line of it:
+    its paragraphs, lists, emphasis, code spans and fenced code blocks
+    render as written, with blank lines between paragraphs (one where
+    several follow each other, none at the start or the end). Each line
+    outside a code block is :func:`_markdown`, behind the indentation it
+    had; in a fenced code block, where nothing renders or notifies, a line
+    is redacted and a URL outside GitHub is the word "link", its
+    indentation kept."""
+    lines, fence = [], None
+    for raw in str(text or "").expandtabs(4).splitlines():
+        indent = " " * min(len(raw) - len(raw.lstrip(" ")), MAX_INDENT)
+        if fence:
+            body = isolation.clean_text(raw.strip(), WHOLE).replace("<!--", "").replace("-->", "")
+            body = _URL.sub(lambda m: m.group(0) if _link(m.group(0)) else "link", body)
+            if body.startswith(fence) and not body.strip(fence[0]):
+                fence = None
+            lines.append(indent + body if body else "")
+            continue
+        opened = _FENCE.match(raw.strip())
+        if opened:
+            fence = opened.group(1)
+            info = re.sub(r"[^\w+.-]", "", raw.strip()[len(fence):])
+            lines.append(indent + fence + info)
+            continue
+        body = _markdown(raw)
+        if body or (lines and lines[-1]):
+            lines.append(indent + body if body else "")
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
 
 
 def _facts(details: dict, record: dict) -> list[str]:
