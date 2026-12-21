@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 6
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499965004-50804439820-1",
-    "head": "18e25f1ae185a683052bc613379f7287523da833",
+    "command_id": "package-comment-7916867511",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/83#issuecomment-7916867511",
+    "head": "16ce5cdbf4532c3ad4dc0cfcc13cddb48dcf56bf",
     "revision": 6
   },
   "last_ci_evidence_id": "ci-1499965004-50804439820-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T15:15:08.248525+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-movermeyer--backports.datetime_fromisoformat--83-r0",
   "prerequisite_ids": [],
@@ -121,7 +128,7 @@
     "number": 83,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/83"
   },
-  "updated_at": "2026-12-21T14:59:24.915994+00:00",
+  "updated_at": "2026-12-21T15:15:08.248525+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "13305acee0f82578679c12a1e4bf50999b148619",

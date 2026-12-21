@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 8
   },
   "handoff_request": {
-    "command_id": "observation-ci-1499995749-50804911785-1",
-    "head": "34329c7e859e6e1948e133b0f227e6b4f3c3af99",
+    "command_id": "package-comment-7916868593",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/59#issuecomment-7916868593",
+    "head": "ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c",
     "revision": 8
   },
   "last_ci_evidence_id": "ci-1499995749-50804911785-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-21T15:15:08.248525+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-scoder--acora--59-r0",
   "prerequisite_ids": [],
@@ -121,7 +128,7 @@
     "number": 59,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/59"
   },
-  "updated_at": "2026-12-21T14:59:24.915994+00:00",
+  "updated_at": "2026-12-21T15:15:08.248525+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "6260e123527bb82b39ac9738986bd311fe55e377",

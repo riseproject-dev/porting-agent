@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-21T15:15:08.248525+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17450851128,
+      "run_id": "50828067034"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On G-Research/ahocorasick_rs#198, `@itamarst` asked why the `ubuntu-24.04-riscv` jobs are not starting (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018). Should we ask `G-Research` to install the RISE RISC-V Runners GitHub App and keep the native `ubuntu-24.04-riscv` row, or switch the PR to cross-compile `riscv64` wheels on `ubuntu-latest`?\n\nIn https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230, all 28 non-riscv jobs passed in ~2 minutes, while all 7 `ubuntu-24.04-riscv` jobs have stayed `queued` since `2026-12-21T12:31:50Z`. Unlike `ubuntu-24.04-arm`, `ubuntu-24.04-riscv` is not a standard GitHub-hosted runner; it is provided by the RISE RISC-V Runners GitHub App (https://github.com/apps/rise-risc-v-runners). On the fork (https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211), those jobs ran in runner group `rise risc-v runners`, whereas `G-Research` appears not to have the app installed.\n\nOptions:\n1. Reply to `@itamarst` on G-Research/ahocorasick_rs#198 explaining that `ubuntu-24.04-riscv` requires installing https://github.com/apps/rise-risc-v-runners on `G-Research`, and keep the current native runner patch if they are willing to install it.\n2. Replace `ubuntu-24.04-riscv` with a `cross` job on `ubuntu-latest` using `pyo3/maturin-action` (`target: riscv64gc-unknown-linux-gnu`, supported by `v1.51.0` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), matching the pre-ARM cross job removed in https://github.com/G-Research/ahocorasick_rs/commit/381ef4274e41810d285518b621251f4604655ed9. Needs no GitHub App on `G-Research`, but builds wheels without native riscv64 `pytest`.\n\nRecommendation: Option 1 first (preserves native riscv64 testing and matches the verified plan); fall back to Option 2 if `G-Research` cannot install the app.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "All 7 ubuntu-24.04-riscv jobs in upstream CI run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 are queued indefinitely because ubuntu-24.04-riscv requires the RISE RISC-V Runners GitHub App (https://github.com/apps/rise-risc-v-runners) to be installed on G-Research."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On G-Research/ahocorasick_rs#198, `@itamarst` asked why the `ubuntu-24.04-riscv` jobs are not starting (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018). Should we ask `G-Research` to install the RISE RISC-V Runners GitHub App and keep the native `ubuntu-24.04-riscv` row, or switch the PR to cross-compile `riscv64` wheels on `ubuntu-latest`?\n\nIn https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230, all 28 non-riscv jobs passed in ~2 minutes, while all 7 `ubuntu-24.04-riscv` jobs have stayed `queued` since `2026-12-21T12:31:50Z`. Unlike `ubuntu-24.04-arm`, `ubuntu-24.04-riscv` is not a standard GitHub-hosted runner; it is provided by the RISE RISC-V Runners GitHub App (https://github.com/apps/rise-risc-v-runners). On the fork (https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211), those jobs ran in runner group `rise risc-v runners`, whereas `G-Research` appears not to have the app installed.\n\nOptions:\n1. Reply to `@itamarst` on G-Research/ahocorasick_rs#198 explaining that `ubuntu-24.04-riscv` requires installing https://github.com/apps/rise-risc-v-runners on `G-Research`, and keep the current native runner patch if they are willing to install it.\n2. Replace `ubuntu-24.04-riscv` with a `cross` job on `ubuntu-latest` using `pyo3/maturin-action` (`target: riscv64gc-unknown-linux-gnu`, supported by `v1.51.0` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), matching the pre-ARM cross job removed in https://github.com/G-Research/ahocorasick_rs/commit/381ef4274e41810d285518b621251f4604655ed9. Needs no GitHub App on `G-Research`, but builds wheels without native riscv64 `pytest`.\n\nRecommendation: Option 1 first (preserves native riscv64 testing and matches the verified plan); fall back to Option 2 if `G-Research` cannot install the app.",
+        "expected_head": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No local riscv64 Docker reproduction or review loop was run because no code change was made pending human clarification on runner topology."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR G-Research/ahocorasick_rs#198 check runs and workflow run 50780839230 via github-authenticated: confirmed 28 non-riscv jobs succeeded in ~2 minutes and all 7 ubuntu-24.04-riscv jobs stayed queued since 2026-12-21T12:31:50Z.",
+          "Inspected fork CI run 50133500211 jobs via github-authenticated: confirmed ubuntu-24.04-riscv ran on self-hosted runner group 'rise risc-v runners', whereas ubuntu-24.04-arm ran on standard 'GitHub Actions' runners.",
+          "Verified RISE RISC-V Runners installation requirements (GitHub App installation required on organization or personal account) and verified PyO3/maturin-action v1.51.0 src/index.ts supports cross-compiling target riscv64gc-unknown-linux-gnu on x64 via ghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+          "Inspected git history of .github/workflows/main.yml including commit 381ef4274e41810d285518b621251f4604655ed9 (prior cross job for aarch64-unknown-linux-gnu)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-g-research--ahocorasick_rs--64-r5-50828067034",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified via GitHub API and RISE runner documentation that ubuntu-24.04-riscv is provided by the RISE RISC-V Runners GitHub App rather than standard GitHub-hosted runners, and confirmed PyO3/maturin-action v1.51.0 supports riscv64gc-unknown-linux-gnu cross-compilation on ubuntu-latest as a fallback option.",
+          "evidence": "Upstream run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 has 28/35 jobs succeeded and 7 ubuntu-24.04-riscv jobs queued since 2026-12-21T12:31:50Z; fork run https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211 ran ubuntu-24.04-riscv in runner group 'rise risc-v runners'.",
+          "lesson": "Using ubuntu-24.04-riscv upstream requires the upstream org to install the RISE RISC-V Runners GitHub App; switching to cross-compilation requires human/maintainer confirmation because it changes runner topology and drops native riscv64 pytest.",
+          "outcome": "adopted",
+          "title": "Diagnose queued ubuntu-24.04-riscv runners and escalate topology decision to human"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Investigated @itamarst comment 7915993018 and upstream CI run 50780839230 on G-Research/ahocorasick_rs#198",
+          "why": "Determine why riscv64 jobs were not starting on upstream CI and whether a code change or human response is needed."
+        },
+        {
+          "what": "Checked PyO3/maturin-action v1.51.0 and git history of .github/workflows/main.yml for cross-compilation fallback viability",
+          "why": "Verify factual options to present to the human before changing runner topology against the verified plan."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "cddebefac781132297ad996b3b672e000e90c007ee70efd6fa2c16d94822d820",
+      "open_items": [
+        "Human to reply to @itamarst on G-Research/ahocorasick_rs#198 regarding installing https://github.com/apps/rise-risc-v-runners on G-Research, or direct switching the PR to a maturin-action cross-compilation job on ubuntu-latest."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed upstream maintainer question on G-Research/ahocorasick_rs#198: all 7 ubuntu-24.04-riscv jobs in upstream CI run 50780839230 stayed queued because ubuntu-24.04-riscv requires installing the RISE RISC-V Runners GitHub App on G-Research. Returned needs_clarification with options to either request app installation or switch to cross-compilation on ubuntu-latest.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #198 check runs and workflow run 50780839230 status",
+          "evidence": "Confirmed 28 non-riscv jobs completed successfully and 7 ubuntu-24.04-riscv jobs remained queued since 2026-12-21T12:31:50Z.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 50133500211 runner group comparison",
+          "evidence": "Confirmed ubuntu-24.04-riscv used runner_group_name 'rise risc-v runners' while ubuntu-24.04-arm used 'GitHub Actions'.",
+          "result": "passed"
+        },
+        {
+          "check": "PyO3/maturin-action v1.51.0 riscv64 cross-compilation support",
+          "evidence": "src/index.ts maps x64 host + riscv64gc-unknown-linux-gnu auto to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r5:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T14:43:13.226899+00:00",
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "50828067034"
+    }
+  },
+  "digests": {
+    "report": "fc48399796bd9b11f8ad06fbc5bceb4bb1dcfec847d2fd73a0352d9408ada120"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r5-50828067034",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed upstream maintainer question on G-Research/ahocorasick_rs#198: all 7 ubuntu-24.04-riscv jobs in upstream CI run 50780839230 stayed queued because ubuntu-24.04-riscv requires installing the RISE RISC-V Runners GitHub App on G-Research. Returned needs_clarification with options to either request app installation or switch to cross-compilation on ubuntu-latest."
+}

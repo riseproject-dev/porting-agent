@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T15:15:08.248525+00:00",
+  "cause": {
+    "id": "50824971417",
+    "type": "result"
+  },
+  "contribution_id": "aboutcode-org--cyseq/149",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-aboutcode-org--cyseq--149-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 0
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50831219843
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 1
+  }
+}
