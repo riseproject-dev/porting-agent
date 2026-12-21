@@ -1,0 +1,184 @@
+{
+  "collected_at": "2026-12-21T14:43:13.226899+00:00",
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/tests.yml",
+      ".manylinux-install.sh",
+      ".manylinux.sh",
+      "CHANGES.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "4235eb423d34a9cd31d46d5601a0f3b2a43c9ea2",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-b1038001c218f7842152f3d92e80b49a",
+        "path": ".state/evidence/history-b1038001c218f7842152f3d92e80b49a.json",
+        "sha256": "b20abd8c33e6df2adc2f93a1e1554e6631e22359dc923b78a7cd6dca14c65ddb"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [
+              6442222622
+            ],
+            "reviews": [
+              {
+                "author_association": "NONE",
+                "body": "Amend `6da589d4b92bc17a97de1f08f9b2995764f9f669` into `a04c8114ecc8fe14b7e03dd73e672007dd268d08`",
+                "commit_id": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+                "id": 6442222622,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/ExtensionClass/pull/1#pullrequestreview-6442222622"
+              }
+            ]
+          },
+          "evidence_id": "review-1499432973-1-6442222622",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Amend `6da589d4b92bc17a97de1f08f9b2995764f9f669` into `a04c8114ecc8fe14b7e03dd73e672007dd268d08`"
+        },
+        {
+          "evidence_id": "ci-1499432973-50797828844-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/tests.yml run 50797828844 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`ExtensionClass` has zero runtime dependencies, one optional test dependency (`zope.testrunner`), and 15 direct reverse dependencies in the Zope/Plone ecosystem. Comparing the graph with `pyproject.toml` confirms `dependencies = []`, `[project.optional-dependencies].test = [\"zope.testrunner\"]`, and `[build-system].requires = [\"setuptools\", \"wheel\"]` (the graph records `zope-testrunner` as a `dependsOn` edge without separating optional extras from runtime deps). Transitive runtime dependencies of `zope.testrunner==8.4` are `zope.exceptions` (pure-Python) and `zope.interface` (C extension that compiles cleanly from its PyPI sdist on `riscv64`). No external index (`pypi.riseproject.dev`) is required."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/tests.yml",
+                ".manylinux-install.sh",
+                ".manylinux.sh",
+                "CHANGES.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Linux wheel builds run via `jobs.manylinux` in `.github/workflows/tests.yml`, invoking `.manylinux.sh` and `.manylinux-install.sh` inside `quay.io/pypa/*` containers. Adding `manylinux_2_39_riscv64` on `ubuntu-latest` with QEMU and `apt-get` support in `.manylinux-install.sh` covers the entire Linux `riscv64` build path. `setup.py` and `pyproject.toml` need no changes.",
+                  "paths": [
+                    ".github/workflows/tests.yml",
+                    ".manylinux-install.sh",
+                    ".manylinux.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Non-x86_64 Linux wheels are tested inside the manylinux container via `tox` in `.manylinux-install.sh` (currently gated on `uname -m == 'aarch64'`). Extending that condition to `riscv64` runs the full `zope.testrunner` suite on `riscv64` for every built Python interpreter. `tox.ini` and `src/*/tests.py` need no changes.",
+                  "paths": [
+                    ".manylinux-install.sh"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/tests.yml` already downloads all artifacts (`pattern: '*'`), deletes only `*none-any*` and `*linux_x86_64*`, and uploads all remaining wheels to PyPI via `pypa/gh-action-pypi-publish` on tag pushes. Adding the `manylinux_2_39_riscv64` matrix row automatically includes its `wheelhouse/*whl` artifact in PyPI releases.",
+                  "paths": [
+                    ".github/workflows/tests.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` contain no architecture-specific restrictions (`Operating System :: OS Independent`, standard `setuptools.Extension` definitions). Verified clean wheel and editable builds on `linux/riscv64` with zero packaging metadata changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "The org PR template and `zope.dev/developer/guidelines.html` require a changelog entry in `CHANGES.rst` under `6.6 (unreleased)`. `README.rst` has no architecture list and needs no change.",
+                  "paths": [
+                    "CHANGES.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected all C sources (`src/ExtensionClass/_ExtensionClass.c`, `ExtensionClass.h`, `_compat.h`, `pickle/pickle.c`, `src/ComputedAttribute/_ComputedAttribute.c`, `src/MethodObject/_MethodObject.c`): pure portable CPython C API code with zero architecture-specific `#ifdef`, assembly, or intrinsics. Verified clean compilation and 47/47 passing tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-zopefoundation--extensionclass--17-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-zopefoundation--extensionclass--17-r0.json",
+            "sha256": "db2001a1064d764cd112e9d1289abef2309dd3a5d63a1e961fd52fdb46384160"
+          },
+          "summary": "Planned configuration_integration development for zopefoundation/ExtensionClass to build, test, and publish manylinux_2_39_riscv64 wheels in .github/workflows/tests.yml and .manylinux-install.sh (plus CHANGES.rst). Verified in the linux/riscv64 reproduction container that all three C extensions compile cleanly and pass 47/47 tests in both PURE_PYTHON=0 and PURE_PYTHON=1 modes using public PyPI alone."
+        }
+      ],
+      "requested_at": "2026-12-21T14:43:13.226899+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/zopefoundation/ExtensionClass\n\n### Packages\n\nextensionclass\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-extensionclass.yml (cibuildwheel)\n- version analysed: 6.5 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n- unblocks 3 other python-wheels ports that need it from pypi.riseproject.dev\n- python-wheels upstreaming-state already tracks this project (contributions: zopefoundation--extensionclass/1359)\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "fcb1e139a92ae9246038612a877c6ca88a44022318c253af09a80d98ea2e0ac9",
+        "id": 6703312395,
+        "number": 17,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/17"
+      }
+    },
+    "contribution_id": "zopefoundation--extensionclass/17",
+    "dedupe_key": "zopefoundation--extensionclass/17@g0.r7:development_repair",
+    "distributions": [
+      "extensionclass"
+    ],
+    "expected_head": "6da589d4b92bc17a97de1f08f9b2995764f9f669",
+    "feedback_evidence_ids": [
+      "review-1499432973-1-6442222622"
+    ],
+    "fork": "riseproject-upstreaming/ExtensionClass",
+    "fork_name": "ExtensionClass",
+    "fork_repository_id": 1499432973,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1499432973-1-6442222622",
+      "ci-1499432973-50797828844-1",
+      "plan-zopefoundation--extensionclass--17-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 7,
+    "task": "development_repair",
+    "tracking_issue": 17,
+    "upstream": "zopefoundation/ExtensionClass",
+    "upstream_facing": false,
+    "upstream_repository_id": 8411798
+  },
+  "digests": {
+    "task_id": "b1038001c218f7842152f3d92e80b49a1bb377527af3e9a402bdfbcfa8191943"
+  },
+  "evidence_id": "task-b1038001c218f7842152f3d92e80b49a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task zopefoundation--extensionclass/17@g0.r7:development_repair"
+}

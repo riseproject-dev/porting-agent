@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T14:43:13.226899+00:00",
+  "cause": {
+    "id": "upstream-branch-4384e81c5abcbcb68baeabdbfc92b5f479169a27",
+    "type": "tick"
+  },
+  "contribution_id": "jianlins--quicksectx/53",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build_test.yml",
+    "from_state": "handoff.preparing",
+    "head": "4384e81c5abcbcb68baeabdbfc92b5f479169a27",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50824771989
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {}
+}

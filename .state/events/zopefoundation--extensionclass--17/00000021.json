@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-21T14:43:13.226899+00:00",
+  "cause": {
+    "id": "review-1499432973-1-6442222622",
+    "type": "observation"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "evidence_id": "review-1499432973-1-6442222622",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 6
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50824771989
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 7
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T14:43:13.226899+00:00",
+  "cause": {
+    "id": "upstream-branch-6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "type": "tick"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/Build_wheels_for_cpython27_armhf.yml, .github/workflows/Build_wheels_for_cpython27_x86_64.yml, .github/workflows/Build_wheels_for_cpython310_x86_64_u24.yml, .github/w...",
+    "from_state": "handoff.preparing",
+    "head": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50824771989
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}
