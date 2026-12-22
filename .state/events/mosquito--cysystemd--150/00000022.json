@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T23:40:19.410737+00:00",
+  "cause": {
+    "id": "ci-1506166798-51164297886-1",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "296877893a10566c88f25b5db1c680617f871cc0",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51199246282
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

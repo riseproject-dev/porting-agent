@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T23:40:19.410737+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we bring the `ubuntu-24.04-riscv` wheel job in `riseproject-upstreaming/explosion--curated-tokenizers#1` under GitHub's 6-hour limit now that `[build_ext] parallel` still timed out?\n\nOn `18a8378c`, `Build wheels on ubuntu-24.04-riscv (debug)` (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084190461/job/157736890226) ran 5h 59m 44s and hit the 6-hour timeout. `setuptools` `build_ext.parallel` only parallelizes across the 3 `Extension` objects in `setup.py`, leaving the 42 C++ files in `_spp` (vendored `sentencepiece`/`protobuf-lite`/`absl`) serial.\n\nMeasured per-wheel times on `ubuntu-24.04-riscv`:\n- Fork `test.yml` sdist builds (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084188277): 11m 25s (`cp313`), 11m 27s (`cp312`), 12m 08s (`cp314`). All 3 `riscv64` jobs passed; 3 `macos-latest` jobs hit `no_runner` (will be `{debug}`-disabled alongside the wheel fix).\n- Single-wheel `cibuildwheel` builds (https://github.com/riseproject-dev/python-wheels/actions/runs/34102187604): 13m 52s (`cp313`), 13m 54s (`cp312`), 13m 56s (`cp314`), 14m 15s (`cp314t`).\n- `pypa/cibuildwheel@v4.3.3` targets up to 18 `riscv64` wheels (`cp39`-`cp315t` across `manylinux` and `musllinux`) in one job.\n\nOptions:\n1. Enable `ccache` in `[tool.cibuildwheel.linux]` (`pyproject.toml`): 41 of 42 `_spp` `.cc` files do not include `Python.h`, so they compile once per image and hit cache for later Python versions, keeping all `manylinux` and `musllinux` targets.\n2. Skip `musllinux` on `riscv64` in `pyproject.toml` (`skip = [\"*-musllinux_riscv64\"]`), leaving 7-9 `manylinux` wheels (~1.6-2.1h).\n3. Split `riscv64` into separate `manylinux` and `musllinux` jobs in `.github/workflows/cibuildwheel.yml`.\n\nRecommendation: Option 1 for full `manylinux` + `musllinux` parity with `aarch64`, or Option 2 to avoid `ccache` in upstream `pyproject.toml`.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r4:development_repair",
+      "generation": 0,
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51198168165"
+    }
+  },
+  "evidence_id": "question-explosion--curated-tokenizers--144-r4-51198168165",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we bring the `ubuntu-24.04-riscv` wheel job in `riseproject-upstreaming/explosion--curated-tokenizers#1` under GitHub's 6-hour limit now that `[build_ext] parallel` still timed out?\n\nOn `18a8378c`, `Build wheels on ubuntu-24.04-riscv (debug)` (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084190461/job/157736890226) ran 5h 59m 44s and hit the 6-hour timeout. `setuptools` `build_ext.parallel` only parallelizes across the 3 `Extension` objects in `setup.py`, leaving the 42 C++ files in `_spp` (vendored `sentencepiece`/`protobuf-lite`/`absl`) serial.\n\nMeasured per-wheel times on `ubuntu-24.04-riscv`:\n- Fork `test.yml` sdist builds (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084188277): 11m 25s (`cp313`), 11m 27s (`cp312`), 12m 08s (`cp314`). All 3 `riscv64` jobs passed; 3 `macos-latest` jobs hit `no_runner` (will be `{debug}`-disabled alongside the wheel fix).\n- Single-wheel `cibuildwheel` builds (https://github.com/riseproject-dev/python-wheels/actions/runs/34102187604): 13m 52s (`cp313`), 13m 54s (`cp312`), 13m 56s (`cp314`), 14m 15s (`cp314t`).\n- `pypa/cibuildwheel@v4.3.3` targets up to 18 `riscv64` wheels (`cp39`-`cp315t` across `manylinux` and `musllinux`) in one job.\n\nOptions:\n1. Enable `ccache` in `[tool.cibuildwheel.linux]` (`pyproject.toml`): 41 of 42 `_spp` `.cc` files do not include `Python.h`, so they compile once per image and hit cache for later Python versions, keeping all `manylinux` and `musllinux` targets.\n2. Skip `musllinux` on `riscv64` in `pyproject.toml` (`skip = [\"*-musllinux_riscv64\"]`), leaving 7-9 `manylinux` wheels (~1.6-2.1h).\n3. Split `riscv64` into separate `manylinux` and `musllinux` jobs in `.github/workflows/cibuildwheel.yml`.\n\nRecommendation: Option 1 for full `manylinux` + `musllinux` parity with `aarch64`, or Option 2 to avoid `ccache` in upstream `pyproject.toml`."
+}

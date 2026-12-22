@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 2,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1506166798-51164297886-1",
+    "head": "296877893a10566c88f25b5db1c680617f871cc0",
+    "revision": 6
+  },
+  "last_ci_evidence_id": "ci-1506166798-51164297886-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T23:40:19.410737+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-mosquito--cysystemd--150-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -96,7 +106,7 @@
     "number": 150,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/150"
   },
-  "updated_at": "2026-12-22T20:44:43.322967+00:00",
+  "updated_at": "2026-12-22T23:40:19.410737+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "58d45c088aa84c0237161daba5c153553b7f1c8b",

@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T23:40:19.410737+00:00",
+  "cause": {
+    "id": "merge-15666556-101-2c55461f6624",
+    "type": "observation"
+  },
+  "contribution_id": "escherba--python-cityhash/108",
+  "details": {
+    "evidence_id": "merge-15666556-101-2c55461f6624",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "merge_sha": "2c55461f6624f7a1c5d6b689103f49d2a14d826f",
+    "to_state": "release_wait.idle",
+    "verb": "record_merge"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  },
+  "kind": "record_merge",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51199246282
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "idle",
+    "phase": "release_wait"
+  }
+}

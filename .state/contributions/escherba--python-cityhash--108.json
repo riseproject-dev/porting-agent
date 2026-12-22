@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci_or_review",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1506166418-50962697137-1",
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-15666556-101-2c55461f6624",
+    "merge_sha": "2c55461f6624f7a1c5d6b689103f49d2a14d826f",
+    "merged_at": "2026-12-22T23:48:11Z",
+    "target_ref": "master"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -81,7 +86,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "upstream_review",
+  "phase": "release_wait",
   "plan_evidence_id": "plan-escherba--python-cityhash--108-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -116,7 +121,7 @@
     "number": 108,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/108"
   },
-  "updated_at": "2026-12-22T17:16:20.704682+00:00",
+  "updated_at": "2026-12-22T23:40:19.410737+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "28696ac34bd3c2c1c98d406216adddc5aee1eb66",

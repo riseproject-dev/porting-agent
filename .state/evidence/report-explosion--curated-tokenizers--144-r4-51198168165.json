@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T23:40:19.410737+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "artifact": {
+      "artifact_id": 17606542591,
+      "run_id": "51198168165"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we bring the `ubuntu-24.04-riscv` wheel job in `riseproject-upstreaming/explosion--curated-tokenizers#1` under GitHub's 6-hour limit now that `[build_ext] parallel` still timed out?\n\nOn `18a8378c`, `Build wheels on ubuntu-24.04-riscv (debug)` (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084190461/job/157736890226) ran 5h 59m 44s and hit the 6-hour timeout. `setuptools` `build_ext.parallel` only parallelizes across the 3 `Extension` objects in `setup.py`, leaving the 42 C++ files in `_spp` (vendored `sentencepiece`/`protobuf-lite`/`absl`) serial.\n\nMeasured per-wheel times on `ubuntu-24.04-riscv`:\n- Fork `test.yml` sdist builds (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084188277): 11m 25s (`cp313`), 11m 27s (`cp312`), 12m 08s (`cp314`). All 3 `riscv64` jobs passed; 3 `macos-latest` jobs hit `no_runner` (will be `{debug}`-disabled alongside the wheel fix).\n- Single-wheel `cibuildwheel` builds (https://github.com/riseproject-dev/python-wheels/actions/runs/34102187604): 13m 52s (`cp313`), 13m 54s (`cp312`), 13m 56s (`cp314`), 14m 15s (`cp314t`).\n- `pypa/cibuildwheel@v4.3.3` targets up to 18 `riscv64` wheels (`cp39`-`cp315t` across `manylinux` and `musllinux`) in one job.\n\nOptions:\n1. Enable `ccache` in `[tool.cibuildwheel.linux]` (`pyproject.toml`): 41 of 42 `_spp` `.cc` files do not include `Python.h`, so they compile once per image and hit cache for later Python versions, keeping all `manylinux` and `musllinux` targets.\n2. Skip `musllinux` on `riscv64` in `pyproject.toml` (`skip = [\"*-musllinux_riscv64\"]`), leaving 7-9 `manylinux` wheels (~1.6-2.1h).\n3. Split `riscv64` into separate `manylinux` and `musllinux` jobs in `.github/workflows/cibuildwheel.yml`.\n\nRecommendation: Option 1 for full `manylinux` + `musllinux` parity with `aarch64`, or Option 2 to avoid `ccache` in upstream `pyproject.toml`.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Build wheels on ubuntu-24.04-riscv (debug) in run 51084190461 (job 157736890226) still exceeded GitHub Actions' 6-hour job timeout (5h 59m 44s) after enabling [build_ext] parallel in pyproject.toml because setuptools parallelizes across the 3 Extension objects rather than the 42 .cc files inside _spp.",
+          "Run tests (macos-latest, 3.9/3.12/3.14) in run 51084188277 were cancelled with no_runner (will be disabled via {debug} commit once the wheel timeout strategy is decided)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we bring the `ubuntu-24.04-riscv` wheel job in `riseproject-upstreaming/explosion--curated-tokenizers#1` under GitHub's 6-hour limit now that `[build_ext] parallel` still timed out?\n\nOn `18a8378c`, `Build wheels on ubuntu-24.04-riscv (debug)` (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084190461/job/157736890226) ran 5h 59m 44s and hit the 6-hour timeout. `setuptools` `build_ext.parallel` only parallelizes across the 3 `Extension` objects in `setup.py`, leaving the 42 C++ files in `_spp` (vendored `sentencepiece`/`protobuf-lite`/`absl`) serial.\n\nMeasured per-wheel times on `ubuntu-24.04-riscv`:\n- Fork `test.yml` sdist builds (https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084188277): 11m 25s (`cp313`), 11m 27s (`cp312`), 12m 08s (`cp314`). All 3 `riscv64` jobs passed; 3 `macos-latest` jobs hit `no_runner` (will be `{debug}`-disabled alongside the wheel fix).\n- Single-wheel `cibuildwheel` builds (https://github.com/riseproject-dev/python-wheels/actions/runs/34102187604): 13m 52s (`cp313`), 13m 54s (`cp312`), 13m 56s (`cp314`), 14m 15s (`cp314t`).\n- `pypa/cibuildwheel@v4.3.3` targets up to 18 `riscv64` wheels (`cp39`-`cp315t` across `manylinux` and `musllinux`) in one job.\n\nOptions:\n1. Enable `ccache` in `[tool.cibuildwheel.linux]` (`pyproject.toml`): 41 of 42 `_spp` `.cc` files do not include `Python.h`, so they compile once per image and hit cache for later Python versions, keeping all `manylinux` and `musllinux` targets.\n2. Skip `musllinux` on `riscv64` in `pyproject.toml` (`skip = [\"*-musllinux_riscv64\"]`), leaving 7-9 `manylinux` wheels (~1.6-2.1h).\n3. Split `riscv64` into separate `manylinux` and `musllinux` jobs in `.github/workflows/cibuildwheel.yml`.\n\nRecommendation: Option 1 for full `manylinux` + `musllinux` parity with `aarch64`, or Option 2 to avoid `ccache` in upstream `pyproject.toml`.",
+        "expected_head": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was produced or run in the linux/riscv64 container because the owner explicitly directed in tracking issue #144 to ask again with measured per-wheel times if the riscv64 wheel job still exceeds 6 hours before dropping any target."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run 51084190461 (.github/workflows/cibuildwheel.yml, job 157736890226): Build wheels on ubuntu-24.04-riscv (debug) ran 17:08:59Z to 23:08:43Z (5h 59m 44s) before GitHub cancelled it at the 6-hour job limit despite DIST_EXTRA_CONFIG parallel build_ext.",
+          "Inspected fork CI run 51084188277 (.github/workflows/test.yml): all 3 ubuntu-24.04-riscv jobs passed (Install from sdist: 11m 25s cp313, 11m 27s cp312, 12m 08s cp314), all 4 windows-latest jobs and macos-latest 3.13 passed, and 3 macos-latest jobs (3.9, 3.12, 3.14) were cancelled with no_runner.",
+          "Inspected riseproject-dev/python-wheels run 34102187604 (build-curated-tokenizers.yml) on ubuntu-24.04-riscv: measured single-wheel cibuildwheel durations of 13m 52s (cp313), 13m 54s (cp312), 13m 56s (cp314), and 14m 15s (cp314t).",
+          "Inspected fork/setup.py and pypa/cibuildwheel@v4.3.3 build-platforms.toml: confirmed setup.py puts 42 C++ source files into curated_tokenizers._spp (only 3 Extensions total, so setuptools build_ext.parallel leaves _spp serial) and cibuildwheel v4.3.3 defines 18 riscv64 targets across manylinux and musllinux."
+        ]
+      }
+    },
+    "question_evidence_id": "question-explosion--curated-tokenizers--144-r4-51198168165",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that job 157736890226 in run 51084190461 ran 5h 59m 44s (17:08:59Z-23:08:43Z) before hitting GitHub's 6-hour limit because setup.py places 42 C++ files into one Extension (_spp) while setuptools build_ext.parallel only parallelizes across Extensions. Collected measured per-wheel times from fork test.yml (11m 25s-12m 08s) and riseproject-dev/python-wheels run 34102187604 (13m 52s-14m 15s) and escalated via needs_clarification per @luhenry's instruction.",
+          "evidence": "Fork runs https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084190461 and 51084188277; python-wheels run https://github.com/riseproject-dev/python-wheels/actions/runs/34102187604; fork/setup.py; pypa/cibuildwheel@v4.3.3 build-platforms.toml.",
+          "lesson": "DIST_EXTRA_CONFIG [build_ext] parallel does not parallelize the 42 .cc files inside _spp; ccache, job splitting, or skipping musllinux is required, and the owner asked to be consulted with per-wheel timings before dropping targets.",
+          "outcome": "adopted",
+          "title": "Root-cause analysis of 6-hour riscv64 wheel timeout and per-wheel timing"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI runs 51084190461 (cibuildwheel.yml) and 51084188277 (test.yml), setup.py, pypa/cibuildwheel@v4.3.3 build-platforms.toml, explosion/gha-cibuildwheel, and riseproject-dev/python-wheels run 34102187604.",
+          "why": "Determine why the riscv64 wheel job was cancelled after enabling [build_ext] parallel, measure per-wheel build times on ubuntu-24.04-riscv, and classify the cancelled macos-latest test jobs."
+        }
+      ],
+      "contribution_id": "explosion--curated-tokenizers/144",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084190461/job/157736890226 ran 17:08:59Z to 23:08:43Z (5h 59m 44s) before cancellation.",
+          "what": "Build wheels on ubuntu-24.04-riscv (debug) cancelled at 6-hour GitHub Actions timeout"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/explosion--curated-tokenizers/actions/runs/51084188277: Run tests (macos-latest, 3.9/3.12/3.14) cancelled with cancel_cause=no_runner while all 3 ubuntu-24.04-riscv jobs passed.",
+          "what": "Three macos-latest jobs in test.yml cancelled with no_runner"
+        }
+      ],
+      "history_digest": "7f103ae8c386b18becf904cf0b60376117e21dbf238544854efd2d4da0b9a7c0",
+      "open_items": [
+        "Await human decision on Option 1 (ccache in pyproject.toml), Option 2 (skip musllinux_riscv64 in pyproject.toml), or Option 3 (split riscv64 wheel jobs in cibuildwheel.yml).",
+        "Add a {debug} commit disabling macos-latest in .github/workflows/test.yml (no_runner cancellations in run 51084188277) when implementing the chosen wheel-timeout fix."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed why Build wheels on ubuntu-24.04-riscv (debug) in run 51084190461 still hit the 6-hour timeout despite [build_ext] parallel (setuptools only parallelizes across the 3 Extension objects, leaving 42 .cc files in _spp serial) and measured per-wheel build times; requested human clarification per @luhenry's explicit Option 1 directive.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51084190461 (cibuildwheel.yml) job timing inspection",
+          "evidence": "Job 157736890226 ran 5h 59m 44s (17:08:59Z-23:08:43Z) and was cancelled at GitHub's 6-hour limit.",
+          "result": "failed"
+        },
+        {
+          "check": "Fork CI run 51084188277 (test.yml) riscv64 job results and timings",
+          "evidence": "All 3 ubuntu-24.04-riscv jobs passed (Install from sdist: 11m 25s cp313, 11m 27s cp312, 12m 08s cp314); 3 macos-latest jobs cancelled (no_runner).",
+          "result": "passed"
+        },
+        {
+          "check": "Single-wheel cibuildwheel timings on ubuntu-24.04-riscv",
+          "evidence": "riseproject-dev/python-wheels run 34102187604: 13m 52s (cp313), 13m 54s (cp312), 13m 56s (cp314), 14m 15s (cp314t).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T23:10:55.756429+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51198168165"
+    }
+  },
+  "digests": {
+    "report": "2ffea903d1296a33cc491a754b01931c9917f10b1261522e8e5cc2c9e84f8e5d"
+  },
+  "evidence_id": "report-explosion--curated-tokenizers--144-r4-51198168165",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed why Build wheels on ubuntu-24.04-riscv (debug) in run 51084190461 still hit the 6-hour timeout despite [build_ext] parallel (setuptools only parallelizes across the 3 Extension objects, leaving 42 .cc files in _spp serial) and measured per-wheel build times; requested human clarification per @luhenry's explicit Option 1 directive."
+}
