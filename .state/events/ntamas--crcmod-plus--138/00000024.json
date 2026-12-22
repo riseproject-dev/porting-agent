@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-22T22:44:50.253225+00:00",
+  "cause": {
+    "id": "release-ntamas--crcmod-plus--138-9bfc68246399-2.3.7",
+    "type": "observation"
+  },
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "crcmod-plus": "2.3.7"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "crcmod-plus": [
+        "crcmod_plus-2.3.7-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "crcmod_plus-2.3.7-cp310-cp310-musllinux_1_2_riscv64.whl",
+        "crcmod_plus-2.3.7-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "crcmod_plus-2.3.7-cp311-abi3-musllinux_1_2_riscv64.whl",
+        "crcmod_plus-2.3.7-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "crcmod_plus-2.3.7-cp314-cp314t-musllinux_1_2_riscv64.whl",
+        "crcmod_plus-2.3.7-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "crcmod_plus-2.3.7-cp315-cp315t-musllinux_1_2_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51188113695
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "phase": "released"
+  }
+}
