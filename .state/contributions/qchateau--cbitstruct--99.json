@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T01:10:21.276754+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-qchateau--cbitstruct--99-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -121,12 +115,24 @@
     "number": 99,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/99"
   },
-  "updated_at": "2026-12-22T01:10:21.276754+00:00",
+  "updated_at": "2026-12-22T09:17:54.993027+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "ff417ad9153e486a81814ab787cdba37beca1e87",
     "full_name": "qchateau/cbitstruct",
     "repository_id": 208494549
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506167178,
+    "head_sha": "78f8413b39f8b2e183f56b84768c0b00c4456b6a",
+    "id": 5972118605,
+    "number": 29,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/qchateau/cbitstruct/pull/29"
+  }
 }

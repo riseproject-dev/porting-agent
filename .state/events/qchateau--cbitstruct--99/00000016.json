@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T09:17:54.993027+00:00",
+  "cause": {
+    "id": "upstream-pr-5972118605",
+    "type": "observation"
+  },
+  "contribution_id": "qchateau--cbitstruct/99",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "78f8413b39f8b2e183f56b84768c0b00c4456b6a",
+    "pr_number": 29,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/qchateau/cbitstruct/pull/29",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51019365763
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}
