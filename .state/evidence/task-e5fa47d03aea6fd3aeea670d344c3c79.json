@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-22T12:15:23.743155+00:00",
+  "contribution_id": "chia-network--build-images/637",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      "centos-pypa-rust-riscv64/Dockerfile",
+      ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "738fe5be1c4e2a14bbe65c56a0220f713138cc22",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-e5fa47d03aea6fd3aeea670d344c3c79",
+        "path": ".state/evidence/history-e5fa47d03aea6fd3aeea670d344c3c79.json",
+        "sha256": "1038a621a6ae641dacfe5841592d4a6dff2a8d1faeb0245e6634f3b9910d152b"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`Chia-Network/build-images` is a container-image repository absent from PackageGraph, while its primary downstream consumer `chia-rs` is indexed with reverse dependents `clvm` (`0.9.15`) and `chia-base` (`0.1.7`).\n\nBecause this repository builds Docker images rather than publishing a PyPI, Cargo, or npm package, its build dependencies are the base container image and downloaded toolchain binaries: `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10.3, glibc 2.39, CPython 3.9-3.15), `https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init` (and `.sha256`), and the CI action stack in `Chia-Network/actions/.github/workflows/docker-build.yaml@main` (including `tonistiigi/binfmt:latest`, which ships a `linux/riscv64` manifest). All of these are available and verified on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                "centos-pypa-rust-riscv64/Dockerfile",
+                ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Building the container image requires the new `centos-pypa-rust-riscv64/Dockerfile` (from `quay.io/pypa/manylinux_2_39_riscv64` with `riscv64gc-unknown-linux-gnu` `rustup-init`) and its paired workflow `.github/workflows/build-centos-pypa-rust-riscv64.yml` calling `Chia-Network/actions/.github/workflows/docker-build.yaml@main` on `ubuntu-24.04-riscv`.",
+                  "paths": [
+                    "centos-pypa-rust-riscv64/Dockerfile",
+                    ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Validation consists of the in-Dockerfile `sha256sum -c checksum.txt` and `rustc --version && cargo --version` checks executed during the PR `docker-build.yaml@main` run (`push: false`), plus existing `.github/workflows/super-linter.yaml` which automatically lints the entire codebase without modification.",
+                  "paths": [
+                    "centos-pypa-rust-riscv64/Dockerfile",
+                    ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build-centos-pypa-rust-riscv64.yml` handles GHCR publication to `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64` (`latest`, `main`, and SHA tags) via `Chia-Network/actions/.github/workflows/docker-build.yaml@main` on `main` pushes, Friday cron schedule, and `workflow_dispatch`.",
+                  "paths": [
+                    ".github/workflows/build-centos-pypa-rust-riscv64.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No package manifest changes are needed. `.github/dependabot.yml` lists Docker image directories, but its header explicitly warns it is managed by `repo-content-updater` (`ChiaAutomation`) and prior new-image PRs (`#111`, `#113`) did not edit it.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`readme.md` contains only `# Build Images` with no list of images or supported architectures, and no other documentation files exist in the repository.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "This repository contains only Dockerfiles, shell helper scripts, and GitHub Actions workflows; there are no compiled native sources.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--build-images--637-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--build-images--637-r0.json",
+            "sha256": "fac008b44005c3b6ca97b2cd59eed8c4158c856d43d38387447a612c5bf4b00d"
+          },
+          "summary": "Planned a bounded configuration_integration contribution to add centos-pypa-rust-riscv64/Dockerfile (FROM quay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified riscv64gc-unknown-linux-gnu rustup-init, verified locally on linux/riscv64) and .github/workflows/build-centos-pypa-rust-riscv64.yml (calling Chia-Network/actions/.github/workflows/docker-build.yaml@main on ubuntu-24.04-riscv, matching #95 native-runner precedent) to publish ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64 and unblock riseproject-dev/porting-agent#32."
+        },
+        {
+          "evidence_id": "ci-1506312322-50934929051-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/build-centos-pypa-rust-riscv64.yml run 50934929051 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T12:15:23.743155+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/build-images\n\n### Packages\n\nBuild image `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64 ` for use in Chia-Network/chia_rs  #32 \n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n",
+        "description_digest": "b28bccadf4bd5a2563769b84798ce689e1e3ae7fca752f232cc73ed4a979e0cc",
+        "id": 7168949113,
+        "number": 637,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/637"
+      }
+    },
+    "contribution_id": "chia-network--build-images/637",
+    "dedupe_key": "chia-network--build-images/637@g0.r2:submission_rewrite",
+    "distributions": [
+      "Build"
+    ],
+    "expected_head": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/Chia-Network--build-images",
+    "fork_name": "Chia-Network--build-images",
+    "fork_repository_id": 1506312322,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-chia-network--build-images--637-r0",
+      "ci-1506312322-50934929051-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": 637,
+    "upstream": "Chia-Network/build-images",
+    "upstream_facing": false,
+    "upstream_repository_id": 390893916
+  },
+  "digests": {
+    "task_id": "e5fa47d03aea6fd3aeea670d344c3c798c54f432b808b77ea33a632dc8624234"
+  },
+  "evidence_id": "task-e5fa47d03aea6fd3aeea670d344c3c79",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task chia-network--build-images/637@g0.r2:submission_rewrite"
+}
