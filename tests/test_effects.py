@@ -398,6 +398,8 @@ class Reader:
                                              "parents": []}}
         if "/actions/runs?head_sha=" in path:
             return {"workflow_runs": self.runs}
+        if path.endswith("/actions/workflows?per_page=100"):
+            return {"total_count": 0, "workflows": []}
         raise AssertionError(f"unexpected read {path}")
 
 
@@ -444,11 +446,15 @@ class PassCase(unittest.TestCase):
 
 
 class TestRun(PassCase):
-    def test_nothing_due_reads_nothing_and_mints_nothing(self):
+    def test_nothing_due_mints_nothing(self):
         records = [contribution(), contribution(phase="planning", activity="idle"),
                    awaiting_submission()]
         self.assertEqual(self.run_pass(*records), {})
-        self.assertEqual((self.reader.calls, self.mint.calls), ([], []))
+        # Only the workflows of a fork whose development CI is observed are
+        # read, for one a later commit made safe (`effects.workflows_due`).
+        self.assertEqual((self.reader.calls, self.mint.calls),
+                         ([f"/repos/{FORK}/actions/workflows?per_page=100"] * 2, []))
+        self.reader.calls.clear()
         # Nor under a read-only policy, whatever is due.
         self.assertEqual(self.run_pass(*(make() for make in DUE.values()),
                                        pol=policy(read_only=True),

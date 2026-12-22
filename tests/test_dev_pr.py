@@ -11,11 +11,12 @@ head got no workflow run is started by closing and reopening the PR
 (``dev_pr.bootstrap_ci``)."""
 import base64
 import copy
+import hashlib
 import unittest
 from datetime import datetime
 from unittest.mock import patch
 
-from pipeline import commands, dev_pr, effects, engine, lifecycle
+from pipeline import collect, commands, dev_pr, effects, engine, lifecycle
 from pipeline.steps import decide as controller
 from tests.helpers import (
     NOW,
@@ -692,6 +693,131 @@ class TestBootstrapThroughThePass(unittest.TestCase):
         api = FakeApi(rec, existing=True)
         api.pr["body"] = f"x\n<!-- upstreaming-development:{rec['contribution_id']}:r1:{SHA_A} -->"
         self.assertEqual(self.bootstrapped(rec, api)["status"], effects.CONFIRMED)
+
+
+
+class WorkflowApi(FakeApi):
+    """A fork whose release workflow the safety check disabled, beside a test
+    workflow that passed on the head."""
+
+    BASE = "a" * 40
+    RELEASE = ".github/workflows/release.yaml"
+    SAFE = ("on:\n  pull_request:\n    branches: [main]\npermissions: {contents: read}\n"
+            "jobs:\n  riscv64: {runs-on: ubuntu-latest, steps: []}\n")
+
+    def __init__(self, rec):
+        super().__init__(rec, existing=True)
+        self.runs = [{"id": 9, "head_sha": SHA_B}]
+        self.head_text, self.base_text = self.SAFE, "on: push\njobs: {}\n"
+        self.state = "disabled_manually"
+        self.unreadable = False
+
+    def get(self, path):
+        if path.endswith("/actions/workflows?per_page=100"):
+            if self.unreadable:
+                raise collect.CollectError(f"GET {path}: HTTP 502")
+            return {"total_count": 1, "workflows": [{"path": self.RELEASE, "state": self.state}]}
+        if "/contents/.github/workflows" in path:
+            text = self.base_text if path.endswith(f"?ref={self.BASE}") else self.head_text
+            if "/workflows?ref=" not in path:
+                return {"type": "file", "encoding": "base64",
+                        "content": base64.b64encode(text.encode()).decode()}
+            return [{"type": "file", "name": "release.yaml", "path": self.RELEASE,
+                     "sha": hashlib.sha1(text.encode()).hexdigest()}]
+        return super().get(path)
+
+    def write(self, method, path, value):
+        if path.endswith("/release.yaml/enable"):
+            self.state = "active"
+        return super().write(method, path, value)
+
+
+class TestAWorkflowMadeSafeByALaterCommit(unittest.TestCase):
+    """`bytecodealliance--componentize-py/130`: `release.yaml`, which holds
+    the riscv64 job, was disabled when the development PR opened. The repair
+    made it safe, `test.yaml` passed on the new head, and the contribution
+    was offered for submission without a riscv64 job in its CI."""
+
+    def recorded(self, **over):
+        rec = recorded(**over)
+        rec["upstream"].update(base_sha=WorkflowApi.BASE, base_ref="main")
+        return rec
+
+    def passed(self, rec, api):
+        class Reader:
+            def get(self, path):
+                return api.get(path)
+
+        self.minted = []
+
+        def mint(_permissions, repositories):
+            self.minted.append(repositories)
+            return "token"
+
+        with patch("pipeline.dev_pr.Api", return_value=api), \
+                patch("pipeline.dev_pr.provisioning.WriteApi", return_value=api):
+            return effects.run(Reader(), [rec], {}, OPEN, mint, now=T0)
+
+    def test_it_is_enabled_and_the_pr_reopened_once_for_the_head(self):
+        gate = self.recorded(phase="handoff", activity="awaiting_submission",
+                             last_ci_evidence_id="ci-2-7-1", handoff_request={
+                                 "command_id": "observation-ci-2-7-1", "head": SHA_B,
+                                 "revision": 2},
+                             pending_human_action={
+                                 "kind": "submit_upstream", "requested_at": NOW, "counter": None,
+                                 "reminded_at": None, "escalated_at": None})
+        for rec in (self.recorded(updated_at=NOW), gate):
+            with self.subTest(state=engine.state_key(rec)):
+                api = WorkflowApi(rec)
+                [outcome] = self.passed(rec, api).values()
+                self.assertEqual(
+                    (outcome["effect"], outcome["status"], outcome["head"], outcome["reopened"],
+                     outcome["enabled_workflows"]),
+                    (effects.CI_WORKFLOWS, effects.CONFIRMED, SHA_B, True, [api.RELEASE]))
+                self.assertEqual(self.minted, [["proj"]])
+                self.assertEqual([w[2]["state"] for w in api.writes if w[0] == "PATCH"],
+                                 ["closed", "open"])
+                self.assertTrue(api.writes[0][1].endswith("/release.yaml/enable"))
+                res, current, events = run(rec, outcome)
+                self.assertEqual(events, [])
+                self.assertEqual(res.report["effects"][0]["verb"], "ci_bootstrap_recorded")
+                self.assertEqual((current["ci_bootstrap_head"], engine.state_key(current)),
+                                 (SHA_B, engine.state_key(rec)))
+                self.assertFalse(effects.workflows_due(current, OPEN))
+
+    def test_any_other_disabled_workflow_is_left_alone(self):
+        def unsafe(api):
+            api.head_text = api.SAFE.replace("contents: read", "contents: write")
+
+        def unchanged(api):
+            api.base_text = api.head_text
+
+        def not_triggered(api):
+            api.head_text = api.SAFE.replace("[main]", "[stable]")
+
+        def invalid(api):
+            api.head_text = "jobs: ["
+
+        def active(api):
+            api.state = "active"
+
+        def unreadable(api):
+            api.unreadable = True
+
+        for change in (unsafe, unchanged, not_triggered, invalid, active, unreadable):
+            with self.subTest(case=change.__name__):
+                rec = self.recorded(updated_at=NOW)
+                api = WorkflowApi(rec)
+                change(api)
+                self.assertEqual(self.passed(rec, api), {})
+                self.assertEqual((api.writes, self.minted), ([], []))
+
+    def test_a_paused_record_and_a_started_head_are_not_read(self):
+        self.assertTrue(effects.workflows_due(self.recorded(), OPEN))
+        for rec in (self.recorded(paused=True), self.recorded(ci_bootstrap_head=SHA_B),
+                    self.recorded(activity="fix_needed")):
+            self.assertFalse(effects.workflows_due(rec, OPEN))
+        self.assertFalse(effects.workflows_due(self.recorded(), policy(read_only=True)))
 
 
 if __name__ == "__main__":

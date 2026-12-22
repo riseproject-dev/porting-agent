@@ -725,6 +725,54 @@ def pull_request_mismatch(workflow: dict, base_ref: str) -> str | None:
     return None
 
 
+def startable_workflows(api, fork: str, base_sha: str, head: str, base_ref: str) -> list[str]:
+    """The workflows the series changes that are not active on the fork
+    although they may run at ``head``: listed in the Actions inventory in
+    another state than `active`, different at ``head`` from the base commit,
+    safe (``workflow_problem``), and triggered by a development PR into
+    ``base_ref`` (``pull_request_mismatch``). The safety check disabled such
+    a workflow at an earlier head, and nothing else enables it once a later
+    commit made it safe. A workflow the series does not change is left as it
+    is. Reads only; the inventory comes first, and a fork whose workflows
+    are all active needs no other read."""
+    inventory = api.get(f"/repos/{fork}/actions/workflows?per_page=100") or {}
+    inactive = {w.get("path") for w in inventory.get("workflows") or []
+                if isinstance(w, dict) and w.get("state") != "active"}
+    if not inactive:
+        return []
+
+    def blobs(ref: str) -> dict:
+        try:
+            listed = api.get(f"/repos/{fork}/contents/.github/workflows?ref={ref}")
+        except collect.CollectError as error:
+            if "HTTP 404" in str(error):
+                return {}
+            raise
+        return {e.get("path"): e.get("sha") for e in listed or []
+                if isinstance(e, dict) and e.get("type") == "file"}
+
+    at_head = blobs(head)
+    candidates = sorted(path for path in inactive & set(at_head)
+                        if path.endswith((".yml", ".yaml")))
+    if not candidates:
+        return []
+    at_base = blobs(base_sha)
+    out = []
+    for path in candidates:
+        if at_head[path] == at_base.get(path):
+            continue
+        data = api.get(f"/repos/{fork}/contents/{urllib.parse.quote(path, safe='/')}?ref={head}")
+        try:
+            text = base64.b64decode(data["content"]).decode()
+            workflow = yaml.safe_load(text)
+        except (KeyError, TypeError, ValueError, yaml.YAMLError):
+            continue
+        if isinstance(workflow, dict) and not _workflow_unsafe(workflow, text) \
+                and pull_request_mismatch(workflow, base_ref) is None:
+            out.append(path)
+    return out
+
+
 def _workflow_unsafe(workflow: dict, text: str) -> bool:
     return workflow_problem(workflow, text) is not None
 

@@ -3,13 +3,16 @@
 """The remote effects the controller makes itself, in its own pass.
 
 Beside the fork and the development branch (``provisioning``), a
-contribution needs five remote effects, and the controller makes each with a
+contribution needs six remote effects, and the controller makes each with a
 direct GitHub call in the pass in which it is due:
 
 * the development PR of a published head that has none
   (``dev_pr.open_pr``, row ``open_development_pr``);
 * CI started on a recorded development PR whose head got no workflow run
   (``dev_pr.bootstrap_ci``, recorded beside the table);
+* a workflow the series changes, disabled at an earlier head and safe at the
+  recorded one, enabled and started on the development PR (the same call,
+  recorded the same way);
 * the rerun of interrupted CI jobs that ``rerun_interrupted_ci`` asked for
   (``ci_rerun.rerun_interrupted``, recorded beside the table);
 * the upstream branch, rebuilt from the reviewed series and pushed under an
@@ -28,7 +31,8 @@ and counts the pass in `github_failures`, and the next pass starts again from
 the read, so nothing is ever repeated blindly. A failed outcome says whether
 the fork token was obtained (``wrote``): a CI start or a rerun that failed
 before it wrote nothing and is not spent. A failed read of the development
-branch, before a development PR is known to be due, is no outcome.
+branch, before a development PR is known to be due, is no outcome, and
+neither is one of the fork's workflows before one is known to be startable.
 
 The pass works on the committed records, before the tick, like the
 provisioning pass. It makes at most one effect per contribution, and none
@@ -53,7 +57,16 @@ import sys
 from datetime import datetime, timedelta
 from typing import Any, Callable
 
-from pipeline import app_token, collect, dev_pr, engine, handoff, isolation, lifecycle
+from pipeline import (
+    app_token,
+    collect,
+    dev_pr,
+    engine,
+    handoff,
+    isolation,
+    lifecycle,
+    provisioning,
+)
 from pipeline.branches import DEV_REF
 from scripts import ci_rerun
 
@@ -71,6 +84,7 @@ CI_BOOTSTRAP_MINUTES = 20
 
 DEVELOPMENT_PR = "development_pr"
 CI_BOOTSTRAP = "ci_bootstrap"
+CI_WORKFLOWS = "ci_workflows"
 CI_RERUN = "ci_rerun"
 UPSTREAM_BRANCH = "upstream_branch"
 SUBMISSION_PACKAGE = "submission_package"
@@ -152,6 +166,30 @@ def bootstrap_due(record: dict, now: datetime) -> bool:
         and record.get("ci_bootstrap_head") != fork["head_sha"] \
         and ci_rerun.pending(record) is None \
         and _waited(record, now, CI_BOOTSTRAP_MINUTES)
+
+
+# The states in which CI of the development head is observed, so a workflow
+# enabled there is read: a failure of it at the submission gate returns the
+# contribution to a repair.
+WORKFLOW_STATES = ("development.waiting_ci", "handoff.awaiting_submission")
+
+
+def workflows_due(record: dict, policy: dict) -> bool:
+    """Whether the pass, for a record with no effect ``due``, reads the fork
+    for a disabled workflow that may run at the recorded head
+    (``provisioning.startable_workflows``): the record is in one of
+    ``WORKFLOW_STATES`` on a recorded PR, asks for no rerun, and CI was not
+    started on this head before. The head may have CI runs and evidence of
+    other workflows."""
+    if policy.get("read_only", True) or record.get("paused"):
+        return False
+    fork = record.get("fork") or {}
+    return bool(fork.get("name") and fork.get("repository_id")) \
+        and engine.state_key(record) in WORKFLOW_STATES \
+        and fork.get("pr_number") is not None and bool(fork.get("head_sha")) \
+        and bool(record["upstream"].get("base_sha")) \
+        and record.get("ci_bootstrap_head") != fork["head_sha"] \
+        and ci_rerun.pending(record) is None
 
 
 def due(record: dict, policy: dict, now: datetime, *, evidence: dict | None = None,
@@ -261,6 +299,22 @@ def _ci_bootstrap(record: dict, reader, token: Callable[[], str]) -> dict | None
     return _outcome(record, CI_BOOTSTRAP, CONFIRMED, head=head, reopened=done["reopened"])
 
 
+def _ci_workflows(record: dict, reader, token: Callable[[], str]) -> dict | None:
+    fork, upstream = record["fork"], record["upstream"]
+    try:
+        startable = provisioning.startable_workflows(
+            reader, fork["name"], upstream["base_sha"], fork["head_sha"], upstream["base_ref"])
+    except collect.CollectError:
+        # No workflow is known to be startable: nothing was attempted, and
+        # the next pass reads again.
+        return None
+    if not startable:
+        return None
+    done = dev_pr.bootstrap_ci(record, token(), enable=True)
+    return _outcome(record, CI_WORKFLOWS, CONFIRMED, head=fork["head_sha"],
+                    reopened=done["reopened"], enabled_workflows=done["enabled_workflows"])
+
+
 def _ci_rerun(record: dict, reader, token: Callable[[], str], evidence: dict,
               sleep: Callable[[float], None] | None) -> dict:
     kwargs = {} if sleep is None else {"sleep": sleep}
@@ -312,6 +366,8 @@ def run_one(record: dict, effect: str, *, reader, evidence: dict,
             return _development_pr(record, reader, token)
         if effect == CI_BOOTSTRAP:
             return _ci_bootstrap(record, reader, token)
+        if effect == CI_WORKFLOWS:
+            return _ci_workflows(record, reader, token)
         if effect == CI_RERUN:
             return _ci_rerun(record, reader, token, evidence, sleep)
         if effect == UPSTREAM_BRANCH:
@@ -341,6 +397,8 @@ def run(reader, records, evidence: dict, policy: dict,
     outcomes: dict[str, dict] = {}
     for record in records:
         effect = due(record, policy, now, evidence=evidence, package=issue_api is not None)
+        if effect is None and workflows_due(record, policy):
+            effect = CI_WORKFLOWS
         if effect is None:
             continue
         outcome = run_one(record, effect, reader=reader, evidence=evidence, mint=mint,

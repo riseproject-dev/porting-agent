@@ -295,7 +295,8 @@ def open_pr(record: dict, head: str, token: str, *, api=None, workflows=None) ->
     return result
 
 
-def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None) -> dict:
+def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None,
+                 enable: bool = False) -> dict:
     """Start CI on the recorded development PR, whose recorded head got no
     workflow run (GitHub does not always start a run for a push): the
     inherited workflows are configured, and the PR is closed and reopened,
@@ -303,7 +304,10 @@ def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None) -> dict:
     branch head (which must be the recorded head), and the recorded PR,
     which must be the one open PR of the branch and carry the marker. A
     `pull_request` run that exists for the head by now is found, and nothing
-    is written; a `push` run of another workflow is no CI start. The
+    is written; a `push` run of another workflow is no CI start. With
+    ``enable`` the head has a disabled workflow that may run now
+    (``provisioning.startable_workflows``): the workflows are configured
+    whatever runs exist, and the PR is reopened when one was enabled. The
     PR is read back open at the head."""
     api = api or Api(token=token)
     fork = record["fork"]
@@ -323,10 +327,11 @@ def bootstrap_ci(record: dict, token: str, *, api=None, workflows=None) -> dict:
     runs = (api.get(f"/repos/{repo['full_name']}/actions/runs?{query}") or {}).get("workflow_runs")
     written = False
     configured = {"enabled": [], "disabled": []}
-    if not runs:
+    if enable or not runs:
         configured = (workflows or provisioning.configure_inherited_workflows)(
             provisioning.WriteApi(token=token) if workflows is None else api,
             repo["full_name"], DEV_REF)
+    if not runs or configured["enabled"]:
         api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{number}", {"state": "closed"})
         api.mutate("PATCH", f"/repos/{repo['full_name']}/pulls/{number}", {"state": "open"})
         written = True

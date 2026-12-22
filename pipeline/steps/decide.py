@@ -1246,6 +1246,8 @@ EFFECT_EXHAUSTIONS = ("exhaust_github_failures",)
 # and CI is started on a head once.
 COUNTED_EFFECTS = frozenset({effects.DEVELOPMENT_PR, effects.UPSTREAM_BRANCH,
                              effects.SUBMISSION_PACKAGE})
+# The effects that start CI on a development PR head, once per head.
+CI_STARTS = frozenset({effects.CI_BOOTSTRAP, effects.CI_WORKFLOWS})
 
 
 def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
@@ -1297,7 +1299,7 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
             # The next observation of the interrupted jobs takes
             # `rerun_interrupted_ci` again within `test_reruns`.
             _beside(c, "ci_rerun_recorded", by_id, res, now, ci_rerun=None)
-        elif effect == effects.CI_BOOTSTRAP:
+        elif effect in CI_STARTS:
             # CI is started on a head once: a head whose start failed waits
             # for a run, then for a human (`require_head_ci`).
             _beside(c, "ci_bootstrap_recorded", by_id, res, now,
@@ -1320,7 +1322,7 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
             facts={"development_pr_read_back"}, values={"fork.pr_number": number},
             details={"pr_number": number, "head": head, "adopted": bool(outcome.get("adopted")),
                      **(outcome.get("details") or {})}, **common)
-    elif effect == effects.CI_BOOTSTRAP and status == effects.CONFIRMED:
+    elif effect in CI_STARTS and status == effects.CONFIRMED:
         _beside(c, "ci_bootstrap_recorded", by_id, res, now, ci_bootstrap_head=outcome["head"])
         taken = "ci_bootstrap_recorded"
     elif effect == effects.CI_RERUN and status == effects.CONFIRMED:
