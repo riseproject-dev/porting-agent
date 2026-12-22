@@ -1,0 +1,92 @@
+{
+  "collected_at": "2026-12-22T07:27:37.591867+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "artifact": {
+      "artifact_id": 17521956803,
+      "run_id": "50997501604"
+    },
+    "changed_files": [
+      ".github/workflows/build-test-release.yml"
+    ],
+    "head_after": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+    "head_before": "fece0e397f7ad2108492e533b5b8aabbdd699eec",
+    "patch": {
+      "base": "fece0e397f7ad2108492e533b5b8aabbdd699eec",
+      "head": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cocotb"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept non-debug commit 01ac9993 and prior {debug} commits untouched, and appended commit 8bf622dc removing only the 2-line macos-latest (arm64) row from jobs.build_release.strategy.matrix.include in .github/workflows/build-test-release.yml.",
+          "evidence": "ubuntu-24.04-riscv Docker validation passed (exit 0, uname -m == riscv64, log sha256 d02ac12c206cf4712d014760465eab803d24056a9da56b4346c176715750e402): 3 matrix rows remain (ubuntu-latest/x86_64, ubuntu-latest/riscv64, windows-2022/amd64) with valid YAML/TOML. Round 1 review loop returned OK from all 3 reviewers with 0 findings.",
+          "lesson": "Disabling macos-latest in build-test-release.yml complements commit 455b0da (which already filtered macos-* from regression-tests.yml), allowing build_release and test_release to run to completion on the fork PR.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} removal of macos-latest from build_release matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove the macos-latest (arm64) entry from jobs.build_release.strategy.matrix.include in .github/workflows/build-test-release.yml in a dedicated {debug} commit.",
+          "why": "Job 'Build distribution on macos-latest (arm64)' was cancelled with cause no_runner in Release run 50977613256 (recorded in ci-1506165952-50977613346-1), which caused test_release to be skipped; Rule 3 requires disabling all macos-* entries of that matrix in a {debug} workflow commit."
+        }
+      ],
+      "contribution_id": "cocotb--cocotb/127",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "162adba507d50a442638516e5ecb81c63b34e51fafef7c6e787d99504369a14f",
+      "open_items": [
+        "Observe fork PR CI on head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e to confirm build-test-release.yml completes both build_release (including ubuntu-latest riscv64) and test_release."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e346e794c723b612a16d5886256ce281a406ada830926527504f4ec46b988b7d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (sha256 e346e794c723b612a16d5886256ce281a406ada830926527504f4ec46b988b7d). All 3 reviewers returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit (8bf622dc) removing the macos-latest (arm64) row from build_release in .github/workflows/build-test-release.yml after job 'Build distribution on macos-latest (arm64)' was cancelled with no_runner in run 50977613256 (ci-1506165952-50977613346-1), unblocking test_release on the fork PR while keeping Linux riscv64, Linux x86_64, and Windows amd64 builds intact.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv Docker validation of build-test-release.yml matrix, regression-tests.yml YAML, and pyproject.toml",
+          "evidence": "Exit 0; uname -m == riscv64; 3 build_release rows verified with zero macos-* entries; log sha256 d02ac12c206cf4712d014760465eab803d24056a9da56b4346c176715750e402.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of build-test-release.yml (build_release + test_release)",
+          "evidence": "Will run on the fork development PR after trusted code pushes commit 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cocotb--cocotb/127@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T06:54:11.164696+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "50997501604"
+    }
+  },
+  "digests": {
+    "report": "966eb139964af099adc305feb3708b4484bc24c4023a325caad855658ea4aff2"
+  },
+  "evidence_id": "report-cocotb--cocotb--127-r4-50997501604",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit (8bf622dc) removing the macos-latest (arm64) row from build_release in .github/workflows/build-test-release.yml after job 'Build distribution on macos-latest (arm64)' was cancelled with no_runner in run 50977613256 (ci-1506165952-50977613346-1), unblocking test_release on the fork PR while keeping Linux riscv64, Linux x86_64, and Windows amd64 builds intact."
+}
