@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T01:18:02.924293+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "artifact": {
+      "artifact_id": 17499435864,
+      "run_id": "50941921321"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Should this contribution proceed directly to another `submission_rewrite` run without changing the already-approved `riscv64-dev` branch, or is any code or workflow change requested?\n\nThis `development_repair` task was triggered only because the previous `submission_rewrite` check (`submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256`) rejected the generated upstream PR description text for missing the bold label sections `**Description:**` and `**Concerning Areas:**` from `.github/PULL_REQUEST_TEMPLATE.md`.\n\nThere is no failing CI or code defect on `riscv64-dev` at https://github.com/riseproject-upstreaming/DearPyGui/commit/d774a6cb6ea300311265fcd50afc3077208b5bda (development PR riseproject-upstreaming/DearPyGui#1):\n- Embedded Build passed all 5 jobs, including `build-riscv64-Linux`: https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682436 (job https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682436/job/157195061929)\n- Static Analysis passed: https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682468\n\nA `development_repair` run can only modify commits on `riscv64-dev` and cannot rewrite or resubmit the upstream PR description.\n\nOptions:\n1. Keep the approved branch at https://github.com/riseproject-upstreaming/DearPyGui/commit/d774a6cb6ea300311265fcd50afc3077208b5bda unchanged and re-run `submission_rewrite` so the PR description includes the exact `**Description:**` and `**Concerning Areas:**` template sections.\n2. Specify any code or workflow changes you want made on `riscv64-dev` before re-submitting upstream.\n\nRecommendation: Option 1, because the branch already passed all fork CI and was approved on riseproject-dev/porting-agent#155, and the only blocker was the PR description text produced during `submission_rewrite`.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256 failed only because the submission_rewrite PR description missed bold template sections '**Description:**' and '**Concerning Areas:**'; development_repair cannot edit the upstream PR description and riscv64-dev has no CI or code failures."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Should this contribution proceed directly to another `submission_rewrite` run without changing the already-approved `riscv64-dev` branch, or is any code or workflow change requested?\n\nThis `development_repair` task was triggered only because the previous `submission_rewrite` check (`submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256`) rejected the generated upstream PR description text for missing the bold label sections `**Description:**` and `**Concerning Areas:**` from `.github/PULL_REQUEST_TEMPLATE.md`.\n\nThere is no failing CI or code defect on `riscv64-dev` at https://github.com/riseproject-upstreaming/DearPyGui/commit/d774a6cb6ea300311265fcd50afc3077208b5bda (development PR riseproject-upstreaming/DearPyGui#1):\n- Embedded Build passed all 5 jobs, including `build-riscv64-Linux`: https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682436 (job https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682436/job/157195061929)\n- Static Analysis passed: https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682468\n\nA `development_repair` run can only modify commits on `riscv64-dev` and cannot rewrite or resubmit the upstream PR description.\n\nOptions:\n1. Keep the approved branch at https://github.com/riseproject-upstreaming/DearPyGui/commit/d774a6cb6ea300311265fcd50afc3077208b5bda unchanged and re-run `submission_rewrite` so the PR description includes the exact `**Description:**` and `**Concerning Areas:**` template sections.\n2. Specify any code or workflow changes you want made on `riscv64-dev` before re-submitting upstream.\n\nRecommendation: Option 1, because the branch already passed all fork CI and was approved on riseproject-dev/porting-agent#155, and the only blocker was the PR description text produced during `submission_rewrite`.",
+        "expected_head": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "Did not rebuild DearPyGui native C++/X11 binaries in the sandboxed container because no code changes are proposed and Embedded Build already passed natively on ubuntu-24.04-riscv (run 50922682436).",
+          "Did not run gh act because no workflow edits were made."
+        ],
+        "validation_performed": [
+          "Verified via github-authenticated actions_list that all fork CI runs on riseproject-upstreaming/DearPyGui at d774a6cb6ea300311265fcd50afc3077208b5bda passed: Embedded Build run 50922682436 (all 5 jobs including build-riscv64-Linux job 157195061929) and Static Analysis run 50922682468.",
+          "Verified in ubuntu-24.04-riscv container (uname -m = riscv64, exit 0, log sha256 91d9f674503784985c6b04964fb771f296ecf8fdac3392dccbf46fd266c0b2af) that .github/workflows/Deployment.yml and .github/workflows/EmbeddedBuild.yml parse cleanly as YAML and inspected .github/PULL_REQUEST_TEMPLATE.md."
+        ]
+      }
+    },
+    "question_evidence_id": "question-hoffstadt--dearpygui--155-r3-50941921321",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver outcome=needs_clarification and operation=none without altering the approved two-commit series on riscv64-dev, asking the human to confirm re-running submission_rewrite.",
+          "evidence": "Embedded Build run 50922682436 (all 5 jobs including build-riscv64-Linux job 157195061929) and Static Analysis run 50922682468 both passed; submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256 failed only on PR description template sections '**Description:**' and '**Concerning Areas:**'.",
+          "lesson": "A development_repair worker cannot edit the upstream PR description authored by submission_rewrite and should not churn an already-approved green branch.",
+          "outcome": "adopted",
+          "title": "Escalate submission_rewrite PR-description failure via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, plan.json, submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256, and git history of riscv64-dev (4ce7337c6493..d774a6cb6ea3).",
+          "why": "Identify every repair constraint and determine whether any code or workflow defect exists on the branch."
+        },
+        {
+          "what": "Verified all fork GitHub Actions workflow runs and jobs on riseproject-upstreaming/DearPyGui at d774a6cb6ea300311265fcd50afc3077208b5bda via github-authenticated actions_list.",
+          "why": "Confirm whether any CI job failed on the expected head."
+        },
+        {
+          "what": "Ran workflow YAML validation and inspected .github/PULL_REQUEST_TEMPLATE.md inside the pinned ubuntu-24.04-riscv container.",
+          "why": "Verify the checked-out series is intact and confirm the exact template section format."
+        }
+      ],
+      "contribution_id": "hoffstadt--dearpygui/155",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "08b75190f1d2f55551eecbb9890904543302c7e377294087e39334e0c83b484c",
+      "open_items": [
+        "Human decision needed on riseproject-dev/porting-agent#155 to re-run submission_rewrite on d774a6cb6ea300311265fcd50afc3077208b5bda with the required '**Description:**' and '**Concerning Areas:**' template sections."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed that development_repair was triggered solely by a submission_rewrite PR description template check failure (missing '**Description:**' and '**Concerning Areas:**'), while all fork CI on d774a6cb6ea300311265fcd50afc3077208b5bda passed. Returned needs_clarification with operation none so a human can proceed to re-run submission_rewrite without modifying the approved branch.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI runs on riseproject-upstreaming/DearPyGui at d774a6cb6ea300311265fcd50afc3077208b5bda",
+          "evidence": "actions_list confirmed Embedded Build run 50922682436 (5/5 jobs succeeded, including build-riscv64-Linux job 157195061929) and Static Analysis run 50922682468 (PVS-Studio succeeded).",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv container YAML parse and PR template inspection",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container (uname -m = riscv64, log sha256 91d9f674503784985c6b04964fb771f296ecf8fdac3392dccbf46fd266c0b2af).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "hoffstadt--dearpygui/155@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T00:54:39.077737+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50941921321"
+    }
+  },
+  "digests": {
+    "report": "e1ba17f0701c13971dd8a921da9932df658b0e0b2bd02b87da10f3183874c5b5"
+  },
+  "evidence_id": "report-hoffstadt--dearpygui--155-r3-50941921321",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed that development_repair was triggered solely by a submission_rewrite PR description template check failure (missing '**Description:**' and '**Concerning Areas:**'), while all fork CI on d774a6cb6ea300311265fcd50afc3077208b5bda passed. Returned needs_clarification with operation none so a human can proceed to re-run submission_rewrite without modifying the approved branch."
+}

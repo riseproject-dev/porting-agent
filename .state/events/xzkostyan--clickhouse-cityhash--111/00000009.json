@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T01:18:02.924293+00:00",
+  "cause": {
+    "id": "ci-1506167478-50920991003-1",
+    "type": "observation"
+  },
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Wheels for OS X"
+      }
+    ],
+    "evidence_id": "ci-1506167478-50920991003-1",
+    "from_state": "development.waiting_ci",
+    "head": "967b7761dd2ccf86b1d011430d31da27c23f91f8",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50942861113
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

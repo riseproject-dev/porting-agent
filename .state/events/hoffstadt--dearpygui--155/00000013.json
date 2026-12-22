@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T01:18:02.924293+00:00",
+  "cause": {
+    "id": "50941921321",
+    "type": "result"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: Should this contribution proceed directly to another `submission_rewrite` run without changing the already-approved `riscv64-dev` branch, or is any code or workflow change requested?\n\nThis `development_repair` task was triggered only because the previous `submission_rewrite` check (`submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256`) rejected the generated upstream PR description text for missing the bold label sections `**Description:**` and `**Concerning Areas:**` from `.github/PULL_REQUEST_TEMPLATE.md`.\n\nThere is no failing CI or code defect on `riscv64-dev` at https://github.com/riseproject-upstreaming/DearPyGui/commit/d774a6cb6ea300311265fcd50afc3077208b5bda (development PR riseproject-upstreaming/DearPyGui#1):\n- Embedded Build passed all 5 jobs, including `build-riscv64-Linux`: https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682436 (job https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682436/job/157195061929)\n- Static Analysis passed: https://github.com/riseproject-upstreaming/DearPyGui/actions/runs/50922682468\n\nA `development_repair` run can only modify commits on `riscv64-dev` and cannot rewrite or resubmit the upstream PR description.\n\nOptions:\n1. Keep the approved branch at https://github.com/riseproject-upstreaming/DearPyGui/commit/d774a6cb6ea300311265fcd50afc3077208b5bda unchanged and re-run `submission_rewrite` so the PR description includes the exact `**Description:**` and `**Concerning Areas:**` template sections.\n2. Specify any code or workflow changes you want made on `riscv64-dev` before re-submitting upstream.\n\nRecommendation: Option 1, because the branch already passed all fork CI and was approved on riseproject-dev/porting-agent#155, and the only blocker was the PR description text produced during `submission_rewrite`.",
+    "question_evidence_id": "question-hoffstadt--dearpygui--155-r3-50941921321",
+    "reason": "QUESTION FOR A HUMAN: Should this contribution proceed directly to another `submission_rewrite` run without changing the already-approved `riscv64-dev` branch, or is any code or workflow change requested?\n\nThis `development_repair` task was triggered only because the previous `submission_rewrite` check (`submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256`) rejected the generated upstream PR description text for missing the bold label sections `**Description:**` and `**Concerning Areas:*",
+    "report_evidence_id": "report-hoffstadt--dearpygui--155-r3-50941921321",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50942861113
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
