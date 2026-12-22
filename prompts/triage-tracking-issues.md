@@ -8,6 +8,7 @@ Go through every open tracking issue of the porting-agent pipeline with me, one 
 - List the open issues: `gh issue list -R riseproject-dev/porting-agent --label upstreaming-request --state open --limit 200`.
 - For each issue, read from its record: `phase`, `activity`, `pending_human_action.kind`, `revision`, `active_task`, `fork`, `upstream_pr`, `updated_at`.
 - Read the latest pipeline comment on each issue that contains "Your action", plus every comment posted after it. A command or answer I already posted after the latest ask means the issue is waiting for the controller, not for me.
+- Use what this pass reads for the opening table only. You and I act on issues in parallel, so never build options from it: step 3.1 reads each issue again.
 - For each upstream PR, read its live state: open, merged or closed, review decision, latest comments and reviews, checks, and head SHA. Compare that head with the ledger's `upstream_pr.head_sha`.
 
 ## 2. Pick the issues that need me
@@ -15,9 +16,10 @@ Go through every open tracking issue of the porting-agent pipeline with me, one 
 An issue needs me when any of these holds:
 
 - `activity` is `waiting_human`, whatever the pending action (`answer_question`, `answer_reviewer`, `head_ci_missing`, `clean_head_ci_missing`, `repair_budget_exhausted`, `pr_closed_unmerged`, `upstream_head_changed`, and so on).
-- `handoff / awaiting_submission`: ready for `submit-upstream`.
+- `handoff / awaiting_submission`, only when the riscv64 job never ran on the candidate head, or the project requires a CLA or DCO. I submit the others by hand: list them in the table as "yours to submit" and don't ask.
 - `handoff / waiting_upstream_pr`: the submission package is posted and I have to open the upstream PR.
 - The pipeline is in `waiting_ci_or_review`, but the upstream PR shows something only I can act on: a CLA not signed, a maintainer question nobody answered, a failing check, no activity for more than a week after I replied, or a PR merged or closed that the ledger hasn't recorded.
+- A maintainer comment on the upstream PR posted after the latest ask, which the ledger has not recorded.
 - The ledger disagrees with GitHub in some other way, for example a review comment of mine that was never recorded.
 
 Leave out issues that are waiting for the controller to apply a command I already posted, issues where a task is running, and issues that are only waiting on upstream with nothing for me to do.
@@ -36,9 +38,11 @@ For each issue:
    - what the contribution changes;
    - where it stands (phase, revision, pending action);
    - what went wrong, or what is being asked, with the evidence you checked yourself: logs, diffs, upstream comments.
-4. Check facts before turning them into options:
+4. Check facts before turning them into options. Read `skills/pipeline-troubleshooting/SKILL.md` first: it says what each command does in each state and lists the known causes of a failure that lie in the pipeline, not in the project.
    - Don't take the worker's question or the pipeline's options at their word. Read the code and docs on `origin/main` to check what each option really does. For example, which command widens scope, what a resume restarts, which rows apply.
-   - Read failing CI logs, and compare with the upstream project's own CI on its default branch.
+   - Before recommending a resume, check what it does for this pending action. Some start a worker task even when nothing needs changing, and some start nothing.
+   - Read failing CI logs, and compare with the upstream project's own CI on its default branch. Check that the CI evidence holds a riscv64 job that actually ran.
+   - For a failure, look in `git log origin/main` since the failed run for a pipeline fix that already landed.
    - Check whether I have already answered on the issue, the dev PR or the upstream PR.
    - Note anything else that changed, such as a head I pushed by hand.
 5. Ask with the question tool. Recommend one option, put it first, and mark it "(Recommended)".
@@ -46,7 +50,8 @@ For each issue:
    - The dialog may be all I see. Put any draft text, such as a reply to a maintainer, inside the question itself, never only in your message above it. Upstream posts follow the review rules in section 4.
    - Always offer **"Keep for later"**: the issue goes on the later list with a one-line note, and nothing is posted.
 6. Before carrying out my answer, state exactly what you will run or post, then do it, and report the URL of each comment you posted.
-7. If my answer asks for something other than the options (research, a different reply, a clarification), do that first. Then ask again.
+7. If my answer asks for something other than the options (research, a different reply, a clarification), do that first. Then ask again. If I pick "Edit" without saying what to change, ask me for the changes.
+8. If my answer calls for a pipeline change, launch a background agent on your own to make it in a worktree under `.claude/worktrees/`, following `AGENTS.md`, with a full brief: the defect, the files, the tests. Move on to the next issue while it runs. When it reports, review its diff yourself, show me the diff and the test results, and push to `main` only when I approve. Then return to the issue that needed it.
 
 ## 4. Rules for acting
 
@@ -74,7 +79,10 @@ For each issue:
   - Every link inside an upstream post points at a public URL in the upstream or fork repository, never at this control repository's issues or ledger, unless I ask.
   - When an option would make the pipeline itself post or push upstream (for example a resume that leads a worker to reply on the upstream PR), say so in that option.
 - If a call fails, report it, and don't retry blindly. For example, `gh pr edit` fails on classic Projects; use the REST API instead. Requesting reviewers needs collaborator access.
+- A comment on the development PR goes out under my account too: show me its exact text and the PR URL, and post it only when I approve.
+- Never write a bare `@login` on the tracking issue or the development PR: it notifies that person. Put a login in a code span unless I ask to notify them.
 - Never use the U+2014 character. Never mention any AI or assistant in what you post.
+- When a maintainer asks why the project needs riscv64 support, offer my usual reply as the default draft, adapted to the project: "It came about because <project> is one of the most downloaded Python packages, and I want to make sure any user can seamlessly migrate their workloads to RISC-V. Enabling it and making a binary wheel available on riscv64 helps end users in that goal. I'm happy to drop it if you don't think it's necessary."
 
 ## 5. Keep a list for later
 
@@ -84,7 +92,7 @@ Keep a running list of:
 - every gap in the pipeline you find along the way (a state the pipeline misses, a check that is too strict or too loose, a missing feature);
 - every promise made during the session, for example "draft a reply once the worker has pushed".
 
-For each, give the plain issue URL and one line on what is needed. Mention the list's size briefly when an item is added.
+For each, give the plain issue URL and one line on what is needed. Mention the list's size briefly when an item is added, and remove a promise once it is kept.
 
 ## 6. At the end
 
