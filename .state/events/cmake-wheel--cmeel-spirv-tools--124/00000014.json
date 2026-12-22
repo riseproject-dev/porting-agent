@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-22T10:25:24.822742+00:00",
+  "cause": {
+    "id": "rename-forks",
+    "type": "migration"
+  },
+  "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+  "details": {
+    "from_fork": "riseproject-upstreaming/cmeel-spirv-tools",
+    "from_state": "handoff.awaiting_submission",
+    "to_fork": "riseproject-upstreaming/cmake-wheel--cmeel-spirv-tools",
+    "to_state": "handoff.awaiting_submission",
+    "why": "the fork was renamed from the upstream's repository name to <owner>--<repo>"
+  },
+  "from": {},
+  "kind": "record_fork_renamed",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51032870108
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {}
+}

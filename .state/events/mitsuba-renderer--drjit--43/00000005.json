@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-22T10:25:24.822742+00:00",
+  "cause": {
+    "id": "rename-forks",
+    "type": "migration"
+  },
+  "contribution_id": "mitsuba-renderer--drjit/43",
+  "details": {
+    "from_fork": "riseproject-upstreaming/drjit",
+    "from_state": "parked.idle",
+    "to_fork": "riseproject-upstreaming/mitsuba-renderer--drjit",
+    "to_state": "parked.idle",
+    "why": "the fork was renamed from the upstream's repository name to <owner>--<repo>"
+  },
+  "from": {},
+  "kind": "record_fork_renamed",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51032870108
+  },
+  "schema_version": 1,
+  "sequence": 5,
+  "to": {}
+}
