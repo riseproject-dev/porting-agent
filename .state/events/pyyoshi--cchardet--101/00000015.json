@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T05:38:42.263550+00:00",
+  "cause": {
+    "id": "50979305280",
+    "type": "result"
+  },
+  "contribution_id": "pyyoshi--cchardet/101",
+  "details": {
+    "branch_head": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+    "previous_head": "c7eb93b04067e62b0c4218c8848f1f099268fa49",
+    "report_evidence_id": "report-pyyoshi--cchardet--101-r3-50979305280",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50982655976
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

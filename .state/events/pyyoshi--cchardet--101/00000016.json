@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T05:38:42.263550+00:00",
+  "cause": {
+    "id": "branch:5b5b0e93473b",
+    "type": "observation"
+  },
+  "contribution_id": "pyyoshi--cchardet/101",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50982655976
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "revision": 4
+  }
+}

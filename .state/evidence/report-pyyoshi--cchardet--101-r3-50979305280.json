@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T05:38:42.263550+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "artifact": {
+      "artifact_id": 17514904655,
+      "run_id": "50979305280"
+    },
+    "changed_files": [
+      ".github/workflows/build.yaml"
+    ],
+    "head_after": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+    "head_before": "c7eb93b04067e62b0c4218c8848f1f099268fa49",
+    "patch": {
+      "base": "c7eb93b04067e62b0c4218c8848f1f099268fa49",
+      "head": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cChardet"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-26 from jobs.build-wheels.strategy.matrix.os in .github/workflows/build.yaml in commit 5b5b0e93473b35b5de8e729b0a9d77dda7738cbd ({debug} ci: disable macos-26 runner in build workflow on fork), leaving all other runners, all 7 riscv64 wheel jobs, publish.needs, and non-debug commits untouched.",
+          "evidence": "YAML validated with yaml.safe_load (exit 0); riscv64 wheel build + wheel_smoke.py + 31/31 pytest tests passed in pinned ubuntu-24.04-riscv container (exit 0, log sha256 035fa7d7cc7651fe4392280471c5096f3de1e88d30e77c31613b870c1961880e); 3/3 independent reviewers returned OK on series sha256 7eeee0f8f2e05dd6ae3af505290c76b435f42f7bb7d801d0b784a49811352e8a.",
+          "lesson": "Disabling macos-26 in both test.yml (r2) and build.yaml (r3) via separate fork-only {debug} commits eliminates all hosted macos-26 no_runner cancellations on the fork while keeping upstream submission unchanged.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit removing macos-26 from .github/workflows/build.yaml matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-26 in .github/workflows/build.yaml via a fork-only {debug} commit appended on top of c7eb93b04067e62b0c4218c8848f1f099268fa49.",
+          "why": "Job Wheels / macos-26 in .github/workflows/build.yaml run 50974242818 (reported in ci-1506167139-50974242958-1) was cancelled by GitHub with cause no_runner; Rule 3 directs disabling those runners of that workflow in a {debug} commit."
+        }
+      ],
+      "contribution_id": "pyyoshi--cchardet/101",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "290e4bfb7ecfd9d0081560bc81fbff07e8985ad73e30035d6548c9735054b8cc",
+      "open_items": [
+        "Verify .github/workflows/build.yaml and .github/workflows/test.yml succeed completely on fork CI after push of 5b5b0e93473b35b5de8e729b0a9d77dda7738cbd."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7eeee0f8f2e05dd6ae3af505290c76b435f42f7bb7d801d0b784a49811352e8a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 7eeee0f8f2e05dd6ae3af505290c76b435f42f7bb7d801d0b784a49811352e8a. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single fork-only {debug} commit removing macos-26 from jobs.build-wheels.strategy.matrix.os in .github/workflows/build.yaml after Wheels / macos-26 in run 50974242818 was cancelled by GitHub with cause no_runner while all other 49 executed jobs across build.yaml and test.yml passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect fork CI runs 50974242958 (.github/workflows/test.yml) and 50974242818 (.github/workflows/build.yaml)",
+          "evidence": "Run 50974242958: 38/38 jobs succeeded. Run 50974242818: 11/12 executed jobs succeeded including all 7 riscv64 wheel jobs; Wheels / macos-26 cancelled (no_runner).",
+          "result": "passed"
+        },
+        {
+          "check": "Validate .github/workflows/build.yaml YAML syntax, scope, and absence of remaining macos-* runners",
+          "evidence": "yaml.safe_load succeeded (exit 0); git diff --name-only c7eb93b04067e62b0c4218c8848f1f099268fa49 HEAD is [.github/workflows/build.yaml] (1 line changed); no macos-* runners remain in .github/workflows/.",
+          "result": "passed"
+        },
+        {
+          "check": "Build riscv64 wheel and run wheel_smoke.py + pytest in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0, uname -m=riscv64, built cchardet-2.5.0-cp312-cp312-linux_riscv64.whl, wheel_smoke.py passed, 31 passed in 12.35s, log sha256 035fa7d7cc7651fe4392280471c5096f3de1e88d30e77c31613b870c1961880e.",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop on committed series",
+          "evidence": "Round 1 series sha256 7eeee0f8f2e05dd6ae3af505290c76b435f42f7bb7d801d0b784a49811352e8a: 3/3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyyoshi--cchardet/101@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T05:01:22.193514+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50979305280"
+    }
+  },
+  "digests": {
+    "report": "ecbb6cad29b29b53a85c9bd0140b0819810b58157364ac38b5fb6161762f7587"
+  },
+  "evidence_id": "report-pyyoshi--cchardet--101-r3-50979305280",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single fork-only {debug} commit removing macos-26 from jobs.build-wheels.strategy.matrix.os in .github/workflows/build.yaml after Wheels / macos-26 in run 50974242818 was cancelled by GitHub with cause no_runner while all other 49 executed jobs across build.yaml and test.yml passed."
+}
