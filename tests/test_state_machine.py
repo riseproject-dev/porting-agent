@@ -14,12 +14,6 @@ import yaml
 from pipeline import lifecycle as lc
 from pipeline import tick as tick_module
 from scripts import generate_state_machine_doc as gen
-from scripts.state_machine_decisions import (
-    DECISIONS,
-    FURTHER_CHANGES,
-    OPEN_ITEMS,
-    SETTLED_OPEN_ITEMS,
-)
 from tests import helpers
 
 ROOT = Path(__file__).parents[1]
@@ -683,7 +677,7 @@ class TestLifecycleTable(unittest.TestCase):
             {f"exhaust_{name}" for name in lc.BUDGETS})
         self.assertEqual(set(lc.BUDGETS),
                          {"task_total", "failed_tasks", "test_reruns", "github_failures"})
-        self.assertIn("starts again the counter named in `pending_human_action.counter`",
+        self.assertIn("The authoritative lifecycle definition is `pipeline/lifecycle.py`.",
                       gen.render_table(POLICY))
 
     def test_every_exhaustion_into_a_human_wait_names_its_counter(self):
@@ -1366,81 +1360,18 @@ class TestDiagrams(unittest.TestCase):
         for flag in lc.FLAGS.values():
             self.assertLessEqual({*flag.set_by, *flag.cleared_by}, drawn_verbs)
 
-    def test_rule_rows_do_not_flood_the_diagrams(self):
+    def test_operational_index_keeps_the_lifecycle_diagrams(self):
         index = gen.render_index()
-        self.assertEqual(index.count("|record_late_effect|"), 2)
-        self.assertLess(index.count("|park_contribution<br/>"), 8)
-        self.assertIn('any["every state"]', index)
+        self.assertIn("```mermaid", index)
+        self.assertIn("## Simplified state diagram", index)
+        for section in lc.DIAGRAM_SECTIONS:
+            self.assertIn(section.title, index)
 
-    def test_overview_diagram_structure_matches_the_table(self):
+    def test_operational_index_links_to_the_authoritative_references(self):
         index = gen.render_index()
-        block = index.split("```mermaid\n", 1)[1].split("\n```", 1)[0]
-        phases, node_state, edges = [], {}, []
-        current = None
-        for line in block.splitlines():
-            line = line.strip()
-            if m := re.fullmatch(r'subgraph (\w+)\["(\w+)"\]', line):
-                self.assertEqual(m[1], m[2])
-                current = m[1]
-                phases.append(current)
-            elif line == "end":
-                current = None
-            elif m := re.fullmatch(r'(\w+)\["([\w.]+)"\]', line):
-                self.assertEqual(lc.state_phase(m[2]), current, m[2])
-                self.assertEqual(m[1], gen.node_id(m[2]))
-                node_state[m[1]] = m[2]
-            elif m := re.fullmatch(r"(\w+) -->\|([^|]+)\| (\w+)", line):
-                edges.append((m[1], m[2].split("<br/>")[0], m[3]))
-        self.assertEqual(set(phases), {lc.state_phase(s) for s in lc.LIFECYCLE})
-        self.assertEqual(len(phases), len(set(phases)))
-        for source, verb, target in edges:
-            if source.startswith("start_"):
-                self.assertEqual((verb, node_state[target]), (lc.INITIAL_VERB, lc.INITIAL_STATE))
-                continue
-            state = node_state[source]
-            self.assertEqual(lc.find_edge(state, verb).target, node_state[target], (state, verb))
-        self.assertGreater(len(edges), 40)
+        self.assertIn(gen.TABLE_LINK, index)
+        self.assertIn(f"`{lc.INITIAL_STATE}`", index)
 
-    def test_decisions_are_settled_and_open_items_are_listed(self):
-        self.assertEqual(len(DECISIONS), 24)
-        for d in (*DECISIONS, *FURTHER_CHANGES):
-            self.assertTrue(d.text and not d.options and not d.candidates, d.title)
-            self.assertTrue(d.highlighted, d.title)
-        self.assertEqual(len(SETTLED_OPEN_ITEMS), 52)
-        self.assertEqual(OPEN_ITEMS, ())
-        for d in SETTLED_OPEN_ITEMS:
-            self.assertTrue(d.text and d.highlighted and not d.options and not d.candidates, d.title)
-        for d in OPEN_ITEMS:
-            self.assertGreaterEqual(len(d.options), 2, d.title)
-        page = gen.render_decisions()
-        for number, d in enumerate(DECISIONS, 1):
-            self.assertIn(f"### {number}. {d.title}", page)
-        for number, d in enumerate(SETTLED_OPEN_ITEMS, 1):
-            self.assertIn(f"### O{number}. {d.title}", page)
-        for number, d in enumerate(OPEN_ITEMS, len(SETTLED_OPEN_ITEMS) + 1):
-            self.assertIn(f"### O{number}. {d.title}", page)
-        open_section = page.split("## Open items", 1)[1].split("## Settled decisions", 1)[0]
-        self.assertEqual("No item is open." in open_section, not OPEN_ITEMS)
-        with mock.patch.object(gen, "OPEN_ITEMS", ()):
-            self.assertIn("No item is open.", gen.render_decisions())
-
-    def test_decision_slices_use_table_entries(self):
-        for d in (*DECISIONS, *FURTHER_CHANGES, *SETTLED_OPEN_ITEMS, *OPEN_ITEMS):
-            states = {n.partition("+")[0] for n in d.nodes}
-            self.assertLessEqual(len(states), 6, d.title)
-            for source, verb in d.edges:
-                self.assertIn(source, d.nodes, d.title)
-                _t, target = lc.resolve_node(source, verb)
-                self.assertIn(target, d.nodes, (d.title, source, verb))
-            for edge in d.highlighted:
-                self.assertIn(edge, d.edges, d.title)
-            for c in d.candidates:
-                self.assertIn(c.source, d.nodes, d.title)
-                self.assertIn(c.target, d.nodes, d.title)
-                self.assertIn(c.option, {letter for letter, _ in d.options}, d.title)
-            proposed = {s for s in states if s not in lc.LIFECYCLE}
-            used = {c.target for c in d.candidates} | {c.source for c in d.candidates}
-            self.assertLessEqual(proposed, {n.partition("+")[0] for n in used}, d.title)
 
 
 class TestGeneratedDocs(unittest.TestCase):

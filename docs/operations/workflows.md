@@ -8,75 +8,36 @@ permalink: /operations/workflows/
 # Workflows
 {: .no_toc }
 
-<details open markdown="block">
-  <summary>Contents</summary>
-  {: .text-delta }
-1. TOC
-{:toc}
-</details>
-
 ## The workflows
 
-Display names are title case without a prefix.
+| Workflow | File | Purpose |
+|:--|:--|:--|
+| Controller | `controller.yml` | Reconciles state on schedule, relevant events, completed agent runs, and manual dispatch. |
+| Planner | `planner.md` | One controller-dispatched planning task. |
+| Worker | `worker.md` | One controller-dispatched development task. |
+| Reproduction Image | `image.yml` | Builds the riscv64 image weekly and for relevant changes. |
+| Agent Validation | `validate.yml` | Validates pull requests and trusted-code pushes. |
+| Website | `website.yml` | Builds documentation, status, and previews. |
 
-| Display name | File | Trigger |
-|:-------------|:-----|:--------|
-| Controller | `controller.yml` | Schedule, pushes to `main` that change trusted code or the state (`.state/**`, the state commits of the controller), adding or removing the `upstreaming-request` label, comment events, completed runs of the Planner, Worker and Reproduction Image workflows, manual dispatch |
-| Planner | `planner.md` | Dispatch by the controller, one run per planning task |
-| Worker | `worker.md` | Dispatch by the controller, one run per development task |
-| Reproduction Image | `image.yml` | Weekly schedule, pushes and pull requests that change `image/`, manual dispatch |
-| Agent Validation | `validate.yml` | Pull requests, pushes to `main` that change files outside `.state/`, manual dispatch |
-| Website | `website.yml` | Pushes to `main` that change `.state/`, `docs/`, `scripts/generate_doc.py` or `website.yml`, pull requests (including closed ones) that change `docs/`, manual dispatch |
-
-## Concurrency of the agent workflows
-
-Each Planner and Worker run has its own concurrency group (`gh-aw-<workflow>-<run id>`), so runs of these workflows are not serialized: they execute in parallel, bounded only by the hosted runners: the controller puts no cap on the planner and worker runs in flight. The Controller keeps one reconcile at a time, the single writer of `.state`.
-
-Planner and Worker failures are inputs to the controller's task recovery. Their safe-output configuration disables gh-aw failure issues, so a failed task does not create a separate `agentic-workflows` issue in the control repository.
+Planner and Worker runs execute independently; the Controller serializes reconciliation as the sole `.state/` writer. Agent failures are recovered by the controller and do not create separate workflow issues.
 
 ## Fork writers
 
-Two writers write a contribution fork, and no workflow exists for any other write.
+Only two trusted paths write a contribution fork:
 
-The Controller makes every remote effect of the pipeline but the push of a patch, in the Python code of its reconcile step and with tokens of the fork organization's App that it mints itself (`pipeline/app_token.py`), each for the one fork and just before the call that needs it: it creates the fork and the development branch of a request before its planning (`provisioning.run`, one request per run), opens the development pull request of a pushed head, starts or reruns CI on a head, writes the upstream branch `riscv64` under an exact-head lease, and posts the submission package on the tracking issue (`effects.run`). Each effect reads first, writes only what is absent, and reads back. The one reconcile at a time (the concurrency group `porting-agent-controller`) is its serialization. See [Remote effects]({{ '/state-machine/engine/' | relative_url }}#remote-effects) and [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning).
+- The Controller provisions forks and development branches, manages development PRs and CI, builds `riscv64`, and posts packages. It reads first, writes only absent state, reads back, and uses narrowly scoped destination-App tokens.
+- A Worker `push` job publishes its worker's series under an exact-head lease. The controller's `riscv64` write uses the same protection.
 
-The `push` job of a worker run pushes the worker's commits to its fork. It is in no concurrency group of the fork: its push carries a lease on the head the task started from, so a write that lands first makes the push fail rather than be overwritten, and one task per contribution keeps two worker runs off the same branch. The controller's write of `riscv64` carries a lease on the head it read in the same way.
+See [Remote effects]({{ '/state-machine/engine/' | relative_url }}#remote-effects) and [Fork provisioning]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning).
 
-## How a task is launched
+## Task dispatch and Results
 
-The controller launches one Planner or Worker run per task with a plain `workflow_dispatch`, in the tick after the one whose state commit recorded the task file: a tick launches only the tasks whose task file and history are committed, and only when its state is the state of `origin/main` (`pipeline.tick.durable`), so every run reads its task at a commit that holds it. The tick selects them (`task_launches` of the report), records each launch as `active_task.launched_at`, and dispatches them before its state commit (`launch.launch_all`); a failed launch of one task does not stop the others. The dispatch inputs name the task and nothing more: `contribution_id`, `task_id` (the task's `active_task.dedupe_key`), `revision`, and `task_file`, the evidence id of the committed task file `.state/evidence/task-<hex>.json`. Each run takes its `task_id` input as its `run-name`, so the controller finds the run of a task by its display title in the listing of the newest 100 runs of each of `planner.lock.yml` and `worker.lock.yml` (`collect.task_runs`). The dispatch calls the workflow dispatch API at version `2026-03-10`, which answers with the id of the run it created (`workflow_run_id`), and `launch.record` stages it as `run_id` of its task file, in the same state commit as the launch. A run id that this commit fails to publish is recorded by the next tick that lists the run (`tick.listed_run_ids`).
+The controller dispatches one Planner or Worker run only after its immutable task file and history are committed on `origin/main`. Dispatch inputs identify the contribution, task, revision, and task-file evidence. Trusted workflow steps resolve that file before an agent or publication job uses it.
 
-The Planner and Worker resolve their task in a trusted pre-agent step (`python3 -m scripts.task_file resolve`, which prints only the evidence id of the task file) and again in the trusted job after the agent (`python -m scripts.run_result`). The inputs reach both as environment variables (`CONTRIBUTION_ID`, `TASK_ID`, `REVISION`, `TASK_FILE`, and `GITHUB_SHA`), never interpolated into a script. A task file that is missing, or is not the task file the inputs name, fails the run in a step of its own that is not a contribution step, so it is a failure of the pipeline and charges nothing to the task.
+The controller identifies runs by task id and collects only their `porting-publication` artifacts. Artifact indexing supplements delayed run listings. Trusted recovery validates every collected Result against its task before folding it. See [Development]({{ '/state-machine/engine/' | relative_url }}#development).
 
-## How the controller finds Results
+## Names, ownership, and locks
 
-The Result of a planner or worker run is its `porting-publication` artifact. The tick collects it itself (`pipeline/inventory.py`): it downloads each artifact no record holds yet, unpacks every file by its base name, and runs the trusted planning and worker recoveries on it, all in Python. The controller finds the runs that have one through the repository's artifact index (`inventory.artifact_index`), not only through the run listings: GitHub's listings lag behind the state of a run by minutes, and a completed run can have uploaded its artifact without showing in them. The collector keeps the listing of the newest 100 runs of each of the two workflows as its inventory and adds every indexed run that no listing holds, after one direct read of the run (`GET /actions/runs/{id}`, in `inventory.indexed_runs`, at most 20 runs, newest first) shows it to be a run of the planner or worker lock of this repository. No other artifact is collected: the controller makes the other remote effects itself and reads each back in the same run. See [Development]({{ '/state-machine/engine/' | relative_url }}#development).
+Workflow display names are load-bearing for controller subscriptions and plan-comment recovery. Renaming one requires updating subscriptions, tests, generated agent locks, ownership metadata when appropriate, and this page.
 
-## Names are load-bearing
-
-`controller.yml` subscribes to completed runs of the Planner, Worker, and Reproduction Image workflows by display name. The command line of the plan comment publisher (`python -m scripts.plan_comment`) accepts runs whose `GITHUB_WORKFLOW` is Planner on dispatch, and Controller only when `PORTING_PLAN_RECOVERY=1` is set; the tick posts the plan comment of a planning Result it recovered itself (`projections.recovered_plan_comments`). Run discovery and dispatch otherwise address workflows by file name.
-
-To rename a workflow:
-
-1. Change its `name:`.
-2. Update the `workflow_run` list in `controller.yml`, and the plan comment publisher if the workflow is Planner or Controller.
-3. Recompile the gh-aw locks from their Markdown sources.
-4. Update the tests that pin the display names in `tests/test_milestone4_workflows.py`. `tests/test_workflow_contracts.py` reads the names from the workflows, and fails while the `workflow_run` list misses one.
-5. Update `.github/workflow-owners.json` if the file name changed, and this page.
-
-## Ownership
-
-`.github/workflow-owners.json` lists every top-level file in `.github/workflows/` with exactly one owner and whether it is agentic. A test enforces that every file has one entry, so a workflow cannot be added without a reviewed owner. The file is the one home of the owner descriptions.
-
-- An agentic Markdown workflow is committed with exactly one generated `.lock.yml` file.
-- Only trusted workflows may hold a destination credential; see [Credentials]({{ '/security/credentials/' | relative_url }}).
-
-## Generated locks
-
-The planner and worker locks are exact normalized gh-aw v1.5.4 output. Authored Markdown workflows and their generated locks move together.
-
-| Script | Purpose |
-|:-------|:--------|
-| `scripts/compile_gh_aw.sh` | Compile the Markdown workflows with the pinned compiler. |
-| `scripts/check_gh_aw.sh` | Check that the planner and worker locks are current. |
-| `scripts/normalize_gh_aw_locks.py` | Normalize the compiler output. |
+`.github/workflow-owners.json` assigns exactly one owner to every workflow and marks agentic workflows. Agentic Markdown workflows are committed with their generated lock files. `scripts/compile_gh_aw.sh`, `scripts/check_gh_aw.sh`, and `scripts/normalize_gh_aw_locks.py` build, verify, and normalize those locks. Only trusted workflows may hold destination credentials.

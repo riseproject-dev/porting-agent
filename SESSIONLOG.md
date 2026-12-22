@@ -2,6 +2,8 @@
 
 One bullet per commit, oldest first: what changed and how.
 
+- Condenses the state-machine index, engine, and known-gaps pages into operational references, retaining their linked anchors and generated index workflow.
+
 - Development CI no longer requires an uploaded riscv64 wheel artifact; green required jobs on the exact head are enough, as the CI policy says.
 - A new fork head during handoff is observed again instead of keeping the old waiting state, because a new head clears old readiness.
 - A worker's valid no-change answer is accepted instead of being counted as a validation failure, and a Result of Work that was withdrawn or already answered is recorded as late instead of folded.
@@ -455,3 +457,11 @@ One bullet per commit, oldest first: what changed and how.
 - The fork workflow check now counts as a gate an equality test that the ref is one named branch the pipeline cannot push (`github.ref_name == 'main'`, `github.ref` or `github.event.ref == 'refs/heads/main'`) or that the repository owner is not the fork organization (`github.repository_owner == 'o'`, `github.repository == 'o/r'`): `provisioning._gated` matches both operand orders and refuses `riscv64` names, `<n>/merge`, globs and the fork organization in any case, and takes the branch test only when the workflow's pipeline-caused triggers are `pull_request` and `push` (a `schedule` runs on the default branch), so a `main`-only or upstream-only release job no longer disables the CI workflow of the development PR.
 - The triage prompt now skips ready submissions unless riscv64 never ran or a CLA or DCO applies, re-reads each issue before asking, has pipeline changes made by a background agent in a worktree, and guards development PR comments and mentions; the troubleshooting skill now says what a review does in `head_ci_missing`, that upstream comments written during `waiting_human` are collected only after the resume, and why App-replayed commits fail a CLA or DCO.
 - The triage prompt now ends with a look back that proposes changes to itself and to the pipeline-troubleshooting skill from what the session learned.
+- Rewrites the pipeline documentation around stage outcomes and invariants, replacing detailed internal mechanics with links to the state machine, security documentation, schemas, and operational references.
+- Condenses the operations and security documentation to operational guarantees, trust boundaries, and recovery actions, with detailed behavior linked to its authoritative source.
+- Shortened the generated lifecycle table and decisions pages to compact indexes that retain stable state anchors and decision titles, with `pipeline/lifecycle.py` named as the authority.
+- Shortens the documentation home page while retaining its navigation, behavior, and link targets.
+- Clarifies generated command guidance so revision checks, refreshes, and abandonment match the lifecycle table.
+- Restores the generated state-machine diagrams while retaining concise table and decision references.
+- Removes the generated state-machine Decisions page and its site links; lifecycle validation retains its decision data without publishing it.
+- Restores the required import spacing in the state-machine documentation generator so Agent Validation passes its Ruff check.
