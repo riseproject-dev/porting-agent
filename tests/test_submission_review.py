@@ -306,6 +306,17 @@ class TestCheck(unittest.TestCase):
             self.assertIn(problem, reasons)
         self.assertEqual(out["verdict"], "fail")
 
+    def test_a_description_alone_without_its_sections_is_not_a_verdict(self):
+        """No development task writes the description, so a series with no
+        other problem gets a fresh rewrite."""
+        mbox = self.series("Build riscv64 wheels", "Test riscv64 wheels")
+        task = self.task(template_sections=SECTIONS)
+        out = self.check(mbox, task, body="## Summary\n\nx")
+        self.assertEqual((out["status"], out["failure_class"]), ("rejected", "validation"))
+        self.assertIn("no section 'Testing'", out["reason"])
+        body = "\n\n".join(f"## {s}\n\nx" for s in SECTIONS)
+        self.assertEqual(self.check(mbox, task, body=body)["verdict"], "pass")
+
     def test_a_debug_commit_in_the_reviewed_series_is_refused(self):
         mbox = self.series("Build riscv64", "{debug} lift the fork guard", "Test riscv64",
                            debug=True)

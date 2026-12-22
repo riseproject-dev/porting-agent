@@ -353,7 +353,12 @@ def check_rewrite(task: dict, rewrite: dict, mbox: bytes | None, *,
     reasons += [f"check: {p}" for p in commit_rules.series_problems(messages, rules)]
     reasons += [f"check: {p}" for p in commit_rules.attribution_problems(
         messages, built["approved_messages"])]
-    reasons += [f"check: {p}" for p in commit_rules.body_problems(body, sections)]
+    text = [f"check: {p}" for p in commit_rules.body_problems(body, sections)]
+    if text and not reasons:
+        # Only the description is wrong, as when it is too long: development
+        # writes no description, so a fresh rewrite writes it again.
+        return unusable("; ".join(text))
+    reasons += text
     result = {"title": title, "body": body, "head": built["head"], "series_digest": digest,
               "text_digest": text_digest(title, body),
               "commits": [{"message": c["message"], "tree": c["tree"]} for c in built["commits"]],

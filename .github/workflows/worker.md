@@ -1439,6 +1439,13 @@ the same.
    trigger also makes each such job safe: `contents: read` for a job that builds
    or tests, with its release steps gated to the release event, and for a job
    that only publishes, an `if:` that holds only on that event or on tags.
+   A workflow of the project that already runs on `pull_request` is disabled
+   for the same reason: when it holds the riscv64 jobs, or calls the workflow
+   that does, and one of its jobs writes, the series needs a `{debug}` commit
+   that makes those jobs safe the same way, also when no trigger is added. A
+   job that calls a reusable workflow counts with its own `permissions`: lower
+   them in the caller and in every job of the called workflow, since GitHub
+   refuses a called job that asks for more than its caller grants.
 
    A cancelled job is a failure you handle. The CI entry of the history
    lists in `cancelled_jobs` each job GitHub cancelled, with the `cause` of
