@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T06:37:35.303367+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "data": {
+    "artifact": {
+      "artifact_id": 17518638996,
+      "run_id": "50989269275"
+    },
+    "changed_files": [
+      ".github/workflows/release.yaml"
+    ],
+    "head_after": "249919183feebb224d3727c0cd6617cbb7453ca3",
+    "head_before": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+    "patch": {
+      "base": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+      "head": "249919183feebb224d3727c0cd6617cbb7453ca3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/componentize-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated .github/workflows/release.yaml line 53 from manylinux: \"2_39\" to manylinux: \"2_31\" so PyO3/maturin-action@v1 selects ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 on ubuntu-latest.",
+          "evidence": "Verified PyO3/maturin-action@v1 src/index.ts lines 114-117 and rust-cross/manylinux-cross manylinux_2_31/riscv64/Dockerfile; YAML check (log sha256 d1bb7299c8c694e0bea790ed454299e7b43a7b901860f44072b61e7852835ddd) and cargo fmt (log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059) exited 0 in linux/riscv64; Round 1 review passed (3 OK).",
+          "lesson": "In PyO3/maturin-action@v1 on x64 runners, riscv64 manylinux 2_39 pulls the native riscv64 quay.io/pypa/manylinux_2_39_riscv64 image (requiring QEMU), whereas 2_31/auto pulls the x86_64 cross container ghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+          "outcome": "adopted",
+          "title": "Switch riscv64 maturin-action manylinux input from 2_39 to 2_31"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed failing job 157377696997 in run 50977587982 by inspecting cilog-ci-1505932298-50977587982-1 and PyO3/maturin-action@v1 src/index.ts.",
+          "why": "The riscv64 job failed in Build wheels with exec /usr/local/bin/manylinux-entrypoint: exec format error while amd64, aarch64, windows-latest, and sdist all passed."
+        },
+        {
+          "what": "Appended commit 249919183feebb224d3727c0cd6617cbb7453ca3 changing manylinux from 2_39 to 2_31 on the riscv64 matrix entry in .github/workflows/release.yaml.",
+          "why": "In PyO3/maturin-action@v1 DEFAULT_CONTAINERS.x64['riscv64gc-unknown-linux-gnu'], 2_31 maps to the x86_64 cross container ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, matching the existing aarch64 cross-compilation topology on ubuntu-latest without QEMU."
+        }
+      ],
+      "contribution_id": "bytecodealliance--componentize-py/130",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "ec5342e35e6c6664883d757080acc5b08ab8b6f999a4a988230a8186185f5ca1",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "13ddf81d260f35fb834d52260c10dadeddcac328a8105506b60e772efb909419"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI/validation, simplicity/scope/security/conventions) on series.mbox sha256 13ddf81d260f35fb834d52260c10dadeddcac328a8105506b60e772efb909419. All 3 reviewers returned OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Switched the riscv64 matrix row in .github/workflows/release.yaml from manylinux 2_39 to 2_31 so PyO3/maturin-action@v1 uses the x86_64 cross-compilation container ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 on ubuntu-latest instead of the native linux/riscv64 quay.io/pypa/manylinux_2_39_riscv64:latest image that failed with exec format error in run 50977587982.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 YAML syntax and matrix check on .github/workflows/release.yaml",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 d1bb7299c8c694e0bea790ed454299e7b43a7b901860f44072b61e7852835ddd).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 cargo fmt --all -- --check (root and runtime/)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI execution of .github/workflows/release.yaml riscv64 job",
+          "evidence": "Will run on fork PR #1 after commit 249919183feebb224d3727c0cd6617cbb7453ca3 is pushed.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bytecodealliance--componentize-py/130@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T06:05:14.181986+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "50989269275"
+    }
+  },
+  "digests": {
+    "report": "de11e676ec3f601c2172b2634f1fc38b0155c69e68bd8d8655fb5a7eaa992be9"
+  },
+  "evidence_id": "report-bytecodealliance--componentize-py--130-r5-50989269275",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Switched the riscv64 matrix row in .github/workflows/release.yaml from manylinux 2_39 to 2_31 so PyO3/maturin-action@v1 uses the x86_64 cross-compilation container ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 on ubuntu-latest instead of the native linux/riscv64 quay.io/pypa/manylinux_2_39_riscv64:latest image that failed with exec format error in run 50977587982."
+}

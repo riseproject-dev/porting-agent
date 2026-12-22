@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-22T06:37:35.303367+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "artifact": {
+      "artifact_id": 17518028683,
+      "run_id": "50987927399"
+    },
+    "changed_files": [
+      ".github/workflows/python-release.yml"
+    ],
+    "head_after": "e3bbbb3f59b86803a77c962b4d0ecddcfd9b79e5",
+    "head_before": "c2e16ce59b12f50052e4e2c042da81058d649161",
+    "patch": {
+      "base": "c2e16ce59b12f50052e4e2c042da81058d649161",
+      "head": "e3bbbb3f59b86803a77c962b4d0ecddcfd9b79e5",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/css-inline"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "In `messense/maturin-action@v1` (`e83996d1`), `manylinux: 2_39` maps `riscv64gc-unknown-linux-gnu` to native `quay.io/pypa/manylinux_2_39_riscv64:latest`, whereas `manylinux: 2_31` maps to the x86_64 cross image `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. Switched `riscv64` to `manylinux: 2_31` in Commit 1/3 (`ea0814c4`).",
+          "evidence": "Cross-build log sha256 `5bbacfd8d88309b5a1d7ae67f16907ad38691f6b00e87884b8ec9f8aa397c9ff` (exit 0, 55.07s); riscv64 pytest log sha256 `ad8771a65d0ac622bae270898b4eda5fec19df32ff34ffd708ef3d3c602161a8` (exit 0, 278 passed).",
+          "lesson": "`messense/maturin-action@v1` only uses a `rust-cross` x86_64 container for `riscv64` when `manylinux` is `2_31` or `auto`, not `2_39`.",
+          "outcome": "adopted",
+          "title": "Switch `linux-cross` `riscv64` from `manylinux: 2_39` to `manylinux: 2_31`"
+        },
+        {
+          "description": "Disabled `macos-universal` (`if: false`) and removed `macos-*` matrix entries in `build.yml` (`test-stable`, `test-javascript`, `test-java`, `test-python`, `test-php`, `test-ruby`, `test-ruby-gem-install`) in Commit 3/3 (`e3bbbb3f`). In Commit 2/3 (`e6f748e6`), skipped only `Upload coverage to Codecov` (keeping all tests) and `codspeed.yml` `rust` alongside `commitsar` and `pull_request:` on `python-release.yml`.",
+          "evidence": "YAML syntax and `yamllint` passed (exit 0); all 3 independent reviewers approved with 0 P0/P1 findings.",
+          "lesson": "Keeping `no_runner` runner removals in their own `{debug}` commit cleanly satisfies Rule 3 while keeping upstream Commit 1/3 minimal.",
+          "outcome": "adopted",
+          "title": "Dedicated `{debug}` commit disabling `macos-15` `no_runner` jobs and separate `{debug}` commit skipping fork-unconfigured uploads"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected `messense/maturin-action@v1` (`src/index.ts`) to diagnose why `linux-cross (riscv64, 2_39)` failed with `exec format error`",
+          "why": "CI run 50947368184 pulled native `quay.io/pypa/manylinux_2_39_riscv64:latest` on `ubuntu-22.04` instead of a cross-compilation container."
+        },
+        {
+          "what": "Cross-built `manylinux_2_31_riscv64` wheel in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` and ran full `pytest tests-py` in `ubuntu-24.04-riscv`",
+          "why": "Confirm `manylinux: 2_31` compiles cleanly with `ring 0.17.14` and passes all Python tests on `linux/riscv64`."
+        },
+        {
+          "what": "Rebuilt series on `base_sha` with 1 upstream commit + 2 `{debug}` commits (fork CI uploads/commitsar and `no_runner` `macos-15` disabling) and ran independent subagent review",
+          "why": "Satisfy `commit_rules.max_commits: 1`, Rule 3 `no_runner` handling, and review-loop gates."
+        }
+      ],
+      "contribution_id": "stranger6667--css-inline/142",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "11/278 tests failed with MissingStylesheetError/NetworkError (log sha256 `fd75f84f8cd47b323e2f4135540a98dd398fa61e76cd58600a6c7a28209ce717`); re-running from `crates/css-inline-python` with `server.py` passed 278/278.",
+          "what": "Initial local pytest invocation ran from `/workspace` instead of `/workspace/crates/css-inline-python` without `server.py`"
+        }
+      ],
+      "history_digest": "9d1f217d0bbd18e8ff44b54f1d3f95a49c8430938c25257722e601dbcbd6f942",
+      "open_items": [
+        "Verify `python-release.yml` (`linux-cross (riscv64, 2_31)` and `musllinux-cross (riscv64)`) and `build.yml` (including `Pre-commit checks`, `Code coverage` tests, and `NodeJS 24 on aarch64-unknown-linux-gnu`) pass in GitHub Actions on the fork PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 1 noted `test-python` removed the `macos-15-intel` (`pypy-3.11`) `include` row alongside `macos-15`, while `python-release.yml` retains `macos-15-intel` in separate jobs.",
+            "resolution": "Deferred/kept as-is per Rule 3: 'For a GitHub-hosted `macos-*` runner, disable every `macos-*` entry of that matrix' (`test-python` matrix contained `macos-15`, whereas `macos-x86_64` and `pypy` in `python-release.yml` do not).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit 3/3 removes `macos-15-intel` `include` row from `test-python` matrix in `build.yml`"
+          }
+        ],
+        "round_digests": [
+          "8953669f6eed796d940f7aa56dd258d22f4c7bb8d89c1b1e5ad072b7ac011b7a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Ran 1 round of 3 parallel independent reviewers covering correctness/regressions, tests/CI/debug policy, and simplicity/scope/security/commit conventions. All 3 approved (2 OK, 1 OK with 1 deferred P2 note on `macos-15-intel` in `test-python`, which follows Rule 3). No P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed `linux-cross (riscv64)` exec format error by switching `manylinux` from `2_39` to `2_31` (using `messense/maturin-action@v1`'s x86_64 cross image `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), verified the wheel against all 278 pytest tests on `linux/riscv64`, disabled fork-unconfigured Codecov/CodSpeed uploads in `{debug}`, and added a dedicated `{debug}` commit disabling `macos-15` runners that cancelled with `no_runner`.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Cross-build `manylinux_2_31_riscv64` wheel in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`",
+          "evidence": "exit 0; built `css_inline-1.0.0-cp311-abi3-manylinux_2_31_riscv64.whl` in 55.07s; log sha256 `5bbacfd8d88309b5a1d7ae67f16907ad38691f6b00e87884b8ec9f8aa397c9ff`",
+          "result": "passed"
+        },
+        {
+          "check": "Install wheel and run `pytest tests-py -v` in `ubuntu-24.04-riscv` (`uname -m` = `riscv64`)",
+          "evidence": "exit 0; 278 passed in 60.09s; log sha256 `ad8771a65d0ac622bae270898b4eda5fec19df32ff34ffd708ef3d3c602161a8`",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax (`yaml.safe_load`) and `yamllint` on all 3 modified workflows",
+          "evidence": "exit 0 for `.github/workflows/python-release.yml`, `.github/workflows/build.yml`, `.github/workflows/codspeed.yml`",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier formatting check",
+          "evidence": "`prettier` not installed in sandbox; runs via `Pre-commit checks` in `build.yml` on fork PR CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "stranger6667--css-inline/142@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T05:47:12.872844+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50987927399"
+    }
+  },
+  "digests": {
+    "report": "828169aee79b4a1ebca75c443210c7b3b45a2fc21a5bfe1609f51748c2d671fb"
+  },
+  "evidence_id": "report-stranger6667--css-inline--142-r2-50987927399",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed `linux-cross (riscv64)` exec format error by switching `manylinux` from `2_39` to `2_31` (using `messense/maturin-action@v1`'s x86_64 cross image `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), verified the wheel against all 278 pytest tests on `linux/riscv64`, disabled fork-unconfigured Codecov/CodSpeed uploads in `{debug}`, and added a dedicated `{debug}` commit disabling `macos-15` runners that cancelled with `no_runner`."
+}
