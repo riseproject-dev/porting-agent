@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T00:38:07.174660+00:00",
+  "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+  "data": {
+    "artifact": {
+      "artifact_id": 17495960776,
+      "run_id": "50916641852"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "e547883893d064009925bc117281579a815b5fbb",
+    "head_before": "d75ced0c592b64f57055c41a6a5b7163d9c5e81d",
+    "patch": {
+      "base": "d75ced0c592b64f57055c41a6a5b7163d9c5e81d",
+      "head": "e547883893d064009925bc117281579a815b5fbb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-spirv-tools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel matrix.os, set CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64, and configured actions/setup-python@v7 mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv only.",
+          "evidence": "Full riscv64 wheel build (cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl), simple503 indexing, pip install (log sha256 6764f783e9a72438dc73f5a1baf52defd707e2f47146fcd7fc91d0cfa30efb53), and post-edit YAML/pre-commit + sdist build (exit 0, log sha256 31da201935e7a95f9d6adb6aba5589a572644b2978365ce2946917b9f6b4c00e) succeeded in the riscv64 image.",
+          "lesson": "All dependencies resolve as wheels from public PyPI on linux/riscv64; SPIRV-Tools builds cleanly with zero source patches and requires no extra index URL.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix legs in .github/workflows/release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to wheel and test-wheel matrices in .github/workflows/release.yml with CIBW_MANYLINUX_RISCV64_IMAGE and conditional actions/setup-python@v7 mirror",
+          "why": "Follow the verified plan and the project's native-per-architecture runner topology (PR #13) and Rule 10 for CPython installation on ubuntu-24.04-riscv"
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Log sha256 6764f783e9a72438dc73f5a1baf52defd707e2f47146fcd7fc91d0cfa30efb53: Successfully built cmeel_spirv_tools-2025.5-0-py3-none-manylinux_2_39_riscv64.whl and Successfully installed cmeel-spirv-tools-2025.5; failed only on our inline AttributeError: module 'cmeel' has no attribute 'prefix'.",
+          "what": "Ad-hoc final smoke-test snippet in the full wheel build container referenced cmeel.prefix (AttributeError) after wheel build, simple503 indexing, and pip install all succeeded"
+        }
+      ],
+      "history_digest": "1c4e48c911917e2913099f66d5c983dbf58779befea62c2ef1ce4162931d1f77",
+      "open_items": [
+        "Observe fork CI on hosted ubuntu-24.04-riscv, ubuntu-24.04, ubuntu-24.04-arm, and macos-15 runners after push to confirm Build cp313 ubuntu-24.04-riscv, Test cp313 ubuntu-24.04-riscv, and check-macos-linux pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Simplicity/security reviewer noted plan required_changes[2] suggested adding mirror only if fork CI showed Python 3.13 needed it.",
+            "resolution": "Deferred/kept as written: Rule 10 explicitly requires setting mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv because actions/python-versions has no riscv64 builds.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Conditional actions/setup-python mirror added before fork CI tests default source"
+          }
+        ],
+        "round_digests": [
+          "d5a5663f28204bcd346d54d0a796511fb4f81cc56d720d2b77a848bb78c1782e"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation/CI: OK; simplicity/scope/security: 1 P1 note on actions/setup-python mirror). Zero P0 findings; the single P1 note was deferred because Rule 10 mandates configuring the riseproject-dev/python-versions mirror for ubuntu-24.04-riscv."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel build and test legs to .github/workflows/release.yml with CIBW_MANYLINUX_RISCV64_IMAGE=quay.io/pypa/manylinux_2_39_riscv64 and conditional actions/setup-python@v7 mirror for riscv64, validated in the linux/riscv64 reproduction image and reviewed in a 3-reviewer round with zero P0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 environment check (uname -m)",
+          "evidence": "exit 0, reported riscv64, log sha256 b8a4cd08776a21a10d7cef54394be17c2dacfd20f5cd1174c5116f84554efe02",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 full wheel build, simple503 index, and pip install",
+          "evidence": "Wheel build (17M manylinux_2_39_riscv64.whl), simple503, and pip install succeeded; exit 1 only on ad-hoc cmeel.prefix AttributeError in extra snippet (log sha256 6764f783e9a72438dc73f5a1baf52defd707e2f47146fcd7fc91d0cfa30efb53)",
+          "result": "failed"
+        },
+        {
+          "check": "linux/riscv64 post-edit YAML/pre-commit hygiene and sdist build",
+          "evidence": "exit 0, PyYAML + whitespace/LF/EOF checks and cmeel_spirv_tools-2025.5.tar.gz build passed, log sha256 31da201935e7a95f9d6adb6aba5589a572644b2978365ce2946917b9f6b4c00e",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run",
+          "evidence": "Runs after trusted push of series.bundle to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-spirv-tools/124@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916641852"
+    }
+  },
+  "digests": {
+    "report": "033ed74db3e210315243f59a05d60181e093818d0b6d378bb5ee8029160e6a15"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-spirv-tools--124-r1-50916641852",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel build and test legs to .github/workflows/release.yml with CIBW_MANYLINUX_RISCV64_IMAGE=quay.io/pypa/manylinux_2_39_riscv64 and conditional actions/setup-python@v7 mirror for riscv64, validated in the linux/riscv64 reproduction image and reviewed in a 3-reviewer round with zero P0 findings."
+}

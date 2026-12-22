@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-22T00:38:07.174660+00:00",
+  "contribution_id": "chia-network--chiavdf/106",
+  "data": {
+    "artifact": {
+      "artifact_id": 17495559989,
+      "run_id": "50934284271"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "426983807c1a849babbaa81b6ede66fa2c7e3529",
+    "head_before": "0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6",
+    "patch": {
+      "base": "0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6",
+      "head": "426983807c1a849babbaa81b6ede66fa2c7e3529",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chiavdf"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created 2143d9b (remove macOS matrix entries from build.yml and rust.yml), ce0735b (set if: false on build_wheels and upload in build-riscv64.yml), and 4269838 (set if: false on check-commit-signing in check-commit-signing.yml) on top of 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6.",
+          "evidence": "All 4 modified workflow files parsed cleanly with PyYAML inside the linux/riscv64 reproduction image (exit 0, log sha256 ec2bfb881eafd547df8de767ec60df31d761ce303291726d8a077292173efae3); actions_list confirmed all other PR workflows with macos-15 are disabled_manually on the fork; 3-reviewer loop returned 0 P0 findings.",
+          "lesson": "Isolating each fork-only {debug} adjustment into its own commit keeps the development branch auditable and ensures clean stripping before upstream submission.",
+          "outcome": "adopted",
+          "title": "Append three isolated fork-only {debug} workflow commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disabled macOS matrix entries in .github/workflows/build.yml and .github/workflows/rust.yml, disabled legacy .github/workflows/build-riscv64.yml, and disabled .github/workflows/check-commit-signing.yml in three separate fork-only {debug} commits.",
+          "why": "Follow owner decision (luhenry, Option 1 in history.json seq 14-15) and Rule 3 to resolve all unrelated fork CI failures/cancellations while keeping the approved non-debug riscv64 commit 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6 intact."
+        }
+      ],
+      "contribution_id": "chia-network--chiavdf/106",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "5d9132d9eb9482e982d174ec7d7b9c26dbb048c8aa7e7517f3a8f8d69ffe1469",
+      "open_items": [
+        "Human commit signing for the upstream PR will be handled at upstream submission, outside the worker, per owner decision on tracking issue #106."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 2 noted build-c-libraries.yml and build-packages.yml/build-client.yml trigger on pull_request and include macos-15 unless disabled in fork Actions settings.",
+            "resolution": "Verified via github-authenticated actions_list that build-c-libraries.yml (462881787), build-client.yml (462881788), and build-packages.yml (462881790) are all state=disabled_manually on riseproject-upstreaming/chiavdf, so no edit is needed.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Other PR workflows (build-c-libraries.yml, build-packages.yml/build-client.yml) reference macos-15"
+          },
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewers 1 and 2 noted that removing the macOS matrix entry disables passing macos-15-intel jobs in addition to cancelled macos-15 jobs.",
+            "resolution": "Intentional per Rule 3 ('For a GitHub-hosted macos-* runner, disable every macos-* entry of that matrix'); macos-15-intel already passed on 0ec98a20 and {debug} commits are stripped before upstream submission.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Patch 1 removes macos-15-intel alongside macos-15 in build.yml and rust.yml"
+          }
+        ],
+        "round_digests": [
+          "5744ba3fd4938e57e306a5161ce44c74ff7a316dee8a5b4a3da9fea4903cc3c7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 fresh reviewers (correctness/regressions, tests/CI coverage, simplicity/Rule 3/owner steering): 0 P0 findings, 1 P1 verified non-applicable (other macos-15 workflows are disabled_manually on the fork), and 1 P2 intentional per Rule 3."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended three fork-only {debug} commits on top of 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6 per owner decision (Option 1 on tracking issue #106): disabled macOS matrix entries in build.yml and rust.yml (Rule 3 no_runner), disabled legacy build-riscv64.yml, and disabled check-commit-signing.yml. Validated YAML syntax in the riscv64 image and passed a 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Reproduction image architecture check (uname -m)",
+          "evidence": "docker run --rm --platform linux/riscv64 ... uname -m exited 0 reporting riscv64 (log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059).",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML syntax validation of modified workflows inside linux/riscv64 image",
+          "evidence": "docker run --rm --platform linux/riscv64 ... python3 -c \"import yaml...\" exited 0 on all 4 workflow files (log sha256 ec2bfb881eafd547df8de767ec60df31d761ce303291726d8a077292173efae3).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork workflow active state audit",
+          "evidence": "github-authenticated actions_list on riseproject-upstreaming/chiavdf confirmed build-c-libraries.yml, build-client.yml, and build-packages.yml are disabled_manually.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiavdf/106@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T00:05:56.485151+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50934284271"
+    }
+  },
+  "digests": {
+    "report": "ff4ec44e30ca2b43cd59c5e18c1be7bdd5a77341092b96d235efc2cab748e163"
+  },
+  "evidence_id": "report-chia-network--chiavdf--106-r3-50934284271",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended three fork-only {debug} commits on top of 0ec98a20ff07616aa1f3ceb6d2e9f4ca34988ee6 per owner decision (Option 1 on tracking issue #106): disabled macOS matrix entries in build.yml and rust.yml (Rule 3 no_runner), disabled legacy build-riscv64.yml, and disabled check-commit-signing.yml. Validated YAML syntax in the riscv64 image and passed a 1-round 3-reviewer review loop."
+}

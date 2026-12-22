@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-22T00:38:07.174660+00:00",
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "data": {
+    "artifact": {
+      "artifact_id": 17496800546,
+      "run_id": "50912423925"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No code change is required on `riscv64` (`922c70fe75ef3087e96df6b617560ae743b1cbd8`).\n\nChecklist:\n- `review-358014052-198-7917969914` (`@luhenry` comment https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7917969914): This comment is the owner's own reply to `@itamarst` (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018) explaining that G-Research needs to install the RISC-V GitHub Runners App (https://ci.riseproject.dev/docs/getting-started/install#for-organizations) so `ubuntu-24.04-riscv` runners can be allocated. It was edited 19 seconds after posting (`2026-12-21T15:53:42Z` -> `2026-12-21T15:54:01Z`), marking it `edit_unverified`, which caused it to be relayed as review feedback after the r6 resume. In https://github.com/riseproject-dev/porting-agent/issues/64#issuecomment-7926640994 (`authority: true`), `@luhenry` explicitly confirmed: \"answered on the PR: the org needs the RISE runners App; waiting for the maintainers\". Verified live via `github-authenticated` that PR #198 still has only those two conversation comments, zero reviews, and zero inline review threads, with no code change requested.\n- `ci-1499915738-50133500211-1`: Fork CI run https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211 passed across all 7 `ubuntu-24.04-riscv` matrix legs (`3.11` through `3.15t`) on the approved native runner topology. Upstream CI run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 remains `queued` on the 7 `ubuntu-24.04-riscv` jobs pending G-Research installing the RISE RISC-V Runners GitHub App.\n- `plan-g-research--ahocorasick_rs--64-r0`: Commit `922c70fe75ef3087e96df6b617560ae743b1cbd8` matches the verified plan and `.github/workflows/main.yml` history (following the native `ubuntu-24.04-arm` precedent from #121). Direct `linux/riscv64` reproduction in the pinned image confirmed `uname -m` is `riscv64`, `maturin build --release` (with `CARGO_PROFILE_RELEASE_LTO=off`) built  [truncated: 144 more characters]",
+        "expected_head": "922c70fe75ef3087e96df6b617560ae743b1cbd8",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Did not run mypy --strict in the final QEMU container run because pure-Python mypy 2.5.0 exceeded the 1800s container timeout under QEMU emulation; mypy --strict passed natively on ubuntu-24.04-riscv in fork CI run https://github.com/riseproject-upstreaming/ahocorasick_rs/actions/runs/50133500211 and in the r6 reproduction.",
+          "Did not run gh act because no workflow file was modified.",
+          "Upstream CI run https://github.com/G-Research/ahocorasick_rs/actions/runs/50780839230 ubuntu-24.04-riscv jobs remain queued until G-Research installs the RISE RISC-V Runners GitHub App."
+        ],
+        "validation_performed": [
+          "Inspected /tmp/gh-aw/agent/history.json, /tmp/gh-aw/agent/plan.json, and live upstream PR https://github.com/G-Research/ahocorasick_rs/pull/198 comments, reviews, inline review threads, and workflow runs via github-authenticated: confirmed comment 7917969914 is @luhenry's reply to @itamarst, no new maintainer feedback exists, and run 50780839230 remains queued waiting for G-Research to install the RISE RISC-V Runners App.",
+          "Verified fork branch riscv64 is clean at 922c70fe75ef3087e96df6b617560ae743b1cbd8 (Add Linux riscv64 runner to CI).",
+          "Ran direct linux/riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: uname -m reported riscv64, built ahocorasick_rs-1.0.4-cp312-cp312-manylinux_2_34_riscv64.whl, flake8 and black --check clean, and 69/69 pytest tests passed (exit 0, log sha256 4560bad1685c9cc4d78884bd4319269670772efa9357ce86119d698301747179)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Confirmed comment 7917969914 on G-Research/ahocorasick_rs#198 is @luhenry's reply to @itamarst (flagged edit_unverified because it was edited 19s after posting) and @luhenry confirmed in tracking issue #64 comment 7926640994 that the contribution is waiting for G-Research maintainers. Verified the unchanged head directly in the pinned linux/riscv64 image.",
+          "evidence": "https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7917969914, https://github.com/riseproject-dev/porting-agent/issues/64#issuecomment-7926640994, and passing linux/riscv64 Docker reproduction (exit 0, 69/69 pytest passed, log sha256 4560bad1685c9cc4d78884bd4319269670772efa9357ce86119d698301747179).",
+          "lesson": "An owner comment edited on an upstream PR is marked edit_unverified and may be relayed as feedback; verify against the owner's authoritative tracking-issue comment and live upstream PR state before making changes.",
+          "outcome": "adopted",
+          "title": "Return no_change because relayed comment 7917969914 is owner's own answer and no maintainer change was requested"
+        },
+        {
+          "description": "Initial container attempts timed out under QEMU due to Cargo fat LTO (pip install .), un-upgraded pip 24.0 compiling maturin from sdist, and pure-Python mypy 2.5.0; an unoptimized dev build hit Hypothesis's 200ms deadline on test_construction_extensive (257.74ms). Switching to upgraded pip 26.3.1, CARGO_PROFILE_RELEASE_LTO=off maturin build --release, flake8, black --check, and pytest passed cleanly in ~13 minutes.",
+          "evidence": "CARGO_PROFILE_RELEASE_LTO=off release wheel built in 11m04s and passed 69/69 pytest in 114.29s (exit 0, log sha256 4560bad1685c9cc4d78884bd4319269670772efa9357ce86119d698301747179).",
+          "lesson": "Under QEMU user emulation, upgrade pip first so riscv64 wheels are used, and use CARGO_PROFILE_RELEASE_LTO=off for release builds to avoid fat-LTO timeouts while meeting Hypothesis timing deadlines.",
+          "outcome": "abandoned",
+          "title": "Initial QEMU reproduction runs with fat LTO, un-upgraded pip, mypy, and dev profile"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, and live upstream PR G-Research/ahocorasick_rs#198 comments, reviews, inline review threads, and workflow runs",
+          "why": "Verify the origin of feedback review-358014052-198-7917969914 and check whether any new maintainer review or code change request exists."
+        },
+        {
+          "what": "Ran direct linux/riscv64 wheel build, lint, and pytest validation of unchanged head 922c70fe75ef3087e96df6b617560ae743b1cbd8 in the pinned reproduction image",
+          "why": "Satisfy mandatory riscv64 reproduction verification for a no_change upstream_revision Result."
+        }
+      ],
+      "contribution_id": "g-research--ahocorasick_rs/64",
+      "expected_revision": 8,
+      "failures": [],
+      "history_digest": "e587197035d8133b3bbd7dca17d45bd98acd4e858769e2a865345870b78d956f",
+      "open_items": [
+        "Await @itamarst / G-Research response on G-Research/ahocorasick_rs#198 regarding installing https://github.com/apps/rise-risc-v-runners so the 7 queued ubuntu-24.04-riscv jobs in run 50780839230 can execute."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change for upstream_revision on G-Research/ahocorasick_rs#198: comment 7917969914 is @luhenry's own reply to @itamarst explaining how to install the RISE RISC-V Runners App (marked edit_unverified due to an edit 19s later), and @luhenry confirmed on tracking issue #64 that we are waiting for the maintainers. Verified unchanged head 922c70fe75ef3087e96df6b617560ae743b1cbd8 builds and passes flake8, black --check, and all 69 pytest tests in the pinned linux/riscv64 image.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #198 comments, reviews, inline threads, and workflow runs",
+          "evidence": "2 conversation comments (7915993018 by @itamarst, 7917969914 by @luhenry), 0 reviews, 0 inline review threads; run 50780839230 still queued on the 7 ubuntu-24.04-riscv jobs.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build, flake8, black --check, and pytest in pinned image",
+          "evidence": "exit 0, built ahocorasick_rs-1.0.4-cp312-cp312-manylinux_2_34_riscv64.whl, flake8/black clean on 5 files, 69/69 pytest passed in 114.29s, log sha256 4560bad1685c9cc4d78884bd4319269670772efa9357ce86119d698301747179.",
+          "result": "passed"
+        },
+        {
+          "check": "mypy --strict in QEMU container",
+          "evidence": "Pure-Python mypy 2.5.0 exceeded 1800s container timeout under QEMU; previously passed natively on ubuntu-24.04-riscv in fork CI run 50133500211.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "g-research--ahocorasick_rs/64@g0.r8:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:34:46.995229+00:00",
+      "revision": 8,
+      "task": "upstream_revision",
+      "worker_run_id": "50912423925"
+    }
+  },
+  "digests": {
+    "report": "a97f2ae04df0618a7ed6952be1f3bdc7191c3344bff6b2308d1d295c30daf35a"
+  },
+  "evidence_id": "report-g-research--ahocorasick_rs--64-r8-50912423925",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change for upstream_revision on G-Research/ahocorasick_rs#198: comment 7917969914 is @luhenry's own reply to @itamarst explaining how to install the RISE RISC-V Runners App (marked edit_unverified due to an edit 19s later), and @luhenry confirmed on tracking issue #64 that we are waiting for the maintainers. Verified unchanged head 922c70fe75ef3087e96df6b617560ae743b1cbd8 builds and passes flake8, black --check, and all 69 pytest tests in the pinned linux/riscv64 image."
+}

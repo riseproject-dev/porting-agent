@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T00:38:07.174660+00:00",
+  "cause": {
+    "id": "50912423925",
+    "type": "result"
+  },
+  "contribution_id": "g-research--ahocorasick_rs/64",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No code change is required on `riscv64` (`922c70fe75ef3087e96df6b617560ae743b1cbd8`).\n\nChecklist:\n- `review-358014052-198-7917969914` (`@luhenry` comment https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7917969914): This comment is the owner's own reply to `@itamarst` (https://github.com/G-Research/ahocorasick_rs/pull/198#issuecomment-7915993018) explaining that G-Research needs to install the RISC-V GitHub Runners App (https://ci.riseproject.dev/docs/getting-started/install#fo",
+    "report_evidence_id": "report-g-research--ahocorasick_rs--64-r8-50912423925",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50936042047
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
