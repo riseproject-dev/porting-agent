@@ -1,0 +1,133 @@
+{
+  "collected_at": "2026-12-22T21:19:48.584060+00:00",
+  "contribution_id": "pandas-dev--pandas/648",
+  "data": {
+    "artifact": {
+      "artifact_id": 17594512470,
+      "run_id": "51151917342"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml",
+      "doc/source/whatsnew/v3.2.0.rst",
+      "pandas/core/arrays/timedeltas.py",
+      "pandas/core/tools/datetimes.py",
+      "pandas/tests/tools/test_to_datetime.py",
+      "pandas/tests/tools/test_to_timedelta.py",
+      "pyproject.toml"
+    ],
+    "head_after": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "head_before": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+    "patch": {
+      "base": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+      "head": "a28c498a0d650629e8393e53e3af8de03f119eea",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pandas-dev--pandas"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Zero masked/NaN entries in int64 arrays before recursive calls in sequence_to_td64ns and _to_datetime_with_unit with regression tests and sorted whatsnew entry (Commit 1); add ubuntu-24.04-riscv manylinux/musllinux rows and riscv64 cibuildwheel override for RISE numpy index preserving LDFLAGS (Commit 2); lift Build label guard on build_sdist/build_wheels in a {debug} commit (Commit 3).",
+          "evidence": "Build log sha256:367fad829098f29341ca7d1e680e0c50fdc4a4852f997e97e100af68af3d0649 (exit 0); before-fix reproducer sha256:585022e56a013d16caba6368ab0515b37b8375ad7b4bcfc1002ded4c0e3ebb1d (24 failures); after-fix test log sha256:94342bae264f57e0e6085ecb5480347e861ccaae6030ac5eced6715aebafe878 (1293 passed, 0 failed); rolling tests sha256:2f590b50de2d011d89db06326db034186fed0e0dc1b59429918d153e9bedb189 (837 passed); Round 2 review 3/3 OK.",
+          "lesson": "pandas builds cleanly on riscv64 after #71572, and zeroing masked entries before recursion resolves all 24 riscv64 datetime/timedelta failures. Running scripts/sort_whatsnew_note catches whatsnew ordering before CI.",
+          "outcome": "adopted",
+          "title": "Standalone GH#71444 fix + native ubuntu-24.04-riscv wheel matrix + {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Build pandas on linux/riscv64 and reproduce/fix GH#71444 NaN-to-int64 overflow",
+          "why": "PR #71445 is still open upstream; cibuildwheel runs pd.test(...) on every wheel and fails 24 tests on riscv64 without the fix."
+        },
+        {
+          "what": "Add manylinux_riscv64 and musllinux_riscv64 buildplat rows in .github/workflows/wheels.yml and RISE index override in pyproject.toml",
+          "why": "Follow the native ubuntu-26.04-arm precedent on ubuntu-24.04-riscv and enable prebuilt numpy riscv64 wheels from https://pypi.riseproject.dev/simple while keeping source fallback."
+        },
+        {
+          "what": "Lift Build PR label guard on build_sdist and build_wheels in a {debug} commit",
+          "why": "Ensure the fork's development PR runs wheels.yml automatically without altering any write-permission or release job."
+        }
+      ],
+      "contribution_id": "pandas-dev--pandas/648",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "9601ed2c3462617be6e74bbee5480a82cd38cec8a387481a18a1858b740dc9a4",
+      "open_items": [
+        "Measure cp312-cp315t wall-clock duration and numpy wheel resolution from https://pypi.riseproject.dev/simple in fork CI on ubuntu-24.04-riscv (especially cp315/cp315t sdist fallback for numpy).",
+        "Verify whether non-Linux runners (macos-26, macos-26-intel, windows-11-vs2026-arm) run or cancel with no_runner on the fork once wheels.yml runs."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "The new :issue:`71444` bullet under Datetimelike was inserted at line 291 instead of lexicographical order required by scripts/sort_whatsnew_note.py.",
+            "resolution": "Moved the bullet between :func:`infer_freq` and :func:`to_datetime` with format, folded into Commit 1 (b06928b), verified with python3 -m scripts.sort_whatsnew_note (exit 0), and confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unsorted whatsnew entry in doc/source/whatsnew/v3.2.0.rst"
+          }
+        ],
+        "round_digests": [
+          "c4e0422ecbdaba0675ae796d82aefdc53012851591b40d3d44a134186896adb8",
+          "54ed4b3609828dcb98da98435171ab1f14224848000079d61fa36ac86941391c"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 independent read-only reviewers (correctness/regressions, tests/validation/CI, simplicity/scope/security/conventions). Round 1 found 0 P0 and 1 P1 (whatsnew bullet sort order in doc/source/whatsnew/v3.2.0.rst); fixed by a fresh worker child folded into Commit 1. Round 2 confirmed the P1 fixed with 3/3 OK verdicts and 0 open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed the open riscv64 NaN-to-int64 overflow bug (GH#71444) in Commit 1, added native ubuntu-24.04-riscv manylinux_riscv64 and musllinux_riscv64 wheel rows with RISE extra-index numpy configuration in Commit 2, and added a {debug} commit lifting the Build PR label guard in Commit 3 for fork CI validation. Validated build and tests on linux/riscv64 and passed 2 rounds of independent review.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Editable build of pandas on linux/riscv64 container (Python 3.12.16, GCC 13.3.0, numpy 2.4.3)",
+          "evidence": "exit 0, log sha256:367fad829098f29341ca7d1e680e0c50fdc4a4852f997e97e100af68af3d0649",
+          "result": "passed"
+        },
+        {
+          "check": "pytest pandas/tests/tools/test_to_datetime.py pandas/tests/tools/test_to_timedelta.py on linux/riscv64",
+          "evidence": "exit 0 (1293 passed, 37 skipped, 3 xfailed), log sha256:94342bae264f57e0e6085ecb5480347e861ccaae6030ac5eced6715aebafe878",
+          "result": "passed"
+        },
+        {
+          "check": "pytest pandas/tests/window/test_rolling.py -m 'not slow' on linux/riscv64",
+          "evidence": "exit 0 (837 passed), log sha256:2f590b50de2d011d89db06326db034186fed0e0dc1b59429918d153e9bedb189",
+          "result": "passed"
+        },
+        {
+          "check": "python3 -m scripts.sort_whatsnew_note doc/source/whatsnew/v3.2.0.rst",
+          "evidence": "exit 0 with no diff after folding Round 1 P1 fix into Commit 1",
+          "result": "passed"
+        },
+        {
+          "check": "TOML and YAML syntax validation of pyproject.toml and .github/workflows/wheels.yml",
+          "evidence": "tomllib.load and yaml.safe_load succeeded (exit 0)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pandas-dev--pandas/648@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151917342"
+    }
+  },
+  "digests": {
+    "report": "b5e209e01424511afa69e1f3fb40e90c63372597c642130cbc917f52edc8d924"
+  },
+  "evidence_id": "report-pandas-dev--pandas--648-r1-51151917342",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed the open riscv64 NaN-to-int64 overflow bug (GH#71444) in Commit 1, added native ubuntu-24.04-riscv manylinux_riscv64 and musllinux_riscv64 wheel rows with RISE extra-index numpy configuration in Commit 2, and added a {debug} commit lifting the Build PR label guard in Commit 3 for fork CI validation. Validated build and tests on linux/riscv64 and passed 2 rounds of independent review."
+}

@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-22T21:19:48.584060+00:00",
+  "contribution_id": "fastavro--fastavro/700",
+  "data": {
+    "artifact": {
+      "artifact_id": 17595095807,
+      "run_id": "51156956295"
+    },
+    "changed_files": [
+      ".github/workflows/build_linux.yml",
+      "publish.sh"
+    ],
+    "head_after": "db61a935f86fdebb50c30c87f0be0b0df098614d",
+    "head_before": "39f0391d4c688aa780e55f49c441111f5becbffc",
+    "patch": {
+      "base": "39f0391d4c688aa780e55f49c441111f5becbffc",
+      "head": "db61a935f86fdebb50c30c87f0be0b0df098614d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/fastavro--fastavro"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `- riscv64` under `jobs.build-wheels.strategy.matrix.qemu` in `.github/workflows/build_linux.yml` and added `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to both standard and free-threaded `OSes` lists in `publish.sh` in a single commit.",
+          "evidence": "Commit 901fa8a35c445e4dfed73aaa22793e737b17c052; wheel build and 550 pytest tests passed in linux/riscv64 container (exit 0, log sha256 69d0b341b07b98c608f2c65e2da6afa4943b24ece03ad0d09ea56d92e8933ceb); bash -n and YAML checks passed; 3/3 reviewers returned OK.",
+          "lesson": "Keeping the change minimal and aligned with the existing aarch64 QEMU matrix and publish.sh layout satisfies all plan requirements and commit rules cleanly.",
+          "outcome": "adopted",
+          "title": "Extend existing QEMU cibuildwheel matrix and publish.sh OSes lists"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 to the QEMU wheel build matrix in .github/workflows/build_linux.yml and matching platform tags to publish.sh",
+          "why": "Follow verified plan plan-fastavro--fastavro--700-r0 and the existing aarch64 shared-host QEMU precedent so fastavro builds and publishes Linux riscv64 wheels."
+        }
+      ],
+      "contribution_id": "fastavro--fastavro/700",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "8d89c09724e49aa3c028cc2db1248dee5cf49217722008a5587dd1b1464189d8",
+      "open_items": [
+        "Verify on fork CI after push that all 12 new riscv64 matrix cells (cp311..cp315 and cp314t x manylinux, musllinux) pass and that uploaded wheel filenames exactly match manylinux_2_31_riscv64.manylinux_2_39_riscv64 and musllinux_1_2_riscv64 in publish.sh."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9b1f55a602d262f7e1e3ea8c4fa6f32b4845daf129e59f6424cbad60710f806b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series digest 9b1f55a602d262f7e1e3ea8c4fa6f32b4845daf129e59f6424cbad60710f806b. All 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds to .github/workflows/build_linux.yml (matching the existing aarch64 QEMU matrix) and matching manylinux/musllinux riscv64 wheel tags to both OSes lists in publish.sh; validated wheel build and pytest in a linux/riscv64 container and passed 1-round 3-reviewer review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest against installed wheel",
+          "evidence": "docker run --platform linux/riscv64 (exit 0, log sha256 69d0b341b07b98c608f2c65e2da6afa4943b24ece03ad0d09ea56d92e8933ceb): built fastavro-1.14.0-cp312-cp312-linux_riscv64.whl, verified .so import, 550 passed, 3 skipped, 12 deselected.",
+          "result": "passed"
+        },
+        {
+          "check": "publish.sh shell syntax and build_linux.yml YAML syntax",
+          "evidence": "bash -n fork/publish.sh (exit 0) and python3 yaml.safe_load on fork/.github/workflows/build_linux.yml (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI build_linux.yml full 12-cell riscv64 cibuildwheel matrix",
+          "evidence": "Runs on fork PR CI after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fastavro--fastavro/700@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51156956295"
+    }
+  },
+  "digests": {
+    "report": "c500799f48233be1495e09be1ca303e28a1068aea753739416d2bdcad1d53b53"
+  },
+  "evidence_id": "report-fastavro--fastavro--700-r1-51156956295",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds to .github/workflows/build_linux.yml (matching the existing aarch64 QEMU matrix) and matching manylinux/musllinux riscv64 wheel tags to both OSes lists in publish.sh; validated wheel build and pytest in a linux/riscv64 container and passed 1-round 3-reviewer review cleanly."
+}

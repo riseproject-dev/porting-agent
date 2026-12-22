@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T21:19:48.584060+00:00",
+  "cause": {
+    "id": "branch:db61a935f86f",
+    "type": "observation"
+  },
+  "contribution_id": "fastavro--fastavro/700",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "db61a935f86fdebb50c30c87f0be0b0df098614d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51172184968
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

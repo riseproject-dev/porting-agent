@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T21:19:48.584060+00:00",
+  "cause": {
+    "id": "51151917342",
+    "type": "result"
+  },
+  "contribution_id": "pandas-dev--pandas/648",
+  "details": {
+    "branch_head": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "previous_head": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+    "report_evidence_id": "report-pandas-dev--pandas--648-r1-51151917342",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51172184968
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
