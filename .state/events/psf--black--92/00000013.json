@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T06:13:17.843052+00:00",
+  "cause": {
+    "id": "ci-1506167048-50978539566-1",
+    "type": "observation"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "mypyc wheels cp313-macosx_x86_64"
+      }
+    ],
+    "evidence_id": "ci-1506167048-50978539566-1",
+    "from_state": "development.waiting_ci",
+    "head": "cec03ae67e1b5939d51215cf17096ac0e60be116",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50987956043
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
