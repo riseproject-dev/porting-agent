@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T00:30:47.247395+00:00",
+  "contribution_id": "nykakin--chompjs/107",
+  "data": {
+    "artifact": {
+      "artifact_id": 17495144196,
+      "run_id": "50932939571"
+    },
+    "changed_files": [
+      ".github/workflows/compile.yml"
+    ],
+    "head_after": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51",
+    "head_before": "534a1f74cbd89111014e48f7a7bbf0bea2fce234",
+    "patch": {
+      "base": "534a1f74cbd89111014e48f7a7bbf0bea2fce234",
+      "head": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chompjs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51 ('{debug} Disable macos-latest matrix job on fork') on top of expected_head 534a1f74cbd89111014e48f7a7bbf0bea2fce234, deleting only '- os: macos-latest' from .github/workflows/compile.yml while keeping all other matrix rows and the non-debug riscv64 commit untouched.",
+          "evidence": "All 6 other jobs in run 50920932071 passed including ubuntu-latest (riscv64); PyYAML safe_load passed; native riscv64 Docker build/tests exited 0 (log sha256 b0bf287ca1d51b7a9bc061b18661272f2e782ff1a81a6b9012c6e3f7d1a795df); 3-reviewer loop round 1 returned Verdict: OK with 0 findings.",
+          "lesson": "Appending a minimal {debug} commit on .github/workflows/compile.yml resolves fork no_runner macOS cancellations cleanly without touching the non-debug upstream commit.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit removing macos-latest matrix row"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 50920932071 job outcomes in .state/evidence/ci-1506166949-50920932071-1.json and via github-authenticated actions_list.",
+          "why": "Confirm whether any job other than the cancelled macos-latest job failed or had issues before choosing the minimal repair."
+        },
+        {
+          "what": "Ran native linux/riscv64 wheel build, pytest (151 tests), and doctest (24 tests) in the pinned ubuntu-24.04-riscv Docker image.",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the package builds and passes all tests cleanly on linux/riscv64."
+        },
+        {
+          "what": "Appended one {debug} commit removing '- os: macos-latest' from strategy.matrix.include in .github/workflows/compile.yml.",
+          "why": "Rule 3 requires disabling GitHub-hosted macos-* matrix entries in a fork-only {debug} commit when cancelled with cause no_runner."
+        }
+      ],
+      "contribution_id": "nykakin--chompjs/107",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "c57a8e1ccd9e516436c84a990bd2ea01fbec6b30759ef50b6513c081b9bdede1",
+      "open_items": [
+        "Observe live GitHub Actions test-compile run on the updated fork PR head to confirm all 6 remaining jobs (including ubuntu-latest riscv64) pass without macos-latest cancellation."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "273e85ebee7b6c4e291c6da82dc33bd361fb258158e429f0ee26808ff9e9056e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series 273e85ebee7b6c4e291c6da82dc33bd361fb258158e429f0ee26808ff9e9056e across three independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions). All three returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50920932071: 6 of 7 jobs succeeded (including ubuntu-latest riscv64), and only 'compile / Build wheels on macos-latest' was cancelled with cause no_runner. Appended a single {debug} commit disabling macos-latest in .github/workflows/compile.yml per Rule 3, verified native linux/riscv64 build and tests, and passed a 1-round 3-reviewer loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 50920932071 job audit via github-authenticated actions_list",
+          "evidence": "6/7 jobs succeeded (including job 157189205882 ubuntu-latest riscv64); only job 157189205913 (macos-latest) was cancelled with cause no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "Native linux/riscv64 wheel build, pytest (151 tests), and doctest (24 tests) in pinned reproduction image",
+          "evidence": "exit 0; uname -m=riscv64; built chompjs-1.4.1-cp312-cp312-linux_riscv64.whl; 151 pytest passed, 24 doctests passed; log sha256 b0bf287ca1d51b7a9bc061b18661272f2e782ff1a81a6b9012c6e3f7d1a795df.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on .github/workflows/compile.yml",
+          "evidence": "python3 PyYAML safe_load succeeded after removing '- os: macos-latest'.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer loop on committed series",
+          "evidence": "Round 1 (series sha256 273e85ebee7b6c4e291c6da82dc33bd361fb258158e429f0ee26808ff9e9056e): 3 parallel reviewers (correctness/regressions, tests/CI, simplicity/scope/security/conventions) all returned Verdict: OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions test-compile workflow run on new head",
+          "evidence": "Runs automatically on the fork PR after trusted push; nested Docker-in-Docker for cibuildwheel is unavailable in this sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "nykakin--chompjs/107@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:58:11.088860+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50932939571"
+    }
+  },
+  "digests": {
+    "report": "0889e1c1f829cd1f1b95aaf6f8d94a9c4085b08e28150f8e8e91b36698f08c62"
+  },
+  "evidence_id": "report-nykakin--chompjs--107-r2-50932939571",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50920932071: 6 of 7 jobs succeeded (including ubuntu-latest riscv64), and only 'compile / Build wheels on macos-latest' was cancelled with cause no_runner. Appended a single {debug} commit disabling macos-latest in .github/workflows/compile.yml per Rule 3, verified native linux/riscv64 build and tests, and passed a 1-round 3-reviewer loop cleanly."
+}

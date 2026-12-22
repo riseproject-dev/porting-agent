@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-22T00:30:47.247395+00:00",
+  "contribution_id": "chia-network--build-images/637",
+  "data": {
+    "artifact": {
+      "artifact_id": 17494739331,
+      "run_id": "50931400339"
+    },
+    "changed_files": [
+      ".github/workflows/build-centos-pypa-rust-riscv64.yml",
+      "centos-pypa-rust-riscv64/Dockerfile"
+    ],
+    "head_after": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+    "head_before": "738fe5be1c4e2a14bbe65c56a0220f713138cc22",
+    "patch": {
+      "base": "738fe5be1c4e2a14bbe65c56a0220f713138cc22",
+      "head": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/build-images"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created centos-pypa-rust-riscv64/Dockerfile based on quay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified riscv64gc-unknown-linux-gnu rustup-init, and .github/workflows/build-centos-pypa-rust-riscv64.yml invoking Chia-Network/actions/.github/workflows/docker-build.yaml@main on ubuntu-24.04-riscv with push: ${{ github.event_name != 'pull_request' }}.",
+          "evidence": "docker run in ubuntu-24.04-riscv repro image exited 0 (log sha256 a6620df1...); docker build --platform linux/riscv64 exited 0 installing rustc 1.100.1/cargo 1.100.1 (log sha256 5679d2d2...); smoke test inside built image exited 0 verifying riscv64, rustc, cargo, yum, Python 3.11-3.14 (log sha256 40ed98ad...).",
+          "lesson": "quay.io/pypa/manylinux_2_39_riscv64 plus riscv64gc-unknown-linux-gnu rustup-init builds cleanly on linux/riscv64 and matches downstream chia_rs expectations.",
+          "outcome": "adopted",
+          "title": "Mirror centos-pypa-rust-aarch64 with manylinux_2_39_riscv64 and native ubuntu-24.04-riscv runner"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add centos-pypa-rust-riscv64/Dockerfile and .github/workflows/build-centos-pypa-rust-riscv64.yml in one commit on riscv64-dev",
+          "why": "Implement the verified plan (plan-chia-network--build-images--637-r0) to build and publish ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64 and unblock riseproject-dev/porting-agent#32."
+        }
+      ],
+      "contribution_id": "chia-network--build-images/637",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "4d4ea497d57d2385b22b956588c7eefb5dcdb6a8e0c9b96aed160e30099bc84a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f174dcdc781bd4966fa890b79658eaa6c9b62ddd2c199af4cf828d4cf1f06936"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, CI/lint/security, simplicity/scope/precedent/commit rules) on series sha256 f174dcdc781bd4966fa890b79658eaa6c9b62ddd2c199af4cf828d4cf1f06936; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added centos-pypa-rust-riscv64/Dockerfile (FROM quay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified riscv64gc-unknown-linux-gnu rustup-init) and .github/workflows/build-centos-pypa-rust-riscv64.yml (native ubuntu-24.04-riscv runner via Chia-Network/actions/.github/workflows/docker-build.yaml@main), validated on linux/riscv64 and reviewed clean across 3 independent reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Mandatory riscv64 reproduction image check (uname -m == riscv64, workflow YAML, Dockerfile)",
+          "evidence": "exit 0, log sha256 a6620df1e6fe3221b23790ed43b5378d47764f04a88a233faf0b3fab7d51c25d",
+          "result": "passed"
+        },
+        {
+          "check": "docker build --platform linux/riscv64 of centos-pypa-rust-riscv64/Dockerfile",
+          "evidence": "exit 0, rustup-init sha256sum OK, rustc 1.100.1 & cargo 1.100.1, log sha256 5679d2d239fc430eb536f868c73a393785d905913f82754208ff46a6d20c1cb0",
+          "result": "passed"
+        },
+        {
+          "check": "Runtime smoke test of built centos-pypa-rust-riscv64:test image on linux/riscv64",
+          "evidence": "exit 0, verified riscv64, RUST_BACKTRACE=1, /root/.cargo/env, rustc, cargo, yum 4.20.0, Python 3.11-3.14, log sha256 40ed98ad6e92db9a78f533bf036fa435fe166da7f097899ed95b3d6362f723a5",
+          "result": "passed"
+        },
+        {
+          "check": "Remote GitHub Actions CI (build-centos-pypa-rust-riscv64.yml and super-linter.yaml)",
+          "evidence": "Runs on the development PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--build-images/637@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:49:08.872898+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50931400339"
+    }
+  },
+  "digests": {
+    "report": "81be05131c95211a51e72420d6cc422011765099b4cf44e1ef97b438b1077063"
+  },
+  "evidence_id": "report-chia-network--build-images--637-r1-50931400339",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added centos-pypa-rust-riscv64/Dockerfile (FROM quay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified riscv64gc-unknown-linux-gnu rustup-init) and .github/workflows/build-centos-pypa-rust-riscv64.yml (native ubuntu-24.04-riscv runner via Chia-Network/actions/.github/workflows/docker-build.yaml@main), validated on linux/riscv64 and reviewed clean across 3 independent reviewers."
+}

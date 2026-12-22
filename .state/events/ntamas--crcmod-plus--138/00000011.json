@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T00:30:47.247395+00:00",
+  "cause": {
+    "id": "50932942540",
+    "type": "result"
+  },
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "details": {
+    "branch_head": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+    "previous_head": "76e2a6d1c6eed074737526b2821ad5a5b25de700",
+    "report_evidence_id": "report-ntamas--crcmod-plus--138-r2-50932942540",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50935322278
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T00:30:47.247395+00:00",
+  "cause": {
+    "id": "branch:1598328a9c35",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--build-images/637",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50935322278
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

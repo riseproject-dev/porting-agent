@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-22T00:30:47.247395+00:00",
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "data": {
+    "artifact": {
+      "artifact_id": 17494154107,
+      "run_id": "50932942540"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+    "head_before": "76e2a6d1c6eed074737526b2821ad5a5b25de700",
+    "patch": {
+      "base": "76e2a6d1c6eed074737526b2821ad5a5b25de700",
+      "head": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/crcmod-plus"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed `macos-15` (the sole `macos-*` entry) from `jobs.wheels.strategy.matrix.os` in `.github/workflows/build.yml` in a single `{debug}` commit appended on `76e2a6d1c6eed074737526b2821ad5a5b25de700`, leaving all Linux (`ubuntu-22.04` with `riscv64`), Windows, `sdist`, and `pypi-publish` configuration untouched.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/crcmod-plus/actions/runs/50919083281 passed all 10 `Build and test` jobs, `Build wheels (ubuntu-22.04)`, `Build wheels (windows-2022)`, `Build wheels (windows-11-arm)`, and `Build source distribution`; only `Build wheels (macos-15)` was cancelled (`no_runner`). Local `linux/riscv64` Docker build/test passed 12/12 (exit 0, log sha256 `45b42676b86c107e99cfc8099c50c332c06ae78324295d48b450126257ccf19a`); YAML valid; 3 reviewers returned OK.",
+          "lesson": "GitHub hosted `macos-15` runners can be unavailable on the fork (`no_runner`); removing all `macos-*` entries in a `{debug}` commit unblocks fork CI while keeping the clean non-debug tree identical to the approved upstream patch.",
+          "outcome": "adopted",
+          "title": "Disable macos-15 runner in wheels matrix via fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected CI run 50919083281 (`ci-1506166913-50919083281-1`) and verified `linux/riscv64` wheel build and test suite in the pinned reproduction image.",
+          "why": "Confirm that `Build wheels (macos-15)` (`cancel_cause: no_runner`) was the only non-passing job and that Linux `riscv64` wheel builds and tests pass cleanly."
+        },
+        {
+          "what": "Appended a single `{debug}` commit (`737a0fa9b40f7a42027c554a4b28747888a273f2`) removing `macos-15` from `jobs.wheels.strategy.matrix.os` in `.github/workflows/build.yml`.",
+          "why": "Apply Rule 3 for `no_runner` cancelled macOS jobs on the fork without altering any non-debug commit or upstream workflow coverage."
+        }
+      ],
+      "contribution_id": "ntamas--crcmod-plus/138",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "5d6192d3d635f522622def9d899cadce354a6cacb933e11360eec88b45f42539",
+      "open_items": [
+        "Observe the fork GitHub Actions `Python package` run on `737a0fa9b40f7a42027c554a4b28747888a273f2` to confirm all remaining jobs complete cleanly without macOS runner cancellation."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "dc6d2653b0f95ca0c69241ae3ff4d50bee0d12af2082962918d0dfce75b31744"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel covering correctness/regressions (Rule 3 compliance), tests/CI/YAML validity, and scope/commit conventions/security on series `dc6d2653b0f95ca0c69241ae3ff4d50bee0d12af2082962918d0dfce75b31744`. All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Disabled the unavailable macos-15 runner in `.github/workflows/build.yml` via a fork-only `{debug}` commit (`737a0fa9b40f7a42027c554a4b28747888a273f2`) after `Build wheels (macos-15)` was cancelled with `no_runner` in run 50919083281 while all Linux riscv64 and Windows jobs passed. Verified `linux/riscv64` build/tests in the pinned Docker image and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build, `_usingExtension` assertion, and `pytest` suite in pinned reproduction image",
+          "evidence": "Exit 0; `uname -m == riscv64`, built `crcmod_plus-2.3.6-cp311-abi3-linux_riscv64.whl`, `_usingExtension == True`, 12/12 tests passed; log sha256 `45b42676b86c107e99cfc8099c50c332c06ae78324295d48b450126257ccf19a`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on `fork/.github/workflows/build.yml`",
+          "evidence": "`yaml.safe_load` exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Git bundle verification on `porting-out/series.bundle`",
+          "evidence": "`git -C fork bundle verify ../porting-out/series.bundle` exited 0 for `76e2a6d1..737a0fa9`.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on committed series",
+          "evidence": "Round 1 reviewed `dc6d2653b0f95ca0c69241ae3ff4d50bee0d12af2082962918d0dfce75b31744`; all 3 reviewers returned verdict OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ntamas--crcmod-plus/138@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:58:11.088860+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50932942540"
+    }
+  },
+  "digests": {
+    "report": "50b14df10cec00966ec90ed92fd0abf52da6e0aafd1eb337abe351b1ecd3e37f"
+  },
+  "evidence_id": "report-ntamas--crcmod-plus--138-r2-50932942540",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disabled the unavailable macos-15 runner in `.github/workflows/build.yml` via a fork-only `{debug}` commit (`737a0fa9b40f7a42027c554a4b28747888a273f2`) after `Build wheels (macos-15)` was cancelled with `no_runner` in run 50919083281 while all Linux riscv64 and Windows jobs passed. Verified `linux/riscv64` build/tests in the pinned Docker image and passed a 3-reviewer review loop cleanly."
+}
