@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T04:46:11.630447+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "artifact": {
+      "artifact_id": 17511379510,
+      "run_id": "50971182374"
+    },
+    "changed_files": [],
+    "head_after": "c7eb93b04067e62b0c4218c8848f1f099268fa49",
+    "head_before": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+    "patch": {
+      "base": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+      "head": "c7eb93b04067e62b0c4218c8848f1f099268fa49",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cChardet"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-26 from jobs.test.strategy.matrix.os in .github/workflows/test.yml in commit c7eb93b04067e62b0c4218c8848f1f099268fa49 ({debug} ci: disable macos-26 runner in test workflow on fork), leaving all other runners, jobs, and .github/workflows/build.yaml untouched.",
+          "evidence": "YAML validated with yaml.safe_load (exit 0); riscv64 wheel build + wheel_smoke.py + 31/31 pytest tests passed in pinned ubuntu-24.04-riscv container (exit 0, log sha256 ed96453543d2229340cbbca722eb9a7131f51a303a73d7bb7889d1d3dca62b2e); 3/3 independent reviewers returned OK on series sha256 f2c7e186eb5c50c0716bbf65f186e05d949a72bd5a5f10e5a7297b908597727b.",
+          "lesson": "GitHub Actions forks can exhaust hosted macos-26 capacity on large matrices; isolating the workaround to a {debug} commit on .github/workflows/test.yml unblocks fork CI cleanly without affecting upstream submission.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit removing macos-26 from .github/workflows/test.yml matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-26 in .github/workflows/test.yml via a fork-only {debug} commit appended on top of 7c86102862bb21599ef7e00c0292a37e3d393a55.",
+          "why": "All 9 macos-26 jobs in .github/workflows/test.yml run 50920941644 were cancelled by GitHub with cause no_runner; Rule 3 directs disabling those runners of that workflow in a {debug} commit."
+        }
+      ],
+      "contribution_id": "pyyoshi--cchardet/101",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "84adc2362ec35ac8679f319af551140f7ca676ee3799a28d1a45958c215ba63b",
+      "open_items": [
+        "Verify .github/workflows/test.yml succeeds on fork CI after push of c7eb93b04067e62b0c4218c8848f1f099268fa49."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f2c7e186eb5c50c0716bbf65f186e05d949a72bd5a5f10e5a7297b908597727b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) on series sha256 f2c7e186eb5c50c0716bbf65f186e05d949a72bd5a5f10e5a7297b908597727b. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single fork-only {debug} commit removing macos-26 from jobs.test.strategy.matrix.os in .github/workflows/test.yml after all nine macos-26 jobs in run 50920941644 were cancelled with cause no_runner while all other jobs in test.yml and build.yaml passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect fork CI runs 50920941644 (.github/workflows/test.yml) and 50920941129 (.github/workflows/build.yaml)",
+          "evidence": "Run 50920941644: 38/38 non-macOS jobs succeeded, 9/9 macos-26 jobs cancelled (no_runner). Run 50920941129: 12/12 executed jobs succeeded including all 7 riscv64 wheel jobs.",
+          "result": "passed"
+        },
+        {
+          "check": "Validate .github/workflows/test.yml YAML syntax and diff scope",
+          "evidence": "yaml.safe_load succeeded (exit 0); git diff --name-only 7c86102862bb21599ef7e00c0292a37e3d393a55 HEAD is [.github/workflows/test.yml] (1 line changed).",
+          "result": "passed"
+        },
+        {
+          "check": "Build riscv64 wheel and run wheel_smoke.py + pytest in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0, uname -m=riscv64, built cchardet-2.5.0-cp312-cp312-linux_riscv64.whl, wheel_smoke.py passed, 31 passed in 12.28s, log sha256 ed96453543d2229340cbbca722eb9a7131f51a303a73d7bb7889d1d3dca62b2e",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop on committed series",
+          "evidence": "Round 1 series sha256 f2c7e186eb5c50c0716bbf65f186e05d949a72bd5a5f10e5a7297b908597727b: 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyyoshi--cchardet/101@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:07:38.228396+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50971182374"
+    }
+  },
+  "digests": {
+    "report": "e232fd6324333dd029816bc2db4b2da91cb208cca8381ff6c3f9aba5ab422a5b"
+  },
+  "evidence_id": "report-pyyoshi--cchardet--101-r2-50971182374",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single fork-only {debug} commit removing macos-26 from jobs.test.strategy.matrix.os in .github/workflows/test.yml after all nine macos-26 jobs in run 50920941644 were cancelled with cause no_runner while all other jobs in test.yml and build.yaml passed."
+}
