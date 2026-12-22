@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T01:33:36.109945+00:00",
+  "contribution_id": "googlefonts--compreffor/131",
+  "data": {
+    "artifact": {
+      "artifact_id": 17499479594,
+      "run_id": "50943037336"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "6eb557de87bc4b1b469b2881eba876bac4d41e96",
+    "head_before": "07dccc40a05ed7e80f20215bab85ff96ad7c69eb",
+    "patch": {
+      "base": "07dccc40a05ed7e80f20215bab85ff96ad7c69eb",
+      "head": "6eb557de87bc4b1b469b2881eba876bac4d41e96",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/compreffor"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended two `{debug}` commits onto 07dccc40a05ed7e80f20215bab85ff96ad7c69eb in `.github/workflows/ci.yml`: (1) remove `macos-15-intel` from `matrix.os` and `macos-latest` from `matrix.include`; (2) remove the `ubuntu-latest` (`manylinux2014`, `auto64`) row from `matrix.include`, leaving `build_sdist`, `ubuntu-24.04-arm`, `ubuntu-24.04-riscv`, `windows-latest` (`auto64`/`auto32`), and `deploy` intact.",
+          "evidence": "Upstream run https://github.com/googlefonts/compreffor/actions/runs/44354438648 job 134978597036 confirms `manylinux2014 auto64 on ubuntu-latest` fails at `Build Wheels` on base commit 99360c05; fork run 50920897899 confirms `universal2 on macos-latest` cancelled with `no_runner` while `manylinux_2_39 riscv64 on ubuntu-24.04-riscv` passed. Docker riscv64 build+test passed (22/22, log sha256 07a51717); YAML valid; 3-reviewer round 1 returned OK with 0 findings.",
+          "lesson": "Keeping `no_runner` and pre-existing upstream failure mitigations in separate `{debug}` commits on `.github/workflows/ci.yml` keeps the clean non-debug head identical for submission rewrite.",
+          "outcome": "adopted",
+          "title": "Two separate Rule 3 `{debug}` commits for macos-* no_runner and pre-existing ubuntu-latest failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified the two non-passing jobs of fork CI run 50920897899 against history.json and upstream workflow runs on googlefonts/compreffor main.",
+          "why": "Confirm whether the failures were caused by the series or qualify for Rule 3 fork-only `{debug}` mitigation."
+        },
+        {
+          "what": "Re-verified native linux/riscv64 wheel build and pytest --pyargs compreffor in the pinned Ubuntu 24.04 riscv64 container.",
+          "why": "Satisfy mandatory riscv64 reproduction before delivering the repair series."
+        },
+        {
+          "what": "Appended two separate `{debug}` commits on `.github/workflows/ci.yml`: 5545ba11 disabling all `macos-*` matrix entries (`no_runner`) and 6eb557de disabling `manylinux2014 auto64 on ubuntu-latest` (pre-existing upstream failure in run 44354438648).",
+          "why": "Follow Rule 3 strictly so fork PR CI can go green while keeping the non-debug riscv64 series unchanged for submission rewrite."
+        }
+      ],
+      "contribution_id": "googlefonts--compreffor/131",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "06dd8077f298aa3c6dbbcde6874e84fe0a55d4faf70b7c3abf94b3a3f1a24bbd",
+      "open_items": [
+        "Upstream submission will require a signed Google CLA (google-cla[bot])."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5f9a061bafb64f7da6de5e0632d7e92c1507d471c2c7d45ffa69fa95c8c43c12"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions on series.mbox (5f9a061bafb64f7da6de5e0632d7e92c1507d471c2c7d45ffa69fa95c8c43c12). All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI run 50920897899 on 07dccc40a05ed7e80f20215bab85ff96ad7c69eb (where the new ubuntu-24.04-riscv job already passed) by appending two Rule 3 `{debug}` commits to `.github/workflows/ci.yml`: disabling all `macos-*` matrix entries after `universal2 on macos-latest` was cancelled (`no_runner`), and disabling `manylinux2014 auto64 on ubuntu-latest` which already fails at `Build Wheels` upstream in run 44354438648. Verified linux/riscv64 build+tests in Docker and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and pytest --pyargs compreffor in pinned ubuntu-24.04-riscv image",
+          "evidence": "exit 0; uname -m = riscv64; built compreffor-0.1.dev288+g07dccc40a-cp312-cp312-linux_riscv64.whl; 22 passed in 2.44s; log sha256 07a51717bee15717a4d205ce98caa4456c3a6026b1e76bf59e376b37639e1811",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix expansion check of fork/.github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exit 0; matrix.os=['windows-latest']; matrix.include has ubuntu-24.04-arm, ubuntu-24.04-riscv, and windows-latest auto32",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop round 1 on series.mbox",
+          "evidence": "series sha256 5f9a061bafb64f7da6de5e0632d7e92c1507d471c2c7d45ffa69fa95c8c43c12; all 3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "googlefonts--compreffor/131@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T01:02:47.579358+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50943037336"
+    }
+  },
+  "digests": {
+    "report": "68b13bc765a67f47c7c9842e76b5c33aeecd0bd5deacd25e013f5e7c1f854074"
+  },
+  "evidence_id": "report-googlefonts--compreffor--131-r2-50943037336",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI run 50920897899 on 07dccc40a05ed7e80f20215bab85ff96ad7c69eb (where the new ubuntu-24.04-riscv job already passed) by appending two Rule 3 `{debug}` commits to `.github/workflows/ci.yml`: disabling all `macos-*` matrix entries after `universal2 on macos-latest` was cancelled (`no_runner`), and disabling `manylinux2014 auto64 on ubuntu-latest` which already fails at `Build Wheels` upstream in run 44354438648. Verified linux/riscv64 build+tests in Docker and passed a 3-reviewer review loop cleanly."
+}

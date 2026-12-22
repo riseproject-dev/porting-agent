@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T01:33:36.109945+00:00",
+  "cause": {
+    "id": "50943037336",
+    "type": "result"
+  },
+  "contribution_id": "googlefonts--compreffor/131",
+  "details": {
+    "branch_head": "6eb557de87bc4b1b469b2881eba876bac4d41e96",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "6eb557de87bc4b1b469b2881eba876bac4d41e96",
+    "previous_head": "07dccc40a05ed7e80f20215bab85ff96ad7c69eb",
+    "report_evidence_id": "report-googlefonts--compreffor--131-r2-50943037336",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50945501874
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T01:33:36.109945+00:00",
+  "cause": {
+    "id": "development-pr-1-a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "type": "tick"
+  },
+  "contribution_id": "docling-project--docling-nlp/156",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/dco-advisor.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50945501874
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}
