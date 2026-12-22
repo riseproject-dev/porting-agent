@@ -203,8 +203,10 @@
         "status": "completed"
       },
       {
+        "cancel_cause": "no_runner",
         "conclusion": "cancelled",
         "executed": false,
+        "interrupted": true,
         "job_id": 157377780840,
         "name": "Build distribution on macos-latest (arm64)",
         "runner_labels": [
@@ -502,7 +504,7 @@
     "workflow_path": ".github/workflows/build-test-dev.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-22T06:05:14.181986+00:00",
+  "collected_at": "2026-12-22T06:54:11.164696+00:00",
   "contribution_id": "cocotb--cocotb/127",
   "debug_present": false,
   "evidence_id": "ci-1506165952-50977613346-1",
