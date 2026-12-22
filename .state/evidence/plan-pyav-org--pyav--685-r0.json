@@ -1,0 +1,860 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pyav-org--pyav/685",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "./.github/actions/generate"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "20cfd1bf945f4377ade1205e4dbc17946fc9a30d",
+              "version": "v10.0.1"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "sha": "efb35369e0ad2afab669f228072c1b0d510eae64",
+              "version": "v3.0.3"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "./.github/actions/generate"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "20cfd1bf945f4377ade1205e4dbc17946fc9a30d",
+              "version": "v10.0.1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 0,
+          "origin": "hand_written",
+          "path": ".github/workflows/smoke.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build riscv64 wheels for GitHub releases only",
+          "Skip tests for musllinux riscv64 wheels",
+          "Build abi3t wheels for Python 3.15",
+          "Fix the abi3t wheel's audit and its Windows link",
+          "Respect src_color_range for yuvj formats, fixes #2618"
+        ],
+        "observations": "Commits use concise imperative mood starting with a capital letter and no trailing period (e.g. `Build riscv64 wheels for GitHub releases only`, `Skip tests for musllinux riscv64 wheels`). Conventional prefixes are not required and rarely used. Bodies are optional (present in 80 of 150 commits) and wrapped to ~72 characters. PRs are typically squash-merged or rebased into 1 focused commit per change; no `Signed-off-by:` trailer is used.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "d6f33a7..c8b082a on master (non-merge commits)"
+        },
+        "sources": [
+          {
+            "finding": "Measured from the last 150 non-merge commits on `master` (`d6f33a7..c8b082a`): 100% start with an uppercase letter, 0% end with a period, 0% use `Signed-off-by:`, 0% require conventional prefixes, 80/150 include a wrapped body (max line length 71 chars), and title lengths have median 47, p90 58, max 68.",
+            "url": "https://github.com/PyAV-Org/PyAV/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 68,
+          "median": 47,
+          "p90": 58
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "AGENTS.md",
+            "summary": "Short developer workflow guide specifying virtualenv activation (`source ./scripts/activate.sh`), building (`make`), running tests (`make test` or `python -m pytest`), linting (`make lint`), and Nim source naming rules.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/AGENTS.md"
+          },
+          {
+            "path": "README.md",
+            "summary": "Explains installation channels and building from source with `PyAV-Org/nimext` (Nim >=2.2) and `./scripts/build-deps`.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/README.md"
+          }
+        ],
+        "instructions": [
+          "Build changes with `make` and run the test suite with `make test` (or `python -m pytest`).",
+          "Run `make lint` (`ruff`, `isort`, `mypy==2.4.0`) before committing.",
+          "Do not add co-author trailers for automated tools in commit messages (`#2287`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/development/",
+          "DEVELOPMENT.md",
+          "AGENTS.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Provides the repository's developer workflow (`source ./scripts/activate.sh`, `make`, `make test`, `make lint`) and Nim source naming conventions.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/AGENTS.md"
+          },
+          {
+            "finding": "Documents building from a Git checkout using `PyAV-Org/nimext`, `./scripts/build-deps`, `make`, and `make test`.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "PyAV-Org/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `actions/` and `workflows/`, with no pull request template files.",
+            "url": "https://github.com/PyAV-Org/PyAV/tree/c8b082ac034862e8d9286a45eade91b59c9929a7/.github"
+          },
+          {
+            "finding": "Repository root and `docs/` contain no pull request template; organization repo `PyAV-Org/.github` returns 404 Not Found.",
+            "url": "https://github.com/PyAV-Org/PyAV/tree/c8b082ac034862e8d9286a45eade91b59c9929a7"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep riscv64 CI minimal and fast (single smoke job using prebuilt `pyav-ffmpeg`, no docs or old FFmpeg versions on riscv64).",
+          "Do not let riscv64 failures block releases (`continue-on-error: true`).",
+          "Ensure code comments, PR descriptions, and tests accurately match the actual implementation.",
+          "Do not propose PyPI riscv64 wheel publishing without new evidence addressing `#2443` (`numpy`/`Pillow` on PyPI and PyPI storage limits)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Keep riscv64 CI fast and minimal (single smoke job using prebuilt `pyav-ffmpeg`, `continue-on-error` on release wheel builds), do not block releases on riscv64, and respect the GitHub-release-only publishing policy unless PyPI storage limits and `numpy`/`Pillow` PyPI wheel availability are resolved.",
+                "login": "WyattBlue",
+                "review_urls": [
+                  "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5555162946",
+                  "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5699186008",
+                  "https://github.com/PyAV-Org/PyAV/issues/2443#issuecomment-6275700756"
+                ],
+                "role": "Primary active maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/* (#2407, #2409, #2512, #2513, #2586, #2530)"
+        ],
+        "sources": [
+          {
+            "finding": "`@WyattBlue` reviewed `.github/workflows/smoke.yml` and `.github/workflows/tests.yml`, asking to keep riscv64 CI minimal (one smoke job, no docs or old FFmpeg builds).",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5555162946"
+          },
+          {
+            "finding": "`@WyattBlue` set the policy keeping riscv64 wheels off PyPI until storage-limit and ecosystem (`numpy`/`Pillow`) concerns are addressed.",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/2443#issuecomment-6275700756"
+          },
+          {
+            "finding": "`@WyattBlue` checks that code comments, PR descriptions, and tests stay consistent and accurate.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2608#issuecomment-7871291439"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pyav-org--pyav/685",
+    "dependency_graph": {
+      "assessment": "`av` 19.1.0 has zero Python runtime dependencies and 74 direct reverse dependents in the project graph, while its build and test dependencies are native FFmpeg plus `numpy`, `pillow`, and `pytest`. The graph matches `pyproject.toml`, which declares no runtime `dependencies` and only `[build-system] requires = [\"setuptools>=78.0\"]` and `[dependency-groups] test = [\"numpy\", \"pillow\", \"pytest\"]`.\n\n- **Build dependencies (not in PyPI runtime graph):** `setuptools>=78.0` (pure Python), `PyAV-Org/nimext` + Nim 2.2+ (runs only on x86_64 `ubuntu-24.04` in CI `generate` job), and FFmpeg 9.1 C libraries (prebuilt riscv64 tarballs are already published by `PyAV-Org/pyav-ffmpeg` `9.1-2`).\n- **Test dependencies:** `pytest` (pure Python on PyPI), plus `numpy` and `pillow`, neither of which has any `riscv64` wheel on public PyPI. Both are currently fetched in PyAV's riscv64 CI via `UV_INDEX=https://pypi.riseproject.dev/simple/` and `UV_INDEX_STRATEGY=unsafe-best-match` (which now provides both manylinux and musllinux riscv64 wheels through `cp314`/`cp314t`, though still no `cp315`/`cp315t`).\n- **Reverse-dependency impact:** 74 PyPI packages directly depend on `av` (including `torchtitan`, `megatron-core`, `sglang`, `open-webui`, `llamafactory`, `imageio`, `manim`, `foxglove-sdk`), making upstream PyPI publication valuable once the maintainer's prerequisites are met.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/av",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?ver ?directDep ?revDepName WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/av/19.1.0> core:directlyDependsOn ?directDep .\n    BIND(\"19.1.0\" AS ?ver)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/av> core:isDirectDependencyOf ?rev .\n    OPTIONAL { ?rev core:packageName ?revDepName }\n    BIND(\"rev\" AS ?ver)\n  }\n} LIMIT 30"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/av",
+        "direct_runtime_dependencies": [],
+        "latest_version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/av/19.1.0",
+        "reverse_dependent_count": 74,
+        "sample_reverse_dependents": [
+          "foxglove-sdk",
+          "torchtitan",
+          "optimum-intel",
+          "nemo-automodel",
+          "palabra-ai",
+          "pixeltable",
+          "ai-parrot-server",
+          "scenedetect",
+          "agentenv-framework",
+          "omniio",
+          "lerobot-lancedb",
+          "hindsight-api-slim",
+          "camel-ai",
+          "streamlit-webrtc",
+          "megatron-core",
+          "lightly",
+          "open-webui",
+          "llamafactory",
+          "inference-sdk",
+          "qwen-vl-utils",
+          "qwen-omni-utils",
+          "bithuman",
+          "pycat-napari",
+          "streamvision",
+          "livekit-agents",
+          "imageio",
+          "manim",
+          "sglang",
+          "vllm-cpu",
+          "rerun-sdk"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "PyAV (`av`) provides Python bindings for FFmpeg written in Python and Nim (compiled to C via `nimext`) with bundled FFmpeg 9.1.",
+      "Upstream already builds riscv64 wheels natively on `ubuntu-24.04-riscv` in `.github/workflows/tests.yml` and attaches them to GitHub releases.",
+      "PyPI (`av` 19.1.0) has no riscv64 wheels by explicit maintainer policy (`@WyattBlue` in `#2443` and `#2512`).",
+      "Decision: `park`, because `numpy` and `Pillow` still lack riscv64 wheels on public PyPI and no new evidence overturns `#2443`.",
+      "Reopen if `numpy` and `Pillow` publish riscv64 wheels on PyPI or if `@WyattBlue` signals willingness to drop `github-only: true`."
+    ],
+    "history": [
+      {
+        "decision": "Opened and immediately closed by `@threexc` on 2026-08-28 because it was intended for a fork test of RISE runners.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/PyAV-Org/PyAV/pull/2401"
+      },
+      {
+        "decision": "Added native `ubuntu-24.04-riscv` support to `smoke.yml` and `tests.yml` plus `-march=rv64gc` and `--disable-rv*` flags in `scripts/build-deps`. `@WyattBlue` enabled RISE RISC-V runners on the repository and required keeping riscv64 to a single smoke job.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5555162946",
+          "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5699186008"
+        ],
+        "reviewers": [
+          "`@WyattBlue`"
+        ],
+        "url": "https://github.com/PyAV-Org/PyAV/pull/2407"
+      },
+      {
+        "decision": "Switched the riscv64 smoke test job in `smoke.yml` to use prebuilt `pyav-ffmpeg` tarballs, cutting ~27 minutes off the riscv64 smoke run as requested by `@WyattBlue`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/PyAV-Org/PyAV/pull/2409#issuecomment-5701755151"
+        ],
+        "reviewers": [
+          "`@WyattBlue`"
+        ],
+        "url": "https://github.com/PyAV-Org/PyAV/pull/2409"
+      },
+      {
+        "decision": "Maintainer `@WyattBlue` declined to publish riscv64 wheels to PyPI after removing riscv64 from `tests.yml` in 19.0.0, citing PyPI storage limits, `numpy` and `Pillow` lacking riscv64 wheels on PyPI, and risk of rapid deprecation under evolving RISC-V and wheel standards. Closed via `#2512` (GitHub-release-only publishing).",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/PyAV-Org/PyAV/issues/2443#issuecomment-6275700756"
+        ],
+        "reviewers": [
+          "`@WyattBlue`"
+        ],
+        "url": "https://github.com/PyAV-Org/PyAV/issues/2443"
+      },
+      {
+        "decision": "Authored and merged by `@WyattBlue` to restore native `ubuntu-24.04-riscv` wheel builds in `tests.yml` with `continue-on-error: true`, `github-only: true`, `UV_INDEX=https://pypi.riseproject.dev/simple/`, and a `publish-github-only` job so riscv64 wheels are attached to GitHub Releases only and never uploaded to PyPI.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "`@WyattBlue`"
+        ],
+        "url": "https://github.com/PyAV-Org/PyAV/pull/2512"
+      },
+      {
+        "decision": "Authored and merged by `@WyattBlue` to skip wheel tests on `*-musllinux_riscv64` because no index carried musllinux riscv64 `numpy` wheels at that time; musllinux riscv64 wheels are still built and attached to GitHub Releases.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "`@WyattBlue`"
+        ],
+        "url": "https://github.com/PyAV-Org/PyAV/pull/2513"
+      },
+      {
+        "decision": "Authored and merged by `@WyattBlue` to build `cp315-abi3.abi3t` wheels for Python 3.15+ including on riscv64, while extending `CIBW_TEST_SKIP` to `cp315t-*_riscv64` because neither PyPI nor RISE has `cp315` riscv64 wheels for `numpy` or `Pillow`.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "`@WyattBlue`"
+        ],
+        "url": "https://github.com/PyAV-Org/PyAV/pull/2586"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "WyattBlue (`@WyattBlue`)",
+        "role": "Primary active maintainer, reviewer, and release owner of `PyAV-Org/PyAV` and `PyAV-Org/pyav-ffmpeg`; makes platform support and PyPI publishing policy decisions (`#2443`, `#2512`).",
+        "sources": [
+          "https://github.com/PyAV-Org/PyAV/issues/2443#issuecomment-6275700756",
+          "https://github.com/PyAV-Org/PyAV/pull/2512",
+          "https://github.com/PyAV-Org/PyAV/releases/tag/v19.1.0"
+        ]
+      },
+      {
+        "name": "Jeremy Lainé (`@jlaine`)",
+        "role": "Co-maintainer listed in `pyproject.toml` and historical PyPI project admin (`#2028`, `#2074`); not active in recent riscv64 PRs.",
+        "sources": [
+          "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/pyproject.toml",
+          "https://github.com/PyAV-Org/PyAV/issues/2028"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "PyAV generates C extension sources from its `.nim` sources using `PyAV-Org/nimext` (via `.github/actions/generate/action.yml` on `ubuntu-24.04`), then builds Python C extensions with `setuptools>=78.0` linked against FFmpeg 9.1 (`libavcodec`, `libavdevice`, `libavfilter`, `libavformat`, `libavutil`, `libswresample`, `libswscale`).\n\n- **CI smoke tests (`.github/workflows/smoke.yml`):** Runs on `push` and `pull_request` to `master`. Builds and tests on `ubuntu-24.04` (FFmpeg 8.1.4, 9.0.3, 9.1), `ubuntu-24.04-arm` (FFmpeg 9.1 + docs/doctest/examples), `ubuntu-24.04-riscv` (FFmpeg 9.1 prebuilt via `scripts/fetch-vendor.py`, Python 3.12/3.13/3.14, `UV_INDEX=https://pypi.riseproject.dev/simple/`), `windows-latest` (Conda), and an `armv7` cross-build + QEMU import smoke test.\n- **Release and wheel builds (`.github/workflows/tests.yml`):** Runs on `release: [published]` and `workflow_dispatch`. Builds `sdist` (`package-source`), native wheels via `cibuildwheel` with `CIBW_BUILD: \"cp312* cp314t* cp315t*\"` and `CIBW_BUILD_FRONTEND: uv` (`package-wheel`) across macOS arm64/x86_64, Linux x86_64/aarch64/riscv64, and Windows AMD64/ARM64, plus zig cross-compiled `armv7l` wheels (`package-wheel-armv7l`). Tests run with `pytest`, `numpy`, and `pillow` (`--only-binary numpy,pillow`), skipping `*-musllinux_riscv64` and `cp315t-*_riscv64`.\n- **Linting (`.github/workflows/lint.yml`):** Runs `make lint` (`ruff`, `isort`, `mypy==2.4.0`) on `ubuntu-slim`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "nimext",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "Nim",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `av` 19.1.0 (`https://pypi.org/pypi/av/19.1.0/json`) lists 19 files: 1 sdist (`av-19.1.0.tar.gz`) and 18 wheels (`cp312-abi3` and `cp314-cp314t` for `macosx_11_0_x86_64`, `macosx_14_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `manylinux_2_31_armv7l`, `musllinux_1_2_aarch64`, `musllinux_1_2_x86_64`, `win_amd64`, `win_arm64`). Zero riscv64 wheels are published on PyPI.",
+          "kind": "pypi",
+          "name": "av",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/av/"
+        },
+        {
+          "evidence": "Workflow run `48940358298` (`tests.yml` for tag `v19.1.0`, published 2026-12-12) succeeded on `rise-riscv-runner-4uves8t4k`, uploaded artifact `github-only-ubuntu-24.04-riscv-riscv64` (86,119,767 bytes), and attached the riscv64 wheels to the GitHub Release via `publish-github-only`.",
+          "kind": "github_release",
+          "name": "PyAV-Org/PyAV GitHub Releases",
+          "riscv64": "published",
+          "url": "https://github.com/PyAV-Org/PyAV/releases/tag/v19.1.0"
+        },
+        {
+          "evidence": "`conda-forge/av-feedstock` `conda-forge.yml` configures builds for `linux_64`, `linux_aarch64`, `linux_ppc64le`, `osx_arm64`, and `win`; no `linux_riscv64` platform is configured.",
+          "kind": "distribution_package",
+          "name": "conda-forge av",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/av"
+        },
+        {
+          "evidence": "The RISE simple index hosts 4 riscv64 wheels for `av` 18.1.0 (`cp311-abi3` and `cp314-cp314t` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), built by `riseproject-dev/python-wheels` `.github/workflows/build-av.yml`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/av/"
+        }
+      ],
+      "riscv64_toolchain": "PyAV's Nim-to-C code generation (`PyAV-Org/nimext` + Nim stable) runs once on x86_64 `ubuntu-24.04` in the `generate` job and shares the resulting C sources as an artifact, so no Nim compiler is required on riscv64. Native wheel compilation on `ubuntu-24.04-riscv` uses `astral-sh/setup-uv` (v10.0.1), `cibuildwheel` with `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, and prebuilt FFmpeg 9.1 tarballs from `PyAV-Org/pyav-ffmpeg` (`ffmpeg-manylinux-riscv64.tar.gz` and `ffmpeg-musllinux-riscv64.tar.gz`). When building FFmpeg from source on riscv64, `scripts/build-deps` explicitly passes `--extra-cflags=-march=rv64gc --disable-rv --disable-rvv --disable-rv_zicbop --disable-rv_zvbb` to avoid Zbb `SIGILL` on non-RVA23 hardware (FFmpeg Trac #11251)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park this contribution until upstream conditions change.",
+        "Monitor public PyPI for official riscv64 wheels of `numpy` and `Pillow`, which directly address `@WyattBlue`'s primary ecosystem objection in `#2443`.",
+        "Once `numpy` and `Pillow` ship riscv64 wheels on PyPI (or if `@WyattBlue` revisits PyPI publishing in `#2443`), refresh with `class=configuration_integration` and `paths=.github/workflows/tests.yml` to propose removing `github-only: true`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Native riscv64 wheel builds are already implemented and passing in `.github/workflows/tests.yml` (`ubuntu-24.04-riscv`, `cibuildwheel`, `PyAV-Org/pyav-ffmpeg` 9.1-2) and `.github/workflows/smoke.yml`, and `scripts/build-deps` already includes the riscv64 `rv64gc` flags. No build changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "Native riscv64 tests already run in `.github/workflows/smoke.yml` and `.github/workflows/tests.yml` using `UV_INDEX=https://pypi.riseproject.dev/simple/`. While RISE added `musllinux_1_2_riscv64` wheels for `numpy` and `pillow` in December 2026, `cp315t` wheels remain absent and no test changes are needed while parked.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/tests.yml` already publishes riscv64 wheels to GitHub Releases via `publish-github-only`. Moving them to PyPI would only require removing `github-only: true` (and optionally `continue-on-error`), which is blocked by `@WyattBlue`'s explicit policy in `#2443` rather than a technical gap.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` require no riscv64 changes; `cibuildwheel` already produces valid `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp312-abi3`, `cp314-cp314t`, and `cp315-abi3.abi3t`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `docs/overview/installation.rst` do not list CPU architectures and require no changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "PyAV's Nim/C sources (`av/`, `include/`) compile and pass tests natively on riscv64 without architecture-specific fixes; optional x86-64 SIMD paths in `av/video/frame.nim` (`ce312a7`) have portable fallbacks.",
+          "paths": []
+        }
+      ],
+      "rationale": "PyAV (`PyAV-Org/PyAV`) already has complete, working native `linux/riscv64` CI and wheel builds upstream:\n\n- **Release coverage:** `v19.1.0` on PyPI publishes 18 wheels (`cp312-abi3` and `cp314-cp314t` for macOS arm64/x86_64, Linux manylinux/musllinux x86_64/aarch64, Linux manylinux armv7l, Windows AMD64/ARM64) plus sdist, with no riscv64 wheels. Meanwhile, the `v19.1.0` GitHub Release already ships native riscv64 wheels built on `ubuntu-24.04-riscv` (`publish-github-only`, workflow run `48940358298`, artifact `github-only-ubuntu-24.04-riscv-riscv64`).\n- **Build system and dependencies:** Nim sources are converted to C once on `ubuntu-24.04` via `PyAV-Org/nimext`, then compiled natively on `ubuntu-24.04-riscv` using `cibuildwheel` + `uv` against prebuilt FFmpeg 9.1 tarballs from `PyAV-Org/pyav-ffmpeg`. Test dependencies `numpy` and `Pillow` still have **zero** riscv64 wheels on public PyPI; PyAV's CI fetches them from `https://pypi.riseproject.dev/simple/` via `UV_INDEX` and `UV_INDEX_STRATEGY=unsafe-best-match` (note: RISE now publishes `musllinux_1_2_riscv64` wheels for `numpy` 2.4.3 and `pillow` 12.3.0 through `cp314`/`cp314t`, though still no `cp315`/`cp315t`).\n- **Release graph and topology:** `.github/workflows/tests.yml` uses a one-native-runner-per-arch topology (`ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-24.04-riscv`) with no `github.repository` fork guards. The only difference keeping riscv64 off PyPI is `github-only: true` on the `ubuntu-24.04-riscv` row (which routes artifacts to `github-only-*` and `publish-github-only` instead of `dist-*` and `publish-pypi`).\n- **Maintainer policy blocker:** In `#2443` (2026-10-19), sole active maintainer `@WyattBlue` explicitly decided not to publish riscv64 wheels to PyPI due to (1) PyPI storage limits and quadratic growth (even after PyPI increased `av`'s quota from 20 GB to 50 GB in April 2026 via `pypi/support#9800`), (2) `numpy` and `Pillow` lacking riscv64 wheels on public PyPI, and (3) concern that riscv64 binaries may deprecate quickly under evolving RISC-V or wheel standards. `#2512` implemented GitHub-release-only publishing to resolve `#2443`.\n\nBecause there is no missing build/CI engineering work and no new upstream evidence that addresses `@WyattBlue`'s objections in `#2443`, this contribution should be parked. In the interim, users on riscv64 can install wheels from PyAV's GitHub Releases or from `https://pypi.riseproject.dev/simple/av/` (where `riseproject-dev/python-wheels` can also track 19.x if desired).",
+      "required_changes": [
+        "No upstream code or workflow changes are proposed while parked; if policy changes later, only `.github/workflows/tests.yml` would need `github-only: true` removed from the `ubuntu-24.04-riscv` matrix entry."
+      ],
+      "why": [
+        "Upstream already builds and publishes native riscv64 wheels on GitHub Releases (`#2512`); omitting them from PyPI is an explicit maintainer policy (`@WyattBlue` in `#2443`).",
+        "`numpy` and `Pillow` still have zero riscv64 wheels on public PyPI, leaving `@WyattBlue`'s primary ecosystem objection in `#2443` unchanged.",
+        "No technical build or CI port is missing; opening an unsolicited PR to drop `github-only: true` would directly contradict the maintainer's stated decision."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for PyAV maintainer blog posts and read `@WyattBlue`'s March 2025 post on basswood.io regarding PyAV packaging and PyPI administration."
+        },
+        "findings": "Maintainer `@WyattBlue`'s blog (`basswood.io`) discusses PyAV packaging philosophy and PyPI administration history (including why PyPI storage limits on `av` were historically painful due to lack of an active PyPI admin), corroborating the storage-limit sensitivity later cited in `#2443`. No riscv64-specific blog posts exist.",
+        "queries": [
+          "pi-web-access web_search('PyAV mailing list blog announcement')",
+          "pi-web-access fetch_content('https://basswood.io/blog/why-were-forking-pyav')"
+        ],
+        "sources": [
+          {
+            "finding": "Post by `@WyattBlue` (2025-03-02) explaining packaging priorities, PyPI admin constraints on `av` (no active PyPI admin to delete old releases), and aggressive dropping of EOL OS/Python versions. No riscv64 discussion.",
+            "url": "https://basswood.io/blog/why-were-forking-pyav"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all three workflow files and the local composite action in full, inspected git history for tests.yml and smoke.yml, and checked recent Actions runs, job outcomes, and uploaded artifacts for v19.1.0 (run 48940358298), workflow_dispatch (run 50897650135), and master smoke (run 50931707125)."
+        },
+        "findings": "PyAV's CI uses a one-native-runner-per-architecture topology for Linux (`ubuntu-24.04`, `ubuntu-24.04-arm`, `ubuntu-24.04-riscv`), with `armv7l` handled separately via zig cross-compilation and QEMU import smoke testing. Both `smoke.yml` and `tests.yml` already run natively on `ubuntu-24.04-riscv` and are green on `master` (`50931707125`) and recent wheel runs (`48940358298`, `50897650135`). There are no `github.repository` fork guards in `tests.yml` or `smoke.yml`. The artifact split between `dist-*` (uploaded to PyPI and GitHub Release) and `github-only-*` (uploaded to GitHub Release only via `publish-github-only`) is intentional and controlled solely by `github-only: true` on the riscv64 matrix row.",
+        "queries": [
+          "git log --follow on fork/.github/workflows/tests.yml and fork/.github/workflows/smoke.yml",
+          "github-authenticated actions_list(list_workflow_runs, list_workflow_jobs, list_workflow_run_artifacts) for tests.yml and smoke.yml",
+          "Inspect fork/.github/workflows/tests.yml, smoke.yml, lint.yml, and .github/actions/generate/action.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Native-runner-per-arch topology: `ubuntu-24.04` (x86_64), `ubuntu-24.04-arm` (aarch64), `ubuntu-24.04-riscv` (riscv64, `github-only: true`, `continue-on-error: true`), macOS arm64/x86_64, Windows AMD64/ARM64, plus `package-wheel-armv7l` (zig cross-compile on `ubuntu-24.04`). No fork guards (`github.repository == ...`) exist, though `publish`/`publish-pypi`/`publish-github-only` require `github.event_name == 'release'`.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Release `v19.1.0` run of `tests.yml` (2026-12-12): all 13 jobs succeeded, including `package-wheel (ubuntu-24.04-riscv, riscv64, true)` on `rise-riscv-runner-4uves8t4k`, producing artifact `github-only-ubuntu-24.04-riscv-riscv64` (86.1 MB) and publishing it via `publish-github-only`.",
+            "url": "https://github.com/PyAV-Org/PyAV/actions/runs/48940358298"
+          },
+          {
+            "finding": "Recent `workflow_dispatch` run of `tests.yml` (2026-12-21, after `#2586` added `cp315t` and Nim migration): succeeded including `github-only-ubuntu-24.04-riscv-riscv64` (128.9 MB).",
+            "url": "https://github.com/PyAV-Org/PyAV/actions/runs/50897650135"
+          },
+          {
+            "finding": "Smoke run on `master` head `c8b082ac` (2026-12-22): all 9 jobs succeeded, including `py3.14 lib-9.1 ubuntu-24.04-riscv` on `rise-riscv-runner-944pnl8ge`.",
+            "url": "https://github.com/PyAV-Org/PyAV/actions/runs/50931707125"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, AGENTS.md, pyproject.toml, docs/overview/installation.rst, scripts/build-deps, and verified the full docs/ and .github/ directory listings in the checkout."
+        },
+        "findings": "PyAV has no dedicated `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template. Developer workflow instructions live in `AGENTS.md`, `README.md`, and `docs/overview/installation.rst`. Neither `README.md` nor `docs/overview/installation.rst` enumerates supported CPU architectures; they state generally that binary wheels are provided on PyPI for Linux, macOS, and Windows.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; dev workflow (`make`, `make test`, `make lint`) is documented in `AGENTS.md`.",
+          "`README.md` and `docs/overview/installation.rst` state PyPI wheels are provided for Linux/macOS/Windows without an architecture matrix."
+        ],
+        "queries": [
+          "Inspect fork/README.md, fork/AGENTS.md, fork/docs/overview/installation.rst, fork/docs/overview/caveats.rst, fork/pyproject.toml, fork/scripts/build-deps",
+          "Search fork/ for CONTRIBUTING, CODEOWNERS, PULL_REQUEST_TEMPLATE, DEVELOPMENT files"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation from PyPI wheels (`pip install av`, Python >=3.12, Linux/macOS/Windows with FFmpeg bundled), conda-forge, and building from source using `PyAV-Org/nimext` and `./scripts/build-deps`. Does not enumerate CPU architectures.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/README.md"
+          },
+          {
+            "finding": "Documents binary wheels on PyPI, conda-forge, bring-your-own-FFmpeg source builds, and Nim/nimext source builds. Lists no architecture table.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/docs/overview/installation.rst"
+          },
+          {
+            "finding": "Documents the developer workflow (`source ./scripts/activate.sh`, `make`, `make test`, `make lint`) and Nim source naming conventions.",
+            "url": "https://github.com/PyAV-Org/PyAV/blob/c8b082ac034862e8d9286a45eade91b59c9929a7/AGENTS.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire project-reports/ directory and scanned projects.yml in riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for PyAV, av, or PyAV-Org/PyAV."
+        },
+        "findings": "No report or entry for `PyAV-Org/PyAV` (`av`) exists in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing `project-reports/` and scanning `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `PyAV-Org/PyAV` or `av`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "github-authenticated list_commits(owner='riseproject-dev', repo='sw-ecosystem', perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no report for `pyav` or `av` (only `ffmpeg.md`, `dav1d.md`, `svt-av1.md`, `libavc.md`, `libavif.md`, etc.).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full text search for `pyav` and `PyAV-Org` returned zero entries.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository README community links, upstream issue #301 on creating a mailing list, and web search for any PyAV mailing list."
+        },
+        "findings": "PyAV has no mailing list. Maintainers explicitly declined to create one in `#301`, and `README.md` directs users to GitHub Discussions.",
+        "justification": "Verified via upstream issue `#301`, `README.md`, and web search that PyAV does not operate a mailing list; community discussion takes place on GitHub Issues and Discussions.",
+        "queries": [
+          "github-authenticated issue_read(get, get_comments) on PyAV-Org/PyAV#301",
+          "pi-web-access web_search('PyAV mailing list blog announcement')",
+          "Inspect fork/README.md community links"
+        ],
+        "sources": [
+          {
+            "finding": "Maintainers (`@mikeboers` and `@jlaine`) explicitly decided against creating a mailing list, preferring GitHub Issues and chat/Discussions.",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/301"
+          },
+          {
+            "finding": "README links GitHub Discussions (`PyAV-Org/PyAV/discussions`) as the project's community channel rather than a mailing list.",
+            "url": "https://github.com/PyAV-Org/PyAV/discussions/categories/announcements"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all review comments and discussion threads on every riscv64 PR (#2407, #2409, #2512), #2443, and recent contributor PRs (#2530, #2287, #2608) to establish maintainer roles and expectations."
+        },
+        "findings": "`@WyattBlue` is the sole active maintainer and release owner for `PyAV-Org/PyAV`, authoring and merging almost all recent PRs and releases (including `v19.1.0`, `#2512`, `#2513`, `#2586`). `@WyattBlue` is supportive of building riscv64 wheels on RISE's `ubuntu-24.04-riscv` runners as best-effort GitHub Release assets, but has explicitly declined PyPI publication in `#2443` until ecosystem readiness (`numpy` and `Pillow` on PyPI), storage-limit concerns, and standard stability are addressed. `@jlaine` is a historical co-maintainer/PyPI admin (`pyproject.toml`, `#2028`) not currently active on riscv64 PRs.",
+        "highlights": [
+          "`@WyattBlue` is the sole active maintainer and explicitly rejected PyPI riscv64 publishing in `#2443`, opting for GitHub-release-only wheels in `#2512`.",
+          "Key stated blockers from `@WyattBlue`: `numpy` and `Pillow` lacking PyPI riscv64 wheels, PyPI storage-limit growth, and RISC-V/wheel standard churn."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews) on #2407, #2409, #2512, #2530, #2287, #2608",
+          "github-authenticated issue_read(get_comments) on #2443, #2028, #2074, #2366"
+        ],
+        "sources": [
+          {
+            "finding": "`@WyattBlue` stated three concrete objections to publishing riscv64 wheels on PyPI: PyPI storage limits/quadratic growth, `numpy` and `Pillow` lacking riscv64 wheels on PyPI, and risk of quick binary deprecation under evolving RISC-V or wheel standards.",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/2443#issuecomment-6275700756"
+          },
+          {
+            "finding": "`@WyattBlue` enabled RISE RISC-V runners on the repo and required keeping riscv64 CI minimal (one smoke job, no docs or old FFmpeg versions).",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5555162946"
+          },
+          {
+            "finding": "`@WyattBlue` approved `#2407` and requested using prebuilt `pyav-ffmpeg` binaries to speed up riscv64 smoke tests.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2407#issuecomment-5699186008"
+          },
+          {
+            "finding": "`@WyattBlue` closed an external FFmpeg bump PR noting that release/bundled-FFmpeg maintenance work is handled by core maintainers.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2530#issuecomment-7391662859"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (av, numpy, pillow), RISE simple index (av, numpy, pillow), GitHub Releases (PyAV-Org/PyAV v19.1.0), PyAV-Org/pyav-ffmpeg (9.1-2/9.1-3), riseproject-dev/python-wheels (build-av.yml), and conda-forge/av-feedstock."
+        },
+        "findings": "Release and dependency audits confirm:\n- `PyAV-Org/pyav-ffmpeg` already builds and ships FFmpeg 9.1 riscv64 tarballs.\n- `PyAV-Org/PyAV` already publishes riscv64 wheels on GitHub Releases (`v19.1.0`), while PyPI `av` 19.1.0 has none.\n- Both `numpy` and `Pillow` still have **zero** riscv64 wheels on public PyPI, directly leaving `@WyattBlue`'s second objection from `#2443` intact.\n- The RISE index (`https://pypi.riseproject.dev/simple/`) carries `av` 18.1.0 wheels and now has both manylinux and musllinux riscv64 wheels for `numpy` (2.4.3) and `pillow` (12.3.0) through `cp314`/`cp314t` (still none for `cp315`/`cp315t`).",
+        "queries": [
+          "pi-web-access fetch_content(raw) on https://pypi.org/pypi/av/19.1.0/json, https://pypi.org/simple/numpy/, https://pypi.org/simple/pillow/",
+          "pi-web-access fetch_content(raw) on https://pypi.riseproject.dev/simple/av/, https://pypi.riseproject.dev/simple/numpy/, https://pypi.riseproject.dev/simple/pillow/",
+          "github-authenticated get_file_contents on PyAV-Org/pyav-ffmpeg/.github/workflows/build-ffmpeg.yml, riseproject-dev/python-wheels/.github/workflows/build-av.yml, conda-forge/av-feedstock/conda-forge.yml",
+          "github-authenticated list_releases on PyAV-Org/pyav-ffmpeg and get_release_by_tag on PyAV-Org/PyAV v19.1.0"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `av` 19.1.0 contains 18 binary wheels (`cp312-abi3` and `cp314-cp314t` across macOS, Linux x86_64/aarch64/armv7l, and Windows AMD64/ARM64) plus `av-19.1.0.tar.gz`, and zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/av/19.1.0/json"
+          },
+          {
+            "finding": "Verified zero `riscv64` wheel filenames on public PyPI for `numpy` (case-insensitive search across all 4,449 lines returned no matches).",
+            "url": "https://pypi.org/simple/numpy/"
+          },
+          {
+            "finding": "Verified zero `riscv64` wheel filenames on public PyPI for `pillow` (case-insensitive search across all 3,921 lines returned no matches).",
+            "url": "https://pypi.org/simple/pillow/"
+          },
+          {
+            "finding": "RISE index carries `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `numpy` up to 2.4.3 (`cp311`–`cp314`, `cp314t`), uploaded 2026-12-15; no `cp315`/`cp315t` wheels yet.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "RISE index carries `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `pillow` up to 12.3.0 (`cp311`–`cp314`, `cp314t`), uploaded 2026-12-16; no `cp315`/`cp315t` wheels yet.",
+            "url": "https://pypi.riseproject.dev/simple/pillow/"
+          },
+          {
+            "finding": "Builds and publishes prebuilt FFmpeg 9.1 tarballs including `riscv64` (`arch: [\"armv7l\", \"ppc64le\", \"riscv64\"]`), consumed by PyAV's `scripts/fetch-vendor.py` (`9.1-2`).",
+            "url": "https://github.com/PyAV-Org/pyav-ffmpeg/blob/master/.github/workflows/build-ffmpeg.yml"
+          },
+          {
+            "finding": "Downstream RISE recipe building riscv64 wheels for `av` (currently published up to 18.1.0 on `pypi.riseproject.dev`) with no source patches, based on PyAV's own `tests.yml`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-av.yml"
+          },
+          {
+            "finding": "Conda-forge feedstock builds `linux_64`, `linux_aarch64`, `linux_ppc64le`, `osx_arm64`, and `win`, with no `linux_riscv64` target.",
+            "url": "https://github.com/conda-forge/av-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire immutable tracking issue description, the complete work_history record (2 conversation items, 0 plans, 0 timeline entries), and verified via github-authenticated that no additional comments exist on issue #685."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#685` was opened by `@luhenry` (owner authority) with no follow-up comments. It identifies that PyAV already builds native riscv64 wheels on `ubuntu-24.04-riscv` and attaches them to GitHub Releases, while excluding them from PyPI per `@WyattBlue`'s policy in `#2443` and `#2512`. It explicitly flags that without new evidence that would move `@WyattBlue` (such as `numpy` and `Pillow` publishing riscv64 wheels on PyPI), the expected outcome is `park`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#685",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#685"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) on 2026-12-22 for `PyAV-Org/PyAV` (`av`, rank 60, v19.1.0). Notes that upstream already builds riscv64 wheels natively on `ubuntu-24.04-riscv` for GitHub Releases only (`#2443`, `#2512`), that the remaining step is a policy change rather than a build port, and that without new evidence (such as `numpy` and `Pillow` publishing riscv64 wheels on PyPI) this is likely a `park`. Zero comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/685"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in PyAV-Org/PyAV across multiple RISC-V, wheel, platform, and PyPI storage-limit queries (single page each, incomplete_results: false), and read full comment threads for #2443, #2028, #2074, #2366, and #301."
+        },
+        "findings": "Upstream issue `#2443` is the sole riscv64 issue in `PyAV-Org/PyAV` and directly records the maintainer's policy decision against publishing riscv64 wheels to PyPI. Historical storage-limit issues (`#2028`, `#2074`) explain why `@WyattBlue` remains cautious about PyPI artifact growth even after PyPI raised the project quota from 20 GB to 50 GB in April 2026 (`pypi/support#9800`). In `#2443`, `@WyattBlue` also specifically pointed to `numpy` and `Pillow` lacking riscv64 wheels on PyPI and to potential binary deprecation under evolving RISC-V standards.",
+        "queries": [
+          "github-authenticated search_issues(owner='PyAV-Org', repo='PyAV', query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner='PyAV-Org', repo='PyAV', query='rvv risc-v')",
+          "github-authenticated search_issues(owner='PyAV-Org', repo='PyAV', query='pypi wheel size limit platform architecture')",
+          "github-authenticated issue_read(get, get_comments) on #2443, #2028, #2074, #2366, #301"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@threexc` on 2026-10-19 asking why riscv64 was removed from `tests.yml`. `@WyattBlue` replied that they did not want to publish riscv64 wheels to PyPI due to: (1) PyPI storage limits and quadratic growth, (2) `numpy` and `Pillow` lacking riscv64 wheels on PyPI, and (3) fear that riscv64 binaries may deprecate quickly under new RISC-V or wheel standards. `@eshattow` noted PyPI's storage limit increase process (`pypi/warehouse#18243`), and `#2443` was closed by `#2512` (GitHub-release-only publishing).",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/2443"
+          },
+          {
+            "finding": "Tracks PyPI storage limit failures in October 2025. `@lgeiger` commented on 2026-04-20 that PyPI approved increasing `av`'s storage quota from 20 GB to 50 GB (`pypi/support#9800`).",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/2028"
+          },
+          {
+            "finding": "Tracks `16.1.0` wheel upload failure hitting PyPI's 20 GB limit in January 2026; `@WyattBlue` noted maintainers could not yank or delete old wheels without admin `@jlaine`.",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/2074"
+          },
+          {
+            "finding": "`@WyattBlue` declined official PyEmscripten/WebAssembly wheels on PyPI due to lack of threading and dynamic linking churn, confirming selective platform publishing standards.",
+            "url": "https://github.com/PyAV-Org/PyAV/issues/2366"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in PyAV-Org/PyAV for RISC-V and architecture keywords (4 riscv matches, 25 broader arch matches, incomplete_results: false), and read full descriptions, comments, reviews, and changed files for every riscv64 PR."
+        },
+        "findings": "Upstream PR history documents the full lifecycle of riscv64 support in PyAV:\n- `@threexc` introduced native `ubuntu-24.04-riscv` CI and wheel builds in `#2407` and sped up smoke tests with prebuilt `pyav-ffmpeg` in `#2409`.\n- After riscv64 was temporarily dropped around 19.0.0 and `#2443` was filed, `@WyattBlue` authored and merged `#2512` to build riscv64 wheels for GitHub Releases only (`github-only: true`, `continue-on-error: true`), followed by `#2513` and `#2586` to keep riscv64 builds green as musllinux and `cp315t` targets evolved.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner='PyAV-Org', repo='PyAV', query='riscv')",
+          "github-authenticated search_pull_requests(owner='PyAV-Org', repo='PyAV', query='riscv64 OR rv64 OR aarch64 OR arm64 OR armv7')",
+          "github-authenticated search_pull_requests(owner='PyAV-Org', repo='PyAV', query='rvv OR risc-v')",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_files, get_diff) on #2401, #2407, #2409, #2512, #2513, #2545, #2586"
+        ],
+        "sources": [
+          {
+            "finding": "Opened and closed unmerged by `@threexc` on 2026-08-28 by mistake while intending to test RISE runners on a personal fork.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2401"
+          },
+          {
+            "finding": "Merged 2026-09-16 (`@threexc`). Enabled RISE `ubuntu-24.04-riscv` runners on `PyAV-Org/PyAV`, added riscv64 to `smoke.yml` and `tests.yml`, and added `-march=rv64gc` / `--disable-rv*` flags to `scripts/build-deps`. `@WyattBlue` enabled the runners and asked for a single riscv64 smoke job without docs or old FFmpeg versions.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2407"
+          },
+          {
+            "finding": "Merged 2026-09-17 (`@threexc`). Switched the riscv64 smoke job in `smoke.yml` to prebuilt `pyav-ffmpeg` tarballs at `@WyattBlue`'s suggestion, saving ~27 minutes per run.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2409"
+          },
+          {
+            "finding": "Merged 2026-11-08 (`@WyattBlue`). Re-added `ubuntu-24.04-riscv` (`arch: riscv64`, `github-only: true`, `continue-on-error: true`) to `tests.yml` with `UV_INDEX=https://pypi.riseproject.dev/simple/` and `publish-github-only`, attaching riscv64 wheels to GitHub Releases only and closing `#2443`.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2512"
+          },
+          {
+            "finding": "Merged 2026-11-08 (`@WyattBlue`). Added `CIBW_TEST_SKIP: \"*-musllinux_riscv64\"` because neither PyPI nor RISE carried musllinux riscv64 `numpy` wheels at the time.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2513"
+          },
+          {
+            "finding": "Merged 2026-12-16 (`@WyattBlue`). Added `cp315t` (`cp315-abi3.abi3t`) wheel builds and extended `CIBW_TEST_SKIP` to `\"*-musllinux_riscv64 cp315t-*_riscv64\"` because neither PyPI nor RISE has `cp315` riscv64 wheels of `numpy` or `Pillow`.",
+            "url": "https://github.com/PyAV-Org/PyAV/pull/2586"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official project homepage listed in pyproject.toml (https://pyav.basswood.io/docs/stable/) and verified its content matches the repository Sphinx documentation."
+        },
+        "findings": "The project website `https://pyav.basswood.io/docs/stable/` hosts the Sphinx documentation built from `docs/` in `PyAV-Org/PyAV`. It contains no separate riscv64 announcement or platform support table beyond the repository docs.",
+        "queries": [
+          "pi-web-access fetch_content('https://pyav.basswood.io/docs/stable/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx documentation site for PyAV hosted on `pyav.basswood.io`. Describes PyAV's FFmpeg library bindings (`libavformat`, `libavdevice`, `libavcodec`, etc.) and mirrors `docs/` from the repository with no separate riscv64 platform statement.",
+            "url": "https://pyav.basswood.io/docs/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "PyAV (`PyAV-Org/PyAV`, PyPI distribution `av`) provides Pythonic bindings for FFmpeg's C libraries. Its extension sources are written in Nim and translated to C by `PyAV-Org/nimext`, then compiled with `setuptools` and packaged via `cibuildwheel` with prebuilt FFmpeg 9.1 libraries from `PyAV-Org/pyav-ffmpeg`.\n\nUpstream already has working native `linux/riscv64` support across CI and release builds:\n- `.github/workflows/smoke.yml` runs native riscv64 smoke tests on `ubuntu-24.04-riscv` using `pyav-ffmpeg` prebuilt tarballs and `https://pypi.riseproject.dev/simple/` for test dependencies (`#2407`, `#2409`).\n- `.github/workflows/tests.yml` builds manylinux and musllinux riscv64 wheels (`cp312-abi3`, `cp314-cp314t`, and `cp315-abi3.abi3t`) natively on `ubuntu-24.04-riscv` (`continue-on-error: true`, `github-only: true`) and publishes them to GitHub Releases via `publish-github-only` (`#2512`, `#2513`, `#2586`).\n- `v19.1.0` (published 2026-12-12, workflow run `48940358298`) succeeded on `rise-riscv-runner-4uves8t4k` and attached the riscv64 wheels to the GitHub Release, while uploading 18 non-riscv64 wheels plus the sdist to PyPI.\n\nExcluding riscv64 wheels from PyPI was an explicit policy decision by maintainer `@WyattBlue` in `#2443` (2026-10-19), citing PyPI project storage limits, the absence of riscv64 wheels for `numpy` and `Pillow` on public PyPI, and concern over fast deprecation under evolving RISC-V and wheel standards. Current registry checks confirm that neither `numpy` nor `Pillow` publishes any riscv64 wheels on public PyPI. Because the only remaining change is removing `github-only: true` in `.github/workflows/tests.yml` against the maintainer's stated policy, this plan recommends `park`.",
+    "tracking_issue_description_digest": "a2a78c149ed809c84b7da134c080298c21a01e9f7d3706d94abe73c100389b9a"
+  },
+  "digests": {
+    "artifact": "sha256:84ccfdfcde73ddea710b891d663b315e6db9f9e2978ab6aef3de0c391e940c8c"
+  },
+  "evidence_id": "plan-pyav-org--pyav--685-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park: PyAV-Org/PyAV already builds native riscv64 wheels on ubuntu-24.04-riscv in .github/workflows/tests.yml and publishes them to GitHub Releases (`#2512`, v19.1.0), while excluding them from PyPI by explicit maintainer policy (`@WyattBlue` in `#2443`). Registry audits confirm numpy and Pillow still have zero riscv64 wheels on public PyPI, so no new evidence exists to reopen the policy decision."
+}

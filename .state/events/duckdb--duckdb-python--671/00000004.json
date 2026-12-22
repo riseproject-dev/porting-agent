@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141795357",
+    "type": "result"
+  },
+  "contribution_id": "duckdb--duckdb-python/671",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-duckdb--duckdb-python--671-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Upstream maintainers explicitly refused riscv64 wheel builds in `#393`, `#394`, and `duckdb/duckdb#21494`, deciding to wait a few more years.",
+    "phase": "parked"
+  }
+}

@@ -1,0 +1,920 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "duckdb--duckdb-python/671",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "./.github/actions/build-wheel"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.3.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/packaging_wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "astral-sh/setup-uv@v10.3.0 (uv 0.12.23)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1"
+            },
+            {
+              "name": "./.github/actions/ccache-action"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.3.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/actions/build-wheel/action.yml",
+          "toolchain_setup": [
+            "astral-sh/setup-uv@v10.3.0 (uv 0.12.23)",
+            "pypa/cibuildwheel@v4.3.1 (build[uv] frontend)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "duckdb/duckdb-workflow-trigger/dispatch",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Install ccache on macOS from its release binary, not through Homebrew",
+          "Keep tensorflow-cpu below 2.22 in the test dependencies",
+          "Install the test group with uv sync instead of a pylock export",
+          "Build the abi3 wheel once per platform, test it per interpreter, warm the caches and add Python 3.15",
+          "Skip the wide decimal polars tests where pyarrow is not installed"
+        ],
+        "observations": "Commits on `main` use plain imperative-mood English sentences starting with an uppercase letter (99 of 100), with no conventional-commit prefixes (0 of 100), no trailing periods (0 of 100), and no `Signed-off-by:` trailers (0 of 100). Titles frequently exceed 72 characters (median 74, p90 123) to be self-descriptive, and most non-merge commits omit a body while PR merge/squash commits carry detailed context and `(#N)` references.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "2f3a245..1ece4fa (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured across the last 100 non-merge commits (`2f3a245..1ece4fa`) on `main` and recent commits touching `packaging_wheels.yml` and `pyproject.toml`.",
+            "url": "https://github.com/duckdb/duckdb-python/commits/1ece4faa37ce2e92736929c8250fb3509d80934f"
+          }
+        ],
+        "title_lengths": {
+          "max": 166,
+          "median": 74,
+          "p90": 123
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires installing pre-commit pinned to Python 3.12, discussing intended changes with the core team on GitHub, targeting `main` (never opening a second PR against `v2.0-cyanoptera`), avoiding large or draft PRs, and running the Packaging workflow manually on a fork for cross-platform validation.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/2.0/dev/building/python.md",
+            "summary": "Details local build environment setup with `uv >= 0.8.0`, initialized `external/duckdb` submodule, CMake/Ninja/nanobind/NumPy build dependencies, and editable debug builds.",
+            "url": "https://github.com/duckdb/duckdb-web/blob/main/docs/2.0/dev/building/python.md"
+          }
+        ],
+        "instructions": [
+          "Discuss intended changes with the core team on GitHub before submitting an outside contribution.",
+          "Target every feature or bug fix PR against `main`; maintainers handle backports to `v2.0-cyanoptera` via the `backport-v2.0` label.",
+          "Do not open draft pull requests; use issues or discussions to discuss work in progress.",
+          "Keep pull requests small and split larger work into separate PRs.",
+          "Run `pre-commit run --all-files` (installed pinned to Python 3.12 because `cmake-format` crashes on 3.14); the same checks run in CI.",
+          "Pass all CI checks (code quality, minimal packaging, and assert tests) when marked ready for review.",
+          "Use the manual Packaging workflow on your fork to test cross-platform and cross-Python wheel builds."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "https://duckdb.org/docs/stable/dev/building/python"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide detailing pre-commit hooks, issue/PR workflow, branch targeting (`main`), no draft PRs, and manual fork Packaging workflow testing.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Linked developer setup guide specifying `uv >= 0.8.0`, full submodule clone, Python >= 3.11, and two-step `uv sync` build.",
+            "url": "https://github.com/duckdb/duckdb-web/blob/main/docs/2.0/dev/building/python.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "duckdb/.github (organization default repository, 404)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains `CODEOWNERS`, `ISSUE_TEMPLATE/`, `actions/`, and `workflows/`; no pull request template exists in the repository or in `duckdb/.github`.",
+            "url": "https://github.com/duckdb/duckdb-python/tree/1ece4faa37ce2e92736929c8250fb3509d80934f/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "New platform additions must have prior upstream maintainer agreement (currently refused for riscv64 in `#393` and `duckdb/duckdb#21494`).",
+          "All changes to `pyproject.toml` must preserve `uv` universal lock/sync resolution across `[tool.uv] environments` and `required-environments`.",
+          "Changes must pass `pre-commit` checks, `abi3audit --strict`, `check_compile_commands.py --lto thin --compiler clang`, and full wheel test suites."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/packaging_wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects alignment with DuckDB core platform policy before adding new architectures, clean minimal changes matching existing platform rows, and full CI verification on all wheel and abi3 test jobs.",
+                "login": "evertlammerts",
+                "review_urls": [
+                  "https://github.com/duckdb/duckdb-python/pull/607#pullrequestreview-5060467263",
+                  "https://github.com/duckdb/duckdb-python/issues/393#issuecomment-4117193860"
+                ],
+                "role": "MEMBER, primary maintainer of duckdb-python packaging and CI"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Checks exact dependency version pins, uv universal environment resolution across all wheel platforms, and consistency between `[build-system]`, `[dependency-groups]`, and `[tool.cibuildwheel]`.",
+                "login": "evertlammerts",
+                "review_urls": [
+                  "https://github.com/duckdb/duckdb-python/pull/607#pullrequestreview-5058824252",
+                  "https://github.com/duckdb/duckdb-python/pull/634#pullrequestreview-5307006832"
+                ],
+                "role": "MEMBER, primary maintainer of duckdb-python packaging and CI"
+              },
+              {
+                "expectations": "Reviews Python version and packaging changes for cleanliness and passing cross-platform CI.",
+                "login": "Tishj",
+                "review_urls": [
+                  "https://github.com/duckdb/duckdb-python/pull/116#pullrequestreview-3319996710"
+                ],
+                "role": "MEMBER, DuckDB Python reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/packaging_wheels.yml and pyproject.toml (#607, #634, #116, #728)"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `@duckdb/duckdb-python-reviewers` to `/external/duckdb`, `/.gitmodules`, `/.github/workflows/submodule_sanity.yml`, and `/.github/CODEOWNERS`.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@evertlammerts` reviewed and approved CI caching and `pyproject.toml` changes, checking exact build dependency constraints.",
+            "url": "https://github.com/duckdb/duckdb-python/pull/607#pullrequestreview-5060467263"
+          },
+          {
+            "finding": "`@Tishj` reviewed Python platform/version packaging changes in `duckdb/duckdb-python`.",
+            "url": "https://github.com/duckdb/duckdb-python/pull/116#pullrequestreview-3319996710"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "duckdb--duckdb-python/671",
+    "dependency_graph": {
+      "assessment": "`duckdb` 2.0.1 has zero required runtime dependencies, six optional `[all]` dependencies, and 105 direct PyPI reverse dependencies.\n\nComparison with `fork/pyproject.toml`:\n- **Runtime dependencies:** Both `project-graph` and `pyproject.toml` confirm zero mandatory runtime dependencies. The 6 `core:directlyDependsOn` edges in `project-graph` (`adbc-driver-manager`, `fsspec`, `ipython`, `numpy`, `pandas`, `pyarrow`) match `[project.optional-dependencies].all` in `pyproject.toml` exactly.\n- **Build-time dependencies (omitted from `project-graph`):** `pyproject.toml` `[build-system].requires` declares `scikit-build-core>=0.11.4`, `nanobind>=3.0`, and `numpy>=2.0`, plus CMake `>=3.29.0` and Ninja `>=1.10` via `[tool.scikit-build]`. `numpy>=2.0` has no public PyPI `riscv64` wheel and must come from the RISE index.\n- **Test dependencies (omitted from `project-graph`):** `[dependency-groups].test` adds `polars>=1.33.0`, `torch`, `tensorflow-cpu`, `psutil`, `pytest*`, `mypy`, `pyspark`, and others; `polars`, `torch`, and `tensorflow-cpu` have no `riscv64` wheels on public PyPI or the RISE index.\n- **Reverse dependencies:** 105 PyPI packages directly depend on `duckdb` (including `ibis-framework`, `dbt-duckdb`, `dagster`, `apache-superset`, `lancedb`, `vortex-data`, `altair`, `pandera`), making RISE's existing `duckdb` 2.0.1 riscv64 wheels high-value for the downstream Python data stack.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/duckdb",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?dep ?depName ?opt WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/duckdb/2.0.1> core:hasDependency ?d .\n  ?d core:dependencyTarget ?dep .\n  OPTIONAL { ?dep core:packageName ?depName . }\n  OPTIONAL { ?d pypi:extra ?opt . }\n} LIMIT 100",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?revPkg) AS ?directRevDepCount) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/duckdb> core:isDirectDependencyOf ?revPkg .\n}",
+        "reverse_dependencies_sample": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?revPkg ?revName WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/duckdb> core:isDirectDependencyOf ?revPkg .\n  OPTIONAL { ?revPkg core:packageName ?revName . }\n} ORDER BY ?revName LIMIT 30"
+      },
+      "result": {
+        "binaries_2_0_1_count": 14,
+        "direct_dependencies_2_0_1": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/adbc-driver-manager",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/fsspec",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ipython",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pandas",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pyarrow"
+        ],
+        "direct_reverse_dependency_count": 105,
+        "has_riscv64_binary": false,
+        "reverse_dependencies_sample": [
+          "acryl-datahub",
+          "adbc-driver-manager",
+          "airbyte",
+          "altair",
+          "apache-airflow-providers-duckdb",
+          "apache-superset",
+          "dagster",
+          "dagster-duckdb",
+          "dbt-duckdb",
+          "duckdb-extensions",
+          "feast",
+          "ibis-framework",
+          "lancedb",
+          "pandera",
+          "soda-core-duckdb",
+          "vortex-data"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/duckdb/duckdb/issues/21494#issuecomment-4116938887",
+        "https://github.com/duckdb/duckdb-python/issues/393#issuecomment-4117193860",
+        "https://github.com/duckdb/duckdb-web/blob/main/community_support.md",
+        "https://github.com/duckdb/duckdb/pull/27669",
+        "https://pypi.riseproject.dev/simple/duckdb/"
+      ],
+      "revision": "3f305b27e1568130eca2b2106031b3d18a82fb46",
+      "riscv64_status": "Rated yellow (`build-only-ci`) with RISE as release provider; DuckDB builds cleanly on riscv64 but upstream excludes it from official release pipelines.\n\nThe report documents that DuckDB core has no RISC-V assembly or SIMD paths, fixes `linux_riscv64` platform detection since v2.0.1 (`duckdb/duckdb#27669`), runs only a non-blocking `PRAGMA platform;` cross-compile check in `DockerTests.yml`, and has no official riscv64 CLI binaries or PyPI wheels. All `[NEEDS VERIFICATION]` items regarding the March 2026 refusal (`duckdb/duckdb#21494`, `#393`, `#394`) and unofficial platform docs were verified directly against upstream. One item is superseded: the RISE index now publishes `duckdb` 2.0.1 wheels (`cp311` and `cp312-abi3`, uploaded 2026-12-19) rather than lagging at 1.5.5.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/duckdb.md",
+      "used_findings": {
+        "dependencies": "Used the report's audit of DuckDB's vendored C++ `third_party/` libraries (jemalloc `__riscv` quantum, brotli `BROTLI_TARGET_RISCV64`, scalar fallbacks for zstd/snappy/lz4/re2/mbedtls with no riscv64 build blockers), supplemented with our PyPI/RISE audit of `duckdb-python`'s Python build and test dependencies.",
+        "prior_work_and_blockers": "Used the report's timeline of `duckdb/duckdb#16549`, `#21494`, `#21496`, `#21802`, `#27669`, and `riseproject-dev/python-wheels#3`, cross-checked against verbatim GitHub comments and the updated RISE index showing 2.0.1 wheels.",
+        "support_status": "Used the report's yellow (`build-only-ci`) classification, DuckDB Foundation governance details, `DockerTests.yml` cross-build analysis, and unofficial platform status, cross-checked against `duckdb/duckdb-web/community_support.md` and `unofficial_and_unsupported_platforms.md`."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`duckdb/duckdb-python` builds the C++17/nanobind `duckdb` Python package with `scikit-build-core`, CMake, Ninja, and `cibuildwheel`.",
+      "Public PyPI `duckdb` 2.0.1 publishes no `riscv64` wheels; RISE publishes 2.0.1 `cp311` and `cp312-abi3` `riscv64` wheels on its index.",
+      "Maintainers explicitly refused riscv64 wheels in `#393`, `#394`, and `duckdb/duckdb#21494`, preferring to wait a few years.",
+      "Decision: park this contribution; no upstream change since March 2026 reverses the refusal, and official support policy excludes riscv64.",
+      "Continue serving `duckdb` riscv64 wheels from `riseproject-dev/python-wheels` and revisit upstream only if maintainer policy changes."
+    ],
+    "history": [
+      {
+        "decision": "Closed on 2026-03-24 by `@evertlammerts` (MEMBER), who stated \"We won't be supporting RISC-V just yet\" and pointed to `@szarnyasg`'s maintainer decision in `duckdb/duckdb#21494`.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb-python/issues/393#issuecomment-4117193860"
+        ],
+        "reviewers": [
+          "`@evertlammerts`"
+        ],
+        "url": "https://github.com/duckdb/duckdb-python/issues/393"
+      },
+      {
+        "decision": "Draft PR proposing `ubuntu-24.04-riscv` matrix rows in `packaging_wheels.yml` and `manylinux-riscv64-image = \"manylinux_2_39\"` in `pyproject.toml`. Closed unmerged on 2026-03-24 alongside `#393`.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb-python/issues/393#issuecomment-4117193860"
+        ],
+        "reviewers": [
+          "`@evertlammerts`"
+        ],
+        "url": "https://github.com/duckdb/duckdb-python/pull/394"
+      },
+      {
+        "decision": "Closed on 2026-03-24 by `@szarnyasg` after extensive discussion among DuckDB maintainers: concluded it is \"a bit too early to introduce RISC-V build in our main build pipeline\" and \"would prefer to wait a few more years\" to keep the build simple and robust, while accepting RISC-V as an unofficial self-built platform.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb/issues/21494#issuecomment-4116938887"
+        ],
+        "reviewers": [
+          "`@szarnyasg`"
+        ],
+        "url": "https://github.com/duckdb/duckdb/issues/21494"
+      },
+      {
+        "decision": "PR adding `ubuntu-24.04-riscv` and `manylinux_2_39_riscv64` to `LinuxRelease.yml`. Closed unmerged on 2026-03-24 by `@szarnyasg` citing `duckdb/duckdb#21494#issuecomment-4116938887`.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb/pull/21496#issuecomment-4116942211"
+        ],
+        "reviewers": [
+          "`@szarnyasg`"
+        ],
+        "url": "https://github.com/duckdb/duckdb/pull/21496"
+      },
+      {
+        "decision": "Merged on 2025-03-13 by `@Mytherin`. Added a non-blocking, cross-compiled `riscv64` smoke check (`PRAGMA platform;`) to `DockerTests.yml` on an x86 runner under QEMU.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb/pull/16549"
+        ],
+        "reviewers": [
+          "`@Mytherin`"
+        ],
+        "url": "https://github.com/duckdb/duckdb/pull/16549"
+      },
+      {
+        "decision": "Attempted to fix `platform.hpp` architecture detection for riscv64/loong64 with an `unknown_arch` fallback. `@carlopi` requested explicit opt-in branches preserving existing defaults; closed stale on 2026-08-03 and superseded by `duckdb/duckdb#27669`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb/pull/21802#pullrequestreview-4411939452"
+        ],
+        "reviewers": [
+          "`@carlopi`"
+        ],
+        "url": "https://github.com/duckdb/duckdb/pull/21802"
+      },
+      {
+        "decision": "Approved and merged on 2026-10-22 by `@carlopi` and cherry-picked into v2.0.1. Added explicit `__riscv && __riscv_xlen == 64` -> `riscv64` detection in `platform.hpp` so self-built binaries report `linux_riscv64`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/duckdb/duckdb/pull/27669#pullrequestreview-5614133176"
+        ],
+        "reviewers": [
+          "`@carlopi`"
+        ],
+        "url": "https://github.com/duckdb/duckdb/pull/27669"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Evert Lammerts (`@evertlammerts`)",
+        "role": "Primary maintainer and release/CI owner for `duckdb/duckdb-python`; closed `#393` and `#394` declining riscv64 wheels.",
+        "sources": [
+          "https://github.com/duckdb/duckdb-python/issues/393#issuecomment-4117193860",
+          "https://github.com/duckdb/duckdb-python/pull/607#pullrequestreview-5060467263",
+          "https://github.com/duckdb/duckdb-python/issues/659#issuecomment-6269724886"
+        ]
+      },
+      {
+        "name": "Gabor Szarnyas (`@szarnyasg`)",
+        "role": "DuckDB collaborator and documentation/community spokesperson; communicated the maintainers' collective decision to defer official RISC-V builds in `duckdb/duckdb#21494`.",
+        "sources": [
+          "https://github.com/duckdb/duckdb/issues/21494#issuecomment-4116938887",
+          "https://github.com/duckdb/duckdb/pull/21496#issuecomment-4116942211"
+        ]
+      },
+      {
+        "name": "Carlo Piovesan (`@carlopi`)",
+        "role": "DuckDB core member; reviewed and merged platform detection fixes (`duckdb/duckdb#21802`, `duckdb/duckdb#27669`) and linking fixes in `duckdb/duckdb-python#634`.",
+        "sources": [
+          "https://github.com/duckdb/duckdb/pull/27669#pullrequestreview-5614133176",
+          "https://github.com/duckdb/duckdb/pull/21802#pullrequestreview-4411939452"
+        ]
+      },
+      {
+        "name": "Mark Raasveldt (`@Mytherin`)",
+        "role": "DuckDB co-creator, Foundation board member, and release trigger actor; merged `duckdb/duckdb#16549`.",
+        "sources": [
+          "https://github.com/duckdb/duckdb/pull/16549",
+          "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/duckdb.md"
+        ]
+      },
+      {
+        "name": "Thijs Bruineman (`@Tishj`)",
+        "role": "DuckDB member and reviewer on `duckdb/duckdb-python` PRs including Python version support (`#116`).",
+        "sources": [
+          "https://github.com/duckdb/duckdb-python/pull/116#pullrequestreview-3319996710"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The package uses a custom PEP 517 backend (`duckdb_packaging.build_backend`) wrapping `scikit-build-core>=0.11.4`, CMake (`>=3.29.0`), Ninja (`>=1.10`), `nanobind>=3.0`, and `numpy>=2.0` C API headers. Local development uses `uv sync --only-group build --no-install-project` followed by `uv sync --no-build-isolation -v --reinstall` and `pytest`.\n\nIn CI:\n- `.github/workflows/on_pr.yml` runs `code_quality.yml`, `packaging.yml` (`minimal: true, testsuite: all`), and `assert_test.yml` (`testsuite: fast`) on ready PRs and merge queue.\n- `.github/workflows/packaging_wheels.yml` runs four jobs using native per-architecture runners (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `windows-2022`, `windows-11-arm`, `macos-15`, `macos-15-intel`): `seed_wheels` builds the `cp312` stable-ABI (`abi3`) wheel once per platform via `./.github/actions/build-wheel` (`pypa/cibuildwheel@v4.3.1`, `build[uv]`, Linux ThinLTO via `clang`/`lld`), `sanity_wheels` builds and tests `cp311` on Linux in minimal mode, `build_wheels` builds and tests `cp311` on all platforms in full mode, and `test_abi3_wheels` installs the `cp312-abi3` wheel and runs `pytest` on CPython 3.12, 3.13, 3.14, and 3.15 using `uv sync --only-group test --no-install-project`.\n- `.github/workflows/release.yml` orchestrates `packaging_sdist.yml`, `packaging_wheels.yml`, S3 staging upload, and PyPI trusted publishing (`pypa/gh-action-pypi-publish@release/v1`).",
+      "build_systems": [
+        "scikit-build-core",
+        "cmake",
+        "ninja",
+        "nanobind",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `duckdb` 2.0.1 (`https://pypi.org/pypi/duckdb/2.0.1/json`) lists 14 wheels (`cp311` and `cp312-abi3` for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `macosx_10_15_universal2`, `win_amd64`, `win_arm64`) plus `duckdb-2.0.1.tar.gz`, and zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "duckdb",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/duckdb/"
+        },
+        {
+          "evidence": "GitHub releases on `duckdb/duckdb-python` (latest `v2.0.1`, published 2026-11-20) publish release tags and notes only; binary wheels are published to PyPI and S3 staging by `.github/workflows/release.yml`.",
+          "kind": "github_release",
+          "name": "duckdb/duckdb-python releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/duckdb/duckdb-python/releases"
+        },
+        {
+          "evidence": "Publishes `duckdb-2.0.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` and `duckdb-2.0.1-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` (uploaded 2026-12-19), plus 2.0.0, 1.5.6, and 1.5.5 wheels built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/duckdb/"
+        }
+      ],
+      "riscv64_toolchain": "DuckDB core and `duckdb-python` are portable C++17 with no RISC-V assembly, intrinsics, or JIT backend. On `linux/riscv64`, GCC 13/14 and Clang 18+ with `lld` support C++17 and ThinLTO (`-flto=thin`); `quay.io/pypa/manylinux_2_39_riscv64` provides CPython 3.11 through 3.15 and `clang`/`lld` via `dnf`/`yum` (though `ccache` is EPEL-only and unavailable in that image). `scikit-build-core` and `nanobind` ship pure-Python (`py3-none-any`) wheels, and `cmake` and `ninja` ship `manylinux_2_31_riscv64` wheels on public PyPI. However, `numpy>=2.0` (now required in `[build-system].requires`) and most `[dependency-groups].test` binary packages (`pandas`, `pyarrow`, `psutil`, `adbc-driver-manager`) have no `riscv64` wheels on public PyPI (available on `https://pypi.riseproject.dev/simple`), while `polars`, `torch`, and `tensorflow-cpu` have no `riscv64` wheels on either index. `uv` (`astral-sh/setup-uv@v10.3.0`) supports `linux/riscv64` natively. Native `duckdb` 2.0.1 `cp311` and `cp312-abi3` wheels build and pass `tests/fast` on `ubuntu-24.04-riscv` in `riseproject-dev/python-wheels`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park `duckdb--duckdb-python/671` and do not open a new upstream PR while the March 2026 refusal stands.",
+        "Continue building and publishing `duckdb` riscv64 wheels on `https://pypi.riseproject.dev/simple/duckdb/` via `riseproject-dev/python-wheels`.",
+        "Revisit upstream only if DuckDB maintainers revise their Community Support Policy or express interest in official riscv64 wheels (for example after `numpy`, `pandas`, and `pyarrow` publish official riscv64 wheels on public PyPI)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Native per-arch wheel build matrices live in `.github/workflows/packaging_wheels.yml` (`seed_wheels`, `sanity_wheels`, `build_wheels`) calling `./.github/actions/build-wheel/action.yml` (`pypa/cibuildwheel@v4.3.1`). Any future riscv64 port would add `ubuntu-24.04-riscv` rows following `ubuntu-24.04-arm` and propagate `PIP_EXTRA_INDEX_URL`/`PIP_PREFER_BINARY` (or uv index settings) for `numpy>=2.0`.",
+          "paths": [
+            ".github/workflows/packaging_wheels.yml",
+            ".github/actions/build-wheel/action.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`test_abi3_wheels` in `.github/workflows/packaging_wheels.yml` tests `cp312-abi3` on Python 3.12-3.15 using `uv sync --only-group test` against `[tool.uv] environments` and `[dependency-groups].test` in `pyproject.toml`. A future riscv64 port would need a `ubuntu-24.04-riscv` row in `test_abi3_wheels`, `platform_machine != 'riscv64'` guards for `polars`/`torch`/`tensorflow-cpu` (no riscv64 wheels), and RISE index configuration for `numpy`, `pandas`, `pyarrow`, `psutil`, and `adbc-driver-manager`.",
+          "paths": [
+            ".github/workflows/packaging_wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yml` calls `packaging_wheels.yml`, downloads all `{sdist,wheel}*` artifacts dynamically, renders the artifact matrix, uploads to S3, and publishes to PyPI. It requires no code changes to publish additional platform wheels produced by `packaging_wheels.yml`, though adding a third-party runner to the release path requires explicit maintainer approval.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` configures `[tool.cibuildwheel.linux]` (including `yum install -y ccache clang lld`, where `ccache` is unavailable in `manylinux_2_39_riscv64`), `[tool.uv] environments` and `required-environments` (currently listing only Linux `x86_64` and `aarch64`), and `[dependency-groups].test`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "Supported platform lists live in `duckdb/duckdb-web` (`community_support.md` and `docs/2.0/dev/building/unofficial_and_unsupported_platforms.md`), not in `duckdb/duckdb-python`. No documentation file in `duckdb/duckdb-python` requires changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`duckdb/duckdb-python` bindings (`src/`) and `CMakeLists.txt` are portable C++17 with no architecture-specific code. Core DuckDB (`external/duckdb`) already added `linux_riscv64` platform detection in `src/include/duckdb/common/platform.hpp` via `duckdb/duckdb#27669` (shipped in v2.0.1), and RISE builds `duckdb` 2.0.1 wheels with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "We recommend **parking** this contribution because upstream maintainers have already explicitly declined official `riscv64` wheel and release builds, no upstream policy change has occurred since, and RISE already publishes current `duckdb` 2.0.1 `riscv64` wheels.\n\n### Upstream refusal and policy\n- On 2026-03-24, `@szarnyasg` closed `duckdb/duckdb#21494` and `duckdb/duckdb#21496` stating that DuckDB maintainers discussed RISC-V extensively and concluded it is \"a bit too early to introduce RISC-V build in our main build pipeline\" and \"would prefer to wait a few more years\" to keep the build simple and robust, while welcoming RISC-V as an unofficial self-built platform.\n- On the same day, `@evertlammerts` (primary maintainer of `duckdb/duckdb-python`) closed `#393` and `#394` with the same rationale.\n- The August 2026 DuckDB Community Support Policy (`duckdb/duckdb-web/community_support.md`) reconfirms that only Linux `x86_64` and `aarch64`, macOS, and Windows `x86_64` are officially supported; RISC-V remains on the Unofficial and Unsupported Platforms page. Opening another PR without a change in maintainer position would repeat a closed refusal and violate `CONTRIBUTING.md` (which asks outside contributors to discuss changes with the core team first).\n\n### Release coverage, topology, and technical requirements (if ever reopened)\n- **Release coverage:** Public PyPI `duckdb` 2.0.1 publishes 14 binary wheels (`cp311` and `cp312-abi3` for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, macOS, and Windows) plus an sdist, with no `riscv64` wheels. RISE publishes `duckdb` 2.0.1 `cp311` and `cp312-abi3` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels on `https://pypi.riseproject.dev/simple/duckdb/` via `riseproject-dev/python-wheels` (no patches).\n- **CI topology and precedent:** `.github/workflows/packaging_wheels.yml` uses a native-runner-per-architecture topology (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`). A future `riscv64` port would follow the `aarch64` rows using `ubuntu-24.04-riscv` (requiring the RISE RISC-V Runners GitHub App on the `duckdb` organization) across `seed_wheels` (`cp312` abi3), `sanity_wheels` (`cp311`), `build_wheels` (`cp311`), and `test_abi3_wheels` (Python 3.12 to 3.15). `.github/workflows/release.yml` automatically collects `{sdist,wheel}*` artifacts and publishes them to PyPI.\n- **Fork guards:** `release.yml` gates S3 upload and client status dispatch on `github.repository_owner == 'duckdb'`; `cache_warm.yml` gates on `github.ref_protected`. `packaging.yml` runs on forks via `workflow_dispatch`.\n- **Build and dependency hurdles:** Since `#394`, `duckdb-python` added `numpy>=2.0` to `[build-system].requires` (no public PyPI `riscv64` wheel; requires `https://pypi.riseproject.dev/simple`), `yum install -y ccache clang lld` in `[tool.cibuildwheel.linux]` (`ccache` is EPEL-only and unavailable in `manylinux_2_39_riscv64`), and `uv sync --only-group test` with `[tool.uv] environments`/`required-environments` (`pandas`, `pyarrow`, `psutil`, and `adbc-driver-manager` require the RISE index on `riscv64`, while `polars`, `torch`, and `tensorflow-cpu` have no `riscv64` wheels on either index). Upstream would need both RISE runner adoption and extra-index/marker adjustments in `pyproject.toml`, which directly conflicts with their stated goal of keeping the main build pipeline simple.",
+      "required_changes": [
+        "Upstream maintainer agreement to adopt `ubuntu-24.04-riscv` (or accept a third-party runner in the release path) and relax the platform support policy.",
+        "Add `ubuntu-24.04-riscv` rows to `seed_wheels`, `sanity_wheels`, `build_wheels`, and `test_abi3_wheels` in `.github/workflows/packaging_wheels.yml`.",
+        "Handle absent `ccache` in `manylinux_2_39_riscv64`, add `linux`/`riscv64` to `[tool.uv]` environments, and gate or source missing public PyPI riscv64 build/test dependencies in `pyproject.toml`."
+      ],
+      "why": [
+        "Upstream maintainers explicitly refused riscv64 wheel builds in `#393`, `#394`, and `duckdb/duckdb#21494`, deciding to wait a few more years.",
+        "Official DuckDB Community Support Policy (updated 2026-08-27) restricts Linux support to `x86_64` and `aarch64`, and no subsequent upstream change reverses the refusal.",
+        "RISE already builds and publishes `duckdb` 2.0.1 (`cp311` and `cp312-abi3`) `riscv64` wheels on `https://pypi.riseproject.dev/simple/duckdb/` with zero source patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 185 posts in duckdb/duckdb-web/_posts and searched duckdb.org/news for RISC-V, LoongArch, and recent 2.0/2.0.1 release announcements."
+        },
+        "findings": "Review of all 185 posts in `duckdb/duckdb-web/_posts` and searches of `duckdb.org/news/` confirm there is no blog post announcing official RISC-V support or reversing the March 2026 decision to defer RISC-V release builds.",
+        "queries": [
+          "pi-web-access web_search: site:duckdb.org/news riscv OR riscv64 OR \"RISC-V\" OR loongarch",
+          "github-authenticated get_file_contents(owner=duckdb, repo=duckdb-web, path=_posts)"
+        ],
+        "sources": [
+          {
+            "finding": "DuckDB Engineering Blog lists a 2026-01-06 post \"DuckDB on LoongArch\" (Hannes Muhleisen) and 2.0.0/2.0.1 release announcements, but no blog post announcing official RISC-V support or wheels.",
+            "url": "https://www.duckdb.org/news/"
+          },
+          {
+            "finding": "Directory listing of all 185 blog posts confirms no post dedicated to RISC-V official support or riscv64 Python wheel releases.",
+            "url": "https://github.com/duckdb/duckdb-web/tree/main/_posts"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all packaging, PR, push, cache-warming, and release workflows plus composite actions in ./fork, commit history of packaging_wheels.yml, and recent release.yml runs."
+        },
+        "findings": "The CI topology in `packaging_wheels.yml` is strictly one native runner per architecture (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`), so `riscv64` would follow the `aarch64` precedent with `ubuntu-24.04-riscv`. Since `#394` in March 2026, the workflow has undergone major architectural changes: switching to `cp312-abi3` stable ABI wheels, `nanobind>=3.0`, `numpy>=2.0` at build time, ThinLTO via `clang`/`lld`, `pypa/cibuildwheel@v4.3.1`, and `uv` universal resolution (`[tool.uv] environments` and `required-environments` explicitly enumerate only `x86_64` and `aarch64` on Linux). Fork guards exist in `release.yml` (`github.repository_owner == 'duckdb'` for S3 and client status dispatch) and `cache_warm.yml` (`github.ref_protected`), while `packaging.yml` can be run manually on forks.",
+        "queries": [
+          "Inspected all workflows in fork/.github/workflows/ and actions in fork/.github/actions/",
+          "github-authenticated list_commits(owner=duckdb, repo=duckdb-python, path=.github/workflows/packaging_wheels.yml)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=duckdb, repo=duckdb-python, resource_id=release.yml)",
+          "git log on fork/.github/workflows/packaging_wheels.yml and fork/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native per-arch runners (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, plus Windows/macOS) across `seed_wheels` (`cp312` abi3), `sanity_wheels` (`cp311` Linux only), `build_wheels` (`cp311` all platforms), and `test_abi3_wheels` (Python 3.12 to 3.15 via `actions/setup-python@v5` and `astral-sh/setup-uv@v10.3.0`).",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/.github/workflows/packaging_wheels.yml"
+          },
+          {
+            "finding": "Composite action invoking `pypa/cibuildwheel@v4.3.1` with `build[uv]`, `CC=clang CXX=clang++` for manylinux ThinLTO, `uv sync --active --inexact --only-group test`, and `uvx abi3audit==0.0.26 --strict` on `cp312`.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/.github/actions/build-wheel/action.yml"
+          },
+          {
+            "finding": "Triggered via `workflow_dispatch` from DuckDB core or manually. Downloads `{sdist,wheel}*`, uploads to S3 staging (`if: github.repository_owner == 'duckdb'`), and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Uses `hendrikmuhs/ccache-action` (`v1.2.28`); forks save caches on every ref, while `duckdb/duckdb-python` saves only on protected non-merge-group branches.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/.github/actions/ccache-action/action.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation in ./fork and canonical DuckDB 2.0 platform, Python build, and community support documentation in duckdb/duckdb-web."
+        },
+        "findings": "Official DuckDB documentation is consistent and unambiguous: the August 2026 Community Support Policy limits official Linux platform support to `x86_64` and `aarch64`, and the DuckDB 2.0 Unofficial and Unsupported Platforms page classifies RISC-V as an unofficial self-build platform (`pip install duckdb --no-binary duckdb`). `CONTRIBUTING.md` also requires outside contributors to discuss intended changes with the core team on GitHub and avoid draft PRs.",
+        "highlights": [
+          "DuckDB Community Support Policy (updated 2026-08-27) restricts official Linux support to `x86_64` and `aarch64`.",
+          "DuckDB 2.0 documentation classifies RISC-V under Unofficial and Unsupported Platforms for self-builds only.",
+          "`CONTRIBUTING.md` requires discussing changes with the core team on GitHub, targeting `main`, and avoiding draft PRs."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/.github/CODEOWNERS, fork/pyproject.toml, fork/CMakeLists.txt",
+          "github-authenticated get_file_contents(owner=duckdb, repo=duckdb-web, path=docs/2.0/dev/building/unofficial_and_unsupported_platforms.md)",
+          "github-authenticated get_file_contents(owner=duckdb, repo=duckdb-web, path=docs/2.0/dev/building/python.md)",
+          "github-authenticated get_file_contents(owner=duckdb, repo=duckdb-web, path=community_support.md)"
+        ],
+        "sources": [
+          {
+            "finding": "DuckDB Community Support Policy (updated 2026-08-27) states under Platforms: \"We only support the following platforms: Linux x86_64 & aarch64 (mainstream distributions under support by distributor running with glibc) ... macOS latest ... Windows 11+ on x86_64\".",
+            "url": "https://github.com/duckdb/duckdb-web/blob/main/community_support.md"
+          },
+          {
+            "finding": "Explicitly lists RISC-V Architectures as unofficial and unsupported, providing best-effort self-build instructions on BananaPi F3 and noting `pip install duckdb --no-binary duckdb` works from source.",
+            "url": "https://github.com/duckdb/duckdb-web/blob/main/docs/2.0/dev/building/unofficial_and_unsupported_platforms.md"
+          },
+          {
+            "finding": "Documents `duckdb/duckdb-python` build prerequisites: full git clone with `external/duckdb` submodule, Python >= 3.11 (no free-threaded support), `uv >= 0.8.0`, CMake, Ninja, `nanobind`, and NumPy headers.",
+            "url": "https://github.com/duckdb/duckdb-web/blob/main/docs/2.0/dev/building/python.md"
+          },
+          {
+            "finding": "Requires outside contributors to discuss intended changes with the core team on GitHub, target `main` (not release branches), avoid draft PRs, and pass pre-commit hooks and full CI.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Located and read the full project-reports/duckdb.md report (commit 3f305b27e1568130eca2b2106031b3d18a82fb46) and its projects.yml entry, then cross-checked every finding against current upstream sources."
+        },
+        "findings": "The `sw-ecosystem` report `project-reports/duckdb.md` (commit `3f305b27e1568130eca2b2106031b3d18a82fb46`, 2026-12-04) rates DuckDB as `yellow` (`build-only-ci`) with `RISE` as release provider. Direct upstream verification confirmed all `[NEEDS VERIFICATION]` items in the report: we verified the verbatim refusal comments in `duckdb/duckdb#21494`, `duckdb/duckdb#21496`, `#393`, and `#394`, the full unofficial platforms doc page, and the August 2026 Community Support Policy. One finding is superseded by newer data: the report noted the RISE index lagged at 1.5.5, whereas `https://pypi.riseproject.dev/simple/duckdb/` now publishes `duckdb` 2.0.1 (`cp311` and `cp312-abi3`) uploaded on 2026-12-19.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/duckdb.md)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/duckdb.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Full report dated 2026-12-04 (readiness: yellow / build-only-ci, release provider: RISE). Documents DuckDB Foundation governance, vendored third-party C++ libraries, core platform detection fix (`duckdb/duckdb#27669` in v2.0.1), non-blocking QEMU smoke job in `DockerTests.yml`, refusal of `duckdb/duckdb#21494`, and RISE wheel builds.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/duckdb.md"
+          },
+          {
+            "finding": "Maps DuckDB (`https://github.com/duckdb/duckdb`, `https://duckdb.org/`) to `project-reports/duckdb.md`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository README, DuckDB Community Support Policy, and web search for any DuckDB mailing list or forum."
+        },
+        "findings": "DuckDB does not operate a public mailing list. Official community communication and feature discussions happen on GitHub Issues, GitHub Discussions, and the DuckDB Discord server.",
+        "justification": "Discovery via `README.md`, `duckdb/duckdb-web/community_support.md`, and web search confirmed that DuckDB has no public mailing list and conducts platform and feature discussions on GitHub Issues, GitHub Discussions, and Discord.",
+        "queries": [
+          "pi-web-access web_search: \"duckdb\" \"mailing list\" OR \"google groups\" OR \"discourse\" OR \"discord\"",
+          "Checked fork/README.md and duckdb/duckdb-web/community_support.md for official communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Links to Discord (`https://discord.gg/tcvwpjfnZx`), `duckdb.org`, PyPI, and GitHub; no mailing list exists.",
+            "url": "https://github.com/duckdb/duckdb-python/blob/1ece4faa37ce2e92736929c8250fb3509d80934f/README.md"
+          },
+          {
+            "finding": "Specifies GitHub Issues and GitHub Discussions as the official channels for bug reports and feature proposals; lists no mailing list.",
+            "url": "https://github.com/duckdb/duckdb-web/blob/main/community_support.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer decisions and review threads across riscv64 issues/PRs (#393, #394, duckdb/duckdb#21494, #21496, #21802, #27669) and recent duckdb/duckdb-python packaging/CI PRs (#607, #634, #116, #807)."
+        },
+        "findings": "Maintainer intent is explicit and consistent across both `duckdb/duckdb` and `duckdb/duckdb-python`. `@evertlammerts` is the primary maintainer and reviewer for `duckdb/duckdb-python` packaging and CI, and explicitly aligned with the core DuckDB maintainers' decision (`@szarnyasg` in `duckdb/duckdb#21494`) not to add RISC-V to official build or wheel pipelines for now. In `duckdb/duckdb`, `@carlopi` and `@Mytherin` have accepted minimal, non-intrusive changes for unofficial self-builds (`#16549`, `#27669`), but not official release CI.",
+        "highlights": [
+          "`@evertlammerts` closed `#393` and `#394` on 2026-03-24, declining riscv64 wheels based on the core team's decision in `duckdb/duckdb#21494`.",
+          "`@szarnyasg` stated maintainers want to wait a few more years before adding RISC-V to the main build pipeline to keep builds simple and robust.",
+          "`@carlopi` approved minimal `platform.hpp` detection (`duckdb/duckdb#27669`) for unofficial self-builds without adding release CI."
+        ],
+        "queries": [
+          "github-authenticated issue_read(get_comments) on duckdb/duckdb-python#393 and duckdb/duckdb#21494",
+          "github-authenticated pull_request_read(get_reviews/get_review_comments/get_comments) on duckdb/duckdb-python#394, #607, #634, #116, #807, #747",
+          "github-authenticated pull_request_read(get_reviews) on duckdb/duckdb#21802 and #27669"
+        ],
+        "sources": [
+          {
+            "finding": "`@evertlammerts` (MEMBER) explicitly declined riscv64 wheel builds on 2026-03-24, pointing to `@szarnyasg`'s maintainer consensus in `duckdb/duckdb#21494`.",
+            "url": "https://github.com/duckdb/duckdb-python/issues/393#issuecomment-4117193860"
+          },
+          {
+            "finding": "`@szarnyasg` (COLLABORATOR) stated the maintainers' collective decision to wait a few more years before adding RISC-V to the main build pipeline to keep builds simple and robust, while welcoming unofficial self-builds.",
+            "url": "https://github.com/duckdb/duckdb/issues/21494#issuecomment-4116938887"
+          },
+          {
+            "finding": "`@carlopi` (MEMBER) requested minimal explicit opt-in architecture branches in `platform.hpp` without disturbing existing defaults, which was later merged in `duckdb/duckdb#27669`.",
+            "url": "https://github.com/duckdb/duckdb/pull/21802#pullrequestreview-4411939452"
+          },
+          {
+            "finding": "`@evertlammerts` reviewed CI/packaging changes to `pyproject.toml` and workflows closely, checking exact dependency pins (`nanobind>=3.0`) and formatting before approving.",
+            "url": "https://github.com/duckdb/duckdb-python/pull/607#pullrequestreview-5060467263"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked public PyPI duckdb 2.0.1 files, RISE PyPI index, riseproject-dev/python-wheels build recipe, GitHub releases, and riscv64 wheel availability of all direct build and key test dependencies."
+        },
+        "findings": "Upstream `duckdb` 2.0.1 on public PyPI ships no `riscv64` wheels. RISE already bridges this gap by publishing `duckdb` 2.0.1 (`cp311` and `cp312-abi3`, `manylinux_2_38_riscv64.manylinux_2_39_riscv64`) on `https://pypi.riseproject.dev/simple/duckdb/` using `riseproject-dev/python-wheels` without source patches.\n\nDependency audit for `linux/riscv64`:\n- Build dependencies: `scikit-build-core` and `nanobind` are pure-Python (`py3-none-any`) on public PyPI; `ninja` (`ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl`) and `cmake` have `riscv64` wheels on public PyPI; `numpy>=2.0` (required in `[build-system].requires`) has no public PyPI `riscv64` wheel and requires `https://pypi.riseproject.dev/simple` (`numpy-2.4.3`, `cp311`-`cp314`).\n- Test dependencies: `pandas` (3.0.6/3.1.0), `pyarrow` (25.0.1/26.0.0), `psutil` (7.2.2 `cp311-abi3`), and `adbc-driver-manager` (1.13.0) lack public PyPI `riscv64` wheels but are available on `https://pypi.riseproject.dev/simple`; `polars`, `torch`, and `tensorflow-cpu` have no `riscv64` wheels on either index.",
+        "queries": [
+          "pi-web-access fetch_content(raw): https://pypi.org/pypi/duckdb/2.0.1/json",
+          "pi-web-access fetch_content(raw): https://pypi.riseproject.dev/simple/duckdb/",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-duckdb.yml)",
+          "github-authenticated list_releases(owner=duckdb, repo=duckdb-python) and get_release_by_tag(owner=duckdb, repo=duckdb, tag=v2.0.1)",
+          "Audited build/test deps on public PyPI and RISE index: scikit-build-core, nanobind, cmake, ninja, numpy, pandas, pyarrow, polars, psutil, adbc-driver-manager"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable release 2.0.1 (`requires-python: >=3.11.0`, Source `https://github.com/duckdb/duckdb-python`) publishes 14 binary wheels (`cp311` and `cp312-abi3` for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx`, `win`) and `duckdb-2.0.1.tar.gz`, with no `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/duckdb/2.0.1/json"
+          },
+          {
+            "finding": "Publishes `duckdb-2.0.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` and `duckdb-2.0.1-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` (uploaded 2026-12-19), plus 2.0.0, 1.5.6, and 1.5.5.",
+            "url": "https://pypi.riseproject.dev/simple/duckdb/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `duckdb` on `ubuntu-24.04-riscv` with zero source patches using `build` frontend (not `build[uv]`), `yum install -y clang lld` (omitting EPEL-only `ccache`), ThinLTO, and RISE index for `psutil`, `numpy`, and `pandas` tests.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-duckdb.yml"
+          },
+          {
+            "finding": "Provides `numpy-2.4.3` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for cp311-cp314; public PyPI has no `riscv64` wheels for `numpy`, `pandas`, `pyarrow`, `psutil`, `adbc-driver-manager`, or `polars`.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, full history.json conversation (2 items, 0 earlier plans, 0 timeline entries), and verified 0 comments on riseproject-dev/porting-agent#671."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#671` requests planning for `duckdb/duckdb-python` (`duckdb`). The owner (`@luhenry`) highlighted that `@evertlammerts` previously closed `#393` and `#394` on 2026-03-24 citing `@szarnyasg`'s refusal in `duckdb/duckdb#21494`, and noted this is likely a park unless something changed upstream. No comments or prior planning attempts exist in the contribution history.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=671)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (authority) for `duckdb/duckdb-python` (package `duckdb`, rank 40, v2.0.1). Notes prior refusal of `#393`, `#394`, and `duckdb/duckdb#21494`, native runner topology in `packaging_wheels.yml`, existing RISE wheels for 2.0.1, and recommends parking unless upstream position has changed. No follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/671"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Paginated through all 199 issues in duckdb/duckdb-python (2 pages, hasNextPage=false) and read full issue threads for #393, #301, #659, and duckdb/duckdb#21494."
+        },
+        "findings": "Across the entire 199-issue corpus of `duckdb/duckdb-python`, `#393` is the only RISC-V issue. It was explicitly refused and closed by `@evertlammerts` on 2026-03-24, pointing directly to the DuckDB core team's decision in `duckdb/duckdb#21494` to wait a few more years before adding RISC-V to main build and release pipelines. No newer issue in `duckdb/duckdb-python` has revisited RISC-V support.",
+        "queries": [
+          "github-authenticated list_issues(owner=duckdb, repo=duckdb-python, perPage=100) paginated across all 199 issues",
+          "github-authenticated issue_read(method=get & get_comments, owner=duckdb, repo=duckdb-python, issue_number=393)",
+          "github-authenticated issue_read(method=get_comments, owner=duckdb, repo=duckdb-python, issue_number=301)",
+          "github-authenticated issue_read(method=get_comments, owner=duckdb, repo=duckdb-python, issue_number=659)",
+          "github-authenticated issue_read(method=get & get_comments, owner=duckdb, repo=duckdb, issue_number=21494)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-03-19 by `@gounthar` requesting riscv64 Python wheel builds via `ubuntu-24.04-riscv`. Closed 2026-03-24 by `@evertlammerts` (MEMBER): \"We won't be supporting RISC-V just yet, also see this comment: https://github.com/duckdb/duckdb/issues/21494#issuecomment-4116938887\".",
+            "url": "https://github.com/duckdb/duckdb-python/issues/393"
+          },
+          {
+            "finding": "Opened 2026-03-19 by `@gounthar` requesting riscv64 release binaries and Python wheels. Closed 2026-03-24 by `@szarnyasg` (COLLABORATOR): maintainers discussed extensively and concluded \"it is a bit too early to introduce RISC-V build in our main build pipeline\" and \"would prefer to wait a few more years\", while supporting RISC-V as an unofficial self-built platform.",
+            "url": "https://github.com/duckdb/duckdb/issues/21494"
+          },
+          {
+            "finding": "Discusses Python 3.15 wheel support; `@evertlammerts` confirmed the move to `cp312-abi3` stable ABI wheels for v2.0 so one wheel per platform serves Python 3.12 through 3.15.",
+            "url": "https://github.com/duckdb/duckdb-python/issues/659"
+          },
+          {
+            "finding": "Discusses Linux ARM64 wheels and `manylinux_2_28` (glibc >= 2.27 since 1.3.0), confirming `@evertlammerts` owns Python wheel packaging decisions.",
+            "url": "https://github.com/duckdb/duckdb-python/issues/301"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in duckdb/duckdb-python and duckdb/duckdb for riscv/riscv64/rv64 across all states and inspected full diffs, comments, and reviews for #394, duckdb/duckdb#21496, #16549, #21802, and #27669."
+        },
+        "findings": "Only one RISC-V PR (`#394`) has ever been opened in `duckdb/duckdb-python`, and it was closed unmerged on 2026-03-24 alongside `duckdb/duckdb#21496`. In the core `duckdb/duckdb` repository, maintainers have accepted small, low-maintenance fixes for unofficial self-builds (`duckdb/duckdb#16549` for a non-blocking DockerTests smoke check, and `duckdb/duckdb#27669` for `linux_riscv64` platform detection in v2.0.1), while keeping RISC-V out of all release and wheel pipelines.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=duckdb, repo=duckdb-python, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated list_pull_requests(owner=duckdb, repo=duckdb-python, state=all, perPage=100)",
+          "github-authenticated pull_request_read(method=get/get_files/get_comments/get_reviews, owner=duckdb, repo=duckdb-python, pullNumber=394)",
+          "github-authenticated search_pull_requests(owner=duckdb, repo=duckdb, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated pull_request_read(owner=duckdb, repo=duckdb, pullNumber=21496, 16549, 21802, 27669)"
+        ],
+        "sources": [
+          {
+            "finding": "Draft PR by `@gounthar` adding `ubuntu-24.04-riscv` rows to `packaging_wheels.yml` and `manylinux-riscv64-image = \"manylinux_2_39\"` to `pyproject.toml`. Closed unmerged on 2026-03-24 alongside `#393`.",
+            "url": "https://github.com/duckdb/duckdb-python/pull/394"
+          },
+          {
+            "finding": "PR by `@gounthar` adding `ubuntu-24.04-riscv` to `LinuxRelease.yml`. Closed unmerged on 2026-03-24 by `@szarnyasg` referencing `duckdb/duckdb#21494#issuecomment-4116938887`.",
+            "url": "https://github.com/duckdb/duckdb/pull/21496"
+          },
+          {
+            "finding": "Merged 2026-10-22 by `@carlopi` (backported to v2.0.1). Adds explicit `__riscv && __riscv_xlen == 64` -> `riscv64` and `__loongarch64` -> `loong64` branches to `src/include/duckdb/common/platform.hpp` so self-built binaries report `linux_riscv64` instead of `linux_amd64`.",
+            "url": "https://github.com/duckdb/duckdb/pull/27669"
+          },
+          {
+            "finding": "Earlier platform detection PR by `@domibel`; `@carlopi` requested explicit opt-in branches keeping existing defaults; closed stale 2026-08-03 and superseded by `duckdb/duckdb#27669`.",
+            "url": "https://github.com/duckdb/duckdb/pull/21802"
+          },
+          {
+            "finding": "Merged 2025-03-13 by `@Mytherin`; added non-blocking cross-compiled RISC-V smoke check to `duckdb/duckdb`'s `DockerTests.yml`.",
+            "url": "https://github.com/duckdb/duckdb/pull/16549"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched duckdb.org via web search and verified source pages in duckdb/duckdb-web for RISC-V, hardware configuration, and DuckDB Everywhere entries."
+        },
+        "findings": "The DuckDB website (`duckdb.org`) highlights community RISC-V runs on its DuckDB Everywhere showcase (`bananapi-f3`) and indexes academic RISC-V benchmarking work, while its hardware and support documentation explicitly states that AMD64 and ARM64 are the only officially supported CPU architectures.",
+        "queries": [
+          "pi-web-access web_search: site:duckdb.org riscv OR riscv64 OR \"RISC-V\"",
+          "pi-web-access web_search: site:duckdb.org/docs \"unofficial\" \"RISC-V\"",
+          "github-authenticated get_file_contents(owner=duckdb, repo=duckdb-web, path=_everywhere/bananapi-f3.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Community DuckDB Everywhere entry (2026-03-19, Bruno Verachten) showcasing native DuckDB and Python source build on BananaPi F3 (SpacemiT K1, rv64gc, ~2h build), linking to the unofficial platforms page.",
+            "url": "https://duckdb.org/everywhere/bananapi-f3/"
+          },
+          {
+            "finding": "DuckDB Library entry indexing the ADMS 2025 paper \"RISC-V Meets RDBMS: An Experimental Study of Database Performance on an Open Instruction Set Architecture\".",
+            "url": "https://duckdb.org/library/risc-v-meets-rdbms/"
+          },
+          {
+            "finding": "Live docs page confirming official architectures are AMD64 and ARM64, with RISC-V documented only as an unofficial self-build platform with no performance guarantees.",
+            "url": "https://www.duckdb.org/docs/2.0/dev/building/unofficial_and_unsupported_platforms"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "DuckDB Python (`duckdb/duckdb-python`) packages the DuckDB C++17 analytical database engine (vendored via the `external/duckdb` git submodule) as the `duckdb` PyPI distribution using `scikit-build-core`, CMake, Ninja, `nanobind`, `uv`, and `cibuildwheel` (`pypa/cibuildwheel@v4.3.1`).\n\nPublic PyPI `duckdb` 2.0.1 ships 14 binary wheels (`cp311` and `cp312-abi3`) for Linux `x86_64` and `aarch64` (`manylinux_2_28`), macOS (`x86_64`, `arm64`, `universal2`), and Windows (`amd64`, `arm64`), plus an sdist, with no `riscv64` wheels. Upstream maintainers explicitly refused official `riscv64` release builds on 2026-03-24: `@szarnyasg` closed `duckdb/duckdb#21494` and `duckdb/duckdb#21496` stating that the maintainers decided it is \"a bit too early to introduce RISC-V build in our main build pipeline\" and \"would prefer to wait a few more years\", while accepting RISC-V as an unofficial self-build platform. On the same day, `@evertlammerts` (primary maintainer of `duckdb/duckdb-python`) closed `#393` and `#394` referencing that decision.\n\nNo subsequent upstream issue, PR, or documentation update has reversed that policy: the August 2026 Community Support Policy (`duckdb.org/support`) limits official Linux support to `x86_64` and `aarch64`, and DuckDB 2.0 documentation lists RISC-V under Unofficial and Unsupported Platforms. Meanwhile, `duckdb/duckdb#27669` (merged 2026-10-22, shipped in v2.0.1) fixed `DuckDBPlatform()` to report `linux_riscv64`, and RISE already builds and publishes working `duckdb` 2.0.1 `cp311` and `cp312-abi3` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels via `riseproject-dev/python-wheels` without source patches. This plan recommends parking the contribution until upstream maintainers are open to accepting official riscv64 builds.",
+    "tracking_issue_description_digest": "5e3207b33a933253ee22f53ceee854652f2bb8ddb12a6bbb0c9c6d8b39707bf2"
+  },
+  "digests": {
+    "artifact": "sha256:2a3536033af6c11c42c621d4fa9868d0d07dd843c81af1b19f7923e50208142b"
+  },
+  "evidence_id": "plan-duckdb--duckdb-python--671-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking duckdb/duckdb-python. Upstream maintainers explicitly refused riscv64 wheel and CLI release builds on 2026-03-24 (#393, #394, duckdb/duckdb#21494, #21496), deciding to wait a few more years before adding RISC-V to the main build pipeline. The August 2026 Community Support Policy continues to restrict official Linux support to x86_64 and aarch64, no subsequent upstream issue or PR has reversed that decision, and RISE already builds and publishes duckdb 2.0.1 cp311 and cp312-abi3 riscv64 wheels on https://pypi.riseproject.dev/simple/duckdb/ with zero source patches."
+}

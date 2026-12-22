@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "data": {
+    "artifact": {
+      "artifact_id": 17583492301,
+      "run_id": "51141494243"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1c30bebafa27e7f31e2951f53f700c19898ff1ec",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1c30bebafa27e7f31e2951f53f700c19898ff1ec"
+      },
+      "series": {
+        "bytes": 2082,
+        "sha256": "92bce782ca5ae4518d2f63e1eeee87c9a945983fa34915425804412adf03ca6a",
+        "text": "From 95374721241ace4c3d64e72864c4e75f8ba4088e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:59:59 +0000\nSubject: [PATCH] release: add linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices using\nRISC-V GitHub Runners [1], and set CIBW_MANYLINUX_RISCV64_IMAGE to\nquay.io/pypa/manylinux_2_39_riscv64 so cmeel-cppad builds, tests, and\nreleases linux/riscv64 wheels alongside x86_64 and aarch64.\n\nTested via fork GitHub Actions on ubuntu-24.04-riscv (wheel build and\ninstallation test passing).\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 5 +++--\n 1 file changed, 3 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex ed50494..affea8a 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -34,6 +34,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -47,7 +48,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked b59c56f393e87de80050bbc5e0a65af9ecf8926b onto base_sha 5a240f5b39d5f485a135098199fddfc890c1a955 (branch rewrite, commit 95374721241ace4c3d64e72864c4e75f8ba4088e), omitting the fork-only {debug} commit. Authored PR description covering motivation, RISE links, honest demand, Runner App requirement, QEMU alternative, fork CI timings from run 51076177845, and disclosure of the excluded fork-only macOS commit.",
+          "evidence": "Tree SHA de1380dee20cf9d32beb4ce58b6eb5525e9024a5 matches b59c56f393e87de80050bbc5e0a65af9ecf8926b^{tree}; YAML and pre-commit checks exited 0; series.mbox sha256 92bce782ca5ae4518d2f63e1eeee87c9a945983fa34915425804412adf03ca6a; 3/3 reviewers returned OK / OK with notes (0 P0, 0 P1, 1 optional P2).",
+          "lesson": "Rebuilding on a dedicated rewrite branch preserves the approved development branch for comparison while guaranteeing exact tree fidelity.",
+          "outcome": "adopted",
+          "title": "Single clean cherry-picked commit on rewrite branch with maintainer-ready PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read plan.json, history.json, fork repository files (.mergify.yml, .pre-commit-config.yaml, .github/workflows/release.yml), upstream git history, and fork CI run 51076177845 job timings.",
+          "why": "Verify commit conventions, absence of PR template/CONTRIBUTING docs, reviewer expectations, and accurate CI timings for the upstream PR description."
+        },
+        {
+          "what": "Created branch rewrite on base_sha 5a240f5b39d5f485a135098199fddfc890c1a955, cherry-picked the sole non-debug commit b59c56f393e87de80050bbc5e0a65af9ecf8926b, and refined its commit message with testing context while keeping the tree identical.",
+          "why": "Remove the fork-only {debug} commit and satisfy commit_rules (max_commits: 1, release: prefix, <=72 chars, no trailing period) and commits-and-series.md."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and ran Round 1 of the independent 3-reviewer review loop.",
+          "why": "Meet upstream-engagement.md guidelines and complete the mandatory independent review before writing porting-out/."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cppad/116",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "0e23a972f5a42519c52c1a49e67b346c8fe045009adb71580fcae015f0e960d8",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted that the Runner App bullet in text.md could explicitly call ubuntu-24.04-riscv a self-hosted runner, name the exact organization permission ('Self-hosted runners: read and write'), and mention 24-hour queue cancellation.",
+            "resolution": "Deferred as an optional P2 note; the PR body already links the GitHub App and setup documentation and states that jobs stay queued until installed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional refinement of Runner App permission wording in PR body"
+          }
+        ],
+        "round_digests": [
+          "92bce782ca5ae4518d2f63e1eeee87c9a945983fa34915425804412adf03ca6a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (tree fidelity/correctness, commit conventions/guidelines, PR text/maintainer readiness) on series.mbox (92bce782ca5ae4518d2f63e1eeee87c9a945983fa34915425804412adf03ca6a) and text.md (0a54a42f1127f256e83ba1eeae8cf948bb961c1054e874d2677ddb06542b22da). Reviewers 1 and 2 returned OK with no issues; Reviewer 3 returned OK with notes (1 optional P2 on Runner App permission wording, deferred).",
+        "text_digest": "0a54a42f1127f256e83ba1eeae8cf948bb961c1054e874d2677ddb06542b22da"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for cmake-wheel/cmeel-cppad: dropped the fork-only {debug} commit, rebuilt the single non-debug commit on base_sha with identical tree de1380dee20cf9d32beb4ce58b6eb5525e9024a5, drafted the upstream PR title and description, and passed 1 round of 3-reviewer independent review.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit b59c56f393e87de80050bbc5e0a65af9ecf8926b",
+          "evidence": "git -C fork rev-parse rewrite^{tree} b59c56f393e87de80050bbc5e0a65af9ecf8926b^{tree} both returned de1380dee20cf9d32beb4ce58b6eb5525e9024a5.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml formatting on fork/.github/workflows/release.yml",
+          "evidence": "PyYAML safe_load, LF line endings, single EOF newline, and no trailing whitespace all passed (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1: 3/3 reviewers completed (2 OK, 1 OK with notes; 0 P0, 0 P1, 1 optional P2 deferred).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cppad/116@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141494243"
+    }
+  },
+  "digests": {
+    "report": "bb91b043d70583cfae9053220aca9774fc4f54f89258b1812b917a6b6f6f485b"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cppad--116-r5-51141494243",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for cmake-wheel/cmeel-cppad: dropped the fork-only {debug} commit, rebuilt the single non-debug commit on base_sha with identical tree de1380dee20cf9d32beb4ce58b6eb5525e9024a5, drafted the upstream PR title and description, and passed 1 round of 3-reviewer independent review."
+}

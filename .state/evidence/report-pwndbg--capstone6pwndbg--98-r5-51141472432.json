@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "data": {
+    "artifact": {
+      "artifact_id": 17583706974,
+      "run_id": "51141472432"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "e1084d3f1421cf20d362333d3c46e9e716eece3f",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "e1084d3f1421cf20d362333d3c46e9e716eece3f"
+      },
+      "series": {
+        "bytes": 2250,
+        "sha256": "b6b260c201b99fc7d080898f6c60ffda59db413cbb3b3da46c37d8f546f089c8",
+        "text": "From 06db4218cd3f0399c4d9d58c601381a317424c00 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 16:16:15 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd ubuntu-24.04-riscv to the wheels matrix in\n.github/workflows/publish.yml following the existing ubuntu-24.04-arm\nnative runner pattern, and update the supported Linux architectures in\nCLAUDE.md.\n\nBoth astral-sh/setup-uv v7 and cibuildwheel 3.3.1 support linux/riscv64\nnatively (building manylinux_2_39_riscv64 and musllinux_1_2_riscv64\nwheels). This uses the native ubuntu-24.04-riscv runner provided by\nRISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish.yml | 2 +-\n CLAUDE.md                     | 2 +-\n 2 files changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex d3c1605..6a3cf4a 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -12,7 +12,7 @@ jobs:\n     strategy:\n       fail-fast: false\n       matrix:\n-        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest ]\n+        os: [ ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, macos-15-intel, macos-latest ]\n \n     timeout-minutes: 120\n     environment:\ndiff --git a/CLAUDE.md b/CLAUDE.md\nindex 7cee783..1aaae84 100644\n--- a/CLAUDE.md\n+++ b/CLAUDE.md\n@@ -58,7 +58,7 @@ Hence: touch only `VERSION` in `setup.py`, leave the whole C layer alone. `PKG_T\n \n ## CI / Release\n \n-Releases are triggered by pushing a `v*` tag. The workflow (`.github/workflows/publish.yml`) uses `cibuildwheel 3.3.1` to build binary wheels for Linux (x86_64, aarch64), macOS (x86_64, arm64), and publishes via `twine` with PyPI trusted publishing (OIDC). A separate `sdist` job builds and publishes a source distribution.\n+Releases are triggered by pushing a `v*` tag. The workflow (`.github/workflows/publish.yml`) uses `cibuildwheel 3.3.1` to build binary wheels for Linux (x86_64, aarch64, riscv64), macOS (x86_64, arm64), and publishes via `twine` with PyPI trusted publishing (OIDC). A separate `sdist` job builds and publishes a source distribution.\n \n ## Architecture\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 26c5a775, cherry-picked sole non-debug commit 231b7d02 (Add Linux riscv64 wheel builds) unchanged, and wrote upstream PR title and description covering motivation, RISE links, runner app permission requirements, QEMU alternative, verified fork CI build times, and dropped fork-only adjustments.",
+          "evidence": "Tree match verified (a4d4732608c0572b08228bc3a4180fd91729e195); series sha256 b6b260c201b99fc7d080898f6c60ffda59db413cbb3b3da46c37d8f546f089c8; fork CI run 51107017495 durations verified via GitHub API (~19m riscv64 vs ~2m x86_64/arm64); 2 review rounds passed with zero P0/P1 open.",
+          "lesson": "Explicitly state runner self-hosted status, required app permission, 24h queue cancellation, and avoid implying CI runs tests when publish.yml has no test step.",
+          "outcome": "adopted",
+          "title": "Cherry-pick approved non-debug commit and draft upstream PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect plan, history, upstream repository, and GitHub Actions job durations for run 51107017495",
+          "why": "Confirm commit conventions, absence of PR template/CONTRIBUTING/CODEOWNERS, owner review constraints, and exact build times for PR text."
+        },
+        {
+          "what": "Cherry-pick non-debug commit 231b7d02 onto base_sha 26c5a775 on branch rewrite and draft upstream PR title/body",
+          "why": "Produce clean upstream series without {debug} commits and an upstream PR description following upstream-engagement.md."
+        },
+        {
+          "what": "Run 2 rounds of independent subagent reviews on series.mbox and text.md",
+          "why": "Verify commit rules, tree equivalence, factual accuracy, and upstream PR quality before publishing."
+        }
+      ],
+      "contribution_id": "pwndbg--capstone6pwndbg/98",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "a48044012956d0abf92c3b7772b22daa2c4d39645d693160e3731d0e3bb8b0bf",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md deferred the GitHub App permission to the ci.riseproject.dev link instead of naming 'Self-hosted runners: read and write', self-hosted status, and 24h cancellation.",
+            "resolution": "Updated text.md runner requirement bullet; confirmed resolved by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR text omitted self-hosted status, app permission, and 24h queue timeout"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said QEMU builds 'do not test on native hardware', but publish.yml does not run CIBW_TEST_COMMAND.",
+            "resolution": "Reworded to 'run under user-mode emulation rather than on native hardware'; confirmed resolved by Round 2 reviewer.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "QEMU alternative bullet implied workflow runs tests on native hardware"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "text.md compares QEMU emulation (10-15x) to 'native builds' without qualifying x86_64 vs riscv64.",
+            "resolution": "Deferred as optional P2 phrasing note; core trade-off and verified ~19m vs ~2m timings are clear.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Residual baseline ambiguity in QEMU slowdown phrasing"
+          }
+        ],
+        "round_digests": [
+          "b6b260c201b99fc7d080898f6c60ffda59db413cbb3b3da46c37d8f546f089c8",
+          "b6b260c201b99fc7d080898f6c60ffda59db413cbb3b3da46c37d8f546f089c8"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds (3 reviewers in Round 1, 2 reviewers in Round 2). series.mbox had zero findings across both rounds. Fixed 2 P1 PR-text findings from Round 1 and confirmed both resolved in Round 2; 1 optional P2 wording note deferred.",
+        "text_digest": "07f7b3463055c05e2adb12fa1b3349adfb423cacadca1bb2c326090f6ec59c16"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for pwndbg/capstone6pwndbg: rebuilt the single non-debug commit on base_sha 26c5a775 (dropping both fork-only {debug} commits with identical tree) and drafted the upstream PR title and description, validated across 2 review loop rounds.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 231b7d02",
+          "evidence": "git rev-parse rewrite^{tree} == 231b7d02^{tree} == a4d4732608c0572b08228bc3a4180fd91729e195",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream repository and org .github check for PR templates, CONTRIBUTING, PRs, and issues",
+          "evidence": "github-authenticated confirmed 0 PRs, 0 issues, no PR template or CONTRIBUTING.md in pwndbg/capstone6pwndbg or pwndbg/.github",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51107017495 job durations via GitHub Actions API",
+          "evidence": "ubuntu-24.04-riscv 18m57s, ubuntu-latest 2m22s, ubuntu-24.04-arm 2m12s, sdist 16s",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop rounds 1 and 2 on series.mbox and text.md",
+          "evidence": "Round 1 fixed 2 P1 text issues; Round 2 returned OK and OK with notes (1 optional P2).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "pwndbg--capstone6pwndbg/98@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141472432"
+    }
+  },
+  "digests": {
+    "report": "1c47ed24bbeacee2466a3b25f45fb8d240fa2220353213a4352634a993595988"
+  },
+  "evidence_id": "report-pwndbg--capstone6pwndbg--98-r5-51141472432",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for pwndbg/capstone6pwndbg: rebuilt the single non-debug commit on base_sha 26c5a775 (dropping both fork-only {debug} commits with identical tree) and drafted the upstream PR title and description, validated across 2 review loop rounds."
+}

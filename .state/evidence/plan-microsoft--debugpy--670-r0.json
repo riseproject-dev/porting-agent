@@ -1,0 +1,780 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "microsoft--debugpy/670",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pr-validation.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "origin": "hand_written",
+          "path": "azure-pipelines/linux-coverage.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "UsePythonVersion@0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Reject debug servers of other users, and verify reported PIDs before killing them (#2135)",
+          "Move PR validation from Azure Pipelines to GitHub Actions (#2108)",
+          "Add Windows ARM64 wheel builds and native debugger helpers (#2083)",
+          "Better experience for unsupported arch (#1984)",
+          "Fix frame evaluator function-pointer types (#2107)"
+        ],
+        "observations": "Pull requests are almost always squash-merged into `main` with GitHub appending `(#NNNN)` to the PR title. Commit titles are concise imperative sentences starting with a capital letter (110 of 120) and never end with a period (0 of 120). Conventional-commit prefixes are not required (only 4 of 120 used a colon prefix). Commit bodies are optional (82 of 120 include a body, often GitHub's squashed commit list), and `Signed-off-by` trailers are not used (2 of 120); legal sign-off is handled by the Microsoft CLA bot.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "b028e5c03924..b09d0bd40cc3 (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits on `main` (`b028e5c03924..b09d0bd40cc3`): squash-merge PR workflow with `(#NNNN)` suffix, imperative sentence-case titles (110/120 capitalized), no trailing periods (0/120), no conventional-commit prefix requirement, median length 58 chars, p90 82 chars, max 96 chars, and no DCO `Signed-off-by` requirement (only 2/120).",
+            "url": "https://github.com/microsoft/debugpy/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 96,
+          "median": 58,
+          "p90": 82
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires signing the Microsoft CLA (`https://cla.microsoft.com`), linting with `ruff`/`flake8`, formatting with `black`, type-checking with `pyright` (`standard` mode with `# type: ignore` disabled), running tests via `tox`/`pytest`, and contributing `src/debugpy/_vendored/pydevd` changes back to `fabioz/PyDev.Debugger` via `subrepo.py`.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Agree to the Microsoft Contributor License Agreement (CLA) via https://cla.microsoft.com when prompted by the CLA bot on the PR.",
+          "Format all new and edited Python files with `black` (configured in `pyproject.toml`, line length 88).",
+          "Lint with `ruff check .` (used in `.github/workflows/pr-validation.yml`) and `flake8`.",
+          "Type-check with `pyright` (`standard` mode); do not use `# type: ignore` comments (`enableTypeIgnoreComments = false`), use targeted `# pyright: ignore[...]` only when necessary.",
+          "Run the test suite via `tox` (`python -m tox -e py3XX -- tests`) or `pytest`.",
+          "Push changes made inside `src/debugpy/_vendored/pydevd` upstream to `fabioz/PyDev.Debugger` via `subrepo.py` so future subrepo pulls do not lose them."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Comprehensive contributing guide covering Microsoft CLA, Python/linting/formatting/typing tools, running tests via tox/pytest, Windows ARM64 manual validation, and `pydevd` subrepo sync.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "doc/PULL_REQUEST_TEMPLATE.md",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "microsoft/.github (root and .github/)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains `CODEOWNERS`, `ISSUE_TEMPLATE/`, `agents/`, `dependabot.yml`, `instructions/`, and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/microsoft/debugpy/tree/b09d0bd40cc36ec9f84267cca91da17605aeb69c/.github"
+          },
+          {
+            "finding": "Organization `.github` repository contains only `dependabot.yml` and `workflows/`; no org-wide pull request template exists.",
+            "url": "https://github.com/microsoft/.github/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All GitHub Actions in `.github/workflows/` must be pinned to full commit SHAs with version comments and minimal permissions (`contents: read`).",
+          "Platform packaging and helper changes should include portable regression tests (`tests/tests/test_packaging.py`, `tests/debugpy/server/test_add_code_to_python_process.py`).",
+          "Changes to vendored `pydevd` files should be minimal and coordinated with upstream `fabioz/PyDev.Debugger`.",
+          "Do not assume public CI provisions non-x86 release runners; release wheels require Microsoft's internal Azure DevOps pipeline."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@microsoft/pyrx-admins"
+            ],
+            "path": ".github/workflows/pr-validation.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects GitHub Actions pinned to full 40-char commit SHAs, minimal permissions (`contents: read`), and clean separation from internal release pipelines.",
+                "login": "bschnurr",
+                "review_urls": [
+                  "https://github.com/microsoft/debugpy/pull/2108#pullrequestreview-6159460428"
+                ],
+                "role": "Maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@microsoft/pyrx-admins"
+            ],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Expects portable packaging unit tests (`tests/tests/test_packaging.py`), no regressions on existing platforms, and clear documentation of validation scope.",
+                "login": "rchiodo",
+                "review_urls": [
+                  "https://github.com/microsoft/debugpy/pull/2083#pullrequestreview-5472733808"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@microsoft/pyrx-admins"
+            ],
+            "path": "build_attach_binaries.py",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, architecture-neutral helper build logic that preserves existing x86/x64/macOS/Windows behavior.",
+                "login": "rchiodo",
+                "review_urls": [
+                  "https://github.com/microsoft/debugpy/pull/1984#pullrequestreview-3627699380",
+                  "https://github.com/microsoft/debugpy/pull/2083#pullrequestreview-5472733808"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs touching .github/workflows/*, setup.py, build_attach_binaries.py, compile_linux.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Single wildcard rule `* @microsoft/pyrx-admins` owns all repository paths.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@rchiodo` reviewed and merged changes to `build_attach_binaries.py` and `compile_linux.sh`.",
+            "url": "https://github.com/microsoft/debugpy/pull/1984#pullrequestreview-3627699380"
+          },
+          {
+            "finding": "`@rchiodo` reviewed and approved `setup.py`, `build_attach_binaries.py`, and native helper changes with portable unit tests.",
+            "url": "https://github.com/microsoft/debugpy/pull/2083#pullrequestreview-5472733808"
+          },
+          {
+            "finding": "`@bschnurr` reviewed and approved `.github/workflows/pr-validation.yml`.",
+            "url": "https://github.com/microsoft/debugpy/pull/2108#pullrequestreview-6159460428"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "microsoft--debugpy/670",
+    "dependency_graph": {
+      "assessment": "`debugpy` has zero runtime dependencies (`requires_dist: null`) and 17 direct reverse dependencies in the project graph, including `ipykernel`, `pulumi`, `inspect-ai`, and `lerobot`.\n\nComparison with the checkout (`pyproject.toml`, `setup.py`, `tests/requirements.txt`) confirms:\n- **Runtime dependencies:** None (`setup.py` defines no `install_requires`, matching the empty `dependsOn` result in `project_graph_query`).\n- **Build dependencies (`pyproject.toml`):** `wheel` (`py3-none-any` on PyPI) and `setuptools>=65.4.1` (`py3-none-any` on PyPI). Building the optional `pydevd` Cython extensions from pre-generated C files requires a C compiler (`gcc`); regenerating C files from `.pyx` requires `Cython` (no `riscv64` wheel on public PyPI `3.3.2`, `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels available on `https://pypi.riseproject.dev/simple/cython/` up to `3.3.0`).\n- **Test and lint dependencies (`tests/requirements.txt`, `pr-validation.yml`):** Pure-Python packages (`pytest>=9.1.1`, `pytest-xdist`, `pytest-cov`, `pytest-timeout`, `pytest-retry`, `tox`, `importlib_metadata`, `untangle`, `django`, `flask`, `requests>=2.34.2`, `urllib3>=2.8.0`, `typing_extensions`) and `ruff` (`0.15.2` publishes `py3-none-manylinux_2_31_riscv64.whl` on public PyPI) install cleanly on `riscv64` from public PyPI. Compiled test dependencies (`psutil`, `numpy`, `gevent`, `Cython`) lack `riscv64` wheels on public PyPI (`psutil 7.2.2`, `numpy 2.5.5`, `gevent 26.9.0`, `cython 3.3.2`), but all four have compatible `manylinux_riscv64` wheels on `https://pypi.riseproject.dev/simple` (`psutil 7.2.2` `cp311-abi3`, `numpy 2.4.3`, `gevent 26.9.0` `cp312`-`cp314`, `cython 3.2.9`/`3.3.0`). Any future `riscv64` test job would require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in the test step environment to avoid building `numpy`/`gevent`/`Cython`/`psutil` from source.\n- **Graph lag note:** The project graph indexes up to `debugpy` `1.8.20`, whereas PyPI is at `1.8.23` (`2.0.0a2` alpha); dependency metadata is unchanged.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/debugpy",
+      "query": {
+        "direct_dependencies_sparql": "SELECT DISTINCT ?v ?dep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/debugpy> <https://purl.org/packagegraph/ontology/core#hasPackage> ?v . ?v <https://purl.org/packagegraph/ontology/core#dependsOn> ?dep . } LIMIT 50",
+        "package_properties_sparql": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/debugpy> ?p ?o . } LIMIT 50",
+        "reverse_dependencies_count_sparql": "SELECT (COUNT(DISTINCT ?rev) AS ?total_rev_deps) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/debugpy> <https://purl.org/packagegraph/ontology/core#isDirectDependencyOf> ?rev . }"
+      },
+      "result": {
+        "direct_reverse_dependencies_sample": [
+          "ipykernel/7.4.0",
+          "pulumi/3.282.0",
+          "inspect-ai/0.3.298",
+          "lerobot/0.7.1",
+          "cognee/1.6.17",
+          "hermes-agent/0.19.0",
+          "robotcode-debugger/2.9.0",
+          "pytest-celery/1.3.0",
+          "xdoctest/1.3.2",
+          "supervisely/6.74.69",
+          "gym-aloha/0.1.5",
+          "gym-pusht/0.1.8",
+          "gym-hil/0.1.14",
+          "cognite-function-apps/0.16.0",
+          "azureml-inference-server-http/1.6.1",
+          "veomni/0.1.14",
+          "uipath-ipc/2.5.3"
+        ],
+        "direct_reverse_dependency_count": 17,
+        "direct_runtime_dependencies": [],
+        "identity": "https://packagegraph.github.io/d/pkg/pypi/index/any/debugpy",
+        "latest_indexed_version_in_graph": "1.8.20"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`microsoft/debugpy` is Microsoft's Python DAP server, shipping compiled Cython speedups and C++ attach helpers alongside a pure fallback wheel.",
+      "PyPI `debugpy` `1.8.23` ships Linux wheels for `x86_64` only (`manylinux_2_34_x86_64`) plus `py2.py3-none-any`; `riscv64` and `aarch64` Linux wheels are absent.",
+      "Release wheel builds, signing, and PyPI publishing run in private Microsoft Azure DevOps pipelines (`devdiv.visualstudio.com`), not in this public repository.",
+      "Decision: park because no public PR can publish `riscv64` wheels to PyPI and `main` has no non-x86 Linux CI or wheel precedent.",
+      "Next step: keep building `riscv64` wheels downstream or coordinate with Microsoft maintainers if official internal pipeline support is desired."
+    ],
+    "history": [
+      {
+        "decision": "Merged 2026-01-05 by `@rchiodo`: updated `build_attach_binaries.py` to detect Linux architecture via `platform.machine()` instead of hard-coding `amd64`, and changed `compile_linux.sh` to warn rather than exit on architectures like `aarch64` and `riscv64`. Note that `compile_linux.sh` still leaves `SUFFIX` unset on `riscv64`, so it writes `attach_linux_.so` rather than `attach_linux_riscv64.so`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/microsoft/debugpy/pull/1984#pullrequestreview-3627699380"
+        ],
+        "reviewers": [
+          "rchiodo"
+        ],
+        "url": "https://github.com/microsoft/debugpy/pull/1984"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Rich Chiodo (`@rchiodo`)",
+        "role": "Primary active maintainer; reviews and merges PRs (`#1984`, `#2083`, `#2112`, `#2135`) and led the migration of PR validation to GitHub Actions (`#2108`).",
+        "sources": [
+          "https://github.com/microsoft/debugpy/pull/1984#pullrequestreview-3627699380",
+          "https://github.com/microsoft/debugpy/pull/2083#pullrequestreview-5472733808",
+          "https://github.com/microsoft/debugpy/pull/2108"
+        ]
+      },
+      {
+        "name": "Finn Womack (`@finnagin`)",
+        "role": "Collaborator and release owner; published `v1.8.23` and `v2.0.0a2`, authored `#2083` (Windows ARM64), and manages internal Azure DevOps release pipeline updates (`#2082`).",
+        "sources": [
+          "https://github.com/microsoft/debugpy/releases/tag/v1.8.23",
+          "https://github.com/microsoft/debugpy/issues/2082#issuecomment-6184599921",
+          "https://github.com/microsoft/debugpy/pull/2083"
+        ]
+      },
+      {
+        "name": "Brett Schnurr (`@bschnurr`)",
+        "role": "Maintainer and reviewer; approves CI, security, and core PRs (`#2107`, `#2108`, `#2135`).",
+        "sources": [
+          "https://github.com/microsoft/debugpy/pull/2108#pullrequestreview-6159460428",
+          "https://github.com/microsoft/debugpy/pull/2135#pullrequestreview-6403556823"
+        ]
+      },
+      {
+        "name": "Heejae Chang (`@heejaechang`)",
+        "role": "Maintainer and reviewer; reviews dependency/CI PRs (`#2045`) and leads `v2` development including Linux ARM64 test matrix enablement.",
+        "sources": [
+          "https://github.com/microsoft/debugpy/pull/2045#pullrequestreview-4565373401",
+          "https://github.com/microsoft/debugpy/releases/tag/v2.0.0a2"
+        ]
+      },
+      {
+        "name": "Adam Yoblick (`@AdamYoblick`)",
+        "role": "Microsoft contributor who handled internal manylinux container migration to Azure Container Registry (`#1564`).",
+        "sources": [
+          "https://github.com/microsoft/debugpy/issues/1564#issuecomment-2427425725"
+        ]
+      },
+      {
+        "name": "Pavel Minaev (`@int19h`)",
+        "role": "Historical core maintainer who authored the Linux manylinux packaging (`#701`, `#707`) and documented architecture/pure-wheel design in `#286`, `#737`, `#1394`, and `#1564`.",
+        "sources": [
+          "https://github.com/microsoft/debugpy/issues/737#issuecomment-929915415",
+          "https://github.com/microsoft/debugpy/issues/1564#issuecomment-2050496978"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Package builds use `setuptools>=65.4.1` (`pyproject.toml` specifies `requires = [\"wheel\", \"setuptools>=65.4.1\"]` and `build-backend = \"setuptools.build_meta\"`) with `versioneer` for Git-tag versioning. During `build_py`, `setup.py` invokes `src/debugpy/_vendored/pydevd/setup_pydevd_cython.py build_ext --inplace` to compile the vendored `pydevd` Cython extensions; failures are silently swallowed unless `REQUIRE_CYTHON_BUILD=1` is set.\n\nNative attach-by-PID shared libraries are built separately via `python build_attach_binaries.py`, which on Linux calls `src/debugpy/_vendored/pydevd/pydevd_attach_to_process/linux_and_mac/compile_linux.sh` (`g++ -std=c++11 -shared -fPIC -O2 -D_FORTIFY_SOURCE=2 -nostartfiles -fstack-protector-strong`).\n\nPublic CI in `.github/workflows/pr-validation.yml` runs:\n- `lint` on `ubuntu-latest` (`python -m ruff check --output-format=github .`);\n- `build-pydevd` on `windows-latest`, `macos-latest`, and `ubuntu-latest` to compile attach helpers;\n- `test` across `Linux`, `macOS`, and `Windows` for CPython `3.10` through `3.15` via `python -m tox -e py3XX -- tests`, after installing `gdb` and setting `sysctl kernel.yama.ptrace_scope=0` on Linux.\n\nCode coverage runs separately in Azure Pipelines (`azure-pipelines/linux-coverage.yaml`, `mac-coverage.yaml`, `win-coverage.yaml`) on `x64` Python `3.11`.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "g++ (compile_linux.sh)",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest stable release `1.8.23` (2026-12-18) publishes 26 files on PyPI: `cp310`-`cp315` wheels for `manylinux_2_34_x86_64`, `macosx_15_0_universal2`/`x86_64`, `win32`, and `win_amd64`, plus `debugpy-1.8.23-py2.py3-none-any.whl` and `debugpy-1.8.23.tar.gz`. No `riscv64` or `aarch64` Linux binary wheels exist; `riscv64` installs fall back to the pure `py2.py3-none-any` wheel without compiled Cython speedups or Linux `riscv64` attach helpers. Alpha `2.0.0a2` (2026-12-19) likewise lacks `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "debugpy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/debugpy/"
+        },
+        {
+          "evidence": "GitHub Releases (`v1.8.23`, `v2.0.0a2`, etc.) publish source tags and release notes only. `.github/agents/debugpy-release.agent.md` explicitly mandates: 'Do not attach binaries to the GitHub release.'",
+          "kind": "github_release",
+          "name": "microsoft/debugpy releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/microsoft/debugpy/releases"
+        },
+        {
+          "evidence": "Downstream `riseproject-dev/python-wheels` builds and publishes compiled `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on the RISE index up to `1.8.21` (`cp312`, `cp313`, `cp314`) and `1.8.22` (`cp314`) with `REQUIRE_CYTHON_BUILD=1` and zero patches.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/debugpy/"
+        },
+        {
+          "evidence": "Community conda-forge feedstock publishes `linux-riscv64` conda packages for `debugpy` (`1.8.22`).",
+          "kind": "distribution_package",
+          "name": "conda-forge::debugpy (downstream)",
+          "riscv64": "published",
+          "url": "https://anaconda.org/conda-forge/debugpy/"
+        }
+      ],
+      "riscv64_toolchain": "Standard Linux `riscv64` CPython (`3.10`-`3.15`), GCC/G++ (`g++ -std=c++11`), and `setuptools`/`Cython` support building `debugpy` on `linux/riscv64`. The RISE downstream workflow (`riseproject-dev/python-wheels/.github/workflows/build-debugpy.yml`) already compiles `debugpy`'s Cython extensions (`_pydevd_bundle.pydevd_cython` and `_pydevd_sys_monitoring_cython`) cleanly on `quay.io/pypa/manylinux_2_39_riscv64` without source patches.\n\nTwo `riscv64` gaps remain in the attach-by-PID helper path: `compile_linux.sh` leaves `SUFFIX` empty on `riscv64` (producing `attach_linux_.so` instead of `attach_linux_riscv64.so`), and `setup.py` does not explicitly filter `linux-riscv64` binaries. On Python `3.14+`, `sys.remote_exec` (PEP 768) provides PID attachment without the C++ shared-library injection shim."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Continue publishing compiled `debugpy` `riscv64` wheels on the RISE index via `riseproject-dev/python-wheels` (updating from `1.8.22` to `1.8.23`).",
+        "If the owner wants to upstream the small `compile_linux.sh` and `setup.py` `riscv64` attach-helper naming fixes without CI changes, restart with `refresh class=architecture_correctness paths=setup.py,src/debugpy/_vendored/pydevd/pydevd_attach_to_process/linux_and_mac/compile_linux.sh,tests/tests/test_packaging.py`.",
+        "Re-evaluate upstream wheel enablement if Microsoft opens Linux non-x86 (`aarch64`) wheel publishing in its internal Azure DevOps pipeline or after `debugpy` `v2` stabilizes."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Official wheel builds run in private Microsoft Azure DevOps pipelines (`devdiv.visualstudio.com/DevDiv/_git/debugpy`) outside this repository. Public `.github/workflows/pr-validation.yml` only runs x86_64 Linux PR validation with no `aarch64` precedent, so no CI build file is scoped while parked.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "Public `.github/workflows/pr-validation.yml` runs `tox` on `ubuntu-latest` (`x86_64`), `macos-latest`, and `windows-latest` only. Adding a `riscv64` test job would require third-party `ubuntu-24.04-riscv` runners plus `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` for `psutil`, `numpy`, `gevent`, and `Cython`, with no upstream `aarch64` Linux precedent on `main`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Release wheel building, signing, and PyPI publication are completely private in Microsoft's internal Azure DevOps pipelines (`.github/agents/debugpy-release.agent.md`, `#1564`, `#2082`). No public release workflow exists in `microsoft/debugpy`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` builds `riscv64` wheels cleanly today (as proven by `riseproject-dev/python-wheels` with zero patches). Filtering `_linux_riscv64.so` in `setup.py` (`is_applicable`) and adding a regression test in `tests/tests/test_packaging.py` is only needed if resuming under Option A.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `CONTRIBUTING.md` do not list a Linux architecture wheel matrix that needs updating.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`pydevd` Cython extensions compile cleanly on `riscv64` without patches. `src/debugpy/_vendored/pydevd/pydevd_attach_to_process/linux_and_mac/compile_linux.sh` leaves `SUFFIX` empty on `riscv64` (producing `attach_linux_.so`), which could be fixed in a small `architecture_correctness` patch (and upstreamed to `fabioz/PyDev.Debugger`) if the owner elects to resume under Option A.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the right decision for `microsoft/debugpy` because no bounded patch to the public repository can produce official `riscv64` wheels on PyPI:\n\n1. **Private release pipeline:** Four independent upstream sources (`.github/workflows/pr-validation.yml`, `.github/agents/debugpy-release.agent.md`, `#1564`, and `#2082`) confirm that wheel building, real Microsoft signing, and PyPI publication run solely in private Microsoft Azure DevOps pipelines (`devdiv.visualstudio.com/DevDiv/_git/debugpy`). Microsoft's corporate security policy also forbids pulling public `quay.io/pypa/manylinux*` containers directly (requiring private ACR mirrors, `#1564`) and requires an approved internal AzDo test agent pool before releasing wheels for any new architecture (`#2082`, which still blocks `win_arm64` in `v1.8.23` two months after `#2083` merged).\n2. **No non-x86 Linux precedent on `main`:** PyPI `1.8.23` (and alpha `2.0.0a2`) ship Linux wheels for `manylinux_2_34_x86_64` only. Neither `aarch64` nor `riscv64` Linux wheels exist, and `.github/workflows/pr-validation.yml` on `main` runs only on `ubuntu-latest` (`x86_64`), `macos-latest`, and `windows-latest`. Adding a third-party `ubuntu-24.04-riscv` runner to `pr-validation.yml` would require Microsoft to install the RISE GitHub App on `microsoft/debugpy` without enabling PyPI wheel releases.\n3. **Why not `close`:** `debugpy` is not a pure-Python-only package on PyPI; it ships compiled platform wheels with `pydevd` Cython speedups and native attach helpers, whereas `riscv64` currently falls back to `py2.py3-none-any` without those native components.\n4. **Downstream status and optional resume paths:** `riseproject-dev/python-wheels` already builds compiled `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for the RISE index with `REQUIRE_CYTHON_BUILD=1` and zero patches (up to `1.8.22`). If the owner later chooses to resume with an upstream patch anyway, two bounded options exist:\n   - **Option A (`architecture_correctness`, recommended if resuming):** Small patch to `src/debugpy/_vendored/pydevd/pydevd_attach_to_process/linux_and_mac/compile_linux.sh` (add `riscv64)` case so `SUFFIX=riscv64` instead of empty), `setup.py` (filter `-riscv64-linux-gnu.so`/`_linux_riscv64.so` for `linux-riscv64`), and `tests/tests/test_packaging.py`, mirroring `#1984`/`#2083` without touching CI.\n   - **Option B (maintainer outreach):** Open an upstream issue (like `#2082`) or coordinate with `@rchiodo` and `@finnagin` once `debugpy` `v2` (which has begun adding Linux ARM64 CI) stabilizes its release pipeline.",
+      "required_changes": [
+        "No repository changes are planned while parked because the PyPI wheel release pipeline is private to Microsoft Azure DevOps."
+      ],
+      "why": [
+        "Official `debugpy` wheels are built, signed, and published to PyPI exclusively by private Microsoft Azure DevOps pipelines (`devdiv.visualstudio.com`), not in this public repository.",
+        "`main` has no non-x86 Linux CI or wheel precedent (`aarch64` Linux wheels are also absent, and even Microsoft's `win_arm64` release is blocked on internal AzDo agent pool approvals in `#2082`).",
+        "`riscv64` users already install from PyPI via `py2.py3-none-any` and get compiled `riscv64` wheels from the RISE index via `riseproject-dev/python-wheels` with zero patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Microsoft's Python Developer Blog (`devblogs.microsoft.com/python`) and general web for blog posts discussing `debugpy` architecture support or Linux wheels."
+        },
+        "findings": "Microsoft's Python Developer Blog (`devblogs.microsoft.com/python`) announces VS Code Python Debugger features but has no posts about `debugpy` Linux wheel architectures or `riscv64`. Major `debugpy` announcements (like `v2.0.0a1`) are posted on GitHub Discussions.",
+        "queries": [
+          "web_search: site:devblogs.microsoft.com/python debugpy",
+          "web_search: \"debugpy\" \"riscv\" OR \"riscv64\""
+        ],
+        "sources": [
+          {
+            "finding": "Microsoft Python DevBlog covers VS Code Python Debugger (`debugpy`) feature releases but contains no announcements or policy statements regarding `riscv64` or non-x86 Linux wheels.",
+            "url": "https://devblogs.microsoft.com/python/python-in-visual-studio-code-february-2025-release/"
+          },
+          {
+            "finding": "Announcement by `@finnagin` of `debugpy v2.0.0a1` (2026-12-17), a ground-up rewrite of the debug server; standard `pip install debugpy` continues to install `1.8.x`.",
+            "url": "https://github.com/microsoft/debugpy/discussions/2127"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 GitHub Actions workflows, all 3 Azure Pipelines coverage files and templates, recent git history of CI migration (#2108, #2063), and recent GitHub Actions runs of pr-validation.yml."
+        },
+        "findings": "Public CI on `main` consists solely of PR validation (`.github/workflows/pr-validation.yml`), CodeQL, housekeeping (`auto-label.yml`, `round-robin.yml`, `stale.yml`), and Azure Pipelines SonarCloud coverage (`azure-pipelines/*-coverage.yaml`). There are no fork guards in `pr-validation.yml`, and all actions are pinned to 40-character commit SHAs. There is no Linux `aarch64` or other non-x86 Linux runner on `main`. (Note: the separate alpha `v2` branch recently added Linux ARM64 test jobs in commit `f983efd461f1eda8b429ee4a54776ad64fa68db5`, as noted in the `v2.0.0a2` release notes.)",
+        "queries": [
+          "local checkout inspection of .github/workflows/* and azure-pipelines/*",
+          "git -C fork log -n 30 --oneline (including #2108 and #2063)",
+          "github-authenticated actions_list list_workflow_runs microsoft/debugpy pr-validation.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Header comment explicitly states: 'Separate internal pipelines are used for generating wheels, signing, and releasing to pypi.org.' Runs `lint` (`ubuntu-latest`), `build-pydevd` (`windows-latest`, `macos-latest`, `ubuntu-latest`), and `test` (Linux/macOS/Windows x Python 3.10-3.15). No fork guards (`if: github.repository == ...`), and all actions are pinned to full commit SHAs (`#2063`).",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/.github/workflows/pr-validation.yml"
+          },
+          {
+            "finding": "Runs SonarCloud code coverage on Azure Pipelines `ubuntu-latest` (`x64`, Python `3.11`) only.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/azure-pipelines/linux-coverage.yaml"
+          },
+          {
+            "finding": "Recent external PR runs of `pr-validation.yml` require maintainer approval (`action_required`) before running on GitHub-hosted runners.",
+            "url": "https://github.com/microsoft/debugpy/actions/runs/51045557338"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root documentation files, doc/, .github/CODEOWNERS, and .github/agents/debugpy-release.agent.md."
+        },
+        "findings": "Repository documentation confirms that releases are exclusively produced and signed by Microsoft's internal Azure DevOps pipelines, never via `twine` or GitHub Actions. `CONTRIBUTING.md` specifies CLA signing, `black`, `ruff`/`flake8`, `pyright`, and `tox`, and states that changes to `src/debugpy/_vendored/pydevd` should be pushed back to `fabioz/PyDev.Debugger` via `subrepo.py`.",
+        "highlights": [
+          "`.github/agents/debugpy-release.agent.md` confirms wheel builds, signing, and PyPI uploads run solely in private Microsoft Azure DevOps pipelines.",
+          "`CONTRIBUTING.md` requires the Microsoft CLA, `black`, `ruff`, `pyright` (no `# type: ignore`), and `tox`, with `pydevd` synced via `subrepo.py`.",
+          "`README.md` lists no Linux architecture support table that requires a `riscv64` update."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CONTRIBUTING.md, fork/TROUBLESHOOTING.md, fork/doc/Subprocess debugging.md",
+          "read fork/.github/agents/debugpy-release.agent.md, fork/.github/CODEOWNERS, fork/pyproject.toml, fork/setup.py"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the full internal release process: annotated Git tag -> private internal Azure DevOps real-signed build pipeline (`DEBUGPY_INTERNAL_BUILD_PIPELINE_URL`) -> private internal Azure DevOps release pipeline (`DEBUGPY_INTERNAL_RELEASE_PIPELINE_URL`) -> PyPI verification -> GitHub Release without binaries.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/.github/agents/debugpy-release.agent.md"
+          },
+          {
+            "finding": "Documents Microsoft CLA requirement (`https://cla.microsoft.com`), `ruff`/`flake8`, `black`, `pyright` (`standard` mode, `# type: ignore` disabled), `tox` testing, Windows ARM64 manual build/test instructions, and the `git-subrepo` workflow for `pydevd`.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents CLI usage, DAP configuration, and coverage badges; does not maintain a supported Linux CPU architecture matrix.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports/` and searched full `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `debugpy` and `pydevd`."
+        },
+        "findings": "No `riseproject-dev/sw-ecosystem` project report or `projects.yml` entry exists for `microsoft/debugpy` or `pydevd` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports/` and searching all of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `debugpy`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage=1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `debugpy` or `pydevd`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` contains zero entries matching `debugpy` or `pydevd`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched repository documentation and web results for mailing lists, forums, or chat channels."
+        },
+        "findings": "The project does not maintain a mailing list; community discussions take place in GitHub Issues and GitHub Discussions (`microsoft/debugpy/discussions`).",
+        "justification": "Discovery confirmed `microsoft/debugpy` has no mailing list; all community Q&A and announcements occur on GitHub Issues and GitHub Discussions (`https://github.com/microsoft/debugpy/discussions`).",
+        "queries": [
+          "web_search: \"debugpy\" mailing list OR forum OR discord OR discussions microsoft",
+          "inspect fork/README.md and fork/CONTRIBUTING.md for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Community Q&A, enhancement proposals, and release previews (such as `debugpy v2.0.0a1` in `#2127`) are hosted on GitHub Discussions rather than a mailing list.",
+            "url": "https://github.com/microsoft/debugpy/discussions"
+          },
+          {
+            "finding": "Lists GitHub Issues/PRs and Microsoft CLA only; no mailing list exists.",
+            "url": "https://github.com/microsoft/debugpy/blob/b09d0bd40cc36ec9f84267cca91da17605aeb69c/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual reviews, review comments, and maintainer issue comments across 7 recent/relevant PRs and 4 architecture/release issues."
+        },
+        "findings": "Active maintainers (`@rchiodo`, `@finnagin`, `@bschnurr`, `@heejaechang`, under `@microsoft/pyrx-admins`) welcome clean, well-tested portability fixes in the public repository (`#1984`, `#2083`), expect GitHub Actions to be SHA-pinned with minimal permissions (`#2108`), and enforce Microsoft's internal release gate requiring approved internal Azure DevOps build/test pools and private ACR container mirrors (`#1564`, `#2082`) before shipping wheels to PyPI.",
+        "highlights": [
+          "`@rchiodo` merged `#1984` and `#2083`, showing openness to clean portability patches and packaging tests in the public repo.",
+          "`@finnagin` confirmed in `#2082` that PyPI wheel releases require an approved internal Microsoft Azure DevOps test agent pool.",
+          "`@bschnurr` and `@rchiodo` require SHA-pinned GitHub Actions and `contents: read` permissions in `.github/workflows/pr-validation.yml`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_comments on #1984, #2083, #2107, #2108, #2112, #2135, #2045",
+          "github-authenticated issue_read get_comments on #1564, #2082, #737, #286"
+        ],
+        "sources": [
+          {
+            "finding": "`@rchiodo` approved and merged `@Xeonacid`'s small PR enabling non-x86 Linux detection in `build_attach_binaries.py` and warning-only fallback in `compile_linux.sh` without objection.",
+            "url": "https://github.com/microsoft/debugpy/pull/1984#pullrequestreview-3627699380"
+          },
+          {
+            "finding": "`@rchiodo` approved `@finnagin`'s Windows ARM64 PR, which included portable packaging/helper tests and explicit documentation of limitations without adding an ARM64 public CI runner.",
+            "url": "https://github.com/microsoft/debugpy/pull/2083#pullrequestreview-5472733808"
+          },
+          {
+            "finding": "`@finnagin` explained that even after internal wheel builds work, Microsoft will not release a new architecture's wheels to PyPI without an approved internal AzDo agent pool running the test pipeline.",
+            "url": "https://github.com/microsoft/debugpy/issues/2082#issuecomment-6184599921"
+          },
+          {
+            "finding": "`@bschnurr` approved migrating PR validation to GitHub Actions with actions pinned by full commit SHA and `contents: read` permissions.",
+            "url": "https://github.com/microsoft/debugpy/pull/2108#pullrequestreview-6159460428"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified all release files for PyPI `1.8.23` and `2.0.0a2`, latest 10 GitHub Releases, private internal AzDo release repo references, and downstream RISE wheels index and recipe."
+        },
+        "findings": "Official `debugpy` releases are built and published from Microsoft's private internal Azure DevOps repository (`devdiv.visualstudio.com/DevDiv/_git/debugpy`, referenced in `#1564` and `.github/agents/debugpy-release.agent.md`) to PyPI. PyPI `1.8.23` ships `manylinux_2_34_x86_64` on Linux and a `py2.py3-none-any` fallback wheel, with no `riscv64` or `aarch64` Linux binary wheels. Downstream `riseproject-dev/python-wheels` builds `riscv64` wheels for the RISE index (`1.8.21`-`1.8.22`) without patches.",
+        "queries": [
+          "fetch_content https://pypi.org/pypi/debugpy/1.8.23/json",
+          "fetch_content https://pypi.org/pypi/debugpy/2.0.0a2/json",
+          "fetch_content https://pypi.riseproject.dev/simple/debugpy/",
+          "github-authenticated list_releases microsoft/debugpy (latest 10)",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-debugpy.yml and docs/packages/debugpy.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable release `1.8.23` (`requires_python >= 3.10`, `requires_dist: null`, `Source: https://github.com/microsoft/debugpy`) publishes `cp310`-`cp315` wheels for `manylinux_2_34_x86_64`, `macosx_15_0_universal2`/`x86_64`, `win32`, `win_amd64`, plus `py2.py3-none-any.whl` and `debugpy-1.8.23.tar.gz`. No `riscv64` or `aarch64` Linux wheels.",
+            "url": "https://pypi.org/pypi/debugpy/1.8.23/json"
+          },
+          {
+            "finding": "Latest alpha prerelease `2.0.0a2` (2026-12-19) also publishes `manylinux_2_34_x86_64` and `py3-none-any` wheels with zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/debugpy/2.0.0a2/json"
+          },
+          {
+            "finding": "Published 2026-12-18 by `@finnagin` with release notes only (no binary attachments).",
+            "url": "https://github.com/microsoft/debugpy/releases/tag/v1.8.23"
+          },
+          {
+            "finding": "RISE index publishes compiled `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `debugpy` `1.8.21` (`cp312`-`cp314`) and `1.8.22` (`cp314`).",
+            "url": "https://pypi.riseproject.dev/simple/debugpy/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue description, complete history.json (2 items, 0 plans, 0 timeline entries), and verified 0 comments on riseproject-dev/porting-agent#670."
+        },
+        "findings": "The owner (`@luhenry`) specifically flagged that release wheels are not built in `.github/workflows/` or `azure-pipelines/` and directed planning to determine how Microsoft builds and publishes wheels before scoping any upstream change. There are no follow-up comments or prior planning revisions on `riseproject-dev/porting-agent#670`.",
+        "queries": [
+          "task.context.tracking_issue.description (riseproject-dev/porting-agent#670)",
+          "history.json conversation items for microsoft--debugpy/670",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#670"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` opened tracking issue for `microsoft/debugpy` (package `debugpy`, rank 38), noting PyPI `1.8.23` has Linux `x86_64` wheels plus `py2.py3-none-any`, RISE index has `riscv64` wheels up to `1.8.22`, `#1984` improved unsupported-arch build scripts, and instructed to find out how Microsoft builds release wheels before scoping anything.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/670"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `debugpy` `riscv64` wheels via `cibuildwheel` with `REQUIRE_CYTHON_BUILD=1`, zero patches, and tests the compiled `.so` extensions (deselecting `attach_pid` on `cp312`/`cp313` and `test_gevent.py`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-debugpy.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched upstream issue corpus via web search (GitHub semantic search returned 403 rate limit for the app token) and read full issue bodies and comment threads via github-authenticated issue_read for all architecture, wheel, and release-pipeline issues (#182, #183, #286, #737, #1394, #1564, #2082) plus recent open issues."
+        },
+        "findings": "No upstream issue specifically requests `riscv64` wheels or CI. Architecture-enablement issues (`#182`, `#183`, `#286`, `#737`, `#2082`) and release-pipeline security discussions (`#1564`) show that:\n- Official wheel builds and PyPI publication are controlled by private Microsoft Azure DevOps pipelines (`devdiv.visualstudio.com/DevDiv/_git/debugpy`) subject to Microsoft corporate compliance rules (private ACR container mirrors, real code signing, approved internal AzDo agent pools).\n- Even Linux `aarch64` wheels are not produced, and `win_arm64` wheels remain blocked on internal AzDo agent pool approvals despite `#2083` merging in October 2026.\n- Attach-to-PID on non-x86 Linux remains an open gap (`#286`).",
+        "queries": [
+          "web_search: site:github.com/microsoft/debugpy/issues riscv OR riscv64",
+          "web_search: site:github.com/microsoft/debugpy/issues aarch64 OR arm64 linux wheel",
+          "web_search: site:github.com/microsoft/debugpy/issues manylinux wheel linux",
+          "github-authenticated list_issues microsoft/debugpy OPEN updated DESC (30 items)",
+          "github-authenticated issue_read microsoft/debugpy #182, #183, #286, #737, #1394, #1564, #2082"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by Microsoft's Windows-on-Arm engineer `@chinazhangchao` requesting `win_arm64` wheels in the internal release pipeline. `@finnagin` confirmed internal AzDo builds were updated after `#2083`, but release remains blocked waiting on internal corporate approvals for an ARM64 AzDo test agent pool.",
+            "url": "https://github.com/microsoft/debugpy/issues/2082"
+          },
+          {
+            "finding": "Closed issue by `@AdamYoblick` showing the private internal release pipeline lives at `devdiv.visualstudio.com/DevDiv/_git/debugpy` (`azure-pipelines/release.yml`) and Microsoft security policy forbids referencing public `quay.io/pypa/manylinux*` images directly, requiring mirroring to an internal Azure Container Registry.",
+            "url": "https://github.com/microsoft/debugpy/issues/1564"
+          },
+          {
+            "finding": "Open issue since 2019 ('Azure Build for ARM64') by `@karthiknadig`, still uncompleted for Linux ARM64.",
+            "url": "https://github.com/microsoft/debugpy/issues/183"
+          },
+          {
+            "finding": "Open issue since 2019 ('Update CI and testing for ARM') by `@karthiknadig`, referenced by `#737` when Linux aarch64 testing was requested.",
+            "url": "https://github.com/microsoft/debugpy/issues/182"
+          },
+          {
+            "finding": "Closed as duplicate of `#182` by `@int19h`, confirming upstream does not run CI tests on Linux ARM64.",
+            "url": "https://github.com/microsoft/debugpy/issues/737"
+          },
+          {
+            "finding": "Open issue ('Attach to local process assumes i386 architecture?') tracking non-x86 Linux attach-by-PID failures; `@int19h` noted the debugger itself works on non-x86 Linux without native attach helpers.",
+            "url": "https://github.com/microsoft/debugpy/issues/286"
+          },
+          {
+            "finding": "Open issue by `@brettcannon` on pure-Python wheel size; `@int19h` explained the `py2.py3-none-any` wheel bundles prebuilt attach binaries for supported platforms while platform wheels filter them.",
+            "url": "https://github.com/microsoft/debugpy/issues/1394"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in every state matching riscv/riscv64/rv64 (1 total), aarch64/arm64/compile_linux (7 total), and wheel/manylinux/cibuildwheel (15 total), inspected recent 25 closed/merged PRs, and read full diffs/reviews of #1984, #2083, and #2108."
+        },
+        "findings": "Only one PR in repository history (`#1984`) mentions `riscv64`, and it was accepted quickly by `@rchiodo` because it was a minimal, low-risk fix to local build scripts. `#2083` shows the exact upstream pattern for adding a new platform in the public repo (`setup.py`, `build_attach_binaries.py`, attach helper scripts/selection, packaging tests, `CONTRIBUTING.md`) while keeping release wheel generation in Microsoft's private internal pipelines. `#2108` confirms the recent move of PR validation to GitHub Actions covers only `ubuntu-latest`, `macos-latest`, and `windows-latest`.",
+        "queries": [
+          "github-authenticated search_pull_requests microsoft/debugpy 'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests microsoft/debugpy 'aarch64 OR arm64 OR compile_linux'",
+          "github-authenticated search_pull_requests microsoft/debugpy 'wheel OR manylinux OR cibuildwheel'",
+          "github-authenticated list_pull_requests microsoft/debugpy state=closed sort=updated (25 PRs)",
+          "github-authenticated pull_request_read #1984, #2083, #2108"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@Xeonacid` (approved and merged 2026-01-05 by `@rchiodo`): updated `build_attach_binaries.py` to derive Linux arch from `platform.machine()` instead of hard-coding `amd64`, and changed `compile_linux.sh` to warn instead of exiting on unknown arches like `aarch64` and `riscv64` (though `SUFFIX` remains unset on `riscv64`, emitting `attach_linux_.so`).",
+            "url": "https://github.com/microsoft/debugpy/pull/1984"
+          },
+          {
+            "finding": "Merged PR by `@finnagin` (approved 2026-10-09 by `@rchiodo`): added `win-arm64` packaging in `setup.py`, native helper build/selection, and unit tests, explicitly noting it does not provision an ARM64 CI runner or release pipeline.",
+            "url": "https://github.com/microsoft/debugpy/pull/2083"
+          },
+          {
+            "finding": "Merged PR by `@rchiodo` (approved 2026-12-02 by `@bschnurr`): migrated PR validation from Azure Pipelines (`azure-pipelines/pipelines.yaml`) to `.github/workflows/pr-validation.yml`, keeping wheel building and PyPI release in separate internal pipelines.",
+            "url": "https://github.com/microsoft/debugpy/pull/2108"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the project's configured homepage URL (`https://aka.ms/debugpy` from `setup.py` and PyPI metadata) and GitHub Wiki."
+        },
+        "findings": "`setup.py` and PyPI list `https://aka.ms/debugpy` as the homepage, which redirects directly to `https://github.com/microsoft/debugpy`. There is no separate standalone website or architecture support matrix outside GitHub.",
+        "queries": [
+          "fetch_content https://aka.ms/debugpy",
+          "web_search: site:github.com/microsoft/debugpy/wiki"
+        ],
+        "sources": [
+          {
+            "finding": "Redirects directly to the GitHub repository (`https://github.com/microsoft/debugpy`); there is no separate project website.",
+            "url": "https://aka.ms/debugpy"
+          },
+          {
+            "finding": "Project documentation beyond README lives in the GitHub Wiki (e.g., Command Line Reference) and VS Code Python debugging docs, with no `riscv64` wheel documentation.",
+            "url": "https://github.com/microsoft/debugpy/wiki"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`microsoft/debugpy` is Microsoft's implementation of the Debug Adapter Protocol (DAP) for Python 3 (`>=3.10`), vendoring `pydevd` (`fabioz/PyDev.Debugger`) with optional compiled Cython tracer extensions and C++ `attach_linux_*.so` attach-by-PID helpers. On PyPI, the latest stable release (`1.8.23`, published 2026-12-18) publishes platform wheels for `manylinux_2_34_x86_64`, `macosx_15_0_universal2`/`x86_64`, `win32`, and `win_amd64`, plus a universal `py2.py3-none-any` fallback wheel and an sdist. Neither `riscv64` nor `aarch64` Linux wheels are published on PyPI.\n\nResearch into `.github/workflows/pr-validation.yml`, `.github/agents/debugpy-release.agent.md`, `#1564`, and `#2082` establishes that official wheel building, code signing, and PyPI publication happen exclusively in private Microsoft internal Azure DevOps pipelines (`devdiv.visualstudio.com/DevDiv/_git/debugpy`), which are not accessible from the public GitHub repository. Even Microsoft's own Windows ARM64 effort (`#2082`, `#2083`) required internal pipeline updates and remains blocked on corporate approvals for an internal AzDo agent pool, so `1.8.23` still shipped without `win_arm64` wheels. Furthermore, `.github/workflows/pr-validation.yml` on `main` runs only on `ubuntu-latest` (`x86_64`), `macos-latest`, and `windows-latest`, with no `aarch64` Linux CI precedent.\n\nBecause no bounded patch to the public repository can add `riscv64` wheels to the official PyPI release, and adding a third-party `ubuntu-24.04-riscv` runner to `pr-validation.yml` would diverge from the project's `main` architecture topology without advancing release artifacts, this plan recommends `park`. Small in-repo build fixes (`compile_linux.sh`, `setup.py`, and `pydevd_attach_to_process` for `riscv64`) are feasible if the owner later decides to resume with an `architecture_correctness` scope, while downstream `riscv64` wheels remain available on the RISE index via `riseproject-dev/python-wheels`.",
+    "tracking_issue_description_digest": "9ab108274c91ae553333a847a1e4495d638cb8999d8c7cbd88ab06016f866ceb"
+  },
+  "digests": {
+    "artifact": "sha256:ec40cb06f40bbba9ad0d6ed909ad322445aa128c615e4f2cdf64f3e26c5ce740"
+  },
+  "evidence_id": "plan-microsoft--debugpy--670-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park for microsoft/debugpy. Official wheel builds, signing, and PyPI publication run exclusively in private Microsoft Azure DevOps pipelines (devdiv.visualstudio.com/DevDiv/_git/debugpy, confirmed by .github/workflows/pr-validation.yml, .github/agents/debugpy-release.agent.md, #1564, and #2082), not in the public GitHub repository. PyPI 1.8.23 ships Linux wheels for x86_64 only (no aarch64 or riscv64 Linux wheels) plus a py2.py3-none-any fallback wheel, and main has no non-x86 Linux CI precedent. Compiled riscv64 wheels build downstream in riseproject-dev/python-wheels with zero patches."
+}

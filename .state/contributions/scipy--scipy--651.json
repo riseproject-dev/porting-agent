@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "scipy--scipy/651@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/scipy/scipy\n\n### Packages\n\nscipy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 9 (scipy 1.18.1). The RISE index has riscv64 wheels for 1.18.1.\n\n- Blocked on numpy: `@rgommers` (MEMBER) on `#27047` (2026-12-07): native riscv64 CI with RISE runners \"can be done now\", but riscv64 wheels depend on numpy moving riscv64 from Tier 3 to Tier 2 and publishing wheels (`numpy/numpy#30216`), and musllinux is a separate decision. On PR `#27048` (by `@eshattow`, open) he said it is \"a bit too early\" until numpy has wheels. `@lucascolley` noted conda-forge already has riscv64 scipy builds.\n- `#27048` also depends on `MacPython/openblas-libs#302` (open PR, riscv64 musl OpenBLAS wheels); `@eshattow` states the glibc riscv64 OpenBLAS wheels already build there.\n- Topology in `.github/workflows/wheels.yml`: a native runner per architecture (`ubuntu-24.04-arm` for manylinux and musllinux aarch64), no QEMU rows. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`.\n- Open riscv64 test issues: `#22753` (`test_nan_inputs[sph_harm]`), `#22839` (tests hanging under QEMU with multiprocessing and fork; `@ev-br` (MEMBER, 2026-09-23) welcomes patches that unblock unsupported platforms).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scipy.yml. Both 1.18.1 patches are test skips (`test_nan_inputs[sph_harm]` and tests that randomly hang on riscv64), findings to diagnose; 1.17.1 also carried a tolerance fix.\n",
-      "description_digest": "927cb7371015d80cedbf5f257e42a62242cdce612c2f73f950d3f16be0f8c698",
-      "id": 7192931648,
-      "number": 651,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/651"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "`@rgommers` explicitly blocked `riscv64` wheel publishing (`#27047`, `#27048`) until `numpy` moves `riscv64` to Tier 2 and publishes PyPI wheels (`numpy/numpy#30216`).",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583967241
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "scipy--scipy",
@@ -103,7 +87,7 @@
     "number": 651,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/651"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "371676668f0dcb2869f1bea9bad88151b4df39bc",

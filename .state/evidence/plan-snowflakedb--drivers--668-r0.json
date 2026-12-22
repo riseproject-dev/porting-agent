@@ -1,0 +1,826 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "snowflakedb--drivers/668",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.0.1"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/_build-python-wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv",
+            "rustup inside quay.io/pypa/manylinux_2_28_<arch> container"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cold-wheel-check.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "calls ./.github/workflows/_build-python-wheels.yml"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/mirror-test-python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[SNOW-4723529] ci: build the Rust coverage plan from the matrix before skip_cells",
+          "NO-SNOW: Create the AIX probe directory without mktemp",
+          "NO-SNOW Free Linux runner disk before building Python wheels",
+          "SNOW-4182414 Retry pinned manylinux image pulls for Python wheels",
+          "ci: install the Rust toolchain explicitly and fail the cache key when rustc is missing"
+        ],
+        "observations": "189 of 200 sampled commits start with a Jira ticket (`SNOW-NNNNNNN` or `[SNOW-NNNNNNN]`) or `NO-SNOW:` prefix (external PRs typically use `NO-SNOW:` or no ticket prefix). All 200 commits have structured multi-paragraph bodies (replayed via Copybara with `GitOrigin-RevId:` and often `Co-authored-by:` trailers; 0/200 use `Signed-off-by:`). Trailing periods appear in only 1/200 titles. Capitalization after the prefix is split evenly (96 upper, 96 lower). Internal merges squash-replay external PRs into a single commit on `main`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": true,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "NO-SNOW:",
+            "NO-SNOW",
+            "ci:",
+            "python:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 200,
+          "range": "HEAD~199..677a9ce04e18757124d8ff9ac19e2e88138099da (200 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the 200 most recent non-merge commits on `main` (up to `677a9ce04e18757124d8ff9ac19e2e88138099da`).",
+            "url": "https://github.com/snowflakedb/drivers/commits/677a9ce04e18757124d8ff9ac19e2e88138099da"
+          }
+        ],
+        "title_lengths": {
+          "max": 115,
+          "median": 66,
+          "p90": 89
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Describes the Copybara mirror contribution lifecycle (external PR reviewed publicly, imported via `ok-to-import` into internal repo, validated on canonical CI, merged and replayed to `main` with author attribution) and local/fork testing setup.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/changelog-workflow.md",
+            "summary": "Defines per-driver unreleased changelog fragments validated by `scripts/check_changelog.py`, exempting tests, CI, and documentation changes.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/docs/changelog-workflow.md"
+          }
+        ],
+        "instructions": [
+          "Fork `snowflakedb/drivers`, create a branch, keep the PR focused, and describe what changed and why.",
+          "Run relevant unit/validation tests locally or in your fork's GitHub Actions before opening a PR.",
+          "Do not add a changelog fragment under `python/changelog/unreleased/` for CI-only, test-only, or documentation-only changes.",
+          "Do not reference Copybara-excluded internal directory names in public files (enforced by `scripts/check_added_lines.py`).",
+          "Expect maintainers to review publicly and import approved PRs internally via `ok-to-import` rather than merging directly on GitHub."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing.md",
+          "docs/running-ci-in-your-fork.md",
+          "docs/changelog-workflow.md"
+        ],
+        "sources": [
+          {
+            "finding": "Explains fork-and-PR workflow, Copybara import via `ok-to-import`, local and fork CI testing, and links to `docs/running-ci-in-your-fork.md` and `docs/changelog-workflow.md`.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Specifies fragment format under `<component>/changelog/unreleased/` and explicitly states that tests, CI, and documentation changes do not need a fragment.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/docs/changelog-workflow.md"
+          },
+          {
+            "finding": "Documents how to run per-PR CI in a fork using `PARAMETERS_JSON_AWS`, `PARAMETERS_JSON_GCP`, and `PARAMETERS_JSON_AZURE` secrets.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/docs/running-ci-in-your-fork.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "snowflakedb/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains `CODEOWNERS`, `ISSUE_TEMPLATE`, `actions`, `workflows`, `copilot-instructions.md`, `labeler.yml`, `repo_meta.yaml`, `reviewers.yml`, and `secrets`; no pull request template exists in the repository, and `snowflakedb/.github` returns HTTP 404.",
+            "url": "https://github.com/snowflakedb/drivers/tree/677a9ce04e18757124d8ff9ac19e2e88138099da/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pass `actionlint`, `pre-commit` / `validations.yml`, and `ci/test_matrix/test_generate_matrix.py` unit tests when changing matrix or workflow files.",
+          "Keep external PRs focused and security-reviewed, as maintainers must manually import them into `snowflake-eng/drivers`.",
+          "Engage maintainers before proposing changes that add third-party runners or external package indexes to the release wheel build path."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@snowflakedb/snow-drivers-warsaw"
+            ],
+            "path": ".github/workflows/_build-python-wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects `actionlint` validation, minimal scoped CI changes, and clean alignment with internal wheel-build infrastructure.",
+                "login": "sfc-gh-rkowalski",
+                "review_urls": [
+                  "https://github.com/snowflakedb/drivers/pull/1338"
+                ],
+                "role": "Snowflake drivers maintainer assigned to wheel-build CI PRs"
+              },
+              {
+                "expectations": "Expects security- and release-sensitive packaging changes to align with Snowflake internal release and security requirements; may handle them in-house.",
+                "login": "sfc-gh-pfus",
+                "review_urls": [
+                  "https://github.com/snowflakedb/drivers/pull/1358#issuecomment-6010765953",
+                  "https://github.com/snowflakedb/drivers/pull/1360#issuecomment-6143499185"
+                ],
+                "role": "Snowflake drivers maintainer (`sf_core` / packaging triage)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          ".github/reviewers.yml",
+          "snowflakedb/drivers PRs #1404, #1401, #1396, #1380, #1377, #1376, #1360, #1358, #1338"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns all paths (`*`) to `@snowflakedb/snow-drivers-warsaw`.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@sfc-gh-rkowalski` assigned to external CI/wheel-build PR touching `.github/workflows/_build-python-wheels.yml`.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1338"
+          },
+          {
+            "finding": "`@sfc-gh-mhofman` reviewed and imported external Python connector PR.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1404"
+          },
+          {
+            "finding": "`@sfc-gh-pfus` triaged external Python packaging PR and kept it in-house.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1358#issuecomment-6010765953"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "snowflakedb--drivers/668",
+    "dependency_graph": {
+      "assessment": "`snowflake-connector-python` `5.4.0` has 27 direct Python dependencies in the graph (runtime, optional, test, and dev) and 44 reverse dependents including `dbt-snowflake`, `snowflake-cli`, and `apache-airflow-providers-snowflake`.\n\nComparing the graph with `python/pyproject.toml`:\n- **Runtime dependencies**: `cryptography>=46.0.5`, `protobuf>=6.32.1,<8`, `pytz`, `tomlkit>=0.13`. `protobuf`, `pytz`, and `tomlkit` ship `py3-none-any` wheels on public PyPI; `cryptography` has zero `riscv64` wheels on public PyPI (`51.0.1`) and requires `https://pypi.riseproject.dev/simple` (`cryptography-49.0.0-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` and `cp314-cp314t` up to `50.0.2`).\n- **Build dependencies** (omitted from the PyPI wheel graph except `hatchling` and `mypy-protobuf`): `hatchling`, `editables`, `Cython>=3.1`, `setuptools`, `mypy-protobuf~=5.0` are all `py3-none-any` on public PyPI, plus the Rust workspace (`python_bridge` + `sf_core` with `aws-lc-rs`, `pyo3 0.29.0`, `sonic-rs 0.5.8`, `arrow`).\n- **Optional and test dependencies**: `hypothesis` and `greenlet` have `riscv64` wheels on public PyPI, and `pytest*`/`requests`/`tzdata` are pure Python. `brotli`, `zstandard`, `gevent>=25.9.1`, `numpy`, `cffi`, `pyarrow`, and `pandas` lack public PyPI `riscv64` wheels and require the RISE index (where `pyarrow` currently covers `cp312`-`cp314t` only, not `cp311` or `cp315`/`cp315t`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/snowflake-connector-python",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/snowflake-connector-python/5.4.0> ^core:isDirectDependencyOf ?dep . } ORDER BY ?dep",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?revPkg) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/snowflake-connector-python> core:isDirectDependencyOf ?revVer . ?revVer core:isVersionOf ?revPkg . }"
+      },
+      "result": {
+        "direct_dependencies": [
+          "brotli",
+          "cryptography",
+          "gevent",
+          "hatchling",
+          "hypothesis",
+          "mypy",
+          "mypy-protobuf",
+          "numpy",
+          "pandas",
+          "protobuf",
+          "pyarrow",
+          "pytest",
+          "pytest-cov",
+          "pytest-json-report",
+          "pytest-randomly",
+          "pytest-rerunfailures",
+          "pytest-split",
+          "pytest-timeout",
+          "pytest-xdist",
+          "pytz",
+          "requests",
+          "ruff",
+          "tomlkit",
+          "types-protobuf",
+          "types-pytz",
+          "tzdata",
+          "zstandard"
+        ],
+        "reverse_dependencies_sample": [
+          "apache-airflow-providers-snowflake",
+          "dagster-snowflake",
+          "dbt-snowflake",
+          "ibis-framework",
+          "prefect-snowflake",
+          "snowflake-cli",
+          "snowflake-core",
+          "snowflake-ml-python",
+          "snowflake-snowpark-python",
+          "snowflake-sqlalchemy",
+          "sqlmesh"
+        ],
+        "reverse_dependency_count": 44,
+        "transitive_sample": [
+          "cryptography -> cffi",
+          "gevent -> greenlet",
+          "gevent -> zope-interface",
+          "gevent -> zope-event"
+        ],
+        "version": "5.4.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`snowflakedb/drivers` is a Copybara public mirror of Snowflake's private `snowflake-eng/drivers` monorepo building `snowflake-connector-python` 5.x.",
+      "PyPI `5.4.0` ships 37 wheels (`manylinux_2_28` x86_64/aarch64, macOS, Windows) plus sdist; no `riscv64` wheels exist upstream (RISE index stops at `4.8.0`).",
+      "External PRs are imported into `snowflake-eng/drivers`, where `_build-python-wheels.yml` builds candidate wheels and private Jenkins publishes them to PyPI.",
+      "Decision: park pending maintainer alignment on private Jenkins PyPI publishing, `ubuntu-24.04-riscv` on `snowflake-eng`, and RISE index deps."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Michal Hofman (`@sfc-gh-mhofman`)",
+        "role": "Snowflake drivers maintainer (`@snowflakedb/snow-drivers-warsaw`); reviews external PRs inline and imports approved Python/`sf_core` changes into `snowflake-eng/drivers`.",
+        "sources": [
+          "https://github.com/snowflakedb/drivers/pull/1404",
+          "https://github.com/snowflakedb/drivers/pull/1401#discussion_r4886902976"
+        ]
+      },
+      {
+        "name": "Piotr Fus (`@sfc-gh-pfus`)",
+        "role": "Snowflake drivers maintainer (`sf_core` and `gosnowflake` reviewer in `.github/reviewers.yml`); handles internal imports and packaging/FIPS triage.",
+        "sources": [
+          "https://github.com/snowflakedb/drivers/pull/1358#issuecomment-6010765953",
+          "https://github.com/snowflakedb/drivers/pull/1376#issuecomment-6516768038",
+          "https://github.com/snowflakedb/drivers/pull/1380#issuecomment-6624591355"
+        ]
+      },
+      {
+        "name": "Rafal Kowalski (`@sfc-gh-rkowalski`)",
+        "role": "Snowflake drivers maintainer (`jdbc` reviewer in `.github/reviewers.yml`); assigned to CI/build PRs and imports external PRs internally.",
+        "sources": [
+          "https://github.com/snowflakedb/drivers/pull/1338",
+          "https://github.com/snowflakedb/drivers/pull/1377#issuecomment-6524068960"
+        ]
+      },
+      {
+        "name": "Jakub Szczerbinski (`@sfc-gh-jszczerbinski`)",
+        "role": "Snowflake drivers maintainer (`sf_core` reviewer in `.github/reviewers.yml`); imports and closes mirrored PRs after internal merge.",
+        "sources": [
+          "https://github.com/snowflakedb/drivers/pull/1396#issuecomment-7412364614"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python wheels are built via `.github/workflows/_build-python-wheels.yml` (called by `test-python.yml`, `cold-wheel-check.yml`, and `test-python-slow.yml`), driven by `ci/test_matrix/mappings/python.py` and `ci/test_matrix/generate_matrix.py`.\n\n- **Protobuf generation**: `generate_proto` runs `uv run --with hatch hatch build --hooks-only` on `ubuntu-latest`, invoking `cargo run --locked --bin proto_generator` to produce Python protobuf stubs.\n- **Native Rust bridge**: on Linux, `build_wheels` runs `docker run` inside `quay.io/pypa/manylinux_2_28_<arch>` and invokes `cargo build --locked --release --package python_bridge` for each CPython ABI (`3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, `3.15t`), copying `target/release/libsf_core_python.so` to `python/src/snowflake/connector/_core/sf_core_python<EXT_SUFFIX>`.\n- **Wheel assembly and Cython/C++**: `pypa/cibuildwheel@v4.2.0` builds `python/` via `hatchling` and `python/hatch_build.py` (which compiles the vendored `nanoarrow_cpp` Cython/C++/C99 extension with `SKIP_CORE_BUILD=true` and `SKIP_PROTO_GENERATION=true`), followed by `auditwheel show` enforcing `manylinux_2_28`.\n- **Tests**: `mirror-test-python.yml` runs credential-free unit tests (`hatch run dev.py3.13:unit`) on `ubuntu-latest` for `snowflakedb/drivers` PRs; full integration and E2E suites run in `test-python.yml` against live AWS, GCP, and Azure Snowflake accounts using `PARAMETERS_JSON_<CLOUD>` secrets.",
+      "build_systems": [
+        "hatchling",
+        "cargo",
+        "cython",
+        "setuptools",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "C++",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `5.4.0` (published 2026-12-11) ships 37 wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_14_x86_64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`) for CPython `3.11` through `3.15t` plus `snowflake_connector_python-5.4.0.tar.gz`. Zero `riscv64` wheels are published. Project URLs point to `https://github.com/snowflakedb/drivers`.",
+          "kind": "pypi",
+          "name": "snowflake-connector-python",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/snowflake-connector-python/"
+        },
+        {
+          "evidence": "GitHub releases (`snowflake-connector-python/5.4.0`, `5.3.0`, `5.2.0`, `5.1.0`, `5.0.0`) are authored by `jenkins-snowflake-github-app-prod[bot]` as tag/release notes without wheel assets attached.",
+          "kind": "github_release",
+          "name": "snowflakedb/drivers",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/snowflakedb/drivers/releases/tag/snowflake-connector-python/5.4.0"
+        },
+        {
+          "evidence": "The unofficial RISE index hosts 19 `manylinux_2_39_riscv64` wheels for older `4.7.2` through `4.8.0` releases built from `snowflakedb/snowflake-connector-python` (`cp312`, `cp313`, `cp314`, `cp314t`). No `5.x` wheels from `snowflakedb/drivers` are published there yet.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/snowflake-connector-python/"
+        }
+      ],
+      "riscv64_toolchain": "Rust `1.94.1` (`rust-toolchain.toml`, edition 2024) has Tier 2 with host tools support for `riscv64gc-unknown-linux-gnu`. `python_bridge` uses `pyo3` `0.29.0`, `tokio` `1.50.0`, and `sf_core` (`aws-lc-rs` `1.17.4` / `aws-lc-sys` `0.45.0`, `rustls` `0.23.20`, `sonic-rs` `0.5.8` whose `sonic-simd` crate includes a portable `v128`/`v256`/`v512` fallback for non-SSE2/NEON architectures, and `arrow` `>=54,<59`).\n\nFor Python packaging on `linux/riscv64`, `pypa/cibuildwheel@v4.2.0` natively supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` (producing `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels; `manylinux_2_28` does not exist for `riscv64`). All Python build dependencies (`hatchling`, `editables`, `Cython`, `setuptools`, `mypy-protobuf`, `auditwheel`) are pure-Python wheels on public PyPI. However, the required runtime dependency `cryptography>=46.0.5` and native test/optional dependencies (`brotli`, `zstandard`, `gevent>=25.9.1`, `numpy`, `pyarrow`, `pandas`, `cffi`) lack `riscv64` wheels on public PyPI and currently require `https://pypi.riseproject.dev/simple` (`PIP_EXTRA_INDEX_URL` and `PIP_PREFER_BINARY=true`, plus equivalent `uv` index configuration)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Open a discussion or feature-request issue with Snowflake maintainers (`@snowflakedb/snow-drivers-warsaw`) to confirm whether internal Jenkins can publish `manylinux_2_39_riscv64` wheels and whether `ubuntu-24.04-riscv` is acceptable on `snowflake-eng/drivers`.",
+        "In parallel, update the downstream `riseproject-dev/python-wheels` recipe to build `snowflake-connector-python` `5.x` wheels from `snowflakedb/drivers` so RISC-V users have `5.4.0+` wheels on the RISE index.",
+        "Once maintainers confirm runner and Jenkins policy, resume this contribution with `refresh class=configuration_integration paths=.github/workflows/_build-python-wheels.yml,ci/test_matrix/mappings/python.py,ci/test_matrix/models/python.py,ci/test_matrix/test_generate_matrix.py`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/_build-python-wheels.yml` defines the `PLATFORMS` dict (`linux_aarch` on `ubuntu-24.04-arm`), pulls the pinned `manylinux_2_28` image, builds `python_bridge` inside the manylinux container, runs `pypa/cibuildwheel@v4.2.0`, and enforces `manylinux_2_28` in `auditwheel show`. `ci/test_matrix/mappings/python.py` maps `(OS, Arch)` to `cibw_key`, `wheel_artifact`, and supported Python versions. Both files would need `linux_riscv` / `manylinux_2_39` support.",
+          "paths": [
+            ".github/workflows/_build-python-wheels.yml",
+            "ci/test_matrix/mappings/python.py"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`ci/test_matrix/models/python.py` defines `PARAMS['Arch']` and matrix constraints (`test-pandas` is already disabled on `windows-arm` where `pyarrow` lacks wheels); `test_generate_matrix.py` tests matrix generation. `.github/workflows/test-python.yml` consumes the generated matrix and runs `test`/`test-pandas` environments, which would need `ubuntu-24.04-riscv` runner mapping and RISE index settings (`cryptography`, `gevent`, `numpy`, `brotli`, `zstandard`, `pyarrow`, `pandas`) if riscv64 tests are enabled.",
+          "paths": [
+            "ci/test_matrix/models/python.py",
+            "ci/test_matrix/test_generate_matrix.py",
+            ".github/workflows/test-python.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No workflow in `snowflakedb/drivers` publishes Python wheels to PyPI. Per `ci/fips/README.md`, commit `214a3fb`, and GitHub release `snowflake-connector-python/5.4.0` (`jenkins-snowflake-github-app-prod[bot]`), PyPI publication is performed by Snowflake's internal Jenkins pipeline in a Copybara-excluded directory outside this repository.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`python/pyproject.toml` and `python/hatch_build.py` are architecture-neutral on Linux (`sys.platform == 'linux'`, little-endian flags `-DFLATBUFFERS_LITTLEENDIAN=1` match `riscv64`, `build_data['infer_tag'] = True`). No `[tool.cibuildwheel.linux]` architecture list is hard-coded in `python/pyproject.toml`. `python/ci/anaconda/recipe/meta.yaml` is for Snowflake's internal conda channel, not PyPI wheels.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/changelog-workflow.md` explicitly states that CI and test changes do not require a changelog fragment, and `python/README.md` does not enumerate Linux CPU architectures. Supported wheel matrices are maintained on Snowflake's external `docs.snowflake.com` portal outside this repository.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected `sf_core/src/`, `python_bridge/src/`, `sf_core/Cargo.toml`, and `python/hatch_build.py`: no `target_arch` guards exclude `riscv64`, `sonic-rs` `0.5.8` (`sonic-simd`) falls back to portable `v128`/`v256`/`v512` on non-SSE2/NEON architectures, and `nanoarrow_cpp` uses standard C99/C++11 with little-endian defines. If a native build check on `riscv64` later exposes a crate or C++ issue, it would require `architecture_correctness` scope.",
+          "paths": []
+        }
+      ],
+      "rationale": "The tracking issue `riseproject-dev/porting-agent#668` explicitly instructed to determine how a contribution reaches Snowflake's internal release pipeline before scoping work. Research established the full path and three concrete blockers to an uncoordinated external PR:\n\n- **Internal Jenkins release pipeline is outside this repository**: `snowflakedb/drivers` is a Copybara public mirror of `snowflake-eng/drivers`. While `.github/workflows/_build-python-wheels.yml` builds candidate Python wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, macOS, Windows), `ci/fips/README.md` and the `snowflake-connector-python/5.4.0` GitHub release (`jenkins-snowflake-github-app-prod[bot]`) confirm that internal Snowflake Jenkins publishes those candidate wheels to PyPI from a Copybara-excluded internal pipeline (`214a3fb`). An external PR cannot modify or verify that Jenkins collects and uploads `manylinux_2_39_riscv64` wheels.\n- **Third-party runner on a private enterprise repo**: `_build-python-wheels.yml` uses one native runner per architecture (`linux_aarch` on `ubuntu-24.04-arm`, taking 21 min warm-cache for 7 CPython ABIs). Emulating 7 full Rust `--release` (`opt-level = 3`, `lto = \"thin\"`, `codegen-units = 1`) builds of `python_bridge`/`sf_core` under QEMU on `ubuntu-latest` is impractical within the 6-hour limit and breaks free-threaded `cp314t`/`cp315t`. Adding `ubuntu-24.04-riscv` requires Snowflake to install the third-party RISE RISC-V Runners GitHub App on private `snowflake-eng/drivers` directly in the release build path, which needs upfront maintainer and security approval.\n- **Runtime and test dependency gaps on public PyPI**: `cryptography>=46.0.5` (required runtime dependency) and `brotli`, `zstandard`, `gevent>=25.9.1`, `numpy`, `pyarrow`, and `pandas` (test/optional) lack `riscv64` wheels on public PyPI and require `https://pypi.riseproject.dev/simple`.\n\n**Options for the owner**:\n- **Option A (Recommended)**: Engage Snowflake maintainers (e.g., via a feature-request issue on `snowflakedb/drivers`) to ask whether they are open to adding `linux_riscv` (`manylinux_2_39_riscv64`) to `_build-python-wheels.yml` and their internal Jenkins PyPI publisher, and whether they would install `ubuntu-24.04-riscv` on `snowflake-eng/drivers`. Meanwhile, update `riseproject-dev/python-wheels` to build `5.x` wheels from `snowflakedb/drivers` for the RISE index.\n- **Option B**: If the owner wants to prototype and validate the wheel-build patch on a fork (`cold-wheel-check.yml`) before engaging upstream, restart with `refresh class=configuration_integration paths=.github/workflows/_build-python-wheels.yml,ci/test_matrix/mappings/python.py,ci/test_matrix/models/python.py,ci/test_matrix/test_generate_matrix.py`.",
+      "required_changes": [
+        "Add a `linux_riscv` platform entry (`os: ubuntu-24.04-riscv`, `container: quay.io/pypa/manylinux_2_39_riscv64`, `cibw_arch: manylinux_riscv64`, `artifact_id: manylinux_riscv64`, `manylinux_policy: manylinux_2_39`) to `.github/workflows/_build-python-wheels.yml` and parameterize the pinned-image pull and `auditwheel show` policy check instead of hard-coding `manylinux_2_28`.",
+        "Register `(\"ubuntu\", \"riscv\")` in `ci/test_matrix/mappings/python.py` and `ci/test_matrix/models/python.py` (with `test-pandas` gated or configured for RISE index if tested), and update `ci/test_matrix/test_generate_matrix.py`.",
+        "Update Snowflake's private Jenkins release pipeline (internal, Copybara-excluded) to collect and publish `manylinux_riscv64_py*` wheel artifacts to PyPI."
+      ],
+      "why": [
+        "PyPI wheel publication runs in a private, Copybara-excluded Snowflake Jenkins pipeline (`jenkins-snowflake-github-app-prod[bot]`), so an external PR cannot publish `riscv64` wheels to PyPI.",
+        "Following the native-runner precedent (`ubuntu-24.04-arm`) requires installing the third-party `ubuntu-24.04-riscv` GitHub App on Snowflake's private `snowflake-eng/drivers` repo in the release path.",
+        "Required runtime (`cryptography>=46.0.5`) and test/optional dependencies (`numpy`, `gevent`, `brotli`, `zstandard`, `pyarrow`, `pandas`) lack public PyPI `riscv64` wheels and need the RISE index."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Snowflake's Medium engineering blog (`medium.com/snowflake`) and `snowflake.com` engineering blog for Universal Core and Python connector announcements."
+        },
+        "findings": "Snowflake's engineering blog on Medium documents the August 2026 public preview and December 2026 GA of the Universal Core drivers (`sf_core` in Rust), authored by Snowflake driver team members (Marcin Erbel, Antoni Solarski), with no discussion of `riscv64` support.",
+        "queries": [
+          "web_search 'site:snowflake.com/en/engineering-blog universal driver python connector'",
+          "web_search 'site:medium.com/snowflake universal driver OR snowflake-connector-python'"
+        ],
+        "sources": [
+          {
+            "finding": "August 2026 announcement by Sean Noble and Marcin Erbel introducing Universal Core (`sf_core` Rust core) for ODBC and Python drivers developed in the open on GitHub.",
+            "url": "https://medium.com/snowflake/snowflakes-universal-core-odbc-and-python-drivers-now-in-public-preview-b51743987f85"
+          },
+          {
+            "finding": "December 2026 engineering post by Antoni Solarski announcing GA of Universal Core Python, JDBC, and ODBC drivers and performance benchmarks; no mention of `riscv64`.",
+            "url": "https://medium.com/snowflake/faster-fetches-and-cold-starts-universal-core-driver-benchmarks-ed7618004424"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all Python wheel, test, mirror, and release-check workflows in the checkout, git history of `_build-python-wheels.yml` and release scripts (`214a3fb`), and recent `cold-wheel-check.yml` Actions runs and job durations."
+        },
+        "findings": "The CI topology is one native runner per architecture (`ubuntu-24.04-arm` for `linux_aarch` is the nearest precedent). Every wheel build platform is defined in `ci/test_matrix/mappings/python.py` (`PYTHON_PLATFORM`) and consumed by `.github/workflows/_build-python-wheels.yml`.\n\n- **Release graph**: `_build-python-wheels.yml` builds and uploads candidate wheel artifacts (`<artifact_id>_py<ver>`), and internal Snowflake Jenkins (`jenkins-snowflake-github-app-prod[bot]`) publishes those candidate bytes unchanged to PyPI (`ci/fips/README.md`). No workflow in `snowflakedb/drivers` publishes to PyPI.\n- **Fork guards and secrets**: `mirror-test-python.yml` is guarded by `if: github.repository_owner == 'snowflakedb'`, `close-imported-pr.yml` and `mirror-notify-pr.yml` by `github.repository == 'snowflakedb/drivers'`, and `test-python.yml` requires live Snowflake cloud secrets (`PARAMETERS_JSON_AWS`, `PARAMETERS_JSON_GCP`, `PARAMETERS_JSON_AZURE`). `cold-wheel-check.yml` does run on fork PRs touching `_build-python-wheels.yml` or `ci/test_matrix/**`.\n- **manylinux_2_28 assumptions**: `_build-python-wheels.yml` hard-codes `manylinux_2_28` in the `Pull manylinux images with retry` script (`config[arch]['manylinux_2_28']`), in `CIBW_MANYLINUX_*_IMAGE`, and in the `auditwheel show` check. `riscv64` requires `manylinux_2_39` (`manylinux_2_31_riscv64.manylinux_2_39_riscv64`).",
+        "queries": [
+          "read fork/.github/workflows/_build-python-wheels.yml",
+          "read fork/.github/workflows/cold-wheel-check.yml",
+          "read fork/.github/workflows/test-python.yml",
+          "read fork/.github/workflows/mirror-test-python.yml",
+          "read fork/.github/workflows/close-imported-pr.yml",
+          "read fork/.github/workflows/test-python-release-with-snowflake-cli.yml",
+          "read fork/ci/test_matrix/mappings/python.py and models/python.py",
+          "git log --follow .github/workflows/_build-python-wheels.yml",
+          "github-authenticated actions_list cold-wheel-check.yml runs and jobs (run 50950049284)"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable workflow with one native runner per architecture (`linux_x86` on `ubuntu-latest`, `linux_aarch` on `ubuntu-24.04-arm`, macOS, Windows). Builds `python_bridge` in `quay.io/pypa/manylinux_2_28_<arch>`, runs `pypa/cibuildwheel@v4.2.0` with `manylinux_2_28`, and enforces `manylinux_2_28` in `auditwheel show`.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/.github/workflows/_build-python-wheels.yml"
+          },
+          {
+            "finding": "Nightly `cold-wheel-check.yml` run on 2026-12-22 succeeded across all platforms: `manylinux_x86_64` took 18 min on `ubuntu-latest` and `manylinux_aarch64` took 21 min on `ubuntu-24.04-arm` (warm cache).",
+            "url": "https://github.com/snowflakedb/drivers/actions/runs/50950049284"
+          },
+          {
+            "finding": "Has fork guard `if: github.repository_owner == 'snowflakedb'`; runs `hatch run dev.py3.13:unit` on `ubuntu-latest`.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/.github/workflows/mirror-test-python.yml"
+          },
+          {
+            "finding": "Documents that Python wheels are built as GitHub Actions candidates and internal Jenkins publishes the candidate bytes unchanged to PyPI with a detached signature.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/ci/fips/README.md"
+          },
+          {
+            "finding": "Confirms release scripts live in a Copybara-excluded internal directory in `snowflake-eng/drivers`.",
+            "url": "https://github.com/snowflakedb/drivers/commit/214a3fbcad7a47101242d69fabc70eae8902f8be"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository contributing, CI, changelog, Python README, and FIPS docs, plus official Snowflake online documentation for Python connector installation, Universal Core, and client requirements."
+        },
+        "findings": "Official documentation confirms that `snowflake-connector-python` 5.x is built on the Universal Core (`sf_core` Rust library) in `snowflakedb/drivers`, requiring Python 3.11+. `CONTRIBUTING.md` explicitly documents the Copybara mirror workflow (`ok-to-import` into the private repository, canonical CI internally, replay to `main`). `docs/changelog-workflow.md` exempts CI-only changes from changelog fragments. Neither repository docs nor Snowflake's online docs mention `riscv64`.",
+        "highlights": [
+          "`CONTRIBUTING.md` confirms `snowflakedb/drivers` is a Copybara mirror; external PRs require manual `ok-to-import` into the private repo.",
+          "`docs/running-ci-in-your-fork.md` requires live Snowflake cloud secrets (`PARAMETERS_JSON_*`) for full fork CI; `docs/changelog-workflow.md` exempts CI-only PRs from changelog fragments.",
+          "Snowflake online docs (`python-connector-install`, `universal-core`) list Python 3.11-3.15 wheel support with no mention of `riscv64`."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.md, fork/docs/running-ci-in-your-fork.md, fork/docs/changelog-workflow.md, fork/python/README.md, fork/ci/fips/README.md",
+          "fetch_content https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-install",
+          "fetch_content https://docs.snowflake.com/en/developer-guide/universal-core/universal-core",
+          "fetch_content https://docs.snowflake.com/en/release-notes/requirements"
+        ],
+        "sources": [
+          {
+            "finding": "Documents that `snowflakedb/drivers` is a public mirror; external PRs are reviewed publicly, imported via `ok-to-import` into the internal repo, validated against canonical CI, merged internally, and mirrored back.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Explains that full per-PR CI on a fork requires `PARAMETERS_JSON_AWS`, `PARAMETERS_JSON_GCP`, and `PARAMETERS_JSON_AZURE` secrets; opening a PR to upstream runs only lightweight credential-free unit smoke.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/docs/running-ci-in-your-fork.md"
+          },
+          {
+            "finding": "States that tests, CI, and documentation changes do not need a changelog fragment under `<component>/changelog/unreleased/`.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/docs/changelog-workflow.md"
+          },
+          {
+            "finding": "Lists prerequisites: Python 3.11+, wheels for CPython 3.11-3.15 and 3.14t (Windows ARM64 for 3.11/3.12 only); notes 5.x moved from `snowflakedb/snowflake-connector-python`.",
+            "url": "https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-install"
+          },
+          {
+            "finding": "Describes Universal Core (`sf_core` Rust library + thin language wrappers) as generally available for Python, ODBC 4.x, and JDBC 5.x.",
+            "url": "https://docs.snowflake.com/en/developer-guide/universal-core/universal-core"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `projects.yml` for `snowflake` and `drivers`."
+        },
+        "findings": "No RISE ecosystem report exists for `snowflakedb/drivers` or `snowflake-connector-python` in `riseproject-dev/sw-ecosystem` (`project-reports/` and `projects.yml`).",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `projects.yml`: no matching report or entry exists for `snowflakedb/drivers` or `snowflake-connector-python`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (searched for snowflake and drivers)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing goes directly from `snappy.md` to `spiderlightning.md`; no report exists for `snowflake`, `snowflake-connector-python`, or `snowflakedb/drivers`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line file contains zero entries matching `snowflake` or `snowflakedb/drivers`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for project mailing lists, Google Groups, and community forums; verified Snowflake uses its web Community Forum and GitHub Issues instead of a mailing list."
+        },
+        "findings": "Snowflake does not maintain a public developer mailing list for `snowflakedb/drivers` or `snowflake-connector-python`; community discussions use the web-based Snowflake Community Forum (`community.snowflake.com`) and GitHub Issues.",
+        "justification": "Discovery searches confirmed that Snowflake has no public mailing list for `snowflakedb/drivers` or `snowflake-connector-python`; user and developer support runs through `community.snowflake.com` and GitHub Issues.",
+        "queries": [
+          "web_search 'snowflake-connector-python mailing list OR google groups OR community forum'",
+          "web_search 'snowflakedb drivers github discussions OR community'"
+        ],
+        "sources": [
+          {
+            "finding": "Snowflake hosts a web-based Snowflake Data Heroes Community Forum rather than a public developer mailing list.",
+            "url": "https://community.snowflake.com/s/"
+          },
+          {
+            "finding": "Driver development issues and bug reports are tracked via GitHub Issues on `snowflakedb/drivers`.",
+            "url": "https://github.com/snowflakedb/drivers/issues"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected `CODEOWNERS`, `.github/reviewers.yml`, and actual comments, reviews, and inline review threads across 9 recent external pull requests on `snowflakedb/drivers`."
+        },
+        "findings": "The repository is maintained by Snowflake's Warsaw drivers team (`@snowflakedb/snow-drivers-warsaw`). Active public-mirror reviewers include `@sfc-gh-mhofman`, `@sfc-gh-pfus`, `@sfc-gh-rkowalski`, and `@sfc-gh-jszczerbinski`, with Python domain owners listed in `.github/reviewers.yml`. Maintainers review external PRs carefully for security and internal-design alignment (`#1401`), import approved PRs into `snowflake-eng/drivers` (`#1404`, `#1396`, `#1376`, `#1377`, `#1380`), and keep sensitive packaging/release work in-house (`#1358`).",
+        "highlights": [
+          "All paths are owned by `@snowflakedb/snow-drivers-warsaw` (`.github/CODEOWNERS`), with Python and `sf_core` reviewers listed in `.github/reviewers.yml`.",
+          "Maintainers (`@sfc-gh-mhofman`, `@sfc-gh-pfus`, `@sfc-gh-rkowalski`, `@sfc-gh-jszczerbinski`) import approved PRs into `snowflake-eng/drivers` rather than merging on GitHub.",
+          "Security-sensitive packaging changes (`#1358`) have been closed to be handled in-house, reinforcing the need for maintainer alignment before proposing release-path runner changes."
+        ],
+        "queries": [
+          "read fork/.github/CODEOWNERS and fork/.github/reviewers.yml",
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on #1404, #1401, #1396, #1380, #1377, #1376, #1360, #1358, #1338"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `*` to `@snowflakedb/snow-drivers-warsaw`.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/.github/CODEOWNERS"
+          },
+          {
+            "finding": "Lists internal reviewer pools per driver label, including Python reviewers (`antoni-solarski_snow`, `filip-pawlowski_snow`, `patryk-czajka_snow`, `tomasz-urbaszek_snow`, `mikolaj-tradecki_snow`) and `sf_core` reviewers.",
+            "url": "https://github.com/snowflakedb/drivers/blob/677a9ce04e18757124d8ff9ac19e2e88138099da/.github/reviewers.yml"
+          },
+          {
+            "finding": "`@sfc-gh-mhofman` reviewed an external token-cache PR inline on security grounds (multi-user safety) and explained the internal design direction.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1401#discussion_r4886902976"
+          },
+          {
+            "finding": "`@sfc-gh-pfus` closed an external Python FIPS packaging PR noting 'Will be handled in-house by our team.'",
+            "url": "https://github.com/snowflakedb/drivers/pull/1358#issuecomment-6010765953"
+          },
+          {
+            "finding": "`@sfc-gh-jszczerbinski` confirmed external PRs go through internal review and CI before being replayed to `main` with `Co-authored-by` attribution.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1396#issuecomment-7412364614"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub releases in `snowflakedb/drivers` and `snowflakedb/snowflake-connector-python`, PyPI `5.4.0` wheel inventory, RISE wheel index, and the downstream `riseproject-dev/python-wheels` recipe."
+        },
+        "findings": "PyPI `snowflake-connector-python` `5.4.0` is published by internal Snowflake Jenkins (`jenkins-snowflake-github-app-prod[bot]`) from candidate wheels built by `_build-python-wheels.yml` (`ci/fips/README.md`). There is no public release repository or PyPI publish workflow in `snowflakedb/drivers`. The downstream `riseproject-dev/python-wheels` workflow still points at the legacy `snowflakedb/snowflake-connector-python` repo, which stopped at `4.8.1`.",
+        "queries": [
+          "github-authenticated list_releases snowflakedb/drivers and snowflakedb/snowflake-connector-python",
+          "github-authenticated get_release_by_tag snowflakedb/drivers snowflake-connector-python/5.4.0",
+          "fetch_content https://pypi.org/pypi/snowflake-connector-python/5.4.0/json",
+          "fetch_content https://pypi.riseproject.dev/simple/snowflake-connector-python/",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-snowflake-connector-python.yml and patches/snowflake-connector-python/5.4.0"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `5.4.0` (2026-12-11) publishes 37 wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, macOS, Windows) for CPython `3.11` through `3.15t` plus sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/snowflake-connector-python/5.4.0/"
+          },
+          {
+            "finding": "Release authored by `jenkins-snowflake-github-app-prod[bot]`, confirming internal Snowflake Jenkins drives releases.",
+            "url": "https://github.com/snowflakedb/drivers/releases/tag/snowflake-connector-python/5.4.0"
+          },
+          {
+            "finding": "Downstream RISE recipe still targets `snowflakedb/snowflake-connector-python` (`4.x` line); RISE index hosts `4.7.2`-`4.8.0` `manylinux_2_39_riscv64` wheels and no `5.x` wheels yet.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-snowflake-connector-python.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history (generation 0, revision 0, 2 conversation items), and verified zero follow-up comments on GitHub."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#668` has no follow-up comments beyond the initial description by `@luhenry` (`authority: true`). It notes that `snowflakedb/drivers` is a Copybara mirror with no PyPI publish workflow, points to `.github/workflows/_build-python-wheels.yml` (`linux_aarch` on `ubuntu-24.04-arm`), notes the downstream `riseproject-dev/python-wheels` recipe, and directs this planning run to determine how a contribution reaches Snowflake's internal release pipeline before scoping.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json",
+          "read /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#668"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) requested planning for `snowflake-connector-python` in `snowflakedb/drivers` (Rank 36, 5.4.0) and explicitly instructed to find out how a contribution reaches the internal release pipeline before scoping anything.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/668"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full issue corpus across open and closed states in both `snowflakedb/drivers` and the predecessor repository `snowflakedb/snowflake-connector-python`, plus listed recent open and closed issues in `snowflakedb/drivers`."
+        },
+        "findings": "No `riscv64` or RISC-V issue has ever been filed in `snowflakedb/drivers` or in the predecessor `snowflakedb/snowflake-connector-python` repository. Issues in `snowflakedb/drivers` are triaged with internal `SNOW-*` Jira identifiers and status labels (`status-triage_done`, `status-pr_pending_merge`, `status-fixed_awaiting_release`).",
+        "queries": [
+          "github-authenticated search_issues snowflakedb/drivers query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_issues snowflakedb/drivers query='riscv riscv64 rv64'",
+          "github-authenticated list_issues snowflakedb/drivers state=OPEN perPage=50",
+          "github-authenticated list_issues snowflakedb/drivers state=CLOSED perPage=50",
+          "github-authenticated search_issues snowflakedb/snowflake-connector-python query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_issues snowflakedb/snowflake-connector-python query='riscv riscv64 rv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero issues match `riscv`, `riscv64`, or `rv64` across all states. Open and closed issues track Universal Core bugs and feature parity with internal `SNOW-*` Jira ticket prefixes.",
+            "url": "https://github.com/snowflakedb/drivers/issues"
+          },
+          {
+            "finding": "Zero issues match `riscv`, `riscv64`, or `rv64` in the legacy pre-5.0 connector repository.",
+            "url": "https://github.com/snowflakedb/snowflake-connector-python/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in `snowflakedb/drivers` and `snowflakedb/snowflake-connector-python` for RISC-V terms, plus architecture/wheel PRs and the 50 most recent PRs in `snowflakedb/drivers`."
+        },
+        "findings": "No `riscv64` pull requests exist in either `snowflakedb/drivers` or `snowflakedb/snowflake-connector-python`. Inspecting closed external PRs (`#1404`, `#1396`, `#1380`, `#1377`, `#1376`, `#1360`, `#1358`) confirms the exact Copybara intake process: PRs are never merged via the GitHub merge button on `snowflakedb/drivers`; maintainers review them, import them into `snowflake-eng/drivers`, merge internally, and close the mirror PR once replayed to `main`. Sensitive packaging/infrastructure changes (such as `#1358`) may be declined for external import and handled in-house.",
+        "queries": [
+          "github-authenticated search_pull_requests snowflakedb/drivers query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests snowflakedb/drivers query='aarch64 OR arm64 OR wheel OR manylinux'",
+          "github-authenticated list_pull_requests snowflakedb/drivers state=all perPage=50",
+          "github-authenticated search_pull_requests snowflakedb/snowflake-connector-python query='riscv OR riscv64 OR rv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero PRs mention `riscv`, `riscv64`, or `rv64`. All merged external PRs show `state: closed, merged: false` because maintainers import them into `snowflake-eng/drivers` via Copybara and close the mirror PR after replay.",
+            "url": "https://github.com/snowflakedb/drivers/pulls"
+          },
+          {
+            "finding": "External Python PR reviewed by `@sfc-gh-mhofman`, imported internally, merged as `47c2780b`, and closed with a link to the mirrored commit.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1404"
+          },
+          {
+            "finding": "External PR imported internally via Copybara (`Import mirror PR #1396`), replayed to `main` as `aa1e7d3`, and closed by `@sfc-gh-jszczerbinski`.",
+            "url": "https://github.com/snowflakedb/drivers/pull/1396"
+          },
+          {
+            "finding": "External Python FIPS packaging PR closed by `@sfc-gh-pfus` with comment 'Will be handled in-house by our team.'",
+            "url": "https://github.com/snowflakedb/drivers/pull/1358"
+          },
+          {
+            "finding": "Zero PRs mention `riscv`, `riscv64`, or `rv64` in the legacy repository.",
+            "url": "https://github.com/snowflakedb/snowflake-connector-python/pulls"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Snowflake's official developer documentation and client support policy pages on `docs.snowflake.com`."
+        },
+        "findings": "Snowflake's official website and documentation portal (`docs.snowflake.com`) cover the Universal Core and `snowflake-connector-python` 5.x installation and OS support policy, with no mention of `riscv64` support or roadmap.",
+        "queries": [
+          "fetch_content https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-install",
+          "fetch_content https://docs.snowflake.com/en/developer-guide/universal-core/universal-core",
+          "fetch_content https://docs.snowflake.com/en/release-notes/requirements"
+        ],
+        "sources": [
+          {
+            "finding": "Official Snowflake client versions and support policy page lists Universal Core GA drivers (Python, ODBC 4.x, JDBC 5.x) with no RISC-V platform tier.",
+            "url": "https://docs.snowflake.com/en/release-notes/requirements"
+          },
+          {
+            "finding": "Official installation page directs users to PyPI `snowflake-connector-python` and `snowflakedb/drivers`.",
+            "url": "https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-install"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`snowflakedb/drivers` is the public Copybara mirror of Snowflake's internal `snowflake-eng/drivers` monorepo, which builds and tests the Universal Core drivers (`sf_core` in Rust plus language wrappers including `snowflake-connector-python` 5.x). Prior versions up to `4.8.1` lived in `snowflakedb/snowflake-connector-python`, which PyPI no longer points to.\n\nNo upstream `riscv64` issues, PRs, or CI jobs exist in either `snowflakedb/drivers` or `snowflakedb/snowflake-connector-python`. PyPI `snowflake-connector-python` `5.4.0` ships 37 wheels across `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_14_x86_64`/`macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, and `win_arm64` (CPython `3.11` through `3.15t`, with `win_arm64` on `3.11`/`3.12`), plus the sdist, and zero `riscv64` wheels.\n\nResearch into how a contribution reaches the internal release pipeline shows that external PRs on `snowflakedb/drivers` are reviewed by `@snowflakedb/snow-drivers-warsaw`, imported internally via Copybara (`ok-to-import` label), validated on internal CI, and replayed back to `main` (`close-imported-pr.yml`). While `.github/workflows/_build-python-wheels.yml` builds the candidate Python wheels, `ci/fips/README.md` and the `snowflake-connector-python/5.4.0` GitHub release (`jenkins-snowflake-github-app-prod[bot]`) confirm that internal Snowflake Jenkins publishes those candidate wheels to PyPI from a Copybara-excluded release pipeline. Because an external PR cannot update the private Jenkins publisher, adding native `ubuntu-24.04-riscv` would require installing a third-party GitHub App on private `snowflake-eng/drivers` in the release build path, and key runtime/test dependencies (`cryptography>=46.0.5`, `numpy`, `gevent`, `brotli`, `zstandard`, `pyarrow`, `pandas`) still lack public PyPI `riscv64` wheels, this contribution is parked for human decision and maintainer outreach.",
+    "tracking_issue_description_digest": "0bc373940538b34547a899f0365853c938141dca7df71b76e26e1a0a772f7e17"
+  },
+  "digests": {
+    "artifact": "sha256:22258fb3989bbb443c2a6ba9a47b5096885a9f3b1e546138a63da5233b571137"
+  },
+  "evidence_id": "plan-snowflakedb--drivers--668-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research for snowflakedb/drivers (snowflake-connector-python 5.4.0) and recommended parking. External PRs are imported via Copybara into private snowflake-eng/drivers, where _build-python-wheels.yml builds candidate wheels and a private, Copybara-excluded Snowflake Jenkins pipeline (jenkins-snowflake-github-app-prod[bot]) publishes them to PyPI. Adding riscv64 requires maintainer alignment on updating private Jenkins, installing the third-party ubuntu-24.04-riscv GitHub App on snowflake-eng/drivers in the release path, and handling runtime/test dependencies (cryptography>=46.0.5, numpy, gevent, brotli, zstandard, pyarrow, pandas) that lack public PyPI riscv64 wheels."
+}

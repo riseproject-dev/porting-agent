@@ -1,0 +1,1006 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "apache--arrow/652",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "apache/infrastructure-actions/stash/restore",
+              "sha": "05004b32a492c4c39567cd8aea55ed9c27388d19"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "apache/infrastructure-actions/stash/save",
+              "sha": "05004b32a492c4c39567cd8aea55ed9c27388d19"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cpp.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "archery docker run"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": "dev/tasks/python-wheels/github.linux.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "archery docker run (vcpkg + manylinux/musllinux images)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "apache/infrastructure-actions/stash/restore",
+              "sha": "05004b32a492c4c39567cd8aea55ed9c27388d19"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "apache/infrastructure-actions/stash/save",
+              "sha": "05004b32a492c4c39567cd8aea55ed9c27388d19"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "archery docker run (conda-python)"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "gh CLI"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "GH-56047: [C++][Parquet] Batch index decoding for dictionary-encoded fixed-length byte arrays (#56048)",
+          "GH-50899: [CI][C++] Use OIDC instead of ACCESS_KEY and SECRET_KEY for sccache's s3 creds (#51028)",
+          "GH-48172: [Python] Add cp315 to build (#48191)",
+          "GH-50991: [CI] Enable sccache just like ccache on Docker-based builds (#50992)"
+        ],
+        "observations": "Apache Arrow squash-merges every PR onto `main` using the PR title (with `(#PR)` appended) and the filled PR template body as the commit message. Titles strictly start with `GH-<id>:` (130/150) or `MINOR:` (20/150) followed by one or more bracketed component tags (`[C++]`, `[CI]`, `[Python][Packaging]`) and an imperative capitalized summary with no trailing period. `Signed-off-by:` (61/150) and `Co-authored-by:` (43/150) appear opportunistically but are not required.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": true,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "GH-<id>: [CI]",
+            "GH-<id>: [C++]",
+            "GH-<id>: [Python][Packaging]",
+            "MINOR: [CI]"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "HEAD~150..ece7b3bcbeac1660154e9afc3865026f3ea27018 (non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 150 non-merge commits on `main`: 130/150 use `GH-<id>: [<Component>] ...`, 20/150 use `MINOR: [<Component>] ...`, 0/150 end with a period, 144/150 capitalize the first word after component tags, 61/150 include `Signed-off-by:` (optional), and PRs are squash-merged.",
+            "url": "https://github.com/apache/arrow/commits/ece7b3bcbeac1660154e9afc3865026f3ea27018"
+          }
+        ],
+        "title_lengths": {
+          "max": 139,
+          "median": 79,
+          "p90": 102
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Primary contribution guide requiring a GitHub issue for every non-minor PR, `GH-<id>: [<Component>] <summary>` PR titles (`MINOR:` only for <= 2 doc files), and `dev@arrow.apache.org` discussion for major proposals.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/CONTRIBUTING.md"
+          },
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "GitHub-surfaced guide summarizing issue creation, small single-purpose PRs against `main`, and unit test requirements.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Open or link an existing GitHub issue in `apache/arrow` before submitting any non-minor PR.",
+          "Prefix PR titles with `GH-<id>: [<Component>] <summary>` (enforced by bot; `MINOR:` is only for trivial documentation fixes).",
+          "Discuss significant new features or infrastructure changes (such as org-level self-hosted runners) publicly on `dev@arrow.apache.org`.",
+          "Keep patches small and single-purpose; PRs are squash-merged automatically onto `main`.",
+          "Include Apache License 2.0 headers on all newly created source, CMake, shell, and YAML files.",
+          "Ensure unit tests pass and add tests for new functionality."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "docs/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/source/developers/overview.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Requires an upstream GitHub issue before opening a non-minor PR, PR title prefix `GH-<id>: [<Component>] <summary>`, and mailing-list discussion on `dev@arrow.apache.org` for major features or infrastructure changes.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Reiterates small single-purpose patches, GitHub issue first, PR against `main`, passing unit tests, and adding new unit tests.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents rebase workflow and confirms Arrow squash-merges PRs automatically on merge.",
+            "url": "https://arrow.apache.org/docs/developers/overview.html"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/pull_request_template.md` with four required sections (`Rationale for this change`, `What changes are included in this PR?`, `Are these changes tested?`, `Are there any user-facing changes?`), breaking-change / critical-fix callouts, and an issue link footer.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Remove instructional preamble lines before opening the PR",
+              "Fill in GitHub Issue reference (Closes vs Refs for partial fix)",
+              "Remove breaking-change and Critical Fix callouts when not applicable"
+            ],
+            "content": "### Rationale for this change\n\n### What changes are included in this PR?\n\n### Are these changes tested?\n\n### Are there any user-facing changes?\n\n**This PR includes breaking changes to public APIs.** (Remove if not applicable.)\n\n**This PR contains a \"Critical Fix\".** (Remove if not applicable.)\n\n* GitHub Issue: (filled in automatically from the PR title; change \"Closes\" to \"Refs\" for a partial fix)",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "### Rationale for this change",
+              "### What changes are included in this PR?",
+              "### Are these changes tested?",
+              "### Are there any user-facing changes?"
+            ],
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Establish a passing, reasonably fast Docker-based C++ `riscv64` CI job (`archery docker`) before adding `riscv64` Python wheels (`@pitrou` in `#49556`).",
+          "Obtain ASF INFRA approval before referencing the `rise-risc-v-runners` GitHub App (`ubuntu-24.04-riscv`) in `apache/arrow` or `ursacomputing/crossbow` workflows (`@raulcd` in `#49556`).",
+          "Keep wheel matrix additions synchronized with `dev/tasks/tasks.yml`, `compose.yaml`, `ci/vcpkg/`, and `dev/release/verify-release-candidate.sh` (`@raulcd` in `#48191`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@assignUser",
+              "@jonkeane",
+              "@kou",
+              "@raulcd"
+            ],
+            "path": ".github/workflows/cpp.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires Docker-based C++ CI via `archery docker` and `compose.yaml`, reasonable build times well under 4 hours, and passing C++ unit tests before considering Python wheel builds.",
+                "login": "pitrou",
+                "review_urls": [
+                  "https://github.com/apache/arrow/pull/49556#issuecomment-4093466969",
+                  "https://github.com/apache/arrow/pull/56225#pullrequestreview-6335520995"
+                ],
+                "role": "PMC Chair and C++ maintainer"
+              },
+              {
+                "expectations": "Checks Docker/Archery configuration cleanliness, runner version updates, and minimal impact on existing CI jobs.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow/pull/55427#pullrequestreview-5820467551",
+                  "https://github.com/apache/arrow/pull/50125#pullrequestreview-4463764450"
+                ],
+                "role": "PMC member and CI maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@assignUser",
+              "@jonkeane",
+              "@kou",
+              "@raulcd"
+            ],
+            "path": "dev/tasks/python-wheels/github.linux.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires ASF INFRA approval for any org-level third-party runner GitHub App, plus matching updates to release-candidate verification scripts and Crossbow task definitions.",
+                "login": "raulcd",
+                "review_urls": [
+                  "https://github.com/apache/arrow/pull/49556#pullrequestreview-3976067240",
+                  "https://github.com/apache/arrow/pull/48191#pullrequestreview-4961474607"
+                ],
+                "role": "Release Manager and Packaging maintainer"
+              },
+              {
+                "expectations": "Reviews Crossbow workflow templates, sccache/vcpkg integration, and multi-arch Docker configurations.",
+                "login": "kou",
+                "review_urls": [
+                  "https://github.com/apache/arrow/pull/51028#pullrequestreview-5124514287"
+                ],
+                "role": "PMC member and Packaging maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "recent PR reviews on .github/workflows/cpp.yml (#56225, #55427)",
+          "recent PR reviews on dev/tasks/python-wheels/github.linux.yml (#51028, #48191, #50125)",
+          "RISC-V PR reviews (#49556, #51340, #50799, #13902)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `@assignUser`, `@jonkeane`, `@kou`, `@raulcd` for `/.github/`, `/ci/`, `/dev/`, `compose.yaml`; `@pitrou` for `/dev/archery/` and `/python/pyarrow/src/`; `@AlenkaF`, `@raulcd`, `@rok` for `/python/`.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@pitrou` and `@raulcd` reviewed the `riscv64` wheel/CI proposal, setting the concrete prerequisites of Docker-based C++ CI first, reasonable build duration, and ASF INFRA approval for org runners.",
+            "url": "https://github.com/apache/arrow/pull/49556"
+          },
+          {
+            "finding": "`@raulcd` and `@rok` reviewed wheel matrix additions in `dev/tasks/tasks.yml` and `dev/tasks/python-wheels/github.linux.yml`.",
+            "url": "https://github.com/apache/arrow/pull/48191"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "apache--arrow/652",
+    "dependency_graph": {
+      "assessment": "`pyarrow` has zero runtime Python dependencies in the graph and 492 direct reverse dependents, making it a high-impact leaf package for the Python data and ML ecosystem.\n\nThe `project_graph_query` index currently reaches `pyarrow` `26.0.1` (upstream released `27.0.0` on 2026-12-21) and confirms `requiresPython >=3.11` with zero `directlyDependsOn` / `hasDependency` edges, matching `python/pyproject.toml` which declares no runtime `dependencies`. However, `python/pyproject.toml` declares critical build-time and test-time dependencies not represented as runtime edges in the graph:\n\n- **Build-system requires:** `scikit-build-core >= 1.0` (pure Python `py3-none-any` on PyPI), `setuptools_scm[toml] >= 8` (pure Python `py3-none-any` on PyPI), `cython >= 3.1` (sdist fallback on PyPI; 6 `riscv64` wheels on RISE index), `numpy >= 2.0` (no public PyPI `riscv64` wheel; 78 `riscv64` wheels on RISE index up to `2.4.3` for `cp312`-`cp314t` manylinux and musllinux), and `libcst >= 1.8.6` / `>= 1.9.0` for `3.15` (Rust extension; 9 `riscv64` wheels on RISE index up to `1.9.0`).\n- **Test dependency group:** `pytest` and `pytz` (pure Python on PyPI), `hypothesis` (72 `riscv64` wheels on RISE index including `abi3` and `cp312`-`cp314`), `cffi` (no public PyPI `riscv64` wheel; 50 `riscv64` wheels on RISE index up to `2.1.1` including `cp315`/`cp315t`), and `pandas` (no public PyPI `riscv64` wheel; 43 `riscv64` wheels on RISE index up to `3.1.0` for `cp311`-`cp314`).\n- **Native C++ dependencies:** Arrow C++ depends on CMake >= 3.25, Ninja, Boost, `xsimd`, Abseil, OpenSSL, zlib, zstd, LZ4, Snappy, Brotli, re2, utf8proc, Thrift, Protobuf, gRPC, mimalloc, and optionally LLVM (Gandiva). Upstream wheels build these via vcpkg (which lacks prebuilt `riscv64` tool binaries and requires `VCPKG_FORCE_SYSTEM_BINARIES=1` plus `riscv64` triplets), whereas the RISE downstream recipe builds them with `ARROW_DEPENDENCY_SOURCE=BUNDLED`.",
+      "canonical_project": "pyarrow",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pyarrow/26.0.1> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:packageName ?depName } } LIMIT 50",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pyarrow> . }",
+        "reverse_dependencies_sample_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pyarrow> . OPTIONAL { ?rev core:packageName ?revName } } LIMIT 30"
+      },
+      "result": {
+        "binary_wheels_in_graph_26_0_1": [
+          "manylinux_2_28_x86_64",
+          "manylinux_2_28_aarch64",
+          "musllinux_1_2_x86_64",
+          "musllinux_1_2_aarch64",
+          "macosx_12_0_x86_64",
+          "macosx_12_0_arm64",
+          "win_amd64"
+        ],
+        "direct_runtime_dependencies": [],
+        "latest_indexed_version": "26.0.1",
+        "reverse_dependents_count": 492,
+        "reverse_dependents_sample": [
+          "datasets",
+          "ibis-framework",
+          "torchtitan",
+          "grain",
+          "chdb",
+          "boxmot",
+          "foxglove-sdk",
+          "Pint-Pandas",
+          "spatialdata-io",
+          "FLAML",
+          "dbt-glue",
+          "langflow-base",
+          "quixstreams"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://pypi.org/pypi/pyarrow/27.0.0/json",
+        "https://pypi.riseproject.dev/simple/pyarrow/",
+        "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/ci/scripts/install_minio.sh",
+        "https://github.com/apache/arrow/pull/49556"
+      ],
+      "revision": "995befe07663d74f4830e9220c355fcbf2cc4913",
+      "riscv64_status": "Downstream-only (`orange`): scalar C++ builds on `riscv64` and is packaged by Debian/Arch/Alpine, while upstream has no `riscv64` CI or PyPI wheels.\n\nCross-checking the 2026-12-04 report against 2026-12-22 upstream state confirms all core findings and resolves two items that were pending or unverified in the report: upstream released `27.0.0` (still without `riscv64` wheels), `ci/scripts/install_minio.sh` is now fixed on `main` for unknown architectures, and the RISE index directly hosts `pyarrow` `16.1.0`, `25.0.1`, and `26.0.0` `manylinux_2_39_riscv64` wheels.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/apache-arrow.md",
+      "used_findings": {
+        "dependencies": "Used the C++ dependency inventory (CMake >= 3.25, GCC >= 12 / C++20, `xsimd`, Boost, Abseil, LLVM, mimalloc, compression and RPC libraries) and noted open upstream risks such as `xtensor-stack/xsimd#1275` for RVV and `abseil/abseil-cpp#2002`.",
+        "prior_work_and_blockers": "Used the complete port timeline (`#17667`, `#32706`, `#13902`, `#34647`, `#49555`, `#49556`, `#50862`, `#50799`, `#51334`, `#51340`, `#51493`, `#55573`, `#55744`) and the exact blockers on `#49556` (`@pitrou`'s C++ CI prerequisite and 4 h build concern, `@raulcd`'s ASF INFRA runner-app question, the 59-binary test crash, and `@luhenry`'s hardware-wait note).",
+        "support_status": "Confirmed `SetupCxxFlags.cmake` is the sole in-tree `riscv64` recognition (`ARROW_CPU_FLAG \"riscv64\"`), with scalar compute kernels, working Gandiva JIT since `#50799`, zero upstream `riscv64` CI workflows, and distro packages in Debian sid/forky, Arch Linux RISC-V, Alpine, and Gentoo."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Apache Arrow (`pyarrow` 27.0.0) is a C++20/Python columnar library whose PyPI wheels ship for amd64 and arm64 but not `riscv64`.",
+      "Upstream C++ builds on `riscv64` (`SetupCxxFlags.cmake`), and Gandiva JIT (`#50799`), bpacking (`#51493`), and quantile (`#55744`) fixes are merged.",
+      "Open draft `#49556` (for `#49555`) is stalled on ASF INFRA runner-app approval, slow ~4 h native builds, and all 59 C++ test binaries crashing.",
+      "Decision: `park` because an automated PR cannot land until ASF INFRA approves RISE runners, faster hardware arrives, and C++ CI passes.",
+      "The RISE index already serves `pyarrow` `manylinux_2_39_riscv64` wheels up to `26.0.0`; restart with C++ CI first once infra is ready."
+    ],
+    "history": [
+      {
+        "decision": "Merged 2022-08-17 (for issue `#32706` / `ARROW-17440`): added `riscv64` recognition to `cpp/cmake_modules/SetupCxxFlags.cmake` so Arrow C++ compiles natively on `riscv64` instead of failing with `Unknown system processor`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/apache/arrow/pull/13902#pullrequestreview-1075292421",
+          "https://github.com/apache/arrow/pull/13902#pullrequestreview-1075233986"
+        ],
+        "reviewers": [
+          "@pitrou",
+          "@cyb70289"
+        ],
+        "url": "https://github.com/apache/arrow/pull/13902"
+      },
+      {
+        "decision": "Merged 2023-03-22 (for issue `#34629`): fixed Go `transpose_ints` build on `riscv64-freebsd`.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/apache/arrow/pull/34647"
+      },
+      {
+        "decision": "Open draft PR by `@gounthar` (for `#49555`, opened 2026-03-19) proposing `riscv64` manylinux wheel builds and vcpkg triplets. Stalled because `@pitrou` asked for a Docker-based C++ CI job first and questioned ongoing maintenance and the ~4 h native build time, `@raulcd` flagged ASF INFRA approval for `rise-risc-v-runners` on the `apache` org, all 59 C++ test binaries crashed in ~2 s inside the Docker run on `ubuntu-24.04-riscv`, and `@luhenry` stated it is not expected to merge on current runner hardware.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/apache/arrow/pull/49556#pullrequestreview-3976067240",
+          "https://github.com/apache/arrow/pull/49556#issuecomment-4090904410",
+          "https://github.com/apache/arrow/pull/49556#issuecomment-4093187200",
+          "https://github.com/apache/arrow/pull/49556#issuecomment-4108643851",
+          "https://github.com/apache/arrow/pull/49556#issuecomment-4222824331"
+        ],
+        "reviewers": [
+          "@pitrou",
+          "@raulcd"
+        ],
+        "url": "https://github.com/apache/arrow/pull/49556"
+      },
+      {
+        "decision": "Merged 2026-08-15 (for issue `#50862`): fixed Gandiva LLVM JIT `R_RISCV_HI20` relocation error on `riscv64` by selecting the PIC relocation model.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/apache/arrow/pull/50799#pullrequestreview-4899899236",
+          "https://github.com/apache/arrow/pull/50799#pullrequestreview-4944795295"
+        ],
+        "reviewers": [
+          "@uros-b",
+          "@kou"
+        ],
+        "url": "https://github.com/apache/arrow/pull/50799"
+      },
+      {
+        "decision": "Open PR by `@zhanchangbao-sanechips` (for `#51334`, opened 2026-09-15) adding RISC-V Vector (RVV) support and dynamic dispatch. `@pitrou` reviewed positively (\"Looks mostly good to me now, a couple suggestions\") with minor open requests on compile-time vector-size options and macro naming.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/apache/arrow/pull/51340#pullrequestreview-5664878548",
+          "https://github.com/apache/arrow/pull/51340#pullrequestreview-5700699428"
+        ],
+        "reviewers": [
+          "@pitrou"
+        ],
+        "url": "https://github.com/apache/arrow/pull/51340"
+      },
+      {
+        "decision": "Merged 2026-09-29 (for issue `#51492`): fixed bit-packing left shift by full lane width undefined behavior affecting LoongArch and RISC-V vector paths.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/apache/arrow/pull/51493"
+      },
+      {
+        "decision": "Merged 2026-11-24 (for issue `#12681`): allowed 1 ULP tolerance in quantile tests, explicitly citing RISC-V floating-point rounding differences.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/apache/arrow/pull/55744#pullrequestreview-6032217216",
+          "https://github.com/apache/arrow/pull/55744#pullrequestreview-6032441011",
+          "https://github.com/apache/arrow/pull/55744#pullrequestreview-6040252854"
+        ],
+        "reviewers": [
+          "@cyb70289",
+          "@lidavidm",
+          "@Cryolitia",
+          "@pitrou"
+        ],
+        "url": "https://github.com/apache/arrow/pull/55744"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Antoine Pitrou (`@pitrou`)",
+        "role": "Apache Arrow PMC Chair, C++ and Python core maintainer (`CODEOWNERS` for `/dev/archery/`, `/python/pyarrow/src/`, `/cpp/src/parquet`); requested Docker-based C++ `riscv64` CI first before wheels in `#49556`.",
+        "sources": [
+          "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS",
+          "https://github.com/apache/arrow/pull/49556#issuecomment-4093187200",
+          "https://github.com/apache/arrow/pull/51340#pullrequestreview-5664878548"
+        ]
+      },
+      {
+        "name": "Raul Cumplido (`@raulcd`)",
+        "role": "Apache Arrow Release Manager and CI/Packaging/Python maintainer (`CODEOWNERS` for `/.github/`, `/ci/`, `/dev/`, `compose.yaml`, `/python/`); flagged ASF INFRA approval for `rise-risc-v-runners` in `#49556`.",
+        "sources": [
+          "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS",
+          "https://github.com/apache/arrow/pull/49556#pullrequestreview-3976067240",
+          "https://github.com/apache/arrow/pull/48191#pullrequestreview-4961384127"
+        ]
+      },
+      {
+        "name": "Sutou Kouhei (`@kou`)",
+        "role": "Apache Arrow PMC member and CI/Release/Packaging/C++ maintainer (`CODEOWNERS` for `/.github/`, `/ci/`, `/dev/`, `compose.yaml`); reviews Crossbow wheel CI and C++ fixes.",
+        "sources": [
+          "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS",
+          "https://github.com/apache/arrow/pull/51028#pullrequestreview-5124514287",
+          "https://github.com/apache/arrow/pull/50799#pullrequestreview-4944795295"
+        ]
+      },
+      {
+        "name": "Alenka Frim (`@AlenkaF`)",
+        "role": "Apache Arrow Python maintainer (`CODEOWNERS` for `/python/`).",
+        "sources": [
+          "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Rok Mihevc (`@rok`)",
+        "role": "Apache Arrow Python and packaging reviewer (`CODEOWNERS` for `/python/`).",
+        "sources": [
+          "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS",
+          "https://github.com/apache/arrow/pull/48191#pullrequestreview-4961721713"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Arrow C++20 is built with CMake (>= 3.25) and Ninja (`cpp/CMakeLists.txt`), and tested via CTest (`ctest`). `pyarrow` is built from `python/` with `scikit-build-core`, Cython >= 3.1, NumPy >= 2.0, `libcst`, and `setuptools_scm`, and tested via `pytest --pyargs pyarrow`.\n\nIn upstream CI, `.github/workflows/cpp.yml` builds and runs C++ tests inside Docker via `archery docker run ubuntu-cpp` (and `conda-cpp`, `ubuntu-cpp-sanitizer`) on native runners (`ubuntu-latest` for amd64, `ubuntu-24.04-arm` for arm64). `.github/workflows/python.yml` runs conda-based Python CI on `ubuntu-latest` (amd64) and macOS arm64. Release wheels are Crossbow tasks in `dev/tasks/tasks.yml` rendered from `dev/tasks/python-wheels/github.linux.yml` and executed in `ursacomputing/crossbow` using `archery docker run python-wheel-{manylinux,musllinux}-...` followed by import, unittest, and RC-verification containers.",
+      "build_systems": [
+        "cmake",
+        "ninja",
+        "scikit-build-core",
+        "vcpkg",
+        "archery/docker-compose"
+      ],
+      "languages": [
+        "C++",
+        "Python",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "`pyarrow` `27.0.0` (latest on PyPI) publishes `manylinux_2_28_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, `macosx_12_0_{x86_64,arm64}`, and `win_amd64` wheels for `cp311`-`cp315t` plus sdist; zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "pyarrow",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pyarrow/"
+        },
+        {
+          "evidence": "GitHub releases publish source tarballs and Linux distro packages for amd64/arm64 (via `package_linux.yml` and `release.yml`); no `riscv64` release assets.",
+          "kind": "github_release",
+          "name": "apache/arrow",
+          "riscv64": "absent",
+          "url": "https://github.com/apache/arrow/releases/tag/apache-arrow-27.0.0"
+        },
+        {
+          "evidence": "Publishes downstream `manylinux_2_39_riscv64` wheels for `16.1.0` (`cp312`), `25.0.1` (`cp312`-`cp314t`), and `26.0.0` (`cp312`-`cp314t`); `26.0.1` and `27.0.0` not yet built.",
+          "kind": "other",
+          "name": "RISE Python wheel index (pyarrow)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pyarrow/"
+        },
+        {
+          "evidence": "Debian sid and forky build `apache-arrow` natively on `riscv64` (`libarrow-dev 26.0.1-1` Installed); Arch Linux RISC-V, Alpine, and Gentoo (`~riscv`) also ship packages.",
+          "kind": "distribution_package",
+          "name": "Debian sid/forky (apache-arrow / libarrow-dev)",
+          "riscv64": "published",
+          "url": "https://buildd.debian.org/status/package.php?p=apache-arrow&suite=sid"
+        }
+      ],
+      "riscv64_toolchain": "Arrow C++ requires a C++20 compiler (GCC >= 12) and CMake >= 3.25; Ubuntu 24.04 on `riscv64` provides GCC 13/14 and Clang 18, and `quay.io/pypa/manylinux_2_39_riscv64` provides a modern GCC devtoolset and CPython 3.11-3.15.\n\n`cpp/cmake_modules/SetupCxxFlags.cmake` recognizes `CMAKE_SYSTEM_PROCESSOR=riscv64` (`ARROW_CPU_FLAG \"riscv64\"`) with scalar `rv64gc` code (`ARROW_SIMD_LEVEL=NONE`; RVV dispatch is pending in `#51340`). However, upstream wheel builds use vcpkg, which lacks prebuilt `riscv64` host tool binaries (`VCPKG_FORCE_SYSTEM_BINARIES=1` and custom `riscv64` triplets are required), and CMake 4 inside `manylinux_2_39_riscv64` requires `CMAKE_POLICY_VERSION_MINIMUM=3.5` when building bundled ExternalProject dependencies."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Coordinate with ASF INFRA and `@raulcd` on approving the `rise-risc-v-runners` GitHub App for `apache/arrow` (and `ursacomputing/crossbow` for wheel builds).",
+        "Deploy the 2-3x faster generation of `ubuntu-24.04-riscv` runners as noted by `@luhenry` in `#49556`.",
+        "Root-cause the 59-binary C++ test crash inside `archery docker run ubuntu-cpp` on `riscv64` hardware and measure trimmed C++ build time.",
+        "Once infrastructure and C++ tests are ready, restart this contribution (Option A: C++ Docker CI first per `@pitrou`, then Option B: Crossbow wheels) or resume `#49556`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Docker-based C++ CI (`.github/workflows/cpp.yml` + `compose.yaml`) is `@pitrou`'s prerequisite before wheels. Wheel builds additionally require `manylinux_2_39_riscv64` / `musllinux_1_2_riscv64` service definitions in `compose.yaml`, Dockerfile adjustments (including `VCPKG_FORCE_SYSTEM_BINARIES=1` and RISE index propagation for `numpy`/`libcst`), and `riscv64` vcpkg triplets.",
+          "paths": [
+            ".github/workflows/cpp.yml",
+            "compose.yaml",
+            "ci/docker/ubuntu-24.04-cpp.dockerfile",
+            "ci/docker/python-wheel-manylinux.dockerfile",
+            "ci/docker/python-wheel-musllinux.dockerfile",
+            "ci/vcpkg/riscv64-linux-static-debug.cmake",
+            "ci/vcpkg/riscv64-linux-static-release.cmake"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "C++ unit tests run inside `archery docker run ubuntu-cpp` (currently crashing across all 59 binaries on `ubuntu-24.04-riscv` in `#49556` and requiring root-cause diagnosis). Wheel test containers need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` for `numpy`, `hypothesis`, `cffi`, and `pandas` until public PyPI ships `riscv64` wheels.",
+          "paths": [
+            ".github/workflows/cpp.yml",
+            "compose.yaml",
+            "ci/docker/python-wheel-manylinux-test.dockerfile",
+            "ci/docker/python-free-threaded-wheel-manylinux-test-unittests.dockerfile",
+            "ci/docker/python-wheel-musllinux-test.dockerfile",
+            "ci/docker/python-free-threaded-wheel-musllinux-test-unittests.dockerfile"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Release wheels are generated from `dev/tasks/tasks.yml` and `dev/tasks/python-wheels/github.linux.yml` and executed via Crossbow in `ursacomputing/crossbow`; `dev/release/verify-release-candidate.sh` (line 865) defaults Linux wheel tags to `manylinux_2_28_${arch}` and would need `manylinux_2_39_riscv64` handling for `riscv64`.",
+          "paths": [
+            "dev/tasks/tasks.yml",
+            "dev/tasks/python-wheels/github.linux.yml",
+            "dev/release/verify-release-candidate.sh"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`python/pyproject.toml` uses `scikit-build-core` and has no hardcoded architecture list; it requires no `riscv64`-specific change unless build-dependency constraints or platform metadata need adjustment.",
+          "paths": [
+            "python/pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "No documentation changes are required; `docs/source/status.rst` and `docs/source/developers/cpp/building.rst` contain no platform tier matrix or per-architecture wheel list.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`cpp/cmake_modules/SetupCxxFlags.cmake` already recognizes `riscv64` (`#13902`), and Gandiva JIT (`#50799`), bpacking (`#51493`), and quantile (`#55744`) fixes are merged on `main`. Native source changes are only needed if root-causing the 59-binary C++ test crash from `#49556` uncovers an architecture bug; optional RVV vector dispatch is already tracked separately in `#51340` and `#55573`.",
+          "paths": [
+            "cpp/cmake_modules/SetupCxxFlags.cmake"
+          ]
+        }
+      ],
+      "rationale": "Parking this contribution is required because every path to landing official `riscv64` CI or `pyarrow` wheels in `apache/arrow` is currently blocked by upstream organizational, hardware, and maintainer prerequisites already recorded in open draft PR `#49556` (linked to `#49555`).\n\n### Release coverage and downstream status\n\n- **PyPI (`pyarrow` `27.0.0`):** Ships `manylinux_2_28_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, `macosx_12_0_{x86_64,arm64}`, and `win_amd64` wheels across CPython 3.11-3.15 (including `cp314t` and `cp315t`), plus sdist. Zero `riscv64` wheels exist on PyPI, so `close` is not applicable.\n- **RISE index (`https://pypi.riseproject.dev/simple/pyarrow/`):** Already serves `manylinux_2_39_riscv64` wheels for `16.1.0` (`cp312`), `25.0.1` (`cp312`-`cp314t`), and `26.0.0` (`cp312`-`cp314t`), built via `riseproject-dev/python-wheels` with `ARROW_DEPENDENCY_SOURCE=BUNDLED`.\n\n### Build system, dependencies, and RISE index requirements\n\n- Arrow C++20 (CMake >= 3.25, Ninja) builds natively on `riscv64` (`SetupCxxFlags.cmake` sets `ARROW_CPU_FLAG \"riscv64\"`), and scalar correctness fixes (`#13902`, `#50799`, `#51493`, `#55744`) are already merged on `main`.\n- Upstream wheel builds use vcpkg with GitHub NuGet caching (`ci/vcpkg/`), which lacks prebuilt `riscv64` host tools (`VCPKG_FORCE_SYSTEM_BINARIES=1` and `riscv64-linux-static-{debug,release}.cmake` triplets are required) and has no `riscv64` binary cache.\n- For Python build/test dependencies on `riscv64`: `scikit-build-core`, `setuptools_scm`, `pytest`, and `pytz` have pure-Python wheels on public PyPI; `numpy`, `libcst`, `hypothesis`, `cffi`, and `pandas` lack compatible public-PyPI `riscv64` wheels across the matrix and require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in the wheel build and test container environments (`compose.yaml` / `ci/docker/python-wheel-*.dockerfile`).\n\n### Release graph, architecture precedent, and fork guards\n\n- **Topology:** Native runner per architecture (`ubuntu-latest` for `amd64`, `ubuntu-24.04-arm` for `arm64`) in `.github/workflows/cpp.yml`, `cpp_extra.yml`, `package_linux.yml`, `verify_rc.yml`, and `dev/tasks/python-wheels/github.linux.yml`. QEMU on `ubuntu-latest` is infeasible (10-15x slower than a 1.2-4 h native build exceeds GitHub's 6 h limit, and `cp314t`/`cp315t` crash under QEMU user-mode).\n- **Release graph:** Wheels are not built by `.github/workflows/` directly; `dev/tasks/tasks.yml` renders `dev/tasks/python-wheels/github.linux.yml` via Crossbow and executes jobs in `ursacomputing/crossbow`, uploading to GitHub Releases and Scientific Python nightlies before release promotion.\n- **Fork guards:** `github.repository == 'apache/arrow'` only guards scheduled triggers and `archery docker push`, so fork PR CI runs normally when runners are available.\n\n### Why automated development cannot proceed now\n\n1. **ASF INFRA runner-app gate:** `@raulcd` flagged in `#49556` that installing `rise-risc-v-runners` on the `apache` org requires ASF INFRA review (org-level `Self-hosted runners: read & write` permission); wheel builds also require runner access on `ursacomputing/crossbow`.\n2. **Maintainer sequencing and build time:** `@pitrou` asked for a regular Docker-based C++ CI job (`archery docker`) first and called the ~4 h native build \"a lot\". `@luhenry` explicitly noted `#49556` will wait for 2-3x faster runner hardware.\n3. **Unresolved 59-binary C++ test crash:** In `#49556`, all 59 C++ test binaries crashed in ~2 s each inside `archery docker run ubuntu-cpp` on `ubuntu-24.04-riscv` (root cause unconfirmed, possibly SIGILL).\n\n### Restart options for an authorized human\n\n- **Option A (Recommended first step, matching `@pitrou`):** Once faster `ubuntu-24.04-riscv` hardware is available and ASF INFRA approves the runner app (or to diagnose the crash on the fork first), restart with `admission_class: configuration_integration` (or `architecture_correctness` if C++ fixes are needed) and paths `.github/workflows/cpp.yml`, `compose.yaml`, `ci/docker/*`, `ci/scripts/*` to deliver a fast, green Docker C++ `riscv64` CI job.\n- **Option B (Wheels after C++ CI & Crossbow runner access):** Restart with `admission_class: configuration_integration` and paths `dev/tasks/tasks.yml`, `dev/tasks/python-wheels/github.linux.yml`, `compose.yaml`, `ci/docker/*`, `ci/vcpkg/*`, `dev/release/verify-release-candidate.sh` to complete `manylinux_2_39_riscv64` (and optionally `musllinux_1_2_riscv64`) wheels.",
+      "required_changes": [
+        "ASF INFRA approval and installation of `rise-risc-v-runners` on `apache` (and `ursacomputing/crossbow`).",
+        "Faster `ubuntu-24.04-riscv` runner hardware so the Docker C++ build finishes well under the 75-minute `.github/workflows/cpp.yml` timeout.",
+        "Diagnosis and fix for the 59-binary C++ test crash observed inside `archery docker run ubuntu-cpp` in `#49556`.",
+        "After C++ CI lands, Crossbow wheel plumbing (`dev/tasks/tasks.yml`, `dev/tasks/python-wheels/github.linux.yml`, `compose.yaml`, `ci/vcpkg/`, and `dev/release/verify-release-candidate.sh`) with `manylinux_2_39_riscv64`."
+      ],
+      "why": [
+        "Upstream draft `#49556` (for `#49555`) is already open and stalled on ASF INFRA approval for the `rise-risc-v-runners` GitHub App on the `apache` organization.",
+        "PMC Chair `@pitrou` requires a passing, reasonably fast Docker-based C++ `riscv64` CI job first, whereas the prior run took ~4 h and crashed all 59 C++ test binaries.",
+        "Owner `@luhenry` explicitly stated in `#49556` that merging is not expected on current runner hardware until 2-3x faster riscv64 runners are deployed.",
+        "QEMU emulation cannot substitute because Arrow's arm64 precedent is native (`ubuntu-24.04-arm`), the C++20 build already takes 1-4 h natively, and the matrix includes free-threaded CPython (`cp314t`, `cp315t`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched and read the official Apache Arrow blog index (arrow.apache.org/blog/) for release announcements and platform posts."
+        },
+        "findings": "The Apache Arrow blog (`arrow.apache.org/blog/`) covers version releases and feature highlights but contains no announcements of `riscv64` CI or wheel support.",
+        "queries": [
+          "web_search site:arrow.apache.org/blog 'riscv' OR 'riscv64' OR 'arm64'",
+          "fetch https://arrow.apache.org/blog/"
+        ],
+        "sources": [
+          {
+            "finding": "Publishes official release announcements (including Arrow 26.0.0 on 2026-10-08 and 26.0.1 on 2026-11-03, plus Java, Go, Rust, ADBC, and nanoarrow releases); no `riscv64` announcement or wheel support post exists.",
+            "url": "https://arrow.apache.org/blog/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 26 workflows in .github/workflows/, compose.yaml, dev/tasks/tasks.yml, dev/tasks/python-wheels/github.linux.yml, ci/vcpkg/, and recent commit history of wheel and C++ workflows at HEAD ece7b3bcbeac1660154e9afc3865026f3ea27018."
+        },
+        "findings": "Upstream CI has zero `riscv64` coverage across all 26 workflows, `compose.yaml`, `ci/`, and `dev/tasks/`. The architecture precedent is strictly one native runner per architecture (`ubuntu-24.04-arm` for `arm64/v8` in `.github/workflows/cpp.yml`, `cpp_extra.yml`, `package_linux.yml`, `verify_rc.yml`, and `dev/tasks/python-wheels/github.linux.yml`), with no QEMU or cross-compilation workflows. Fork guards (`github.repository == 'apache/arrow'`) only gate scheduled runs and `archery docker push`, so PR CI runs on forks, except that `ubuntu-24.04-riscv` requires the RISE runner app on the executing org. Note that `ci/scripts/install_minio.sh` has since been fixed on `main` to handle unknown architectures cleanly under `set -eu`.",
+        "queries": [
+          "local grep across fork/.github/workflows/, fork/ci/, fork/compose.yaml, fork/dev/tasks/ for riscv/arm64/aarch64/github.repository",
+          "github-authenticated list_commits on dev/tasks/python-wheels/github.linux.yml and .github/workflows/cpp.yml",
+          "read fork/.github/workflows/cpp.yml, python.yml, release.yml, dev/tasks/tasks.yml, dev/tasks/python-wheels/github.linux.yml, ci/scripts/install_minio.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Runs Docker-based C++ CI via `archery docker run` on native runners: `ubuntu-latest` for `amd64` and `ubuntu-24.04-arm` for `arm64/v8` (`ubuntu-cpp`, 75 min timeout). Uses `apache/infrastructure-actions/stash` for `.docker` volume caching and gates `archery docker push` on `github.repository == 'apache/arrow' && github.ref_name == 'main'`.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/workflows/cpp.yml"
+          },
+          {
+            "finding": "Jinja2 Crossbow template rendering one job per wheel on native runners (`ubuntu-latest` for `amd64`, `ubuntu-24.04-arm` for `arm64`), running `archery docker run python-wheel-{manylinux,musllinux}-...` with vcpkg + GitHub NuGet binary caching, followed by import/unittest containers and AlmaLinux 8 / Ubuntu 22.04 / Ubuntu 24.04 RC verification.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/dev/tasks/python-wheels/github.linux.yml"
+          },
+          {
+            "finding": "Defines Linux wheel tasks for CPython `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, and `3.15t` across `manylinux_2_28_{x86_64,aarch64}` and `musllinux_1_2_{x86_64,aarch64}` (28 Linux wheel tasks total); zero `riscv64` entries.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/dev/tasks/tasks.yml"
+          },
+          {
+            "finding": "Already guards unknown architectures safely under `set -eu` via `if [ -z \"${archs[$arch]:-}\" ]; then exit 0; fi`, resolving the `set -u` failure previously encountered in `#49556`.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/ci/scripts/install_minio.sh"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root and .github contributing guides, PR template, CODEOWNERS, and published developer overview and status documentation."
+        },
+        "findings": "Apache Arrow enforces strict PR title conventions (`GH-<id>: [<Component>] <summary>`) checked by bots, requires a linked GitHub issue for non-minor changes, squash-merges PRs automatically, and asks for major design or infrastructure proposals to be discussed publicly on `dev@arrow.apache.org`. No formal architecture support tier table exists in `docs/source/status.rst` or `docs/source/developers/cpp/building.rst`.",
+        "highlights": [
+          "Non-minor PRs require an upstream GitHub issue and title format `GH-<id>: [<Component>] <summary>`; PRs are squash-merged automatically.",
+          "`.github/CODEOWNERS` routes `/.github/`, `/ci/`, `/dev/`, and `compose.yaml` to `@assignUser`, `@jonkeane`, `@kou`, and `@raulcd`, and `/dev/archery/` to `@pitrou`.",
+          "No formal platform support tier policy is documented; major infrastructure proposals are expected on `dev@arrow.apache.org`."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.md, fork/.github/CONTRIBUTING.md, fork/.github/pull_request_template.md, fork/.github/CODEOWNERS",
+          "fetch https://arrow.apache.org/docs/developers/overview.html and https://arrow.apache.org/docs/status.html",
+          "grep fork/docs/source/ for aarch64 and manylinux_2_28"
+        ],
+        "sources": [
+          {
+            "finding": "Requires opening a GitHub issue before non-minor PRs and prefixing PR titles with `GH-<id>: [<Component>] <summary>` (or `MINOR: [<Component>] <summary>` for trivial docs fixes). Directs major proposals to the `dev@arrow.apache.org` mailing list.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Requires sections `### Rationale for this change`, `### What changes are included in this PR?`, `### Are these changes tested?`, `### Are there any user-facing changes?`, and disclosure checkboxes.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Assigns `/.github/`, `/ci/`, `/dev/`, `.env`, and `compose.yaml` to `@assignUser`, `@jonkeane`, `@kou`, and `@raulcd`; `/dev/archery/` and `/python/pyarrow/src/` to `@pitrou`; `/python/` to `@AlenkaF`, `@raulcd`, and `@rok`.",
+            "url": "https://github.com/apache/arrow/blob/ece7b3bcbeac1660154e9afc3865026f3ea27018/.github/CODEOWNERS"
+          },
+          {
+            "finding": "Documents git workflow (feature branch off fork, rebase on `upstream/main`, squash-merged automatically upstream so PR title and description become the commit message).",
+            "url": "https://arrow.apache.org/docs/developers/overview.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed project-reports/ (584 files), located and read the full apache-arrow.md report (commit 995befe07663d74f4830e9220c355fcbf2cc4913, dated 2026-12-04), and cross-checked its findings against current upstream HEAD and PyPI."
+        },
+        "findings": "The `sw-ecosystem` report (`apache-arrow.md`, 2026-12-04) was read in full and corroborated against current upstream sources (2026-12-22). Two items have advanced since the report: upstream released `apache-arrow-27.0.0` / `pyarrow 27.0.0` on 2026-12-21 (replacing 26.0.1 as latest, still without `riscv64` PyPI wheels), and `ci/scripts/install_minio.sh` on `main` now already guards unknown architectures under `set -eu` (resolving the unbound array error noted in the report). We also directly verified the RISE index `pyarrow` wheels (`16.1.0`, `25.0.1`, `26.0.0`) that the report had marked `[NEEDS VERIFICATION]`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/apache-arrow.md",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem path=project-reports/apache-arrow.md"
+        ],
+        "sources": [
+          {
+            "finding": "Rates Apache Arrow `orange` (downstream-only) as of 2026-12-04 (revision `995befe07663d74f4830e9220c355fcbf2cc4913`): confirms `SetupCxxFlags.cmake` is the only in-tree `riscv64` support, summarizes all merged and open RISC-V PRs (`#13902`, `#34647`, `#49556`, `#50799`, `#51340`, `#51493`, `#55744`), documents C++ dependencies and distro availability, and flags `#49556`'s blockers.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/apache-arrow.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched ASF Mailing List Archives (lists.apache.org) for Arrow discussions of riscv/riscv64, self-hosted runners, cross-compilation, and SIMD abstractions."
+        },
+        "findings": "Searching `lists.apache.org` for Apache Arrow shows no dedicated `dev@arrow.apache.org` approval thread for `riscv64` runners yet, confirming `@raulcd`'s note in `#49556` that ASF INFRA approval for the RISE runner GitHub App has not been completed. Prior threads also confirm Arrow's native-runner preference and lack of `pyarrow` cross-compilation support (`#47999`).",
+        "queries": [
+          "web_search site:lists.apache.org 'arrow' 'riscv' OR 'riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "`[DISC] Self-Hosted Runners for Arrow` (2023-02-16) on `dev@arrow.apache.org` discusses self-hosted runners and non-x86 architectures (e.g. s390x) under ASF GitHub Actions constraints.",
+            "url": "https://lists.apache.org/thread/fgp6rwt6fhgcck0149gcoby4qs3mqfpk"
+          },
+          {
+            "finding": "GitHub mirror thread for `#47999` (`pyarrow does not support cross-compilation`, 2025-10-30), confirming `pyarrow` wheel builds rely on native execution rather than cross-compilation.",
+            "url": "https://lists.apache.org/thread/df82bc2vwp3mpdv3fr4158ckhc2v3t0q"
+          },
+          {
+            "finding": "`[C++] Replacing xsimd with compiler autovectorization` (2022-03-29) on `dev@arrow.apache.org` documents Arrow's reliance on `xsimd` for cross-architecture SIMD abstraction.",
+            "url": "https://lists.apache.org/thread/8o7k4dt23chx3gn13rwkms38syyms489"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews and discussion threads on RISC-V PRs (#49556, #51340, #50799, #55744, #13902) and recent CI/wheel PRs (#51028, #48191, #50125, #56225, #55427)."
+        },
+        "findings": "Maintainer reviews establish clear, concrete gates: `@pitrou` requires a passing, reasonably fast Docker-based C++ CI job (`archery docker`) before adding Python wheel builds; `@raulcd` requires ASF INFRA clearance for the RISE runner GitHub App and complete release-verification updates for any wheel matrix change; and `@kou` reviews Crossbow/Docker/CI plumbing and C++ fixes.",
+        "highlights": [
+          "`@pitrou` requires a Docker-based C++ `riscv64` CI job (`archery docker`) before Python wheels and flagged the ~4 h build time as excessive.",
+          "`@raulcd` flagged that the RISE runner GitHub App needs ASF INFRA review for the `apache` org, and requires RC verification updates for wheel matrix additions.",
+          "`@kou` and `@pitrou` merge well-scoped `riscv64` C++ fixes (`#13902`, `#50799`, `#51493`, `#55744`) quickly when CI is green."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_comments on #49556, #51340, #50799, #55744, #13902, #51028, #48191, #50125, #56225, #55427"
+        ],
+        "sources": [
+          {
+            "finding": "`@pitrou` (PMC Chair, MEMBER) raised ongoing maintenance concern because no active maintainer has RISC-V hardware, then requested a regular Docker-based C++ CI job first (`#49556#issuecomment-4093187200`, `#49556#issuecomment-4093466969`) and noted a 4 h native build is \"a lot\" (`#49556#issuecomment-4108643851`).",
+            "url": "https://github.com/apache/arrow/pull/49556#issuecomment-4090904410"
+          },
+          {
+            "finding": "`@raulcd` (MEMBER, Release Manager) flagged that installing `https://github.com/apps/rise-risc-v-runners` in the `apache` org requires checking required permissions and ASF INFRA review.",
+            "url": "https://github.com/apache/arrow/pull/49556#pullrequestreview-3976067240"
+          },
+          {
+            "finding": "`@raulcd` reviews Python wheel matrix updates (`dev/tasks/tasks.yml`, `dev/tasks/python-wheels/github.linux.yml`), requiring matching classifier updates and release-candidate verification script updates.",
+            "url": "https://github.com/apache/arrow/pull/48191#pullrequestreview-4961474607"
+          },
+          {
+            "finding": "`@kou` (MEMBER) reviews and approves Crossbow wheel CI and Docker/Archery configuration PRs (`#51028`, `#50125`, `#55427`) as well as Gandiva C++ fixes (`#50799`).",
+            "url": "https://github.com/apache/arrow/pull/51028#pullrequestreview-5124514287"
+          },
+          {
+            "finding": "`@pitrou` actively reviews RISC-V C++ SIMD/RVV patches (`#51340`), asking for clean compile-time options, consistent macro naming, and `xsimd` integration.",
+            "url": "https://github.com/apache/arrow/pull/51340#pullrequestreview-5664878548"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified latest PyPI pyarrow release (27.0.0), RISE wheel index (up to 26.0.0), latest apache/arrow GitHub release (apache-arrow-27.0.0), ursacomputing/crossbow repository, and riseproject-dev/python-wheels manifest."
+        },
+        "findings": "Upstream `pyarrow` `27.0.0` on PyPI has zero `riscv64` wheels, and release wheels are built in a separate execution repository (`ursacomputing/crossbow`) triggered from `dev/tasks/tasks.yml`. The RISE index fills the gap downstream up to `26.0.0` (`cp312`-`cp314t` manylinux only), while Debian sid/forky, Arch Linux RISC-V, Alpine, and Gentoo ship C++ and/or Python distro packages.",
+        "queries": [
+          "fetch https://pypi.org/pypi/pyarrow/27.0.0/json",
+          "fetch https://pypi.riseproject.dev/simple/pyarrow/",
+          "github-authenticated get_latest_release apache/arrow",
+          "github-authenticated get_file_contents ursacomputing/crossbow /",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels docs/packages/pyarrow.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `pyarrow` `27.0.0` ships `manylinux_2_28_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, `macosx_12_0_{x86_64,arm64}`, and `win_amd64` wheels for `cp311`-`cp315t` plus `pyarrow-27.0.0.tar.gz`; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/pyarrow/27.0.0/json"
+          },
+          {
+            "finding": "RISE index publishes `manylinux_2_39_riscv64` wheels for `16.1.0` (`cp312`), `25.0.1` (`cp312`, `cp313`, `cp314`, `cp314t`), and `26.0.0` (`cp312`, `cp313`, `cp314`, `cp314t`); `26.0.1` and `27.0.0` are not yet published there.",
+            "url": "https://pypi.riseproject.dev/simple/pyarrow/"
+          },
+          {
+            "finding": "Latest GitHub release `apache-arrow-27.0.0` (published 2026-12-21T09:49:37Z), promoted from RC artifacts by `.github/workflows/release.yml`.",
+            "url": "https://github.com/apache/arrow/releases/tag/apache-arrow-27.0.0"
+          },
+          {
+            "finding": "Separate Crossbow execution repository where rendered `dev/tasks/python-wheels/github.linux.yml` workflows actually run to build, test, and upload release and nightly wheels.",
+            "url": "https://github.com/ursacomputing/crossbow"
+          },
+          {
+            "finding": "Manifest tracking `pyarrow` `16.1.0`, `25.0.1`, `26.0.0` (published `manylinux_2_39_riscv64` wheels) and `26.0.1` (pending).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history (2 items, generation 0 revision 0), and verified zero additional comments on riseproject-dev/porting-agent#652."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#652` has no comments beyond the initial description written by `@luhenry`. This is generation 0, revision 0 with no prior plans or worker attempts in `/tmp/gh-aw/agent/history.json`. Every claim in the issue description was independently verified against upstream GitHub, PyPI, and `riseproject-dev/python-wheels`.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json tracking_issue description",
+          "read /tmp/gh-aw/agent/history.json conversation items",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#652"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue created by `@luhenry` (authority) for `apache/arrow` (`pyarrow`, rank 10, 27.0.0); summarizes Crossbow wheel architecture, stalled draft `#49556` and `#49555`, merged C++ fixes `#50799` and `#51493`, open RVV work (`#51340`, `#51334`, `#55573`), and downstream recipe in `riseproject-dev/python-wheels`. Zero comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/652"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `pyarrow` on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64` with `ARROW_DEPENDENCY_SOURCE=BUNDLED`, `CMAKE_POLICY_VERSION_MINIMUM=3.5`, `ARROW_GANDIVA=OFF`, `ARROW_S3=OFF`, `ARROW_JEMALLOC=OFF`, `ARROW_MIMALLOC=ON`, and `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` for `numpy`, `libcst`, `hypothesis`, `cffi`, and `pandas`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyarrow.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full apache/arrow issue corpus (incomplete_results=false, 9 results) and directly read all linked RISC-V issues including #49555 and #51492 across open and closed states."
+        },
+        "findings": "Upstream issues show a clear pattern: small, self-contained `riscv64` build and correctness bugs (`#32706`, `#34629`, `#50862`, `#51492`) are accepted and closed promptly, while ongoing open issues cover `riscv64` Python wheels (`#49555`, stalled in `#49556`) and optional RVV vector acceleration (`#51334`, `#55573`). No open issue reports a scalar C++ build failure on `riscv64`, though the 59-binary Docker test crash reported in `#49556` has not yet been filed as a standalone issue.",
+        "queries": [
+          "github-authenticated search_issues repo:apache/arrow query='riscv64 riscv rv64 rvv' perPage=50",
+          "github-authenticated issue_read apache/arrow #49555, #51334, #55573, #50862, #51492, #32706, #17667"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by `@gounthar` (2026-03-19) requesting `riscv64` manylinux Python wheels for `pyarrow`, linked to draft PR `#49556`; zero comments on the issue itself (discussion moved to `#49556`).",
+            "url": "https://github.com/apache/arrow/issues/49555"
+          },
+          {
+            "finding": "Open enhancement by `@zhanchangbao-sanechips` (2026-09-15) to add RISC-V Vector (RVV) support and dynamic dispatch in Arrow C++, linked to open PR `#51340`.",
+            "url": "https://github.com/apache/arrow/issues/51334"
+          },
+          {
+            "finding": "Open enhancement by `@zhanchangbao-sanechips` (2026-11-12) to add RVV128/RVV256 SIMD kernels for bit-packing unpack.",
+            "url": "https://github.com/apache/arrow/issues/55573"
+          },
+          {
+            "finding": "Closed bug by `@domibel` (2026-08-14) reporting Gandiva runtime failure on `riscv64` (`R_RISCV_HI20` relocation out of range); fixed by `#50799`.",
+            "url": "https://github.com/apache/arrow/issues/50862"
+          },
+          {
+            "finding": "Closed bug by `@domibel` (2026-09-25) reporting undefined behavior in bpacking left shift by full lane width; fixed by `#51493`.",
+            "url": "https://github.com/apache/arrow/issues/51492"
+          },
+          {
+            "finding": "Closed bug (migrated from `ARROW-17440`, 2022-08-16) reporting Arrow C++ failed to build natively on `riscv64`; fixed by `#13902`.",
+            "url": "https://github.com/apache/arrow/issues/32706"
+          },
+          {
+            "finding": "Closed historical bug (2017-10-09) on cross-compiling Arrow C++ for RISC-V with GCC 7.2.",
+            "url": "https://github.com/apache/arrow/issues/17667"
+          },
+          {
+            "finding": "Closed bug by `@clausecker` (2023-03-18) reporting Go `transpose_ints` build failure on `riscv64-freebsd`; fixed by `#34647`.",
+            "url": "https://github.com/apache/arrow/issues/34629"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full apache/arrow pull request corpus across all states (incomplete_results=false, 11 results) and read full comments, reviews, and changed file lists on all substantive RISC-V PRs."
+        },
+        "findings": "Upstream PR history confirms that `#49556` is already the active vehicle for `riscv64` wheels and C++ CI, and that opening a competing PR before ASF INFRA approval, faster runners, and root-causing the 59-binary Docker test crash would repeat the exact blockers recorded in `#49556`. All scalar correctness fixes (`#13902`, `#50799`, `#51493`, `#55744`) are already merged on `main`.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:apache/arrow query='riscv64 OR riscv OR rv64 OR rvv' perPage=50",
+          "github-authenticated pull_request_read get/comments/reviews/files on #49556, #50799, #51340, #55744, #13902"
+        ],
+        "sources": [
+          {
+            "finding": "Open draft PR by `@gounthar` touching `ci/vcpkg/riscv64-linux-static-{debug,release}.cmake`, `compose.yaml`, `dev/tasks/python-wheels/github.linux.yml`, and `dev/tasks/tasks.yml`. Contains 18 comments and 1 review documenting `@pitrou`'s request for a Docker C++ CI job first, `@raulcd`'s ASF INFRA GitHub App permission question, the ~4 h build and 59-binary test crash on `ubuntu-24.04-riscv`, and `@luhenry`'s 2026-04-10 statement that it will wait for faster hardware.",
+            "url": "https://github.com/apache/arrow/pull/49556"
+          },
+          {
+            "finding": "Open PR by `@zhanchangbao-sanechips` adding RVV support and dynamic dispatch; `@pitrou` reviewed multiple rounds and wrote \"Looks mostly good to me now, a couple suggestions\".",
+            "url": "https://github.com/apache/arrow/pull/51340"
+          },
+          {
+            "finding": "Merged PR by `@domibel` (approved by `@uros-b` and `@kou`, 2026-08-15) fixing Gandiva LLVM JIT relocation failures on `riscv64`.",
+            "url": "https://github.com/apache/arrow/pull/50799"
+          },
+          {
+            "finding": "Merged PR by `@domibel` (2026-09-29) fixing full-width lane shift in bpacking.",
+            "url": "https://github.com/apache/arrow/pull/51493"
+          },
+          {
+            "finding": "Merged PR (approved by `@cyb70289`, `@lidavidm`, `@Cryolitia`, 2026-11-24) relaxing quantile test tolerance to 1 ULP, citing RISC-V floating-point rounding differences.",
+            "url": "https://github.com/apache/arrow/pull/55744"
+          },
+          {
+            "finding": "Merged PR by `@felixonmars` (reviewed by `@cyb70289` and approved by `@pitrou`, 2022-08-17) adding `riscv64` detection to `cpp/cmake_modules/SetupCxxFlags.cmake`.",
+            "url": "https://github.com/apache/arrow/pull/13902"
+          },
+          {
+            "finding": "Merged PR by `@zeroshade` (2023-03-22) fixing Go `transpose_ints` for `riscv64-freebsd`.",
+            "url": "https://github.com/apache/arrow/pull/34647"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched arrow.apache.org for riscv/riscv64 mentions and read the official status and developer overview pages."
+        },
+        "findings": "The official Apache Arrow website (`arrow.apache.org`) publishes format status, installation instructions, committers/governance, and developer docs, with no `riscv64` support page or platform tier table.",
+        "queries": [
+          "web_search site:arrow.apache.org 'riscv' OR 'riscv64'",
+          "fetch https://arrow.apache.org/docs/status.html and https://arrow.apache.org/docs/developers/overview.html"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Arrow format feature parity across language implementations (C++, Java, Go, JS, C#, Rust, Julia, Swift, nanoarrow) with no CPU architecture support matrix or `riscv64` mention.",
+            "url": "https://arrow.apache.org/docs/status.html"
+          },
+          {
+            "finding": "Documents contributor workflow, PR lifecycle, and mailing-list governance; no `riscv64` platform guidance.",
+            "url": "https://arrow.apache.org/docs/developers/overview.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Apache Arrow (`apache/arrow`) provides the core Arrow C++20 library and its `pyarrow` Python bindings (`scikit-build-core`, Cython, NumPy). The latest PyPI release (`pyarrow` `27.0.0`, published 2026-12-21) ships `manylinux_2_28`, `musllinux_1_2`, macOS, and Windows wheels for `x86_64` and `aarch64`/`arm64` across CPython 3.11 through 3.15 (including `cp314t` and `cp315t`), with zero `riscv64` wheels. Downstream, `https://pypi.riseproject.dev/simple/pyarrow/` publishes `manylinux_2_39_riscv64` wheels for `16.1.0`, `25.0.1`, and `26.0.0` (built with `ARROW_DEPENDENCY_SOURCE=BUNDLED` in `riseproject-dev/python-wheels`).\n\nUpstream `apache/arrow` already recognizes `riscv64` in `cpp/cmake_modules/SetupCxxFlags.cmake` (`#13902`) and has merged correctness fixes for Gandiva LLVM JIT relocations (`#50799`), bit-packing shift width (`#51493`), and quantile ULP tolerance (`#55744`). However, there is zero `riscv64` CI upstream, and draft PR `#49556` (linked to `#49555`) is already open and stalled on three external blockers:\n\n- PMC Chair `@pitrou` asked for a regular Docker-based C++ CI job (`archery docker` in `.github/workflows/cpp.yml` and `compose.yaml`) before adding Python wheel builds, citing ongoing maintenance risk without maintainer RISC-V hardware.\n- Release manager `@raulcd` flagged that installing the `rise-risc-v-runners` GitHub App on the `apache` organization requires ASF INFRA review and approval (org-level `Self-hosted runners: read & write` permission); wheel builds also run via Crossbow in `ursacomputing/crossbow`.\n- On the current `ubuntu-24.04-riscv` runner, the prototype Docker C++ build took ~4 hours (which `@pitrou` called \"a lot\"), all 59 C++ test binaries crashed in ~2 s each (unconfirmed cause), and `@luhenry` stated `#49556` is not expected to merge until 2-3x faster runner hardware is deployed.\n\nBecause Arrow's arm64 precedent uses native runners (`ubuntu-24.04-arm`) and neither QEMU (10-15x slower on a multi-hour C++20 build, plus free-threaded CPython) nor an unapproved third-party runner can land upstream today, this contribution is parked with full scope and restart options documented.",
+    "tracking_issue_description_digest": "91be9f792bf52e8746fae0deef7e0d7df119d94f7c64dbf21ca9c135acc4cfda"
+  },
+  "digests": {
+    "artifact": "sha256:7d2a3d7a0fbe2e837075d3697b6998153f3a0e05d73bb2ce89fb94e7a8303395"
+  },
+  "evidence_id": "plan-apache--arrow--652-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked apache/arrow (pyarrow 27.0.0): no riscv64 wheels exist on PyPI (RISE index serves up to 26.0.0), and upstream draft PR `#49556` (for `#49555`) is already open and blocked on ASF INFRA approval for the rise-risc-v-runners GitHub App on the apache org, faster riscv64 runner hardware (current Docker C++ build took ~4 h), and root-causing the 59-binary C++ test crash requested to be resolved by PMC Chair `@pitrou` before adding wheel builds."
+}

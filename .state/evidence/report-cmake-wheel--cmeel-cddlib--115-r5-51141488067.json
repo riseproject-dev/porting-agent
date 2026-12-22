@@ -1,0 +1,144 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "data": {
+    "artifact": {
+      "artifact_id": 17583857954,
+      "run_id": "51141488067"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6d6b0a383551be9dada079d6ecfe816544cf0837",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "6d6b0a383551be9dada079d6ecfe816544cf0837"
+      },
+      "series": {
+        "bytes": 1413,
+        "sha256": "3315f1f9fa3a5b04868bae100e1d891f0ba970773609bcde04067bb52f8aabef",
+        "text": "From 7a1c6ca7bafc3f0b579cdbf8d6d24e6922716587 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 14:15:30 +0000\nSubject: [PATCH] ci: build and test Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices in\n.github/workflows/release.yml using RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex c59c79a..bb130fa 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -51,7 +51,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 9801b909dbbe1cbeff0e67e13fc766f4fba0de4e and cherry-picked 4da24d0214e3429bb6280869d0da27d862e69817 (`ci: build and test Linux riscv64 wheels`), leaving riscv64 at expected_head 6d6b0a383551be9dada079d6ecfe816544cf0837.",
+          "evidence": "Tree SHA d335e8168d51b406ffb1681bb51a5b1f60265c02 matches approved non-debug commit 4da24d02 exactly; commit subject (39 chars, `ci:` prefix, no period) and body (`RISC-V GitHub Runners [1]`, `[1]: https://ci.riseproject.dev/`) satisfy all commit_rules and skill conventions.",
+          "lesson": "Well-shaped development commits cherry-pick cleanly onto base_sha with zero rewording.",
+          "outcome": "adopted",
+          "title": "Cherry-pick non-debug commit without rewording"
+        },
+        {
+          "description": "Wrote PR title and body with RISE links, honest demand statement, GitHub App permissions and queue behavior, QEMU alternative, exact fork CI job durations from run 51079584123, and fork macOS debug disclosure; applied three wording accuracy fixes from Round 1.",
+          "evidence": "Round 1 returned 2 P1 and 1 P2 wording findings in text.md; Round 2 fresh reviewers confirmed all 3 resolved with verdict OK and zero issues.",
+          "lesson": "Independent review catches subtle phrasing inaccuracies (partner vs self-hosted runner, macos-15 vs all macOS runners, build toolchain scope).",
+          "outcome": "adopted",
+          "title": "Upstream PR description with 2-round review refinement"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on base_sha (9801b909) on branch rewrite by cherry-picking 4da24d02 and omitting the {debug} commit 6d6b0a38.",
+          "why": "Drop fork-only debug adjustments while preserving the exact approved non-debug tree and commit conventions."
+        },
+        {
+          "what": "Drafted the upstream PR title and description following references/upstream-engagement.md and ran a 2-round review loop.",
+          "why": "Ensure accurate motivation, runner app requirements, build timings, alternatives, and fork CI disclosure before upstream submission."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "237d467b85bcba580bebdad3beb5ee93bc36e2eb8af51ae1bf5ed799c0f9ab6a",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated GitHub did not allocate hosted macOS runners in run 50913462743, whereas Build cp313 macos-15-intel succeeded and only Build cp313 macos-15 got no_runner.",
+            "resolution": "Updated text.md to state specifically that Build cp313 macos-15 received no_runner in run 50913462743; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated macOS runner failure in fork CI note"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md described ubuntu-24.04-riscv as a partner runner, which in GitHub terminology implies a GitHub-integrated runner requiring no third-party app.",
+            "resolution": "Replaced with 'a runner provided by the RISC-V GitHub Runners service, not a GitHub-hosted runner'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate partner runner label for ubuntu-24.04-riscv"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated source builds require local C, autotools, and CMake toolchains, whereas CMake is installed as a PyPI wheel via cmeel[build] and cddlib uses pre-generated ./configure and make.",
+            "resolution": "Updated text.md to 'a local C compiler and build tools'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Imprecise source-build toolchain wording"
+          }
+        ],
+        "round_digests": [
+          "3315f1f9fa3a5b04868bae100e1d891f0ba970773609bcde04067bb52f8aabef",
+          "3315f1f9fa3a5b04868bae100e1d891f0ba970773609bcde04067bb52f8aabef"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) verified tree integrity, commit conventions, and formatting as OK, and raised 2 P1 and 1 P2 wording precision findings in text.md. All 3 were fixed in text.md and confirmed resolved in Round 2 (2 reviewers, verdict OK, 0 open findings).",
+        "text_digest": "7cb4c6e2647189f428a4f9d41142e3a6d1f02ed30dd3778680a0e0f949cc39b8"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for cmake-wheel/cmeel-cddlib by cherry-picking the single approved non-debug commit onto base_sha on branch rewrite (dropping the fork-only macOS debug commit), drafting the upstream PR title and description, and completing two rounds of independent review.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity against approved non-debug commit",
+          "evidence": "git rev-parse HEAD^{tree} and 4da24d02^{tree} both equal d335e8168d51b406ffb1681bb51a5b1f60265c02; riscv64 branch unchanged at 6d6b0a383551be9dada079d6ecfe816544cf0837.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML, LF line endings, and EOF newline check on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + binary LF/EOF check exited 0 on fork/.github/workflows/release.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI job timings from GitHub Actions API",
+          "evidence": "Verified run 51079584123 via actions_list(list_workflow_jobs): Build riscv64 5m 9s, Test riscv64 1m 4s, Build x86_64 49s, Build arm64 58s, Test x86_64 12s, Test arm64 10s.",
+          "result": "passed"
+        },
+        {
+          "check": "Two-round independent review loop",
+          "evidence": "Round 1 (3 reviewers): 2 P1, 1 P2 in text.md; Round 2 (2 reviewers): OK, 0 issues. series_digest=3315f1f9fa3a, text_digest=7cb4c6e26471.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cddlib/115@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141488067"
+    }
+  },
+  "digests": {
+    "report": "fdf74a19e36c5310862c8230f1060e1f41ad8017328e0ceb97cb7b8e510427d5"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cddlib--115-r5-51141488067",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for cmake-wheel/cmeel-cddlib by cherry-picking the single approved non-debug commit onto base_sha on branch rewrite (dropping the fork-only macOS debug commit), drafting the upstream PR title and description, and completing two rounds of independent review."
+}

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141569629",
+    "type": "result"
+  },
+  "contribution_id": "google--re2/206",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-google--re2--206-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "`.github/workflows/python.yml` builds wheels via Bazel/Bazelisk, and neither Bazel (`9.4.0`, `bazelbuild/bazel#29043`) nor Bazelisk (`v1.31.0`, `bazelbuild/bazelisk#781`) ships `linux-riscv64` binaries.",
+    "phase": "parked"
+  }
+}

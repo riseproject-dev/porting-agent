@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "microsoft--playwright-python/666@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/microsoft/playwright-python\n\n### Packages\n\nplaywright\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 32 (playwright 1.66.1, `py3-none-manylinux` wheels for x86_64 and aarch64 only). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- The wheel bundles the Playwright Node.js driver and downloads browser builds. Audit every bundled or downloaded binary (Node for linux-riscv64, Chromium, Firefox, WebKit) before anything else: the blocker is probably upstream in `microsoft/playwright`, not this repo.\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "018f9011cb224ea6515b1f2838fdc1447d26d6fb3e6b3520658ff62fafaef54d",
-      "id": 7192953113,
-      "number": 666,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/666"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Official Node.js `v26.15.1` (`nodejs.org/dist`) publishes no `linux-riscv64` binary for `scripts/build_driver.py` to bundle.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17582044332
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "microsoft--playwright-python",
@@ -103,7 +87,7 @@
     "number": 666,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/666"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8c29501ba6a16364189f8e0148eeef1e7aa443d8",

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141740505",
+    "type": "result"
+  },
+  "contribution_id": "scikit-learn--scikit-learn/660",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-scikit-learn--scikit-learn--660-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Official wheel building and publishing moved to `scikit-learn/scikit-learn-release` in `#35320`; this tracking issue targets `scikit-learn/scikit-learn` where `.github/workflows/wheels.yml` is a stub.",
+    "phase": "parked"
+  }
+}

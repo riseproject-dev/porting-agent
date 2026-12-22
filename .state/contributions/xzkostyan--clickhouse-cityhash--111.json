@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T16:24:57.144531+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-xzkostyan--clickhouse-cityhash--111-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -121,12 +115,24 @@
     "number": 111,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/111"
   },
-  "updated_at": "2026-12-22T16:24:57.144531+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "63c6e5eb39306ba5307de879495e434040e5450e",
     "full_name": "xzkostyan/clickhouse-cityhash",
     "repository_id": 91237160
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506167478,
+    "head_sha": "0b6bbb3a61a81a017b7f83ab693a8afab4af7f77",
+    "id": 5981642168,
+    "number": 8,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/xzkostyan/clickhouse-cityhash/pull/8"
+  }
 }

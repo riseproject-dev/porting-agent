@@ -1,0 +1,1038 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "microsoft--onnxruntime/665",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/linux_ci.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "ort-github-linux-16-amd-wcus-ss"
+            },
+            {
+              "custom": true,
+              "label": "ort-github-linux-16-arm64-eus2-ss"
+            }
+          ],
+          "toolchain_setup": [
+            "reusable_linux_build.yml (Docker build + actions/setup-python@v7.1.0 + actions/setup-go@v7.0.0)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/setup-go",
+              "sha": "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/cache/save",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/reusable_linux_build.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "${{ inputs.pool_name }}"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "actions/setup-go",
+            "./.github/actions/build-docker-image",
+            "./.github/actions/setup-vcpkg-cache"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": "tools/ci_build/github/azure-pipelines/py-packaging-pipeline.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "onnxruntime-Ubuntu2404-AMD-CPU"
+            },
+            {
+              "custom": true,
+              "label": "onnxruntime-linux-ARM64-CPU-2019"
+            },
+            {
+              "custom": true,
+              "label": "onnxruntime-Win-CPU-2022"
+            }
+          ],
+          "toolchain_setup": [
+            "1ES.Official.PipelineTemplate.yml@1esPipelines",
+            "stages/py-cpu-packaging-stage.yml"
+          ]
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": "tools/ci_build/github/azure-pipelines/templates/py-linux.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "${{ parameters.machine_pool }}"
+            }
+          ],
+          "toolchain_setup": [
+            "setup-feeds-and-python-steps.yml",
+            "get-docker-image-steps.yml",
+            "setup-vcpkg-cache.yml",
+            "tools/ci_build/github/linux/run_python_dockerbuild.sh"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[CI] Repair portable rolling ccache snapshots for Linux builds (#34163)",
+          "[MLAS] Restore the run time vector extension check on riscv64 (#32406)",
+          "Add vcpkg binary caching to Azure Pipelines (#33691)",
+          "Enable RISC-V 64-bit Cross-Compiling Support for ONNX Runtime on Linux (#19238)",
+          "Nightly python packages for python 3.14 (#26397)"
+        ],
+        "observations": "All 150 sampled commits on `main` are squash-merged PRs ending with `(#N)` (150/150) and zero trailing periods (0/150). Bracketed component tags (`[CI]`, `[MLAS]`, `[CPU]`, `[RISC-V]`) are common (~55% of commits) but optional, with imperative mood and capitalized first word after any prefix (138/147). `Signed-off-by:` is not required (13/150). Most squash-merge commits carry PR description text in the body (148/150).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[CI]",
+            "[MLAS]",
+            "[CPU]",
+            "[RISC-V]",
+            "fix(ci):",
+            "build:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "last 150 non-merge commits on main ending at 2a74148538211feab3ae4e227dc27561082d08f2"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 150 non-merge commits on `main` (up to `2a741485`) plus recent commits touching `.github/workflows/linux_ci.yml`, `tools/ci_build/github/azure-pipelines/templates/py-linux.yml`, and `setup.py`.",
+            "url": "https://github.com/microsoft/onnxruntime/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 143,
+          "median": 71,
+          "p90": 109
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires Microsoft CLA (`cla.microsoft.com`), `lintrunner` formatting checks, unit tests for new code, filing a feature request issue for consensus on non-trivial changes, and waiting for a maintainer to trigger CI pipelines on external PRs.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/PR_Guidelines.md",
+            "summary": "Requires clear description and motivation, keeping PRs small (under 10 files), separating cosmetic from functional changes, explicitly resolving every review comment, and building/testing on at least one platform before opening a PR.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/docs/PR_Guidelines.md"
+          }
+        ],
+        "instructions": [
+          "Agree to the Microsoft Contributor License Agreement (CLA) via `@microsoft-github-policy-service agree` when prompted on the PR.",
+          "For non-trivial changes or new features, file a feature request issue to obtain team consensus before opening a PR.",
+          "Run `lintrunner` (`lintrunner -a`) before committing; lint failures block merges.",
+          "Include unit tests for new code and build/test on at least one environment before creating the PR.",
+          "Keep PRs small (ideally under 10 files) and separate cosmetic changes from functional changes.",
+          "Explicitly resolve every review comment with a reply explaining how it was addressed.",
+          "Fill out both sections of `.github/pull_request_template.md` (`### Description` and `### Motivation and Context`).",
+          "Submit user-facing documentation updates against the `gh-pages` branch rather than `main`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "docs/PR_Guidelines.md",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents CLA (`cla.microsoft.com`), `lintrunner` pre-commit hook, feature request consensus for non-trivial changes, unit test requirement, `gh-pages` branch for user docs, and maintainer-triggered CI.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents small PR size (<10 files), explicit resolution of all review comments, separating cosmetic from functional changes, and filling out the PR template.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/docs/PR_Guidelines.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/pull_request_template.md` with two required sections: `### Description` and `### Motivation and Context`, and no checklist items.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "### Description\n<!-- Describe your changes. -->\n\n\n\n### Motivation and Context\n<!-- - Why is this change required? What problem does it solve?\n- If it fixes an open issue, please link to the issue here. -->",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "### Description",
+              "### Motivation and Context"
+            ],
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Pass `lintrunner` and all existing CI pipelines before requesting merge.",
+          "Sign the Microsoft CLA (`@microsoft-github-policy-service agree`) on the PR.",
+          "Keep workflow permissions read-only and verify CI/cache behavior explicitly.",
+          "Ensure runtime ISA detection and safe `rv64gc` scalar fallbacks for any riscv64 code paths.",
+          "Obtain team consensus on a feature request issue (`#32465`) before adding new CI infrastructure or release targets."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/linux_ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires all existing CI and `lintrunner` checks green, minimal permissions, and clear verification of CI/cache behavior.",
+                "login": "tianleiwu",
+                "review_urls": [
+                  "https://github.com/microsoft/onnxruntime/pull/34361#pullrequestreview-6197161443",
+                  "https://github.com/microsoft/onnxruntime/pull/33492#pullrequestreview-5593460711"
+                ],
+                "role": "CI and release reviewer"
+              },
+              {
+                "expectations": "Scrutinizes CI runner security, read-only package permissions, and verified cache hits before approving workflow changes.",
+                "login": "baijumeswani",
+                "review_urls": [
+                  "https://github.com/microsoft/onnxruntime/pull/34361#pullrequestreview-6194491445",
+                  "https://github.com/microsoft/onnxruntime/pull/33492#pullrequestreview-5591609855"
+                ],
+                "role": "CI/CD reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tools/ci_build/github/azure-pipelines/templates/py-linux.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects 1ES compliance, clean pipeline templates, and accompanying unit/tooling test coverage.",
+                "login": "edgchen1",
+                "review_urls": [
+                  "https://github.com/microsoft/onnxruntime/pull/33691#pullrequestreview-5758219577"
+                ],
+                "role": "Core maintainer and packaging reviewer"
+              },
+              {
+                "expectations": "Requires green Azure Pipelines runs and clean CMake/packaging integration without breaking internal Microsoft build infrastructure.",
+                "login": "snnn",
+                "review_urls": [
+                  "https://github.com/microsoft/onnxruntime/pull/26397#pullrequestreview-3417906891",
+                  "https://github.com/microsoft/onnxruntime/pull/19238#pullrequestreview-1842640783"
+                ],
+                "role": "Core maintainer and packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Expects clean Python packaging metadata, adherence to PEP standards, and green Python packaging/lint checks.",
+                "login": "justinchuby",
+                "review_urls": [
+                  "https://github.com/microsoft/onnxruntime/pull/28438#pullrequestreview-4257975427"
+                ],
+                "role": "Python packaging reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs touching .github/workflows/linux_ci.yml, tools/ci_build/github/azure-pipelines/templates/py-linux.yml, setup.py, and onnxruntime/core/mlas/lib/riscv64/"
+        ],
+        "sources": [
+          {
+            "finding": "Root `CODEOWNERS` assigns `@microsoft/onnxruntime-admin`, `@microsoft/onnxruntime-mobile`, and `@microsoft/onnxruntime-api`.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/CODEOWNERS"
+          },
+          {
+            "finding": "`@tianleiwu` and `@baijumeswani` review `.github/workflows/linux_ci.yml` and `reusable_linux_build.yml`.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/34361#pullrequestreview-6197161443"
+          },
+          {
+            "finding": "`@edgchen1` and `@snnn` review Azure Pipelines packaging templates (`templates/py-linux.yml`).",
+            "url": "https://github.com/microsoft/onnxruntime/pull/33691#pullrequestreview-5758219577"
+          },
+          {
+            "finding": "`@hariharans29` and `@mirounga` review riscv64 MLAS PRs.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/28518#pullrequestreview-4349087293"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "microsoft--onnxruntime/665",
+    "dependency_graph": {
+      "assessment": "`onnxruntime` 1.32.0 has 6 direct PyPI dependencies (`flatbuffers`, `numpy`, `packaging`, `protobuf`, optional `sympy` and `ml-dtypes`) and 163 reverse dependents in PackageGraph, with zero riscv64 wheels on PyPI.\n\nComparing PackageGraph against `setup.py` / `requirements.txt` and `tools/ci_build/github/linux/python/requirements.txt`:\n\n- **Runtime dependencies (exact match with PyPI `requires_dist`):** `flatbuffers`, `packaging`, and `protobuf>=4.25.8` (6.33.6) are available as pure-Python `py3-none-any` wheels on public PyPI; `numpy>=1.21.6` is compiled and requires the RISE index (`https://pypi.riseproject.dev/simple`) for riscv64 wheels.\n- **Optional runtime dependencies:** `sympy` (`extra == 'symbolic'`) is pure-Python on PyPI (transitively `mpmath`, pure-Python); `ml-dtypes` (`extra == 'quantization'`) is compiled and requires the RISE index (`ml_dtypes-0.6.0` riscv64 wheels exist there). Note that PackageGraph's transitive edges for `sympy` and `ml-dtypes` include their own optional dev/test extras (`pytest`, `hypothesis`, `pyink`, `pylint`) because PackageGraph aggregates across extras.\n- **Build & test dependencies (omitted from PyPI runtime metadata, verified from `pyproject.toml` and `tools/ci_build/github/linux/python/requirements.txt`):** `setuptools>=84.2.1`, `wheel`, `packaging`, `pytest`, `onnxscript==0.6.2`, `onnx-ir==0.1.16`, `jinja2` are pure-Python on PyPI; compiled build/test deps `onnx==1.23.2`, `psutil`, and `mypy` lack public PyPI riscv64 wheels but all have `manylinux_2_39_riscv64` wheels on the RISE index. C++ third-party dependencies (Protobuf, Eigen, Abseil, FlatBuffers, pybind11, re2, cpuinfo, googletest) are fetched via CMake FetchContent or vcpkg.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/onnxruntime",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName ?transDep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/onnxruntime/1.32.0> core:directlyDependsOn ?dep . BIND(REPLACE(STR(?dep), \"^.*/\", \"\") AS ?depName) OPTIONAL { ?depVer core:isVersionOf ?dep ; core:directlyDependsOn ?transDep . } } LIMIT 100",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/onnxruntime> . }"
+      },
+      "result": {
+        "direct_dependencies": [
+          "flatbuffers",
+          "numpy",
+          "packaging",
+          "protobuf",
+          "sympy",
+          "ml-dtypes"
+        ],
+        "reverse_dependency_count": 163,
+        "reverse_dependency_sample": [
+          "audio-separator",
+          "boxmot",
+          "onnx-asr",
+          "optimum-onnx",
+          "ocrmypdf",
+          "ddddocr",
+          "segment-anything",
+          "setfit",
+          "semantic-kernel",
+          "onnxsim",
+          "skl2onnx",
+          "torch-geometric"
+        ],
+        "transitive_dependencies": {
+          "ml-dtypes": [
+            "numpy",
+            "absl-py",
+            "pytest",
+            "pytest-xdist",
+            "pyink",
+            "pylint"
+          ],
+          "sympy": [
+            "mpmath",
+            "hypothesis",
+            "pytest"
+          ]
+        },
+        "version": "1.32.0",
+        "wheel_architectures_1_32_0": [
+          "x86_64",
+          "aarch64"
+        ],
+        "wheel_count_1_32_0": 24
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0",
+        "https://pypi.org/pypi/onnxruntime/1.32.0/json",
+        "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-onnxruntime.yml",
+        "https://github.com/microsoft/onnxruntime/issues/32465",
+        "https://github.com/microsoft/onnxruntime/pull/34497"
+      ],
+      "revision": "0d8edc46d2e7a3803b972f8af20f85fbfe265079",
+      "riscv64_status": "Rated `orange (downstream-only)` as of 2026-09-30: 15 RVV MLAS kernels and cross-compile plumbing are upstream, but zero riscv64 CI and zero official binaries exist.\n\nCurrent upstream verification confirms the core rating (still zero riscv64 CI and zero official PyPI/GitHub Release binaries at v1.32.0), while superseding the report's note that RISE only builds `onnx` (RISE now builds `onnxruntime` riscv64 wheels up to 1.31.0 in `riseproject-dev/python-wheels`).",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/onnx.md",
+      "used_findings": {
+        "dependencies": "Used the report's C++ dependency inventory (CMake, `riscv-gnu-toolchain`, QEMU, googletest, Protobuf, ONNX, cpuinfo, Eigen, Abseil, mimalloc, FlatBuffers, pybind11, re2, XNNPACK) and its warning that XNNPACK EP is broken on riscv64 FP16 due to missing `cpuinfo_has_riscv_zvfh()` in `pytorch/cpuinfo` (while default CPU EP/MLAS is unaffected).",
+        "prior_work_and_blockers": "Used the complete upstream timeline (`#145`, `#16544`, `#17466`, `#18115`, `#19238`, `#19239`, `#20030`, `#21261`, `#22530`, `#24596`, `#26187`, `#27819`, `#28261`-`#32710`, `#32465`) and the conclusion that upstreaming riscv64 CI or official PyPI wheels is blocked on a Microsoft maintainer/infrastructure decision (`#32465` remains unanswered).",
+        "support_status": "Confirmed that ONNX Runtime has no formal platform-tier policy, is Microsoft-governed via `@microsoft/onnxruntime-*` CODEOWNERS teams, ships 15 RVV C++ intrinsic kernel files under `onnxruntime/core/mlas/lib/riscv64/` dispatched via `MLAS_PLATFORM` with `getauxval(AT_HWCAP)` runtime detection, and has zero riscv64 CI across all GitHub Actions and Azure Pipelines definitions."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "ONNX Runtime is a C++ ML inference engine with Python wheels (`onnxruntime` 1.32.0 on PyPI for x86_64/aarch64, no sdist, no riscv64).",
+      "Upstream has riscv64 cross-compile plumbing and 15 RVV MLAS kernels, but zero riscv64 CI jobs or official release binaries.",
+      "Decision: park until Microsoft maintainers state what riscv64 CI and packaging path they will accept.",
+      "Official wheels build only in Microsoft Azure DevOps 1ES pipelines on private pools; GitHub Actions Linux CI also uses private 1ES scale-sets.",
+      "An open CI feature request (`#32465`, opened 2026-09-07) proposing a GitHub-hosted QEMU MLAS job has zero maintainer replies."
+    ],
+    "history": [
+      {
+        "decision": "First community RISC-V support PR (`@CNOCycle`, Oct 2023) including a QEMU Docker build script. `@tianleiwu` required all existing CI and lintrunner pipelines to pass; stalled and closed unmerged by `@snnn` in July 2025.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/18115#issuecomment-2369669412"
+        ],
+        "reviewers": [
+          "`@tianleiwu`",
+          "`@snnn`",
+          "`@justinchuby`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/18115"
+      },
+      {
+        "decision": "Added riscv64 Linux cross-compilation plumbing (`cmake/riscv64.toolchain.cmake`, `build.py --rv64 --riscv_toolchain_root --riscv_qemu_path`, `tools/scripts/build_riscv64.sh`) contributed by SiFive (`@phoebesv`). Merged 2024-01-25 without adding CI.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/19238#pullrequestreview-1842640783",
+          "https://github.com/microsoft/onnxruntime/pull/19238#pullrequestreview-1839952604"
+        ],
+        "reviewers": [
+          "`@snnn`",
+          "`@edgchen1`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/19238"
+      },
+      {
+        "decision": "Proposed fixing scalar `MlasSgemm` CopyPackB/TransposePackB layout for RISC-V (`@ksraste`). Closed as stale by `@snnn` on 2025-07-03; the underlying bug was later fixed incidentally by WASM PR `#27819`.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/21261"
+        ],
+        "reviewers": [
+          "`@yufenglee`",
+          "`@snnn`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/21261"
+      },
+      {
+        "decision": "Proposed `MLAS_TARGET_RISCV64` macro and SGEMM packing fix (`@Shengyu-Wu`). Self-closed after `#27819` and `#28261` landed the needed fixes on `main`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/28110#pullrequestreview-4202299716"
+        ],
+        "reviewers": [
+          "`@hariharans29`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/28110"
+      },
+      {
+        "decision": "Merged initial RVV (RISC-V Vector) kernels for the CPU Execution Provider (`@velonica0`, 2026-04-30), kicking off a series of 9 merged RVV MLAS PRs (`#28308`, `#28411`, `#28506`, `#28518`, `#28538`, `#29537`, `#32406`, `#32540`, `#32710`).",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/28261#pullrequestreview-4202365149"
+        ],
+        "reviewers": [
+          "`@hariharans29`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/28261"
+      },
+      {
+        "decision": "Merged RVV-optimized LLM operators (FP16 GEMM, RoPE, LayerNorm/RMSNorm) after `@hariharans29` required runtime Zvfh extension detection and safe scalar fallback so binaries do not crash on non-Zvfh hardware.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/28518#pullrequestreview-4349087293",
+          "https://github.com/microsoft/onnxruntime/pull/28518#issuecomment-4505853056"
+        ],
+        "reviewers": [
+          "`@hariharans29`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/28518"
+      },
+      {
+        "decision": "Restored runtime vector extension detection (`getauxval(AT_HWCAP)`) on riscv64 (`@Zestion`, merged 2026-09-03) so rv64gc scalar fallback works without RVV.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/microsoft/onnxruntime/pull/32406#pullrequestreview-5102036399"
+        ],
+        "reviewers": [
+          "`@xadupre`"
+        ],
+        "url": "https://github.com/microsoft/onnxruntime/pull/32406"
+      },
+      {
+        "decision": "Feature request (`@garybeihl`, 2026-09-07) asking maintainers whether a scoped GitHub-hosted QEMU cross-build CI job for MLAS tests is welcome. Zero maintainer replies to date.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/microsoft/onnxruntime/issues/32465"
+      },
+      {
+        "decision": "Open correctness PR (`@cpietsch`, 2026-12-10) working around a GCC 14.2 miscompile in RVV int8 GEMM packing; paired with open PRs `#34498`, `#34405`, `#32583`, `#32585`, `#32608`, `#28655` awaiting maintainer review.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/microsoft/onnxruntime/pull/34497"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Changming Sun (`@snnn`)",
+        "role": "Core maintainer, build/packaging and CMake/CI reviewer; approved `#19238` and `#26397`, noted in `#20030` that the team lacks RISC-V hardware.",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/pull/19238#pullrequestreview-1842640783",
+          "https://github.com/microsoft/onnxruntime/issues/20030",
+          "https://github.com/microsoft/onnxruntime/pull/26397#pullrequestreview-3417906891"
+        ]
+      },
+      {
+        "name": "Tianlei Wu (`@tianleiwu`)",
+        "role": "Release owner (`v1.32.0`) and Python/CI reviewer; enforces green build/lintrunner bar (`#18115`) and reviews Linux CI changes (`#33492`, `#34361`).",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0",
+          "https://github.com/microsoft/onnxruntime/pull/34361#pullrequestreview-6197161443",
+          "https://github.com/microsoft/onnxruntime/pull/33492#pullrequestreview-5593460711"
+        ]
+      },
+      {
+        "name": "Eser (`@eserscor`)",
+        "role": "CI/CD and Azure Pipelines infrastructure owner; authored scale-set migration (`#33492`), GitHub Actions CI refactor (`#34361`), and Azure Pipelines Python packaging updates (`#33691`, `#29803`).",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/pull/34361",
+          "https://github.com/microsoft/onnxruntime/pull/33691",
+          "https://github.com/microsoft/onnxruntime/pull/33492"
+        ]
+      },
+      {
+        "name": "Edward Chen (`@edgchen1`)",
+        "role": "Core maintainer and CI/packaging reviewer; reviewed `#19238`, `#33691`, and `#26187`.",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/pull/19238#pullrequestreview-1839952604",
+          "https://github.com/microsoft/onnxruntime/pull/33691#pullrequestreview-5758219577",
+          "https://github.com/microsoft/onnxruntime/issues/26187"
+        ]
+      },
+      {
+        "name": "Hariharan Seshadri (`@hariharans29`)",
+        "role": "CPU Execution Provider and MLAS maintainer; reviewed and approved RVV MLAS PRs `#28261`, `#28308`, `#28518`.",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/pull/28261#pullrequestreview-4202365149",
+          "https://github.com/microsoft/onnxruntime/pull/28518#pullrequestreview-4349087293",
+          "https://github.com/microsoft/onnxruntime/pull/28308#pullrequestreview-4438190094"
+        ]
+      },
+      {
+        "name": "Mirounga (`@mirounga`)",
+        "role": "MLAS architecture kernel reviewer; approved RVV optimization PR `#32540` and delegated to review RISC-V MLAS PRs (`#32583`).",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/pull/32540#pullrequestreview-5230079902",
+          "https://github.com/microsoft/onnxruntime/pull/32583"
+        ]
+      },
+      {
+        "name": "Baiju Meswani (`@baijumeswani`)",
+        "role": "CI/CD and build reviewer; reviewed Linux scale-set and GitHub Actions CI changes (`#33492`, `#34361`).",
+        "sources": [
+          "https://github.com/microsoft/onnxruntime/pull/33492#pullrequestreview-5591609855",
+          "https://github.com/microsoft/onnxruntime/pull/34361#pullrequestreview-6194491445"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "ONNX Runtime builds its core C++ libraries, MLAS kernels, and Python wheel via `tools/ci_build/build.py` (invoking CMake + Ninja, then `setup.py bdist_wheel` when `--build_wheel` is passed). In GitHub Actions, `.github/workflows/linux_ci.yml` invokes `.github/workflows/reusable_linux_build.yml` on Microsoft private 1ES scale-sets (`ort-github-linux-16-amd-wcus-ss` for x64 and `ort-github-linux-16-arm64-eus2-ss` for arm64) inside Docker containers (`tools/ci_build/github/linux/docker/Dockerfile.manylinux2_28_cpu` and `tools/ci_build/github/linux/docker/inference/aarch64/python/cpu/Dockerfile`), running `build.py` in `update`, `build`, and `test` modes with `--use_binskim_compliant_compile_flags --build_wheel --cmake_extra_defines onnxruntime_BUILD_BENCHMARKS=ON onnxruntime_RUN_MLAS_TESTS=ON`.\n\nOfficial release wheels are built in Azure DevOps by `tools/ci_build/github/azure-pipelines/py-packaging-pipeline.yml` -> `stages/py-cpu-packaging-stage.yml` -> `templates/py-linux.yml` -> `tools/ci_build/github/linux/run_python_dockerbuild.sh`, using Microsoft's `1ES.Official.PipelineTemplate.yml` and private pools (`onnxruntime-Ubuntu2404-AMD-CPU`, `onnxruntime-linux-ARM64-CPU-2019`).\n\nFor riscv64, upstream already provides `cmake/riscv64.toolchain.cmake`, `build.py --rv64 --riscv_toolchain_root --riscv_qemu_path`, and `tools/scripts/build_riscv64.sh` (which runs cross-compilation and `ctest` under `qemu-riscv64`), while `riseproject-dev/python-wheels` builds native riscv64 wheels on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64` and runs the Python test suite (`onnxruntime_test_python.py`, `quantization`, `onnx_test_runner`, `onnx_backend_test_series.py`).",
+      "build_systems": [
+        "cmake",
+        "ninja",
+        "setuptools",
+        "vcpkg",
+        "gradle",
+        "dotnet",
+        "npm",
+        "cargo",
+        "go"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "C#",
+        "Java",
+        "JavaScript",
+        "TypeScript",
+        "Go",
+        "Rust",
+        "Objective-C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for onnxruntime 1.32.0 lists 24 wheels (cp311-cp314 + cp313t/cp314t for manylinux_2_28_x86_64, manylinux_2_28_aarch64, macosx_14_0_arm64, win_amd64, win_arm64), 0 sdists, and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "onnxruntime",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/onnxruntime/"
+        },
+        {
+          "evidence": "GitHub Releases publish C/C++ archives for linux-x64, linux-aarch64, osx-arm64, and win-x64/arm64/arm64x; no riscv64 release assets exist in v1.32.0 or prior releases.",
+          "kind": "github_release",
+          "name": "microsoft/onnxruntime GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0"
+        },
+        {
+          "evidence": "Downstream index hosts 10 manylinux_2_39_riscv64 wheels for onnxruntime 1.29.0 (cp312, cp313, cp314, cp314t), 1.30.0 (cp312-cp314), and 1.31.0 (cp312-cp314); 1.32.0 is not yet published there.",
+          "kind": "other",
+          "name": "RISE Python wheel index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/onnxruntime/"
+        },
+        {
+          "evidence": "Debian sid and Ubuntu resolute build python3-onnxruntime on riscv64 at 1.23.2+dfsg (predating all 2026 RVV MLAS kernels).",
+          "kind": "distribution_package",
+          "name": "Debian sid / Ubuntu resolute onnxruntime",
+          "riscv64": "published",
+          "url": "https://buildd.debian.org/status/package.php?p=onnxruntime&suite=sid"
+        }
+      ],
+      "riscv64_toolchain": "C/C++ on linux/riscv64 is mature with GCC 13/14 (Ubuntu 24.04, manylinux_2_39_riscv64) and Clang 18+, supporting `rv64gc` baseline and RVV 1.0 (`-march=rv64gcv`) with runtime vector extension detection via `getauxval(AT_HWCAP)` in `onnxruntime/core/mlas/lib/platform.cpp` (restored in `#32406`). Upstream's `tools/scripts/build_riscv64.sh` downloads `riscv-collab/riscv-gnu-toolchain` `2023.11.20` with bundled `qemu-riscv64`. Note an active GCC 14.2 miscompile in RVV int8 GEMM packing (`#34497`, open). On the Python side, `quay.io/pypa/manylinux_2_39_riscv64` provides CPython 3.11-3.15, and `setup.py`'s `manylinux_tags` allow-list currently omits `manylinux_2_39_riscv64` / `manylinux_2_31_riscv64` (requiring an explicit `auditwheel repair` workaround in `riseproject-dev/python-wheels`). Additionally, `vcpkg` has no prebuilt riscv64 tool binaries (`VCPKG_FORCE_SYSTEM_BINARIES=1` is required if vcpkg is used; RISE disables `--use_vcpkg*` and relies on CMake FetchContent)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Engage ONNX Runtime CI/release maintainers (`@eserscor`, `@tianleiwu`, `@snnn`, `@edgchen1`) on `#32465` or a new issue/discussion to determine which riscv64 CI and packaging model Microsoft will accept.",
+        "Option A (lowest friction, CI-only first): get maintainer sign-off on `#32465` for a GitHub-hosted `ubuntu-latest` QEMU cross-build workflow running MLAS unit tests, plus a small PR adding `manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` to `setup.py`.",
+        "Option B (official PyPI wheels via Azure DevOps): ask Microsoft whether they would accept an Azure Pipelines cross-build or QEMU stage on `onnxruntime-Ubuntu2404-AMD-CPU`, or provision a Microsoft-hosted riscv64 pool in `py-packaging-pipeline.yml`.",
+        "Option C (native GitHub Actions CI): offer RISE `ubuntu-24.04-riscv` runners (`https://ci.riseproject.dev/`) if Microsoft is willing to install the RISE GitHub App on `microsoft/onnxruntime`.",
+        "Once maintainers choose an option, resume this contribution with `refresh class=configuration_integration paths=...` matching the agreed files."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Linux CI builds are driven by `.github/workflows/linux_ci.yml` and `reusable_linux_build.yml` on private 1ES scale-sets using Dockerfiles under `tools/ci_build/github/linux/docker/inference/{x86_64,aarch64}/`. Adding a riscv64 CI build (either cross-compiled via `cmake/riscv64.toolchain.cmake` and `build.py --rv64` on `ubuntu-latest`, or native on a riscv64 runner) would require a new workflow or job in `.github/workflows/` and a riscv64 Dockerfile.",
+          "paths": [
+            ".github/workflows/linux_ci.yml",
+            ".github/workflows/reusable_linux_build.yml",
+            "tools/ci_build/github/linux/docker/inference/riscv64/python/cpu/Dockerfile",
+            "cmake/riscv64.toolchain.cmake",
+            "tools/ci_build/build.py"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "CI tests run inside the `reusable_linux_build.yml` test step (and `py-packaging-linux-test-cpu.yml` for packaged wheels). A riscv64 test lane would either run MLAS tests under `qemu-riscv64` (per `#32465`) or run the Python CPU test suite on a native riscv64 runner; note that `cp314t` currently aborts in `onnxruntime_test_python.py` on 1.30.0-1.31.1.",
+          "paths": [
+            ".github/workflows/linux_ci.yml",
+            "tools/ci_build/github/azure-pipelines/templates/py-packaging-linux-test-cpu.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Official Python release wheels for PyPI are built exclusively in Azure DevOps 1ES (`py-packaging-pipeline.yml` -> `stages/py-cpu-packaging-stage.yml` -> `templates/py-linux.yml`) on Microsoft-hosted pools (`onnxruntime-Ubuntu2404-AMD-CPU`, `onnxruntime-linux-ARM64-CPU-2019`). Adding riscv64 requires Microsoft to provision a riscv64 pool or approve a cross-build stage inside 1ES.",
+          "paths": [
+            "tools/ci_build/github/azure-pipelines/py-packaging-pipeline.yml",
+            "tools/ci_build/github/azure-pipelines/stages/py-cpu-packaging-stage.yml",
+            "tools/ci_build/github/azure-pipelines/templates/py-linux.yml",
+            "tools/ci_build/github/azure-pipelines/templates/setup-feeds-and-python-steps.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` defines an explicit `manylinux_tags` allow-list (lines 103-118) that only includes x86_64/i686/aarch64/armv7l/ppc64/ppc64le/s390x up to `manylinux_2_34_*` and omits `manylinux_2_31_riscv64` and `manylinux_2_39_riscv64`, causing `setup.py` to skip `auditwheel repair` on riscv64. Adding riscv64 tags to `setup.py` is a small, bounded prerequisite once a packaging lane is agreed.",
+          "paths": [
+            "setup.py",
+            "tools/ci_build/github/linux/run_python_dockerbuild.sh"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "User-facing build documentation (`onnxruntime.ai/docs/build/inferencing.html`) lives on the separate `gh-pages` branch, not `main`, and already lists Linux RISCV64 as supported via cross-compilation. No `main`-branch documentation file requires modification.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Baseline `rv64gc` and RVV 1.0 CPU EP / MLAS support (`onnxruntime/core/mlas/lib/riscv64/`, 15 kernel files, runtime `getauxval(AT_HWCAP)` dispatch) already builds and passes `cp312`-`cp314` Python tests cleanly with zero patches in `riseproject-dev/python-wheels`. Ongoing RVV optimizations and GCC 14 workarounds (`#34497`, `#34498`, `#34405`) are actively developed upstream separately.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the correct decision for `microsoft/onnxruntime` because there is no concrete, fork-testable upstream patch that can deliver official riscv64 Python wheels or CI without first obtaining a Microsoft infrastructure and release-engineering decision:\n\n- **Official release packaging is Microsoft-internal Azure DevOps 1ES:** `onnxruntime` PyPI wheels are built exclusively by `tools/ci_build/github/azure-pipelines/py-packaging-pipeline.yml` -> `stages/py-cpu-packaging-stage.yml` -> `templates/py-linux.yml`, extending `1ES.Official.PipelineTemplate.yml@1esPipelines` (with BinSkim, CodeSignValidation, ComponentGovernance, PoliCheck, and TSA) on private Microsoft pools (`onnxruntime-Ubuntu2404-AMD-CPU` for x86_64, `onnxruntime-linux-ARM64-CPU-2019` for aarch64) using private AzureCR images and internal feeds. External contributors cannot create a riscv64 Azure DevOps pool, cannot run 1ES Official pipelines from a fork, and cannot publish wheels via a third-party GitHub Actions runner without bypassing Microsoft's 1ES signing/compliance path.\n- **GitHub Actions Linux CI also uses private 1ES scale-sets:** `.github/workflows/linux_ci.yml` and `reusable_linux_build.yml` run on private scale-sets (`ort-github-linux-16-amd-wcus-ss`, `ort-github-linux-16-arm64-eus2-ss`) that are unavailable on forks. Adding `ubuntu-24.04-riscv` (RISE RISC-V Runners) would require Microsoft org-level GitHub App installation and maintainer approval.\n- **Upstream maintainer position is currently unanswered:** `#32465` (opened 2026-09-07 by `@garybeihl`) already asked maintainers the exact scoping questions for a bounded GitHub-hosted QEMU MLAS CI job, and has zero replies after 3.5 months. `@snnn` also previously stated in `#20030` that the team has no RISC-V hardware. Meanwhile, `CONTRIBUTING.md` explicitly asks contributors to get team consensus on a feature request issue before submitting non-trivial PRs.\n- **Small packaging/runtime findings ready once unblocked:** When maintainers agree on a path, `setup.py` needs `manylinux_2_31_riscv64` / `manylinux_2_39_riscv64` added to `manylinux_tags` so `auditwheel repair` runs natively, a riscv64 Dockerfile is needed under `tools/ci_build/github/linux/docker/inference/riscv64/`, and the `cp314t` free-threaded `SIGABRT` observed by `riseproject-dev/python-wheels` on 1.30.0-1.31.1 should be investigated if free-threaded wheels are targeted.",
+      "required_changes": [
+        "Maintainer decision on CI runner/build topology (GitHub-hosted QEMU cross-build, RISE `ubuntu-24.04-riscv` runner, or Microsoft Azure DevOps pool/cross-build).",
+        "Add `manylinux_2_31_riscv64` and `manylinux_2_39_riscv64` to `manylinux_tags` in `setup.py` so `auditwheel repair` works automatically on riscv64.",
+        "Add a riscv64 build image under `tools/ci_build/github/linux/docker/inference/riscv64/` and wire it into the agreed CI or Azure Pipelines packaging workflow."
+      ],
+      "why": [
+        "Official `onnxruntime` PyPI wheels build only in Microsoft Azure DevOps 1ES pipelines on private pools (`onnxruntime-linux-ARM64-CPU-2019`, `onnxruntime-Ubuntu2404-AMD-CPU`), which forks cannot provision or test.",
+        "GitHub Actions Linux CI (`.github/workflows/linux_ci.yml`) also runs exclusively on private Microsoft 1ES scale-sets (`ort-github-linux-16-amd-wcus-ss`, `ort-github-linux-16-arm64-eus2-ss`).",
+        "Upstream has not stated what riscv64 CI or packaging path it will accept: `#32465` (proposing a GitHub-hosted QEMU MLAS job) has zero maintainer replies since 2026-09-07.",
+        "Per owner guidance on `riseproject-dev/porting-agent#665`, maintainer alignment on runner/cross-build infrastructure is needed before scoping any patch."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched onnxruntime.ai/blogs and searched external technical blogs and community package indices for ONNX Runtime riscv64 announcements."
+        },
+        "findings": "The official ONNX Runtime blog (`https://onnxruntime.ai/blogs`) has no RISC-V or riscv64 posts; architecture partnership announcements focus on Arm (KleidiAI), x86, CUDA, and WebGPU. Third-party RISC-V community sites (such as Cloud-V) corroborate the absence of official PyPI riscv64 wheels.",
+        "queries": [
+          "web_search site:onnxruntime.ai blog OR community",
+          "fetch_content https://onnxruntime.ai/blogs",
+          "web_search '\"onnxruntime\" \"riscv64\" wheels OR blog'"
+        ],
+        "sources": [
+          {
+            "finding": "Official ONNX Runtime blog covers Arm KleidiAI, Olive, MultiLoRA, and WebGPU/CUDA announcements, with zero posts mentioning RISC-V or riscv64.",
+            "url": "https://onnxruntime.ai/blogs"
+          },
+          {
+            "finding": "Third-party RISC-V package repository explicitly notes that no riscv64 wheel exists on PyPI for onnxruntime and publishes community builds.",
+            "url": "https://cloud-v-10xe.github.io/RISC-V-software/onnxruntime/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all GitHub Actions workflows, reusable workflows, Azure Pipelines packaging templates, fork guards, runner pools, and upstream commit histories."
+        },
+        "findings": "Zero riscv64 references exist across all `.github/workflows/` and `tools/ci_build/github/azure-pipelines/` files. Both CI systems use a native-runner-per-architecture topology on Microsoft-private pools:\n\n- **Official wheel release (Azure DevOps 1ES):** `py-packaging-pipeline.yml` -> `stages/py-cpu-packaging-stage.yml` -> `templates/py-linux.yml` runs on `onnxruntime-Ubuntu2404-AMD-CPU` (x86_64) and `onnxruntime-linux-ARM64-CPU-2019` (aarch64), using private AzureCR images, `1ES.Official.PipelineTemplate.yml`, and internal feeds. External forks cannot run or test Azure DevOps 1ES pipelines.\n- **GitHub Actions Linux CI:** `linux_ci.yml` -> `reusable_linux_build.yml` runs on private 1ES scale-set labels (`ort-github-linux-16-amd-wcus-ss`, `ort-github-linux-16-arm64-eus2-ss`), migrated by `@eserscor` in `#33492` and `#34361`. Only lightweight workflows (`web.yml`, parts of `windows_webgpu.yml`) use GitHub-hosted `ubuntu-latest`.\n- **Fork guards:** `publish_ci_docker_images.yml` guards on `github.repository == 'microsoft/onnxruntime'`, and external PRs require a maintainer to approve GitHub Actions workflows or comment `/azp run`.",
+        "queries": [
+          "list_commits microsoft/onnxruntime on .github/workflows/linux_ci.yml, tools/ci_build/github/azure-pipelines/templates/py-linux.yml, setup.py, cmake/riscv64.toolchain.cmake",
+          "grep -rniE 'riscv|rv64|rvv' .github/ tools/ci_build/github/azure-pipelines/",
+          "grep -rn 'runs-on:' .github/workflows/ and grep -rn 'github.repository' .github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Official Python wheel release pipeline extends Microsoft's internal `1ES.Official.PipelineTemplate.yml@1esPipelines` with SDL/compliance tasks (BinSkim, CodeSignValidation, ComponentGovernance, PoliCheck, TSA) and calls `stages/py-cpu-packaging-stage.yml`.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/tools/ci_build/github/azure-pipelines/py-packaging-pipeline.yml"
+          },
+          {
+            "finding": "Builds Linux wheels on two native Microsoft Azure DevOps pools: `onnxruntime-Ubuntu2404-AMD-CPU` (`x86_64`) and `onnxruntime-linux-ARM64-CPU-2019` (`aarch64`).",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/tools/ci_build/github/azure-pipelines/stages/py-cpu-packaging-stage.yml"
+          },
+          {
+            "finding": "Builds wheels inside architecture-specific Docker images (`tools/ci_build/github/linux/docker/inference/${arch}/python/cpu/Dockerfile`) using private feeds (`SYSTEM_ACCESSTOKEN`, `PIP_INDEX_URL`, `CARGO_CONFIG`) and `setup-vcpkg-cache.yml`.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/tools/ci_build/github/azure-pipelines/templates/py-linux.yml"
+          },
+          {
+            "finding": "GitHub Actions Linux CI runs 6 jobs (4 x64, 2 arm64) via `reusable_linux_build.yml` on Microsoft private 1ES scale-sets (`ort-github-linux-16-amd-wcus-ss` and `ort-github-linux-16-arm64-eus2-ss`), recently migrated in `#33492` and `#34361`.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/.github/workflows/linux_ci.yml"
+          },
+          {
+            "finding": "Contains fork guard `github.repository == 'microsoft/onnxruntime' && github.ref_type == 'branch' && github.ref_protected`.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/.github/workflows/publish_ci_docker_images.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository governance, contributing, PR guidelines, CODEOWNERS, support policy, and published build documentation on onnxruntime.ai."
+        },
+        "findings": "Repository and website documentation confirm that Linux riscv64 is listed as a supported build target via cross-compilation (`onnxruntime.ai/docs/build/inferencing.html`, added on `gh-pages` via `#19239`), but no documentation describes riscv64 CI or release binaries. `CONTRIBUTING.md` explicitly instructs contributors to obtain team consensus via a feature request issue for non-trivial changes, requires signing the Microsoft CLA, and notes that maintainers manually trigger CI on external PRs. `CODEOWNERS` assigns governance strictly to Microsoft teams.",
+        "highlights": [
+          "`onnxruntime.ai/docs/build/inferencing.html` lists Linux `RISCV64` as supported via cross-compilation (`--rv64`, `cmake/riscv64.toolchain.cmake`), with no CI or wheel release docs.",
+          "`CONTRIBUTING.md` requires Microsoft CLA (`cla.microsoft.com`), `lintrunner`, unit tests, and team consensus via a feature request issue for non-trivial changes.",
+          "`CODEOWNERS` assigns review ownership exclusively to Microsoft teams (`@microsoft/onnxruntime-admin`, `@microsoft/onnxruntime-mobile`, `@microsoft/onnxruntime-api`)."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.md, fork/docs/PR_Guidelines.md, fork/CODEOWNERS, fork/SUPPORT.md, fork/README.md",
+          "fetch_content https://onnxruntime.ai/docs/build/inferencing.html"
+        ],
+        "sources": [
+          {
+            "finding": "Requires Microsoft CLA (`cla.microsoft.com`), unit tests for new code, `lintrunner` pre-commit checks, and filing a feature request issue to get team consensus for non-trivial changes before submitting a PR. Docs live on the `gh-pages` branch.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Requires filling out the PR template (Description, Motivation and Context), keeping PRs small (under 10 files where possible), separating cosmetic from functional changes, resolving all review comments explicitly, and including unit tests.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/docs/PR_Guidelines.md"
+          },
+          {
+            "finding": "Supported architectures table lists Linux `RISCV64` as `YES`, with a RISC-V cross-compilation section documenting `riscv-collab/riscv-gnu-toolchain`, `cmake/riscv64.toolchain.cmake`, and `./build.sh --rv64 --riscv_toolchain_root=... --riscv_qemu_path=... --skip_tests`.",
+            "url": "https://onnxruntime.ai/docs/build/inferencing.html"
+          },
+          {
+            "finding": "Assigns ownership exclusively to Microsoft teams: `@microsoft/onnxruntime-admin`, `@microsoft/onnxruntime-mobile`, and `@microsoft/onnxruntime-api`.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/CODEOWNERS"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Located matching report via projects.yml (`repo: https://github.com/microsoft/onnxruntime` -> `project-reports/onnx.md`), read the full 59.8 KB report at commit 0d8edc46, and cross-checked every finding against current upstream state."
+        },
+        "findings": "A comprehensive RISE ecosystem report exists at `riseproject-dev/sw-ecosystem/project-reports/onnx.md` (commit `0d8edc46d2e7a3803b972f8af20f85fbfe265079`, dated 2026-09-30). Its core findings are corroborated by current upstream evidence: zero riscv64 CI across all GitHub Actions and Azure Pipelines, no official PyPI or GitHub Release riscv64 binaries, 15 RVV MLAS kernel files under `onnxruntime/core/mlas/lib/riscv64/`, and `#32465` still unanswered by maintainers.\n\nTwo findings in the 2026-09-30 report are superseded by newer evidence:\n\n- RISE now builds and publishes downstream `onnxruntime` riscv64 wheels (up to 1.31.0) via `riseproject-dev/python-wheels` (`build-onnxruntime.yml`), whereas the Sep 2026 report noted only `onnx` was built.\n- Upstream has released `v1.32.0` (with `main` at `1.33.0`) and three additional open RVV MLAS PRs (`#34405`, `#34497`, `#34498`) have been opened since October 2026.",
+        "queries": [
+          "get_file_contents riseproject-dev/sw-ecosystem project-reports/ and projects.yml",
+          "get_file_contents riseproject-dev/sw-ecosystem project-reports/onnx.md",
+          "list_commits riseproject-dev/sw-ecosystem path:project-reports/onnx.md"
+        ],
+        "sources": [
+          {
+            "finding": "Full RISC-V readiness report (commit `0d8edc46d2e7a3803b972f8af20f85fbfe265079`, dated 2026-09-30) rating ONNX Runtime `orange (downstream-only)`. Documents all 15 RVV MLAS kernels, zero riscv64 CI across all GitHub Actions and Azure Pipelines, no official PyPI/GitHub binaries, XNNPACK `cpuinfo_has_riscv_zvfh()` blocker, and identifies `#32465` as the highest-leverage CI gap.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/onnx.md"
+          },
+          {
+            "finding": "Maps `https://github.com/microsoft/onnxruntime` (name: ONNX) to `project-reports/onnx.md`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified SUPPORT.md, README.md, and onnxruntime.ai/community for any mailing list or external forum."
+        },
+        "findings": "ONNX Runtime does not maintain a mailing list; `SUPPORT.md` and `README.md` explicitly scope all community discussion and support to GitHub Issues and GitHub Discussions.",
+        "justification": "Verified from `SUPPORT.md`, `README.md`, and `onnxruntime.ai/community` that `microsoft/onnxruntime` has no mailing list and limits community channels to GitHub Issues and GitHub Discussions.",
+        "queries": [
+          "read fork/SUPPORT.md and fork/README.md",
+          "web_search site:onnxruntime.ai community OR 'mailing list'"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly states that support is limited to GitHub Issues and GitHub Discussions, with no mailing list.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/SUPPORT.md"
+          },
+          {
+            "finding": "Directs feature requests and bugs to GitHub Issues and general discussion to GitHub Discussions (`microsoft/onnxruntime/discussions`); no mailing list is listed.",
+            "url": "https://github.com/microsoft/onnxruntime/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual reviews and review comments across riscv64 PRs and recent Linux CI / Azure Pipelines Python packaging PRs."
+        },
+        "findings": "Maintainer review evidence reveals distinct ownership domains:\n\n- **MLAS / CPU kernels:** `@hariharans29`, `@mirounga`, and `@xadupre` review and merge riscv64 RVV PRs, insisting on runtime ISA detection (safe scalar fallback on rv64gc), clean formatting (`lintrunner`), and explicit resolution of all review comments.\n- **CI/CD & Python packaging:** `@eserscor` owns GitHub Actions scale-set and Azure Pipelines packaging infrastructure, with reviews from `@tianleiwu`, `@edgchen1`, `@baijumeswani`, and `@snnn` (Changming Sun). `@snnn` explicitly noted in `#20030` that the team lacks RISC-V hardware, and `@tianleiwu` owns Python releases (`v1.32.0`, `#26397`).\n- No maintainer has yet weighed in on `#32465` regarding riscv64 CI or wheel packaging.",
+        "highlights": [
+          "`@hariharans29` and `@mirounga` review riscv64 MLAS PRs, requiring runtime ISA checks, safe `rv64gc` scalar fallbacks, and clean `lintrunner` formatting.",
+          "`@eserscor`, `@tianleiwu`, `@edgchen1`, `@baijumeswani`, and `@snnn` own Linux CI and Azure DevOps Python packaging (`py-packaging-pipeline.yml`, `linux_ci.yml`).",
+          "No maintainer has replied to `#32465` (QEMU CI request), and `@snnn` noted in `#20030` that the ONNX Runtime team lacks RISC-V hardware."
+        ],
+        "queries": [
+          "pull_request_read get_reviews and get_comments on #19238, #18115, #21261, #28110, #28261, #28308, #28518, #32406, #32540, #33492, #33691, #34361, #26397, #28438"
+        ],
+        "sources": [
+          {
+            "finding": "`@hariharans29` reviewed RVV MLAS PR `#28518`, emphasizing runtime feature detection (no unconditional crashes on hardware lacking optional extensions like Zvfh), clean scalar fallbacks, and resolving all automated review comments.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/28518#issuecomment-4505853056"
+          },
+          {
+            "finding": "`@tianleiwu` stated that the minimum requirement for merging RISC-V PRs is all existing build and lintrunner pipelines passing.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/18115#issuecomment-2369669412"
+          },
+          {
+            "finding": "`@baijumeswani` and `@tianleiwu` reviewed `@eserscor`'s Linux CI modernization (`#34361`), focusing on removing Azure auth from GitHub Actions CI, keeping job permissions read-only, and verifying cache behavior.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/34361#pullrequestreview-6194491445"
+          },
+          {
+            "finding": "`@edgchen1` reviewed `@eserscor`'s Azure Pipelines vcpkg caching PR (`#33691`) touching `templates/py-linux.yml`, scrutinizing test coverage and pipeline reliability.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/33691#pullrequestreview-5758219577"
+          },
+          {
+            "finding": "`@mirounga` approved RVV optimization PR `#32540` and was delegated by `@hariharans29` in `#32583` to drive reviewing RISC-V MLAS PRs.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/32540#pullrequestreview-5230079902"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited official PyPI, GitHub Releases, and the RISE PyPI index for onnxruntime 1.32.0 and every direct runtime, build, and test Python dependency."
+        },
+        "findings": "Official release channels publish zero riscv64 artifacts:\n\n- **PyPI (`onnxruntime` 1.32.0):** 24 wheels (x86_64/aarch64 `manylinux_2_28`, macOS arm64, Windows amd64/arm64), no sdist, no riscv64 wheel. Releases are built in Azure DevOps (`py-packaging-pipeline.yml`), not in a separate wheels repository.\n- **GitHub Releases (`v1.32.0`):** No riscv64 C/C++ archives.\n- **Dependency audit (public PyPI vs RISE index for `cp312`-`cp314` `manylinux_2_39_riscv64`):**\n  - Pure-Python (`py3-none-any`) on public PyPI: `flatbuffers`, `packaging`, `sympy`, `protobuf` (6.33.6 has a pure wheel), `onnxscript`, `onnx-ir`, `pytest`, `jinja2`, `setuptools`, `wheel`.\n  - Compiled deps missing riscv64 wheels on public PyPI but available on `https://pypi.riseproject.dev/simple/`: `numpy` (up to 2.4.3), `ml-dtypes` (0.6.0), `onnx` (1.23.2), `psutil` (7.2.2), `mypy` (2.4.1).\n  - Any future riscv64 Python build/test job would need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in the container/pip environment to avoid multi-hour source builds of `numpy`, `onnx`, and `ml-dtypes`.",
+        "queries": [
+          "fetch PyPI JSON for onnxruntime==1.32.0 and all direct/build/test dependencies (numpy, protobuf, sympy, ml-dtypes, flatbuffers, packaging, onnx, onnxscript, onnx-ir, psutil, mypy, pytest)",
+          "fetch https://pypi.riseproject.dev/simple/<pkg>/ for onnxruntime and all compiled dependencies",
+          "get_release_by_tag microsoft/onnxruntime v1.32.0"
+        ],
+        "sources": [
+          {
+            "finding": "onnxruntime 1.32.0 publishes 24 wheels (cp311-cp314 + cp313t/cp314t for manylinux_2_28_x86_64, manylinux_2_28_aarch64, macosx_14_0_arm64, win_amd64, win_arm64), 0 sdists, and 0 riscv64 wheels. Runtime deps: flatbuffers, numpy>=1.21.6, packaging, protobuf>=4.25.8 (optional: sympy, ml_dtypes).",
+            "url": "https://pypi.org/pypi/onnxruntime/1.32.0/json"
+          },
+          {
+            "finding": "RISE index publishes 10 manylinux_2_39_riscv64 wheels for onnxruntime 1.29.0 (cp312-cp314, cp314t), 1.30.0 (cp312-cp314), and 1.31.0 (cp312-cp314); 1.32.0 is not yet published.",
+            "url": "https://pypi.riseproject.dev/simple/onnxruntime/"
+          },
+          {
+            "finding": "Public PyPI lacks riscv64 wheels for numpy 2.4.2, ml-dtypes 0.6.0, onnx 1.23.2, psutil 7.2.2, and mypy 2.4.1 (compiled); RISE index provides manylinux_2_39_riscv64 wheels for all five (plus protobuf 7.x; protobuf 6.33.6 has a pure py3-none-any wheel on PyPI). flatbuffers, packaging, sympy, onnxscript, onnx-ir, pytest are pure py3-none-any on public PyPI.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "Latest GitHub Release (2026-11-13, published by `@tianleiwu`). Ships prebuilt C/C++ packages for x64 and aarch64/arm64 only; no riscv64 assets.",
+            "url": "https://github.com/microsoft/onnxruntime/releases/tag/v1.32.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read complete immutable tracking issue description, work history (2 conversation items, 0 comments), and linked downstream RISE wheel recipe."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#665`) has no comments beyond the initial description by `@luhenry` (authority true). The owner explicitly notes that official Python release wheels are built in Azure DevOps rather than GitHub Actions and directs the planner to determine what upstream would accept before scoping work. Inspection of the linked `riseproject-dev/python-wheels` recipe confirms that `onnxruntime` builds cleanly on riscv64 inside `quay.io/pypa/manylinux_2_39_riscv64` without source patches, though `setup.py` skips `auditwheel repair` due to missing riscv64 entries in `manylinux_tags`, and `cp314t` hits a free-threaded heap-corruption `SIGABRT` on 1.30.0-1.31.1.",
+        "queries": [
+          "issue_read get_comments riseproject-dev/porting-agent#665",
+          "get_file_contents riseproject-dev/python-wheels/.github/workflows/build-onnxruntime.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Authority description from `@luhenry` notes onnxruntime 1.32.0 ships manylinux_2_28 wheels for x86_64/aarch64 with no sdist, release wheels come from Azure DevOps pools (`onnxruntime-linux-ARM64-CPU-2019`, `onnxruntime-Ubuntu2404-AMD-CPU`), and instructs to find out what the project would accept before scoping anything. Zero comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/665"
+          },
+          {
+            "finding": "Downstream RISE workflow builds onnxruntime riscv64 wheels on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64` with zero source patches, using `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/`, manual `auditwheel repair` (because `setup.py` lacks riscv64 in `manylinux_tags`), and excluding `cp314t` on 1.30.0-1.31.1 due to a free-threaded heap-corruption SIGABRT in `onnxruntime_test_python.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-onnxruntime.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched open and closed issues in microsoft/onnxruntime for riscv/riscv64/RISC-V and read all relevant threads and comments in full."
+        },
+        "findings": "Upstream issues demonstrate sustained community demand for riscv64 support and testing, alongside a consistent lack of Microsoft-hosted RISC-V hardware or CI ownership:\n\n- `#32465` directly asks maintainers whether a GitHub-hosted QEMU MLAS CI job is acceptable, and has received zero replies since 2026-09-07.\n- `#20030` records `@snnn`'s explicit statement that the ONNX Runtime team has no RISC-V hardware and cannot debug RISC-V issues themselves.\n- `#22530` shows that the 2024-2026 scalar SGEMM correctness bug lingered for ~2 years without riscv64 CI and was only fixed incidentally by WASM PR `#27819`.\n- `#26187` tracks an open musl/Alpine test failure (`DeviceDiscoveryTest.HasCpuDevice`) affecting riscv64 and other non-x86 architectures.\n- `#16544` (SHL EP) also asked about RISC-V CI Docker integration in 2023 with no maintainer reply.",
+        "queries": [
+          "search_issues repo:microsoft/onnxruntime query:'riscv64 linux wheels'",
+          "search_issues repo:microsoft/onnxruntime query:'RISC-V riscv64 support'",
+          "issue_read microsoft/onnxruntime #32465, #26187, #16544, #20030, #22530"
+        ],
+        "sources": [
+          {
+            "finding": "Open feature request by `@garybeihl` (2026-09-07) proposing to activate the existing riscv64 QEMU cross-build/test path in GitHub Actions scoped to MLAS unit tests. Zero comments and no maintainer response after 3.5 months.",
+            "url": "https://github.com/microsoft/onnxruntime/issues/32465"
+          },
+          {
+            "finding": "Open issue since 2024-03-22 reporting wrong CNN inference accuracy on RISC-V. `@snnn` commented 'Sorry our team doesn't have access to the kind of hardware. We cannot debug the issue.' Later root-caused in Aug 2026 to MLAS scalar SGEMM packing width (fixed incidentally by WASM PR `#27819`).",
+            "url": "https://github.com/microsoft/onnxruntime/issues/20030"
+          },
+          {
+            "finding": "Closed issue (2024-10-22 to 2026-05-19) documenting inference discrepancies on RISC-V wheels built by community users; closed by `@hariharans29` after `#27819` and `#28261` resolved the scalar SGEMM packing mismatch.",
+            "url": "https://github.com/microsoft/onnxruntime/issues/22530"
+          },
+          {
+            "finding": "Open issue (2025-09-28) reporting `DeviceDiscoveryTest.HasCpuDevice` failing on ppc64le, aarch64, loongarch64, and riscv64 on Alpine/musl; `@edgchen1` and `@yuslepukhin` commented, now marked stale.",
+            "url": "https://github.com/microsoft/onnxruntime/issues/26187"
+          },
+          {
+            "finding": "Open feature request since 2023-06-30 for a SHL (T-HEAD) RISC-V Execution Provider; contributor asked how to integrate RISC-V Docker in CI and received no maintainer reply.",
+            "url": "https://github.com/microsoft/onnxruntime/issues/16544"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in microsoft/onnxruntime matching riscv/riscv64/rv64/rvv and read full metadata, reviews, and comments on key PRs."
+        },
+        "findings": "Upstream PR history shows that Microsoft maintainers readily accept well-tested riscv64 source/kernel PRs (11+ merged since `#19238` in 2024 and `#28261` in Apr 2026) when existing CI passes, but zero PRs have ever added riscv64 CI or wheel packaging:\n\n- Accepted: `#19238` (cross-compile plumbing), `#28261`, `#28308`, `#28411`, `#28506`, `#28518`, `#28538`, `#29537`, `#32406`, `#32540`, `#32710` (all MLAS RVV kernels and runtime detection fixes).\n- Closed unmerged: `#18115` (stalled on lintrunner/CI), `#21261` (stale), `#28110` (superseded by `#27819` + `#28261`), `#28287` (superseded by `#28308`).\n- Open: `#28655`, `#32583`, `#32585`, `#32608`, `#34405`, `#34497`, `#34498` (all MLAS/SpinPause code changes, several awaiting review from `@mirounga` / `@hariharans29`).",
+        "queries": [
+          "search_pull_requests repo:microsoft/onnxruntime query:'riscv' (default and created asc)",
+          "search_pull_requests repo:microsoft/onnxruntime query:'riscv64 OR rv64 OR rvv'",
+          "pull_request_read microsoft/onnxruntime #18115, #19238, #21261, #28110, #28261, #28308, #28518, #32406, #32540, #32583, #32585, #34405, #34497, #34498"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2024-01-25 (`@phoebesv`, approved by `@snnn`, reviewed by `@edgchen1`). Added `cmake/riscv64.toolchain.cmake`, `build.py --rv64 --riscv_toolchain_root --riscv_qemu_path`, and `tools/scripts/build_riscv64.sh`.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/19238"
+          },
+          {
+            "finding": "Closed unmerged 2025-07-03 (`@CNOCycle`). Proposed basic RISC-V support with a QEMU Docker build script; `@tianleiwu` stated the minimum bar is all existing build pipelines green (failed lintrunner).",
+            "url": "https://github.com/microsoft/onnxruntime/pull/18115"
+          },
+          {
+            "finding": "Merged 2026-04-30 (`@velonica0`, approved by `@hariharans29`). Added initial RVV CPU Execution Provider / MLAS kernels for riscv64, followed by `#28308`, `#28411`, `#28506`, `#28518`, `#28538`, `#29537`, `#32406`, `#32540`, `#32710`.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/28261"
+          },
+          {
+            "finding": "Merged 2026-09-03 (`@Zestion`, approved by `@xadupre`). Restored runtime vector extension check (`getauxval(AT_HWCAP)`) on riscv64 so rv64gc scalar fallback works without RVV.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/32406"
+          },
+          {
+            "finding": "Open PR (2026-12-10, `@cpietsch`) working around a GCC 14.2 miscompile in RVV int8 GEMM packing; paired with `#34498` (pre-pack constant B) and open PRs `#34405`, `#32583`, `#32585`, `#32608`, `#28655`.",
+            "url": "https://github.com/microsoft/onnxruntime/pull/34497"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched onnxruntime.ai for RISC-V references and fetched the build-for-inferencing and community pages."
+        },
+        "findings": "The project website (`https://onnxruntime.ai`) documents Linux riscv64 cross-compilation under `docs/build/inferencing.html` (source-level build only), and lists GitHub Issues, GitHub Discussions, YouTube, and LinkedIn as community channels. It makes no mention of official riscv64 binary packages, PyPI wheels, or riscv64 CI.",
+        "queries": [
+          "web_search site:onnxruntime.ai riscv OR riscv64 OR 'RISC-V'",
+          "fetch_content https://onnxruntime.ai/docs/build/inferencing.html"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Linux RISCV64 as YES in the supported architectures table and documents manual cross-compilation with `riscv-collab/riscv-gnu-toolchain` and `cmake/riscv64.toolchain.cmake`.",
+            "url": "https://onnxruntime.ai/docs/build/inferencing.html"
+          },
+          {
+            "finding": "Documents ONNX Runtime dependency management and transition to vcpkg for network-isolated builds and binary caching.",
+            "url": "https://onnxruntime.ai/docs/build/dependencies.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "ONNX Runtime (`microsoft/onnxruntime`) is a cross-platform C++ machine-learning inference and training engine with Python, C/C++, C#, Java, Go, Rust, Objective-C, and JavaScript bindings. Official PyPI release `onnxruntime` 1.32.0 ships 24 binary wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, `win_amd64`, `win_arm64` for Python 3.11-3.14 including `cp313t`/`cp314t`) with no sdist and no riscv64 wheel. The RISE wheel index (`https://pypi.riseproject.dev/simple/onnxruntime/`) currently publishes riscv64 wheels up to 1.31.0 via `riseproject-dev/python-wheels`.\n\nUpstream already has substantial riscv64 source support: SiFive contributed cross-compilation plumbing in `#19238` (`cmake/riscv64.toolchain.cmake`, `build.py --rv64 --riscv_toolchain_root --riscv_qemu_path`, `tools/scripts/build_riscv64.sh`), and community contributors landed 15 RVV C++ intrinsic kernel files under `onnxruntime/core/mlas/lib/riscv64/` across 2026 (`#28261`, `#28308`, `#28411`, `#28518`, `#29537`, `#32406`, `#32540`, `#32710`). However, zero riscv64 jobs exist in either GitHub Actions (`.github/workflows/`) or Azure DevOps (`tools/ci_build/github/azure-pipelines/`).\n\nParking is required before scoping a patch because both Linux CI and official Python wheel packaging depend on Microsoft-private infrastructure that an external fork cannot test or provision:\n\n- Official Python wheels are built exclusively in Azure DevOps using Microsoft's `1ES.Official.PipelineTemplate.yml` (`tools/ci_build/github/azure-pipelines/py-packaging-pipeline.yml`, `stages/py-cpu-packaging-stage.yml`, `templates/py-linux.yml`) on private pools (`onnxruntime-Ubuntu2404-AMD-CPU`, `onnxruntime-linux-ARM64-CPU-2019`), private AzureCR Docker images, and internal feeds (`SYSTEM_ACCESSTOKEN`, `PIP_INDEX_URL`, vcpkg cache).\n- GitHub Actions Linux CI (`.github/workflows/linux_ci.yml`, `.github/workflows/reusable_linux_build.yml`) likewise runs on private 1ES scale-set pools (`ort-github-linux-16-amd-wcus-ss`, `ort-github-linux-16-arm64-eus2-ss`) that are unavailable to external forks.\n- Maintainers have not answered `#32465` (opened 2026-09-07 by `@garybeihl`), which asks whether a scoped GitHub-hosted QEMU MLAS CI job is welcome. Until maintainers clarify whether they will accept a GitHub-hosted QEMU CI job, a RISE native `ubuntu-24.04-riscv` runner, or an internal Azure DevOps cross-build/pool for wheels, no bounded upstream PR can be scoped.",
+    "tracking_issue_description_digest": "850c3edafe2085daa8267c153e09c8b12e22f5d5ced43558eeb17452dc27fa17"
+  },
+  "digests": {
+    "artifact": "sha256:1795dcff76f249ea7ef182512e269d51787114524e19559168f7a74be3587c02"
+  },
+  "evidence_id": "plan-microsoft--onnxruntime--665-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned microsoft/onnxruntime with decision=park. Official onnxruntime 1.32.0 PyPI wheels (x86_64/aarch64 manylinux_2_28, no sdist, no riscv64) are built exclusively in Microsoft Azure DevOps 1ES pipelines (py-packaging-pipeline.yml, templates/py-linux.yml) on private Microsoft pools, and GitHub Actions Linux CI (linux_ci.yml, reusable_linux_build.yml) likewise runs on private 1ES scale-sets unavailable to forks. Upstream has cross-compile plumbing (#19238) and 15 RVV MLAS kernels (#28261-#32710) but zero riscv64 CI, and open CI request #32465 has received zero maintainer replies since 2026-09-07. Parked pending maintainer alignment on an acceptable CI and wheel packaging path."
+}

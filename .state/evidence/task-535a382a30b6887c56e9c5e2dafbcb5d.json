@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "k9securityio--cedar-py/699",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/CI.yml",
+      "README.md",
+      "docs/release-process.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "2206c9adad64947770d948f3bee2b3ef471d5254",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 80,
+        "body_required": true,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": 75,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "docs:",
+          "feat:",
+          "fix:",
+          "chore:",
+          "test:",
+          "release:",
+          "bench:",
+          "refactor:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-535a382a30b6887c56e9c5e2dafbcb5d",
+        "path": ".state/evidence/history-535a382a30b6887c56e9c5e2dafbcb5d.json",
+        "sha256": "0227265736c3b71fb7e0eb1f945a2ad4142eeaafd47e611d7d5d3859c899bd13"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cedarpy` has zero Python runtime dependencies, five optional `dev` dependencies (`maturin`, `parameterized`, `pip-tools`, `pytest`, `pytest-benchmark`), and six direct PyPI reverse dependencies in the graph.\n\nComparison with the checkout (`pyproject.toml` and `requirements.dev.txt`) confirms that the five direct dependencies recorded in `project_graph_query` for `cedarpy` 4.12.2 are all `[project.optional-dependencies] dev` entries (the graph does not attach `pypi:extra` labels to those blank nodes, so they appear as generic `core:dependsOn` edges). `requirements.txt` is empty, confirming zero runtime Python dependencies. The graph's newest indexed release is `4.12.2` (lagging `4.12.3`, released 2026-12-21), and it does not index Rust crate dependencies (`Cargo.toml` / `Cargo.lock`: `pyo3`, `anyhow`, `cedar-policy`, `cedar-policy-formatter`, `serde`, `serde_json`, `stacker`), all of which are pure Rust crates that compile cleanly on `riscv64gc-unknown-linux-gnu`. All 14 direct and transitive packages in `requirements.dev.txt` resolve as public PyPI wheels on `linux/riscv64` (`maturin` ships `py3-none-manylinux_2_31_riscv64` wheels; the other 13 are `py3-none-any`/`py2.py3-none-any`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/CI.yml",
+                "README.md",
+                "docs/release-process.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/CI.yml` defines the `linux` wheel-build matrix (`PyO3/maturin-action@v1.51.0` with digest-pinned `2026.12.08-1` manylinux containers). Adding the `riscv64` row (`ubuntu-24.04-riscv`, `quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1@sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200`, omitting `pypy3.11`) enables riscv64 wheel builds. No sibling build workflows or local actions exist.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/CI.yml` runs `actions/setup-python` (3.10, 3.13, 3.14t, 3.15) followed by `pytest` and `make integration-tests` inside the same `linux` job. Upgrading `actions/setup-python` to `v7.1.0` (SHA-pinned) and setting `mirror` on `ubuntu-24.04-riscv` provides CPython 3.10 alongside the preinstalled 3.13/3.14t/3.15 toolcache builds. `tests/unit/test_gil_release.py` already skips `test_default_holds_the_gil` on free-threaded builds.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/CI.yml` depends on `needs: [linux, windows, macos, sdist]`, downloads all artifacts, attests `wheels-*/*` via `actions/attest-build-provenance`, and publishes `wheels-*/*` to PyPI via `maturin upload`. Because the `linux` job uploads `wheels-linux-${{ matrix.platform.target }}`, `wheels-linux-riscv64` is automatically attested and published with no release-job edits required.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `Cargo.toml`, `requirements.txt`, and `requirements.dev.txt` contain no architecture lists, platform filters, or riscv64-incompatible constraints. `cedarpy` has zero runtime Python dependencies, and all 14 `requirements.dev.txt` packages already ship compatible public PyPI wheels for `linux/riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` (platform table: `Linux (glibc) | x86_64, aarch64`) and `docs/release-process.md` (verify step: `linux x86_64/aarch64`) enumerate supported Linux architectures. Keep them in scope if the PR updates docs alongside CI, though per `principles.md` and `#137`/`#141` leaving them for release time is also reasonable if preferred.",
+                  "paths": [
+                    "README.md",
+                    "docs/release-process.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs` is pure Rust wrapping `cedar-policy`, `cedar-policy-formatter`, `pyo3`, and `stacker`, with zero `cfg(target_arch)`, assembly, or architecture-specific code. Downstream `riseproject-dev/python-wheels` already builds and tests `cedarpy` on `ubuntu-24.04-riscv` with zero patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-k9securityio--cedar-py--699-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-k9securityio--cedar-py--699-r0.json",
+            "sha256": "c91e58a1d21ebb8e0779998f80316b99373cf0028581052116266ab7cadefefc"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `k9securityio/cedar-py` (`cedarpy`). PyPI 4.12.3 ships no riscv64 wheels; upstream `.github/workflows/CI.yml` already uses native runners per Linux architecture (`ubuntu-22.04` and `ubuntu-22.04-arm`) with digest-pinned `2026.12.08-1` manylinux containers. Adding a native `ubuntu-24.04-riscv` row with digest-pinned `manylinux_2_39_riscv64:2026.12.08-1` (omitting `pypy3.11`), preceded by bumping SHA-pinned `actions/setup-python` to `v7.1.0` for the RISE Python 3.10 mirror, enables official riscv64 builds, tests, and PyPI releases with zero source patches and no extra PyPI index."
+        }
+      ],
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/k9securityio/cedar-py\n\n### Packages\n\ncedarpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 84 (cedarpy 4.12.3). The RISE index has riscv64 wheels up to 4.12.2.\n\n- The PyPI metadata of cedarpy has no GitHub URL; this repo is the source (package `cedarpy`, release tags up to `v4.12.3`).\n- Topology in `.github/workflows/CI.yml`: `PyO3/maturin-action` on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm`, each inside a digest-pinned `manylinux2014` container; the wheels are then tested on the runner with `actions/setup-python`. Manylinux only, no musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row with a pinned `manylinux_2_39_riscv64` container (riscv64 has no `manylinux2014` image).\n- The Linux job name is pinned because branch protection on `main` requires the checks by name; a new row must keep that working.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cedarpy.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "bc1cb07b6db678d931cd3415b2624638d53373929acb7bdce9bb715e2a787e5f",
+        "id": 7193001201,
+        "number": 699,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/699"
+      }
+    },
+    "contribution_id": "k9securityio--cedar-py/699",
+    "dedupe_key": "k9securityio--cedar-py/699@g0.r1:development_patch",
+    "distributions": [
+      "cedarpy"
+    ],
+    "expected_head": "2206c9adad64947770d948f3bee2b3ef471d5254",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/k9securityio--cedar-py",
+    "fork_name": "k9securityio--cedar-py",
+    "fork_repository_id": 1507559214,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-k9securityio--cedar-py--699-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 699,
+    "upstream": "k9securityio/cedar-py",
+    "upstream_facing": false,
+    "upstream_repository_id": 657702830
+  },
+  "digests": {
+    "task_id": "535a382a30b6887c56e9c5e2dafbcb5d1edb0eac9207e8c1f9fe897742b2cb8f"
+  },
+  "evidence_id": "task-535a382a30b6887c56e9c5e2dafbcb5d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task k9securityio--cedar-py/699@g0.r1:development_patch"
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "approved_head": "d57db5d284c813478ec18c6cc53abb44c76e13e0",
+    "artifact": {
+      "artifact_id": 17583636917,
+      "expires_at": "2027-01-21T19:10:55Z",
+      "run_id": "51141533671"
+    },
+    "base_sha": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",
+    "body": "### Motivation\n\nPython now officially supports `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, installing `ct3` on `linux/riscv64` falls back to a source build that requires a C compiler and Python headers to compile `Cheetah._namemapper`.\n\n`ct3` is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) as a dependency of downstream packages in the Python ecosystem. We have not received a direct end-user request for `ct3` on `riscv64`; this is proactive ecosystem enablement so downstream `linux/riscv64` installs get prebuilt wheels from PyPI and GitHub Releases.\n\n### Summary of changes\n\n- **`devscripts/CI/ghactions-release`**: Install `auditwheel>=6` when `uname -m` is `riscv64`, because `auditwheel<5.2` predates `riscv64` manylinux policy support. Existing Python 2.7, `x86_64`, `aarch64`, and macOS paths are unchanged.\n- **`.github/workflows/test-publish.yaml`**: Add a `Build and publish wheel on Linux/riscv64` step immediately after `Build and publish wheel on Linux/aarch64`, mirroring its `uraimo/run-on-arch-action@v3` (`ubuntu24.04`) and `Miniforge3-Linux-riscv64` tag-push (`refs/tags/*`) flow for `conda-forge`'s available `linux-riscv64` Python versions (`3.14` and `3.15`). Installs `gcc_linux-riscv64` and `cryptography` from `conda-forge` so the C extension builds cleanly and `twine<6` installs without compiling `cryptography` from source. The existing `Publish wheel to Releases` step publishes the resulting `dist/*` wheels.\n- **`docs/news.rst`**: Add a `CI:` bullet under `Development (master)` matching the `Linux/aarch64` precedent.\n\n### Infrastructure and build-time impact\n\n- Uses the existing `uraimo/run-on-arch-action@v3` QEMU setup on GitHub-hosted `ubuntu-latest` runners (matching `Linux/aarch64`): no third-party runners, no GitHub App installation, and no new repository secrets are needed (reuses existing `TWINE_USERNAME` / `TWINE_PASSWORD`).\n- Runs only on tag pushes (`refs/tags/*`), adding zero runtime to pull request or branch CI runs. On tag pushes, the `Linux/riscv64` step takes about 5.7 minutes per Python version (measured on fork CI: 340s on Python 3.14 and 338s on Python 3.15).\n\n### Target branch\n\nThis PR targets `master` (following PR #89, since `master` currently has `Tests(GHActions): Skip tests under PyPy on w32` ahead of `next`). Happy to rebase onto `next` if preferred.\n\n### Validation\n\n- Verified in fork CI ([run 51086616045](https://github.com/riseproject-upstreaming/CheetahTemplate3--cheetah3/actions/runs/51086616045)): all 22 Linux and Windows matrix jobs passed, including building, repairing (`auditwheel 6.8.2` -> `manylinux_2_31_riscv64`), installing, and testing the `ct3` wheels on Python 3.14 and 3.15 (`Cheetah.NameMapper.C_VERSION`, 595 `Cheetah.Tests.NameMapper` tests, and `test_abs_import.py`).\n- Temporary fork-only adjustments used to validate on the fork (not included in this PR):\n  - Disabled `macos-latest` matrix jobs on the fork because GitHub did not allocate hosted macOS runners to the fork.\n  - Temporarily dropped the `refs/tags/` guard on the `Linux/riscv64` step, omitted the unset `TWINE_*` env entries (which expand to empty YAML values on a fork without secrets), stubbed `twine` on `PATH` to skip upload, and installed/tested the repaired wheel inside the container.\n",
+    "candidate_tree": "3b9efceaa6dd9ef90b3225b5f9c61f7d69ddc898",
+    "clean_tree": "83790645d7ef38b8b74d8b8de6dbecaa34e34dc4",
+    "commits": [
+      {
+        "message": "Build(release): Support riscv64 in ghactions-release\n\nInstall auditwheel>=6 on riscv64 because auditwheel<5.2 has no riscv64\nmanylinux policy. Preserve existing Python 2.7, x86_64, aarch64, and\nmacOS behavior.",
+        "tree": "379e17d8ed4457352a2a7cf33c876528c4837a99"
+      },
+      {
+        "message": "CI(GHActions): Build and publish wheels on Linux/riscv64\n\nAdd a Linux/riscv64 step using uraimo/run-on-arch-action@v3 (ubuntu24.04)\nand Miniforge3-Linux-riscv64 right after Linux/aarch64, mirroring its\ntag-push build and PyPI publish flow for conda-forge's available\nlinux-riscv64 Python versions (3.14 and 3.15). Install gcc_linux-riscv64\nand cryptography from conda-forge so the C extension compiles with\nmatching sysconfig flags and twine<6 installs without building\ncryptography from source. Record the change in docs/news.rst.",
+        "tree": "83790645d7ef38b8b74d8b8de6dbecaa34e34dc4"
+      }
+    ],
+    "head": "0ed9f06d0ae32d5986cd79c38ca3c71d8d766ce5",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "3d90d995ea011502e77c311235d592b2cd10a37d25a2d16c8f7c837cf0b7b17b",
+    "text_digest": "34212687bc973aaa7e1263e44fd8dfd4d17c858e6ecba60ac3179dc25fe5dd89",
+    "title": "CI(GHActions): Build and publish wheels on Linux/riscv64",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "3d90d995ea011502e77c311235d592b2cd10a37d25a2d16c8f7c837cf0b7b17b"
+  },
+  "evidence_id": "submission-rewrite-cheetahtemplate3--cheetah3--143-r7-51141533671",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

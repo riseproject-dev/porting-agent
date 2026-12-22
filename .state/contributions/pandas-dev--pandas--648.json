@@ -1,15 +1,17 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "pandas-dev--pandas/648@g0.r0:planning",
+    "deadline_at": "2026-12-23T13:10:08.792721+00:00",
+    "dedupe_key": "pandas-dev--pandas/648@g0.r1:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
+    "launched_at": null,
+    "reason_ids": [
+      "plan-pandas-dev--pandas--648-r0"
+    ],
+    "requested_at": "2026-12-22T19:10:08.792721+00:00",
+    "revision": 1,
+    "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/pandas-dev/pandas\n\n### Packages\n\npandas\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 6 (pandas 3.1.2). The RISE index has riscv64 wheels up to 3.1.0.\n\n- Topology in `.github/workflows/wheels.yml`: one `buildplat` row per platform, each on a native runner (`ubuntu-26.04-arm` for manylinux and musllinux aarch64, `ubuntu-26.04` for x86_64); there is no QEMU row. riscv64 would follow the aarch64 rows on a native riscv64 runner, with `manylinux_2_39` and `musllinux_1_2`.\n- Open riscv64 bug: `#71444` (NaN cast to int64 gives `INT64_MAX` on riscv64, breaking `to_datetime`/`to_timedelta` with units), fix PR `#71445` by `@hrw`, unreviewed and marked stale because the issue is assigned to `@avi-11-2002` under the project's `/take` policy. `@jbrockmendel` (MEMBER) closed the competing test PR `#71993` in favour of `#71445` (2026-11-10). Earlier riscv64 fixes were merged: `#58635` (test skip, 2024) and `#48705` for `#48610`.\n- No riscv64 wheel request issue or PR found in this repo.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pandas.yml. Patches: `0001-disable-nan-test-on-riscv64.patch` (a test skip, a finding to diagnose) and, for 3.1.0, `0002-make-nan-to-int64-casts-explicit.patch` (the same fix as `#71445`).\n",
       "description_digest": "3c07f11913a0899780ac89173115a91f74d793ea8c433bdd31d77102b0ed7079",
@@ -19,10 +21,10 @@
     }
   },
   "activity": "agent_running",
-  "admission_class": null,
+  "admission_class": "architecture_correctness",
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -76,22 +78,32 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-pandas-dev--pandas--648-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17582149487
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "pandas-dev--pandas",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/wheels.yml",
+    "pyproject.toml",
+    "pandas/core/arrays/timedeltas.py",
+    "pandas/core/tools/datetimes.py",
+    "pandas/tests/tools/test_to_datetime.py",
+    "pandas/tests/tools/test_to_timedelta.py",
+    "doc/source/whatsnew/v3.2.0.rst"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -103,7 +115,7 @@
     "number": 648,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/648"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",

@@ -1,0 +1,941 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "python-pillow--pillow/649",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.4.0"
+            },
+            {
+              "name": "scientific-python/upload-nightly-action",
+              "version": "0.6.6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7.1.0",
+            "astral-sh/setup-uv@v10.4.0 (compare-dist-sizes job only)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7.1.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test-docker.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "prebuilt pythonpillow/<distro>:main Docker images"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7.1.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7.1.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Remove unused lazy import (#10972)",
+          "Allow `wheels-dependencies.sh` to run outside a Git repository (#10735)",
+          "Do not install pkgconf on Linux (#10734)",
+          "Drop support for PyPy3.11 (#10725)",
+          "Use -O2 when building wheels for macOS and Linux (#10060)"
+        ],
+        "observations": "All 100 sampled commits start with a capital letter in imperative mood, use no conventional-commit prefix (`0/100`), have no trailing period (`0/100`), and include no `Signed-off-by:` trailer (`0/100`). Most PRs (`82/100`) are squash-merged with `(#NNNN)` appended by GitHub, though larger multi-commit features such as Android wheel support (`#10233`) are sometimes merged preserving individual commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "2c7e215d0ad5..72a758ca5a3d (100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` (`2c7e215d0ad5..72a758ca5a3d`) and the last 15 commits touching `.github/workflows/wheels.yml` and `.github/workflows/wheels-dependencies.sh`.",
+            "url": "https://github.com/python-pillow/Pillow/commits/72a758ca5a3dcc17157390d630a52ac3af83c68e"
+          }
+        ],
+        "title_lengths": {
+          "max": 103,
+          "median": 56,
+          "p90": 76
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "Directs contributors to fork `python-pillow/Pillow`, branch from `main`, run tests (and GitHub Actions on the fork), separate code commits from reformatting commits, follow PEP 8, provide tests and documentation for new features, and add release notes under `docs/releasenotes` when appropriate. No CLA or DCO sign-off is required.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/.github/CONTRIBUTING.md"
+          },
+          {
+            "path": "RELEASING.md",
+            "summary": "Describes quarterly main releases (Jan 2, Apr 1, Jul 1, Oct 15), point releases, and tag-triggered PyPI uploads via `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/RELEASING.md"
+          }
+        ],
+        "instructions": [
+          "Send pull requests against the `main` branch.",
+          "Run the test suite and enable GitHub Actions on your fork to catch failures before opening a pull request.",
+          "Separate code commits from reformatting commits.",
+          "Provide tests for any newly added code.",
+          "Follow PEP 8 (enforced via ruff, black, and mypy configured in `pyproject.toml`).",
+          "Include release notes under `docs/releasenotes` when needed or appropriate for user-facing changes.",
+          "No CLA or `Signed-off-by:` DCO trailer is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "RELEASING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/CONTRIBUTING.md` specifying target branch (`main`), tests, documentation, PEP 8 formatting, separating code from reformatting commits, and release notes when appropriate.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Found `RELEASING.md` detailing the quarterly release checklist and `wheels.yml` PyPI publishing trigger.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/RELEASING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` requiring contributors to specify the origin of the change (options A through E, including issue reference), include a disclosure block if automated assistance was used (or remove it if not), and list proposed changes as bullet points.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Select applicable Origin option (A-E) and link any existing issue number",
+              "Remove or complete the optional disclosure section as applicable",
+              "List changes proposed in this pull request as bullet points"
+            ],
+            "content": "Summary of `.github/PULL_REQUEST_TEMPLATE.md`: asks contributors to select an `Origin:` option (A: fixes existing issue `#`, B/C: automated discovery options, D/E: manual discovery in source/docs or while using Pillow), include or remove the optional disclosure section as applicable, and enumerate bullet items under `Changes proposed in this pull request:`.",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "Origin:",
+              "Changes proposed in this pull request:"
+            ],
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `@radarhere`, `@hugovk`, and `@aclark4life` review wheel and CI changes.",
+          "Keep `EXPECTED_DISTS` in `.github/workflows/wheels.yml` synchronized with the exact number of produced distributions.",
+          "Document an upstream tracking issue for any temporary native dependency workaround in `.github/workflows/wheels-dependencies.sh`.",
+          "Keep wheel CI build times reasonable (the entire 84-dist run currently completes in ~57 minutes) and justify PyPI wheel count and storage impact."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires exact version/SHA pinning for new actions, accurate `EXPECTED_DISTS` updates, reasonable CI build durations, and minimal test skips.",
+                "login": "radarhere",
+                "review_urls": [
+                  "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3123895435",
+                  "https://github.com/python-pillow/Pillow/pull/10233#pullrequestreview-6034045208"
+                ],
+                "role": "Core maintainer and primary wheels CI reviewer"
+              },
+              {
+                "expectations": "Checks wheel build performance, PyPI storage impact (`#8722`), SBOM accuracy, and real user download demand before adding new wheel targets.",
+                "login": "hugovk",
+                "review_urls": [
+                  "https://github.com/python-pillow/Pillow/pull/10060#pullrequestreview-5330686134",
+                  "https://github.com/python-pillow/Pillow/pull/10233#pullrequestreview-6021686248"
+                ],
+                "role": "Core maintainer and release manager"
+              },
+              {
+                "expectations": "Evaluates volunteer maintenance burden and requires obstacles like excessive build time to be resolved before accepting new platform wheels.",
+                "login": "aclark4life",
+                "review_urls": [
+                  "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3685119629"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels-dependencies.sh",
+            "reviewers": [
+              {
+                "expectations": "Requires upstream bug links and justification for every temporary C-library build flag or workaround.",
+                "login": "radarhere",
+                "review_urls": [
+                  "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3043244177",
+                  "https://github.com/python-pillow/Pillow/pull/10735#pullrequestreview-6198143172"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/wheels.yml .github/workflows/wheels-dependencies.sh",
+          "pull_request_read(get_reviews, #9463, #10233, #10060, #10735)"
+        ],
+        "sources": [
+          {
+            "finding": "Reviewed by `@radarhere` and `@aclark4life`; checked action pinning, upstream tracking issues for workarounds, Python version coverage, and `EXPECTED_DISTS`.",
+            "url": "https://github.com/python-pillow/Pillow/pull/9463"
+          },
+          {
+            "finding": "Reviewed by `@hugovk`, `@radarhere`, and `@freakboy3742` for Android wheel integration in `wheels.yml`, `wheels-dependencies.sh`, and `pyproject.toml`.",
+            "url": "https://github.com/python-pillow/Pillow/pull/10233"
+          },
+          {
+            "finding": "Approved by `@radarhere` for `.github/workflows/wheels-dependencies.sh`.",
+            "url": "https://github.com/python-pillow/Pillow/pull/10735"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "python-pillow--pillow/649",
+    "dependency_graph": {
+      "assessment": "Pillow 13.0.0 has zero required runtime Python dependencies and 841 direct reverse dependents in the project graph, with 22 optional/test/docs Python dependencies and 15 vendored C/C++ libraries built from source.\n\nComparison with `./fork/pyproject.toml` and `./fork/.github/workflows/wheels-dependencies.sh`:\n- **Runtime dependencies**: none (all 22 `project_graph_query` edges come from `optional-dependencies` extras: `docs`, `fpx`/`mic`, `xmp`, `tests`, and `test-arrow`, plus `psutil` from metadata; `project_graph_query` does not distinguish required vs optional extras, so checking `pyproject.toml` was necessary to confirm zero required runtime deps).\n- **Build dependencies** (not modeled in `hasDependency`): `pyproject.toml` `[build-system].requires` lists `pybind11` and `setuptools>=77` (both pure-Python `py3-none-any` wheels on PyPI). `wheels-dependencies.sh` additionally installs `cmake`, `meson`, and `ninja` via `pip`: public PyPI ships `manylinux_2_35_riscv64` for `cmake` (4.1.0), pure-Python `meson`, and both `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` for `ninja` (1.13.2). The RISE index also hosts `cmake` 3.31.6 `manylinux_2_39_riscv64`.\n- **Wheel test dependencies**: `[tool.cibuildwheel]` requires `numpy` plus `optional-dependencies.tests` (`coverage`, `defusedxml`, `markdown2`, `olefile`, `packaging`, `pytest`, `pytest-cov`, `pytest-timeout`, `pytest-xdist`, `setuptools`, `trove-classifiers`). All of these except `numpy` and `coverage` are pure-Python on PyPI. Public PyPI has no `riscv64` wheels for `numpy` (2.5.5) or `coverage`; `https://pypi.riseproject.dev/simple/numpy/` ships `numpy` 2.4.3 `manylinux_2_38/2_39_riscv64` and `musllinux_1_2_riscv64` for `cp311`-`cp314t` (no `cp315`/`cp315t`), so any future riscv64 wheel test would either need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT` or drop `numpy` via `[[tool.cibuildwheel.overrides]]` as Pillow already does for Android, iOS, win32, and PyPy.\n- **Native C/C++ dependencies**: `wheels-dependencies.sh` compiles 15 native libraries from source (`xz`, `zlib-ng`, `libxcb`, `libjpeg-turbo`, `zstd`, `tiff`, `libavif`/`libaom`/`dav1d`, `libpng`, `lcms2`, `openjpeg`, `libwebp`, `brotli`, `freetype`, `harfbuzz`), which are the primary driver of the multi-hour riscv64 build time.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pillow",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?dep ?depType WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/pillow/13.0.0> core:hasDependency ?d .\n  ?d core:dependencyTarget ?dep .\n  OPTIONAL { ?d core:dependencyType ?depType . }\n} ORDER BY ?dep LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies_13_0_0": [
+          "arro3-compute",
+          "arro3-core",
+          "coverage",
+          "defusedxml",
+          "furo",
+          "markdown2",
+          "nanoarrow",
+          "olefile",
+          "packaging",
+          "psutil",
+          "pyarrow",
+          "pytest",
+          "pytest-cov",
+          "pytest-timeout",
+          "pytest-xdist",
+          "setuptools",
+          "sphinx",
+          "sphinx-autobuild",
+          "sphinx-copybutton",
+          "sphinx-inline-tabs",
+          "sphinxext-opengraph",
+          "trove-classifiers"
+        ],
+        "direct_reverse_dependents_count": 841,
+        "pypi_13_0_0_architectures": [
+          "aarch64",
+          "i686",
+          "x86_64"
+        ],
+        "pypi_13_0_0_produced_binaries_count": 100
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Pillow (`python-pillow/Pillow`, v13.0.0) is a Python and C imaging library shipping 84 dists to PyPI with no riscv64 wheels.",
+      "Maintainers declined riscv64 wheels in `#9462` and `#9463` (2026-09-16) due to excessive build time and unclear demand, pointing users to the RISE index.",
+      "Even 2 Python versions took 3h 29m to 3h 51m under QEMU and 2h 06m on a native RISE runner, versus 57m for the entire 84-dist release workflow.",
+      "Decision: `park`. The RISE index already publishes 14 `pillow==13.0.0` riscv64 wheels; revisit only if build time drops or maintainers reconsider."
+    ],
+    "history": [
+      {
+        "decision": "Closed on 2026-09-17 by `@radarhere` with agreement from `@hugovk` and `@aclark4life`. Maintainers declined official `linux_riscv64` PyPI wheels citing excessive build time (over 6h for the full matrix under QEMU, 3h 51m for 2 versions) and unclear demand, matching their `#9107` ppc64le decision, and directed users to `https://pypi.riseproject.dev/packages/pillow.html`.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-4044643389",
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5699619723",
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5700830306",
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5706868011"
+        ],
+        "reviewers": [
+          "@radarhere",
+          "@hugovk",
+          "@aclark4life"
+        ],
+        "url": "https://github.com/python-pillow/Pillow/issues/9462"
+      },
+      {
+        "decision": "QEMU-based PR by `@gounthar` adding `manylinux_2_39 riscv64` (`cp3{13,14}`) to `.github/workflows/wheels.yml` with `-DAOM_TARGET_CPU=generic` for `libaom`. Passed CI in 3h 29m to 3h 51m under QEMU (and 2h 06m on a native RISE runner in a fork), but was closed unmerged on 2026-09-17 following the `#9462` refusal.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3043244177",
+          "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3123895435",
+          "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3685119629",
+          "https://github.com/python-pillow/Pillow/pull/9463#issuecomment-5710363893"
+        ],
+        "reviewers": [
+          "@radarhere",
+          "@aclark4life"
+        ],
+        "url": "https://github.com/python-pillow/Pillow/pull/9463"
+      },
+      {
+        "decision": "Reported `Tests/test_file_avif.py::TestFileAvif::test_write_rgb` failure on riscv64 by `@felixonmars`; accepted and resolved by `@radarhere` in `#9606`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/python-pillow/Pillow/issues/9603#issuecomment-4363930110"
+        ],
+        "reviewers": [
+          "@radarhere"
+        ],
+        "url": "https://github.com/python-pillow/Pillow/issues/9603"
+      },
+      {
+        "decision": "Merged on 2026-05-08 by `@radarhere` to increase AVIF test epsilon for riscv64, fixing `#9603`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/python-pillow/Pillow/pull/9606"
+        ],
+        "reviewers": [
+          "@radarhere"
+        ],
+        "url": "https://github.com/python-pillow/Pillow/pull/9606"
+      },
+      {
+        "decision": "2018 PR by `@andreas-schwab` avoiding division-by-zero undefined behavior encountered on RISC-V; closed unmerged after alternative handling.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/python-pillow/Pillow/pull/3197"
+        ],
+        "reviewers": [
+          "@radarhere"
+        ],
+        "url": "https://github.com/python-pillow/Pillow/pull/3197"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Andrew Murray (`@radarhere`)",
+        "role": "Core maintainer, primary reviewer of wheel builds and CI (`wheels.yml`, `wheels-dependencies.sh`), and author of the `#9462`/`#9463` close decision.",
+        "sources": [
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5699619723",
+          "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3043244177",
+          "https://github.com/python-pillow/Pillow/pull/10735#pullrequestreview-6198143172"
+        ]
+      },
+      {
+        "name": "Hugo van Kemenade (`@hugovk`)",
+        "role": "Core maintainer and release manager; reviews wheel/packaging PRs (`#10233`, `#10060`) and evaluated PyPI download demand in `#9462` and `#9107`.",
+        "sources": [
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5700830306",
+          "https://github.com/python-pillow/Pillow/issues/9107#issuecomment-3390864440",
+          "https://github.com/python-pillow/Pillow/pull/10060#pullrequestreview-5330686134"
+        ]
+      },
+      {
+        "name": "Jeffrey 'Alex' Clark (`@aclark4life`)",
+        "role": "Pillow fork creator and core maintainer; reviews platform policy decisions (`#9462`, `#9463`, `#9107`) and manages release issues.",
+        "sources": [
+          "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5706868011",
+          "https://github.com/python-pillow/Pillow/issues/9107#issuecomment-3421902289",
+          "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3685119629"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Pillow builds its C extension modules (`PIL._imaging`, `_imagingft`, `_imagingcms`, `_imagingmath`, `_imagingmorph`, `_imagingtk`, `_webp`, `_avif`) using a custom setuptools PEP 517 backend (`_custom_build/backend.py` wrapping `setup.py`, requiring `setuptools>=77` and `pybind11`).\n\n- Standard CI (`.github/workflows/test.yml`): runs `.ci/install.sh`, `.ci/build.sh`, and `.ci/test.sh` (`pytest -vv -x --numprocesses=logical --dist=worksteal`) on `ubuntu-latest` and `macos-latest` across Python 3.11 through 3.15, 3.14t, 3.15t, and PyPy 3.12.\n- Multi-arch Docker CI (`.github/workflows/test-docker.yml`): runs tests in prebuilt `pythonpillow/*:main` images from `python-pillow/docker-images`, including `ubuntu-26.04-resolute-arm64v8` (native `ubuntu-24.04-arm`), `ppc64le` (QEMU), and `s390x` (QEMU).\n- Wheel build and release (`.github/workflows/wheels.yml`): uses `cibuildwheel==4.4.0` with `.github/workflows/wheels-dependencies.sh` (which compiles 15 native libraries from source: `xz`, `zlib-ng`, `xcb-proto`, `libxcb`, `libjpeg-turbo`, `zstd`, `tiff`, `libavif`/`libaom`/`dav1d`, `libpng`, `lcms2`, `openjpeg`, `libwebp`, `brotli`, `freetype` twice, and `harfbuzz`) and tests each wheel with `.github/workflows/wheels-test.sh` (`pytest` with `numpy` and `optional-dependencies.tests`).",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "cmake",
+        "meson",
+        "autotools"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 13.0.0 publishes wheels for `manylinux_2_27`/`manylinux_2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), Windows (`win32`, `win_amd64`, `win_arm64`), iOS, and Android, plus an sdist. Zero `riscv64` wheels are published on PyPI.",
+          "kind": "pypi",
+          "name": "pillow",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pillow/"
+        },
+        {
+          "evidence": "`.github/workflows/wheels.yml` job `scientific-python-nightly-wheels-publish` uploads the same `dist-!(sdist)*` matrix artifacts on scheduled and `workflow_dispatch` runs; no riscv64 wheels are built or uploaded.",
+          "kind": "other",
+          "name": "scientific-python-nightly-wheels (Anaconda)",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/channels/scientific-python-nightly-wheels/packages/pillow/overview"
+        },
+        {
+          "evidence": "Built by `riseproject-dev/python-wheels` (`.github/workflows/build-pillow.yml`). Publishes 14 `pillow==13.0.0` riscv64 wheels: 7 `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and 7 `musllinux_1_2_riscv64` wheels for `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`.",
+          "kind": "other",
+          "name": "RISE Python Package Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/packages/pillow.html"
+        },
+        {
+          "evidence": "GitHub Releases (latest `13.0.0`, published 2026-10-16) hosts release notes and GitHub-generated source tarballs only; binary wheels are published solely via PyPI and Anaconda nightly.",
+          "kind": "github_release",
+          "name": "GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/python-pillow/Pillow/releases"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11 through 3.15 (including `cp314t` and `cp315t`) and `cibuildwheel==4.4.0` support `linux/riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` (GCC 14) and `quay.io/pypa/musllinux_1_2_riscv64`.\n\nPillow's own C sources in `src/` are portable C with no architecture-specific SIMD intrinsics or assembly, and `setup.py`'s `_find_library_dirs_ldconfig` falls back to `libc6` which matches `riscv64`. However, the 15 native C/C++ dependencies built from source in `.github/workflows/wheels-dependencies.sh` have active riscv64 toolchain issues:\n- `libavif` 1.4.2 bundles `libaom` v3.14.1, whose `av1/common/riscv/highbd_convolve_rvv.c` fails under GCC 14 (`-Wimplicit-function-declaration`) unless `-DAOM_TARGET_CPU=generic` is passed.\n- `libavif` LTO hits GCC PR 110812 on riscv64 unless `lto=OFF` is set.\n- `libpng` 1.6.59 and `zlib-ng` 2.3.3 enable RVV instructions at build time on riscv64 without runtime detection, causing `Illegal instruction` on non-RVV `rv64gc` hardware unless built with `--disable-riscv-rvv` and `--without-rvv`.\n- `libjpeg-turbo` was upgraded to 3.2.0 (`#9840`) and 3.2.1 (`#10411`), resolving its earlier `-DWITH_SIMD=FALSE` workaround."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Continue serving `pillow` riscv64 wheels via the RISE Python package index (`riseproject-dev/python-wheels`).",
+        "Track upstream fixes for the native C/C++ riscv64 build workarounds (`libaom` RVV GCC 14, `libavif` GCC LTO PR 110812, and runtime RVV detection in `libpng` and `zlib-ng`) and public-PyPI `numpy` riscv64 wheels.",
+        "Revisit upstream Pillow wheels only when GitHub provides hosted native riscv64 runners (as `@radarhere` noted in `#9107`), faster native riscv64 runners reduce full wheel-build time near the ~1-hour upstream budget, or maintainers signal willingness to adopt `ubuntu-24.04-riscv`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If riscv64 wheel builds are ever admitted, `.github/workflows/wheels.yml` would add `manylinux_2_39 riscv64` and `musllinux riscv64` matrix rows (following the `ubuntu-24.04-arm` native-per-architecture precedent or QEMU if requested), `.github/workflows/wheels-dependencies.sh` would need riscv64 handling for `libaom` (`-DAOM_TARGET_CPU=generic`), `libavif` (`lto=OFF`), and `zlib-ng` (`--without-rvv`), and `wheels/multibuild/library_builders.sh` (a git submodule) would need `--disable-riscv-rvv` for `libpng` until upstream runtime RVV detection lands.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            ".github/workflows/wheels-dependencies.sh",
+            "wheels/multibuild/library_builders.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run via `.github/workflows/wheels-test.sh`; under QEMU, slow-environment timeout handling in `Tests/helper.py` was required in `#9463`. Separate test-only riscv64 CI in `.github/workflows/test-docker.yml` would first require adding a riscv64 container image in the separate `python-pillow/docker-images` repository.",
+          "paths": [
+            ".github/workflows/wheels-test.sh",
+            ".github/workflows/test-docker.yml",
+            "Tests/helper.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/wheels.yml` handles both building and publishing (`count-dists` checks `EXPECTED_DISTS: 84`, `compare-dist-sizes`, `scientific-python-nightly-wheels-publish`, and `pypi-publish` collect `dist-*` artifacts automatically). Any added riscv64 wheel rows must update `EXPECTED_DISTS`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` `[tool.cibuildwheel]` specifies `test-requires = [\"numpy\"]` and platform overrides (`[[tool.cibuildwheel.overrides]]`). Until `numpy` publishes riscv64 wheels on public PyPI, a riscv64 override in `pyproject.toml` (or `CIBW_TEST_ENVIRONMENT` with RISE index settings) would be required for wheel testing.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation/platform-support.rst` lists CI-tested Linux architectures (`x86`, `x86-64`, `arm64v8`, `ppc64le`, `s390x`) and community-tested platforms; it would only be updated if riscv64 CI or wheel support is accepted upstream.",
+          "paths": [
+            "docs/installation/platform-support.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Verified via grep across `./fork/src/` and `./fork/setup.py`: Pillow's own C extension sources contain no architecture-specific SIMD intrinsics, assembly, or architecture `#ifdef` tables, and `setup.py`'s `_find_library_dirs_ldconfig` falls back to `libc6` which works on riscv64. No changes to Pillow's own native sources are needed.",
+          "paths": []
+        }
+      ],
+      "rationale": "Upstream maintainers (`@radarhere`, `@hugovk`, and `@aclark4life`) recently and unambiguously declined official `linux_riscv64` PyPI wheels in `#9462` and closed the green QEMU PR `#9463` on 2026-09-16/17. Their decision cited excessive build time and unclear demand (mirroring their `#9107` refusal of `ppc64le` wheels and PyPI storage concerns from `#8722`), with `@hugovk` explicitly pointing users to `https://pypi.riseproject.dev/packages/pillow.html` and `@aclark4life` stating that upstream support is only possible if volunteers remove the build-time obstacles.\n\nNo bounded patch in `python-pillow/Pillow` can remove those obstacles today:\n\n- **Build time and topology**: `.github/workflows/wheels.yml` uses native runners per Linux architecture (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) and completes all 84 distributions in ~57 minutes. Because `.github/workflows/wheels-dependencies.sh` compiles 15 native C/C++ libraries from source (`libavif`/`libaom`/`dav1d`, `harfbuzz`, `freetype` x2, `openjpeg`, `libwebp`, `libtiff`, `libjpeg-turbo`, `zlib-ng`, `libpng`, `lcms2`, `brotli`, `zstd`, `xz`, `libxcb`), building just 2 Python versions (`cp313`, `cp314`) took 3h 29m to 3h 51m under QEMU (exceeding GitHub's 6h timeout for all supported versions) and 2h 06m on a native RISE `ubuntu-24.04-riscv` runner. Matching `aarch64` coverage (14 CPython wheels across `cp311`-`cp315t` for `manylinux` and `musllinux`) would require either sharding across many third-party `ubuntu-24.04-riscv` runners (which maintainers have expressed reluctance to place in the PyPI release path in `#9107` and have not installed the RISE GitHub App for) or shipping an incomplete 2-version subset that still quadruples CI wall time.\n- **Active riscv64 dependency workarounds**: Downstream builds in `riseproject-dev/python-wheels` (`build-pillow.yml`) confirm that Pillow 13.0.0/main still requires four riscv64-specific native workarounds: `-DAOM_TARGET_CPU=generic` for `libaom` v3.14.1 (`highbd_convolve_rvv.c` GCC 14 implicit-declaration failure), `lto=OFF` for `libavif` (GCC PR 110812), `--disable-riscv-rvv` for `libpng` 1.6.59, and `--without-rvv` for `zlib-ng` 2.3.3 (to avoid `Illegal instruction` on non-RVV `rv64gc` hardware), plus handling missing public-PyPI `numpy` riscv64 wheels in `wheels-test.sh`.\n- **Existing downstream coverage**: `https://pypi.riseproject.dev/simple/pillow/` already publishes all 14 `pillow==13.0.0` `manylinux_2_38/2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp311` through `cp315t`).\n\nParking aligns with both upstream maintainer intent and `@luhenry`'s guidance on `riseproject-dev/porting-agent#649`. Re-opening a wheel PR now would repeat `#9463` without resolving the stated objection.",
+      "why": [
+        "Upstream maintainers declined official riscv64 wheels in `#9462` and `#9463` (2026-09-16) due to multi-hour build times and unclear demand, pointing users to the RISE index.",
+        "Building Pillow's 15 vendored C/C++ libraries from source took 3h 29m to 3h 51m under QEMU and 2h 06m on a native RISE runner for just 2 Python versions, versus 57m for all 84 upstream dists.",
+        "Four native dependency workarounds (`libaom` GCC 14, `libavif` LTO, `libpng` RVV, `zlib-ng` RVV) and missing public-PyPI `numpy` riscv64 wheels remain unresolved.",
+        "The RISE index already publishes all 14 `pillow==13.0.0` `manylinux` and `musllinux` riscv64 wheels (`cp311` through `cp315t`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md`, `RELEASING.md`, `pyproject.toml` project URLs, `https://python-pillow.org/`, and web search for any official Pillow blog."
+        },
+        "findings": "Pillow has no official project blog. Release announcements are published in Read the Docs release notes, GitHub Releases, and Mastodon (`https://fosstodon.org/@pillow`).",
+        "justification": "Discovery via `pyproject.toml`, `README.md`, `RELEASING.md`, `https://python-pillow.org/`, and web search confirms Pillow maintains no official blog.",
+        "queries": [
+          "web_search('\"python-pillow\" blog OR \"pillow\" official blog riscv64')",
+          "read(./fork/README.md)",
+          "read(./fork/RELEASING.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Official project URLs list only Homepage, Documentation, Source, Changelog, Release notes, Security, Funding, and Mastodon (`https://fosstodon.org/@pillow`); no official blog exists.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/pyproject.toml"
+          },
+          {
+            "finding": "Confirms releases are publicized via Mastodon and Read the Docs release notes rather than a project blog.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/RELEASING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all GitHub Actions workflows in `./fork/.github/workflows/`, recent git history of `wheels.yml` and `wheels-dependencies.sh`, and the 5 most recent upstream `wheels.yml` runs."
+        },
+        "findings": "Pillow's wheel workflow (`.github/workflows/wheels.yml`) uses a native-runner-per-architecture topology for Linux (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) and splits `manylinux` and `musllinux` into separate matrix rows. The entire 84-dist run completes in ~57 minutes on GitHub-hosted runners. Fork guards (`github.event.repository.fork == false`) disable scheduled runs and both publish jobs (`scientific-python-nightly-wheels-publish` and `pypi-publish`) on forks, while `push` (on matching paths) and `workflow_dispatch` remain enabled on forks.\n\nIn contrast, `test-docker.yml` uses QEMU (`docker/setup-qemu-action@v4.4.0`) for `ppc64le` and `s390x` test-only coverage via `python-pillow/docker-images`, without publishing wheels for those architectures.",
+        "queries": [
+          "read(./fork/.github/workflows/wheels.yml)",
+          "read(./fork/.github/workflows/wheels-dependencies.sh)",
+          "read(./fork/.github/workflows/wheels-test.sh)",
+          "read(./fork/.github/workflows/test.yml)",
+          "read(./fork/.github/workflows/test-docker.yml)",
+          "actions_list(list_workflow_runs, python-pillow/Pillow, wheels.yml)",
+          "git log --no-merges -n 15 -- .github/workflows/wheels.yml .github/workflows/wheels-dependencies.sh"
+        ],
+        "sources": [
+          {
+            "finding": "Native-per-architecture Linux topology: `ubuntu-latest` for `x86_64` (manylinux and musllinux) and `ubuntu-24.04-arm` for `aarch64` (manylinux and musllinux). Uses `actions/setup-python@v7.1.0` and `cibuildwheel==4.4.0`. Enforces `EXPECTED_DISTS: 84` in `count-dists`, compares sizes in `compare-dist-sizes`, and publishes on tags via `pypi-publish` (`id-token: write`). Fork guards (`github.event.repository.fork == false`) gate scheduled runs and both publish jobs.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Recent green `wheels.yml` run on `main` (2026-12-20, triggered by `@radarhere`) completed all 84 distributions across all platforms in 57 minutes (05:32:31Z to 06:29:55Z).",
+            "url": "https://github.com/python-pillow/Pillow/actions/runs/50586443388"
+          },
+          {
+            "finding": "Tests Linux architectures using prebuilt `pythonpillow/<distro>:main` images from `python-pillow/docker-images`: `arm64v8` natively on `ubuntu-24.04-arm`, and `ppc64le`/`s390x` via `docker/setup-qemu-action@v4.4.0`. No `riscv64` image exists in `python-pillow/docker-images`.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/.github/workflows/test-docker.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contributing, release, platform-support, installation, and project overview documentation in `./fork` and cross-checked the published Read the Docs pages."
+        },
+        "findings": "Pillow's documentation states that binary distributions are contributed on a volunteer basis while source should build everywhere. `docs/installation/platform-support.rst` lists CI targets including `arm64v8`, `ppc64le`, and `s390x` (via `test-docker.yml`), with no mention of `riscv64`. `RELEASING.md` confirms quarterly releases are driven directly by `.github/workflows/wheels.yml` on tag pushes.",
+        "highlights": [
+          "`docs/installation/platform-support.rst` lists `x86-64`, `arm64v8`, `ppc64le`, and `s390x` CI targets, with no `riscv64` entry.",
+          "`RELEASING.md` confirms quarterly PyPI releases are published directly by `.github/workflows/wheels.yml` on Git tags.",
+          "`.github/CONTRIBUTING.md` directs contributions to `main` with tests, PEP 8 formatting, and release notes when appropriate."
+        ],
+        "queries": [
+          "read(./fork/.github/CONTRIBUTING.md)",
+          "read(./fork/.github/PULL_REQUEST_TEMPLATE.md)",
+          "read(./fork/RELEASING.md)",
+          "read(./fork/docs/installation/platform-support.rst)",
+          "read(./fork/docs/installation/basic-installation.rst)",
+          "read(./fork/docs/about.rst)",
+          "read(./fork/README.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists CI-tested architectures (`x86`, `x86-64`, `arm64`/`arm64v8`, `ppc64le`, `s390x`) and community-reported platforms; `riscv64` is not listed in either table.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/docs/installation/platform-support.rst"
+          },
+          {
+            "finding": "Documents binary wheels for Linux (`manylinux`), macOS (`x86-64`, `arm64`), iOS, Android, and Windows (`x86`, `x86-64`, `arm64`), noting that Linux wheels bundle all optional libraries except `libimagequant` and require system `FriBiDi` for Raqm.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/docs/installation/basic-installation.rst"
+          },
+          {
+            "finding": "Documents quarterly releases (Jan 2, Apr 1, Jul 1, Oct 15) published by pushing a Git tag, which triggers `.github/workflows/wheels.yml` and `pypi-publish`.",
+            "url": "https://github.com/python-pillow/Pillow/blob/72a758ca5a3dcc17157390d630a52ac3af83c68e/RELEASING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and inspected `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (2026-12-09)."
+        },
+        "findings": "No ecosystem project report exists for Pillow in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`. `projects.yml` lists Pillow's repository and homepage without a `report:` key, and none of the 584 files in `project-reports/` match Pillow or PIL.",
+        "justification": "Verified both the full 584-entry `project-reports/` listing and `projects.yml` in `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `python-pillow/Pillow`.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)",
+          "list_commits(riseproject-dev/sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains an entry for `Pillow` (`repo: https://github.com/python-pillow/Pillow`, `home: https://python-pillow.org/`) at line 4644 with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing of 584 project reports contains no report matching `pillow` or `pil`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified `https://python-pillow.org/`, `.github/CONTRIBUTING.md`, `docs/about.rst`, and the legacy `image-sig` Pipermail archive."
+        },
+        "findings": "Pillow does not operate an active mailing list. The historical PIL `image-sig` mailing list (`https://mail.python.org/pipermail/image-sig/`) has been inactive since May 2015, and Pillow directs all development and technical discussions to GitHub Issues, GitHub Discussions, and Stack Overflow.",
+        "justification": "Discovery via `https://python-pillow.org/`, `docs/about.rst`, and `https://mail.python.org/pipermail/image-sig/` confirms Pillow has no active mailing list (legacy `image-sig` ended in May 2015).",
+        "queries": [
+          "fetch_content(https://mail.python.org/pipermail/image-sig/)",
+          "web_search('\"python-pillow\" OR \"Pillow\" mailing list OR discourse OR forum')"
+        ],
+        "sources": [
+          {
+            "finding": "The legacy PIL `image-sig` mailing list archive has had no messages since May 2015, predating riscv64 Python wheel work.",
+            "url": "https://mail.python.org/pipermail/image-sig/"
+          },
+          {
+            "finding": "States that Pillow discussion occurs on GitHub and Stack Overflow rather than a mailing list.",
+            "url": "https://python-pillow.org/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews and inline review threads on `#9463` (6 review threads), all maintainer comments on `#9462` and `#9107`, and recent wheel-workflow PR reviews on `#10233`, `#10060`, and `#10735`."
+        },
+        "findings": "Three core maintainers (`@radarhere`, `@hugovk`, `@aclark4life`) review and decide all wheel and release changes. On `#9462`, `#9463`, and `#9107`, all three aligned on declining additional Linux wheel architectures when build times are multi-hour, PyPI project storage limits (`#8722`) and maintenance burden are non-trivial, and PyPI download demand is low. In code review (`#9463`, `#10233`, `#10060`, `#10735`), `@radarhere` and `@hugovk` require exact action pins, upstream tracking issues for every dependency workaround, accurate `EXPECTED_DISTS` counts, and minimal test skips.",
+        "highlights": [
+          "`@radarhere`, `@hugovk`, and `@aclark4life` all concurred in declining riscv64 wheels (`#9462`, `#9463`) due to multi-hour build times and unclear demand.",
+          "`@hugovk` explicitly pointed users to the RISE index (`https://pypi.riseproject.dev/packages/pillow.html`) for riscv64 Pillow wheels.",
+          "`@aclark4life` left the door open only if volunteers remove the build-time obstacles, and `@radarhere` requires upstream tracking issues for any dependency workarounds."
+        ],
+        "queries": [
+          "pull_request_read(get_reviews + get_review_comments, python-pillow/Pillow#9463)",
+          "issue_read(get_comments, python-pillow/Pillow#9462)",
+          "issue_read(get_comments, python-pillow/Pillow#9107)",
+          "pull_request_read(get_reviews, python-pillow/Pillow#10233)",
+          "pull_request_read(get_reviews, python-pillow/Pillow#10060)",
+          "pull_request_read(get_reviews, python-pillow/Pillow#10735)"
+        ],
+        "sources": [
+          {
+            "finding": "`@radarhere` closed `#9462` on 2026-09-16 citing excessive build time (3h 51m for 2 versions even with `pytest-xdist`) and unclear demand, matching the `#9107` ppc64le decision.",
+            "url": "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5699619723"
+          },
+          {
+            "finding": "`@hugovk` pointed users to `https://pypi.riseproject.dev/packages/pillow.html` as the existing source for riscv64 Pillow wheels.",
+            "url": "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5700830306"
+          },
+          {
+            "finding": "`@aclark4life` stated on 2026-09-17 that maintainers are underpaid volunteers and riscv64 is a non-trivial build; support is possible only if volunteers remove the obstacles.",
+            "url": "https://github.com/python-pillow/Pillow/issues/9462#issuecomment-5706868011"
+          },
+          {
+            "finding": "`@radarhere` asked for upstream tracking issues for every temporary workaround (`libaom`), requested SHA-pinning of `docker/setup-qemu-action` (`#discussion_r3123895435`), and expected `EXPECTED_DISTS` and Python version selection (`cp313`, `cp314`) to stay aligned.",
+            "url": "https://github.com/python-pillow/Pillow/pull/9463#discussion_r3043244177"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all repositories in the `python-pillow` GitHub organization, the archived `python-pillow/pillow-wheels`, `python-pillow/docker-images`, public PyPI (`pillow==13.0.0`), and the downstream `riseproject-dev/python-wheels` build recipe, patches, and RISE simple index."
+        },
+        "findings": "Upstream Pillow builds and publishes all PyPI and Anaconda nightly wheels directly from `python-pillow/Pillow/.github/workflows/wheels.yml` (`python-pillow/pillow-wheels` is archived). `python-pillow/pillow-depends` caches dependency source archives, and `python-pillow/docker-images` builds CI test containers (without riscv64).\n\nDownstream, `riseproject-dev/python-wheels` already builds and publishes all 14 `pillow==13.0.0` riscv64 wheels on `https://pypi.riseproject.dev/simple/pillow/`. Its recipe confirms four riscv64-specific build issues that still affect 13.0.0/main: `libaom` RVV GCC 14 build failure (`-DAOM_TARGET_CPU=generic`), `libavif` GCC LTO bug PR 110812 (`lto=OFF`), `libpng` build-time RVV (`--disable-riscv-rvv`), and `zlib-ng` build-time RVV (`--without-rvv`), plus missing `numpy` musllinux riscv64 wheels on public PyPI.",
+        "queries": [
+          "search_repositories('org:python-pillow')",
+          "get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-pillow.yml)",
+          "get_file_contents(riseproject-dev/python-wheels, docs/packages/pillow.yaml)",
+          "get_file_contents(riseproject-dev/python-wheels, patches/pillow/13.0.0)",
+          "fetch_content(https://pypi.riseproject.dev/simple/pillow/)",
+          "get_file_contents(python-pillow/docker-images, /)"
+        ],
+        "sources": [
+          {
+            "finding": "Archived legacy macOS wheel repository; all wheel building and PyPI publishing now live in `python-pillow/Pillow/.github/workflows/wheels.yml`.",
+            "url": "https://github.com/python-pillow/pillow-wheels"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `manylinux_2_39` and `musllinux_1_2` riscv64 wheels for Pillow 10.3.0 through 13.0.0 on `ubuntu-24.04-riscv` using `HOST_CMAKE_FLAGS=\"-DWITH_SIMD=0 -DAOM_TARGET_CPU=generic\"`, `--disable-riscv-rvv` for `libpng`, `--without-rvv` for `zlib-ng`, `lto=OFF` for `libavif`, and drops `numpy` from musllinux wheel test requirements.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pillow.yml"
+          },
+          {
+            "finding": "Publishes 14 riscv64 wheels for `pillow==13.0.0`: `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/pillow/"
+          },
+          {
+            "finding": "Downstream 13.0.0 test job skips `test_grabclipboard_wl_clipboard` because it relies on a Wayland server (`XDG_RUNTIME_DIR` / `sway` in `.ci/test.sh`), which is a runner/test-environment issue rather than a riscv64 Pillow bug.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/pillow/13.0.0/0001-.ci-test.sh-skip-test_grabclipboard_wl_clipboard.patch"
+          },
+          {
+            "finding": "Builds the CI test containers consumed by `test-docker.yml` (`arm64v8`, `ppc64le`, `s390x`, `amd64`, `x86`); contains no `riscv64` Dockerfile or image.",
+            "url": "https://github.com/python-pillow/docker-images"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all comments (0 comments), and the verified work history (`/tmp/gh-aw/agent/history.json`, 4 conversation items, 0 prior plans, 0 prior attempts)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#649` was opened by `@luhenry` (command authority) on 2026-12-22 with no subsequent comments and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`. The owner explicitly flagged the September 2026 maintainer refusal (`#9462`, `#9463`) and advised that the contribution is a likely `park` unless build time can be cut substantially. All technical points in the tracking issue were independently verified against upstream issues, PRs, workflows, and the downstream `riseproject-dev/python-wheels` recipe.",
+        "queries": [
+          "issue_read(get, riseproject-dev/porting-agent#649)",
+          "issue_read(get_comments, riseproject-dev/porting-agent#649)",
+          "read(/tmp/gh-aw/agent/history.json)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, `authority: true`) noted Pillow is Rank 7 (13.0.0, RISE index already has 13.0.0 riscv64 wheels), summarized the maintainer refusal in `#9462`/`#9463` and `#9107`, noted the 3h29m-3h51m QEMU and 2h06m native build times, listed downstream patches in `riseproject-dev/python-wheels`, and stated: 'Likely park unless build time can be cut substantially.'",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/649"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `python-pillow/Pillow` for riscv64, riscv, rv64, ppc64le, s390x, loong64, and wheels; read all comments on `#9462` (21 comments), `#9603` (1 comment), and `#9107` (ppc64le precedent)."
+        },
+        "findings": "Upstream issue history shows clear, consistent maintainer policy on non-mainstream Linux wheel architectures:\n\n- In `#9462` (2026-03 to 2026-09), `@radarhere` immediately tested riscv64 wheel builds, hit the `libavif`/`libaom` GCC 14 error and the 6-hour GitHub Actions timeout when building all Python versions, and linked the `#9107` ppc64le refusal. `@hugovk` checked PyPI download statistics for `charset-normalizer` riscv64 wheels and later directed users to the RISE index (`https://pypi.riseproject.dev/packages/pillow.html`). After six months, `@radarhere` closed `#9462` on 2026-09-16 and `@aclark4life` concurred on 2026-09-17.\n- In `#9603`, a genuine riscv64 test tolerance issue (`test_file_avif.py::TestFileAvif::test_write_rgb`) was promptly fixed by `@radarhere` in `#9606`, demonstrating that maintainers welcome small riscv64 correctness fixes even while declining official riscv64 PyPI wheels.",
+        "queries": [
+          "search_issues(python-pillow/Pillow, 'riscv64 riscv rv64')",
+          "search_issues(python-pillow/Pillow, 'ppc64le s390x loong64 wheels')",
+          "issue_read(get + get_comments, python-pillow/Pillow#9462)",
+          "issue_read(get + get_comments, python-pillow/Pillow#9603)",
+          "issue_read(get + get_comments, python-pillow/Pillow#9107)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-03-11 by `@gounthar` requesting `linux_riscv64` wheels on PyPI; closed 2026-09-17 by `@radarhere` after 6 months citing excessive build time and unclear demand, with `@hugovk` pointing to `https://pypi.riseproject.dev/packages/pillow.html` and `@aclark4life` stating support is possible only if volunteers remove the build-time obstacles.",
+            "url": "https://github.com/python-pillow/Pillow/issues/9462"
+          },
+          {
+            "finding": "Opened 2026-05-01 by `@felixonmars` reporting `Tests/test_file_avif.py::TestFileAvif::test_write_rgb` failure on riscv64; fixed and closed 2026-05-08 via `#9606`.",
+            "url": "https://github.com/python-pillow/Pillow/issues/9603"
+          },
+          {
+            "finding": "Precedent issue for `ppc64le` wheels; declined 2025-10-20 by `@radarhere`, `@hugovk`, and `@aclark4life` citing excessive QEMU build time, reluctance toward self-hosted runners, PyPI project size limits (`#8722`), and low download demand.",
+            "url": "https://github.com/python-pillow/Pillow/issues/9107"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in `python-pillow/Pillow` across riscv/riscv64/rv64/rvv and architecture wheel queries; read all comments, reviews, and inline review threads of `#9463`, plus `#9606`, `#9840`, `#3197`, and recent wheels PRs `#10233`, `#10060`, `#10735`."
+        },
+        "findings": "PR `#9463` thoroughly explored the QEMU wheel path for `riscv64`: it added `manylinux_2_39 riscv64` restricted to two Python versions (`cp3{13,14}`), pinned `docker/setup-qemu-action`, relaxed slow-environment timeouts in `Tests/helper.py`, and worked around `libaom` GCC 14 (`-DAOM_TARGET_CPU=generic`). Even after `#9840` removed the `libjpeg-turbo` workaround and `#9979` enabled `pytest-xdist` in wheel testing, the 2-version QEMU job still took 3h 51m (and 2h 06m on a native RISE runner), and it was closed unmerged on 2026-09-17. Earlier riscv64 PR `#9606` (AVIF test epsilon) was merged.",
+        "queries": [
+          "search_pull_requests(python-pillow/Pillow, 'riscv OR riscv64 OR rv64')",
+          "search_pull_requests(python-pillow/Pillow, '\"risc-v\" OR rvv')",
+          "search_pull_requests(python-pillow/Pillow, 'ppc64le OR s390x OR loong64 OR aarch64 wheels')",
+          "pull_request_read(get + get_comments + get_reviews + get_review_comments, python-pillow/Pillow#9463)",
+          "pull_request_read(get + get_reviews, python-pillow/Pillow#9606)",
+          "pull_request_read(get + get_comments, python-pillow/Pillow#9840)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-03-12 by `@gounthar` to add `manylinux_2_39 riscv64` (`cp3{13,14}`) via QEMU. Green in 3h 29m to 3h 51m (and 2h 06m on a native RISE runner in a fork), but closed unmerged on 2026-09-17 by `@radarhere` following the `#9462` decision.",
+            "url": "https://github.com/python-pillow/Pillow/pull/9463"
+          },
+          {
+            "finding": "Merged 2026-05-08 by `@radarhere` ('Increase AVIF test epsilon for riscv64'), fixing `#9603`.",
+            "url": "https://github.com/python-pillow/Pillow/pull/9606"
+          },
+          {
+            "finding": "Merged 2026-08-04 (libjpeg-turbo 3.2.0 upgrade), which allowed dropping the `-DWITH_SIMD=FALSE` workaround on riscv64 as `@radarhere` confirmed on `#9463`.",
+            "url": "https://github.com/python-pillow/Pillow/pull/9840"
+          },
+          {
+            "finding": "Closed unmerged 2018 PR by `@andreas-schwab` avoiding division-by-zero undefined behavior discovered during RISC-V testing.",
+            "url": "https://github.com/python-pillow/Pillow/pull/3197"
+          },
+          {
+            "finding": "Merged 2026-11-30 adding Android wheel support (`wheels.yml`, `wheels-dependencies.sh`, `pyproject.toml`), illustrating the current native/cross wheel pipeline structure and review process (`@freakboy3742`, `@hugovk`, `@radarhere`).",
+            "url": "https://github.com/python-pillow/Pillow/pull/10233"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Pillow homepage (`https://python-pillow.org/`) and Read the Docs platform support page, and searched both domains for riscv64 mentions."
+        },
+        "findings": "Both `https://python-pillow.org/` and `https://pillow.readthedocs.io/` confirm that GitHub (issues, PRs, discussions) and Stack Overflow are the project's primary communication channels, PyPI is the canonical distribution channel, and `riscv64` is not currently listed as a supported CI or wheel platform.",
+        "queries": [
+          "fetch_content(https://python-pillow.org/)",
+          "fetch_content(https://pillow.readthedocs.io/en/stable/installation/platform-support.html)",
+          "web_search('site:python-pillow.org OR site:pillow.readthedocs.io riscv64 OR platform support')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Pillow website states that discussion occurs on GitHub and Stack Overflow, documentation is on Read the Docs, source and CI are on GitHub, and releases are on PyPI. No riscv64 support claims or announcements.",
+            "url": "https://python-pillow.org/"
+          },
+          {
+            "finding": "Published 13.0.0 documentation matches `docs/installation/platform-support.rst` and does not list `riscv64`.",
+            "url": "https://pillow.readthedocs.io/en/stable/installation/platform-support.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Pillow (`python-pillow/Pillow`) is the Python Imaging Library fork, written in Python and C, and released on PyPI (`pillow` 13.0.0). Its release workflow (`.github/workflows/wheels.yml`) builds 84 distributions (83 wheels plus sdist) across Linux (`x86_64` and `aarch64`, both `manylinux_2_28` and `musllinux_1_2`), macOS, Windows, iOS, and Android, and publishes them to PyPI and `scientific-python-nightly-wheels`. It publishes no `riscv64`, `ppc64le`, or `s390x` wheels.\n\nUpstream maintainers (`@radarhere`, `@hugovk`, `@aclark4life`) explicitly declined official `riscv64` wheels in `#9462` and closed the working QEMU PR `#9463` on 2026-09-16/17, citing excessive build time and unclear demand (the same reasons they declined `ppc64le` wheels in `#9107`) and directing users to the RISE Python package index (`https://pypi.riseproject.dev/packages/pillow.html`). Building Pillow wheels compiles 15 native C/C++ libraries from source (`wheels-dependencies.sh`), so even two Python versions (`cp313`, `cp314`) took 3h 29m to 3h 51m under QEMU (exceeding GitHub's 6h limit for the full matrix) and 2h 06m on a native RISE `ubuntu-24.04-riscv` runner, compared with 57 minutes for the entire upstream 84-dist workflow. Several native dependency workarounds are also still required on riscv64 (`libaom` GCC 14 implicit-declaration failure in `highbd_convolve_rvv.c`, GCC PR 110812 LTO bug in `libavif`, and `libpng`/`zlib-ng` build-time RVV enablement).\n\nBecause upstream maintainers have recently declined riscv64 wheels on build-time and demand grounds, no bounded patch can cut the 15-library source build time enough to meet their bar, and the RISE index already serves all 14 `pillow==13.0.0` `manylinux` and `musllinux` riscv64 wheels (`cp311` through `cp315t`), this contribution should be parked.",
+    "tracking_issue_description_digest": "c16ccfd6b1bdd5919a7547e946eacc560fc0a049d1e9ee2297fe40b5779de508"
+  },
+  "digests": {
+    "artifact": "sha256:662e51ba6b828df074238ff8d0896f1b9160231c26005c0d05c67add9fdf5119"
+  },
+  "evidence_id": "plan-python-pillow--pillow--649-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking python-pillow/Pillow riscv64 wheel upstreaming: maintainers explicitly declined riscv64 wheels in #9462 and closed QEMU PR #9463 on 2026-09-16/17 citing excessive build time (3h29m-3h51m QEMU / 2h06m native for 2 Python versions vs 57m for all 84 upstream dists) and unclear demand, directing users to https://pypi.riseproject.dev/packages/pillow.html, where all 14 pillow==13.0.0 riscv64 wheels are already published."
+}

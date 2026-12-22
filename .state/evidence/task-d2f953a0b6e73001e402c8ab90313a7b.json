@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build_wheels.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "d871a6d5665da3088f5e5064e1c58419d853665d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci(wheels):",
+          "ci:",
+          "docs:",
+          "test:",
+          "fix(connection):",
+          "feat(connection):"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-d2f953a0b6e73001e402c8ab90313a7b",
+        "path": ".state/evidence/history-d2f953a0b6e73001e402c8ab90313a7b.json",
+        "sha256": "e8acc0f96157849136423418cfa7787c386fa167f1e7397db22488f41e24b13c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`pymssql` 2.4.8 has zero runtime dependencies and 17 direct reverse dependents in the package graph, including `sqlalchemy`, `apache-superset`, `mlflow`, `salt`, and `apache-airflow-providers-microsoft-mssql`. The graph records runtime dependencies only and omits PEP 517 build-system dependencies (`packaging`, `setuptools`, `setuptools_scm`, `wheel`, `Cython`, `tomli`, `standard-distutils`), native C dependencies (FreeTDS 1.6.3 built from source, OpenSSL, Kerberos, iconv), and CI test dependencies (`dev/requirements-test-core.txt`, `dev/requirements-test-optional.txt`), all of which were audited separately from `pyproject.toml` and PyPI with no riscv64 blockers."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build_wheels.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build_wheels.yml` defines the `build_wheels_2` matrix where `ubuntu-24.04-riscv` is added next to `ubuntu-24.04-arm`. `pyproject.toml` holds `[tool.cibuildwheel.linux]` and `[[tool.cibuildwheel.overrides]]` (`before-all` for manylinux and musllinux); it is expected to work unchanged for manylinux and is included in case `musllinux_1_2_riscv64` needs a scoped override.",
+                  "paths": [
+                    ".github/workflows/build_wheels.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`[tool.cibuildwheel]` in `pyproject.toml` configures `before-test` (`dev/requirements-test-core.txt` and `dev/install_optional_test_deps.py`) and `test-command` (`pytest -n auto --durations=15 {project}/tests`). `tests/conftest.py` already skips SQL Server tests when no server is present (matching `ubuntu-24.04-arm`), so no test source changes are expected.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`merge_wheels` merges all uploaded artifacts without a pattern filter, `check_wheels` runs `twine check --strict dist/*`, and `upload-wheels` publishes `dist/*` to PyPI on `refs/tags/v*`. No separate release workflow or script exists.",
+                  "paths": [
+                    ".github/workflows/build_wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines PEP 517 build requirements, package metadata, and `[tool.cibuildwheel]` settings. `setup.py` is architecture-neutral on Linux (`BITNESS == 64` handles `lib64` vs `lib`) and needs no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Neither `README.rst` nor `docs/` lists per-architecture wheel tables, and `@termim` maintains `ChangeLog.rst` at release time rather than in contributor wheel PRs (`#866`, `#1013`, `#1016`). No documentation edits are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspection of `src/pymssql/_mssql.pyx`, `_pymssql.pyx`, `setup.py`, and `dev/build.py` confirms no architecture-specific assembly, intrinsics, or CPU-architecture tables; FreeTDS 1.6.3 and `pymssql` already build and pass non-DB tests on `riscv64` in RISE's downstream `python-wheels` build.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pymssql--pymssql--388-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pymssql--pymssql--388-r0.json",
+            "sha256": "3a88308d7f026fa96f739a79e9468ff068256ff27ac12d1cd1d214f1ae9b614d"
+          },
+          "summary": "Planned develop (configuration_integration) for pymssql/pymssql: add ubuntu-24.04-riscv to build_wheels_2 in .github/workflows/build_wheels.yml (with pyproject.toml also in allowed_paths for any musllinux_1_2_riscv64 override if needed). All build and core test dependencies resolve from public PyPI on riscv64 without pypi.riseproject.dev, and FreeTDS 1.6.3 compiles statically from source in before-all."
+        }
+      ],
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pymssql/pymssql\n\n### Packages\n\npymssql\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 74 (pymssql 2.4.8). The RISE index has riscv64 wheels up to 2.4.6.\n\n- Topology in `.github/workflows/build_wheels.yml`: x86_64 and i686 wheels build in `build_wheels` on `ubuntu-latest` with a SQL Server service container for the tests; aarch64 builds natively in `build_wheels_2` on `ubuntu-24.04-arm` (`CIBW_ARCHS_LINUX: auto`, manylinux and musllinux, without the SQL Server service). riscv64 would be another `os:` entry in `build_wheels_2` on `ubuntu-24.04-riscv`. Its `CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28` has no riscv64 counterpart; riscv64 uses `manylinux_2_39`.\n- FreeTDS is downloaded and built statically in cibuildwheel's `before-all` (`dev/build.py --static-freetds`, after `yum install openssl-devel krb5-devel glibc-gconv-extra`), so no prebuilt binary is involved.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pymssql.yml (single patch: ships the FreeTDS licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 2.4.8 (no riscv64 wheel on pypi.org; the snapshot analysed 2.4.6)\n- build requirements: `packaging>=24.2`, `setuptools>80.0`, `setuptools_scm[toml]>=8.0`, `wheel>=0.36.2`, `Cython>=3.1.0`, `tomli`, `standard-distutils` (Python 3.12 and later)\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+        "description_digest": "e92c12dc04966220a853ae5c9ec1d38c155055281b559cee60e6b6bec1018aea",
+        "id": 6704509074,
+        "number": 388,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/388"
+      }
+    },
+    "contribution_id": "pymssql--pymssql/388",
+    "dedupe_key": "pymssql--pymssql/388@g0.r1:development_patch",
+    "distributions": [
+      "pymssql"
+    ],
+    "expected_head": "d871a6d5665da3088f5e5064e1c58419d853665d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pymssql--pymssql",
+    "fork_name": "pymssql--pymssql",
+    "fork_repository_id": 1507560568,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-pymssql--pymssql--388-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 388,
+    "upstream": "pymssql/pymssql",
+    "upstream_facing": false,
+    "upstream_repository_id": 12704584
+  },
+  "digests": {
+    "task_id": "d2f953a0b6e73001e402c8ab90313a7bf67863f48948ef5adf4b33fa21814e45"
+  },
+  "evidence_id": "task-d2f953a0b6e73001e402c8ab90313a7b",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task pymssql--pymssql/388@g0.r1:development_patch"
+}

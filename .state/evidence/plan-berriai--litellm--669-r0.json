@@ -1,0 +1,743 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "berriai--litellm/669",
+  "data": {
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "fix(proxy): return 400 for invalid x-litellm-num-retries header (#60618)",
+          "feat(anthropic): map schema_enforcement_failed stop reason to length (#60612)",
+          "test(e2e): move the Claude Code matrix to Sonnet 5.6 and Opus 5.6 (#60597)",
+          "feat(proxy)!: replace ldap_sync interval_minutes with UTC cron schedule and max_run_seconds (#59426)"
+        ],
+        "observations": "All 150 sampled non-merge commits on `main` follow Conventional Commits (`fix` 87, `feat` 53, `test` 4, `refactor` 4, `perf` 1, `chore` 1), 150/150 start the description with a lowercase letter, 0/150 end with a period, and 0/150 carry `Signed-off-by:` (the project uses CLA Assistant instead of DCO). Pull requests are squash-merged with the PR number appended as `(#NNNNN)`, and `.github/workflows/conventional-commits.yml` gates the PR title directly.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "feat",
+            "fix",
+            "docs",
+            "style",
+            "refactor",
+            "perf",
+            "test",
+            "build",
+            "ci",
+            "chore",
+            "revert",
+            "security"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "Last 150 non-merge commits on main up to fff7d8dcac23364883bad5d2c1fdfbcf7a93bc35"
+        },
+        "sources": [
+          {
+            "finding": "Enforces Conventional Commits 1.0.0 on PR titles (which become the squash-merge commit subject) with 12 allowed types and `subjectPattern: ^(?![A-Z]).+$`.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/workflows/conventional-commits.yml"
+          },
+          {
+            "finding": "Local hook mirroring the 12 allowed types (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `security`) and lowercase description rule.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/litellm/scripts/githooks/commit-msg"
+          }
+        ],
+        "title_lengths": {
+          "max": 151,
+          "median": 83,
+          "p90": 102
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "Covers CLA signing via `cla-assistant.io/BerriAI/litellm`, isolated PR scope, Conventional Commits 1.0.0 enforced via CI PR-title check and optional `make install-hooks`, `make format`, `make lint`, focused pytest runs, and end-to-end proof.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Contributor License Agreement at https://cla-assistant.io/BerriAI/litellm before a PR can be merged.",
+          "Keep PR scope isolated to one specific problem.",
+          "Follow Conventional Commits 1.0.0 with a lowercase description; PR titles are gated by `.github/workflows/conventional-commits.yml`.",
+          "Run `make lint` and focused `uv run pytest` unit tests covering the change before submitting.",
+          "Add at least one meaningful test for backend changes.",
+          "Address or reply to automated review findings before requesting maintainer review."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "https://docs.litellm.ai/docs/extras/contributing_code"
+        ],
+        "sources": [
+          {
+            "finding": "Defines CLA requirement, isolated scope, Conventional Commits 1.0.0, `make lint`, focused unit testing, and end-to-end proof expectations.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Published contributor guide mirroring `.github/CONTRIBUTING.md`.",
+            "url": "https://docs.litellm.ai/docs/extras/contributing_code"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "BerriAI/.github (404)"
+        ],
+        "sources": [
+          {
+            "finding": "Primary PR template requiring Description, Caveats (if any), collapsed Details with TLDR, User Flow, Pre-Submission checklist, Screenshots / Proof of Fix, and Type; external contributors remove Validation Suite.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/PULL_REQUEST_TEMPLATE/general.md"
+          },
+          {
+            "finding": "Minimal Rust PR template instructing concise bullets only.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/PULL_REQUEST_TEMPLATE/rust.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "For LLM translation changes, I recorded the live before/after proof for each affected endpoint, SDK-only path, and provider route prior to marking this PR ready or asking for review",
+              "I have added meaningful tests",
+              "The handful of test files covering my change pass locally, e.g. `uv run pytest tests/unit/<your_test_file>.py -v`. Leave the suites (`make test-unit-*`, `make test-unit`) to CI: it finishes in ~15 minutes where a laptop takes an hour or more",
+              "My PR passes all required CI/CD checks (e.g., lint, schema.d.ts sync check, etc.)",
+              "My PR's scope is as isolated as possible; it only solves 1 specific problem",
+              "Every automated review on my PR's latest commit has finished, and I have addressed or replied to each of its findings before requesting a maintainer review"
+            ],
+            "content": "Structured PR template with top-level `## Description` (1-3 sentences of plain English, plus `Breaking change:` and `Compatibility plan:` lines if breaking) and `## Caveats` (`### Severe`, `### High`, `### Medium`, `### Low`), followed by a `<details><summary>Details</summary>` block containing `## TLDR`, `## User Flow`, `## Relevant issues`, `## Affected release`, `## Linear ticket`, `## Pre-Submission checklist`, `## Delays in PR merge?`, `## Screenshots / Proof of Fix`, `## Validation Suite` (internal only), `## Type`, and `## QA runbook` (e2e only). Empty sections must be dropped.",
+            "path": ".github/PULL_REQUEST_TEMPLATE/general.md",
+            "required_sections": [
+              "## Description",
+              "## Caveats",
+              "## TLDR",
+              "## User Flow",
+              "## Pre-Submission checklist",
+              "## Screenshots / Proof of Fix",
+              "## Type"
+            ],
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/PULL_REQUEST_TEMPLATE/general.md"
+          },
+          {
+            "checklist_items": [],
+            "content": "<!-- Write the final PR description as concise bullets only -->\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE/rust.md",
+            "required_sections": [],
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/PULL_REQUEST_TEMPLATE/rust.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Sign the CLA (`cla-assistant.io/BerriAI/litellm`) and use Conventional Commits with a lowercase subject.",
+          "Keep PR scope minimal and address automated review findings before maintainer review.",
+          "Respect `root-entry-limit.yml` and `Final` typing annotations in Python scripts."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/packaging/build_backend.py",
+            "reviewers": [
+              {
+                "expectations": "Requires `Final` annotations on Python variables per `AGENTS.md`, compliance with `root-entry-limit.yml`, and focused packaging tests.",
+                "login": "kerry-berri",
+                "review_urls": [
+                  "https://github.com/BerriAI/litellm/pull/57789#pullrequestreview-6287065690"
+                ],
+                "role": "BerriAI packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "yuneng-berri",
+              "yucheng-berri",
+              "yassin-berriai",
+              "ojensen-berri"
+            ],
+            "path": "litellm/deploy/docker/Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Verifies architecture-specific Docker build changes keep FIPS/crypto scanning green.",
+                "login": "yassin-berriai",
+                "review_urls": [
+                  "https://github.com/BerriAI/litellm/pull/58232#pullrequestreview-6309107107"
+                ],
+                "role": "BerriAI Docker/deployment codeowner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "BerriAI/litellm#57789",
+          "BerriAI/litellm#55249",
+          "BerriAI/litellm#52970",
+          "BerriAI/litellm#58232",
+          "BerriAI/litellm#58469",
+          "BerriAI/litellm#58472"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns ownership for Dockerfiles and FIPS scanning (`@yuneng-berri`, `@yucheng-berri`, `@yassin-berriai`, `@ojensen-berri`), `zizmor.yml` (`@yuneng-berri`), Helm/Terraform (`@yassin-berriai`), and Prisma schemas (`@kerry-berri`, `@narmstrong-berri`, `@yujonglee-berri`).",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@kerry-berri` reviewed packaging PR `#57789`, requiring `Final` annotations and compliance with `root-entry-limit.yml`.",
+            "url": "https://github.com/BerriAI/litellm/pull/57789#pullrequestreview-6287065690"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "berriai--litellm/669",
+    "dependency_graph": {
+      "assessment": "`litellm` has 123 direct PyPI reverse dependencies (including `dspy`, `openai-agents`, `instructor`, `mem0ai`, and `openhands-sdk`), 104 direct dependencies across base and optional extras in `1.114.2`, and 421 2-hop transitive dependencies.\n\nComparing `project_graph_query` against `pyproject.toml`: the graph pools the 23 base runtime dependencies (`[project].dependencies`) together with the 81 optional extra dependencies (`proxy`, `extra_proxy`, `grpc`, `mlflow`, `google`, `bedrock-realtime`, `proxy-runtime`, etc.) without distinguishing extras. The build backend dependency (`maturin==1.15.0`) is not represented as a runtime edge in the graph, and public PyPI already publishes `maturin-1.15.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`.\n\nAuditing the base runtime closure for `linux/riscv64` on public PyPI vs. `https://pypi.riseproject.dev/simple`:\n- Pure-Python or already shipping `manylinux_*_riscv64` wheels on public PyPI: `maturin` (`1.15.0`), `tokenizers` (`1.0.0`), `pydantic-core` (`2.50.5`), `aiohttp` (`3.14.5`), `multidict` (`7.3.0`), `yarl` (`1.25.1`), `propcache` (`0.5.4`), `jiter` (`0.21.0`), `rpds-py` (`2026.9.1`), `markupsafe` (`3.0.4`), plus all pure-Python packages (`filelock`, `httpx`, `openai`, `python-dotenv`, `packaging`, `importlib-metadata`, `huggingface-hub`, `click`, `jinja2`, `anyio`, `async-timeout`, `pydantic`, `pydantic-settings`, `jsonschema`, `boto3`, `cachetools`, `certifi`, `typing-extensions`, `frozenlist`).\n- Missing `riscv64` wheels on public PyPI but available on `https://pypi.riseproject.dev/simple`: `fastuuid` (`0.14.0`, 8 riscv64 wheels on RISE), `pyyaml` (`6.0.4`, 34 riscv64 wheels on RISE), `tiktoken` (`0.14.0`, 29 riscv64 wheels on RISE), and transitive `hf-xet` (`1.8.2`, 23 riscv64 wheels on RISE). If BerriAI later adds a riscv64 wheel test phase in `BerriAI/project-releaser`, setting `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in the riscv64 test environment avoids source-building those four packages (while the wheel build itself needs only `maturin==1.15.0` from public PyPI and Rust 1.98.0).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/litellm",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/litellm/1.114.2> . } ORDER BY ?dep LIMIT 200",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/litellm> core:isDirectDependencyOf ?rev . }",
+        "transitive_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?tdep) AS ?transCount) WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/litellm/1.114.2> . ?depVer core:isVersionOf ?dep . ?tdep core:isDirectDependencyOf ?depVer . }"
+      },
+      "result": {
+        "direct_dependencies_count": 104,
+        "direct_dependencies_sample": [
+          "aiohttp",
+          "anyio",
+          "async-timeout",
+          "boto3",
+          "cachetools",
+          "certifi",
+          "click",
+          "fastuuid",
+          "filelock",
+          "httpx",
+          "huggingface-hub",
+          "importlib-metadata",
+          "jinja2",
+          "jsonschema",
+          "openai",
+          "packaging",
+          "pydantic",
+          "pydantic-settings",
+          "python-dotenv",
+          "pyyaml",
+          "tiktoken",
+          "tokenizers",
+          "typing-extensions"
+        ],
+        "package_version": "1.114.2",
+        "reverse_dependencies_count": 123,
+        "reverse_dependencies_sample": [
+          "dspy/3.5.1",
+          "openai-agents/0.28.0",
+          "instructor/1.18.0",
+          "mem0ai/2.2.1",
+          "camel-ai/0.2.90",
+          "openhands-sdk/1.73.1",
+          "langflow-base/1.14.1",
+          "cognee/1.6.17",
+          "lighteval/0.13.0",
+          "google-cloud-aiplatform/2.13.0"
+        ],
+        "transitive_dependencies_count": 421
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "LiteLLM is a Python LLM gateway SDK with a compiled Rust extension (`litellm.rust_bridge._rust`) built via `maturin==1.15.0`.",
+      "PyPI `litellm 1.114.2` ships `cp310-abi3` wheels for `x86_64` and `aarch64` Linux, macOS, and Windows, with no `riscv64` wheel.",
+      "All PyPI wheel and GHCR Docker releases are built and published from a private repository (`BerriAI/project-releaser`), not `BerriAI/litellm`.",
+      "Public `BerriAI/litellm` has no release workflows and no `aarch64` CI jobs, while its Rust extension already builds on `riscv64` without patches.",
+      "Decision: park this contribution; enabling official `riscv64` wheels requires maintainer action in private `BerriAI/project-releaser`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Kerry (`@kerry-berri`)",
+        "role": "BerriAI maintainer who reviews and approves packaging and wheel PRs (`#57789`, `#59358`) and is listed in `.github/CODEOWNERS`.",
+        "sources": [
+          "https://github.com/BerriAI/litellm/pull/57789#pullrequestreview-6287065690",
+          "https://github.com/BerriAI/litellm/blob/main/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Yujong Lee (`@yujonglee-berri`)",
+        "role": "BerriAI maintainer leading the native `litellm-runtime` wheel and universal SDK packaging refactor (`#58469`, `#58472`) and listed in `.github/CODEOWNERS`.",
+        "sources": [
+          "https://github.com/BerriAI/litellm/pull/58469",
+          "https://github.com/BerriAI/litellm/pull/58472"
+        ]
+      },
+      {
+        "name": "Nate Armstrong (`@narmstrong-berri`)",
+        "role": "BerriAI maintainer overseeing Rust CI/wheel build profiles (`#51069`), security incident response, and `.github/CODEOWNERS`.",
+        "sources": [
+          "https://github.com/BerriAI/litellm/pull/51069",
+          "https://docs.litellm.ai/blog/security-incident-oct-21-2026"
+        ]
+      },
+      {
+        "name": "Oliver Jensen (`@ojensen-berri`)",
+        "role": "Director of Security at BerriAI, co-author of the release-pipeline incident reports and `.github/CODEOWNERS` for Docker and FIPS release artifacts.",
+        "sources": [
+          "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain",
+          "https://github.com/BerriAI/litellm/blob/main/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Yuneng (`@yuneng-berri`)",
+        "role": "BerriAI maintainer who reviews packaging and security workflow PRs (`#55249`) and owns Dockerfiles, FIPS scanning, and `zizmor.yml` in `.github/CODEOWNERS`.",
+        "sources": [
+          "https://github.com/BerriAI/litellm/pull/55249#pullrequestreview-6119226377",
+          "https://github.com/BerriAI/litellm/blob/main/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Yucheng (`@yucheng-berri`)",
+        "role": "BerriAI maintainer who reviews packaging PRs (`#52970`) and owns Dockerfiles and FIPS scanning in `.github/CODEOWNERS`.",
+        "sources": [
+          "https://github.com/BerriAI/litellm/pull/52970#pullrequestreview-5984970449",
+          "https://github.com/BerriAI/litellm/blob/main/.github/CODEOWNERS"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Python and Rust packaging uses `maturin==1.15.0` behind the custom PEP 517 backend `.github/packaging/build_backend.py` (which delegates to `maturin.build_wheel` and remaps CLI entry points via `cli_package.py`). Local and CI wheel builds run `uv build --wheel --out-dir dist` on `ubuntu-latest` (`x86_64`) in `.github/workflows/test-rust.yml` (`rust-wheel` job), followed by `.github/scripts/verify_linux_native_wheel.py`, `tests/unit/rust_bridge/native_route_wheel_test.py`, `make test-rust-extension`, and `.github/scripts/smoke_test_native_wheel.py`. Rust workspace tests run `cargo nextest run --workspace --locked` and `cargo test --workspace --doc --locked` in `litellm/rust` (`rust-test` job). Python unit tests run via `uv run pytest` across sharded `ubuntu-latest` jobs in `.github/workflows/test-unit.yml`, and linting runs `make lint` in `.github/workflows/test-linting.yml`.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "uv",
+        "goreleaser"
+      ],
+      "languages": [
+        "Python",
+        "Rust",
+        "TypeScript",
+        "Go"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `litellm 1.114.2` (2026-12-19) publishes 7 `cp310-abi3` wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_2_x86_64`, `musllinux_1_2_aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`) and `litellm-1.114.2.tar.gz`, with no `riscv64` wheel. Sigstore PyPI Publish attestation on `deps.dev/pypi/litellm` confirms publication from private `BerriAI/project-releaser/.github/workflows/release.yml`.",
+          "kind": "pypi",
+          "name": "litellm",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/litellm/"
+        },
+        {
+          "evidence": "Docker images are built from `litellm/deploy/docker/Dockerfile` and published to GHCR by private `BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main` with keyless cosign signatures (documented in `.github/SECURITY.md` and `https://www.litellm.ai/security`).",
+          "kind": "container_image",
+          "name": "ghcr.io/berriai/litellm",
+          "riscv64": "absent",
+          "url": "https://github.com/BerriAI/litellm/blob/main/.github/SECURITY.md"
+        },
+        {
+          "evidence": "GitHub releases on `BerriAI/litellm` (such as `v1.114.2`) carry release notes and source tags only, with no uploaded binary or wheel assets.",
+          "kind": "github_release",
+          "name": "BerriAI/litellm GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/BerriAI/litellm/releases/tag/v1.114.2"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 11 `cp312-abi3-manylinux_2_39_riscv64` wheels from `1.97.0` through `1.103.2` built via `riseproject-dev/python-wheels` (`.github/workflows/build-litellm.yml`).",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/litellm/"
+        }
+      ],
+      "riscv64_toolchain": "Rust workspace `litellm/rust/Cargo.toml` requires edition 2024 and pins `channel = \"1.98.0\"` in `litellm/rust/rust-toolchain.toml` (`profile = \"minimal\"`, `components = [\"rustfmt\", \"clippy\"]`). Rust `riscv64gc-unknown-linux-gnu` is a tier-2 target with host tools and full stable toolchain support; `maturin==1.15.0` publishes a prebuilt `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheel on public PyPI. Python `requires-python = \">=3.10, <3.16\"`, and `litellm/rust/crates/python-bridge/Cargo.toml` enables `abi3 = [\"pyo3/abi3-py310\"]` in `default` features, so a single `cp310-abi3` wheel covers CPython 3.10 through 3.15. Downstream `riseproject-dev/python-wheels` confirms `litellm` compiles and passes native bridge smoke tests on `linux/riscv64` with zero patches. Note that `rustup` does not provide a `riscv64` musl host toolchain, so `musllinux_1_2_riscv64` would require cross-compilation from `x86_64` (e.g., via `PyO3/maturin-action` or a cross container)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep downstream `riseproject-dev/python-wheels` updated for newer `litellm` releases (currently at `1.103.2` vs. PyPI `1.114.2`).",
+        "Open a concise feature request with BerriAI maintainers asking to add `riscv64` wheel builds (ideally via `x86_64` cross-compilation in `BerriAI/project-releaser/.github/workflows/release.yml`, avoiding third-party release runners) for `litellm` (or the upcoming `litellm-runtime` package from `#58469` / `#58472`).",
+        "Re-evaluate this contribution if BerriAI makes the wheel build workflow public or introduces `aarch64` CI in `BerriAI/litellm`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Local and CI builds in `BerriAI/litellm` use `.github/packaging/build_backend.py`, `pyproject.toml`, and `litellm/rust/Cargo.toml` with `maturin==1.15.0` and Rust `1.98.0`. None of these files block `linux/riscv64`, and release wheel builds live in private `BerriAI/project-releaser`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test-rust.yml` (`rust-wheel` job) and `.github/scripts/verify_linux_native_wheel.py` (`EXPECTED_PLATFORM_TAG = \"linux_x86_64\"`) run only on `x86_64` `ubuntu-latest`; `BerriAI/litellm` runs no `aarch64` CI jobs, so adding a `riscv64` test job would exceed the `aarch64` precedent and would not enable releases.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No workflow in `BerriAI/litellm/.github/workflows/` builds or publishes PyPI wheels or GHCR Docker images (`create-release-branch.yml` and `create-rc-branch.yml` only create git branches). All release artifact builds and publishing happen in private `BerriAI/project-releaser/.github/workflows/release.yml`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`[build-system]`, `[tool.maturin]`) and `litellm/rust/crates/python-bridge/Cargo.toml` (`default = [\"abi3\", ...]`, `abi3 = [\"pyo3/abi3-py310\"]`) already support building `cp310-abi3` wheels on `linux/riscv64` with zero patches. Open PRs `#58469` and `#58472` are actively refactoring packaging into `litellm-runtime`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `.github/SECURITY.md`, and `docs.litellm.ai` contain no supported-CPU-architecture table and require no changes for a parked contribution.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Auditing `litellm/rust/crates/` found no `target_arch` restrictions or `riscv64`-incompatible assembly/intrinsics in production crates (only a test case in `litellm/rust/crates/testkit/tests/install.rs` verifying unsupported-target errors for downloading a third-party binary). `litellm.rust_bridge._rust` already builds and loads on `linux/riscv64` without patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "We should park this contribution because the official release pipeline for `litellm` is inaccessible to external pull requests.\n\n- **Private release repository**: Following the October 21, 2026 `v1.107.0` supply-chain incident (`https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain`), BerriAI moved all PyPI wheel builds, GHCR Docker builds, keyless cosign signing, and PyPI Trusted Publishing into the private repository `BerriAI/project-releaser` (`.github/workflows/release.yml`). This is confirmed by `.github/SECURITY.md`, `https://www.litellm.ai/security`, the verified Sigstore PyPI Publish Attestation on `https://deps.dev/pypi/litellm`, and `GET /repos/BerriAI/project-releaser` returning HTTP 404.\n- **No release or `aarch64` CI in `BerriAI/litellm`**: None of the 44 workflows in `BerriAI/litellm/.github/workflows/` builds release wheels, publishes to PyPI, or runs on `aarch64`/`arm64`. Every Linux CI job (including `test-rust.yml`'s `rust-wheel` job) runs only on `x86_64` (`ubuntu-latest` / `ubuntu-24.04`). Adding a `riscv64` CI job to `BerriAI/litellm` would violate the `aarch64` precedent without advancing official PyPI releases.\n- **Source code already builds on `riscv64`**: `litellm/rust/crates/python-bridge/Cargo.toml` already enables `abi3 = [\"pyo3/abi3-py310\"]` by default, `litellm/rust/crates/` has no `riscv64`-blocking code, `maturin==1.15.0` ships a `riscv64` wheel on public PyPI, and `riseproject-dev/python-wheels` already builds working `riscv64` wheels from the PyPI sdist with zero patches.\n- **Ongoing upstream packaging refactor**: Open PRs `#58469` and `#58472` (`@yujonglee-berri`) are splitting the Rust extension into a separate `litellm-runtime` wheel so `litellm` becomes universal again, though `litellm-runtime` will still be built and published by `BerriAI/project-releaser`.\n\nAdvancing official `riscv64` wheels requires direct maintainer outreach to BerriAI (e.g., via a GitHub issue on `BerriAI/litellm` or contacting `@yujonglee-berri` / `@ojensen-berri`) requesting that `riscv64` (`manylinux` via `PyO3/maturin-action` cross-compilation on `x86_64` or native `ubuntu-24.04-riscv`, with cross-compilation preferred given BerriAI's post-incident supply-chain posture against third-party runners in release workflows) be added to `BerriAI/project-releaser/.github/workflows/release.yml`.",
+      "why": [
+        "Official `litellm` PyPI wheels and GHCR images are built and published from private repo `BerriAI/project-releaser`, not `BerriAI/litellm`.",
+        "Public `BerriAI/litellm` has no release workflows and no `aarch64` CI jobs, so no PR here can enable official `riscv64` wheels.",
+        "The Rust extension (`litellm.rust_bridge._rust`) already builds cleanly on `linux/riscv64` without source patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete LiteLLM blog index (`docs.litellm.ai/blog.md`) and both October 2026 release-pipeline security incident posts."
+        },
+        "findings": "The LiteLLM blog (`docs.litellm.ai/blog.md`) has no posts mentioning RISC-V. The October 2026 incident posts explain the security rationale behind isolating all PyPI and Docker release builds into the private `BerriAI/project-releaser` repository, which also implies BerriAI will apply strict supply-chain scrutiny to any third-party runner or index in their release pipeline.",
+        "queries": [
+          "pi-web-access fetch_content https://docs.litellm.ai/blog.md",
+          "pi-web-access fetch_content https://docs.litellm.ai/blog/security-incident-oct-21-2026",
+          "pi-web-access fetch_content https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+        ],
+        "sources": [
+          {
+            "finding": "Incident report authored by Krrish Dholakia, Ishaan Jaffer, Oliver Jensen, and Nate Armstrong documenting the Oct 21, 2026 compromise of `litellm v1.107.0` on PyPI and Docker registries.",
+            "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026"
+          },
+          {
+            "finding": "Canonical attack-chain post by Oliver Jensen and Mateo Wang detailing how stolen tokens led to the compromised `v1.107.0` release, motivating the strict isolation of release building and publishing into private `BerriAI/project-releaser`.",
+            "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+          },
+          {
+            "finding": "Full blog index checked; no posts mention RISC-V or `riscv64`.",
+            "url": "https://docs.litellm.ai/blog.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 44 active workflows on `main`, the 152 workflow definitions returned by GitHub Actions API, `test-rust.yml`, release-branch helper workflows, and `.github/packaging/`."
+        },
+        "findings": "None of the 44 workflows in `BerriAI/litellm/.github/workflows/` builds release wheels, publishes to PyPI, publishes Docker images, or runs on `aarch64`/`arm64`. Every Linux job runs on `x86_64` (`ubuntu-latest`, `ubuntu-24.04`, or `ubuntu-latest-{16,32,64}-cores`), and `test-merge-smoke.yml` has one `windows-2025` job. The only fork guard on release-adjacent workflows is `github.repository == 'BerriAI/litellm'` on scheduled `create-rc-branch.yml`. There is no `aarch64` CI precedent in `BerriAI/litellm` to mirror for `riscv64`.",
+        "queries": [
+          "github-authenticated actions_list list_workflows BerriAI/litellm (pages 1 and 2, 152 total workflows)",
+          "Inspect all 44 files in fork/.github/workflows/ for runs-on, arch, maturin, cibuildwheel, docker, release",
+          "Inspect fork/.github/workflows/test-rust.yml, create-release-branch.yml, create-rc-branch.yml, conventional-commits.yml",
+          "Inspect fork/.github/packaging/build_backend.py and fork/.github/scripts/verify_linux_native_wheel.py"
+        ],
+        "sources": [
+          {
+            "finding": "`test-rust.yml` runs 4 jobs (`rust-lint`, `rust-test`, `rust-feature-combinations`, `rust-wheel`), all on `ubuntu-latest` (`x86_64`). `rust-wheel` runs `uv build --wheel --out-dir dist` and checks the `linux_x86_64` wheel via `verify_linux_native_wheel.py` (which hardcodes `EXPECTED_PLATFORM_TAG = \"linux_x86_64\"`). Runs on schedule, `workflow_dispatch`, or PRs with the `rust-tests` label.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/workflows/test-rust.yml"
+          },
+          {
+            "finding": "Only creates `release/<tag>` and `stable/<X>.<Y>.x` git branches via `actions/github-script`; builds and publishes no artifacts.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/workflows/create-release-branch.yml"
+          },
+          {
+            "finding": "Cuts `rc/<version>` from `main` on schedule (guarded by `github.repository == 'BerriAI/litellm'`) and triggers `linear-release.yml`; builds and publishes no artifacts.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/workflows/create-rc-branch.yml"
+          },
+          {
+            "finding": "Thin PEP 517 wrapper around `maturin==1.15.0` that calls `maturin.build_wheel` and runs `cli_package.map_wheel` to remap console script entry points.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/packaging/build_backend.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository security policy, contributing guide, README, CODEOWNERS, and online contributor documentation."
+        },
+        "findings": "Repository and online documentation confirm two decisive facts: (1) all releases since `v1.111.0-dev.3` are built and signed from `https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main` (`.github/SECURITY.md` and `README.md`), and (2) contributions to `BerriAI/litellm` require a CLA signature (`cla-assistant.io/BerriAI/litellm`), Conventional Commits 1.0.0 with lowercase descriptions, and isolated single-purpose PRs. No supported-architecture matrix or `riscv64` documentation exists.",
+        "highlights": [
+          "`.github/SECURITY.md` and `README.md` confirm all releases are built and cosign-signed from `BerriAI/project-releaser/.github/workflows/release.yml`.",
+          "`.github/CONTRIBUTING.md` requires signing the CLA (`cla-assistant.io/BerriAI/litellm`) and Conventional Commits 1.0.0 with lowercase descriptions."
+        ],
+        "queries": [
+          "Read fork/.github/SECURITY.md, fork/.github/CONTRIBUTING.md, fork/README.md, fork/.github/CODEOWNERS",
+          "pi-web-access fetch_content https://docs.litellm.ai/docs/extras/contributing_code"
+        ],
+        "sources": [
+          {
+            "finding": "Documents keyless cosign release signing since November 15, 2026 (`v1.111.0-dev.3`) bound to `--certificate-identity https://github.com/BerriAI/project-releaser/.github/workflows/release.yml@refs/heads/main`, and links to the October 21, 2026 incident post and security announcements mailing list.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/SECURITY.md"
+          },
+          {
+            "finding": "Requires signing the CLA at `https://cla-assistant.io/BerriAI/litellm`, Conventional Commits 1.0.0, isolated PR scope, unit tests, and `make lint`.",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Mirrors `.github/CONTRIBUTING.md`, emphasizing CLA signing, Conventional Commits gated by CI, and adding at least one test.",
+            "url": "https://docs.litellm.ai/docs/extras/contributing_code"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all entries in `riseproject-dev/sw-ecosystem/project-reports` and searched the full `projects.yml` for `litellm` and `berriai`."
+        },
+        "findings": "No project report for `BerriAI/litellm` exists in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Verified by listing all files in `riseproject-dev/sw-ecosystem/project-reports` and searching all lines of `riseproject-dev/sw-ecosystem/projects.yml` for `litellm` and `berriai`; no matching entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:projects.yml (searched for 'litellm' and 'berriai')"
+        ],
+        "sources": [
+          {
+            "finding": "No report matches `litellm` or `BerriAI/litellm` (the only reports containing `lite` or `llm` are `litert.md`, `mindspore-lite.md`, `paddlepaddle-lite.md`, `sqlite.md`, `tensorflow-lite-micro-(tflm).md`, and `vllm.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Zero occurrences of `litellm` or `berriai` in `projects.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified all community and announcement channels referenced in `.github/SECURITY.md`, `.github/PULL_REQUEST_TEMPLATE/general.md`, and `README.md`."
+        },
+        "findings": "LiteLLM operates no public developer or user mailing list. Its only mailing list (`https://security.litellm.ai/mailinglist/`, documented in `.github/SECURITY.md`) is for outbound security advisories. Contributor and PR review coordination happens on GitHub and the LiteLLM OSS Slack (`#pr-review`, linked in `.github/PULL_REQUEST_TEMPLATE/general.md`).",
+        "queries": [
+          "Inspect fork/.github/SECURITY.md and fork/README.md for mailing list, forum, Slack, or Discord links",
+          "pi-web-access fetch_content https://security.litellm.ai/mailinglist/"
+        ],
+        "sources": [
+          {
+            "finding": "Links to the only mailing list LiteLLM operates: a security-announcements-only list at `https://security.litellm.ai/mailinglist/` (advance notice of severe vulnerabilities). No public developer or user mailing list exists; contributor discussion uses GitHub Issues/PRs and Slack (`#pr-review`).",
+            "url": "https://github.com/BerriAI/litellm/blob/main/.github/SECURITY.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, review threads, and comments across 9 recent packaging, wheel, Rust, and Docker PRs plus `.github/CODEOWNERS`."
+        },
+        "findings": "Packaging, Rust, and container release engineering is maintained by BerriAI engineers including `@kerry-berri`, `@yujonglee-berri`, `@narmstrong-berri`, `@yuneng-berri`, `@yucheng-berri`, `@yassin-berriai`, and `@ojensen-berri` (Director of Security, co-owner of Docker/FIPS files). Reviewers enforce strict PR scoping, `Final` typing annotations in Python helpers, root-directory entry limits (`root-entry-limit.yml`), automated review resolution, and strict supply-chain controls around the private release pipeline.",
+        "highlights": [
+          "Packaging and release infrastructure is maintained by BerriAI engineers (`@kerry-berri`, `@yujonglee-berri`, `@narmstrong-berri`, `@yuneng-berri`, `@yucheng-berri`, `@ojensen-berri`).",
+          "Reviews on `#57789`, `#58469`, `#58472`, and `#51069` show active packaging refactoring toward a separate `litellm-runtime` wheel and strict wheel size/build-profile checks."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews & get_review_comments on BerriAI/litellm#57787, #57789, #49605, #52970, #55249, #58232, #58469, #58472, #59358",
+          "Inspect fork/.github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "`@kerry-berri` reviewed and approved packaging PR `#57789`, enforcing `AGENTS.md` typing rules (`Final` annotations) and root-directory entry limits.",
+            "url": "https://github.com/BerriAI/litellm/pull/57789#pullrequestreview-6287065690"
+          },
+          {
+            "finding": "`@yuneng-berri` approved `#55249` (UI export packaging change) and is listed in `.github/CODEOWNERS` for Dockerfiles, FIPS scanning, and `zizmor.yml`.",
+            "url": "https://github.com/BerriAI/litellm/pull/55249#pullrequestreview-6119226377"
+          },
+          {
+            "finding": "`@yucheng-berri` approved `#52970` (packaging sdist fix) and is listed in `.github/CODEOWNERS` for Dockerfiles and FIPS scanning.",
+            "url": "https://github.com/BerriAI/litellm/pull/52970#pullrequestreview-5984970449"
+          },
+          {
+            "finding": "`@yassin-berriai` and `@shrey-berri` approved `#58232` (arm64 Docker FIPS build fix).",
+            "url": "https://github.com/BerriAI/litellm/pull/58232#pullrequestreview-6309107107"
+          },
+          {
+            "finding": "`@yujonglee-berri` authored and actively iterates on `#58469` and `#58472` (splitting `litellm-runtime` native wheels from universal SDK wheels).",
+            "url": "https://github.com/BerriAI/litellm/pull/58469"
+          },
+          {
+            "finding": "`@narmstrong-berri` maintains Rust CI/wheel build profile constraints (`rust-wheel` 75 MB size limit and LTO tradeoffs).",
+            "url": "https://github.com/BerriAI/litellm/pull/51069"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed BerriAI org public repositories, verified BerriAI/project-releaser visibility (404 private), verified PyPI 1.114.2 wheel files and Sigstore attestation via deps.dev, and verified RISE index wheels."
+        },
+        "findings": "The real release repository for `litellm` is the private repository `BerriAI/project-releaser` (`.github/workflows/release.yml`), independently corroborated by `.github/SECURITY.md`, `https://www.litellm.ai/security`, and the verified PyPI Sigstore Publish Attestation on `https://deps.dev/pypi/litellm`. It returns 404 to external GitHub API calls, so no external PR can add `riscv64` to the wheel or container release workflow.",
+        "queries": [
+          "github-authenticated search_repositories query:'org:BerriAI'",
+          "github-authenticated get_file_contents BerriAI/project-releaser / and .github/workflows/release.yml",
+          "Fetch PyPI JSON https://pypi.org/pypi/litellm/json and RISE index https://pypi.riseproject.dev/simple/litellm/",
+          "pi-web-access web_search query:'\"BerriAI/project-releaser\" litellm'"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI Publish Attestation (PEP 740 / Sigstore) confirms `litellm` PyPI artifacts are published by GitHub Actions workflow `github.com/BerriAI/project-releaser/.github/workflows/release.yml`.",
+            "url": "https://deps.dev/pypi/litellm"
+          },
+          {
+            "finding": "Latest stable release `litellm 1.114.2` (2026-12-19) ships `litellm-1.114.2-cp310-abi3-{macosx_10_12_x86_64,macosx_11_0_arm64,manylinux_2_28_aarch64,manylinux_2_28_x86_64,musllinux_1_2_aarch64,musllinux_1_2_x86_64,win_amd64}.whl` and `litellm-1.114.2.tar.gz`, with no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/litellm/json"
+          },
+          {
+            "finding": "Private release repository (`GET /repos/BerriAI/project-releaser` returns HTTP 404 Not Found). External contributors cannot inspect or open PRs against it.",
+            "url": "https://github.com/BerriAI/project-releaser"
+          },
+          {
+            "finding": "RISE index publishes 11 `cp312-abi3-manylinux_2_39_riscv64` wheels (`1.97.0` through `1.103.2`).",
+            "url": "https://pypi.riseproject.dev/simple/litellm/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete work history file (2 authority items, 0 prior plans, 0 timeline entries), and all comments on riseproject-dev/porting-agent#669 (0 comments)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#669` has no comments and no prior planning or worker attempts in `history.json`. Its owner (`@luhenry`) explicitly flagged that release wheels are not built by any workflow in `BerriAI/litellm` and instructed the planner to find the real release path before scoping anything. Following that instruction led directly to the private `BerriAI/project-releaser` repository.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#669"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` requesting `litellm` (`BerriAI/litellm`), noting `1.114.2` ships `cp310-abi3` manylinux_2_28 and musllinux_1_2 wheels for x86_64 and aarch64, RISE index has riscv64 wheels up to `1.103.2`, no workflow in `BerriAI/litellm` builds or publishes wheels, and instructing to find the real release path before scoping anything.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/669"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `litellm` from the PyPI sdist with zero patches on riscv64 using `cibuildwheel` + `rustup`, producing a single `cp312-abi3-manylinux_2_39_riscv64` wheel tested on Python 3.12, 3.13, and 3.14; skips musllinux because rustup lacks a riscv64 musl host toolchain.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-litellm.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in BerriAI/litellm for RISC-V terms (`riscv`, `riscv64`, `rv64`) via github-authenticated and web search, and read the sole matching issue `#334` and its comments in full."
+        },
+        "findings": "No RISC-V (`riscv64`) issues have ever been opened in `BerriAI/litellm`. The only issue matching `riscv` in search (`#334`, 'works on intel not risc') referred to an ARM64 Raspberry Pi 4b (`aarch64`) and an unrelated HuggingFace API bug from September 2023.",
+        "queries": [
+          "github-authenticated search_issues owner:BerriAI repo:litellm query:'riscv riscv64 rv64'",
+          "github-authenticated issue_read get & get_comments BerriAI/litellm#334",
+          "pi-web-access web_search query:'litellm riscv64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "The only issue matching `riscv riscv64 rv64` is `#334` ('works on intel not risc', 2023-09-12, closed), which is actually about Raspberry Pi 4b `aarch64` (ARM) and an unrelated HuggingFace inference endpoint parameter bug fixed in v0.1.600. Zero RISC-V or `riscv64` issues exist.",
+            "url": "https://github.com/BerriAI/litellm/issues/334"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in BerriAI/litellm for RISC-V terms (0 results), packaging/maturin/manylinux/wheel PRs, arm64/aarch64 PRs, and project-releaser references, reading full PR bodies and review metadata for key packaging PRs."
+        },
+        "findings": "Zero RISC-V (`riscv64`) pull requests exist in `BerriAI/litellm` in any state. Recent packaging PRs (`#59358`, `#58469`, `#58472`, `#57787`, `#57789`, `#51069`) confirm that PyPI wheel builds for the seven release targets happen outside `BerriAI/litellm` in the release pipeline. Furthermore, active upstream work (`#58469`, `#58472`) is refactoring packaging to split the Rust extension into a separate `litellm-runtime` wheel while keeping `litellm` itself universal.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:BerriAI repo:litellm query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner:BerriAI repo:litellm query:'maturin OR manylinux OR cibuildwheel OR build_backend'",
+          "github-authenticated search_pull_requests owner:BerriAI repo:litellm query:'aarch64 OR arm64 OR manylinux OR musllinux'",
+          "github-authenticated search_pull_requests owner:BerriAI repo:litellm query:'project-releaser OR \"risc-v\" OR riscv'",
+          "github-authenticated pull_request_read get BerriAI/litellm#59358, #51069, #58469, #58472"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#59358` ('fix(packaging): ship the Admin UI in PyPI wheels again', closed unmerged) explicitly states that the release workflow runs outside `BerriAI/litellm` and drops the UI export into the tree at release time, and that `rust-wheel` in `test-rust.yml` is the only local wheel-check job.",
+            "url": "https://github.com/BerriAI/litellm/pull/59358"
+          },
+          {
+            "finding": "Open PR `#58469` ('feat(packaging): add litellm-runtime package') by `@yujonglee-berri` introduces a separate native `litellm-runtime` wheel package for the seven release targets (`x86_64`/`aarch64` manylinux & musllinux, macOS x86_64/arm64, Windows amd64).",
+            "url": "https://github.com/BerriAI/litellm/pull/58469"
+          },
+          {
+            "finding": "Open PR `#58472` ('feat(packaging)!: ship universal SDK wheels with a matching native runtime') by `@yujonglee-berri` proposes making `litellm` and `litellm-core` universal pure-Python wheels that depend on a version-pinned platform-specific `litellm-runtime` wheel.",
+            "url": "https://github.com/BerriAI/litellm/pull/58472"
+          },
+          {
+            "finding": "Open PR `#51069` ('ci(rust): build the rust-wheel job's wheels with thin lto') by `@narmstrong-berri` documents that `rust-wheel` enforces a 75 MB size limit on the native extension and takes 25 to 35 minutes on x86_64 with fat LTO.",
+            "url": "https://github.com/BerriAI/litellm/pull/51069"
+          },
+          {
+            "finding": "Merged PR `#58232` ('fix(docker): build the AWS-LC FIPS module with gcc on arm64 in the stable/1.113.x FIPS image') shows how `litellm/deploy/docker/Dockerfile` handles arm64-specific compiler workarounds (`TARGETARCH = arm64`).",
+            "url": "https://github.com/BerriAI/litellm/pull/58232"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the main website (`litellm.ai`), security architecture page (`www.litellm.ai/security`), and searched `docs.litellm.ai` for release, packaging, and architecture pages."
+        },
+        "findings": "The official LiteLLM security page (`https://www.litellm.ai/security`) provides the authoritative architectural diagram and 5-step release process confirming that `BerriAI/litellm` holds no release credentials and that all PyPI and GHCR release artifacts are created and published inside the private `BerriAI/project-releaser` repository by engineers with write access there.",
+        "queries": [
+          "pi-web-access fetch_content https://www.litellm.ai/security",
+          "pi-web-access fetch_content https://litellm.ai",
+          "pi-web-access web_search query:'site:docs.litellm.ai release OR packaging OR architecture OR arm64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly documents LiteLLM's 5-step release pipeline: `BerriAI/litellm` is a public repo with no release credentials, while private repo `BerriAI/project-releaser` runs GitHub Actions workflows to build artifacts from a qualified SHA and publish them to PyPI (via Trusted Publishing) and GHCR (cosign-signed) from an office-locked account.",
+            "url": "https://www.litellm.ai/security"
+          },
+          {
+            "finding": "Project landing page linking to `docs.litellm.ai` and quickstart script; contains no RISC-V or Linux architecture support matrix.",
+            "url": "https://litellm.ai"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "LiteLLM (`BerriAI/litellm`) is a Python library and AI gateway proxy that ships a compiled PyO3/Rust native extension (`litellm.rust_bridge._rust`, crate `litellm/rust/crates/python-bridge`) built with `maturin==1.15.0` through `.github/packaging/build_backend.py`. On PyPI, `litellm 1.114.2` publishes `cp310-abi3` wheels for `manylinux_2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `arm64`), and `win_amd64`, plus an sdist, with no `riscv64` wheel. The RISE wheel index (`pypi.riseproject.dev`) carries downstream `cp312-abi3-manylinux_2_39_riscv64` wheels up to `1.103.2` built from the PyPI sdist with zero source patches.\n\nResearch into the release path shows why no workflow in `BerriAI/litellm` builds or publishes wheels: following the October 21, 2026 `v1.107.0` supply-chain incident, BerriAI moved all PyPI wheel building, GHCR container building, keyless cosign signing, and PyPI Trusted Publishing into a private repository, `BerriAI/project-releaser` (`.github/workflows/release.yml`), which returns HTTP 404 to external GitHub API requests. Meanwhile, none of the 44 workflows in public `BerriAI/litellm` builds release artifacts or runs on `aarch64`/`arm64`, and the Rust extension already builds cleanly on `linux/riscv64` with `abi3` (`pyo3/abi3-py310`) enabled by default. Because no bounded PR to `BerriAI/litellm` can add `riscv64` to the official release pipeline, this contribution should be parked and handled via direct maintainer outreach to BerriAI.",
+    "tracking_issue_description_digest": "2630fc8c26e559634f6d1021b7a401ee9c85bdb7802676d60d76ecdb6c350f97"
+  },
+  "digests": {
+    "artifact": "sha256:48aaa6ae7aae09379d18f406a77f86d08107b15402cb6e984c23fbcd06b839ab"
+  },
+  "evidence_id": "plan-berriai--litellm--669-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Park BerriAI/litellm: all official PyPI wheels (cp310-abi3 manylinux_2_28 and musllinux_1_2 for x86_64 and aarch64) and GHCR Docker images are built and published from a private repository (BerriAI/project-releaser/.github/workflows/release.yml) established after the Oct 21, 2026 v1.107.0 supply-chain incident. Public BerriAI/litellm has no release workflows and no aarch64 CI jobs, and its Rust extension (litellm.rust_bridge._rust) already builds cleanly on linux/riscv64 with zero patches (proven by riseproject-dev/python-wheels). Enabling official riscv64 wheels requires BerriAI maintainers to add riscv64 to private BerriAI/project-releaser."
+}

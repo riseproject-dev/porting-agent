@@ -1,0 +1,764 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "imageio--imageio-ffmpeg/702",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/check-ffmpeg-updates.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Download binaries from upstream builds (#128)",
+          "Use interpreter arch on Windows to pick binary (#129)",
+          "Pass write fps to ffmpeg as a rational (#116) (#125)",
+          "Include ffmpeg suitable for Apple Silicon macos arm64 platform (#114)",
+          "Fall back to DEVNULL for stderr in write_frames on Windows when no console is attached (#131)"
+        ],
+        "observations": "PRs are squash-merged onto `main` with GitHub appending `(#N)` to the PR title (hence `max_commits: 1` for upstream PRs). No conventional-commit prefixes are required (only 2 of 100 commits used a prefix). 0 of 100 titles end with a period; capitalization is mixed (52 uppercase, 47 lowercase) though recent PR titles consistently use capitalized imperative phrasing. Only 1 of 100 commits includes `Signed-off-by:`; no DCO or CLA is required. 42 of 100 commits have bodies, typically copied from the squashed PR description.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "925987910c0b..06bfcb1c4536"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits (`925987910c0b..06bfcb1c4536`) on `main` (out of 121 total non-merge commits).",
+            "url": "https://github.com/imageio/imageio-ffmpeg/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 100,
+          "median": 27,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Documents dev dependencies (`invoke`, `black`, `flake8`), invoke tasks (`autoformat`, `lint`, `check-binaries`, `build`, `update-ffmpeg`, `update-readme`), binary pinning in `tools/ffmpeg-sources.json`, and the tag-triggered release process.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/blob/main/README.md#developers"
+          }
+        ],
+        "instructions": [
+          "Format Python code with `black` (`invoke autoformat` / `invoke checkformat`).",
+          "Pass `flake8` linting (`invoke lint`, which runs `flake8 --select=F,E11` across `imageio_ffmpeg`, `tests`, `tools`, `tasks.py`, `setup.py`).",
+          "Pin upstream ffmpeg binaries by SHA-256 (archive and extracted executable) in `tools/ffmpeg-sources.json` via `tools/download_ffmpeg.py` and keep `FNAME_PER_PLATFORM` in `imageio_ffmpeg/_definitions.py` in sync (checked by `tests/test_binaries.py`).",
+          "Verify every binary against its wheel tag baseline using `invoke check-binaries` (`tools/check-binary.sh`).",
+          "Do not submit prebuilt binaries directly in PRs; CI must download them from FFmpeg-endorsed upstream releases."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No standalone `CONTRIBUTING.md` exists; developer guidelines live in the `Developers` section of `README.md`.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/blob/main/README.md#developers"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "imageio/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `FUNDING.yml` and `workflows/`; no PR template exists anywhere in the repository or in an org-level `imageio/.github` repository.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Every bundled `ffmpeg` binary must be downloaded directly in CI from an FFmpeg-endorsed upstream release (such as `FFmpeg-Builds/FFmpeg-Builds` month-end releases) with SHA-256 verification.",
+          "Every new wheel platform must pass `invoke check-binaries` (`tools/check-binary.sh`) so the `manylinux_*` tag matches the binary's real glibc floor and library linkage.",
+          "Every new wheel platform must be smoke-tested natively in `.github/workflows/ci.yml` (`test-builds` with `smoke: true`) verifying the bundled binary is used and `tools/test-ffmpeg.sh` plus `pytest tests` pass.",
+          "All Python edits must pass `invoke lint` (`flake8 --select=F,E11`) and `invoke checkformat` (`black --check`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Keeps CI matrix entries concise and consistent across platforms, expects wheels to be built once and smoke-tested natively on each target platform, and requires clean `black`/`flake8` checks.",
+                "login": "almarklein",
+                "review_urls": [
+                  "https://github.com/imageio/imageio-ffmpeg/pull/128#discussion_r4422244112",
+                  "https://github.com/imageio/imageio-ffmpeg/pull/128#issuecomment-6572966840"
+                ],
+                "role": "Primary maintainer and merger"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tools/ffmpeg-sources.json",
+            "reviewers": [
+              {
+                "expectations": "Requires FFmpeg-endorsed upstream release URLs (e.g., `FFmpeg-Builds/FFmpeg-Builds` month-end builds), both archive and executable SHA-256 hashes, and verification via `tools/check-binary.sh`.",
+                "login": "almarklein",
+                "review_urls": [
+                  "https://github.com/imageio/imageio-binaries/issues/28#issuecomment-6441713953",
+                  "https://github.com/imageio/imageio-ffmpeg/pull/128"
+                ],
+                "role": "Primary maintainer and merger"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "imageio_ffmpeg/_definitions.py",
+            "reviewers": [
+              {
+                "expectations": "Requires accurate platform detection in `_get_arch()`, `FNAME_PER_PLATFORM` matching `tools/ffmpeg-sources.json`, and `WHEEL_BUILDS` tags matching the binary's actual glibc/OS floor verified by `invoke check-binaries`.",
+                "login": "almarklein",
+                "review_urls": [
+                  "https://github.com/imageio/imageio-ffmpeg/pull/128",
+                  "https://github.com/imageio/imageio-ffmpeg/pull/129",
+                  "https://github.com/imageio/imageio-ffmpeg/pull/114"
+                ],
+                "role": "Primary maintainer and merger"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/ci.yml, imageio_ffmpeg/_definitions.py, tools/, tests/, README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@almarklein` reviewed and merged `#128` (and `#129`, `#114`, `#53`, `#131`), which touched `.github/workflows/ci.yml`, `imageio_ffmpeg/_definitions.py`, `tools/`, `tests/`, and `README.md`.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pull/128"
+          },
+          {
+            "finding": "`@FirefoxMetzger` and `@almarklein` reviewed and closed `#123` due to untrusted binary provenance.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pull/123"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "imageio--imageio-ffmpeg/702",
+    "dependency_graph": {
+      "assessment": "`imageio-ffmpeg` 0.8.2 has zero direct or transitive runtime Python dependencies and 22 direct reverse dependencies in the package graph (including `imageio`, `moviepy`, `napari`, `mne`, `mmsegmentation`, `modelscope`, `comfy-cli`, and `sglang`). This matches `setup.py` (`install_requires=[]`, `setup_requires=[]`) and PyPI metadata (`requires_dist: null`). The graph does not model the external non-PyPI build-time dependency on prebuilt `ffmpeg` binaries from `FFmpeg-Builds/FFmpeg-Builds`, which is the actual blocker for `linux/riscv64` wheels; CI-only build/test dependencies (`invoke`, `setuptools`, `wheel`, `twine`, `pytest`, `pytest-cov`, `psutil`, `black`, `flake8`) are also outside package metadata, with only `psutil` lacking a public-PyPI `riscv64` wheel (covered by `https://pypi.riseproject.dev/simple/psutil/`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/imageio-ffmpeg",
+      "query": {
+        "package_metadata_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/imageio-ffmpeg/0.8.2> ?p ?o . } LIMIT 100",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/imageio-ffmpeg> core:isDirectDependencyOf ?rev . } ORDER BY ?rev LIMIT 30"
+      },
+      "result": {
+        "canonical_package": "https://packagegraph.github.io/d/pkg/pypi/index/any/imageio-ffmpeg/0.8.2",
+        "direct_dependencies": [],
+        "direct_reverse_dependencies": [
+          "ansys-dpf-core/0.16.3",
+          "cache-dit/1.5.10",
+          "comfy-cli/1.32.0",
+          "datalayer-skills/0.7.13",
+          "drawsvg/2.5.1",
+          "echo-agent/0.3.7",
+          "gfem/0.5.0",
+          "gym3/0.3.3",
+          "imageio/2.38.2",
+          "instagrapi/3.2.26",
+          "langwatch-scenario/2.0.0",
+          "mjlab/1.6.1",
+          "mmsegmentation/1.2.2",
+          "mne/1.13.2",
+          "modelscope/1.40.3",
+          "moviepy/2.2.1",
+          "napari-animation/0.0.10",
+          "napari/0.10.1",
+          "nemo-automodel/0.7.0",
+          "praisonai-tools/0.2.49",
+          "robomeshcat/1.1.4",
+          "sglang/1.0.1"
+        ],
+        "direct_reverse_dependency_count": 22,
+        "produced_binaries_0_8_2": [
+          "imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl",
+          "imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_aarch64.whl",
+          "imageio_ffmpeg-0.8.2-py3-none-macosx_10_13_x86_64.whl",
+          "imageio_ffmpeg-0.8.2-py3-none-macosx_12_0_arm64.whl",
+          "imageio_ffmpeg-0.8.2-py3-none-win32.whl",
+          "imageio_ffmpeg-0.8.2-py3-none-win_amd64.whl",
+          "imageio_ffmpeg-0.8.2-py3-none-win_arm64.whl"
+        ],
+        "requires_python": ">=3.10",
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`imageio-ffmpeg` is a pure-Python wrapper that ships `py3-none` wheels bundling a prebuilt static `ffmpeg` binary.",
+      "PyPI `0.8.2` ships Linux `x86_64` and `aarch64` wheels (`manylinux_2_28`) from `FFmpeg-Builds/FFmpeg-Builds`, with no `riscv64` wheel.",
+      "Decision: park because no FFmpeg-endorsed upstream `linux/riscv64` static binary release exists to pin in `tools/ffmpeg-sources.json`.",
+      "Next: track `FFmpeg-Builds/FFmpeg-Builds#676` and `linuxriscv64` release enablement, then refresh to add riscv64 wheel packaging and CI."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Almar Klein (`@almarklein`)",
+        "role": "Primary maintainer, author, PR merger, and PyPI owner (`Almar`). Sets binary provenance and release policy.",
+        "sources": [
+          "https://github.com/imageio/imageio-binaries/issues/28#issuecomment-6441713953",
+          "https://github.com/imageio/imageio-ffmpeg/pull/128#issuecomment-6572966840",
+          "https://pypi.org/pypi/imageio-ffmpeg/0.8.2/json"
+        ]
+      },
+      {
+        "name": "Sebastian Wallkötter (`@FirefoxMetzger`)",
+        "role": "ImageIO co-maintainer and PyPI co-owner (`FirefoxMetzger`). Reviews governance and binary-provenance decisions.",
+        "sources": [
+          "https://github.com/imageio/imageio-ffmpeg/pull/123#issuecomment-5386122513",
+          "https://pypi.org/pypi/imageio-ffmpeg/0.8.2/json"
+        ]
+      },
+      {
+        "name": "Nikhil Dabas (`@ndabas`)",
+        "role": "Key contributor who authored the current upstream-download binary pipeline, check/smoke scripts, and CI release workflow (`#128`, `#129`).",
+        "sources": [
+          "https://github.com/imageio/imageio-ffmpeg/pull/128",
+          "https://github.com/imageio/imageio-ffmpeg/pull/129"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdist are built on `ubuntu-latest` with `invoke build` (which runs `python setup.py sdist bdist_wheel`, unpacks the universal wheel, copies each pinned `ffmpeg` binary from `tools/ffmpeg-sources.json` into `imageio_ffmpeg/binaries/`, rewrites `WHEEL` `Tag:` via `tasks.py`, and repacks per platform). Before building, `invoke check-binaries` runs `tools/check-binary.sh` (`file` and `llvm-readobj`) to verify ELF/Mach-O/PE architecture, system-only library linkage, and glibc/macOS baselines. `twine check dist/*` validates distributions. Linting runs `invoke lint` (`flake8 --select=F,E11`) and `invoke checkformat` (`black --check`). The `test-builds` job installs the platform wheel with `pip install --no-index --find-links dist --only-binary :all: imageio-ffmpeg`, deletes `./imageio_ffmpeg`, verifies `get_ffmpeg_exe()` resolves inside the wheel's `binaries/` directory, runs `bash tools/test-ffmpeg.sh` on `smoke: true` legs, and runs `pytest tests -v --cov=imageio_ffmpeg --cov-report=term` (requiring `psutil`, `pytest`, and `pytest-cov`).",
+      "build_systems": [
+        "setuptools",
+        "wheel",
+        "invoke"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.8.2 publishes 7 platform wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_13_x86_64`, `macosx_12_0_arm64`, `win32`, `win_amd64`, `win_arm64`) plus `imageio_ffmpeg-0.8.2.tar.gz` (28 KiB sdist); no riscv64 wheel exists.",
+          "kind": "pypi",
+          "name": "imageio-ffmpeg",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/imageio-ffmpeg/"
+        },
+        {
+          "evidence": "Tag-triggered `draft-release` and `github-release` jobs in `.github/workflows/ci.yml` attach the exact same `dist/*` artifacts published to PyPI; no riscv64 wheel is built or attached.",
+          "kind": "github_release",
+          "name": "imageio/imageio-ffmpeg",
+          "riscv64": "absent",
+          "url": "https://github.com/imageio/imageio-ffmpeg/releases/tag/v0.8.2"
+        },
+        {
+          "evidence": "The conda-forge feedstock builds `noarch: python` from the PyPI sdist and depends on the separate conda-forge `ffmpeg` package rather than bundling an executable.",
+          "kind": "distribution_package",
+          "name": "conda-forge/imageio-ffmpeg",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/conda-forge/imageio-ffmpeg-feedstock/blob/main/recipe/meta.yaml"
+        }
+      ],
+      "riscv64_toolchain": "`imageio-ffmpeg` itself is pure Python (`python_requires=\">=3.10\"`, zero runtime dependencies, no C/Rust/Go extensions), so the Python package and sdist work on `linux/riscv64` with any CPython 3.10+ interpreter and a system or conda `ffmpeg` binary. Shipping a `linux/riscv64` wheel instead depends on a prebuilt static/glibc-only `linux/riscv64` `ffmpeg` executable from an FFmpeg-endorsed distributor. `FFmpeg-Builds/FFmpeg-Builds` uses `crosstool-ng` to build a `base-linuxriscv64` cross-compilation image, but `linuxriscv64` dependency recipes currently fail to cross-compile (`FFmpeg-Builds/FFmpeg-Builds#676`) and no `linuxriscv64` release assets are produced."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Monitor `FFmpeg-Builds/FFmpeg-Builds#676` and upstream `FFmpeg-Builds/FFmpeg-Builds` `.github/workflows/build.yml` for `linuxriscv64` release enablement.",
+        "Once `FFmpeg-Builds/FFmpeg-Builds` publishes a month-end `autobuild-*` release containing `linuxriscv64-gpl` and `checksums.sha256`, refresh this contribution to `develop`.",
+        "When refreshing, verify the binary's glibc floor with `tools/check-binary.sh` so `WHEEL_BUILDS` uses the exact matching `manylinux_2_*_riscv64` tag."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`tools/download_ffmpeg.py` needs `\"linux-riscv64\": lambda: latest_btbn(\"linuxriscv64\")` in `SOURCES`, `tools/ffmpeg-sources.json` needs the pinned month-end `linux-riscv64` release entry, and `tools/check-binary.sh` needs a `*-riscv64-*) arch_re='ucb risc-v|riscv' ;;` branch in its filename-vs-ELF check. `tasks.py` and `build-wheels` in `.github/workflows/ci.yml` automatically iterate over `WHEEL_BUILDS`.",
+          "paths": [
+            "tools/download_ffmpeg.py",
+            "tools/ffmpeg-sources.json",
+            "tools/check-binary.sh",
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`test-builds` in `.github/workflows/ci.yml` follows a native-runner-per-architecture topology (`ubuntu-24.04-arm` for Linux `aarch64`) and will need a `Linux riscv64 py314` row on `ubuntu-24.04-riscv` with `smoke: true`. `tests/test_binaries.py` already checks `ffmpeg-sources.json` against `FNAME_PER_PLATFORM` and `WHEEL_BUILDS`, and should add a parametrized test for Linux `riscv64` detection in `_get_arch()`.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "tests/test_binaries.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`draft-release`, `publish-pypi`, and `github-release` in `.github/workflows/ci.yml` automatically publish all files in `dist/*` uploaded by `build-wheels`, and `.github/workflows/check-ffmpeg-updates.yml` automatically checks all platforms in `tools/download_ffmpeg.py` `SOURCES`; no separate release script edits are required beyond `ci.yml`.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/check-ffmpeg-updates.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` is platform-agnostic (`platforms=\"any\"`, `install_requires=[]`). Wheel tags and bundled binary names are controlled entirely by `FNAME_PER_PLATFORM` and `WHEEL_BUILDS` in `imageio_ffmpeg/_definitions.py`, which will need `linux-riscv64` entries with the `manylinux_2_*_riscv64` tag matching the pinned binary's glibc floor.",
+          "paths": [
+            "imageio_ffmpeg/_definitions.py"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` lists the supported wheel platforms under `## Installation` (`Linux x86_64/aarch64 with glibc 2.28+`) and would be updated to mention `riscv64` once riscv64 wheels are shipped.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "There is no compiled C/C++/Rust/assembly code in the repository, but `_get_arch()` in `imageio_ffmpeg/_definitions.py` contains architecture dispatch logic that currently maps any unknown 64-bit `platform.machine()` to `x86_64` and must add an explicit `riscv64` branch.",
+          "paths": [
+            "imageio_ffmpeg/_definitions.py"
+          ]
+        }
+      ],
+      "rationale": "`imageio-ffmpeg` is a pure-Python wrapper (`setup.py` compiles nothing and declares zero runtime dependencies) whose `py3-none-<platform>` wheels exist solely to bundle a prebuilt `ffmpeg` executable. On `linux/riscv64` today, `pip install imageio-ffmpeg` falls back to the 28 KiB sdist (`imageio_ffmpeg-0.8.2.tar.gz`) and uses `IMAGEIO_FFMPEG_EXE`, conda `ffmpeg`, or system `ffmpeg`.\n\n### Why this contribution must be parked\n\n- **No trusted upstream `linux/riscv64` binary exists to pin.** `tools/download_ffmpeg.py` downloads Linux binaries from month-end releases of `BtbN/FFmpeg-Builds` (now `FFmpeg-Builds/FFmpeg-Builds`). Although `FFmpeg-Builds/FFmpeg-Builds` defines `variants/linuxriscv64-*.sh` and builds `base-linuxriscv64` in `build_target_bases` of `.github/workflows/build.yml`, its `build_targets` and `build_ffmpeg` release matrices include only `win64`, `winarm64`, `linux64`, and `linuxarm64`. Zero `linuxriscv64` assets exist in `latest` or month-end releases (`autobuild-2026-11-30-12-45`, `autobuild-2026-10-31-12-59`, `autobuild-2026-09-30-13-08`), and upstream `linuxriscv64` cross-compilation is currently broken (`FFmpeg-Builds/FFmpeg-Builds#676`, open since 2026-10-04). The only other Linux static provider listed on `ffmpeg.org/download.html`, `johnvansickle.com/ffmpeg/`, publishes no `riscv64` builds either.\n- **Maintainer provenance policy rules out workarounds.** In `imageio/imageio-binaries#28`, after rejecting contributor-uploaded binaries in `imageio/imageio-binaries#27` and `#123`, `@almarklein` established that CI must fetch prebuilt binaries directly from FFmpeg-endorsed sources with checksum verification and declined compiling a stripped-down `ffmpeg` inside `imageio-ffmpeg` CI. Pointing `tools/ffmpeg-sources.json` at an unofficial personal fork (such as `abrar71/FFmpeg-Builds`) or compiling a custom binary in CI would violate that stated constraint.\n- **Not eligible for `close`.** PyPI `0.8.2` publishes platform-tagged `py3-none-<platform>` wheels (not `py3-none-any`) and has no `riscv64` wheel.\n\n### Technical readiness once unblocked\n\n- **Release graph and topology:** One `build-wheels` job on `ubuntu-latest` builds all wheels via `invoke build`, followed by a native-runner-per-architecture `test-builds` matrix (`ubuntu-24.04-arm` for Linux `aarch64`, `windows-11-arm` for Windows `aarch64`) and tag-triggered `draft-release` -> `publish-pypi` -> `github-release` jobs. There are no fork guards on `lint-build`, `build-wheels`, or `test-builds`.\n- **Architecture precedent:** Linux `aarch64` uses `BtbN/FFmpeg-Builds` (`linuxarm64-gpl`), `py3-none-manylinux_2_28_aarch64`, and native `ubuntu-24.04-arm` in `test-builds`. When `FFmpeg-Builds/FFmpeg-Builds` publishes month-end `linuxriscv64` assets, `riscv64` should follow that exact precedent using `ubuntu-24.04-riscv` (noting in the upstream PR that it requires the RISE RISC-V GitHub Runners app, or offering QEMU smoke testing as an alternative).\n- **Dependency availability for `test-builds` on `riscv64`:** `pytest`, `pytest-cov`, `invoke`, `setuptools`, and `wheel` are `py3-none-any`; `coverage` (`7.18.0`) has `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI; `psutil` (`7.2.2`) lacks a public-PyPI `riscv64` wheel, while `https://pypi.riseproject.dev/simple/psutil/` provides `psutil-5.9.8-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` (so the `ubuntu-24.04-riscv` row's `Install dependencies` step would either use `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` or build `psutil` from sdist with `gcc`).\n- **Required code changes once a binary exists:** `_get_arch()` in `imageio_ffmpeg/_definitions.py` currently maps any unknown 64-bit `platform.machine()` to `x86_64`, so it needs an explicit `riscv64` branch alongside `FNAME_PER_PLATFORM`, `WHEEL_BUILDS` (matching the binary's actual glibc floor verified by `tools/check-binary.sh`), `tools/download_ffmpeg.py`, `tools/ffmpeg-sources.json`, `tools/check-binary.sh` (`*-riscv64-*` arch regex), `.github/workflows/ci.yml`, `tests/test_binaries.py`, and `README.md`.",
+      "required_changes": [
+        "Add `riscv64` detection in `_get_arch()` and `linux-riscv64` entries in `FNAME_PER_PLATFORM` and `WHEEL_BUILDS` in `imageio_ffmpeg/_definitions.py`.",
+        "Add `linux-riscv64` (`latest_btbn(\"linuxriscv64\")`) in `tools/download_ffmpeg.py` and pin the verified month-end release in `tools/ffmpeg-sources.json`.",
+        "Add a `*-riscv64-*)` architecture check branch in `tools/check-binary.sh`.",
+        "Add a `Linux riscv64 py314` row on `ubuntu-24.04-riscv` (with `smoke: true`) to `test-builds` in `.github/workflows/ci.yml`.",
+        "Add unit test coverage for `riscv64` architecture detection in `tests/test_binaries.py` and update the Linux architecture list in `README.md`."
+      ],
+      "why": [
+        "No FFmpeg-endorsed upstream `linux/riscv64` static `ffmpeg` release exists to pin in `tools/ffmpeg-sources.json`.",
+        "`FFmpeg-Builds/FFmpeg-Builds` builds only a `base-linuxriscv64` image; its release matrix excludes `linuxriscv64` and cross-compilation is broken (`FFmpeg-Builds/FFmpeg-Builds#676`).",
+        "Maintainers (`@almarklein`, `@FirefoxMetzger`) explicitly reject contributor-supplied binaries (`imageio/imageio-binaries#28`, `#123`) and declined building a reduced-codec `ffmpeg` in CI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web and repository/org links for any project blog or announcement channel."
+        },
+        "findings": "No project blog exists for `imageio-ffmpeg`; release announcements are published only on GitHub Releases.",
+        "justification": "Verified via web search and inspection of `imageio/imageio-ffmpeg` and `imageio/imageio` links that the project maintains no blog; announcements are limited to GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search 'imageio blog announcements imageio-ffmpeg'",
+          "pi-web-access web_search 'imageio-ffmpeg riscv64 OR risc-v'"
+        ],
+        "sources": [
+          {
+            "finding": "Release notes and project updates are published only via GitHub Releases; no project blog is linked from the repository or Read the Docs.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected both workflows in imageio/imageio-ffmpeg, recent push/PR workflow runs including v0.8.2, git history of CI and binary tooling, and FFmpeg-Builds/FFmpeg-Builds build.yml."
+        },
+        "findings": "CI on `main` (`06bfcb1c`) is green. The build topology is a single `ubuntu-latest` `build-wheels` job that downloads all pinned binaries and packs all 7 wheels, followed by a native-runner-per-architecture `test-builds` matrix (`ubuntu-24.04-arm` for Linux aarch64). There are no `github.repository` fork guards on build or test jobs; only tag-pushed release jobs (`draft-release`, `publish-pypi`, `github-release`) run on `refs/tags/v*`. In `FFmpeg-Builds/FFmpeg-Builds`, `linuxriscv64` is absent from `build_targets` and `build_ffmpeg`.",
+        "queries": [
+          "github-authenticated actions_list list_workflows & list_workflow_runs (ci.yml, push & pull_request) on imageio/imageio-ffmpeg",
+          "git log -n 15 --oneline -- .github/workflows/ci.yml imageio_ffmpeg/_definitions.py tools/ in ./fork",
+          "github-authenticated get_file_contents .github/workflows/build.yml on FFmpeg-Builds/FFmpeg-Builds"
+        ],
+        "sources": [
+          {
+            "finding": "Defines `lint-build`, `build-wheels` (on `ubuntu-latest`), `test-builds` (native per-OS/arch matrix including `ubuntu-24.04-arm` for Linux aarch64), `draft-release`, `publish-pypi` (trusted publishing), and `github-release`. No fork guards block `lint-build`, `build-wheels`, or `test-builds`.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Latest push run on `main` (`06bfcb1c45363066dea2c02ab0dda2999642d5a3`, v0.8.2) succeeded across all jobs.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/actions/runs/45841691079"
+          },
+          {
+            "finding": "Manual `workflow_dispatch` workflow running `python tools/download_ffmpeg.py check` on `ubuntu-latest`.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/blob/main/.github/workflows/check-ffmpeg-updates.yml"
+          },
+          {
+            "finding": "`build_target_bases` includes `linuxriscv64`, but `build_targets` and `build_ffmpeg` matrices are restricted to `[win64, winarm64, linux64, linuxarm64]`.",
+            "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/blob/master/.github/workflows/build.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in imageio/imageio-ffmpeg and checked parent imageio documentation on Read the Docs."
+        },
+        "findings": "`README.md` is the sole documentation file in the repository. It explicitly documents the supported wheel platforms, how sdist/system-ffmpeg fallback works (`pip install --no-binary` + `IMAGEIO_FFMPEG_EXE` or system `ffmpeg`), and the developer workflow (`invoke autoformat`, `invoke lint`, `invoke check-binaries`, `invoke build`).",
+        "highlights": [
+          "`README.md` lists Linux `x86_64`/`aarch64` (`glibc 2.28+`) wheels and documents `IMAGEIO_FFMPEG_EXE` and system-`ffmpeg` fallback when installing from sdist.",
+          "Developer tooling uses `invoke` (`lint`, `checkformat`, `check-binaries`, `build`) with `black` and `flake8 --select=F,E11`.",
+          "`tools/download_ffmpeg.py` documents that Linux binaries must come from `BtbN/FFmpeg-Builds` month-end releases (retained for 2 years)."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup.py, fork/imageio_ffmpeg/binaries/README.md, fork/tools/download_ffmpeg.py docstring",
+          "Check imageio/imageio README.md and https://imageio.readthedocs.io/en/stable/index.html"
+        ],
+        "sources": [
+          {
+            "finding": "Documents supported wheel platforms (Linux x86_64/aarch64 glibc 2.28+, Windows x86_64/ARM64/32-bit, macOS Intel/Apple Silicon), `--no-binary` / `IMAGEIO_FFMPEG_EXE` / conda usage, developer `invoke` tasks, and tag-based CI releasing. Also recommends PyAV for most users.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/blob/main/README.md"
+          },
+          {
+            "finding": "Documents all upstream binary sources, month-end BtbN retention policy (daily builds deleted after 14 days, month-end kept 2 years), and checksum/GPG verification.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/blob/main/tools/download_ffmpeg.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full projects.yml (182,762 bytes) and full listing of 584 files in project-reports/ on riseproject-dev/sw-ecosystem."
+        },
+        "findings": "No `riseproject-dev/sw-ecosystem` report exists for `imageio/imageio-ffmpeg`.",
+        "justification": "Verified by inspecting the full `projects.yml` and the complete 584-file `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` that no report matches `imageio/imageio-ffmpeg` or `imageio-ffmpeg`.",
+        "queries": [
+          "github-authenticated get_file_contents projects.yml on riseproject-dev/sw-ecosystem",
+          "github-authenticated get_file_contents project-reports on riseproject-dev/sw-ecosystem"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no entry for `imageio-ffmpeg` or `imageio` (only `FFmpeg` at `https://github.com/FFmpeg/FFmpeg`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Listing of 584 reports contains no `imageio-ffmpeg` or `imageio` report (only `project-reports/ffmpeg.md` for FFmpeg itself).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web and inspected both imageio and imageio-ffmpeg READMEs for mailing lists or forums."
+        },
+        "findings": "No mailing list exists for `imageio-ffmpeg`; development and platform discussions occur exclusively on GitHub Issues and Pull Requests.",
+        "justification": "Verified via `imageio/imageio-ffmpeg` README, `imageio/imageio` README, and the Scientific Python Discourse thread by `@FirefoxMetzger` that `imageio-ffmpeg` does not operate a mailing list.",
+        "queries": [
+          "pi-web-access web_search 'imageio-ffmpeg mailing list forum discourse'",
+          "pi-web-access fetch_content https://discuss.scientific-python.org/t/would-you-like-to-see-a-imageio-community-meetings-mailing-list-forum/667",
+          "Check imageio/imageio README.md and imageio/imageio-ffmpeg README.md for mailing list links"
+        ],
+        "sources": [
+          {
+            "finding": "2023 thread by `@FirefoxMetzger` asking whether to create an ImageIO mailing list/forum; confirms no dedicated `imageio-ffmpeg` mailing list exists.",
+            "url": "https://discuss.scientific-python.org/t/would-you-like-to-see-a-imageio-community-meetings-mailing-list-forum/667"
+          },
+          {
+            "finding": "Parent `imageio` README links GitHub, Read the Docs, and Tidelift, with no mailing list.",
+            "url": "https://github.com/imageio/imageio/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments on recent architecture/binary PRs and issues in imageio/imageio-ffmpeg and imageio/imageio-binaries."
+        },
+        "findings": "`@almarklein` is the primary maintainer and merger (and PyPI owner alongside `@FirefoxMetzger`). Maintainer reviews enforce strict binary provenance: binaries must be downloaded directly in CI from FFmpeg-endorsed upstream releases with checksum/signature verification, checked by `tools/check-binary.sh`, and smoke-tested natively in `test-builds`. Unverified or contributor-built binaries are rejected.",
+        "highlights": [
+          "`@almarklein` requires CI to download `ffmpeg` directly from FFmpeg-endorsed prebuilt releases (such as `FFmpeg-Builds/FFmpeg-Builds`) with checksum verification.",
+          "Both `@almarklein` and `@FirefoxMetzger` rejected contributor-supplied binaries (`#123`, `imageio/imageio-binaries#27`), and `@almarklein` declined compiling a reduced-codec `ffmpeg` in CI (`imageio/imageio-binaries#28`).",
+          "New wheel platforms must pass `invoke check-binaries` (`tools/check-binary.sh`) and native `test-builds` smoke tests (`tools/test-ffmpeg.sh`) in `.github/workflows/ci.yml`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on #128, #129, #123, #114, #53",
+          "github-authenticated issue_read get_comments on #124, #52, and imageio/imageio-binaries#28"
+        ],
+        "sources": [
+          {
+            "finding": "`@almarklein` stated that contributor-submitted binaries (`imageio/imageio-binaries#27`) are rejected for trust/provenance reasons, compiling a subset of codecs in CI would break users relying on obscure codecs, and CI should download from FFmpeg-endorsed sources (e.g. `BtbN/FFmpeg-Builds`).",
+            "url": "https://github.com/imageio/imageio-binaries/issues/28#issuecomment-6441713953"
+          },
+          {
+            "finding": "`@almarklein` reviewed `.github/workflows/ci.yml` closely (questioning `arch` matrix fields) and requested automated CI publishing to PyPI and GitHub Releases on tags.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pull/128#discussion_r4422244112"
+          },
+          {
+            "finding": "`@FirefoxMetzger` agreed with closing `#123` when its companion binary PR lacked trusted provenance.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pull/123#issuecomment-5386122513"
+          },
+          {
+            "finding": "`@almarklein` noted that PyAV has reduced the use-case for `imageio-ffmpeg`, though he merged Windows ARM64 once a trusted automated download path was built in `#128`.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/issues/124#issuecomment-5421276764"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified PyPI 0.8.2 artifacts, RISE index absence, GitHub Releases, conda-forge feedstock, python-wheels absence, and FFmpeg-Builds/FFmpeg-Builds release assets."
+        },
+        "findings": "PyPI `0.8.2` and GitHub Release `v0.8.2` ship 7 platform wheels plus a pure-Python sdist, with no `riscv64` wheel. Neither the RISE Python index nor `riseproject-dev/python-wheels` carries `imageio-ffmpeg`. Most critically, `FFmpeg-Builds/FFmpeg-Builds` publishes zero `linuxriscv64` release assets. Auditing CI build/test dependencies on `linux/riscv64` against PyPI: `invoke`, `setuptools`, `wheel`, `pytest`, and `pytest-cov` ship `py3-none-any` wheels; `coverage` (`7.18.0`) ships `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on public PyPI; `psutil` (`7.2.2`) has no `riscv64` wheel on public PyPI, while `https://pypi.riseproject.dev/simple/psutil/` provides `psutil-5.9.8-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl`.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/imageio-ffmpeg/0.8.2/json",
+          "Fetch https://pypi.riseproject.dev/simple/imageio-ffmpeg/",
+          "github-authenticated get_release_by_tag v0.8.2 on imageio/imageio-ffmpeg",
+          "github-authenticated get_release_by_tag latest & list_releases on FFmpeg-Builds/FFmpeg-Builds",
+          "github-authenticated get_file_contents recipe/meta.yaml on conda-forge/imageio-ffmpeg-feedstock",
+          "Check riseproject-dev/python-wheels docs/packages/imageio-ffmpeg.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.8.2` ships 7 platform wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_10_13_x86_64`, `macosx_12_0_arm64`, `win32`, `win_amd64`, `win_arm64`) and 1 sdist (`imageio_ffmpeg-0.8.2.tar.gz`, 28 KiB); `requires_dist` is null, `requires_python` is `>=3.10`. Owners: `Almar`, `FirefoxMetzger`.",
+            "url": "https://pypi.org/pypi/imageio-ffmpeg/0.8.2/json"
+          },
+          {
+            "finding": "Returns 404 (not published on the RISE index), and no recipe exists in `riseproject-dev/python-wheels`.",
+            "url": "https://pypi.riseproject.dev/simple/imageio-ffmpeg/"
+          },
+          {
+            "finding": "Publishes assets only for Windows x86_64 (`win64`), Windows arm64 (`winarm64`), Linux x86_64 (`linux64`), and Linux arm64 (`linuxarm64`); zero `linuxriscv64` assets in `latest` or month-end releases (`autobuild-2026-11-30-12-45`, `autobuild-2026-10-31-12-59`, `autobuild-2026-09-30-13-08`).",
+            "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/latest"
+          },
+          {
+            "finding": "Conda-forge package is `noarch: python` built from the PyPI sdist with runtime dependency on conda-forge `ffmpeg`.",
+            "url": "https://github.com/conda-forge/imageio-ffmpeg-feedstock/blob/main/recipe/meta.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, timeline, and comments (0 comments) in history.json and via github-authenticated."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#702` was filed by `@luhenry` (authority) with no prior planning generations, attempts, or follow-up comments. Every technical point in the description was independently verified against upstream sources.",
+        "queries": [
+          "history.json (/tmp/gh-aw/agent/history.json) for imageio--imageio-ffmpeg/702",
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#702"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` for `imageio/imageio-ffmpeg` (`0.8.2`, Rank 90), noting py3-none wheels bundling prebuilt BtbN/FFmpeg-Builds binaries, absence of `linuxriscv64` release assets in `FFmpeg-Builds/FFmpeg-Builds`, and the `_get_arch` fallback to `x86_64` in `imageio_ffmpeg/_definitions.py`. No comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/702"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 70 issues (complete corpus, open and closed) in imageio/imageio-ffmpeg, all 10 issues in imageio/imageio-binaries, and searched FFmpeg-Builds/FFmpeg-Builds."
+        },
+        "findings": "There are zero riscv64 issues in `imageio/imageio-ffmpeg` (all 70 issues checked) or `imageio/imageio-binaries` (all 10 issues checked). Prior platform requests (`#52` for Linux aarch64, `#71` for macOS arm64, `#124` for Windows ARM64) and `imageio/imageio-binaries#28` establish clear precedent: maintainers welcome new platform wheels once an FFmpeg-endorsed upstream prebuilt binary exists to download and verify in CI.",
+        "queries": [
+          "github-authenticated list_issues owner=imageio repo=imageio-ffmpeg perPage=100 (all states)",
+          "github-authenticated search_issues owner=imageio repo=imageio-ffmpeg query='riscv riscv64 rv64 architecture platform wheel'",
+          "github-authenticated list_issues owner=imageio repo=imageio-binaries perPage=30",
+          "github-authenticated search_issues owner=FFmpeg-Builds repo=FFmpeg-Builds query='riscv riscv64 linuxriscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Complete 70-issue corpus contains 0 issues mentioning riscv, riscv64, rv64, or RISC-V.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/issues"
+          },
+          {
+            "finding": "Linux aarch64 wheel request (`#52`) by `@odidev`; `@almarklein` accepted once a prebuilt static binary (then from `johnvansickle.com/ffmpeg/`) was available to bundle.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/issues/52"
+          },
+          {
+            "finding": "Windows ARM64 request (`#124`) by `@ssss141414`; `@almarklein` initially suggested PyAV, then accepted Windows ARM64 after `imageio/imageio-binaries#28` and `#128` automated downloading from BtbN/FFmpeg-Builds.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/issues/124"
+          },
+          {
+            "finding": "Discussion between `@ndabas` and `@almarklein` establishing the trusted-source policy: reject contributor-uploaded binaries, decline compiling a stripped-down ffmpeg from source in CI, and download directly from FFmpeg-endorsed prebuilt sources such as `BtbN/FFmpeg-Builds`.",
+            "url": "https://github.com/imageio/imageio-binaries/issues/28"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 69 pull requests (complete corpus, open, closed, and merged) in imageio/imageio-ffmpeg, searched imageio/imageio-binaries PRs, and searched FFmpeg-Builds/FFmpeg-Builds PRs."
+        },
+        "findings": "No riscv64 PR has ever been opened in `imageio/imageio-ffmpeg` or `imageio/imageio-binaries`. The architecture precedent is `#128` (and follow-up `#129`), which migrated wheel builds to direct SHA-256-pinned downloads from FFmpeg-endorsed releases and added native per-architecture `test-builds` runners (`ubuntu-24.04-arm`, `windows-11-arm`). In upstream `FFmpeg-Builds/FFmpeg-Builds`, PR `FFmpeg-Builds/FFmpeg-Builds#676` remains open and unreviewed, confirming that `linuxriscv64` cross-compilation is not yet fixed or released upstream.",
+        "queries": [
+          "github-authenticated list_pull_requests owner=imageio repo=imageio-ffmpeg state=all perPage=100",
+          "github-authenticated search_pull_requests owner=imageio repo=imageio-ffmpeg query='riscv OR riscv64 OR rv64 OR aarch64 OR arm64 OR platform'",
+          "github-authenticated search_pull_requests owner=imageio repo=imageio-binaries query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner=FFmpeg-Builds repo=FFmpeg-Builds query='riscv OR riscv64 OR linuxriscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Complete 69-PR corpus contains 0 PRs mentioning riscv, riscv64, rv64, or RISC-V.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Merged PR `#128` by `@ndabas` replaced `imageio-binaries` with `tools/download_ffmpeg.py`, `tools/ffmpeg-sources.json`, `tools/check-binary.sh`, `tools/test-ffmpeg.sh`, and tag-triggered PyPI/GitHub releases in `.github/workflows/ci.yml`.",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pull/128"
+          },
+          {
+            "finding": "Closed unmerged draft PR `#123` for Windows ARM64 because its companion binary PR `imageio/imageio-binaries#27` was rejected on provenance grounds (untrusted contributor binary).",
+            "url": "https://github.com/imageio/imageio-ffmpeg/pull/123"
+          },
+          {
+            "finding": "Open PR `FFmpeg-Builds/FFmpeg-Builds#676` by `@abrar71` ('Fix RISC-V64 cross-compilation and shared linking', opened 2026-10-04, 0 comments) documents that `linuxriscv64` dependency recipes currently fail to cross-compile upstream.",
+            "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/pull/676"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the imageio organization main website (Read the Docs) and the FFmpeg download pages referenced by maintainers."
+        },
+        "findings": "`imageio-ffmpeg` has no dedicated project website beyond its GitHub repository and the parent `imageio` Read the Docs site (`https://imageio.readthedocs.io/`). Neither Linux static build provider endorsed on `ffmpeg.org/download.html` publishes `linux/riscv64` binaries.",
+        "queries": [
+          "pi-web-access fetch_content https://imageio.readthedocs.io/en/stable/index.html",
+          "pi-web-access fetch_content https://www.ffmpeg.org/download.html",
+          "pi-web-access fetch_content https://johnvansickle.com/ffmpeg/"
+        ],
+        "sources": [
+          {
+            "finding": "Main website for the `imageio` organization; `imageio-ffmpeg` has no separate standalone website beyond its GitHub README and PyPI page.",
+            "url": "https://imageio.readthedocs.io/en/stable/index.html"
+          },
+          {
+            "finding": "FFmpeg official download page states FFmpeg only provides source code and links external static build providers (`BtbN/FFmpeg-Builds` and `johnvansickle.com/ffmpeg/` for Linux).",
+            "url": "https://www.ffmpeg.org/download.html"
+          },
+          {
+            "finding": "Publishes Linux static builds only for `amd64`, `i686`, `arm64`, `armhf`, and `armel` (latest release 7.0.2, git 20240629); no `riscv64` builds.",
+            "url": "https://johnvansickle.com/ffmpeg/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`imageio/imageio-ffmpeg` (latest release `0.8.2`) is a zero-dependency pure-Python wrapper around the `ffmpeg` CLI that distributes platform-specific `py3-none-<platform>` wheels containing a prebuilt `ffmpeg` executable, plus a 28 KiB sdist that falls back to `IMAGEIO_FFMPEG_EXE`, conda `ffmpeg`, or system `ffmpeg` on platforms without a wheel.\n\nNo code is compiled during wheel construction: `.github/workflows/ci.yml` runs `invoke check-binaries` and `invoke build` on `ubuntu-latest`, downloading upstream binaries pinned by SHA-256 in `tools/ffmpeg-sources.json` (using `BtbN/FFmpeg-Builds`, now `FFmpeg-Builds/FFmpeg-Builds`, for `linux-x86_64` and `linux-aarch64` with `manylinux_2_28` tags), repacking the pure wheel per platform, and smoke-testing each wheel natively in `test-builds` (including `ubuntu-24.04-arm` for Linux `aarch64`).\n\nThis contribution is parked because no trusted, FFmpeg-endorsed `linux/riscv64` static `ffmpeg` binary release exists to pin. In `imageio/imageio-binaries#28` (after rejecting contributor-supplied binaries in `imageio/imageio-binaries#27` and `#123`), maintainer `@almarklein` established that CI must download binaries directly from FFmpeg-endorsed prebuilt sources (such as `FFmpeg-Builds/FFmpeg-Builds`) rather than accepting contributor binaries or compiling a reduced-codec `ffmpeg` in `imageio-ffmpeg` CI. While `FFmpeg-Builds/FFmpeg-Builds` defines `variants/linuxriscv64-*.sh` and builds a `base-linuxriscv64` Docker base image, its `build_targets` and `build_ffmpeg` release matrices cover only `win64`, `winarm64`, `linux64`, and `linuxarm64`, its releases contain zero `linuxriscv64` assets, and `linuxriscv64` cross-compilation is currently broken upstream (`FFmpeg-Builds/FFmpeg-Builds#676`, open since 2026-10-04). The older `johnvansickle.com/ffmpeg/` Linux static build site likewise publishes no `riscv64` builds. Once `FFmpeg-Builds/FFmpeg-Builds` publishes month-end `linuxriscv64` release assets, a small bounded patch to `imageio_ffmpeg/_definitions.py`, `tools/download_ffmpeg.py`, `tools/ffmpeg-sources.json`, `tools/check-binary.sh`, `.github/workflows/ci.yml`, `tests/test_binaries.py`, and `README.md` will enable official `riscv64` wheels.",
+    "tracking_issue_description_digest": "646898cd3ef631737e22195a1aacbcbeba181477ef943be6b0183795b441f19c"
+  },
+  "digests": {
+    "artifact": "sha256:0968fd587bf4ccf15241aa3d703e2c6d43477501bd977c1adf2be57f2f51b813"
+  },
+  "evidence_id": "plan-imageio--imageio-ffmpeg--702-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking imageio/imageio-ffmpeg: wheels bundle prebuilt static ffmpeg binaries pinned from FFmpeg-endorsed releases (FFmpeg-Builds/FFmpeg-Builds for Linux), and no linux/riscv64 release asset exists upstream (FFmpeg-Builds/FFmpeg-Builds#676 is open and linuxriscv64 is excluded from its release matrix). Maintainers explicitly reject contributor-supplied binaries (imageio/imageio-binaries#28, #123). Refresh to develop once FFmpeg-Builds publishes month-end linuxriscv64 assets."
+}

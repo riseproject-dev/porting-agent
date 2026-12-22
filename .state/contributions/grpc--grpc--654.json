@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "grpc--grpc/654@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/grpc/grpc\n\n### Packages\n\ngrpcio\ngrpcio-tools\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRanks 12 and 31 (grpcio and grpcio-tools 1.86.1). The RISE index has riscv64 wheels for grpcio 1.86.0 and grpcio-tools 1.85.0.\n\n- `grpc/grpc#41591` was closed by `@sergiitk` (2026-07-15), citing the Google OSS support policy, which does not cover riscv64: https://opensource.google/documentation/policies/cplusplus-support#cpu_architectures. Continued in discussion `grpc/grpc#43605`.\n- Earlier riscv64 build bugs: `#37791` (SIGILL), `#35839` (`__atomic_compare_exchange_1`), `#36112`.\n- Release wheels are not built by GitHub Actions in this repo. Find the real release path before scoping anything.\n- Downstream recipes: `build-grpcio.yml` and `build-grpcio-tools.yml` in riseproject-dev/python-wheels. They carry 5 patches, test skips among them; each skip is a finding to diagnose, not to upstream as is.\n",
-      "description_digest": "c09cc5a1c5b50fdcee8353cdb5b2ca925f7335659ffbf46e9723fdfc086e57e9",
-      "id": 7192935832,
-      "number": 654,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/654"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -70,19 +52,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream explicitly declined official riscv64 wheels in `#41591` citing Google's Foundational C++ Support Policy (continued in `#43605`).",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584448067
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "grpc--grpc",
@@ -104,7 +88,7 @@
     "number": 654,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/654"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "076b1cb980353eed12f4d18daa58ab00345c0119",

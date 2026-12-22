@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141644362",
+    "type": "result"
+  },
+  "contribution_id": "yaml--pyyaml/644",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-yaml--pyyaml--644-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Opening a fourth riscv64 PR would only add noise because RISE's own `#909` is already open, rebased on `main`, complete (`manylinux_2_39` + `musllinux_1_2`, `cp310`-`cp315t`), and verified green on fork CI.",
+    "phase": "parked"
+  }
+}

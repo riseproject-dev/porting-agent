@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "artifact": {
+      "artifact_id": 17584535857,
+      "run_id": "51141482630"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1fbfc2467fa19e63fffa67fb0e8ce8e510e1ff15",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1fbfc2467fa19e63fffa67fb0e8ce8e510e1ff15"
+      },
+      "series": {
+        "bytes": 5401,
+        "sha256": "62d6e63d8bdfad1421a0628823fe5b2236aa18610dde61938c4800cafbac2525",
+        "text": "From 76c9a82fc469e47c9159fda5650f8d60f201a454 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:19:47 +0000\nSubject: [PATCH] ci: add riscv64 wheel builds\n\nAdd Linux riscv64 (manylinux_2_39) wheel builds for Python 3.11-3.14\nusing the native ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1].\n\nOn riscv64:\n- Install Python with actions/setup-python@v7.1.0 using the\n  riseproject-dev/python-versions mirror, since Chia-Network/actions/setup-python\n  calls actions/setup-python@v7 without riscv64 builds.\n- Skip setjobenv on riscv64 (matching ARM64) as build-wheels does not use it.\n- Set CIBW_MANYLINUX_RISCV64_IMAGE to manylinux_2_39.\n- Guard fetch_bladebit_harvester.sh in pyproject.toml to x86_64 and aarch64\n  only, and add a *-manylinux_riscv64 cibuildwheel override with\n  before-all = \"\" and CP_USE_GREEN_REAPER=0 (Bladebit v3.1.0 has no\n  riscv64 binary, and manylinux_2_39_riscv64 uses dash for /bin/sh).\n- Mention riscv64 in the README wheel build summary.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build-wheels.yml | 33 +++++++++++++++++++++++++++++-\n README.md                          |  2 +-\n pyproject.toml                     |  7 ++++++-\n 3 files changed, 39 insertions(+), 3 deletions(-)\n\ndiff --git a/.github/workflows/build-wheels.yml b/.github/workflows/build-wheels.yml\nindex 822d165..35b47f8 100644\n--- a/.github/workflows/build-wheels.yml\n+++ b/.github/workflows/build-wheels.yml\n@@ -41,6 +41,7 @@ jobs:\n             runs-on:\n               arm: ubuntu-24.04-arm\n               intel: ubuntu-latest\n+              riscv64: ubuntu-24.04-riscv\n           - name: Windows\n             matrix: windows\n             runs-on:\n@@ -67,6 +68,8 @@ jobs:\n             matrix: arm\n           - name: Intel\n             matrix: intel\n+          - name: RISC-V\n+            matrix: riscv64\n         exclude:\n           # Only partial entries are required here by GitHub Actions so generally I\n           # only specify the `matrix:` entry.  The super linter complains so for now\n@@ -80,6 +83,26 @@ jobs:\n             arch:\n               name: ARM\n               matrix: arm\n+          - os:\n+              name: Windows\n+              matrix: windows\n+              runs-on:\n+                intel: windows-latest\n+            arch:\n+              name: RISC-V\n+              matrix: riscv64\n+          - os:\n+              name: macOS\n+              matrix: macos\n+              runs-on:\n+                arm: macos-15\n+                intel: macos-15-intel\n+              cibw-archs-macos:\n+                arm: arm64\n+                intel: x86_64\n+            arch:\n+              name: RISC-V\n+              matrix: riscv64\n \n     steps:\n     - name: Clean workspace\n@@ -91,14 +114,21 @@ jobs:\n         fetch-depth: 0\n \n     - name: Set Env\n-      if: env.RUNNER_ARCH != 'ARM64'\n+      if: env.RUNNER_ARCH != 'ARM64' && matrix.arch.matrix != 'riscv64'\n       uses: Chia-Network/actions/setjobenv@main\n       env:\n         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n \n     - uses: Chia-Network/actions/setup-python@main\n+      if: matrix.arch.matrix != 'riscv64'\n+      with:\n+        python-version: ${{ matrix.python.major-dot-minor }}\n+\n+    - uses: actions/setup-python@v7.1.0\n+      if: matrix.arch.matrix == 'riscv64'\n       with:\n         python-version: ${{ matrix.python.major-dot-minor }}\n+        mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main\n \n     - name: Install pipx\n       run: |\n@@ -117,6 +147,7 @@ jobs:\n         CIBW_BUILD: ${{ matrix.python.cibw-build }}\n         CIBW_MANYLINUX_AARCH64_IMAGE: ${{ matrix.python.manylinux }}\n         CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.python.manylinux }}\n+        CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39\n         CIBW_ARCHS_MACOS: ${{ matrix.os.cibw-archs-macos[matrix.arch.matrix] }}\n       run:\n         pipx run --spec='cibuildwheel==4.3.1' cibuildwheel --output-dir dist 2>&1\ndiff --git a/README.md b/README.md\nindex 96354f0..726deb0 100644\n--- a/README.md\n+++ b/README.md\n@@ -91,7 +91,7 @@ Finally, Rust bindings are provided, but only validation of proofs of space is s\n \n ## ci Building\n The primary build process for this repository is to use GitHub Actions to\n-build binary wheels for MacOS, Linux (x64 and aarch64), and Windows and publish\n+build binary wheels for MacOS, Linux (x64, aarch64, and riscv64), and Windows and publish\n them with a source wheel on PyPi. See `.github/workflows/build.yml`. CMake uses\n [FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html)\n to download [pybind11](https://github.com/pybind/pybind11). Building is then\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 2a8c434..019776b 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -18,12 +18,17 @@ set -eo pipefail && set -x && set -eo pipefail && ARCH=$(uname -m)\n if [[ $ARCH == x86_64 ]]; then\n   dnf -y install execstack\n   .github/actions/fetch_bladebit_harvester.sh linux x86-64\n-else\n+elif [[ $ARCH == aarch64 ]]; then\n   .github/actions/fetch_bladebit_harvester.sh linux arm64\n fi\n '''\n before-build = \"python -m pip install --upgrade pip\"\n \n+[[tool.cibuildwheel.overrides]]\n+select = \"*-manylinux_riscv64\"\n+before-all = \"\"\n+environment = {CP_USE_GREEN_REAPER=0}\n+\n [tool.cibuildwheel.macos]\n build-verbosity = 1\n before-all = '''\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha (254dc99bfc28) and cherry-picked 6ed86b070917 (leaving riscv64 at 1fbfc2467fa1). Drafted upstream PR title/body covering motivation, RISE links, runner app permission, QEMU alternative, measured build times, and fork adjustments. Fixed 3 Round 1 P1 text findings and re-verified in Round 2.",
+          "evidence": "Tree match verified (ecc90010cca0147b9fd6ae656a786548eda575a7); series_digest=62d6e63d8bdfad1421a0628823fe5b2236aa18610dde61938c4800cafbac2525; text_digest=a958fa4c0ab859ac3332c1195dfbb9db69a35d51b25dc80ac69db92abd0fc3f4; Round 2 reviewers returned OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Explicitly state the RISE GitHub App permission ('Self-hosted runners: read and write'), avoid unverified emulation multipliers, and keep fork matrix row counts disjoint.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit and refine PR text via 2-round review"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug series on base_sha on branch rewrite and draft upstream PR title/body.",
+          "why": "Deliver a clean, commit-convention-compliant upstream submission without fork {debug} commits and with full maintainer context."
+        },
+        {
+          "what": "Run 2-round parallel 3-reviewer review loop on series.mbox and text.md.",
+          "why": "Verify commit conventions, tree identity, upstream-engagement.md compliance, and factual accuracy before writing porting-out/."
+        }
+      ],
+      "contribution_id": "chia-network--chiapos/105",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "b152b053ef761bf1c89dadab214eca68373ae3eb96fa14663e4625983e4942d3",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md linked ci.riseproject.dev without explicitly naming the required 'Self-hosted runners: read and write' permission, third-party hardware status, or 24h queue cancellation.",
+            "resolution": "Added explicit third-party hardware note, 'Self-hosted runners: read and write' permission, and 24-hour queue cancellation detail in text.md; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Missing RISE RISC-V Runners GitHub App permission and runner host status"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md claimed QEMU builds are 'roughly 10-15x slower' without project evidence and in tension with recorded 528s local QEMU build time.",
+            "resolution": "Replaced with factual QEMU trade-off referencing upstream's earlier build-test-riscv64.yml (60-minute timeout and skipped k_21 test); confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unverified 10-15x QEMU slowdown claim in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md listed 'the 16 non-riscv64 wheel rows' after disabling macos-* rows, double-counting the 4 macOS Intel rows out of 20 non-riscv64 rows.",
+            "resolution": "Clarified as 8 macOS rows plus 12 remaining Ubuntu/Windows rows (= 20 total, with 16 failing upstream); confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overlapping non-riscv64 matrix row count in fork-only adjustments"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "rust.yml expands its macOS os entry across ARM and Intel to 2 matrix rows rather than 1.",
+            "resolution": "Optional wording note deferred to avoid extra review round after all P0/P1 findings were closed.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Singular 'macOS row' phrasing for rust.yml fork adjustment"
+          }
+        ],
+        "round_digests": [
+          "62d6e63d8bdfad1421a0628823fe5b2236aa18610dde61938c4800cafbac2525",
+          "62d6e63d8bdfad1421a0628823fe5b2236aa18610dde61938c4800cafbac2525"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 independent reviewers on series.mbox and text.md. series.mbox passed both rounds with zero issues. Round 1 raised 3 P1 findings on text.md (RISC-V App permission, QEMU slowdown phrasing, fork matrix row count), all fixed and confirmed resolved in Round 2, leaving only one minor P2 wording note (deferred).",
+        "text_digest": "a958fa4c0ab859ac3332c1195dfbb9db69a35d51b25dc80ac69db92abd0fc3f4"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for Chia-Network/chiapos: cherry-picked the single non-debug commit (6ed86b070917 -> 76c9a82fc469) onto base_sha (254dc99bfc28) on branch rewrite with identical tree ecc90010cca0, wrote the upstream PR title and description per upstream-engagement.md and project conventions, and cleared a 2-round, 3-reviewer review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 6ed86b070917",
+          "evidence": "git rev-parse rewrite^{tree} == 6ed86b070917^{tree} == ecc90010cca0147b9fd6ae656a786548eda575a7",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution hygiene on series.mbox",
+          "evidence": "Subject 'ci: add riscv64 wheel builds' (28 chars, ci: prefix, no period), RISC-V GitHub Runners [1] footer, ASCII-only, no AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR description and CI evidence verification",
+          "evidence": "Verified fork run 51067801504 timings (1147-1204s) and upstream run 51104219170 via GitHub API; cleared 2 rounds of 3 independent reviewers.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "chia-network--chiapos/105@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141482630"
+    }
+  },
+  "digests": {
+    "report": "1879b545ce597bc6fdc246a16cea3f1e1eb21765baec0673c0385fae0d4a40f1"
+  },
+  "evidence_id": "report-chia-network--chiapos--105-r4-51141482630",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for Chia-Network/chiapos: cherry-picked the single non-debug commit (6ed86b070917 -> 76c9a82fc469) onto base_sha (254dc99bfc28) on branch rewrite with identical tree ecc90010cca0, wrote the upstream PR title and description per upstream-engagement.md and project conventions, and cleared a 2-round, 3-reviewer review loop."
+}

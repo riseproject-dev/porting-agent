@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cohere-ai--melody/128",
+  "data": {
+    "approved_head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "artifact": {
+      "artifact_id": 17582574284,
+      "expires_at": "2027-01-21T19:09:46Z",
+      "run_id": "51141521583"
+    },
+    "base_sha": "87d5b3245193b7088fdb958df681f904feb96d7e",
+    "body": "## Description\n\nAdd `riscv64` (`runner: ubuntu-22.04`, `target: riscv64`) to the `linux` matrix in `.github/workflows/python-build-wheels.yml`.\n\n- `PyO3/maturin-action@v1` cross-compiles `manylinux_2_31_riscv64` wheels on the existing GitHub-hosted `ubuntu-22.04` runner using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, matching `aarch64`, `armv7`, `s390x`, and `ppc64le`.\n- The existing non-x86 `pytest` step (`uraimo/run-on-arch-action@v2` with `distro: ubuntu22.04`, running `pytest --ignore=tests/templating/jinja/python`) automatically covers `riscv64` without further workflow changes.\n- The `release` job already collects all `cohere-melody-wheels-*` artifacts for GitHub Release upload and PyPI publishing.\n\n## Related Issue\n\nNone. There is no open upstream issue for `riscv64` wheels in this repository.\n\n## Motivation and Context\n\nPython and its packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today `cohere-melody` publishes Linux wheels on PyPI for `x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, and `s390x`, so installing on `linux/riscv64` falls back to building from the source distribution, which requires a Rust toolchain and `maturin`.\n\n`cohere-melody` is a leaf package with zero runtime dependencies (depended on by `xgrammar`) tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/). All of its build and test dependencies (`maturin>=1.9,<2.0` and `pytest`) already ship `riscv64` or pure-Python wheels on public PyPI, so no extra package index is needed. We do not have a specific end-user report here; this change is part of RISE's broader effort to provide pre-built `linux/riscv64` wheels on PyPI across the Python ecosystem.\n\n**Cost and alternatives:**\n- **No extra infrastructure or permissions:** Uses the existing GitHub-hosted `ubuntu-22.04` runner, `PyO3/maturin-action@v1`, and `uraimo/run-on-arch-action@v2`. No third-party GitHub App, secrets, or workflow permission changes are needed.\n- **CI time:** Adds one job to the `linux` matrix in `python-build-wheels.yml`, which runs only on releases (`workflow_run`) and manual `workflow_dispatch`, not on every PR. Cross-compilation and QEMU `pytest` cost is comparable to the existing `aarch64`, `s390x`, and `ppc64le` matrix entries.\n- **Alternative:** If you ever prefer native `linux/riscv64` runners over cross-compilation and QEMU testing, RISE offers free native `ubuntu-24.04-riscv` runners via [RISC-V GitHub Runners](https://ci.riseproject.dev/), though staying on the existing shared `ubuntu-22.04` matrix avoids installing a third-party GitHub App.\n\n## How Has This Been Tested?\n\n- Validated `.github/workflows/python-build-wheels.yml` YAML syntax with `yaml.safe_load`.\n- Built `cohere_melody-0.16.4-cp312-cp312-manylinux_2_34_riscv64.whl` in an Ubuntu 24.04 `linux/riscv64` container (`uname -m` = `riscv64`) using only public PyPI (`maturin>=1.9,<2.0` and `pytest`) and ran `pytest --ignore=tests/templating/jinja/python` (122 passed, 0 failed).\n- Verified `.github/workflows/rust-ci.yml` (`rust CI`) passes on the PR. Because `python-build-wheels.yml` triggers only on `workflow_run`/`workflow_dispatch` against an existing release tag, the new `linux (ubuntu-22.04, riscv64)` matrix entry has not yet executed on GitHub Actions and can be exercised upstream via `workflow_dispatch`.",
+    "candidate_tree": "e807f0a862a5a403ab587730c1c12f0cfea93ac1",
+    "clean_tree": "00224890350e5158e174e195d4b0dd285ac4e719",
+    "commits": [
+      {
+        "message": "ci: add riscv64 Linux wheel builds\n\nAdd riscv64 to the shared ubuntu-22.04 Linux wheel build matrix in\n.github/workflows/python-build-wheels.yml so PyO3/maturin-action@v1\ncross-compiles manylinux riscv64 wheels and uraimo/run-on-arch-action@v2\ntests them with pytest before release.\n\nTested by building cohere_melody-0.16.4-cp312-cp312-manylinux_2_34_riscv64.whl\nin an Ubuntu 24.04 linux/riscv64 container and running\n`pytest --ignore=tests/templating/jinja/python` (122 passed).",
+        "tree": "00224890350e5158e174e195d4b0dd285ac4e719"
+      }
+    ],
+    "head": "7cd5f8f68bb840972b40cbb0887b0bf23e8d8d9b",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "47df61463f4deb1280637645555bce355412e91f60fad299a920b769dcff7025",
+    "text_digest": "953614ee64a8c04b03658541eafb112b9981824210403a4c8cfb58cc396b0000",
+    "title": "ci: add riscv64 Linux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "47df61463f4deb1280637645555bce355412e91f60fad299a920b769dcff7025"
+  },
+  "evidence_id": "submission-rewrite-cohere-ai--melody--128-r5-51141521583",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "fastuuid--fastuuid/673@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/fastuuid/fastuuid\n\n### Packages\n\nfastuuid\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 42 (fastuuid 0.14.0). The RISE index has riscv64 wheels for 0.14.0.\n\n- Open `#70` by `@threexc` (RISE, 2026-08-21) enables free-threaded builds and cleans up `ci-cd.yml`, as a first step before a riscv64 PR. No maintainer has reviewed it; the last commit on the default branch is from 2025-10-19 (`@andersk`). Read it and decide whether to build on it or wait for a response.\n- Topology in `.github/workflows/ci-cd.yml`: every Linux target (x86_64, i686, aarch64, glibc and musl) is cross-compiled by `PyO3/maturin-action` on `ubuntu-latest`, and only x86_64 wheels are tested. riscv64 would be one more `riscv64gc-unknown-linux-gnu` row; testing it would need QEMU or `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastuuid.yml (no patches).\n",
-      "description_digest": "f3af3e1dcc6b5140f77142fcd83c48c9fa69a7c1bbcc9557011325aceb750634",
-      "id": 7192962971,
-      "number": 673,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/673"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream `master` currently fails to compile (`uuid::Context` deprecation under `#![deny(warnings)]`) and uses retired CI runners/images (`macos-13`, `musllinux_1_1`, Python 3.8/3.9 on Ubuntu 26.04).",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583482604
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "fastuuid--fastuuid",
@@ -103,7 +87,7 @@
     "number": 673,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/673"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "d33252258c7e9d2ece27fa18f5beca5ad71d9d55",

@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "data": {
+    "approved_head": "1c30bebafa27e7f31e2951f53f700c19898ff1ec",
+    "artifact": {
+      "artifact_id": 17583492301,
+      "expires_at": "2027-01-21T19:08:42Z",
+      "run_id": "51141494243"
+    },
+    "base_sha": "5a240f5b39d5f485a135098199fddfc890c1a955",
+    "body": "This pull request adds native `linux/riscv64` wheel builds and tests to `.github/workflows/release.yml`, following the existing per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`).\n\n### Summary of changes\n\n- Add `ubuntu-24.04-riscv` to `strategy.matrix.os` in the `wheel` and `test-wheel` jobs of `.github/workflows/release.yml`.\n- Set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` alongside the existing `CIBW_MANYLINUX_X86_64_IMAGE` and `CIBW_MANYLINUX_AARCH64_IMAGE` environment variables.\n- Because the `release` job downloads and merges all `artifact-*` outputs from `wheel`, the resulting `py3-none-manylinux_2_39_riscv64` wheel will automatically be included in future GitHub Releases and PyPI uploads.\n\n### Motivation\n\n- Python and the Python packaging ecosystem now officially support `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without a prebuilt wheel, installing `cmeel-cppad` on `riscv64` falls back to compiling `CppAD` from source, which requires a C++ toolchain and CMake.\n- `cmeel-cppad` is tracked on the [RISE riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/). Its latest PyPI release (`20250000.2`) publishes `x86_64`, `aarch64`, `i686`, and macOS wheels, but no `riscv64` wheel. Because `pyproject.toml` sets `has-sitelib = false`, a single `py3-none-manylinux_2_39_riscv64` wheel covers all Python 3 versions.\n- All build, runtime, and test dependencies (`cmeel[build]`, `cmake>=3.31.2`, `wheel`, `simple503`, and their transitive dependencies) already resolve from public PyPI on `linux/riscv64`, so no extra package index is needed.\n- Note on demand: we are not aware of an open user request specifically for `cmeel-cppad` on `riscv64`; this contribution is part of the RISE effort to upstream `riscv64` wheel support across the Python ecosystem.\n\n### Runner requirement, cost, and alternative\n\n- **Runner App:** `ubuntu-24.04-riscv` is provided by the free [RISE RISC-V Runners GitHub App](https://github.com/apps/rise-risc-v-runners) ([documentation and setup instructions](https://ci.riseproject.dev/)). The App needs to be installed on this repository or organization (with permission to register Actions runners); until it is installed, the `ubuntu-24.04-riscv` jobs will remain queued.\n- **Alternative:** If you prefer not to install a third-party GitHub App, this can be switched to QEMU-emulated `riscv64` wheel builds on the standard GitHub-hosted `ubuntu-24.04` runner instead. The trade-off is roughly 10-15x slower emulated builds and no native `riscv64` execution in `test-wheel`.\n- **Build time:** In fork CI ([run 51076177845](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-cppad/actions/runs/51076177845)), `Build cp313 ubuntu-24.04-riscv` took 5m 16s (vs. 1m 03s on `ubuntu-24.04` and 56s on `ubuntu-24.04-arm`), and `Test cp313 ubuntu-24.04-riscv` took 1m 03s (vs. 22s on `ubuntu-24.04` and 9s on `ubuntu-24.04-arm`).\n\n### Verification\n\n- Verified in fork CI ([workflow run 51076177845](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-cppad/actions/runs/51076177845)), where `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, `Build cp313 ubuntu-24.04`, `Build cp313 ubuntu-24.04-arm`, `Test cp313 ubuntu-24.04`, `Test cp313 ubuntu-24.04-arm`, `sdist`, `Test sdist`, and `check-macos-linux` all passed.\n- **Fork CI note:** On the development fork, a temporary fork-only commit disabled `macos-15-intel` and `macos-15` because GitHub cancelled `Build cp313 macos-15` with no available runner ([run 50913472278](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-cppad/actions/runs/50913472278)). That temporary commit is not included in this PR; the macOS matrix entries are unchanged.",
+    "candidate_tree": "c9e809d8bc2f6dcc06caa4ea7520e03c0af9a0c6",
+    "clean_tree": "de1380dee20cf9d32beb4ce58b6eb5525e9024a5",
+    "commits": [
+      {
+        "message": "release: add linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices using\nRISC-V GitHub Runners [1], and set CIBW_MANYLINUX_RISCV64_IMAGE to\nquay.io/pypa/manylinux_2_39_riscv64 so cmeel-cppad builds, tests, and\nreleases linux/riscv64 wheels alongside x86_64 and aarch64.\n\nTested via fork GitHub Actions on ubuntu-24.04-riscv (wheel build and\ninstallation test passing).\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "de1380dee20cf9d32beb4ce58b6eb5525e9024a5"
+      }
+    ],
+    "head": "33c3034d4305107ab63ea16f7c50751d814e8072",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "92bce782ca5ae4518d2f63e1eeee87c9a945983fa34915425804412adf03ca6a",
+    "text_digest": "0a54a42f1127f256e83ba1eeae8cf948bb961c1054e874d2677ddb06542b22da",
+    "title": "release: add linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "92bce782ca5ae4518d2f63e1eeee87c9a945983fa34915425804412adf03ca6a"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-cppad--116-r5-51141494243",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

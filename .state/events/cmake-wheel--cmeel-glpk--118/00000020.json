@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "comment-7964185019",
+    "type": "command"
+  },
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "preparing"
+  }
+}

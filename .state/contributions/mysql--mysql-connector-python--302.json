@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "mysql--mysql-connector-python/302@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/mysql/mysql-connector-python\n\n### Packages\n\nmysql-connector-python\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 99 (mysql-connector-python 26.10.0). The RISE index has riscv64 wheels up to 26.7.0.\n\n- Wheels are not built here: the repo has no `.github/workflows` at all, so the PyPI wheels (manylinux x86_64 and aarch64 only) come from Oracle's own release process outside GitHub. The GitHub repo is a mirror; contributions need a signed Oracle Contributor Agreement and are moved to an internal queue and a bugs.mysql.com record by `mysql-oca-bot` (see `#120`), not merged on GitHub. `CONTRIBUTING.md` also accepts contributions uploaded to a bugs.mysql.com record.\n- The C extension links the MySQL C API; Oracle's wheels bundle a static libmysqlclient, and Oracle publishes no riscv64 MySQL C API build. The downstream recipe instead links Rocky 10's `mysql8.4-devel` (`MYSQL_CAPI=/usr SKIP_VENDOR=1 EXTRA_LINK_ARGS=-L/usr/lib64/mysql`) and lets auditwheel vendor it.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-mysql-connector-python.yml. Patches: `0001` lets the test-bootstrapped MySQL server run as root (a test-harness change to diagnose, not a source fix), `0002` adds the Zstandard licence to the wheel.\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 26.10.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `setuptools`, `wheel`\n",
-      "description_digest": "2a54f4bd916fa7e96f7ad027b017b24bf7e6772b860f9d0bb8c563414fad4a2e",
-      "id": 6704260147,
-      "number": 302,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/302"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "The GitHub repository is a mirror with zero `.github/workflows/` files and zero merged PRs; Oracle builds and publishes PyPI wheels internally.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17585630131
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "mysql--mysql-connector-python",
@@ -103,7 +87,7 @@
     "number": 302,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/302"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "trunk",
     "base_sha": "a983f1721701f1b122368bf0501a4228e8357170",

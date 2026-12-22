@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "ruamel--yaml.clib/454@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/ruamel/yaml.clib\n\n### Packages\n\nruamel-yaml-clib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 54 (ruamel-yaml-clib 0.2.15). The RISE index has riscv64 wheels for 0.2.15.\n\n- The real upstream is on SourceForge (https://sourceforge.net/p/ruamel-yaml-clib/, Mercurial), as PyPI says. github.com/ruamel/yaml.clib is a read-only mirror whose description reads \"PR etc will be ignored and automatically deleted\", with issues disabled. Any contribution has to go through SourceForge.\n- Topology in the mirror's `.github/workflows/build_wheels.yaml`: `pypa/cibuildwheel` on native runners (`ubuntu-latest`, `ubuntu-24.04-arm`), artifacts only, no publish step. riscv64 would be one more `ubuntu-24.04-riscv` entry with `manylinux_2_39`; note that `[tool.cibuildwheel.linux] archs = \"x86_64 i686\"` in the mirror's `pyproject.toml` does not match the aarch64 wheels on PyPI.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ruamel-yaml-clib.yml (cibuildwheel, single patch: ships libyaml's licence next to the package's own).\n- No riscv64 issue or PR found in the mirror.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 0.2.15 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `ruamel.yaml`\n- Ubuntu 26.04 riscv64 package: `python3-ruamel.yaml.clib`\n",
-      "description_digest": "47acb6ac4f7fb2c72fdc2e4e63f57d34ee58d050f63d89bff0d3f2ce5c01a429",
-      "id": 6704692110,
-      "number": 454,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/454"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "`github.com/ruamel/yaml.clib` is a read-only mirror where PRs are ignored and closed (`#7`) and issues are disabled; canonical upstream is SourceForge Mercurial.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584141572
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "ruamel--yaml.clib",
@@ -103,7 +87,7 @@
     "number": 454,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/454"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a567312d54aae66b9e67d9c4e32e3f03840bf4b1",

@@ -1,0 +1,830 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "mamba-org/setup-micromamba",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "bus1/cabuild/action/msdevshell",
+              "sha": "e22aba57d6e74891d059d66501b6b5aed8123c4d",
+              "version": "v1"
+            },
+            {
+              "name": "ilammy/msvc-dev-cmd",
+              "version": "v1.13.0"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "scientific-python/upload-nightly-action",
+              "sha": "5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0",
+              "version": "0.6.6"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "      matrix:\n        include:\n        - os: ubuntu-22.04\n          arch: x86_64\n        - os: ubuntu-22.04-arm\n          arch: aarch64\n        - os: macos-15\n          arch: arm64",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yaml",
+          "proposed_change": "         - os: ubuntu-22.04-arm\n           arch: aarch64\n+        - os: ubuntu-24.04-riscv\n+          arch: riscv64\n         - os: macos-15",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "mamba-org/setup-micromamba@v3"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI: Change macOS version from 14 to 15 in release.yaml (#1660)",
+          "MNT: move the static part of cibuildwheel's configuration to pyproject.toml (#1661)",
+          "WHL: Wheels contain PROJ 9.8.1 (#1630)",
+          "BUILD/CI: Add win_arm64 wheel build (#1503)",
+          "CI: Add wheels for musllinux (closes #1382) (#1461)"
+        ],
+        "observations": "Human commits on `main` are squash-merged with the PR number appended (`(#NNNN)`). Most human commits use an uppercase 3-letter prefix (`CI:`, `WHL:`, `MNT:`, `DEP:`, `BUG:`, `DOC:`, `TST:`) followed by imperative mood with no trailing period (0/100 ended with a period). The 29/100 commits with `Signed-off-by:` are Dependabot PRs; human contributors do not use DCO sign-off. For a wheel/CI change, `CI:` or `WHL:` prefix in imperative mood matches recent precedent (`#1461`, `#1475`, `#1543`, `#1660`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "WHL:",
+            "MNT:",
+            "DEP:",
+            "BLD:",
+            "BUG:",
+            "DOC:",
+            "TST:",
+            "ENH:",
+            "PERF:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "7cea46b4dd5f..64ad8058a370"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed the last 100 non-merge commits (`7cea46b4dd5f..64ad8058a370`) plus recent non-Dependabot commits touching `.github/workflows/release.yaml`, `ci/proj-compile-wheels.sh`, and `pyproject.toml`.",
+            "url": "https://github.com/pyproj4/pyproj/commits/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd"
+          }
+        ],
+        "title_lengths": {
+          "max": 92,
+          "median": 50,
+          "p90": 74
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Community contributor guide based on MetPy's template. Requires PRs against `main`, logical commit grouping, PEP8 / `ruff` / `flake8` / `pre-commit` compliance, `pytest` test coverage, and clean commit messages; no CLA or DCO required.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Submit pull requests against the `main` branch, keeping each PR focused on a logical set of related changes.",
+          "Do not commit changes to files irrelevant to the change.",
+          "Follow PEP8 and `ruff format` style, verified by `pre-commit` (`ruff`, `flake8`) and `mypy`.",
+          "Run the test suite with `python -m pytest` (with test dependencies installed via `python -m pip install --group test`).",
+          "Write clear commit messages following Chris Beams' guide and consider commit prefixes (`CI:`, `WHL:`, `MNT:`, `DEP:`, `BUG:`, `DOC:`, `TST:`).",
+          "No CLA or `Signed-off-by:` DCO trailer is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "HOW_TO_RELEASE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found root `CONTRIBUTING.md` detailing PR workflow, testing, style (`ruff`, `flake8`, `pre-commit`), and commit guidelines.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pyproj4/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` containing a 3-item optional checklist (allows removing non-relevant items).",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Closes #xxxx",
+              "Tests added",
+              "Fully documented, including `history.rst` for all changes and `api/*.rst` for new API"
+            ],
+            "content": "<!-- Feel free to remove check-list items aren't relevant to your change -->\n\n - [ ] Closes #xxxx\n - [ ] Tests added\n - [ ] Fully documented, including `history.rst` for all changes and `api/*.rst` for new API\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/release.yaml` changes minimal and place static `cibuildwheel` overrides in `pyproject.toml` (`#1661`).",
+          "Verify wheel builds and tests pass in `release.yaml` on PR (which triggers automatically on changes to `.github/workflows/release.yaml` or `ci/proj-compile-wheels.sh`).",
+          "Do not add unnecessary `docs/history.rst` churn unless requested; prior wheel platform PRs (`#1461`, `#1503`) did not edit `docs/history.rst`.",
+          "Keep dependency version constraints clean and forward-looking (`#1662`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yaml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal matrix additions that keep static cibuildwheel options in `pyproject.toml`, green wheel build and pytest runs in `release.yaml`, and no unnecessary workflow complexity.",
+                "login": "snowman2",
+                "review_urls": [
+                  "https://github.com/pyproj4/pyproj/pull/1503#issuecomment-3037168265",
+                  "https://github.com/pyproj4/pyproj/pull/1461#issuecomment-2517362527",
+                  "https://github.com/pyproj4/pyproj/pull/1661#issuecomment-6524023993"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "ci/proj-compile-wheels.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal platform-specific adjustments that do not regress existing manylinux, musllinux, or macOS builds, verified by green `release.yaml` wheel builds.",
+                "login": "snowman2",
+                "review_urls": [
+                  "https://github.com/pyproj4/pyproj/pull/1461#issuecomment-2517362527"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects static cibuildwheel configuration to live in `[tool.cibuildwheel]` with clean, forward-compatible version/platform scoping.",
+                "login": "snowman2",
+                "review_urls": [
+                  "https://github.com/pyproj4/pyproj/pull/1661#issuecomment-6524023993",
+                  "https://github.com/pyproj4/pyproj/pull/1662#issuecomment-6241284868"
+                ],
+                "role": "Primary maintainer and release owner"
+              },
+              {
+                "expectations": "Reviews dependency and packaging metadata changes in `pyproject.toml` for clarity and consistency with existing dependency groups.",
+                "login": "djhoese",
+                "review_urls": [
+                  "https://github.com/pyproj4/pyproj/pull/1657#pullrequestreview-5534750729"
+                ],
+                "role": "Active co-maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/release.yaml, ci/proj-compile-wheels.sh, pyproject.toml",
+          "PR reviews and comments on #1461, #1503, #1602, #1657, #1661, #1662"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@snowman2` reviews and merges `.github/workflows/release.yaml` wheel architecture PRs.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1503#issuecomment-3037168265"
+          },
+          {
+            "finding": "`@snowman2` reviewed and merged `ci/proj-compile-wheels.sh` + `release.yaml` musllinux PR (`#1461`).",
+            "url": "https://github.com/pyproj4/pyproj/pull/1461#issuecomment-2517362527"
+          },
+          {
+            "finding": "`@snowman2` reviewed and merged `pyproject.toml` `cibuildwheel` configuration changes (`#1661`, `#1662`).",
+            "url": "https://github.com/pyproj4/pyproj/pull/1661#issuecomment-6524023993"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pyproj4--pyproj/706",
+    "dependency_graph": {
+      "assessment": "`pyproj` 3.8.0 has a single pure-Python runtime dependency (`certifi`, zero transitive dependencies) and 64 direct PyPI reverse-dependency packages including `geopandas`, `rioxarray`, `cartopy`, and `torchgeo`.\n\nComparing the graph with the checkout (`pyproject.toml` and `ci/proj-compile-wheels.sh`), the graph accurately reflects the PyPI 3.8.0 runtime dependency (`certifi`, `requires-python >=3.12`) but omits:\n- **Build-time Python dependencies**: `setuptools>=77.0.1` and `cython>=3.1` (both available on public PyPI as pure-Python wheels; `cython` also has compiled `manylinux` `riscv64` wheels on the RISE index).\n- **Optional runtime dependency** (added on `main` post-3.8.0 in `#1657`): `shapely` (`[project.optional-dependencies]`).\n- **Test dependencies** (`[dependency-groups] test` in `pyproject.toml`): pure-Python `packaging`, `pytest>3.6`, `pytest-cov`, `xarray` (`<3.15`), plus compiled `numpy`, `pandas` (`<3.16`), and `shapely` (`<3.16`) which lack public PyPI `riscv64` wheels and have partial `riscv64` coverage on `https://pypi.riseproject.dev/simple`.\n- **Bundled native C/C++ dependencies**: `PROJ 9.8.1`, `sqlite 3530400`, `libtiff 4.7.2`, `curl 8.22.0`, `nghttp2 1.70.0`, `OpenSSL 3.2.1`, and `zlib` (compiled from source by `ci/proj-compile-wheels.sh`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyproj",
+      "query": {
+        "direct_and_requires_python": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?depTarget ?depType ?requiresPython WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/pyproj/3.8.0> core:hasDependency ?d .\n  ?d core:dependencyTarget ?depTarget ;\n     core:dependencyType ?depType .\n  OPTIONAL { <https://packagegraph.github.io/d/pkg/pypi/index/any/pyproj/3.8.0> pypi:requiresPython ?requiresPython . }\n}",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?revdep_count) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/pyproj> core:isDirectDependencyOf ?rev .\n}",
+        "transitive_certifi": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?ver ?dep WHERE {\n  ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/certifi> ;\n       core:directlyDependsOn ?dep .\n} LIMIT 10"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "requires_python": ">=3.12",
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/certifi",
+            "type": "https://purl.org/packagegraph/ontology/core#dependsOn"
+          }
+        ],
+        "direct_reverse_dependency_count": 64,
+        "sample_reverse_dependencies": [
+          "geopandas/1.2.1",
+          "rioxarray/0.25.2",
+          "cartopy/0.26.0",
+          "satpy/0.60.0",
+          "torchgeo/0.10.1",
+          "ibis-framework/12.0.0",
+          "metpy/1.7.1",
+          "pyresample/1.35.0",
+          "scitools-iris/3.16.2",
+          "awswrangler/3.19.0",
+          "datacube/1.9.23",
+          "laspy/2.7.0",
+          "leafmap/0.64.8",
+          "odc-geo/0.5.4",
+          "stackstac/0.5.1"
+        ],
+        "total_incoming_graph_references": 1457,
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pyproj` is a Cython interface to the C/C++ PROJ library (9.8.1 bundled in wheels) with 54 PyPI wheels for `3.8.0` and zero `riscv64` wheels.",
+      "`.github/workflows/release.yaml` builds Linux wheels via `cibuildwheel@v4.3.5` on native per-arch runners (`ubuntu-22.04`, `ubuntu-22.04-arm`).",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` row for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+      "Test dependencies `numpy`, `pandas`, and `shapely` lack public PyPI `riscv64` wheels, requiring scoped RISE index settings and musllinux/cp315 test handling.",
+      "Next: add the `riscv64` matrix row, scope test deps in `pyproject.toml`, and verify wheel builds and tests on `ubuntu-24.04-riscv`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Alan D. Snow (`@snowman2`)",
+        "role": "Primary maintainer and release owner; reviews and merges wheel, CI, and release PRs.",
+        "sources": [
+          "https://github.com/pyproj4/pyproj/pull/1503#issuecomment-3037168265",
+          "https://github.com/pyproj4/pyproj/pull/1461#issuecomment-2517362527",
+          "https://github.com/pyproj4/pyproj/pull/1661#issuecomment-6524023993"
+        ]
+      },
+      {
+        "name": "David Hoese (`@djhoese`)",
+        "role": "Active co-maintainer reviewing packaging, dependency, bugfix, and documentation PRs.",
+        "sources": [
+          "https://github.com/pyproj4/pyproj/pull/1657#pullrequestreview-5534750729",
+          "https://github.com/pyproj4/pyproj/pull/1673#pullrequestreview-5901174470"
+        ]
+      },
+      {
+        "name": "Mike Taves (`@mwtoews`)",
+        "role": "Core contributor and reviewer on packaging and dependency-group changes.",
+        "sources": [
+          "https://github.com/pyproj4/pyproj/pull/1602#pullrequestreview-4780068840"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Building `pyproj` compiles 10 Cython extension modules (`pyproj._geod`, `_crs`, `_transformer`, `_compat`, `database`, `_context`, `list`, `_network`, `_sync`, `_version`) against `libproj` (>= 9.4.0) via `setuptools` (`pyproject.toml` + `setup.py`).\n\n- **Wheel build (`.github/workflows/release.yaml`)**: `pypa/cibuildwheel@v4.3.5` runs `[tool.cibuildwheel.linux] before-all = \"bash ./ci/proj-compile-wheels.sh\"`, which compiles `sqlite` (`3530400`), `libtiff` (`4.7.2`), `nghttp2` (`1.70.0`), `OpenSSL` (`3.2.1`), `curl` (`8.22.0`), and `PROJ` (`9.8.1`) from source inside the manylinux/musllinux container, builds the Cython extensions, repairs the wheel with `auditwheel`, and runs `[tool.cibuildwheel] test-command` (`pyproj -v`, a smoke `pyproj.Proj(init='epsg:4269')` call, and `python -m pytest test -v -s`) with `test-groups = [\"test\"]`.\n- **Standard CI tests (`.github/workflows/tests.yaml`)**: runs `linting` (`pre-commit`, `mypy`), `docker_tests` (`ghcr.io/osgeo/proj` on `ubuntu-latest` x86_64 across Python 3.12-3.15 and PROJ 9.4.1-9.8.1), and `conda_tests` (`micromamba` on `ubuntu-latest`, `macos-latest`, `windows-latest`).\n- **Latest PROJ/Cython tests (`.github/workflows/test_proj_latest.yaml`)**: builds PROJ from git on `ubuntu-latest` and runs `pytest`.",
+      "build_systems": [
+        "setuptools",
+        "cython",
+        "cibuildwheel",
+        "cmake",
+        "autotools"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 3.8.0 (https://pypi.org/pypi/pyproj/json) publishes 55 files (1 sdist and 54 wheels for cp312, cp313, cp314, cp314t, cp315, cp315t across manylinux_2_28_{x86_64,aarch64}, musllinux_1_2_{x86_64,aarch64}, macosx_{14_0_arm64,15_0_x86_64}, win32, win_amd64, win_arm64) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "pyproj",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pyproj/"
+        },
+        {
+          "evidence": "Index lists 60 wheels for 3.8.1.dev0 uploaded by release.yaml's publish job via scientific-python/upload-nightly-action; 0 riscv64 wheels.",
+          "kind": "other",
+          "name": "Scientific Python Nightly Wheels (Anaconda)",
+          "riscv64": "absent",
+          "url": "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/pyproj/"
+        },
+        {
+          "evidence": "conda-forge.yml enables linux_aarch64, linux_ppc64le, osx_arm64, win, and win_arm64; no linux_riscv64 provider is configured.",
+          "kind": "other",
+          "name": "conda-forge (pyproj-feedstock)",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/pyproj-feedstock"
+        },
+        {
+          "evidence": "GitHub Releases (latest 3.8.0 on 2026-09-05) carry tags and release notes only; binary wheels are published to PyPI by .github/workflows/release.yaml.",
+          "kind": "github_release",
+          "name": "pyproj4/pyproj GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pyproj4/pyproj/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 22 riscv64 wheels (12 for 3.8.0 across cp312, cp313, cp314, cp314t, cp315, cp315t on manylinux_2_39_riscv64 and musllinux_1_2_riscv64, plus 10 for 3.7.2) built by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pyproj/"
+        },
+        {
+          "evidence": "Ubuntu ports publishes python3-pyproj for riscv64 (3.6.1 in noble, 3.7.2-3 in tenacious), confirming upstream source compatibility on riscv64.",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-pyproj",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/noble/riscv64/python3-pyproj"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.12-3.15 (including free-threaded `cp314t` and `cp315t`), GCC/G++ (RHEL-family devtoolset in `quay.io/pypa/manylinux_2_39_riscv64` and Alpine GCC in `quay.io/pypa/musllinux_1_2_riscv64`), CMake, Autotools, `setuptools>=77.0.1`, and `cython>=3.1` all support `linux/riscv64` natively.\n\n- **Target images**: `pypa/cibuildwheel@v4.3.5` selects `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` automatically when `CIBW_ARCHS=riscv64`.\n- **Native bundled C/C++ stack**: `ci/proj-compile-wheels.sh` builds `sqlite`, `libtiff`, `nghttp2`, `OpenSSL 3.2.1`, `curl`, and `PROJ 9.8.1` from source; all build cleanly on `riscv64`, as already proven by `riseproject-dev/python-wheels` (`docs/packages/pyproj.yaml`).\n- **Python build/runtime/test dependency audit on `riscv64`**:\n  - Pure-Python wheels on public PyPI: `setuptools` (`84.2.1`), `certifi` (`2026.11.20`), `packaging` (`26.4`), `pytest` (`9.2.0`), `pytest-cov` (`7.1.0`), `xarray` (`2026.12.0`). `cython` (`3.3.2`) also publishes a pure-Python `py2.py3-none-any` wheel on PyPI and compiled `manylinux` `riscv64` wheels (`3.3.0`) on the RISE index.\n  - Compiled test dependencies absent from public PyPI on `riscv64`: `numpy` (RISE index has `2.4.3` for `cp311`-`cp314t` on both `manylinux` and `musllinux`, none for `cp315`/`cp315t`), `pandas` (RISE index has `3.1.0` for `cp311`-`cp314` on `manylinux` only, none for `musllinux`/`cp314t`/`cp315`/`cp315t`), and `shapely` (RISE index has `2.2.0` for `cp312`-`cp314t` on `manylinux` only, none for `musllinux`/`cp315`/`cp315t`).\n  - Consequently, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` must be scoped to `CIBW_TEST_ENVIRONMENT` on `riscv64`, and `pyproject.toml` `[[tool.cibuildwheel.overrides]]` will likely need to handle optional `shapely`/`pandas`/`numpy` test dependencies where neither PyPI nor RISE provides wheels (especially `musllinux_1_2_riscv64` where `shapely` cannot build from sdist without `libgeos` headers, and `cp315`/`cp315t`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yaml",
+        "ci/proj-compile-wheels.sh",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Verify `ci/proj-compile-wheels.sh` and wheel builds on `ubuntu-24.04-riscv` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`.",
+        "Measure wall-clock duration of the `riscv64` wheel job and split `manylinux` and `musllinux` into two matrix rows if a combined job approaches the 6-hour limit.",
+        "Confirm all `riscv64` wheels contain compiled `pyproj/*.so` extensions, bundled `libproj`, and `proj.db`, and pass `pytest` with zero regressions on existing architectures.",
+        "In the upstream PR description, explain the RISE `ubuntu-24.04-riscv` runner (`https://ci.riseproject.dev/`), note the required `pyproj4` GitHub App installation, disclose measured build time, and offer QEMU on `ubuntu-latest` as an alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/release.yaml` defines the `build_wheels` native runner matrix (`ubuntu-22.04`, `ubuntu-22.04-arm`) and `cibuildwheel` environment; `ci/proj-compile-wheels.sh` is invoked by `before-all` to compile PROJ 9.8.1 and its C/C++ stack inside the manylinux/musllinux containers; `pyproject.toml` holds `[tool.cibuildwheel]` build and override settings.",
+          "paths": [
+            ".github/workflows/release.yaml",
+            "ci/proj-compile-wheels.sh",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` runs the wheel test suite via `pyproject.toml` `[tool.cibuildwheel]` (`test-groups = [\"test\"]`, `test-command`) using `CIBW_TEST_ENVIRONMENT` from `.github/workflows/release.yaml` (where `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` are needed for `riscv64`, plus scoped `[[tool.cibuildwheel.overrides]]` for missing `musllinux`/`cp315` optional test wheels). `.github/workflows/tests.yaml` and `.github/workflows/test_proj_latest.yaml` run only on x86_64 (`ubuntu-latest`) and not on `aarch64`, so per the `aarch64` precedent they are not modified.",
+          "paths": [
+            ".github/workflows/release.yaml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/release.yaml` downloads `pattern: wheels-*` (`merge-multiple: true`) and uploads all built wheels to PyPI on release tags and to Scientific Python nightly wheels on `main` pushes; unique `wheels-${{ matrix.os }}-${{ matrix.arch }}` (or split manylinux/musllinux) artifact names flow into `publish` automatically while the `github.repository_owner == 'pyproj4'` fork guard keeps fork runs safe.",
+          "paths": [
+            ".github/workflows/release.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` defines `[build-system]`, `[dependency-groups]`, and `[tool.cibuildwheel]` (where any `*-manylinux_riscv64` / `*-musllinux_riscv64` overrides belong). `setup.py` and `MANIFEST.in` contain no architecture-specific logic and need no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation.rst` and `README.md` do not maintain per-architecture wheel tables, and recent architecture-addition PRs (`#1461` musllinux, `#1475` linux aarch64, `#1503` win_arm64) left `docs/installation.rst` and `docs/history.rst` untouched (maintainers curate `docs/history.rst` at release time per `HOW_TO_RELEASE.md`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`pyproj/*.pyx` and `pyproj/*.pxd` are pure Cython wrappers around PROJ's C API with no architecture-specific `#ifdef`s, assembly, or intrinsics (verified via `git grep` and proven by `riseproject-dev/python-wheels` building and passing tests for `pyproj 3.8.0` on `riscv64` without any source patch).",
+          "paths": []
+        }
+      ],
+      "rationale": "`pyproj` is a high-impact geospatial Python package (64 direct PyPI reverse-dependency packages including `geopandas`, `rioxarray`, `cartopy`, and `torchgeo`) whose latest PyPI release (`3.8.0`) publishes wheels for `x86_64`, `aarch64`, `arm64`, `win32`, `win_amd64`, and `win_arm64`, but publishes no `riscv64` wheels. Its Cython extension modules (`pyproj/*.pyx`) have zero architecture-specific code, and its bundled PROJ 9.8.1 + C/C++ dependency stack already builds and passes the full test suite on `linux/riscv64`, as demonstrated by the 12 `pyproj 3.8.0` wheels published on `https://pypi.riseproject.dev/simple/pyproj/`.\n\nThe release workflow `.github/workflows/release.yaml` follows a one-native-runner-per-architecture topology (`ubuntu-22.04` for `x86_64`, `ubuntu-22.04-arm` for `aarch64`) on `pypa/cibuildwheel@v4.3.5` and `actions/setup-python@v7`. Following the `aarch64` precedent, adding a native `ubuntu-24.04-riscv` (`arch: riscv64`) row selects `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` automatically and feeds `wheels-ubuntu-24.04-riscv-riscv64` directly into the existing `publish` job (`pattern: wheels-*`) for both PyPI releases and Scientific Python nightly wheels.\n\nTwo technical details must be handled carefully during development:\n- **Test dependencies on `riscv64`**: `pyproject.toml` configures `[tool.cibuildwheel] test-groups = [\"test\"]`, which pulls `numpy`, `pandas`, and `shapely`. Public PyPI has zero `riscv64` wheels for all three. `https://pypi.riseproject.dev/simple` provides `numpy` (`cp312`-`cp314t` manylinux+musllinux), `pandas` (`cp312`-`cp314` manylinux only), and `shapely` (`cp312`-`cp314t` manylinux only). On `musllinux_1_2_riscv64`, `shapely` cannot compile from sdist because `libgeos` headers are absent, and `cp315`/`cp315t` have no wheels for `numpy`/`pandas`/`shapely` on either index. The development patch should scope `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `CIBW_TEST_ENVIRONMENT` on `riscv64` and configure `[[tool.cibuildwheel.overrides]]` in `pyproject.toml` for `*-manylinux_riscv64` / `*-musllinux_riscv64` (matching upstream's pragmatic `#1461` precedent for unavailable optional test wheels).\n- **Job duration on `ubuntu-24.04-riscv`**: `ubuntu-22.04-arm` takes 36 minutes for all 12 Linux wheels (building PROJ 9.8.1 and its C/C++ stack twice). Because `ubuntu-24.04-riscv` cores are much slower, a single job building both `manylinux` and `musllinux` may approach the 6-hour GitHub Actions limit; if measured runtime exceeds or threatens the limit, split the `riscv64` matrix entry into separate `manylinux` and `musllinux` rows (`CIBW_BUILD: \"*-manylinux*\"` and `\"*-musllinux*\"`) with unique artifact names.\n\nBecause `ubuntu-24.04-riscv` is a third-party runner from RISE (`https://ci.riseproject.dev/`) requiring the `pyproj4` organization to install the RISE RISC-V Runners GitHub App (`Self-hosted runners: read and write`), the upstream PR description must disclose this clearly, report measured build duration, and offer QEMU on `ubuntu-latest` as an alternative if maintainers prefer not to install a third-party app.",
+      "required_changes": [
+        "Add a native `ubuntu-24.04-riscv` (`arch: riscv64`) row (or separate `manylinux` and `musllinux` rows if needed to stay well within the 6-hour job limit) to `build_wheels` in `.github/workflows/release.yaml`.",
+        "Scope `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `CIBW_TEST_ENVIRONMENT` for `riscv64` (with valid neutral values or riscv64-only override so other architectures are unchanged).",
+        "Add `[[tool.cibuildwheel.overrides]]` in `pyproject.toml` for `riscv64` (particularly `*-musllinux_riscv64` and `cp315*` if needed) so `cibuildwheel` tests install available wheels without failing on missing `libgeos` headers for `shapely` or missing `cp315` wheels for `numpy`/`pandas`.",
+        "Verify `ci/proj-compile-wheels.sh` inside `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` and apply any minimal compatibility fix only if a real build failure occurs."
+      ],
+      "why": [
+        "`pyproj 3.8.0` ships 54 PyPI wheels across 6 architectures but zero `riscv64` wheels on PyPI or nightly wheels.",
+        "`.github/workflows/release.yaml` already uses `pypa/cibuildwheel@v4.3.5` on native per-architecture runners (`ubuntu-22.04-arm` precedent) with `CIBW_ARCHS: ${{ matrix.arch }}`.",
+        "Upstream maintainers (`@snowman2`) welcome platform wheel PRs (`#1461`, `#1475`, `#1503`), and `riseproject-dev/python-wheels` already proved `pyproj 3.8.0` builds and passes tests on `riscv64`.",
+        "A bounded `configuration_integration` patch in `release.yaml`, `pyproject.toml`, and `ci/proj-compile-wheels.sh` can add official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for any pyproj project blog or release announcements mentioning riscv64 or wheel architecture policies."
+        },
+        "findings": "`pyproj` does not maintain a project blog; release notes are published in GitHub Releases and `docs/history.rst`. Web search for `pyproj riscv64` surfaced only Ubuntu/Debian `riscv64` packages.",
+        "justification": "`pyproj4/pyproj` has no separate project blog; release announcements are published exclusively via GitHub Releases and `docs/history.rst`, as confirmed by web search and repository documentation.",
+        "queries": [
+          "web_search(queries=['pyproj blog announcement release notes', 'pyproj riscv64', 'pyproj4 riscv64 wheels'])"
+        ],
+        "sources": [
+          {
+            "finding": "Release announcements are published as GitHub Releases and `docs/history.rst`; no separate project blog exists.",
+            "url": "https://github.com/pyproj4/pyproj/releases"
+          },
+          {
+            "finding": "Web search for `pyproj riscv64` returns Ubuntu/Debian `riscv64` distribution packages (`python3-pyproj` 3.6.1 and 3.7.2-3) and no project blog posts.",
+            "url": "https://packages.ubuntu.com/tenacious/riscv64/python3-pyproj"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 workflow files in .github/workflows/, git history of release.yaml and ci/proj-compile-wheels.sh, last 10 runs of release.yaml, and per-job durations of successful run 43964629468."
+        },
+        "findings": "`.github/workflows/release.yaml` uses a clean native-runner-per-architecture topology with `pypa/cibuildwheel@v4.3.5` (already supporting `riscv64` and `manylinux_2_39_riscv64`/`musllinux_1_2_riscv64`). Artifact upload names (`wheels-${{ matrix.os }}-${{ matrix.arch }}`) automatically feed the `publish` job (`pattern: wheels-*`), and `publish` has a fork guard (`github.repository_owner == 'pyproj4'`) so fork runs test wheel building cleanly without attempting publication. Because `ubuntu-22.04-arm` takes 36 minutes for all 12 Linux wheels and `ubuntu-24.04-riscv` cores are significantly slower, a single combined `manylinux`+`musllinux` job may approach the 6-hour GitHub Actions limit and may need to be split into `manylinux` and `musllinux` rows if measured runtime requires it.",
+        "queries": [
+          "git log on .github/workflows/release.yaml, ci/proj-compile-wheels.sh, pyproject.toml",
+          "actions_list(list_workflow_runs, release.yaml, perPage=10)",
+          "actions_list(list_workflow_jobs, run_id=43964629468)",
+          "Read all 4 workflows in .github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `pypa/cibuildwheel@v4.3.5` and `actions/setup-python@v7` with one native runner per architecture (`ubuntu-22.04` x86_64, `ubuntu-22.04-arm` aarch64, `macos-15` arm64, `macos-15-intel` x86_64, `windows-2022` auto64/auto32, `windows-11-arm` ARM64). Triggers on `push` to `main`, `release`, and `pull_request` touching `.github/workflows/release.yaml` or `ci/proj-compile-wheels.sh`. Fork guard on `publish`: `if: ${{ github.repository_owner == 'pyproj4' && github.event_name != 'pull_request' }}`.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/.github/workflows/release.yaml"
+          },
+          {
+            "finding": "Recent green `main` run (2026-11-16) shows `Build x86_64 wheels on ubuntu-22.04` took 47 min and `Build aarch64 wheels on ubuntu-22.04-arm` took 36 min for 12 wheels (6 Python tags x manylinux+musllinux) plus compiling PROJ 9.8.1 and its C/C++ stack twice.",
+            "url": "https://github.com/pyproj4/pyproj/actions/runs/43964629468"
+          },
+          {
+            "finding": "Compiles `sqlite` (3530400), `libtiff` (4.7.2), `nghttp2` (1.70.0), `OpenSSL` (3.2.1), `curl` (8.22.0), and `PROJ` (9.8.1) from source using `yum`/`apk` for build deps (`zlib-devel`, `perl-core`, `rsync`, `cmake`).",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/ci/proj-compile-wheels.sh"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository contributor, release, installation, changelog, and PR template documentation in the upstream checkout."
+        },
+        "findings": "Repository documentation (`CONTRIBUTING.md`, `HOW_TO_RELEASE.md`, `docs/installation.rst`) does not list per-architecture wheel matrices, requires no CLA/DCO, and delegates release changelog curation to release time (`HOW_TO_RELEASE.md`). Code style is enforced by `pre-commit` (`ruff`, `flake8`) and `mypy`.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires no CLA or DCO and asks for logical PRs against `main` passing `pre-commit` and `pytest`.",
+          "`docs/installation.rst` has no per-architecture wheel table, and recent wheel PRs (`#1461`, `#1503`) did not edit docs or `docs/history.rst`."
+        ],
+        "queries": [
+          "Read CONTRIBUTING.md, HOW_TO_RELEASE.md, docs/installation.rst, docs/history.rst, .github/PULL_REQUEST_TEMPLATE.md, README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents fork-and-PR workflow against `main`, `pre-commit` (`ruff`, `flake8`), `pytest`, Conventional Commits / Chris Beams commit guidance, and community channels (GitHub Discussions and GIS Stack Exchange `pyproj` tag). Requires no CLA or DCO.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents pip wheel installation from PyPI (mentioning `cibuildwheel` and `manylinux2014` generically without a per-architecture table), `conda-forge`, nightly wheels, and building from source against PROJ >= 9.4.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/docs/installation.rst"
+          },
+          {
+            "finding": "Documents two-phase release process (RC tag then final tag) where `release.yaml` uploads sdist and wheels to PyPI on GitHub Release and to Scientific Python nightly wheels on `main` pushes; maintainers review and update `docs/history.rst` at release time.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/HOW_TO_RELEASE.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full projects.yml (SHA 696588c47826914210935fdab5ef646dcdc0fce7) and complete project-reports/ directory listing in riseproject-dev/sw-ecosystem for pyproj, pyproj4/pyproj, and OSGeo/PROJ."
+        },
+        "findings": "No RISE ecosystem report exists for `pyproj` or `OSGeo/PROJ` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full `projects.yml` and `project-reports/` directory listing in `riseproject-dev/sw-ecosystem`: `pyproj` is absent and `PROJ` has no report file.",
+        "queries": [
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)"
+        ],
+        "sources": [
+          {
+            "finding": "`projects.yml` (SHA `696588c47826914210935fdab5ef646dcdc0fce7`) has no entry for `pyproj` (`pyproj4/pyproj`); it lists `PROJ` (`https://github.com/OSGeo/PROJ`) with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing of `project-reports/` contains no `pyproj.md` and no `proj.md`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified from CONTRIBUTING.md and web search that pyproj has no dedicated mailing list; community discussion uses GitHub Discussions and GIS Stack Exchange."
+        },
+        "findings": "`pyproj` does not operate a mailing list; its community channels are GitHub Discussions and the `pyproj` tag on GIS Stack Exchange. Web search for `pyproj riscv64` found no mailing-list or forum objections.",
+        "justification": "`pyproj4/pyproj` has no project mailing list: `CONTRIBUTING.md` and web search confirm that the project uses GitHub Discussions and GIS Stack Exchange instead (only the separate upstream OSGeo PROJ library runs a mailing list).",
+        "queries": [
+          "web_search(queries=['pyproj mailing list forum community'])",
+          "Read CONTRIBUTING.md community section"
+        ],
+        "sources": [
+          {
+            "finding": "Lists GitHub Discussions (`https://github.com/pyproj4/pyproj/discussions`) and GIS Stack Exchange (`pyproj` tag) as the project's community channels; no mailing list exists for pyproj.",
+            "url": "https://github.com/pyproj4/pyproj/blob/64ad8058a370cf86a2f3a0b9dc3a18474656ffcd/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Web search confirms GitHub Discussions is the primary forum for `pyproj4/pyproj` (while `proj@lists.osgeo.org` is for the separate upstream OSGeo PROJ C++ library).",
+            "url": "https://github.com/pyproj4/pyproj/discussions"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, inline review threads, and comments across recent wheel, dependency, and CI PRs, and analyzed commit authorship since 2024."
+        },
+        "findings": "`@snowman2` (Alan D. Snow) is the primary maintainer and release owner for wheels and CI, supported by `@djhoese` (David Hoese) and `@mwtoews` (Mike Taves). Their reviews show a strong preference for minimal, maintainable CI changes, keeping static `cibuildwheel` configuration in `pyproject.toml` (`#1661`), avoiding brittle version bounds (`#1662`), and pragmatic handling of unavailable optional test wheels (`#1461`). Note that adding `ubuntu-24.04-riscv` requires the `pyproj4` organization to install the RISE RISC-V Runners GitHub App, so the upstream PR description must clearly disclose the third-party runner, link `https://ci.riseproject.dev/`, and offer QEMU on `ubuntu-latest` as an alternative.",
+        "highlights": [
+          "`@snowman2` is the primary wheel/CI maintainer and has welcomed and merged `aarch64`, `musllinux`, and `win_arm64` wheel PRs (`#1461`, `#1475`, `#1503`).",
+          "Reviews favor keeping static `cibuildwheel` config in `pyproject.toml` (`#1661`) and pragmatic handling of missing optional test wheels (`#1461`).",
+          "Because `ubuntu-24.04-riscv` requires installing the RISE GitHub App on `pyproj4`, the PR must disclose this up front and offer QEMU as an alternative."
+        ],
+        "queries": [
+          "pull_request_read(get_reviews, get_comments, get_review_comments) on #1461, #1503, #1602, #1638, #1657, #1661, #1662, #1673",
+          "git shortlog -sn --since='2024-01-01' HEAD"
+        ],
+        "sources": [
+          {
+            "finding": "`@snowman2` merged musllinux wheel support (`#1461`) and explicitly accepted skipping `shapely` tests when `shapely` lacked musllinux wheels and failed to build from source without `libgeos`.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1461#issuecomment-2517362527"
+          },
+          {
+            "finding": "`@snowman2` reviewed and merged Windows ARM64 wheel support (`#1503`), a concise single-file change to `.github/workflows/release.yaml`.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1503#issuecomment-3037168265"
+          },
+          {
+            "finding": "`@snowman2` merged `#1661` moving static `cibuildwheel` configuration into `pyproject.toml`, keeping `.github/workflows/release.yaml` minimal.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1661#issuecomment-6524023993"
+          },
+          {
+            "finding": "`@snowman2` asked for forward-looking Python version constraints (`<3.16` instead of `<3.15`) in `pyproject.toml` `[dependency-groups] test` to avoid yearly churn.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1662#issuecomment-6241284868"
+          },
+          {
+            "finding": "`@djhoese` reviewed and approved `#1657` (`DEP: Add shapely as an optional dependency`), acting as active co-maintainer.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1657#pullrequestreview-5534750729"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 3.8.0 artifacts, Scientific Python nightly wheels, archived pyproj4/pyproj-wheels repo, conda-forge/pyproj-feedstock, and RISE wheel index for pyproj and all compiled dependencies."
+        },
+        "findings": "Official wheel building and publishing are consolidated in `pyproj4/pyproj/.github/workflows/release.yaml` (the legacy `pyproj4/pyproj-wheels` repo is archived). Neither PyPI (`3.8.0`) nor the Scientific Python nightly index (`3.8.1.dev0`) nor `conda-forge/pyproj-feedstock` publishes `riscv64` binaries yet; only the downstream RISE wheel index and Linux distributions (Ubuntu/Debian) currently provide `riscv64` packages.",
+        "queries": [
+          "GET https://pypi.org/pypi/pyproj/json",
+          "GET https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/pyproj/",
+          "search_repositories(query='pyproj-wheels org:pyproj4')",
+          "get_file_contents(owner=conda-forge, repo=pyproj-feedstock, path=conda-forge.yml)",
+          "GET https://pypi.riseproject.dev/simple/pyproj/ and numpy/pandas/shapely/cython"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `3.8.0` has 55 files (sdist + 54 wheels across Linux x86_64/aarch64 manylinux & musllinux, macOS arm64/x86_64, Windows x64/x86/arm64) and 0 `riscv64` wheels; metadata links `https://github.com/pyproj4/pyproj`.",
+            "url": "https://pypi.org/project/pyproj/"
+          },
+          {
+            "finding": "Nightly wheels (`3.8.1.dev0`) are published from `main` by `.github/workflows/release.yaml`; 60 wheels present, 0 `riscv64`.",
+            "url": "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/pyproj/"
+          },
+          {
+            "finding": "Separate `pyproj4/pyproj-wheels` repository is archived (pushed 2024-10-01); all wheel builds now live in `pyproj4/pyproj/.github/workflows/release.yaml`.",
+            "url": "https://github.com/pyproj4/pyproj-wheels"
+          },
+          {
+            "finding": "Conda-forge feedstock builds `linux_aarch64`, `linux_ppc64le`, `osx_arm64`, `win`, and `win_arm64`; no `linux_riscv64` target.",
+            "url": "https://github.com/conda-forge/pyproj-feedstock/blob/main/conda-forge.yml"
+          },
+          {
+            "finding": "Downstream RISE index serves 12 `riscv64` wheels for `pyproj 3.8.0` (`cp312`-`cp315t` on `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/pyproj/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read complete immutable issue description, history.json (2 authority items from `@luhenry`, 0 prior plans, 0 prior attempts), and verified 0 issue comments on riseproject-dev/porting-agent#706."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#706`) has no comments beyond the initial description from `@luhenry` (`authority: true`) and no prior planning or development attempts in `history.json`. It identifies `pyproj4/pyproj` as a native per-architecture `cibuildwheel` repository where `riscv64` maps to `ubuntu-24.04-riscv` for `manylinux_2_39` and `musllinux_1_2`, flags the long native build time from `ci/proj-compile-wheels.sh`, and links the working downstream `riseproject-dev/python-wheels` recipe.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#706",
+          "issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=706)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (`authority: true`) requesting upstreaming `riscv64` support for `pyproj4/pyproj` (Rank 97, `pyproj 3.8.0`). Notes native per-arch cibuildwheel topology in `.github/workflows/release.yaml`, long `ci/proj-compile-wheels.sh` build of PROJ 9.8.1 and its stack, existing RISE wheels for 3.8.0, and links downstream recipe `riseproject-dev/python-wheels`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/706"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `pyproj` `3.7.2` and `3.8.0` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` using `ci/proj-compile-wheels.sh`, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, optional `shapely`/`pandas`/`xarray` install, and one non-riscv64 license-bundling patch (`patches/pyproj/3.8.0/0001-package-the-licences-of-the-libraries-bundled-into-t.patch`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyproj.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in pyproj4/pyproj for riscv/riscv64/rv64 (0 results) and architecture/wheel topics (8 results), and read full discussions on #756, #1382, and #1495."
+        },
+        "findings": "There are zero open or closed `riscv64` issues in `pyproj4/pyproj`. Prior architecture wheel issues (`#756` Linux `aarch64`, `#1382` `musllinux`, `#1495` Windows `ARM64`, `#1064` macOS `arm64`) show a consistent maintainer stance from `@snowman2`: community PRs adding new wheel architectures directly to `.github/workflows/release.yaml` are welcomed as long as tests pass.",
+        "queries": [
+          "search_issues(owner=pyproj4, repo=pyproj, query='riscv riscv64 rv64')",
+          "search_issues(owner=pyproj4, repo=pyproj, query='aarch64 arm64 s390x ppc64le linux wheels')",
+          "issue_read(get, get_comments) on #756, #1382, #1495"
+        ],
+        "sources": [
+          {
+            "finding": "`#756` (Wheel support for linux aarch64[arm64]): `@snowman2` welcomed a PR for `aarch64` wheels (originally in the now-archived `pyproj4/pyproj-wheels` repo before wheel builds moved into `pyproj4/pyproj`).",
+            "url": "https://github.com/pyproj4/pyproj/issues/756"
+          },
+          {
+            "finding": "`#1382` (muslinux wheel missing): `@snowman2` noted musllinux builds were disabled due to prior failures and wrote 'Contributions welcome to get the builds working.'",
+            "url": "https://github.com/pyproj4/pyproj/issues/1382"
+          },
+          {
+            "finding": "`#1495` (Provide wheel for Windows ARM64): `@snowman2` responded 'That would be great. Contributions welcome!' and pointed directly to the `build_wheels` matrix in `.github/workflows/release.yaml`; discussion also documented handling missing `numpy`/`shapely` wheels during `cibuildwheel` tests.",
+            "url": "https://github.com/pyproj4/pyproj/issues/1495"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in pyproj4/pyproj for riscv terms (only Dependabot cibuildwheel release-note mentions matched) and architecture/wheel PRs, plus inspected recent merged PRs touching release.yaml, pyproject.toml, and ci/proj-compile-wheels.sh."
+        },
+        "findings": "No upstream `riscv64` PR has been opened in `pyproj4/pyproj` (the only matches for `riscv64` in PR search are Dependabot release-note excerpts for `pypa/cibuildwheel`). Recent architecture and wheel-configuration PRs (`#1461`, `#1475`, `#1503`, `#1661`, `#1662`) establish both the exact native-runner matrix precedent in `.github/workflows/release.yaml` and the recent migration of static `cibuildwheel` settings (including `test-groups = [\"test\"]`) into `pyproject.toml`.",
+        "queries": [
+          "search_pull_requests(owner=pyproj4, repo=pyproj, query='riscv OR riscv64 OR rv64')",
+          "search_pull_requests(owner=pyproj4, repo=pyproj, query='aarch64 OR arm64 OR musllinux OR cibuildwheel')",
+          "list_pull_requests(owner=pyproj4, repo=pyproj, state=closed, sort=updated, perPage=30)",
+          "pull_request_read(get_reviews, get_comments, get_review_comments, get_files) on #1461, #1475, #1503, #1602, #1627, #1630, #1657, #1661, #1662"
+        ],
+        "sources": [
+          {
+            "finding": "Dependabot PR `#1656` bumped `pypa/cibuildwheel` to `4.3.1`, whose release notes mention native `riscv64` `python3` fallback in the GitHub Action; no human `riscv64` PR exists.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1656"
+          },
+          {
+            "finding": "`#1475` (`CI: Update to macos 13 runner & add linux arm runner`) introduced the native `ubuntu-22.04-arm` (`arch: aarch64`) row in `.github/workflows/release.yaml`.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1475"
+          },
+          {
+            "finding": "`#1461` (`CI: Add wheels for musllinux`) enabled `musllinux` wheels by editing `.github/workflows/release.yaml` and `ci/proj-compile-wheels.sh` (without touching `docs/history.rst`). `@snowman2` accepted proceeding without `libgeos` when `shapely` failed to build from sdist on musllinux.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1461"
+          },
+          {
+            "finding": "`#1503` (`BUILD/CI: Add win_arm64 wheel build`) added `windows-11-arm` (`arch: ARM64`) to `.github/workflows/release.yaml` only (1 file changed) and was merged by `@snowman2`.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1503"
+          },
+          {
+            "finding": "`#1661` (`MNT: move the static part of cibuildwheel's configuration to pyproject.toml`) moved `before-all`, `test-groups = [\"test\"]`, `test-sources`, and `test-command` from `.github/workflows/release.yaml` into `[tool.cibuildwheel]` in `pyproject.toml`.",
+            "url": "https://github.com/pyproj4/pyproj/pull/1661"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official pyproj documentation website hosted on GitHub Pages."
+        },
+        "findings": "The official website (`https://pyproj4.github.io/pyproj/stable/`) is generated directly from `docs/` in this repository via `.github/workflows/build_docs.yaml`. It states no restrictions against `riscv64` and contains no separate architecture support table.",
+        "queries": [
+          "fetch_content(url='https://pyproj4.github.io/pyproj/stable/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Sphinx documentation site built from `docs/` by `.github/workflows/build_docs.yaml`; mirrors `docs/installation.rst` with no separate architecture policy or `riscv64` mention.",
+            "url": "https://pyproj4.github.io/pyproj/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pyproj` (`pyproj4/pyproj`) is the Python Cython binding to the OSGeo PROJ cartographic projections and coordinate transformations library. Its latest PyPI release (`3.8.0`, requiring Python `>=3.12`) ships 54 platform wheels across `x86_64`, `aarch64`, `arm64`, `win32`, `win_amd64`, and `win_arm64` (including `manylinux_2_28`, `musllinux_1_2`, and free-threaded `cp314t`/`cp315t` builds), but ships no `riscv64` wheels on PyPI or on the Scientific Python nightly wheel index.\n\nNo prior upstream `riscv64` issues or pull requests exist in `pyproj4/pyproj`. Upstream maintainers (`@snowman2`, `@djhoese`) have consistently welcomed new platform wheel contributions (`#756`, `#1461`, `#1475`, `#1503`). The release workflow `.github/workflows/release.yaml` already uses `pypa/cibuildwheel@v4.3.5` (which natively supports `riscv64` and falls back to system `python3` if needed) with a one-native-runner-per-architecture topology (`ubuntu-22.04` for `x86_64`, `ubuntu-22.04-arm` for `aarch64`).\n\nFollowing the `aarch64` precedent, the proposed `develop` (`configuration_integration`) change adds `ubuntu-24.04-riscv` (`arch: riscv64`) to `.github/workflows/release.yaml`, audits `ci/proj-compile-wheels.sh` inside the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers, and handles `riscv64` test dependency availability in `pyproject.toml` (where `numpy`, `pandas`, and `shapely` have no public PyPI `riscv64` wheels, and the RISE index lacks `musllinux` wheels for `pandas`/`shapely` and `cp315`/`cp315t` wheels for all three).",
+    "tracking_issue_description_digest": "d6fab0f7830416f353f8ba8ebb0d7eb292182697669db7be3c8edd725a68e9a9"
+  },
+  "digests": {
+    "artifact": "sha256:e1f29c1ef9ba27dddf2325cd2c559a3775a19ab2951bf5f23a50cc1b479af625"
+  },
+  "evidence_id": "plan-pyproj4--pyproj--706-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 wheel support for pyproj4/pyproj (decision: develop, admission_class: configuration_integration, allowed_paths: .github/workflows/release.yaml, ci/proj-compile-wheels.sh, pyproject.toml). PyPI 3.8.0 and nightly wheels lack riscv64; release.yaml already uses pypa/cibuildwheel@v4.3.5 on native per-architecture runners (ubuntu-22.04-arm precedent), and upstream maintainers welcome platform wheel PRs. Development must scope RISE index settings for missing PyPI riscv64 test wheels (numpy, pandas, shapely) and monitor native build duration for manylinux_2_39_riscv64 and musllinux_1_2_riscv64."
+}

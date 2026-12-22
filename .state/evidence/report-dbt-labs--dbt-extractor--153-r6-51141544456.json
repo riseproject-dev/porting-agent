@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "artifact": {
+      "artifact_id": 17584336500,
+      "run_id": "51141544456"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "5990663f76efc27708776da076f0185e26ddc631",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "5990663f76efc27708776da076f0185e26ddc631"
+      },
+      "series": {
+        "bytes": 6173,
+        "sha256": "04664cb8a0ce065690cff8fcd9a96523f72442ee2dd14c5c346aa93196c43306",
+        "text": "From d3460b7b157346a43b21038b4f6b4de9870c92e5 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 16:02:37 +0000\nSubject: [PATCH 1/3] Upgrade Python version in release workflow to 3.12\n\nubuntu-latest now runs Ubuntu 26.04, for which actions/python-versions\nno longer provides Python 3.9, causing actions/setup-python to fail in\nlinux-cross and the other Linux jobs. Upgrade env.python-version to\n3.12, which is available across ubuntu-latest, windows-latest (x64 and\nx86), and macos-latest. Cargo.toml enables pyo3's abi3-py39 feature, so\nbuilt wheels remain cp39-abi3.\n---\n .github/workflows/release.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 1f5dd4f..5866814 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -9,7 +9,7 @@ on:\n         default: \"false\"\n \n env:\n-  python-version: \"3.9\"\n+  python-version: \"3.12\"\n \n jobs:\n   macos:\n-- \n2.56.1\n\n\nFrom 32ac7ac8372e03aa10c33593a2ba84a143b17fa1 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 16:02:39 +0000\nSubject: [PATCH 2/3] Upgrade PyO3/maturin-action to v1.51.0 in release\n workflow\n\nUpdate all pinned PyO3/maturin-action references in\n.github/workflows/release.yml from v1.49.4 (86b9d133) to v1.51.0\n(e83996d1, current v1 tag).\n\nThe riscv64 short target alias (mapping riscv64 to\nriscv64gc-unknown-linux-gnu for manylinux) was added in\nPyO3/maturin-action#399 (v1.50.0) and is required so linux-cross can\nspecify riscv64 consistently with the other architecture aliases.\n---\n .github/workflows/release.yml | 14 +++++++-------\n 1 file changed, 7 insertions(+), 7 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 5866814..d4329ec 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -31,7 +31,7 @@ jobs:\n           default: true\n \n       - name: Build wheels - x86_64\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         # NOTE: This build step also generates the source distribution (sdist),\n         # so if it is removed we will need to generate that on another of the\n         # build steps.\n@@ -41,7 +41,7 @@ jobs:\n           args: --release --out dist --sdist\n \n       - name: Build wheels - universal2\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         with:\n           args: --release --target universal2-apple-darwin --out dist\n \n@@ -79,7 +79,7 @@ jobs:\n           default: true\n \n       - name: Build wheels\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         with:\n           target: ${{ matrix.target }}\n           args: --release --out dist\n@@ -111,7 +111,7 @@ jobs:\n           architecture: x64\n \n       - name: Build wheels\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         with:\n           target: ${{ matrix.target }}\n           manylinux: auto\n@@ -144,7 +144,7 @@ jobs:\n           python-version: ${{ env.python-version }}\n \n       - name: Build wheels\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         with:\n           target: ${{ matrix.target }}\n           manylinux: auto\n@@ -174,7 +174,7 @@ jobs:\n           architecture: x64\n \n       - name: Build wheels\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         with:\n           target: ${{ matrix.target }}\n           manylinux: musllinux_1_2\n@@ -205,7 +205,7 @@ jobs:\n             python-version: ${{ env.python-version }}\n \n       - name: Build wheels\n-        uses: PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 # PyO3/maturin-action@v1\n+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1\n         with:\n           target: ${{ matrix.platform.target }}\n           manylinux: musllinux_1_2\n-- \n2.56.1\n\n\nFrom 369bd9d15209e55a316d9a0bc7181e11a273bb55 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 16:02:42 +0000\nSubject: [PATCH 3/3] Add Linux riscv64 wheel build to release workflow\n\nAdd riscv64 to the linux-cross matrix in .github/workflows/release.yml\nso PyO3/maturin-action cross-compiles cp39-abi3-manylinux_2_31_riscv64\nwheels on ubuntu-latest using\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64.\n\nValidated by building the manylinux_2_31_riscv64 wheel via the release\nworkflow on a fork and running cargo test --locked plus wheel build and\nimport checks in a linux/riscv64 container.\n---\n .github/workflows/release.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex d4329ec..3513de8 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -133,7 +133,7 @@ jobs:\n     runs-on: ubuntu-latest\n     strategy:\n       matrix:\n-        target: [aarch64, armv7, s390x, ppc64le, ppc64]\n+        target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64]\n     steps:\n       - name: \"Chekout repo\"\n         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # actions/checkout@v4\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 21fd097b (Python 3.12 upgrade), 8700b5c7 (PyO3/maturin-action v1.51.0 upgrade), and e34ddaad (riscv64 linux-cross target) onto base_sha 322e4c59b2b7 on branch rewrite, wrapping commit 1 and adding concise validation context to commit 3.",
+          "evidence": "Verified exact tree SHA match for all 3 commits (0a5386f6, 4e71cee1, c3991bdd); series_digest 04664cb8a0ce065690cff8fcd9a96523f72442ee2dd14c5c346aa93196c43306; Round 1 and Round 2 reviewers returned OK on series.mbox.",
+          "lesson": "Upstream squash-merges PRs and does not require a single commit, so preserving the 3 logical upgrade-then-enablement commits keeps review clean.",
+          "outcome": "adopted",
+          "title": "Keep 3 logical non-debug commits without squashing"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the 3 non-debug commits of base_sha..expected_head on branch rewrite and polish commit messages",
+          "why": "Strip fork-only {debug} commits while preserving exact intermediate and final trees and matching dbt-labs/dbt-extractor commit conventions."
+        },
+        {
+          "what": "Draft the upstream PR title and description following .github/pull_request_template.md, CONTRIBUTING.md, and upstream-engagement guidelines",
+          "why": "Provide clear motivation, RISE context, exact CI runtime costs from fork release run 51103875450, transparent disclosure of excluded fork adjustments, and honest checklist answers."
+        }
+      ],
+      "contribution_id": "dbt-labs--dbt-extractor/153",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "d7736aaae10eee2c97904e61ad2b258b3aeabb1b562e1baf1666c98da888e73e",
+      "open_items": [
+        "Human submitter must sign/confirm the dbt Labs CLA before merging upstream."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md lines 27 and 33 called the Ubuntu 24.04 linux/riscv64 container check 'Native', though the container runs under QEMU user-mode emulation.",
+            "resolution": "Replaced with 'linux/riscv64 container verification' and 'linux/riscv64 container build/tests'; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Misleading 'Native linux/riscv64' verification wording in PR text"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 32 appended '*(for the human submitting this PR)*' to the CLA checkbox, leaking internal handoff phrasing.",
+            "resolution": "Removed the parenthetical so the unchecked CLA item matches .github/pull_request_template.md verbatim; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Internal handoff note appended to CLA checklist item"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer could not verify release.yml run 51103875450 and linux-cross job durations from history.json alone.",
+            "resolution": "Provided the GitHub Actions API jobs JSON for run 51103875450 to Round 2 reviewer, who independently confirmed all 6 durations and run status.",
+            "round": 1,
+            "severity": "P2",
+            "status": "withdrawn",
+            "title": "Release run 51103875450 timings not present in local history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 said existing build/publish jobs 'are unchanged' even though items 1-2 update env.python-version and PyO3/maturin-action.",
+            "resolution": "Changed 'are unchanged' to 'are otherwise unchanged'; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Minor 'are unchanged' wording imprecision in Summary of changes"
+          }
+        ],
+        "round_digests": [
+          "04664cb8a0ce065690cff8fcd9a96523f72442ee2dd14c5c346aa93196c43306",
+          "04664cb8a0ce065690cff8fcd9a96523f72442ee2dd14c5c346aa93196c43306"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh reviewers (series integrity/tree equivalence, commit conventions, PR text/template compliance): series.mbox passed cleanly, while text.md had 2 P1 and 2 P2 findings. After editing text.md and supplying the GitHub Actions API JSON for run 51103875450, Round 2 ran 2 fresh reviewers who both returned OK with zero findings.",
+        "text_digest": "552ffdc06907240f123cb01476be068dfe557af70efdb2c80424933b297879c2"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for dbt-labs/dbt-extractor from approved head 5990663f76ef on base 322e4c59b2b7: cherry-picked the 3 non-debug commits onto branch rewrite with wrapped commit messages, wrote the PR title and description matching .github/pull_request_template.md, and passed a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of every rewrite commit against approved non-debug commits",
+          "evidence": "git rev-parse ^{tree} matched for rewrite~2 (0a5386f6), rewrite~1 (4e71cee1), and rewrite (c3991bdd).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork release.yml run 51103875450 job statuses and durations via GitHub Actions API",
+          "evidence": "linux-cross (riscv64) succeeded in 60s vs 73s-89s for other linux-cross targets on head 5990663f76ef.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop on series.mbox and PR text",
+          "evidence": "Round 1 (3 reviewers) found 2 P1 and 2 P2 issues in text.md; all were addressed and Round 2 (2 fresh reviewers) returned OK with zero findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "dbt-labs--dbt-extractor/153@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141544456"
+    }
+  },
+  "digests": {
+    "report": "776e86028b2a56c721c10953b07533bc66aebf6b37dd48d46e096890f84fbc5b"
+  },
+  "evidence_id": "report-dbt-labs--dbt-extractor--153-r6-51141544456",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for dbt-labs/dbt-extractor from approved head 5990663f76ef on base 322e4c59b2b7: cherry-picked the 3 non-debug commits onto branch rewrite with wrapped commit messages, wrote the PR title and description matching .github/pull_request_template.md, and passed a 2-round independent review loop."
+}

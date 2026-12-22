@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "artifact": {
+      "artifact_id": 17584430618,
+      "run_id": "51141550561"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "7d3a6f54f5976d33687340a90a35d2785e8e156d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "7d3a6f54f5976d33687340a90a35d2785e8e156d"
+      },
+      "series": {
+        "bytes": 2439,
+        "sha256": "5ef2b025a2551d5880b6d0680b60886b47aa7c92f2c685dbe86a3fb2c6190e17",
+        "text": "From d730acecd80dfea0797debedf0a40222b6ca40e0 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 15:43:29 +0000\nSubject: [PATCH] Add riscv64 Linux wheel build for\n delta-kernel-rust-sharing-wrapper\n\nPyPI currently ships no linux/riscv64 wheel for\ndelta-kernel-rust-sharing-wrapper, forcing delta-sharing users on riscv64\nto build the Rust extension from source.\n\nAdd a native ubuntu-24.04-riscv matrix row (using RISC-V GitHub Runners [1])\nand matching build step to build the cp310-abi3 manylinux riscv64 wheel\nusing uv and maturin, matching the existing Ubuntu runner steps and merging\ninto the all-wheels artifact. The row sets python-version: \"3.12\" and still\nproduces a cp310-abi3 wheel because Cargo.toml enables pyo3's abi3-py310\nfeature.\n\nTested by running build-kernel-wheels.yml on ubuntu-24.04-riscv in fork CI\n(confirming wheel-ubuntu-24.04-riscv-riscv64 builds and merges into\nall-wheels) and by smoke-testing wheel installation and import on riscv64.\n\n[1]: https://ci.riseproject.dev/\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\n---\n .github/workflows/build-kernel-wheels.yml | 11 +++++++++++\n 1 file changed, 11 insertions(+)\n\ndiff --git a/.github/workflows/build-kernel-wheels.yml b/.github/workflows/build-kernel-wheels.yml\nindex 3ece579..ef8d4d3 100644\n--- a/.github/workflows/build-kernel-wheels.yml\n+++ b/.github/workflows/build-kernel-wheels.yml\n@@ -30,6 +30,10 @@ jobs:\n             arch: arm64\n           - os: windows-latest\n             arch: arm64\n+        include:\n+          - os: ubuntu-24.04-riscv\n+            python-version: \"3.12\"\n+            arch: riscv64\n \n     steps:\n       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2\n@@ -89,6 +93,13 @@ jobs:\n           uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release\n         shell: bash\n \n+      - name: Build wheel (riscv64 Linux Ubuntu 24.04)\n+        if: matrix.os == 'ubuntu-24.04-riscv'\n+        run: |\n+          cd python\n+          uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release\n+        shell: bash\n+\n       - name: Upload wheels\n         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2\n         with:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 9561151848bd1e7a20b0dd185d284d67d13ba918, cherry-picked non-debug commit 2cc9cbc0c633cef12fc76ca46252ba33a7891450 (dropping {debug} commit 7d3a6f54f5976d33687340a90a35d2785e8e156d), removed the [CI] bracket prefix from the commit subject (keeping [CI] in the PR title), expanded the commit body with motivation/testing and RISC-V GitHub Runners [1] reference, and drafted the PR body.",
+          "evidence": "Tree hash 727f9450691c25dc95c0a2c1a096859bc12e6d54 matches 2cc9cbc0c633^{tree} identically; Round 2 of 3-reviewer loop returned OK / OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Omitting [CI] from commit subjects avoids git am stripping while matching build-kernel-wheels.yml history; stating the exact GitHub App org permission and QEMU baseline improves upstream PR clarity.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-pick with reworded commit message and upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug commit on base_sha (branch rewrite) and drafted the upstream PR title and description.",
+          "why": "Prepare an upstream-ready single commit and PR text conforming to delta-io/delta-sharing conventions, CONTRIBUTING.md, and upstream engagement guidelines without modifying any code."
+        },
+        {
+          "what": "Ran 2 rounds of 3-reviewer review loop on series.mbox and text.md, addressing all Round 1 P1/P2 findings in Round 2.",
+          "why": "Independently verify commit conventions, attribution, PR description accuracy, tree fidelity, and security/maintainer expectations before delivery."
+        }
+      ],
+      "contribution_id": "delta-io--delta-sharing/158",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "09c18784c605b99f3edad1660c6775b85f17e3edd7d24074e66d9318b36bf9df",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 commit body described only what the diff adds, omitting why riscv64 wheels are needed, why python-version 3.12 emits cp310-abi3, and how it was tested.",
+            "resolution": "Expanded commit body with motivation, abi3-py310 note, and fork CI + riscv64 import testing summary; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Commit body omitted motivation and testing summary"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "PR body line 17 repeated a bare URL and described self-hosted runner registration at repository scope rather than the exact organization permission.",
+            "resolution": "Replaced bare URL with inline Markdown links, clarified runner is self-hosted (not GitHub-hosted), named org permission Self-hosted runners: read and write, and noted 24h queue cancellation; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Bare URL and imprecise GitHub App permission wording in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "PR body stated QEMU is roughly 10-15x slower without naming native x86_64 as the baseline.",
+            "resolution": "Updated wording to 'roughly 10-15x slower than native x86_64'; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Ambiguous baseline for QEMU slowdown in PR body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit body explains abi3-py310 compatibility for python-version 3.12 but does not explicitly mention Ubuntu 24.04 preinstalled Python 3.12.",
+            "resolution": "Optional P2 note deferred; commit body is clear and concise and meets all project commit conventions.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit body could note why Python 3.12 is used instead of 3.10"
+          }
+        ],
+        "round_digests": [
+          "0796ee09702d2599b1726b1a28a3eba116e26b877290aa14e299800ddfb444d6",
+          "5ef2b025a2551d5880b6d0680b60886b47aa7c92f2c685dbe86a3fb2c6190e17"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Completed 2 rounds of 3-reviewer review (commit conventions/attribution, PR text/upstream engagement, and tree fidelity/security/reviewer expectations). Fixed both Round 1 P1 findings and 1 P2 finding; Round 2 passed with 0 P0, 0 P1, and 1 optional P2 note deferred.",
+        "text_digest": "54bd22935dc147aa90fa901f95fa64576732d73cbe46837301973e76a50a7270"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared single-commit upstream submission for delta-io/delta-sharing by cherry-picking non-debug commit 2cc9cbc0c633 onto base_sha 9561151848bd (dropping fork-only {debug} commit 7d3a6f54f597), rewording the commit message to remove the git-am-stripped [CI] prefix and include motivation/testing, drafting the upstream PR title and body, and completing 2 review-loop rounds with zero P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity against approved non-debug commit 2cc9cbc0c633cef12fc76ca46252ba33a7891450",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == 727f9450691c25dc95c0a2c1a096859bc12e6d54 == 2cc9cbc0c633^{tree}",
+          "result": "passed"
+        },
+        {
+          "check": "Checked fork CI run 51099491034 job durations and artifacts via github-authenticated",
+          "evidence": "build (ubuntu-24.04-riscv, 3.12, riscv64) took 47m3s (vs 3m48s ubuntu-24.04 x86_64, 5m53s windows-latest); wheel-ubuntu-24.04-riscv-riscv64 merged into all-wheels.",
+          "result": "passed"
+        },
+        {
+          "check": "Checked delta-io/.github and fork checkout for PR templates",
+          "evidence": "delta-io/.github returned 404; find fork confirmed no PULL_REQUEST_TEMPLATE files exist.",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop Round 1 and Round 2 (3 fresh reviewers each)",
+          "evidence": "Round 1 (0796ee09...): 2 P1 + 1 P2 fixed; Round 2 (5ef2b025...): 0 P0, 0 P1, 1 optional P2 deferred.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "delta-io--delta-sharing/158@g0.r5.rerun1:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141550561"
+    }
+  },
+  "digests": {
+    "report": "b8bdc17296d872bdd7e23aa89cd152c50e8baaa4edf5e2dab6132e78fa215242"
+  },
+  "evidence_id": "report-delta-io--delta-sharing--158-r5-51141550561",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared single-commit upstream submission for delta-io/delta-sharing by cherry-picking non-debug commit 2cc9cbc0c633 onto base_sha 9561151848bd (dropping fork-only {debug} commit 7d3a6f54f597), rewording the commit message to remove the git-am-stripped [CI] prefix and include motivation/testing, drafting the upstream PR title and body, and completing 2 review-loop rounds with zero P0/P1 findings."
+}

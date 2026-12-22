@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "uqfoundation--multiprocess/674@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/uqfoundation/multiprocess\n\n### Packages\n\nmultiprocess\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 45 (multiprocess 0.70.19). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- CPython wheels are pure (`py39-none-any` to `py314-none-any`), so riscv64 CPython users are already covered. The only arch-specific wheels are PyPy ones (`pp39`, `pp310`, `pp311`, manylinux_2_28 x86_64 only). Confirm there is anything left to do before choosing anything other than park.\n- No GitHub Actions at all: CI is `.travis.yml`, and wheels are uploaded without any workflow in the repo.\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "0fa41cb31c8dfcfd35ff5d47c2aebaa46db5b2563c95e2ffb534ec630680631a",
-      "id": 7192964289,
-      "number": 674,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/674"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "PyPI `0.70.19` already ships pure-Python CPython wheels (`py39-none-any` to `py314-none-any`) that install and run on `linux/riscv64` without compilation.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584586452
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "uqfoundation--multiprocess",
@@ -103,7 +87,7 @@
     "number": 674,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/674"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4d5abc14cccf309771d148c8b3d42405b5cca7f3",

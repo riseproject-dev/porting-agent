@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "approved_head": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb",
+    "artifact": {
+      "artifact_id": 17583953339,
+      "expires_at": "2027-01-21T19:09:49Z",
+      "run_id": "51141528854"
+    },
+    "base_sha": "e39f8f550e3f8f130d6f62a3cc2a46609f160b1d",
+    "body": "### Why\n\nPython now officially supports Linux `riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt wheels on PyPI, users installing `cronexpr` on Linux `riscv64` fall back to building from source, which is slower and requires a C/C++ compiler, CMake, and Ninja.\n\n`cronexpr` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) as a dependency-free native package whose build requirements (`scikit-build-core`, `pybind11`, `cmake`, and `ninja`) are already available for `riscv64` on PyPI. We do not know of a specific end-user request for `cronexpr` on `riscv64` yet; this change is part of the broader RISE effort to make Python packages install smoothly on Linux `riscv64`.\n\n### Summary of changes\n\n- Add `ubuntu-24.04-riscv` ([RISE RISC-V GitHub Runners](https://ci.riseproject.dev/)) to `build_wheels.strategy.matrix.os` in `.github/workflows/deploy.yaml`, matching the existing native-runner-per-platform matrix. The existing `upload_pypi` job downloads all `cibw-*` artifacts, so `riscv64` wheels are published automatically on release.\n- Upgrade `pypa/cibuildwheel` from `v2.20.0` to `v4.3.5` for Linux `riscv64` wheel support (pinned to `v4.3.5` rather than `v4.4.0` because `v4.4.0` requires pip 26.2+ on non-x86_64/ARM64 runners, while Ubuntu 24.04 ships system pip 24.0). Note that upgrading from cibuildwheel `v2.20.0` to `v4.3.5` updates the default wheel target set across platforms (adding CPython 3.14 and free-threaded builds, and dropping EOL CPython 3.8/3.9, 32-bit Linux `i686`, PyPy, and `manylinux2014` defaults).\n- Set `CIBW_ENVIRONMENT: \"CMAKE_POLICY_VERSION_MINIMUM=3.5 CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON\"` so `supertinycron` configures cleanly under CMake 4+ and `pybind11` uses CMake's `FindPython` instead of the deprecated `FindPythonLibsNew.cmake` (which otherwise fails on Windows `cp314t-win32`).\n\n### What this requires and alternatives\n\n- **Runner GitHub App**: `ubuntu-24.04-riscv` is a third-party runner on real RISC-V hardware provided by the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) service; it is not GitHub-hosted. To run the `ubuntu-24.04-riscv` job on this repository, install the RISE RISC-V Runners GitHub App following the [setup instructions](https://ci.riseproject.dev/). On a personal-account repository, GitHub requires **Administration: read and write** permission for the app (whereas on an organization account it asks only for **Self-hosted runners: read and write**). Until the app is installed, jobs on `ubuntu-24.04-riscv` stay queued and are cancelled after 24 hours.\n- **Alternative (QEMU on GitHub-hosted runner)**: If you prefer not to install a third-party GitHub App (especially in a release workflow or with Administration permission on a personal repository), `riscv64` wheels can instead be built under QEMU (`docker/setup-qemu-action` with `CIBW_ARCHS_LINUX: auto riscv64`) on the existing GitHub-hosted `ubuntu-latest` runner. That avoids third-party infrastructure, at the cost of roughly 10-15x slower builds under emulation and no native execution. Happy to switch to QEMU if you prefer.\n- **Build time**: In fork CI ([run 51101061869](https://github.com/riseproject-upstreaming/CodyRay--pycronexpr/actions/runs/51101061869)), [Build wheels on ubuntu-24.04-riscv](https://github.com/riseproject-upstreaming/CodyRay--pycronexpr/actions/runs/51101061869/job/157796045897) took ~30 minutes, compared to ~4 minutes for [ubuntu-latest](https://github.com/riseproject-upstreaming/CodyRay--pycronexpr/actions/runs/51101061869/job/157796046510) and ~10 minutes for [windows-latest](https://github.com/riseproject-upstreaming/CodyRay--pycronexpr/actions/runs/51101061869/job/157796046589).\n\n### Validation\n\n- **Fork CI** ([run 51101061869](https://github.com/riseproject-upstreaming/CodyRay--pycronexpr/actions/runs/51101061869)): `Build wheels on ubuntu-24.04-riscv`, `Build wheels on ubuntu-latest`, `Build wheels on windows-latest`, and `Build source distribution` all passed. On the development fork, a temporary `{debug}` commit (not included in this PR) disabled `macos-13` and `macos-14` because those runners were cancelled as unsupported on the fork.\n- **Local `linux/riscv64` verification**: Built `cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl` in a `linux/riscv64` Ubuntu 24.04 container with `CMAKE_POLICY_VERSION_MINIMUM=3.5` and `CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON` and verified `cronexpr` import, `next_fire`, `prev_fire`, and invalid-expression `ValueError` handling.",
+    "candidate_tree": "33b14e319f0654a3343a61f79546a965e457a308",
+    "clean_tree": "c635c4634ee6a47c77c4593f802786bccb18bd4f",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds\n\nAdd `ubuntu-24.04-riscv` (RISC-V GitHub Runners [1]) to the\n`build_wheels` runner matrix in `.github/workflows/deploy.yaml`,\nupgrade `pypa/cibuildwheel` from `v2.20.0` to `v4.3.5` for Linux\n`riscv64` wheel support (compatible with Ubuntu 24.04 system pip 24.0\non `ubuntu-24.04-riscv`), and set `CMAKE_POLICY_VERSION_MINIMUM=3.5`\nand `CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON` via `CIBW_ENVIRONMENT` for\nCMake 4+ and Windows free-threaded Python compatibility.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "c635c4634ee6a47c77c4593f802786bccb18bd4f"
+      }
+    ],
+    "head": "64146cf65b43169cbae5ccdfb535f3cf86e90464",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "360b0d759b5621b8fa3017f88a47496f30c267418c46f36d46dfded11da163c3",
+    "text_digest": "25b17fd168a547cac7dde47cbb8032cde78afa6f8e4f0477d1d3734f100e1ffc",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "360b0d759b5621b8fa3017f88a47496f30c267418c46f36d46dfded11da163c3"
+  },
+  "evidence_id": "submission-rewrite-codyray--pycronexpr--139-r5-51141528854",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

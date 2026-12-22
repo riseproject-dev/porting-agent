@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cohere-ai--melody/128",
+  "data": {
+    "artifact": {
+      "artifact_id": 17582574284,
+      "run_id": "51141521583"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a"
+      },
+      "series": {
+        "bytes": 1274,
+        "sha256": "47df61463f4deb1280637645555bce355412e91f60fad299a920b769dcff7025",
+        "text": "From 6ff5ea5a4f03b327e07680f9df16e53d55d13efb Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 14:56:13 +0000\nSubject: [PATCH] ci: add riscv64 Linux wheel builds\n\nAdd riscv64 to the shared ubuntu-22.04 Linux wheel build matrix in\n.github/workflows/python-build-wheels.yml so PyO3/maturin-action@v1\ncross-compiles manylinux riscv64 wheels and uraimo/run-on-arch-action@v2\ntests them with pytest before release.\n\nTested by building cohere_melody-0.16.4-cp312-cp312-manylinux_2_34_riscv64.whl\nin an Ubuntu 24.04 linux/riscv64 container and running\n`pytest --ignore=tests/templating/jinja/python` (122 passed).\n---\n .github/workflows/python-build-wheels.yml | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/.github/workflows/python-build-wheels.yml b/.github/workflows/python-build-wheels.yml\nindex 00ab27f..80aa044 100644\n--- a/.github/workflows/python-build-wheels.yml\n+++ b/.github/workflows/python-build-wheels.yml\n@@ -61,6 +61,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-22.04\n             target: ppc64le\n+          - runner: ubuntu-22.04\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@v4\n         with:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 87d5b3245193b7088fdb958df681f904feb96d7e, cherry-picked 38bf2f0bcd3c506d6be8908770d2d0bb30196356, refined its commit body to include container test evidence while keeping the exact tree 00224890350e5158e174e195d4b0dd285ac4e719, and wrote the 4-section PR description.",
+          "evidence": "git rev-parse rewrite^{tree} == 38bf2f0^{tree} (00224890350e5158e174e195d4b0dd285ac4e719); series.mbox sha256 47df61463f4deb1280637645555bce355412e91f60fad299a920b769dcff7025; Round 2 review loop returned 3/3 OK.",
+          "lesson": "PR testing claims must strictly match recorded evidence in history.json and avoid internal fork phrasing.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch and draft template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the non-debug commit of base_sha..expected_head on branch rewrite in ./fork",
+          "why": "Drop fork-only {debug} commit 1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a while keeping the tree byte-identical to approved non-debug commit 38bf2f0bcd3c506d6be8908770d2d0bb30196356 and following cohere-ai/melody commit conventions."
+        },
+        {
+          "what": "Author upstream PR title and description following .github/pull_request_template.md, .github/workflows/lint-pr.yml, reviewer expectations, and upstream engagement guidance",
+          "why": "Provide maintainers with clear motivation, RISE links, honest demand/cost/alternative disclosure, and accurate testing evidence."
+        },
+        {
+          "what": "Run independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Verify tree invariance, commit rules, template compliance, and factual accuracy before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "cohere-ai--melody/128",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "b94a827218ddecad1c7400e2360adbe94fdec67ab570b4f874036ca8756ee2f7",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 30 claimed python CI, python jinja CI, and golang bindings ci passed on the fork PR, whereas history.json and task.json only record .github/workflows/rust-ci.yml (run 51089226295).",
+            "resolution": "Updated text.md line 30 to cite only .github/workflows/rust-ci.yml (rust CI); Round 2 reviewers verified and closed the P0.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Unsupported CI pass claims for workflows absent from history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 30 claimed python-build-wheels.yml was disabled on the fork because its release job requires write permissions, which is not recorded in history.json and exposes internal fork details.",
+            "resolution": "Rephrased text.md line 30 to state accurately that python-build-wheels.yml triggers only on workflow_run/workflow_dispatch against an existing release tag and can be exercised upstream via workflow_dispatch.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unsupported causal claim about fork disabling of python-build-wheels.yml"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 listed x86 alongside armv7l when describing published PyPI wheels, mixing workflow matrix names with PyPI wheel tags (i686 and armv7l).",
+            "resolution": "Changed x86 to i686 on text.md line 17 so all six published PyPI Linux wheel architecture names are consistent.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Inconsistent PyPI wheel architecture naming (x86 mixed with armv7l)"
+          }
+        ],
+        "round_digests": [
+          "47df61463f4deb1280637645555bce355412e91f60fad299a920b769dcff7025",
+          "47df61463f4deb1280637645555bce355412e91f60fad299a920b769dcff7025"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers on series.mbox (47df61463f4d) and text.md; series.mbox passed cleanly (0 findings) while text.md had 1 P0, 1 P1, and 2 P2 notes. All findings were fixed in text.md, and Round 2 with 3 fresh reviewers returned 3/3 OK, confirming every finding resolved and closing the P0.",
+        "text_digest": "953614ee64a8c04b03658541eafb112b9981824210403a4c8cfb58cc396b0000"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for cohere-ai/melody: cherry-picked the single non-debug commit (38bf2f0bcd3c506d6be8908770d2d0bb30196356) onto base_sha on branch rewrite (dropping {debug} commit 1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a), drafted the Conventional Commit PR title and pull_request_template.md body, and passed a 2-round, 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit 38bf2f0",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == 38bf2f0^{tree} == 00224890350e5158e174e195d4b0dd285ac4e719; riscv64 branch untouched at 1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and PR template/hygiene checks",
+          "evidence": "1 commit (<=1), Conventional Commit prefix ci:, 34 chars (<=72), lowercase, no trailing period, all 4 template headings present, no U+2014, no people @-mentions, no AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1 and Round 2)",
+          "evidence": "Round 1 raised 1 P0, 1 P1, 2 P2 on text.md (0 on series.mbox); all fixed in text.md; Round 2 returned 3/3 OK with all Round 1 findings confirmed resolved and closed.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cohere-ai--melody/128@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141521583"
+    }
+  },
+  "digests": {
+    "report": "7dd129e27acc1f1913d7911c37de1187cfc5d03288d295dbcafe3386a1ab55f4"
+  },
+  "evidence_id": "report-cohere-ai--melody--128-r5-51141521583",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for cohere-ai/melody: cherry-picked the single non-debug commit (38bf2f0bcd3c506d6be8908770d2d0bb30196356) onto base_sha on branch rewrite (dropping {debug} commit 1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a), drafted the Conventional Commit PR title and pull_request_template.md body, and passed a 2-round, 3-reviewer independent review loop cleanly."
+}

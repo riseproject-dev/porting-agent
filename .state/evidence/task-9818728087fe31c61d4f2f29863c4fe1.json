@@ -1,0 +1,146 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "data": {
+    "admission_class": "architecture_correctness",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml",
+      "CMakeLists.txt"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "25bd2afdeb3bf28a55c2dec9f30c00a801d29b0b",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-9818728087fe31c61d4f2f29863c4fe1",
+        "path": ".state/evidence/history-9818728087fe31c61d4f2f29863c4fe1.json",
+        "sha256": "6b642c4dbd482c2ec9c3d6f2b89161eac79497d1ac4f8eac44ff4b2f30bc00b3"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-glpk` is absent from the project-graph database, while its build/runtime backend `cmeel` and Debian's `glpk`/`libglpk40` (including `riscv64`) are present.\n\nExplicit omissions and comparison with the checkout:\n- `cmeel-glpk` has 0 nodes in the project graph, so the graph does not list reverse dependents of `cmeel-glpk`.\n- Checkout `pyproject.toml` and PyPI metadata confirm `cmeel-glpk` is a leaf `cmeel` package whose sole runtime dependency is `cmeel` and whose sole build-system requirement is `cmeel[build]`.\n- In the graph, `cmeel` 0.62.0's dependencies match `cmake-wheel/cmeel`'s `pyproject.toml` (`cmake`, `git-archive-all`, `packaging`, `wheel` for `[build]`; `tomli` for Python < 3.11; `argcomplete` for `[cli]`), and all have pure-Python or `riscv64` wheels on public PyPI.\n- The graph also confirms Debian Resolute builds `libglpk40` 5.0-2build1 for `riscv64`, corroborating that GNU GLPK 5.0's C code compiles cleanly on `riscv64` once autotools recognizes the host triplet."
+            },
+            "proposal": {
+              "admission_class": "architecture_correctness",
+              "allowed_paths": [
+                ".github/workflows/release.yml",
+                "CMakeLists.txt"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/release.yml` drives `cibuildwheel` across the OS matrix (`wheel` job) and needs `ubuntu-24.04-riscv` plus `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`. `CMakeLists.txt` drives `ExternalProject_Add(glpk ...)` and needs a riscv64-guarded `PATCH_COMMAND` to refresh GLPK 5.0's 2012 `config.guess` and `config.sub`.",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    "CMakeLists.txt"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`test-wheel` in `.github/workflows/release.yml` installs and tests each built wheel on its native runner; it needs `ubuntu-24.04-riscv` in `matrix.os` and `actions/setup-python@v7` with the RISE Python `mirror` input for `ubuntu-24.04-riscv`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` downloads all artifacts with `merge-multiple: true` and publishes `dist/cmeel_glpk*.{whl,tar.gz}` to GitHub Releases and PyPI via `pypa/gh-action-pypi-publish@release/v1`; adding `ubuntu-24.04-riscv` to `wheel` and `test-wheel` automatically includes the `riscv64` wheel in releases. `.cirrus.yml` is macOS-only.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `has-sitelib = false`, and `run-tests = false` with no architecture filters; `cmeel` automatically generates the `py3-none-manylinux_2_39_riscv64` wheel tag without metadata changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 6-line summary with badges and a link to GNU GLPK and does not list supported platforms or architectures; no other documentation files exist in the repository.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The repository contains no C/C++ source files of its own; `CMakeLists.txt` downloads GNU GLPK 5.0 and invokes its autotools `./configure`, which fails on `riscv64` due to GLPK 5.0's 2012 `config.guess`/`config.sub` unless patched in `CMakeLists.txt`.",
+                  "paths": [
+                    "CMakeLists.txt"
+                  ]
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-glpk--118-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-glpk--118-r0.json",
+            "sha256": "5dd824b30502bec5390df882f35edde4253b630794b16b173920f553afe1e511"
+          },
+          "summary": "Recommend develop (architecture_correctness) for cmake-wheel/cmeel-glpk touching CMakeLists.txt and .github/workflows/release.yml: cmeel-glpk 5.0 lacks riscv64 wheels on PyPI, all build/runtime/test dependencies are on public PyPI (including cmake manylinux_2_31_riscv64), GLPK 5.0's bundled 2012 config.guess/config.sub needs a riscv64-guarded PATCH_COMMAND in CMakeLists.txt, and release.yml needs ubuntu-24.04-riscv in wheel/test-wheel with CIBW_MANYLINUX_RISCV64_IMAGE and actions/setup-python@v7 mirror."
+        },
+        {
+          "evidence_id": "ci-1506165604-51074770796-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 51074770796 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-glpk\n\n### Packages\n\ncmeel-glpk\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-glpk.yml (cibuildwheel)\n- version analysed: 5.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "74fdcec746b7bfc7b271083cf228ef681a549a6c71b032aa611d5ea03e5b69b5",
+        "id": 6703733265,
+        "number": 118,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/118"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-glpk/118",
+    "dedupe_key": "cmake-wheel--cmeel-glpk/118@g0.r5:submission_rewrite",
+    "distributions": [
+      "cmeel-glpk"
+    ],
+    "expected_head": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmake-wheel--cmeel-glpk",
+    "fork_name": "cmake-wheel--cmeel-glpk",
+    "fork_repository_id": 1506165604,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-glpk--118-r0",
+      "ci-1506165604-51074770796-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 118,
+    "upstream": "cmake-wheel/cmeel-glpk",
+    "upstream_facing": false,
+    "upstream_repository_id": 724039664
+  },
+  "digests": {
+    "task_id": "9818728087fe31c61d4f2f29863c4fe15bac66f72b68644cabf5d836b65939d6"
+  },
+  "evidence_id": "task-9818728087fe31c61d4f2f29863c4fe1",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-glpk/118@g0.r5:submission_rewrite"
+}

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141769988",
+    "type": "result"
+  },
+  "contribution_id": "microsoft--playwright-python/666",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-microsoft--playwright-python--666-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Official Node.js `v26.15.1` (`nodejs.org/dist`) publishes no `linux-riscv64` binary for `scripts/build_driver.py` to bundle.",
+    "phase": "parked"
+  }
+}

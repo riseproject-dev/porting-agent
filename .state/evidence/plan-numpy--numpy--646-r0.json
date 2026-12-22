@@ -1,0 +1,956 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "numpy--numpy/646",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/cache/restore",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "c00fd09edf27d24e38c7ca523f71e198115bee93",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/cache/save",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/linux_riscv64.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "python3 -m venv venv && venv/bin/pip install -U pip",
+            "pypa/cibuildwheel (manylinux_2_39_riscv64)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/cache",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/linux_qemu.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "apt gcc-riscv64-linux-gnu/g++-riscv64-linux-gnu/gfortran-riscv64-linux-gnu",
+            "uv 0.13.5 inside riscv64/ubuntu:24.04"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "c00fd09edf27d24e38c7ca523f71e198115bee93",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI: Add wheel building and testing on Linux-riscv64 (#31488)",
+          "DOC/NEP: promote RISC-V to a Tier 3 platform in NEP 57 (#31522)",
+          "NEP: move Emscripten/Pyodide from Tier 3 to Tier 2 (#33474)",
+          "MAINT: Update cibuildwheel to v4.4.0",
+          "BUG: reduce into a temporary to avoid truncation (#33651)"
+        ],
+        "observations": "Nearly all commits (142/150) use a capitalized acronym prefix followed by a colon and space, with imperative mood and no trailing period (only 1/150 had a trailing period). Both lowercase (86) and uppercase (47) first words after the prefix are accepted. PRs are typically squash-merged with `(#NNNNN)` appended to the title; 45/150 commits include a body and 26/150 include `Signed-off-by:` (not required). Issue references (`gh-NNNNN` or `Closes #NNNNN`) go in the PR description or commit body.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "BUG:",
+            "MAINT:",
+            "ENH:",
+            "CI:",
+            "BLD:",
+            "DOC:",
+            "TST:",
+            "NEP:",
+            "PERF:",
+            "TYP:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "last 150 non-merge commits on main ending at 6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988"
+        },
+        "sources": [
+          {
+            "finding": "Documents capitalized acronym prefixes, blank line before body, and 72-character body wrap width.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/doc/source/dev/development_workflow.rst"
+          },
+          {
+            "finding": "Measured 150 recent non-merge commits on `main`: 142/150 use capitalized prefixes (`BUG:`, `MAINT:`, `TYP:`, `DOC:`, `ENH:`, `CI:`, `TST:`, `PERF:`), median title length 61 chars, p90 85 chars, max 135 chars; 1/150 ends with a period; 26/150 include `Signed-off-by:`.",
+            "url": "https://github.com/numpy/numpy/commits/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988"
+          }
+        ],
+        "title_lengths": {
+          "max": 135,
+          "median": 61,
+          "p90": 85
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "Points contributors to the NumPy developer guide, commit message conventions, `doc/C_STYLE_GUIDE`, and the `numpy-discussion` mailing list for feature enhancements and API changes.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/CONTRIBUTING.md"
+          },
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Short welcome guide emphasizing Code of Conduct compliance, opening PRs directly without requesting issue assignment, and responding to review feedback.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/CONTRIBUTING.rst"
+          },
+          {
+            "path": "doc/source/dev/development_workflow.rst",
+            "summary": "Full git and PR workflow including capitalized commit prefixes, 72-character line length guidance, CI skip commands, and `cibuildwheel` testing.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/doc/source/dev/development_workflow.rst"
+          }
+        ],
+        "instructions": [
+          "Start commit messages with a standard capitalized acronym prefix (`BUG:`, `MAINT:`, `ENH:`, `CI:`, `BLD:`, `DOC:`, `TST:`, `NEP:`, `PERF:`, `TYP:`).",
+          "Keep commit message body lines within 72 characters and explain motivation without requiring the reader to inspect the diff.",
+          "Submit proposals for new features, API changes, or NEP 57 Tier 2 platform promotions to the `numpy-discussion@python.org` mailing list.",
+          "Non-maintainers may have at most 2 non-draft PRs open for review at a time.",
+          "Follow the NumPy Code of Conduct (`https://numpy.org/code-of-conduct/`) and `doc/C_STYLE_GUIDE` for C code.",
+          "No CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "doc/source/dev/development_workflow.rst",
+          "doc/source/dev/governance/governance.rst",
+          "numpy/numpy-release/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Links to the developer guide and development workflow, specifies C style guide (`doc/C_STYLE_GUIDE`), and recommends submitting new feature proposals to the `numpy-discussion` mailing list.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Welcomes PRs directly without asking to be assigned issues, requires adherence to the NumPy Code of Conduct, and links to `https://www.numpy.org/devdocs/dev/index.html`.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Defines commit message prefixes (`BUG:`, `MAINT:`, `ENH:`, `CI:`, `BLD:`, `DOC:`, `TST:`, `NEP:`, etc.), 72-char wrap width, and CI skip tags (`[skip ci]`, `[skip actions]`, `[skip circle]`).",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/doc/source/dev/development_workflow.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "numpy/.github repository root"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` with three headings (`### PR summary`, `### First time contributor introduction`, `#### AI Disclosure`) and a note that non-maintainers may have at most 2 non-draft PRs open at a time.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "### PR summary\n<!-- Please take some time to make it easier for us to review your pull request (PR). Describe the PR using the questions below as guidance.\n- What problem does this PR solve? Link any relevant issues and PRs.\n- Why are you interested in working on this PR?\n- How does the proposed change help you?\nMake sure to review the guidelines for contributing code to NumPy (https://numpy.org/devdocs/dev/index.html#guidelines) and fill out the AI disclosure section below.\nPlease note that non-maintainers may only have 2 non-draft PRs open for review at a time. -->\n\n### First time contributor introduction\n<!-- If you are new to the NumPy contributor community, please introduce yourself and share how you use NumPy. -->\n\n#### AI Disclosure\n<!-- Disclosure section per https://numpy.org/devdocs/dev/ai_policy.html -->",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "### PR summary",
+              "### First time contributor introduction",
+              "#### AI Disclosure"
+            ],
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Pin all GitHub Actions to full 40-char commit SHAs with version comments.",
+          "Do not open release-wheel PRs to `numpy/numpy-release` before NEP 57 Tier 2 consensus is reached on `numpy-discussion@python.org`.",
+          "Keep `numpy/numpy-release` free of self-hosted runners and third-party PyPI indexes (`uv.lock` must resolve only from `https://pypi.org/simple`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/linux_riscv64.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects pinned action SHAs with version comments, clean fork guards (`if: github.repository == 'numpy/numpy'`), fast/stable CI runs with ccache, and clear alignment with NEP 57 platform tiers.",
+                "login": "rgommers",
+                "review_urls": [
+                  "https://github.com/numpy/numpy/pull/31488#issuecomment-4555878142",
+                  "https://github.com/numpy/numpy/pull/30995#pullrequestreview-3977200881"
+                ],
+                "role": "Steering Council member and CI/platform-tier reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "doc/neps/nep-0057-numpy-platform-support.rst",
+            "reviewers": [
+              {
+                "expectations": "Requires a `numpy-discussion@python.org` mailing list proposal and Steering Council consensus before promoting a platform from Tier 3 to Tier 2, plus named long-term contacts and a concrete plan for `numpy/numpy-release` without self-hosted runners.",
+                "login": "rgommers",
+                "review_urls": [
+                  "https://github.com/numpy/numpy/issues/30216#issuecomment-6961009384",
+                  "https://github.com/numpy/numpy/pull/31522"
+                ],
+                "role": "NEP 57 author and Steering Council member"
+              },
+              {
+                "expectations": "Merges NEP 57 updates once consensus is reached on the mailing list and CI is verified.",
+                "login": "charris",
+                "review_urls": [
+                  "https://github.com/numpy/numpy/pull/31522"
+                ],
+                "role": "Steering Council member and release manager"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent merged PRs on .github/workflows/linux_riscv64.yml, doc/neps/nep-0057-numpy-platform-support.rst, and numpy/numpy-release"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in root, `.github/`, or `docs/`; reviewers are identified from merged PRs and Steering Council governance.",
+            "url": "https://github.com/numpy/numpy/tree/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github"
+          },
+          {
+            "finding": "`@rgommers` reviewed and merged the native riscv64 CI workflow.",
+            "url": "https://github.com/numpy/numpy/pull/31488"
+          },
+          {
+            "finding": "`@andyfaff` and `@rgommers` review release wheel workflow changes and enforce NEP 57 Tier 2 policy.",
+            "url": "https://github.com/numpy/numpy-release/pull/46"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "numpy--numpy/646",
+    "dependency_graph": {
+      "assessment": "NumPy has zero PyPI runtime dependencies and 3,150 direct PyPI reverse dependencies in the project graph, making it a root package for the scientific Python ecosystem.\n\nCross-checking against `fork/pyproject.toml` and `numpy/numpy-release/pyproject.toml` confirms `dependencies = []` at runtime. Build and wheel-packaging dependencies (which the PyPI graph does not enumerate as runtime edges) are `meson-python>=0.21.1`, `Cython>=3.1.0`, `ninja`, and `scipy-openblas64==0.3.34.481.7` (or `0.3.34.481.5` in `numpy/numpy-release`); test dependencies (`test-c-extending`) are `pytest==9.1.1`, `pytest-xdist`, `pytest-timeout`, `tzdata`, `Cython`, `meson`, and `ninja`. Direct PyPI audit on 2026-12-22 confirmed that every one of those build and test dependencies has a compatible `manylinux_riscv64` or `py3-none-any` wheel on public PyPI (`scipy_openblas64-0.3.34.481.7-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl`, `ninja-1.13.2-py3-none-manylinux_2_31_riscv64.whl`, `cython-3.3.2-py3-none-any.whl`, `meson_python-0.22.1-py3-none-any.whl`). For `musllinux_1_2_riscv64`, public PyPI currently lacks a `scipy-openblas64` wheel (only `pypi.riseproject.dev` has older musllinux builds), whereas `manylinux_riscv64` has zero dependency blockers on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?pkg (COUNT(DISTINCT ?rev) AS ?directReverseDeps) (COUNT(DISTINCT ?dep) AS ?directRuntimeDeps) WHERE { BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/numpy> AS ?pkg) OPTIONAL { ?rev core:directlyDependsOn ?pkg . } OPTIONAL { ?pkg core:directlyDependsOn ?dep . } } GROUP BY ?pkg"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "pkg",
+            "directReverseDeps",
+            "directRuntimeDeps"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "directReverseDeps": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "3150"
+              },
+              "directRuntimeDeps": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "0"
+              },
+              "pkg": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/workflows/linux_riscv64.yml",
+        "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/tools/wheels/cibw_test_command.sh",
+        "https://github.com/numpy/numpy/issues/30216#issuecomment-6961009384",
+        "https://github.com/numpy/numpy-release/pull/46"
+      ],
+      "revision": "e2d00dcdaa9bed85cc90257a95d60b89009a467e",
+      "riscv64_status": "Yellow (Tier 3 with green native CI on `numpy/numpy`, but no official PyPI riscv64 wheels yet).\n\nThe 2026-09-30 report rated NumPy yellow as build-only CI with open PyPI wheel blockers. Live December 2026 verification confirms the Tier 3 status and lack of official PyPI wheels, but supersedes the report's CI finding: `linux_riscv64.yml` runs both native wheel builds and native `fast` tests via `cibuildwheel` 4.4.0 (`tools/wheels/cibw_test_command.sh`) and has been green across 221+ runs on `main` since 2026-10-07.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/e2d00dcdaa9bed85cc90257a95d60b89009a467e/project-reports/numpy.md",
+      "used_findings": {
+        "dependencies": "Used the dependency classification (OpenBLAS, Highway, PocketFFT, Meson, Ninja, Cython, cibuildwheel, pytest) and cross-checked each build/test dependency against live public PyPI JSON on 2026-12-22.",
+        "prior_work_and_blockers": "Used the upstream port timeline (`#10833` through `#31800`), the `numpy/numpy-release` supply-chain policy forbidding self-hosted runners, and open downstream test issues `#32376`/`#32461`, while correcting the outdated claims about `linux_riscv64.yml` lacking tests and `#30216` having zero comments.",
+        "support_status": "Used the report's governance overview (9-member Steering Council, consensus model, NumFOCUS), NEP 57 Tier 3 promotion (`#31522`), and the gap analysis comparing amd64/arm64 vs riscv64 (no NPYV RVV backend, Highway-only RVV for `loops_logical`, no libmvec on riscv64)."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "NumPy is the core Python numerical array library (C, C++, Cython, Python), built with Meson and meson-python.",
+      "Upstream `numpy/numpy` already runs green native riscv64 wheel build and test CI on `ubuntu-24.04-riscv` and lists RISC-V as Tier 3 in NEP 57.",
+      "Official PyPI wheels are built and published from a separate repository (`numpy/numpy-release`), not `numpy/numpy`, and currently omit riscv64.",
+      "Decision: park; PyPI wheel release requires a NEP 57 Tier 3 to Tier 2 mailing list proposal, Steering Council approval, and work in `numpy/numpy-release`.",
+      "Next: open the Tier 2 proposal on `numpy-discussion`, then revive `numpy/numpy-release#46` with QEMU or cross-compilation and action allowlist approval."
+    ],
+    "history": [
+      {
+        "decision": "Master tracking issue for official riscv64 manylinux PyPI wheels. Maintainers promoted RISC-V to Tier 3 in May 2026 after native CI landed; on 2026-11-17 `@rgommers` invited a Tier 3 to Tier 2 proposal noting `numpy/numpy-release` has no self-hosted runners so wheels would need cross-compilation.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/numpy/numpy/issues/30216#issuecomment-4430025143",
+          "https://github.com/numpy/numpy/issues/30216#issuecomment-6961009384"
+        ],
+        "reviewers": [
+          "`@rgommers`",
+          "`@andyfaff`"
+        ],
+        "url": "https://github.com/numpy/numpy/issues/30216"
+      },
+      {
+        "decision": "Merged 2026-05-27 by `@rgommers`: added `.github/workflows/linux_riscv64.yml` running native `cibuildwheel` builds and tests on RISE `ubuntu-24.04-riscv` runners with ccache.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/numpy/numpy/pull/31488#issuecomment-4555878142"
+        ],
+        "reviewers": [
+          "`@rgommers`",
+          "`@andyfaff`"
+        ],
+        "url": "https://github.com/numpy/numpy/pull/31488"
+      },
+      {
+        "decision": "Closed unmerged 2026-05-28: initial attempt by `@gounthar` to add riscv64 to `wheels.yml`; superseded by `#31488` using a dedicated `linux_riscv64.yml` workflow with ccache.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/numpy/numpy/pull/30995#pullrequestreview-3977200881",
+          "https://github.com/numpy/numpy/pull/30995#pullrequestreview-4136630439",
+          "https://github.com/numpy/numpy/pull/30995#pullrequestreview-4274565139"
+        ],
+        "reviewers": [
+          "`@rgommers`",
+          "`@andyfaff`"
+        ],
+        "url": "https://github.com/numpy/numpy/pull/30995"
+      },
+      {
+        "decision": "Merged 2026-05-30 by `@charris`: promoted RISC-V to Tier 3 in NEP 57 (`doc/neps/nep-0057-numpy-platform-support.rst`) following the May 2026 `numpy-discussion` mailing list thread.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/numpy/numpy/pull/31522#pullrequestreview-4388153665"
+        ],
+        "reviewers": [
+          "`@luhenry`",
+          "`@charris`"
+        ],
+        "url": "https://github.com/numpy/numpy/pull/31522"
+      },
+      {
+        "decision": "Opened 2026-05-03 by `@luhenry` to add `manylinux_riscv64` via QEMU to `numpy/numpy-release`; blocked on CI by the repository actions allowlist (`docker/setup-qemu-action` not allowed) and parked by `@rgommers` and `@andyfaff` pending a NEP 57 Tier 2 decision.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/numpy/numpy-release/pull/46#issuecomment-4375052802",
+          "https://github.com/numpy/numpy-release/pull/46#issuecomment-4434092653"
+        ],
+        "reviewers": [
+          "`@andyfaff`",
+          "`@rgommers`"
+        ],
+        "url": "https://github.com/numpy/numpy-release/pull/46"
+      },
+      {
+        "decision": "Merged 2026-05-30 (backported in `#31538`): switched RVV runtime detection from `AT_HWCAP` to `riscv_hwprobe` to avoid misdetecting RVV v0.7 as v1.0.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/numpy/numpy/pull/30338"
+        ],
+        "reviewers": [
+          "`@charris`"
+        ],
+        "url": "https://github.com/numpy/numpy/pull/30338"
+      },
+      {
+        "decision": "Draft PR by `@luhenry` (2026-10-26) to switch `linux_riscv64.yml` to RVV-enabled runners to exercise RVV SIMD code paths in CI.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/numpy/numpy/pull/33149"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Ralf Gommers (`@rgommers`)",
+        "role": "Steering Council member, NEP 57 author, primary reviewer for platform support tiers, CI, and `numpy/numpy-release`.",
+        "sources": [
+          "https://github.com/numpy/numpy/issues/30216#issuecomment-6961009384",
+          "https://github.com/numpy/numpy/pull/31488",
+          "https://github.com/numpy/numpy/pull/31522",
+          "https://github.com/numpy/numpy-release/pull/46#issuecomment-4434092653"
+        ]
+      },
+      {
+        "name": "Andrew Nelson (`@andyfaff`)",
+        "role": "Maintainer and release-infrastructure reviewer on `numpy/numpy-release` and `numpy/numpy` wheel CI.",
+        "sources": [
+          "https://github.com/numpy/numpy-release/pull/46#issuecomment-4375052802",
+          "https://github.com/numpy/numpy/issues/30216#issuecomment-4430209827"
+        ]
+      },
+      {
+        "name": "Charles Harris (`@charris`)",
+        "role": "Steering Council member and release manager for `numpy/numpy` and `numpy/numpy-release`.",
+        "sources": [
+          "https://github.com/numpy/numpy/pull/31522",
+          "https://github.com/numpy/numpy/pull/31753",
+          "https://github.com/numpy/numpy/releases/tag/v2.5.5"
+        ]
+      },
+      {
+        "name": "Nathan Goldbaum (`@ngoldbaum`)",
+        "role": "Steering Council member, free-threading and CI maintainer on `numpy/numpy` and `numpy/numpy-release`.",
+        "sources": [
+          "https://github.com/numpy/numpy/issues/32461#issuecomment-5484898472",
+          "https://github.com/numpy/numpy/pull/32466"
+        ]
+      },
+      {
+        "name": "Matti Picus (`@mattip`)",
+        "role": "Steering Council member, OpenBLAS / `scipy-openblas` wheel integration maintainer.",
+        "sources": [
+          "https://github.com/numpy/numpy/pull/30763",
+          "https://github.com/numpy/numpy-release/pull/70"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "NumPy builds with Meson via the `mesonpy` PEP 517 backend (`pyproject.toml`, `meson.build`, vendored Meson in `vendored-meson/meson/meson.py`) and requires Python `>=3.13` on `main`, `meson-python>=0.21.1`, `Cython>=3.1.0`, and `ninja`. Local development and QEMU CI use `spin build` and `spin test`. Wheel CI in `numpy/numpy` (`.github/workflows/wheels.yml`, `.github/workflows/linux_riscv64.yml`) and release wheel builds in `numpy/numpy-release` (`.github/workflows/wheels.yml`) run `pypa/cibuildwheel@v4.4.0`, installing `scipy-openblas64` in `tools/wheels/cibw_before_build.sh` and running `tools/wheels/cibw_test_command.sh` (which runs `numpy.test(label='fast', extra_argv=['-n=auto', '--durations=10'])` on `riscv64` and `label='full'` on other architectures). All build and `test-c-extending` dependencies for `manylinux_riscv64` (`scipy-openblas64==0.3.34.481.7`, `meson-python`, `Cython`, `ninja`, `pytest`, `pytest-xdist`, `pytest-timeout`, `tzdata`) are available as riscv64 or pure-Python wheels on public PyPI; `scipy-openblas64` has no `musllinux_1_2_riscv64` wheel on public PyPI.",
+      "build_systems": [
+        "meson",
+        "meson-python",
+        "ninja",
+        "cibuildwheel",
+        "spin"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via `https://pypi.org/pypi/numpy/json` on 2026-12-22: latest stable `2.5.5` has 66 files (manylinux/musllinux x86_64 and aarch64, macOS x86_64/arm64, Windows win32/win_amd64/win_arm64, sdist) and 0 riscv64 wheels; prerelease `2.6.0rc1` has 74 files (adding Android, iOS, Pyodide) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "numpy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/numpy/"
+        },
+        {
+          "evidence": "GitHub Releases on `numpy/numpy` (latest `v2.5.5`, 2026-11-15) publish release notes and source archives only; binary wheels are published to PyPI from `numpy/numpy-release`.",
+          "kind": "github_release",
+          "name": "numpy/numpy GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/numpy/numpy/releases/tag/v2.5.5"
+        },
+        {
+          "evidence": "Downstream community index built by `riseproject-dev/python-wheels` (`.github/workflows/build-numpy.yml`) publishes `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for numpy (78 wheel files indexed, including 2.5.5 noted in tracking issue).",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (pypi.riseproject.dev)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/numpy/"
+        },
+        {
+          "evidence": "Debian and Ubuntu (`python3-numpy`) ship native riscv64 `.deb` packages.",
+          "kind": "distribution_package",
+          "name": "Debian / Ubuntu python3-numpy",
+          "riscv64": "published",
+          "url": "https://tracker.debian.org/pkg/numpy"
+        }
+      ],
+      "riscv64_toolchain": "Supported on Linux riscv64 with GCC/G++ (`rv64gc` baseline; optional `RVV` dispatch target in `meson_cpu/riscv64/meson.build` using `-march=rv64gcv` and runtime detection via `riscv_hwprobe` with `getauxval(AT_HWCAP)` fallback in `numpy/_core/src/common/npy_cpu_features.c`). CPython 3.13-3.15 wheels build inside `quay.io/pypa/manylinux_2_39_riscv64` via `cibuildwheel` 4.4.0 on native `ubuntu-24.04-riscv` runners (`linux_riscv64.yml`) or via x86_64 GCC cross-compilers (`gcc-riscv64-linux-gnu`) with `riscv64/ubuntu:24.04` and QEMU binfmt (`linux_qemu.yml`). On `ubuntu-24.04-riscv`, `linux_riscv64.yml` creates a venv and upgrades pip before invoking `pypa/cibuildwheel@v4.4.0` because the runner's system pip 24.0 does not parse constraint hashes."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Draft and send the Tier 3 to Tier 2 proposal for `riscv64` to `numpy-discussion@python.org`, modeled on the recent Emscripten/Pyodide (`#33365`) and Android/iOS (`#33334`) Tier 2 proposals.",
+        "Decide with `@rgommers` and `@andyfaff` whether `numpy/numpy-release` will allowlist `docker/setup-qemu-action` for QEMU wheel builds on `ubuntu-24.04` (as in `numpy/numpy-release#46`) or use cross-compilation on `ubuntu-24.04`.",
+        "Once Tier 2 is approved, update NEP 57 in `numpy/numpy` and land the `manylinux_riscv64` matrix rows in `numpy/numpy-release` (targeting `cp313`, `cp314`, `cp315`, and assessing `cp314t`/`cp315t` under QEMU vs cross-compilation)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No `numpy/numpy` build changes are needed: `.github/workflows/linux_riscv64.yml` already builds `cp313-manylinux_riscv64` natively with `pypa/cibuildwheel@v4.4.0` and `tools/wheels/cibw_before_build.sh`, and `linux_qemu.yml` cross-compiles with `gcc-riscv64-linux-gnu`. Release wheel building lives in the separate `numpy/numpy-release` repository (`.github/workflows/wheels.yml`, `cibuildwheel.toml`).",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No `numpy/numpy` test changes are needed: `tools/wheels/cibw_test_command.sh` already runs `numpy.test(label='fast', extra_argv=['-n=auto', '--durations=10'])` natively on `riscv64` inside `linux_riscv64.yml`, with 221+ consecutive green runs on `main` since 2026-10-07.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Official PyPI releases are not triggered from `numpy/numpy`; they are built and published from `numpy/numpy-release` (`.github/workflows/wheels.yml`), where open PR `numpy/numpy-release#46` is parked pending NEP 57 Tier 2 approval and `docker/setup-qemu-action` allowlisting (or cross-compilation).",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`fork/pyproject.toml` already configures `manylinux-riscv64-image = \"manylinux_2_39\"` and pins `scipy-openblas64==0.3.34.481.7` (which has `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels on public PyPI). All `build` and `test-c-extending` dependencies resolve as riscv64 or pure-Python wheels from public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`doc/neps/nep-0057-numpy-platform-support.rst` currently lists RISC-V as Tier 3. Promoting it to Tier 2 requires a `numpy-discussion@python.org` mailing list proposal and Steering Council consensus before opening a NEP 57 update PR.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Core riscv64 architecture support, `meson_cpu/riscv64/meson.build`, and `riscv_hwprobe`-based RVV detection in `numpy/_core/src/common/npy_cpu_features.c` are already upstream and passing CI. Full NPYV RVV SIMD kernels (`#26200`) and Zfh float16 (`#30144`) are optional future optimizations, not wheel-release blockers.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the right decision because a patch to `numpy/numpy` cannot advance official PyPI riscv64 wheel publication at this stage:\n\n- **Main repository support is already complete for Tier 3:** `numpy/numpy` already runs native `cp313-manylinux_riscv64` wheel building and testing on `ubuntu-24.04-riscv` in `.github/workflows/linux_riscv64.yml` (221+ consecutive green runs on `main` since 2026-10-07, verified through 2026-12-21), runs QEMU cross-compile tests in `.github/workflows/linux_qemu.yml`, sets `manylinux-riscv64-image = \"manylinux_2_39\"` in `pyproject.toml`, pins `scipy-openblas64==0.3.34.481.7` (which publishes `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels on public PyPI), and lists RISC-V as Tier 3 in NEP 57 (`doc/neps/nep-0057-numpy-platform-support.rst`).\n- **Official releases live in a separate repository:** PyPI wheels and sdists for `numpy` (`2.5.5` stable, `2.6.0rc1` prerelease) are built and published exclusively by `numpy/numpy-release`, which is outside this task's fork (`riseproject-upstreaming/numpy--numpy`).\n- **Governance gate must be cleared first:** Under NEP 57 and explicit maintainer reviews by `@rgommers` (`#30216`, 2026-11-17) and `@andyfaff` (`numpy/numpy-release#46`), adding PyPI wheels requires promoting RISC-V from Tier 3 to Tier 2 via a `numpy-discussion@python.org` mailing list proposal and Steering Council consensus (following the recent Tier 2 precedent of Android/iOS `#33334` and Emscripten/Pyodide `#33365`/`#33474`).\n- **Release-repo constraints:** `numpy/numpy-release` disallows self-hosted runners for supply-chain security and requires all dependencies to resolve from `https://pypi.org/simple` with hashes in `uv.lock` (all `manylinux_riscv64` build and test dependencies already satisfy this on public PyPI). Existing open PR `numpy/numpy-release#46` (QEMU-based `manylinux_riscv64` on `ubuntu-24.04`) also requires org-level allowlisting of `docker/setup-qemu-action` (or a cross-compilation approach) once Tier 2 is approved.",
+      "required_changes": [
+        "Post a NEP 57 Tier 3 to Tier 2 proposal for `riscv64` on `numpy-discussion@python.org` (referencing `#30216`, the 221+ green native runs, public-PyPI availability of all `manylinux_riscv64` build/test dependencies, and named long-term contacts).",
+        "Obtain Steering Council consensus and merge a NEP 57 update PR moving RISC-V from Tier 3 to Tier 2 in `doc/neps/nep-0057-numpy-platform-support.rst`.",
+        "In `numpy/numpy-release`, authorize `docker/setup-qemu-action@*` (or adopt cross-compilation on `ubuntu-24.04`) and revive/update `numpy/numpy-release#46` to add `manylinux_riscv64` to `.github/workflows/wheels.yml` and `cibuildwheel.toml`."
+      ],
+      "why": [
+        "Official PyPI wheels are built and published from `numpy/numpy-release`, not `numpy/numpy`, and require a NEP 57 Tier 3 to Tier 2 promotion first.",
+        "`numpy/numpy` already has green native riscv64 wheel build and test CI (`.github/workflows/linux_riscv64.yml`), QEMU CI (`linux_qemu.yml`), and Tier 3 status in NEP 57.",
+        "`@rgommers` stated in `#30216` that promoting riscv64 to Tier 2 requires a mailing list proposal on `numpy-discussion` and cross-compilation or QEMU in `numpy/numpy-release`, which disallows self-hosted runners.",
+        "An open release PR (`numpy/numpy-release#46`) is already parked pending that Tier 2 decision and org-level authorization of `docker/setup-qemu-action` in `numpy/numpy-release`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked RISE project blog posts referenced in #30216 and sw-ecosystem report, plus Scientific Python blog references from numpy.org/news."
+        },
+        "findings": "RISE published blog updates covering the RISE RISC-V runners and NumPy's Tier 3 native CI milestone (which `@rgommers` read and cited positively in `#30216`). No NumPy or Scientific Python blog post announces official riscv64 PyPI wheels.",
+        "queries": [
+          "pi-web-access fetch_content https://riseproject.dev/2026/05/12/rise-risc-v-runners-six-weeks-in/",
+          "pi-web-access web_search \"numpy\" \"riscv64\" blog OR announcement 2026"
+        ],
+        "sources": [
+          {
+            "finding": "RISE blog post by Ludovic Henry (referenced by `@rgommers` in `#30216`) summarizing the RISE RISC-V GitHub Runners service and highlighting NumPy's native riscv64 CI integration.",
+            "url": "https://riseproject.dev/2026/05/12/rise-risc-v-runners-six-weeks-in/"
+          },
+          {
+            "finding": "Links to the Scientific Python blog (`blog.scientific-python.org/numpy/`); no NumPy blog post announcing riscv64 PyPI wheels.",
+            "url": "https://numpy.org/news/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all riscv64 and wheel workflows in numpy/numpy and numpy/numpy-release, git history of linux_riscv64.yml, and recent GitHub Actions runs on both repositories."
+        },
+        "findings": "Native riscv64 CI in `numpy/numpy` (`linux_riscv64.yml`) is healthy and runs both wheel building and the `fast` test suite natively via `cibuildwheel` 4.4.0 (contradicting the 2026-09-30 ecosystem report that claimed it lacked tests). Every wheel workflow in both `numpy/numpy` and `numpy/numpy-release` is guarded by `if: github.repository == 'numpy/...'`. In `numpy/numpy-release`, x86_64 and aarch64 Linux wheels use GitHub-hosted native runners (`ubuntu-24.04`, `ubuntu-24.04-arm`), Android and Pyodide cross-compile on `ubuntu-24.04`, and self-hosted runners are disallowed.",
+        "queries": [
+          "local checkout read: fork/.github/workflows/linux_riscv64.yml, linux_qemu.yml, wheels.yml, tools/wheels/cibw_before_build.sh, cibw_test_command.sh",
+          "git -C fork log -n 10 --oneline -- .github/workflows/linux_riscv64.yml",
+          "github-authenticated actions_list list_workflow_runs numpy/numpy linux_riscv64.yml (branch=main) and linux_qemu.yml",
+          "github-authenticated actions_list list_workflow_runs numpy/numpy-release wheels.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Runs on `ubuntu-24.04-riscv` (guarded by `if: github.repository == 'numpy/numpy'`), uses `pypa/cibuildwheel@v4.4.0` with `CIBW_BUILD: cp313-manylinux_riscv64`, ccache, and a venv pip upgrade; executes `cibw_before_build.sh` and `cibw_test_command.sh` (running `numpy.test(label='fast', extra_argv=['-n=auto', '--durations=10'])`) natively.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/workflows/linux_riscv64.yml"
+          },
+          {
+            "finding": "Recent `linux_riscv64.yml` runs on `main` (runs 50824931907, 50721727774, 50585243658, 50502474296, 50501492554 on 2026-12-19 to 2026-12-21) all concluded `success` (~30-35 min each).",
+            "url": "https://github.com/numpy/numpy/actions/runs/50824931907"
+          },
+          {
+            "finding": "Runs on `ubuntu-24.04` with `continue-on-error: true`, cross-compiles with `gcc-riscv64-linux-gnu` (`-Dallow-noblas=true`) and runs a filtered test subset inside `riscv64/ubuntu:24.04` via QEMU binfmt; guarded by `if: github.repository == 'numpy/numpy' || github.event_name == 'workflow_dispatch'`.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/.github/workflows/linux_qemu.yml"
+          },
+          {
+            "finding": "`numpy/numpy-release` `.github/workflows/wheels.yml` runs cleanly on `main` and scheduled runs, building wheels across `ubuntu-24.04`, `ubuntu-24.04-arm`, macOS, Windows, Android, iOS, and Pyodide for `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` using `uv.lock` and `pypa/cibuildwheel@v4.4.0`.",
+            "url": "https://github.com/numpy/numpy-release/actions/runs/50684187454"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read NEP 57 platform support policy in full, NumPy contributing and commit-message guidelines, governance documentation, and numpy-release README and CONTRIBUTING docs."
+        },
+        "findings": "NEP 57 is the authoritative policy governing official PyPI wheel publication for NumPy. It places RISC-V in Tier 3 today and mandates a `numpy-discussion` mailing list proposal plus Steering Council consensus before promoting any platform to Tier 2 (which enables PyPI wheel release). `numpy/numpy-release` enforces strict supply-chain rules: `uv.lock` with hashes from `https://pypi.org/simple` only (no third-party indexes), 4-day release cooldown, and GitHub-hosted runners only.",
+        "highlights": [
+          "NEP 57 lists RISC-V as Tier 3 (regular CI on RISE runners, no PyPI wheels) and mandates a `numpy-discussion` mailing list proposal plus Steering Council consensus for Tier 2.",
+          "`numpy/numpy-release` requires all build/test packages to resolve from `https://pypi.org/simple` with hashes in `uv.lock` and a 4-day cooldown, with no self-hosted runners."
+        ],
+        "queries": [
+          "local checkout read: fork/doc/neps/nep-0057-numpy-platform-support.rst, CONTRIBUTING.rst, .github/CONTRIBUTING.md, doc/source/dev/development_workflow.rst, doc/source/dev/governance/governance.rst",
+          "github-authenticated get_file_contents numpy/numpy-release README.md and CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "NEP 57 defines platform Tiers 1-3: RISC-V is currently Tier 3 (regular CI on RISE-provided self-hosted runners, no PyPI wheels, contacts Ludovic Henry and Bruno Verachten). Moving to Tier 2 (releasing PyPI wheels) explicitly requires mailing list discussion on `numpy-discussion`, Steering Council consensus, publicly visible GitHub CI, adequate testing, and trusted publishing.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/doc/neps/nep-0057-numpy-platform-support.rst"
+          },
+          {
+            "finding": "Documents standard commit message prefixes (`BUG:`, `MAINT:`, `ENH:`, `CI:`, `BLD:`, `DOC:`, `TST:`, `NEP:`, etc.) and 72-char line wrap guidance.",
+            "url": "https://github.com/numpy/numpy/blob/6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988/doc/source/dev/development_workflow.rst"
+          },
+          {
+            "finding": "Documents strict supply-chain rules for `numpy/numpy-release`: all build/test dependencies are locked with hashes in `uv.lock` with a 4-day cooldown (`--exclude-newer \"4 days\"`), all packages must come from `https://pypi.org/simple` only, and CI does not run for contributors without commit access.",
+            "url": "https://github.com/numpy/numpy-release/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Located and read the full project-reports/numpy.md report (51,447 bytes, commit e2d00dcdaa9bed85cc90257a95d60b89009a467e, dated 2026-09-30) and cross-checked its findings against live upstream sources as of 2026-12-22."
+        },
+        "findings": "The `sw-ecosystem` report (`project-reports/numpy.md`, revision `e2d00dcdaa9bed85cc90257a95d60b89009a467e`, 2026-09-30) accurately documents NumPy's governance, NEP 57 Tier 3 status, SIMD/RVV architecture, and the `numpy/numpy-release` supply-chain blocker. Several details are superseded or contradicted by live December 2026 evidence: (1) `linux_riscv64.yml` DOES run native tests via `cibuildwheel` (`tools/wheels/cibw_test_command.sh`, `label='fast'`, 221 green runs since 2026-10-07), whereas the report erroneously claimed it had no test step; (2) `#30216` has 27 active comments (not 0), including `@rgommers`'s 2026-11-17 invitation for a Tier 2 proposal; (3) `pyproject.toml` now requires `Python>=3.13`, `meson-python>=0.21.1`, `Cython>=3.1.0`, and `scipy-openblas64==0.3.34.481.7` (with `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels on public PyPI); (4) `linux_riscv64.yml` now uses `pypa/cibuildwheel@v4.4.0` and builds `cp313` (not `cp312` on `v4.2.1`).",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/numpy.md",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem path:project-reports/numpy.md"
+        ],
+        "sources": [
+          {
+            "finding": "Rates NumPy yellow (Tier 3, no official PyPI wheels, native CI on RISE runners, no NPYV RVV backend, Highway-only RVV for `loops_logical`, open `#32376`/`#32461` downstream test failures, supply-chain constraint in `numpy/numpy-release`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/e2d00dcdaa9bed85cc90257a95d60b89009a467e/project-reports/numpy.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the May 2026 numpy-discussion thread proposing RISC-V for Tier 3 and searched the numpy-discussion archives for any subsequent Tier 2 proposal for RISC-V."
+        },
+        "findings": "The `numpy-discussion@python.org` mailing list hosted the May 2026 Tier 3 proposal for RISC-V, which resulted in `#31522`. No Tier 3 to Tier 2 proposal thread for RISC-V has been posted yet; posting that thread is the explicit governance prerequisite noted by `@rgommers` in `#30216`.",
+        "queries": [
+          "pi-web-access fetch_content https://mail.python.org/archives/list/numpy-discussion@python.org/thread/EYRL2GRK7JT73ULUGK2KN7DETMDYG4HN/",
+          "pi-web-access web_search site:mail.python.org/archives/list/numpy-discussion@python.org riscv OR riscv64 OR \"Tier 2\""
+        ],
+        "sources": [
+          {
+            "finding": "On 2026-05-12 `@rgommers` proposed adding RISC-V as a Tier 3 platform in NEP 57, noting RISE's interest in future PyPI wheels (`#30216`) but stating it was too early then and should start at Tier 3.",
+            "url": "https://mail.python.org/archives/list/numpy-discussion@python.org/thread/EYRL2GRK7JT73ULUGK2KN7DETMDYG4HN/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all review comments and discussion threads on numpy/numpy#30216, #30995, #31488, #31522 and numpy/numpy-release#45, #46."
+        },
+        "findings": "Maintainers (`@rgommers`, `@andyfaff`, `@charris`, `@ngoldbaum`) are supportive of riscv64 and already installed the RISE RISC-V Runners app on `numpy/numpy` and promoted RISC-V to Tier 3. However, they enforce two firm constraints for official PyPI wheels: (1) a NEP 57 Tier 3 to Tier 2 proposal must be discussed on `numpy-discussion` and approved before adding wheels to `numpy/numpy-release`, and (2) `numpy/numpy-release` does not allow self-hosted runners or third-party package indexes for supply-chain security, so release wheels must build on GitHub-hosted runners (via QEMU or cross-compilation) and resolve all dependencies from `https://pypi.org/simple`.",
+        "highlights": [
+          "`@rgommers` (2026-11-17 in `#30216`) invited a Tier 3 to Tier 2 proposal for riscv64 now that native CI is stable, noting release wheels must not rely on self-hosted runners in `numpy/numpy-release`.",
+          "`@andyfaff` and `@rgommers` parked `numpy/numpy-release#46` and closed `numpy/numpy-release#45` because PyPI wheel additions require NEP 57 mailing-list approval first.",
+          "`numpy/numpy-release` restricts third-party GitHub Actions via an allowlist that currently blocks `docker/setup-qemu-action` (`numpy/numpy-release#46`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews numpy/numpy#30995, #31488, #31522",
+          "github-authenticated pull_request_read get_comments/get_reviews numpy/numpy-release#46, #45",
+          "github-authenticated issue_read get_comments numpy/numpy#30216"
+        ],
+        "sources": [
+          {
+            "finding": "`@rgommers` (2026-11-17): notes multiple Tier 3 to Tier 2 proposals (PyPy, iOS, Android, WASM), asks if native riscv64 CI is stable, and states a riscv64 Tier 2 proposal will need cross-compilation because `numpy/numpy-release` has no self-hosted runners, adding it should be manageable if there are no blockers.",
+            "url": "https://github.com/numpy/numpy/issues/30216#issuecomment-6961009384"
+          },
+          {
+            "finding": "`@andyfaff` (2026-05-04): states that making wheels for PyPI corresponds to NEP 57 Tier 2 and requires discussing it on the mailing list first.",
+            "url": "https://github.com/numpy/numpy-release/pull/46#issuecomment-4375052802"
+          },
+          {
+            "finding": "`@rgommers` (2026-05-12): parks `numpy/numpy-release#46` until Tier 3 CI is stable and Tier 2 is revisited.",
+            "url": "https://github.com/numpy/numpy-release/pull/46#issuecomment-4434092653"
+          },
+          {
+            "finding": "`@rgommers` (2026-04-28): rejects direct wheel PRs to `numpy/numpy-release` that bypass NEP 57 discussion on `numpy/numpy` and `numpy-discussion`.",
+            "url": "https://github.com/numpy/numpy-release/pull/45#issuecomment-4333491215"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read numpy/numpy-release workflows, cibuildwheel.toml, pyproject.toml, CONTRIBUTING.md, all 20 issues, recent 50 PRs including open PR #46, and audited PyPI and RISE index wheel availability."
+        },
+        "findings": "All official NumPy PyPI releases are built and published from `numpy/numpy-release`, not `numpy/numpy`. Every build and test dependency needed for `manylinux_riscv64` wheels is now available on public PyPI (including `scipy-openblas64==0.3.34.481.5`/`.7` and `ninja==1.13.2`), so `numpy/numpy-release` would not need any third-party package index for `manylinux_riscv64`. However, `numpy/numpy-release` is outside this task's repository scope, already has open PR `numpy/numpy-release#46` parked on NEP 57 Tier 2 approval, disallows self-hosted runners, and must allowlist `docker/setup-qemu-action` (or use cross-compilation) to build riscv64 wheels on `ubuntu-24.04`.",
+        "queries": [
+          "github-authenticated get_file_contents numpy/numpy-release /, .github/workflows/wheels.yml, cibuildwheel.toml, pyproject.toml, README.md, CONTRIBUTING.md",
+          "github-authenticated list_issues and list_pull_requests numpy/numpy-release",
+          "github-authenticated pull_request_read get/get_diff/get_comments numpy/numpy-release#46",
+          "PyPI JSON audit for numpy, scipy-openblas64, scipy-openblas32, meson-python, cython, ninja, pytest, pytest-xdist, pytest-timeout, tzdata, hypothesis"
+        ],
+        "sources": [
+          {
+            "finding": "Builds and publishes all official NumPy PyPI wheels and sdist via `pypa/cibuildwheel@v4.4.0` and `pypa/gh-action-pypi-publish@v1.14.3` (OIDC trusted publishing) on `workflow_dispatch` (`testpypi`/`pypi`) and twice-weekly nightlies. Matrix builds `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` on `ubuntu-24.04`, `ubuntu-24.04-arm`, macOS, Windows, Android, iOS, and Pyodide; guarded by `if: github.repository == 'numpy/numpy-release'`.",
+            "url": "https://github.com/numpy/numpy-release/blob/main/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Open PR by `@luhenry` (`CI: Enable release on manylinux_riscv64`, opened 2026-05-03): adds `[ubuntu-latest, manylinux_riscv64, \"\"]` using `docker/setup-qemu-action`, which failed CI because `docker/setup-qemu-action@*` is not in the `numpy/numpy-release` allowed-actions list; parked by `@rgommers` pending Tier 2 promotion.",
+            "url": "https://github.com/numpy/numpy-release/pull/46"
+          },
+          {
+            "finding": "Configures `manylinux-x86_64-image = \"manylinux_2_28\"`, `manylinux-aarch64-image = \"manylinux_2_28\"`, `musllinux-x86_64-image = \"musllinux_1_2\"`, `musllinux-aarch64-image = \"musllinux_1_2\"` (no `manylinux-riscv64-image` yet, though cibuildwheel 4.4.0 defaults to `manylinux_2_39`), and uses `tools/wheels/cibw_before_build.sh`, `cibw_before_test.sh`, and `cibw_test_command.sh`.",
+            "url": "https://github.com/numpy/numpy-release/blob/main/cibuildwheel.toml"
+          },
+          {
+            "finding": "Latest stable release `numpy==2.5.5` ships 66 files with 0 riscv64 wheels; prerelease `2.6.0rc1` ships 74 files with 0 riscv64 wheels. All build/test dependencies for `manylinux_riscv64` (`scipy-openblas64==0.3.34.481.5` and `0.3.34.481.7`, `meson-python`, `cython`, `ninja`, `pytest`, `pytest-xdist`, `pytest-timeout`, `tzdata`, `hypothesis`) have riscv64 or `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/numpy/json"
+          },
+          {
+            "finding": "Downstream RISE wheel builder builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on `ubuntu-24.04-riscv` for `pypi.riseproject.dev` (using `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` only because public PyPI lacks `musllinux_1_2_riscv64` wheels for `scipy-openblas64`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-numpy.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description in task.json and history.json (4 conversation items, 0 plans, 0 prior timeline entries) and verified 0 additional comments on riseproject-dev/porting-agent#646."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#646` (generation 0, revision 0, no prior plans or worker attempts) requests planning for `numpy/numpy` (`numpy` distribution) with explicit authority guidance from `@luhenry` to plan against `numpy/numpy-release` and NumPy's NEP 57 tier policy. There are no comments beyond the initial issue description and automated project-board events.",
+        "queries": [
+          "history.json conversation items for riseproject-dev/porting-agent#646",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#646"
+        ],
+        "sources": [
+          {
+            "finding": "Authority description by `@luhenry` notes numpy 2.5.5 has no riscv64 wheel on PyPI (while RISE index has 2.5.5), `numpy/numpy` already runs `.github/workflows/linux_riscv64.yml` on `ubuntu-24.04-riscv` and `linux_qemu.yml`, releases come from `numpy/numpy-release` (instructing to plan against that repo and its tier policy), and cites `#30216` where `@rgommers` (2026-11-17) noted riscv64 needs a Tier 3 to Tier 2 proposal and cross-compiled release wheels.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/646"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in numpy/numpy for riscv/riscv64/rv64/rvv (6 issues returned), read all 27 comments of master wheel-tracking issue #30216, read open riscv test-failure issues #32461 and #32376, and read Tier 2 precedent #33365."
+        },
+        "findings": "Upstream issue `#30216` is the active tracking issue for official riscv64 PyPI wheels. Earlier blockers (scipy-openblas64 riscv64 wheels, native riscv64 CI stability) are resolved on `main`, and `@rgommers` explicitly indicated on 2026-11-17 that the next step is a Tier 3 to Tier 2 proposal addressing how `numpy/numpy-release` will build wheels without self-hosted runners. Two open test-failure issues (`#32376`, `#32461`) concern downstream EasyBuild/conda-forge builds and emulated tests rather than blocking `linux_riscv64.yml`.",
+        "queries": [
+          "github-authenticated search_issues repo:numpy/numpy query:'riscv64 riscv rv64 rvv'",
+          "github-authenticated issue_read get + get_comments numpy/numpy#30216",
+          "github-authenticated issue_read get + get_comments numpy/numpy#32461",
+          "github-authenticated issue_read get numpy/numpy#32376",
+          "github-authenticated issue_read get numpy/numpy#33365"
+        ],
+        "sources": [
+          {
+            "finding": "Open master tracking issue for riscv64 manylinux PyPI wheels (27 comments). On 2026-05-12 `@rgommers` proposed Tier 3 first; on 2026-11-17 `@rgommers` invited a Tier 3 to Tier 2 proposal noting `numpy/numpy-release` has no self-hosted runners so release wheels would need cross-compilation; on 2026-11-18 `@gounthar` reported 221 green native runs on `main` since 2026-10-07 with no known blockers.",
+            "url": "https://github.com/numpy/numpy/issues/30216"
+          },
+          {
+            "finding": "Open issue by `@h-vetinari` reporting 76 test failures (`test_unary_spurious_fpexception`, `Test_RISCV_Features`, and emulated deadlock test timeouts) in conda-forge's cross-compiled/emulated riscv64 build; `@ngoldbaum` addressed the slow-hardware deadlock timeout in `#32466`.",
+            "url": "https://github.com/numpy/numpy/issues/32461"
+          },
+          {
+            "finding": "Open issue by `@bedroge` reporting `test_unary_spurious_fpexception` and `test_floor_division_errors` failures on NumPy 2.4.5 in EasyBuild on riscv64.",
+            "url": "https://github.com/numpy/numpy/issues/32376"
+          },
+          {
+            "finding": "Open enhancement issue for full RISC-V Vector 1.0 SIMD support (separate from wheel release).",
+            "url": "https://github.com/numpy/numpy/issues/26200"
+          },
+          {
+            "finding": "Closed Tier 3 to Tier 2 promotion issue for Emscripten/Pyodide (merged via `#33474` on 2026-11-27), showing the exact supplementary-information and mailing-list process used for Tier 2 promotions under NEP 57.",
+            "url": "https://github.com/numpy/numpy/issues/33365"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in numpy/numpy for riscv64/riscv/rv64/rvv (77 total results, top 50 inspected) and read full metadata, comments, and reviews for the key CI, Tier 3, and RVV PRs."
+        },
+        "findings": "Upstream `numpy/numpy` has already merged the core riscv64 enablement, RVV runtime detection (`#30338`), scipy-openblas64 riscv64 update (`#30763`), native `linux_riscv64.yml` wheel build and test workflow (`#31488`), test fixes (`#31753`, `#32466`), and NEP 57 Tier 3 promotion (`#31522`). Open PRs in `numpy/numpy` are optional enhancements (`#33149` RVV runner, `#30144` Zfh float16, `#30988` hwcap test cleanup) rather than PyPI wheel-release prerequisites.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:numpy/numpy query:'riscv64 OR riscv OR rv64 OR rvv'",
+          "github-authenticated pull_request_read get/get_comments/get_reviews numpy/numpy#31488",
+          "github-authenticated pull_request_read get/get_comments/get_reviews numpy/numpy#30995",
+          "github-authenticated pull_request_read get/get_reviews numpy/numpy#31522",
+          "github-authenticated pull_request_read get numpy/numpy#31753",
+          "github-authenticated pull_request_read get/get_comments numpy/numpy#33149"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-05-27 by `@rgommers` (author `@luhenry`): added `.github/workflows/linux_riscv64.yml` building and testing `manylinux_riscv64` wheels natively on `ubuntu-24.04-riscv` with ccache (~22 min hot, ~36 min cold).",
+            "url": "https://github.com/numpy/numpy/pull/31488"
+          },
+          {
+            "finding": "Closed unmerged 2026-05-28 (author `@gounthar`): earlier attempt to add riscv64 to `wheels.yml`; superseded by `#31488` after review by `@rgommers` and `@andyfaff`.",
+            "url": "https://github.com/numpy/numpy/pull/30995"
+          },
+          {
+            "finding": "Merged 2026-05-30 by `@charris` (author `@rgommers`, reviewed by `@luhenry`): formally promoted RISC-V to Tier 3 in NEP 57 with `@luhenry` and `@gounthar` listed as contacts.",
+            "url": "https://github.com/numpy/numpy/pull/31522"
+          },
+          {
+            "finding": "Merged 2026-06-29 by `@charris`: fixed failing riscv64 tests.",
+            "url": "https://github.com/numpy/numpy/pull/31753"
+          },
+          {
+            "finding": "Open draft PR by `@luhenry` (2026-10-26): switch `linux_riscv64.yml` to RVV-enabled runners to exercise SIMD acceleration in CI.",
+            "url": "https://github.com/numpy/numpy/pull/33149"
+          },
+          {
+            "finding": "Merged 2026-05-30 (backported in `#31538`): fixed RVV v0.7 vs v1.0 runtime detection using `riscv_hwprobe`.",
+            "url": "https://github.com/numpy/numpy/pull/30338"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked numpy.org news page and searched numpy.org for riscv, riscv64, and NEP 57 announcements."
+        },
+        "findings": "NumPy's official website (`numpy.org`) publishes NEP 57 documenting RISC-V as Tier 3 and release announcements on `numpy.org/news/`, with no riscv64 PyPI wheel announcement.",
+        "queries": [
+          "pi-web-access fetch_content https://numpy.org/news/",
+          "pi-web-access web_search site:numpy.org riscv OR riscv64 OR \"NEP 57\""
+        ],
+        "sources": [
+          {
+            "finding": "Lists NumPy 2.5.0 (2026-06-21), 2.4.0 (2025-12-20), and fellowship announcements; no riscv64 wheel release announcement yet.",
+            "url": "https://numpy.org/news/"
+          },
+          {
+            "finding": "Published NEP 57 page matching `doc/neps/nep-0057-numpy-platform-support.rst`, documenting RISC-V as Tier 3.",
+            "url": "https://numpy.org/neps/nep-0057-numpy-platform-support.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "NumPy (`numpy/numpy`) already has mature upstream riscv64 support in its main repository: native `cp313-manylinux_riscv64` wheel building and testing runs on `ubuntu-24.04-riscv` in `.github/workflows/linux_riscv64.yml` (221 consecutive green runs on `main` since 2026-10-07, verified through 2026-12-21), QEMU cross-compile testing runs in `.github/workflows/linux_qemu.yml`, `pyproject.toml` configures `manylinux_2_39` for riscv64 and pins `scipy-openblas64==0.3.34.481.7` (which ships `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels on public PyPI), and NEP 57 (`doc/neps/nep-0057-numpy-platform-support.rst`) lists RISC-V as a Tier 3 platform.\n\nHowever, official PyPI wheels for `numpy` (latest stable `2.5.5`, prerelease `2.6.0rc1`) are not built in `numpy/numpy`: they are built and published exclusively by the separate `numpy/numpy-release` repository, which currently ships no riscv64 wheels. Under NEP 57 and maintainer guidance from `@rgommers` and `@andyfaff` in `#30216` and `numpy/numpy-release#46`, adding PyPI riscv64 wheels requires a formal Tier 3 to Tier 2 proposal discussed on the `numpy-discussion@python.org` mailing list with Steering Council consensus. In addition, `numpy/numpy-release` forbids self-hosted runners for supply-chain security reasons and currently blocks `docker/setup-qemu-action` via its repository actions allowlist (blocking the already-open `numpy/numpy-release#46`). Because no bounded code patch to `numpy/numpy` can advance official PyPI wheel publication before that governance decision and release-repository work, this contribution is parked.",
+    "tracking_issue_description_digest": "6169a57c0832b383564b439cfc12c7d8a3f08985bd927d9d720e7f74bf5852bf"
+  },
+  "digests": {
+    "artifact": "sha256:5e916c4f88ad49009d767f32feec0f57658fd9f61d991f43fe4b6316fe699bf0"
+  },
+  "evidence_id": "plan-numpy--numpy--646-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking numpy/numpy (#646): numpy/numpy already has green native riscv64 wheel build and test CI (.github/workflows/linux_riscv64.yml on ubuntu-24.04-riscv, 221+ consecutive green runs since 2026-10-07), QEMU CI (linux_qemu.yml), manylinux_2_39 config in pyproject.toml, and NEP 57 Tier 3 status. Official PyPI wheels are built and published exclusively from the separate numpy/numpy-release repository, where open PR numpy/numpy-release#46 is parked awaiting a NEP 57 Tier 3 to Tier 2 mailing list proposal on numpy-discussion@python.org, Steering Council consensus, and a GitHub-hosted build path (QEMU with docker/setup-qemu-action allowlisted, or cross-compilation) since numpy/numpy-release disallows self-hosted runners."
+}

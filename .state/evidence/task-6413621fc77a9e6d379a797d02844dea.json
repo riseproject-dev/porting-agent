@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "redis--hiredis-py/213",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/REUSABLE-wheeler.yaml"
+    ],
+    "base_ref": "master",
+    "base_sha": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6413621fc77a9e6d379a797d02844dea",
+        "path": ".state/evidence/history-6413621fc77a9e6d379a797d02844dea.json",
+        "sha256": "0b88e6982c2501c2ad3549c5c35e845eea71d95c83a8a91411c3808b7c441d8b"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`hiredis` has zero runtime dependencies and 13 direct reverse dependents in PackageGraph (including `redis`, `litellm`, `matrix-synapse`, and `open-webui`), with no `riscv64` wheels in `3.5.0`. PackageGraph matches `setup.py` on runtime dependencies (none); the only version delta is `requiresPython`, which was `>=3.9` in `3.5.0` and was bumped to `>=3.10` on `master` in PR `#267`. Build dependencies (`setuptools`, `wheel`) are not modeled as runtime edges in PackageGraph and were audited directly against PyPI (`py3-none-any.whl`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/REUSABLE-wheeler.yaml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/REUSABLE-wheeler.yaml` defines `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x` on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1`. Appending `riscv64` to `CIBW_ARCHS_LINUX` builds both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+                  "paths": [
+                    ".github/workflows/REUSABLE-wheeler.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/integration.yaml` runs only on `ubuntu-latest` (x86_64), `windows-latest`, `macos-latest`, and `windows-11-arm`, and does not test Linux `aarch64`, `ppc64le`, or `s390x`. `REUSABLE-wheeler.yaml` sets no `CIBW_TEST_COMMAND`. Following the project's Linux architecture precedent, no test workflow file requires modification.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/pypi-publish.yaml` calls `REUSABLE-wheeler.yaml`, downloads all artifacts with `merge-multiple: true`, and publishes `./dist` to PyPI via OIDC Trusted Publishing (`pypa/gh-action-pypi-publish`). `.github/workflows/wheelbuild-labeled.yaml` likewise delegates directly to `REUSABLE-wheeler.yaml`. Neither caller requires changes because `riscv64` wheels are uploaded inside the existing `ubuntu-latest-wheels` artifact.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `setup.cfg`, and `MANIFEST.in` contain no architecture lists, platform filters, or `cibuildwheel` tables (there is no `pyproject.toml`). Packaging metadata requires no changes for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` has no supported-architecture matrix, and `CHANGELOG.md` has been superseded by GitHub Releases (`release-drafter`) since `v2.2.1`. No documentation files require modification.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All C sources in `src/` (`hiredis.c`, `pack.c`, `reader.c` and headers) and the vendored `vendor/hiredis` v1.5.0 C99 library are architecture-independent with no assembly, intrinsics, or CPU-specific `#if` guards, as confirmed by source inspection, Alpine Linux `py3-hiredis` `3.5.0-r0` on `riscv64`, and RISE `3.4.2` `riscv64` wheel builds.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-redis--hiredis-py--213-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-redis--hiredis-py--213-r0.json",
+            "sha256": "0df680396c8db0784bcefe5db88c86ca5d81616b14b8360cc57aa46726da3bac"
+          },
+          "summary": "Planned a develop (configuration_integration) contribution for redis/hiredis-py: PyPI 3.5.0 ships Linux wheels for x86_64, aarch64, ppc64le, and s390x but omits riscv64, while .github/workflows/REUSABLE-wheeler.yaml already uses docker/setup-qemu-action@v3 (platforms: all) and pypa/cibuildwheel@v4.2.1 on ubuntu-latest with pure-Python build dependencies. Appending riscv64 to CIBW_ARCHS_LINUX in .github/workflows/REUSABLE-wheeler.yaml builds manylinux and musllinux riscv64 wheels and feeds directly into the existing ubuntu-latest-wheels artifact and OIDC PyPI publish job."
+        }
+      ],
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/redis/hiredis-py\n\n### Packages\n\nhiredis\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 73 (hiredis 3.5.0). The RISE index has riscv64 wheels up to 3.4.2.\n\n- Topology in `.github/workflows/REUSABLE-wheeler.yaml` (called by `pypi-publish.yaml` and `wheelbuild-labeled.yaml`): a single `ubuntu-latest` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`, manylinux and musllinux. riscv64 would join that list under QEMU.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hiredis.yml (single patch: ships the vendored hiredis licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 3.5.0 (no riscv64 wheel on pypi.org; the snapshot analysed 3.4.2)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+        "description_digest": "923e05df6e58738d7cf2831a927a98c5641fe61643729303a42bbdbbf21aea87",
+        "id": 6704003768,
+        "number": 213,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/213"
+      }
+    },
+    "contribution_id": "redis--hiredis-py/213",
+    "dedupe_key": "redis--hiredis-py/213@g0.r1:development_patch",
+    "distributions": [
+      "hiredis"
+    ],
+    "expected_head": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/redis--hiredis-py",
+    "fork_name": "redis--hiredis-py",
+    "fork_repository_id": 1507561007,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-redis--hiredis-py--213-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 213,
+    "upstream": "redis/hiredis-py",
+    "upstream_facing": false,
+    "upstream_repository_id": 1303362
+  },
+  "digests": {
+    "task_id": "6413621fc77a9e6d379a797d02844dea63f6c8e7be0b8b8cd45c8709ca84ef0d"
+  },
+  "evidence_id": "task-6413621fc77a9e6d379a797d02844dea",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task redis--hiredis-py/213@g0.r1:development_patch"
+}

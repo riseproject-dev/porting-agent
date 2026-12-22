@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141949468",
+    "type": "result"
+  },
+  "contribution_id": "google--sentencepiece/703",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-google--sentencepiece--703-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Sole maintainer `@taku910` closed `#1250` on 2026-11-11 declining official riscv64 PyPI wheels until `numpy`, `torch`, and `protobuf` ship riscv64 wheels on PyPI, and none of those three publish riscv64 wheels on PyPI as of 2026-12-22.",
+    "phase": "parked"
+  }
+}

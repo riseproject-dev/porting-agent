@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "data": {
+    "approved_head": "6d6b0a383551be9dada079d6ecfe816544cf0837",
+    "artifact": {
+      "artifact_id": 17583857954,
+      "expires_at": "2027-01-21T19:07:18Z",
+      "run_id": "51141488067"
+    },
+    "base_sha": "9801b909dbbe1cbeff0e67e13fc766f4fba0de4e",
+    "body": "Add native `linux/riscv64` wheel building and testing to `.github/workflows/release.yml` using `ubuntu-24.04-riscv` from [RISC-V GitHub Runners](https://ci.riseproject.dev/).\n\n## Motivation\n\nPython and the packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without `riscv64` wheels on PyPI, users installing `cmeel-cddlib` on `linux/riscv64` fall back to a source build, which is slower and requires a local C compiler and build tools.\n\n`cmeel-cddlib` is tracked on the [RISE Python riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/). All of its direct and transitive build, runtime, and test dependencies (`cmeel`, `cmake`, `git-archive-all`, `packaging`, `wheel`, `cibuildwheel`, `simple503`) already publish pure-Python or `manylinux_*_riscv64` wheels on public PyPI, so no extra package index is needed. To be upfront about demand: we are not aware of a specific end-user request for `cmeel-cddlib` on `riscv64`; this is proactive ecosystem enablement.\n\n## Changes\n\n- Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` in `.github/workflows/release.yml`, alongside `ubuntu-24.04` and `ubuntu-24.04-arm`, so `cibuildwheel` builds `py3-none-manylinux_2_39_riscv64` wheels natively.\n- Add `ubuntu-24.04-riscv` to `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml` so the built `riscv64` wheel is installed and verified via `simple503` and included in `check-macos-linux` and `release`.\n\n## Runner requirements, build time, and alternatives\n\n- **GitHub App requirement**: `ubuntu-24.04-riscv` is a runner provided by the [RISC-V GitHub Runners](https://ci.riseproject.dev/) service, not a GitHub-hosted runner. The organization needs the RISE RISC-V Runners GitHub App installed (for an organization, it requests `Self-hosted runners: read and write`; see [ci.riseproject.dev](https://ci.riseproject.dev/) for setup instructions). Until the app is installed, `ubuntu-24.04-riscv` jobs remain queued and are cancelled after 24 hours.\n- **Alternative**: If you prefer not to install a third-party runner app, especially in a release workflow, we can instead build the `riscv64` wheel under QEMU on `ubuntu-24.04` (at the cost of roughly 10 to 15 times slower builds and no native wheel installation test).\n- **Build time**: In fork CI ([run 51079584123](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-cddlib/actions/runs/51079584123)), `Build cp313 ubuntu-24.04-riscv` took 5m 9s (compared to 49s on `ubuntu-24.04` and 58s on `ubuntu-24.04-arm`) and `Test cp313 ubuntu-24.04-riscv` took 1m 4s (compared to 12s on `ubuntu-24.04` and 10s on `ubuntu-24.04-arm`).\n\n## Verification\n\n- Fork CI ([run 51079584123](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-cddlib/actions/runs/51079584123)) passed on `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, `ubuntu-24.04`, `ubuntu-24.04-arm`, `sdist`, `Test sdist`, and `check-macos-linux`.\n- Fork CI note: GitHub did not allocate a hosted `macos-15` runner to the fork (`no_runner` on `Build cp313 macos-15` in [run 50913462743](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-cddlib/actions/runs/50913462743)), so `macos-15-intel` and `macos-15` were temporarily disabled in a fork-only debug commit during fork validation. That debug commit is not part of this PR; both macOS runners remain unchanged here.\n- Verified `.github/workflows/release.yml` passes YAML syntax, LF line-ending, and end-of-file newline checks.",
+    "candidate_tree": "373c86ba6562cd032c4e9b9392ba9a628468cdc4",
+    "clean_tree": "d335e8168d51b406ffb1681bb51a5b1f60265c02",
+    "commits": [
+      {
+        "message": "ci: build and test Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices in\n.github/workflows/release.yml using RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "d335e8168d51b406ffb1681bb51a5b1f60265c02"
+      }
+    ],
+    "head": "2765053ddd9b210f9db4caea747bce326468ec55",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "3315f1f9fa3a5b04868bae100e1d891f0ba970773609bcde04067bb52f8aabef",
+    "text_digest": "7cb4c6e2647189f428a4f9d41142e3a6d1f02ed30dd3778680a0e0f949cc39b8",
+    "title": "ci: build and test Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "3315f1f9fa3a5b04868bae100e1d891f0ba970773609bcde04067bb52f8aabef"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-cddlib--115-r5-51141488067",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

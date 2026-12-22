@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+  "data": {
+    "approved_head": "640a38ce0c9186f7b6af03d7dedabb49654a0bf9",
+    "artifact": {
+      "artifact_id": 17583677454,
+      "expires_at": "2027-01-21T19:11:56Z",
+      "run_id": "51141516683"
+    },
+    "base_sha": "a0005cadf232e70ec55cb03d26ac3cbd7fdbad1d",
+    "body": "### Background\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, installing `cmeel-yaml-cpp` on `linux/riscv64` falls back to building from the sdist (`cmeel_yaml_cpp-0.8.0.tar.gz`), which requires compiling from source with a local C++ toolchain.\n\n`cmeel-yaml-cpp` is tracked on the [RISE Python riscv64 wheel dashboard](https://pypi.riseproject.dev/dashboard/) as part of the `cmeel` ecosystem, and all of its build, runtime, and test dependencies (`cmeel`, `cmake`, `simple503`) already work on `linux/riscv64` from public PyPI. This PR is part of the RISE ecosystem enablement effort to publish pre-built `linux/riscv64` wheels rather than in response to a specific user report.\n\n### Changes\n\n- Add `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices in `.github/workflows/release.yml`, alongside `ubuntu-24.04` and `ubuntu-24.04-arm`.\n- Set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` alongside the existing `x86_64` and `aarch64` manylinux image pins.\n- Leave `jobs.release` unchanged: it already downloads all platform artifacts with `merge-multiple: true` and publishes `dist/cmeel_yaml_cpp*.{whl,tar.gz}`.\n\n### Maintenance cost and alternatives\n\n- **Runner app**: `ubuntu-24.04-riscv` is a third-party self-hosted runner on real RISC-V hardware provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/) (not GitHub-hosted). Running `ubuntu-24.04-riscv` jobs on `cmake-wheel/cmeel-yaml-cpp` requires installing the RISE RISC-V Runners GitHub App on the `cmake-wheel` organization, which asks only for the `Self-hosted runners: read and write` permission (see the [setup instructions](https://ci.riseproject.dev/)). Until the app is installed, `ubuntu-24.04-riscv` jobs remain queued and are cancelled after 24 hours.\n- **Alternative**: If you prefer not to install a third-party GitHub App, `riscv64` wheels can instead be built on `ubuntu-24.04` using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: \"riscv64\"`, at the cost of slower builds (roughly 10 to 15x slower under QEMU emulation) and no native `test-wheel` leg. Happy to switch to QEMU if you prefer that trade-off.\n- **Build time**: In fork CI ([run 51074611189](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-yaml-cpp/actions/runs/51074611189)), `Build cp313 ubuntu-24.04-riscv` took 6m 11s (compared to 1m 05s on `ubuntu-24.04` and 48s on `ubuntu-24.04-arm`), and `Test cp313 ubuntu-24.04-riscv` took 1m 05s (compared to 19s on `ubuntu-24.04` and 10s on `ubuntu-24.04-arm`).\n\n### Testing\n\n- Verified in fork CI ([run 51074611189](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-yaml-cpp/actions/runs/51074611189)): all Linux `wheel`, `test-wheel`, `sdist`, `test-sdist`, and `check-macos-linux` jobs passed, building and installing `cmeel_yaml_cpp-0.8.0-0-py3-none-manylinux_2_39_riscv64.whl`.\n- **Temporary fork adjustment**: During fork CI validation, `macos-15-intel` and `macos-15` were temporarily omitted in a fork-only commit because GitHub did not provision hosted macOS runners on the fork (`no_runner`). That commit is excluded from this PR, and the macOS matrix entries remain untouched.",
+    "candidate_tree": "d5d301a3c85b05488c9d2cbd8ad1cc01c5f5e857",
+    "clean_tree": "6d194bc09215b80ea927a4afd898a4f06c2b6398",
+    "commits": [
+      {
+        "message": "ci: build and test linux/riscv64 wheels\n\nAdd the native ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1]\nto the wheel build and test matrices in .github/workflows/release.yml\nand configure CIBW_MANYLINUX_RISCV64_IMAGE with\nquay.io/pypa/manylinux_2_39_riscv64 to build and test\nmanylinux_2_39_riscv64 wheels for cmeel-yaml-cpp.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "6d194bc09215b80ea927a4afd898a4f06c2b6398"
+      }
+    ],
+    "head": "4ecd7f75a12e08cc761527d6c1dfadb8bb301213",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ec51a6f8cc7a0952a09af2cd3b3e779b74738caefa6b6f19b37c14c52df69ca7",
+    "text_digest": "2d8c73f1856c62c25f0ab20abc6ace242015dce39ebeeceaa12cfb0b7367fe50",
+    "title": "ci: build and test linux/riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ec51a6f8cc7a0952a09af2cd3b3e779b74738caefa6b6f19b37c14c52df69ca7"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-yaml-cpp--126-r5-51141516683",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

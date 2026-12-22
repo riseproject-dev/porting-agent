@@ -1,0 +1,699 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "ormsgpack--ormsgpack/682",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1.51.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "astral-sh/attest-action",
+              "sha": "feb3cb0c981e24ce823147a4d0027be06c8276d5",
+              "version": "v0.0.8"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv",
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build and test wheels in one job per target",
+          "Stop publishing ARMv7 wheels",
+          "Build free-threaded wheels on Windows ARM64",
+          "Use uv-managed Python for wheel builds",
+          "Lock action dependencies"
+        ],
+        "observations": "Commits on `master` use plain imperative sentence-case subjects with no prefix (e.g. `Build and test wheels in one job per target`, `Stop publishing ARMv7 wheels`), never end with a period, stay at or under 72 characters, and almost universally carry a `Signed-off-by:` trailer (99/100 commits). PRs are kept to 1-2 focused commits and merged cleanly onto `master` via merge queue.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 2,
+          "signed_off_by_required": true,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "85c579b0d92b..4423427b4e6a (100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (`85c579b0d92b..4423427b4e6a`): median title length 35, p90 64, max 72; 0 trailing periods; 98 capitalized first words; no conventional-commit prefixes; 99 of 100 commits include a `Signed-off-by:` trailer.",
+            "url": "https://github.com/ormsgpack/ormsgpack/commits/4423427b4e6abb703f6d25bcd90b998e9c1bb362"
+          }
+        ],
+        "title_lengths": {
+          "max": 72,
+          "median": 35,
+          "p90": 64
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Brief contributing guide asking contributors not to file environment-specific support issues or README-covered questions, and to open an issue to propose new functionality first.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Propose new functionality in an issue before opening a pull request.",
+          "Do not open issues asking for support specific to your environment or already explained in README.md."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing.rst",
+          "docs/contributing.md"
+        ],
+        "sources": [
+          {
+            "finding": "Short 3-sentence guide instructing users not to open environment-specific support issues or issues already explained in README, and to propose new functionality in an issue before submitting a PR.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "ormsgpack/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in the repository root, `.github/`, `docs/`, or an org-level `ormsgpack/.github` repository (404).",
+            "url": "https://github.com/ormsgpack/ormsgpack/tree/4423427b4e6abb703f6d25bcd90b998e9c1bb362/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Demonstrate concrete downstream demand for any new wheel architecture before expanding `.github/workflows/release.yml`.",
+          "Keep CI job wall-time low; `@exg` explicitly rejected adding ~30 minutes of CI for `riscv64`.",
+          "Extend existing matrix jobs (`build` / `build-musllinux`) without duplicating jobs or adding extra toolchain setup actions.",
+          "Update `.github/workflows/actions.lock` via `gh actions-lock` whenever workflow action dependencies change."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires evidence of downstream demand before expanding the CI matrix, refuses slow CI jobs (~30 minutes on `ubuntu-24.04-riscv` was rejected), insists on extending existing matrix jobs without duplicating jobs or adding unnecessary setup actions, and keeps `.github/workflows/actions.lock` in sync.",
+                "login": "exg",
+                "review_urls": [
+                  "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7600242234",
+                  "https://github.com/ormsgpack/ormsgpack/pull/412#discussion_r2230555318",
+                  "https://github.com/ormsgpack/ormsgpack/pull/680#issuecomment-6970843346"
+                ],
+                "role": "Sole active maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git -C fork log --follow -n 25 -- .github/workflows/release.yml",
+          "PRs #694, #699, #680, #412"
+        ],
+        "sources": [
+          {
+            "finding": "`@exg` reviewed `#694` touching `.github/workflows/release.yml` and `.github/workflows/actions.lock`, rejecting ~30 minutes of added CI time and asking for evidence of downstream demand.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/694"
+          },
+          {
+            "finding": "`@exg` reviewed `#412` touching `.github/workflows/release.yml`, requesting matrix parametrization instead of job duplication and no extra rustup setup action.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/412"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ormsgpack--ormsgpack/682",
+    "dependency_graph": {
+      "assessment": "`ormsgpack` has zero Python runtime dependencies and 6 direct reverse dependencies in the project graph (`ray`, `langgraph-checkpoint`, `pipecat-ai`, `gpt-researcher`, `fish-audio-sdk`, `ai-parrot`).\n\nThis matches `pyproject.toml`, which declares no `[project] dependencies` and only `maturin>=1.0,<2.0` under `[build-system] requires`. Build-time Rust crate dependencies (`Cargo.toml`: `ahash`, `half`, `itoa`, `pyo3`, `serde`, `serde_bytes`, `simdutf8`, `smallvec`, `time`) and test-only Python dependency groups (`dev`: `msgpack`, `pendulum`, `pydantic`, `pytest`, `python-dateutil`, `pytz`, `tzdata`; `dev-extra`: `numpy`, `pytest-codspeed`) are not represented as runtime edges in the PyPI graph. Auditing those build and test dependencies against `uv.lock`, public PyPI, and `pypi.riseproject.dev` shows that `maturin`, `msgpack`, and `pydantic-core` (glibc) have public PyPI `riscv64` wheels, while `numpy`, `pendulum`, and `pytest-codspeed` do not, causing source builds during `uv sync --frozen` in `test_wheels`. The 6 reverse dependencies (notably `ray` and `langgraph-checkpoint`) provide concrete downstream ecosystem context if upstream is re-approached later.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ormsgpack",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?name ?repo ?dep ?revdep WHERE {\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ormsgpack> AS ?pkg)\n  OPTIONAL { ?pkg core:packageName ?name }\n  OPTIONAL { ?pkg core:repository ?repo }\n  OPTIONAL { ?pkg core:directlyDependsOn ?dep }\n  OPTIONAL { ?revdep core:directlyDependsOn ?pkg }\n} LIMIT 100",
+        "version_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkgVer ?dep ?target ?revdep WHERE {\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/ormsgpack/1.13.1> AS ?pkgVer)\n  OPTIONAL { ?pkgVer core:directlyDependsOn ?dep }\n  OPTIONAL { ?pkgVer core:hasDependency ?d . ?d core:dependencyTarget ?target }\n  OPTIONAL { ?revdep core:directlyDependsOn ?pkgVer }\n} LIMIT 100"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ormsgpack",
+        "direct_runtime_dependencies": [],
+        "latest_version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ormsgpack/1.13.1",
+        "latest_version_wheel_architectures": [
+          "aarch64",
+          "x86_64",
+          "armv7l"
+        ],
+        "reverse_dependencies": [
+          {
+            "packageName": "ai-parrot",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ai-parrot/3.1.0"
+          },
+          {
+            "packageName": "langgraph-checkpoint",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/langgraph-checkpoint/4.4.1"
+          },
+          {
+            "packageName": "fish-audio-sdk",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/fish-audio-sdk/1.19.0"
+          },
+          {
+            "packageName": "ray",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ray/2.61.0"
+          },
+          {
+            "packageName": "gpt-researcher",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/gpt-researcher/0.17.0"
+          },
+          {
+            "packageName": "pipecat-ai",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pipecat-ai/1.19.0"
+          }
+        ],
+        "transitive_runtime_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ormsgpack` is a Rust/PyO3 MessagePack library for Python (`1.13.1`) publishing compiled wheels to PyPI with no `riscv64` wheels.",
+      "Upstream PR `#694` (native `ubuntu-24.04-riscv` glibc build) was rejected by `@exg` on 2026-12-10 over ~30 minutes of added CI time and lack of demand.",
+      "PR `#699` (2026-12-11) consolidated all 7 Python versions into one job per target, making a sequential `ubuntu-24.04-riscv` job even slower.",
+      "Decision: park until faster `riscv64` runners and public PyPI `riscv64` test wheels (`numpy`, `pendulum`, `pytest-codspeed`) cut CI duration."
+    ],
+    "history": [
+      {
+        "decision": "Closed unmerged on 2026-12-10 after `@exg` first questioned downstream demand and then explicitly declined the PR citing ~30 minutes of added CI time on `ubuntu-24.04-riscv` (`threexc/ormsgpack` run `48379664408`). `@threexc` closed `#694` asking what CI duration ceiling would be acceptable, with no response from `@exg`.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7529867737",
+          "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7600242234",
+          "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7600727471"
+        ],
+        "reviewers": [
+          "exg"
+        ],
+        "url": "https://github.com/ormsgpack/ormsgpack/pull/694"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Emanuele Giaquinta (`@exg`)",
+        "role": "Sole active maintainer, release owner, and CI reviewer (listed in README.md and pyproject.toml authors; author of releases 1.12.x-1.13.1 and reviewer of #694, #680, #412, #366).",
+        "sources": [
+          "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/README.md",
+          "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7600242234",
+          "https://github.com/ormsgpack/ormsgpack/releases/tag/1.13.1"
+        ]
+      },
+      {
+        "name": "Aviram Hassan (`@aviramha`)",
+        "role": "Original creator who forked ormsgpack from orjson (listed in README.md and pyproject.toml authors; inactive in recent PR reviews and releases).",
+        "sources": [
+          "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/README.md",
+          "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/pyproject.toml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Builds use `maturin` (`requires = [\"maturin>=1.0,<2.0\"]` in `pyproject.toml`) with Rust `1.98.0` (`rust-toolchain.toml`, MSRV `1.88` in `Cargo.toml`) and PyO3 `^0.30.1`. In `.github/workflows/release.yml`, the `build` job uses `astral-sh/setup-uv@v10.4.2` (`UV_VERSION: 0.13.10`), installs all 7 CPython versions (`3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, `3.15t`) from `uvx nox -s python_versions`, builds wheels via `PyO3/maturin-action@v1.51.0` (`manylinux: auto`), and tests them via `uvx nox -s test_wheels --error-on-missing-interpreters` (which runs `uv sync --frozen --no-install-project`, installs the built wheel with `--no-index --find-links=target/wheels`, and runs `pytest`). The `build-musllinux` job builds `musllinux_1_2` wheels via `PyO3/maturin-action@v1.51.0` and tests them in `alpine:3.23` via `scripts/test-in-container.sh`. Separate workflows run `lint.yml` (`uvx nox -s lint docs check_leaks`) and `codspeed.yml` (benchmarks).",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "uv",
+        "nox"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `1.13.1` (published 2026-11-08) ships 55 wheels across `x86_64`, `aarch64`, `armv7l` (Linux manylinux/musllinux), macOS `universal2`, and Windows `amd64`/`arm64` for CPython 3.11-3.15t, plus an sdist, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "ormsgpack",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ormsgpack/"
+        },
+        {
+          "evidence": "GitHub Releases (`1.13.1`, `1.13.0`, `1.12.2`, etc.) publish tagged source archives and release notes only; binary wheels are published solely to PyPI via `uv publish` in `.github/workflows/release.yml`.",
+          "kind": "github_release",
+          "name": "ormsgpack/ormsgpack GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ormsgpack/ormsgpack/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 4 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `ormsgpack` `1.12.2` (`cp312`, `cp313`, `cp314`, `cp314t`, uploaded 2026-09-02) built without patches by `riseproject-dev/python-wheels`; `1.13.0` and `1.13.1` are not yet published there.",
+          "kind": "other",
+          "name": "RISE Python Wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ormsgpack/"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as Tier 2 with host tools (rustc/cargo available via rustup for `1.98.0`) and `riscv64gc-unknown-linux-musl` as Tier 2 without host tools (target `rust-std` available for cross-compilation, but no native musl rustc/cargo host toolchain). Pure Rust crates and `ormsgpack` itself compile cleanly on `riscv64` with zero source patches (confirmed by `riseproject-dev/python-wheels` `build-ormsgpack.yml` and ALT Linux `sisyphus_riscv64`). `src/str/mod.rs` already provides a scalar fallback (`count_chars_scalar`) for targets other than `aarch64` and `x86_64`, and `build.rs` enables `unicode_state` on little-endian targets (which includes `riscv64`). `PyO3/maturin-action@v1.51.0` supports `riscv64gc-unknown-linux-gnu`, and `astral-sh/setup-uv@v10.4.2` supports `riscv64`. However, `uv` managed Python builds and locked test dependencies (`numpy`, `pendulum`, `pytest-codspeed`) lack full public PyPI `riscv64` wheel coverage across `3.11`-`3.15t`, causing expensive source builds on `ubuntu-24.04-riscv`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `ormsgpack` parked while faster `riscv64` runners and public PyPI `riscv64` wheels for `numpy`, `pendulum`, and `pytest-codspeed` become available.",
+        "Update the downstream `riseproject-dev/python-wheels` recipe if `1.13.1` `riscv64` wheels are needed on `pypi.riseproject.dev` in the meantime.",
+        "Before unparking and opening a new upstream issue/PR (as `CONTRIBUTING.md` requests), measure total wall-time of the consolidated 7-Python `build` job on faster `riscv64` hardware and cite concrete downstream consumers (e.g. `ray`, `langgraph-checkpoint`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/release.yml` defines the `build` (`manylinux: auto`) and `build-musllinux` (`manylinux: musllinux_1_2`) wheel-building matrices using `PyO3/maturin-action@v1.51.0` on native runners (`ubuntu-24.04-arm` is the `aarch64` precedent). Any action addition or version update also requires updating `.github/workflows/actions.lock` via `gh actions-lock`. Currently parked due to `#694` refusal.",
+          "paths": [
+            ".github/workflows/release.yml",
+            ".github/workflows/actions.lock"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`build` runs `uvx nox -s test_wheels --error-on-missing-interpreters` and `build-musllinux` runs `scripts/test-in-container.sh alpine:3.23 ...` (which also invokes `test_wheels`). `test_wheels` runs `uv sync --frozen --no-install-project` across all 7 Python versions (`3.11`-`3.15t`), pulling `numpy`, `pendulum`, and `pytest-codspeed` which lack public PyPI `riscv64` wheels and currently force slow source builds.",
+          "paths": [
+            ".github/workflows/release.yml",
+            "noxfile.py",
+            "scripts/test-in-container.sh"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/release.yml` downloads all `ormsgpack-*` artifacts from `build`, `build-musllinux`, and `build-sdist`, verifies with `uv publish --dry-run`, and publishes to PyPI on tag pushes (`refs/tags/*`) via `astral-sh/attest-action` and `uv publish`. Adding a `riscv64` matrix row automatically flows into `release` without changing the publish step.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`maturin>=1.0,<2.0`) and `Cargo.toml` (MSRV `1.88`, `rust-toolchain.toml` `1.98.0`) are architecture-agnostic and require no changes for `riscv64`, as confirmed by the patch-free downstream build in `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.md` nor `docs/` lists supported CPU architectures, and `@exg` updates `docs/changelog.rst` at release time rather than in contributor PRs, so no documentation paths need changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All Rust sources (`src/`, `build.rs`) are `riscv64`-clean with no patches needed: `src/str/mod.rs` falls back to `count_chars_scalar` on `#[cfg(not(any(target_arch = \"aarch64\", target_arch = \"x86_64\")))]`, and `build.rs` enables `unicode_state` on little-endian targets (`CARGO_CFG_TARGET_ENDIAN == \"little\"`).",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is required because upstream maintainer `@exg` already reviewed and rejected a `riscv64` wheel build PR (`#694`) on 2026-12-10, only 12 days before this planning run. `@exg` raised two explicit objections:\n\n- **CI duration:** `@exg` stated \"I am not fine with adding ~30 minutes of CI\" citing the `ubuntu-24.04-riscv` run on `threexc/ormsgpack#2`, and did not reply when `@threexc` closed `#694` asking what duration ceiling would be acceptable.\n- **Downstream demand:** `@exg` stated \"I am not keen on expanding the CI matrix unless there is demand for these wheels.\"\n\nFurthermore, on 2026-12-11 (`#699`), `@exg` dropped `armv7` (citing slow user-mode emulation) and refactored `.github/workflows/release.yml` so that each target runs a single job building and testing all 7 Python versions (`3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, `3.15`, `3.15t`) sequentially via `uvx nox -s test_wheels --error-on-missing-interpreters`. On `ubuntu-24.04-riscv`, building and testing all 7 versions sequentially in one job would take substantially longer than the ~30 minutes `@exg` already rejected, compounded by `uv sync --frozen` compiling `numpy`, `pendulum`, and `pytest-codspeed` from source because none of those three have public PyPI `riscv64` wheels. Cross-compiling on `x86_64` with `PyO3/maturin-action` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`) cannot resolve the test step without either slow QEMU emulation (which `@exg` rejected and which breaks free-threaded `3.14t`/`3.15t`) or dropping tests for `riscv64` (breaking parity with `aarch64`).\n\nNo code or packaging changes are needed in `ormsgpack` itself: it already builds and passes tests on `riscv64` without patches (as proven by `riseproject-dev/python-wheels` and ALT Linux). The contribution should remain parked until faster `riscv64` runners and public PyPI `riscv64` wheels for `numpy`, `pendulum`, and `pytest-codspeed` bring CI duration well below `@exg`'s threshold, or until an authorized human revisits upstream with concrete downstream demand (such as `ray` or `langgraph-checkpoint`) and a fast CI path.",
+      "required_changes": [
+        "No upstream changes are proposed while parked.",
+        "When unparked later: add `riscv64gc-unknown-linux-gnu` on `ubuntu-24.04-riscv` (following the `aarch64-unknown-linux-gnu` / `ubuntu-24.04-arm` row) to the `build` job in `.github/workflows/release.yml`, and evaluate `riscv64gc-unknown-linux-musl` in `build-musllinux` once a native musl Rust host toolchain or cross-test path is viable."
+      ],
+      "why": [
+        "Upstream maintainer `@exg` explicitly rejected `#694` on 2026-12-10 over ~30 minutes of added CI time on `ubuntu-24.04-riscv` and lack of downstream demand.",
+        "PR `#699` (2026-12-11) merged all 7 Python versions into one sequential job per target, making a native `riscv64` job even slower.",
+        "Locked test dependencies `numpy`, `pendulum`, and `pytest-codspeed` lack public PyPI `riscv64` wheels, forcing slow source builds under `uv sync --frozen`.",
+        "Downstream `riscv64` wheels are already buildable with zero patches in `riseproject-dev/python-wheels` until faster runners and upstream test wheels are ready."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web for any official ormsgpack blog or release announcement site beyond GitHub Releases."
+        },
+        "findings": "`ormsgpack` has no official blog; release announcements are published only on GitHub Releases and `docs/changelog.rst`.",
+        "justification": "Verified via README.md, pyproject.toml, GitHub Releases, and web search that ormsgpack has no project blog or separate announcement site.",
+        "queries": [
+          "pi-web-access web_search('ormsgpack wheels announcement OR release blog')",
+          "pi-web-access web_search('ormsgpack mailing list OR forum OR discord OR matrix OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "All official release announcements are published exclusively via GitHub Releases and `docs/changelog.rst`; no project blog exists.",
+            "url": "https://github.com/ormsgpack/ormsgpack/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflow files, actions.lock, noxfile.py, scripts/test-in-container.sh, the full recent git history of release.yml (25 commits), and recent upstream workflow runs."
+        },
+        "findings": "`.github/workflows/release.yml` follows a one-native-runner-per-architecture topology: `build` runs on `ubuntu-latest` (`x86_64-unknown-linux-gnu`), `ubuntu-24.04-arm` (`aarch64-unknown-linux-gnu`), `macos-latest`, `windows-latest`, and `windows-11-arm`; `build-musllinux` runs on `ubuntu-latest` and `ubuntu-24.04-arm` and tests inside `alpine:3.23` via `scripts/test-in-container.sh`. There are no fork guards preventing `build` or `build-musllinux` from running on forks (only `attest-action` and `uv publish` are gated on `refs/tags/`). Commit `47814d4` dropped `armv7` on 2026-12-10 and `b3632de` (`#699`) consolidated all 7 Python versions into one job per target. Every action change also requires updating `.github/workflows/actions.lock`.",
+        "queries": [
+          "git -C fork log --follow -n 25 -- .github/workflows/release.yml",
+          "Read fork/.github/workflows/release.yml, lint.yml, codspeed.yml, actions.lock, fork/noxfile.py, fork/scripts/test-in-container.sh",
+          "github-authenticated actions_list(method=list_workflow_runs, resource_id=release.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native runners per architecture (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`, `windows-11-arm`) with `PyO3/maturin-action@v1.51.0` and `uvx nox -s test_wheels`. No fork guards (`github.repository == ...`) block wheel builds/tests on forks; publishing is gated on `startsWith(github.ref, 'refs/tags/')`.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Repository uses `gh actions-lock` (`.github/workflows/actions.lock`) to pin every action dependency; adding or bumping any GitHub Action requires updating `actions.lock`.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/.github/workflows/actions.lock"
+          },
+          {
+            "finding": "Recent `release.yml` run on `4423427b` (`merge_group`, 2026-12-22) succeeded across all 5 `build` targets, 2 `build-musllinux` targets, `build-sdist`, and `release` dry-run.",
+            "url": "https://github.com/ormsgpack/ormsgpack/actions/runs/51117131797"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, CONTRIBUTING.md, docs/ sources, and the live Read the Docs site at https://ormsgpack.readthedocs.io/en/latest/."
+        },
+        "findings": "Neither `README.md` nor the Sphinx docs on Read the Docs maintain a supported-architecture table. `CONTRIBUTING.md` explicitly asks contributors to propose new functionality in an issue first. `docs/changelog.rst` records wheel additions at release time (written by `@exg` in release commits, not by contributor PRs).",
+        "highlights": [
+          "`CONTRIBUTING.md` asks contributors to propose new functionality in an issue first.",
+          "Neither `README.md` nor Read the Docs maintains an architecture support table, and `@exg` updates `docs/changelog.rst` at release time."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/docs/index.rst, fork/docs/usage.rst, fork/docs/changelog.rst",
+          "pi-web-access fetch_content(https://ormsgpack.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents CPython, PyPy, and GraalPy support, Rust >=1.88 and maturin for source builds, and names Emanuele Giaquinta (`@exg`) as maintainer; contains no supported CPU architecture table.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/README.md"
+          },
+          {
+            "finding": "Three-line file asking contributors not to open environment-specific support issues or issues covered by README, and to propose new functionality in an issue first.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Sphinx/Furo documentation covering Usage, API Reference, Types, and Changelog; contains no platform or CPU architecture support matrix.",
+            "url": "https://ormsgpack.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and ran GitHub code search for 'ormsgpack' across the entire sw-ecosystem repository."
+        },
+        "findings": "No standalone report for `ormsgpack` exists in `riseproject-dev/sw-ecosystem/project-reports` (584 files checked). `ormsgpack` appears in `projects.yml` and is referenced in `project-reports/langgraph.md` as a native Rust dependency that triggers source builds on `riscv64` when prebuilt wheels are absent.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and searching the entire sw-ecosystem repository that no project report exists for ormsgpack.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated search_code(query='ormsgpack repo:riseproject-dev/sw-ecosystem')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains zero files matching `ormsgpack` or `msgpack`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "`ormsgpack` (`https://github.com/ormsgpack/ormsgpack`) is registered in `projects.yml` and listed in `project-graph-mcp/pypi-packages.txt`, and is mentioned as a Rust dependency in `project-reports/langgraph.md`, but has no standalone project report.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, pyproject.toml, Read the Docs, and web search for any project mailing list, forum, or chat channel."
+        },
+        "findings": "`ormsgpack` has no project mailing list, forum, or chat channel; all project communication occurs on GitHub issues and pull requests.",
+        "justification": "Verified via README.md, pyproject.toml, Read the Docs, and web search that ormsgpack operates no project mailing list, forum, or chat channel.",
+        "queries": [
+          "pi-web-access web_search('ormsgpack mailing list OR forum OR discord OR matrix OR blog')",
+          "pi-web-access web_search('ormsgpack riscv64 OR riscv OR \"RISC-V\"')"
+        ],
+        "sources": [
+          {
+            "finding": "Links only the GitHub repository and Read the Docs; no mailing list, forum, Discord, or Matrix channel is listed.",
+            "url": "https://github.com/ormsgpack/ormsgpack/blob/4423427b4e6abb703f6d25bcd90b998e9c1bb362/README.md"
+          },
+          {
+            "finding": "External ALT Linux `riscv-reports` mailing list confirms `python3-module-ormsgpack-1.12.2-alt1` built on `sisyphus_riscv64` in 5m48s, but `ormsgpack` itself has no project mailing list.",
+            "url": "https://lists.altlinux.org/pipermail/riscv-reports/2026-September/068122.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments, reviews, and inline review threads on architecture and CI PRs #694, #699, #680, #412 and issues #366, #207, #499."
+        },
+        "findings": "Emanuele Giaquinta (`@exg`) is the sole active maintainer and reviewer for all CI and release changes. His reviews establish three firm constraints: (1) new CI architectures require demonstrated downstream demand; (2) CI wall-time must stay low (~30 minutes for a `riscv64` job was explicitly rejected, and slow user-mode emulation was cited when dropping `armv7` and consolidating jobs in `#699`); and (3) workflow changes must extend existing matrix jobs cleanly without duplicating jobs or adding unnecessary third-party setup actions.",
+        "highlights": [
+          "`@exg` explicitly rejected `#694` over ~30 minutes of added CI time on `ubuntu-24.04-riscv` and lack of demonstrated downstream demand.",
+          "`@exg` requires extending existing matrix jobs cleanly without job duplication, unnecessary setup actions, or slow emulation."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews, get_review_comments) for #694, #680, #412, #699",
+          "github-authenticated issue_read(get_comments) for #366, #207, #499"
+        ],
+        "sources": [
+          {
+            "finding": "`@exg` asked for evidence of downstream projects needing `riscv64` wheels, stating \"I am not keen on expanding the CI matrix unless there is demand for these wheels.\"",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7529867737"
+          },
+          {
+            "finding": "`@exg` declined `#694` stating \"Sorry, I appreciate the effort but I am not fine with adding ~30 minutes of CI\" and noted that user-mode emulation takes significantly more time.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/694#issuecomment-7600242234"
+          },
+          {
+            "finding": "`@exg` requested parametrizing the existing matrix job to avoid code duplication and avoiding extra actions to install rustup.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/412#discussion_r2230555318"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI 1.13.1 wheel inventory, RISE index wheel inventory, downstream python-wheels recipe, and public PyPI vs RISE index riscv64 wheel availability for all build and test dependencies in uv.lock."
+        },
+        "findings": "Upstream publishes releases directly from `ormsgpack/ormsgpack` (`.github/workflows/release.yml` via `uv publish` with OIDC trusted publishing) with no separate release repository. Dependency audit for `riscv64` across `3.11`-`3.15t`: build backend `maturin` has public PyPI `manylinux_2_31_riscv64` and `musllinux_1_1_riscv64` wheels; runtime dependencies are none; test dependencies `msgpack==1.2.4` and `pydantic-core==2.50.5` (glibc) have public PyPI `riscv64` wheels in `uv.lock`, and pure-Python `pytest`, `pydantic`, `python-dateutil`, `pytz`, `tzdata` install everywhere. However, `numpy` (`2.4.6`/`2.5.2`), `pendulum` (`3.3.0`), and `pytest-codspeed` (`5.1.0`) have ZERO `riscv64` wheels on public PyPI (RISE index has `numpy` up to `2.4.3` for `cp311`-`cp314t` and `pendulum` `3.3.0` for `cp312`-`cp314t`, but not `cp315`/`cp315t` or `pytest-codspeed`). Because `noxfile.py` runs `uv sync --frozen` against `uv.lock`, any `riscv64` test run without upstream PyPI wheels compiles `numpy`, `pendulum`, and `pytest-codspeed` from source.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/ormsgpack/1.13.1/json, mode=raw)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/ormsgpack/, mode=raw)",
+          "project_graph_query for ormsgpack 1.13.1 producedBinary wheels and maturin riscv64 wheels",
+          "Inspect fork/uv.lock for riscv64 wheels of all dev/test dependencies",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-ormsgpack.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Public PyPI `ormsgpack` `1.13.1` ships 55 wheels for `x86_64`, `aarch64`, `armv7l`, macOS `universal2`, and Windows `amd64`/`arm64` (CPython 3.11-3.15t) plus sdist, with no `riscv64` wheels.",
+            "url": "https://pypi.org/project/ormsgpack/"
+          },
+          {
+            "finding": "RISE index publishes 4 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `ormsgpack` `1.12.2` (`cp312`, `cp313`, `cp314`, `cp314t`), trailing upstream `1.13.1`.",
+            "url": "https://pypi.riseproject.dev/simple/ormsgpack/"
+          },
+          {
+            "finding": "Confirms `ormsgpack` builds cleanly on `manylinux_riscv64` with zero patches, while `musllinux` is blocked by missing `riscv64gc-unknown-linux-musl` rustc/cargo host toolchain and `numpy` must come from the RISE index.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ormsgpack.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, pinned history.json (2 conversation items, 0 plans, 0 timeline entries), and verified 0 comments on riseproject-dev/porting-agent#682."
+        },
+        "findings": "The owner (`@luhenry`, `authority: true`) opened `riseproject-dev/porting-agent#682` with no follow-up comments and no prior pipeline plans or attempts. The issue notes that upstream `#694` by `@threexc` was already refused by `@exg` on 2026-12-10 due to ~30 minutes of added CI time on `ubuntu-24.04-riscv`, and suggests parking until `riscv64` jobs are much faster. All facts in the tracking issue were independently verified against upstream GitHub and PyPI.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#682",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=682)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) noting rank 57 (`ormsgpack` 1.13.1), RISE index coverage up to 1.12.2, prior upstream refusal of `#694` by `@exg` over ~30 minutes of CI time on `ubuntu-24.04-riscv`, native runner topology in `release.yml`, and likely park until `riscv64` jobs are much faster.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/682"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `manylinux_riscv64` wheels with cibuildwheel and Rust 1.98.0 with no source patches, explicitly noting musllinux is out of reach due to missing rustc/cargo host toolchain for `riscv64gc-unknown-linux-musl` and that `numpy` has no public PyPI `riscv64` wheel.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ormsgpack.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated the entire upstream issue corpus of ormsgpack/ormsgpack: all 3 open issues and all 50 closed issues (hasNextPage=false for both). Read full comment threads for architecture and wheel issues #499, #366, and #207."
+        },
+        "findings": "There are no open or closed upstream issues requesting `riscv64` support. Prior architecture issues (`#100` armv7l, `#207` Linux aarch64, `#366` musllinux, `#499` s390x) show that `@exg` responds promptly to concrete user reports and architecture correctness bugs, and prefers clean matrix parametrization without workflow duplication.",
+        "queries": [
+          "github-authenticated list_issues(owner=ormsgpack, repo=ormsgpack, state=OPEN, perPage=100)",
+          "github-authenticated list_issues(owner=ormsgpack, repo=ormsgpack, state=CLOSED, orderBy=UPDATED_AT, direction=DESC, perPage=100)",
+          "github-authenticated issue_read(method=get_comments) for #499, #366, #207"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 3 open and 50 closed issues in `ormsgpack/ormsgpack` shows zero issues mentioning `riscv`, `riscv64`, `rv64`, or `RVV`.",
+            "url": "https://github.com/ormsgpack/ormsgpack/issues"
+          },
+          {
+            "finding": "In `#207` (add aarch64 pre-built wheels), `@exg` responded to a user who had to compile locally on Linux aarch64 Docker by adding Linux `aarch64` and `armv7l` wheels to the todo list.",
+            "url": "https://github.com/ormsgpack/ormsgpack/issues/207"
+          },
+          {
+            "finding": "In `#366` (Add builds for muslinux), `@exg` accepted the request from users, opened `#368` to parametrize the matrix without duplicating jobs, and released musllinux wheels in `1.9.1`.",
+            "url": "https://github.com/ormsgpack/ormsgpack/issues/366"
+          },
+          {
+            "finding": "In `#499` (Segfault / Abort on s390x), `@exg` diagnosed that `unicode_state` assumptions failed on big-endian `s390x` and Windows 3.14t, and fixed it in `#503` (`1.12.2`) by gating `unicode_state` in `build.rs` on `CARGO_CFG_TARGET_ENDIAN == \"little\"`.",
+            "url": "https://github.com/ormsgpack/ormsgpack/issues/499"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in every state for riscv/architecture/wheel/runner terms, listed the 50 most recently updated PRs, and read full discussions, reviews, and diffs of #694, #699, #680, and #412."
+        },
+        "findings": "PR `#694` is the only prior `riscv64` PR and was explicitly rejected by `@exg` on 2026-12-10 over CI wall-time (~30 minutes on `ubuntu-24.04-riscv`) and lack of demonstrated downstream demand. Subsequent PR `#699` (2026-12-11) dropped `armv7` and merged all 7 Python builds/tests into one sequential job per target, which increases single-job duration for any slow runner and reinforces `@exg`'s aversion to slow emulation or long CI jobs.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=ormsgpack, repo=ormsgpack, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=ormsgpack, repo=ormsgpack, query='aarch64 OR arm64 OR armv7 OR musl')",
+          "github-authenticated search_pull_requests(owner=ormsgpack, repo=ormsgpack, query='s390x OR ppc64le OR runner OR wheel')",
+          "github-authenticated list_pull_requests(owner=ormsgpack, repo=ormsgpack, state=all, sort=updated, direction=desc, perPage=50)",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_review_comments, get_files) for #694, #699, #680, #412"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#694` by `@threexc` (`workflows: release.yml: add riscv64 glibc build`) proposed adding `riscv64gc-unknown-linux-gnu` on `ubuntu-24.04-riscv`. `@exg` asked for downstream demand on 2026-12-08, then declined on 2026-12-10 stating \"I am not fine with adding ~30 minutes of CI\" citing `threexc/ormsgpack` run `48379664408`. `@threexc` closed `#694` asking for an acceptable duration ceiling, with no reply.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/694"
+          },
+          {
+            "finding": "PR `#699` by `@exg` (merged 2026-12-11, one day after `#694` closed) dropped `armv7` after GitHub retired arm32 runners and consolidated all 7 Python versions into a single job per target (`uvx nox -s test_wheels --error-on-missing-interpreters`) to avoid slow container/emulation overhead.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/699"
+          },
+          {
+            "finding": "PR `#680` by `@patrickballard` (merged 2026-11-18) enabled free-threaded wheels on Windows ARM64 (`windows-11-arm`) with a minimal matrix update.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/680"
+          },
+          {
+            "finding": "PR `#412` by `@JexinSam` (merged 2025-07-26) added Windows ARM64 wheels; `@exg` requested parametrizing the existing matrix job instead of duplicating jobs and avoiding extra rustup actions.",
+            "url": "https://github.com/ormsgpack/ormsgpack/pull/412"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs, GitHub repository homepage, Read the Docs site, and web search for any standalone project website."
+        },
+        "findings": "The project has no standalone website beyond GitHub (`https://github.com/ormsgpack/ormsgpack`) and its Read the Docs documentation (`https://ormsgpack.readthedocs.io/en/latest/`), which contains no RISC-V discussion or platform matrix.",
+        "queries": [
+          "pi-web-access fetch_content(https://ormsgpack.readthedocs.io/en/latest/)",
+          "pi-web-access web_search('ormsgpack mailing list OR forum OR discord OR matrix OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Read the Docs (`https://ormsgpack.readthedocs.io/`) is the only project website (linked from GitHub and README); it mirrors `docs/` and has no separate platform policy or riscv64 mention.",
+            "url": "https://ormsgpack.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ormsgpack` (`ormsgpack/ormsgpack`, latest release `1.13.1`) is a MessagePack serialization library for Python written in Rust with PyO3 and built with `maturin`. It publishes compiled wheels on PyPI for Linux (`x86_64`, `aarch64`, and previously `armv7l` on glibc; `x86_64` and `aarch64` on `musllinux_1_2`), macOS (`universal2`), and Windows (`amd64` and `arm64`), across CPython 3.11 through 3.15 including free-threaded `3.14t` and `3.15t`. No `riscv64` wheels are published on public PyPI; the RISE index (`pypi.riseproject.dev`) carries downstream `manylinux_2_34_riscv64`/`manylinux_2_39_riscv64` wheels for `1.12.2` (`cp312`-`cp314t`) built via `riseproject-dev/python-wheels` with no source patches.\n\nUpstream has already considered and rejected a `riscv64` CI addition. On 2026-12-08, `@threexc` opened `#694` to add a `riscv64gc-unknown-linux-gnu` build on `ubuntu-24.04-riscv` to `.github/workflows/release.yml`. Sole active maintainer Emanuele Giaquinta (`@exg`) first asked for evidence of downstream demand, and on 2026-12-10 explicitly declined the PR citing the ~30 minute job duration on `ubuntu-24.04-riscv` (`threexc/ormsgpack#2`). `@threexc` closed `#694` and asked what duration ceiling would be acceptable, with no reply. The following day (`#699`, 2026-12-11), `@exg` refactored `.github/workflows/release.yml` to build and test all 7 Python versions sequentially in a single job per target (`uvx nox -s test_wheels --error-on-missing-interpreters`), which would make a native `ubuntu-24.04-riscv` job even slower, especially since `uv.lock` test dependencies `numpy`, `pendulum`, and `pytest-codspeed` lack public PyPI `riscv64` wheels. This plan recommends parking the contribution until faster `riscv64` runners and upstream test-dependency wheels make CI duration acceptable to `@exg`.",
+    "tracking_issue_description_digest": "a53aa5eac50a28b8e441521dd92f31f5b9dd611b30d6ace62703c399d2dc0e07"
+  },
+  "digests": {
+    "artifact": "sha256:b9b72aa3380da27eed7dfb470e0cb871607fb4eedd1b49afbd8dbd5f436cafd8"
+  },
+  "evidence_id": "plan-ormsgpack--ormsgpack--682-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking ormsgpack/ormsgpack: upstream PR #694 adding a native ubuntu-24.04-riscv glibc build to .github/workflows/release.yml was explicitly rejected by sole active maintainer @exg on 2026-12-10 over ~30 minutes of added CI time and lack of demonstrated downstream demand. PR #699 (2026-12-11) subsequently consolidated all 7 Python versions (3.11-3.15t) into one sequential job per target, and locked test dependencies numpy, pendulum, and pytest-codspeed still lack public PyPI riscv64 wheels, making CI duration even longer. ormsgpack itself builds cleanly on riscv64 without patches; park until faster riscv64 runners and upstream test-dependency wheels make CI duration acceptable."
+}

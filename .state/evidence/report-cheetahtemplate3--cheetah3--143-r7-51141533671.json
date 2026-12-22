@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17583636917,
+      "run_id": "51141533671"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d57db5d284c813478ec18c6cc53abb44c76e13e0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d57db5d284c813478ec18c6cc53abb44c76e13e0"
+      },
+      "series": {
+        "bytes": 4728,
+        "sha256": "3d90d995ea011502e77c311235d592b2cd10a37d25a2d16c8f7c837cf0b7b17b",
+        "text": "From 8987c45eae9b13133931640591fa8af402811982 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 19:01:35 +0000\nSubject: [PATCH 1/2] Build(release): Support riscv64 in ghactions-release\n\nInstall auditwheel>=6 on riscv64 because auditwheel<5.2 has no riscv64\nmanylinux policy. Preserve existing Python 2.7, x86_64, aarch64, and\nmacOS behavior.\n---\n devscripts/CI/ghactions-release | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)\n\ndiff --git a/devscripts/CI/ghactions-release b/devscripts/CI/ghactions-release\nindex a2e9bab..6434baf 100755\n--- a/devscripts/CI/ghactions-release\n+++ b/devscripts/CI/ghactions-release\n@@ -23,9 +23,11 @@ python -O -m compileall build\n python setup.py bdist_wheel\n \n if [ \"$RUNNER_OS\" = 'Linux' ]; then\n-    # auditwheel 5.2+ require patchelf 0.14+\n+    # auditwheel 5.2+ require patchelf 0.14+; riscv64 requires auditwheel 6+\n     if [ \"$py\" = 2.7 ]; then\n         pip3.7 install -U \"auditwheel<5.2\"\n+    elif [ \"$(uname -m)\" = 'riscv64' ]; then\n+        pip install -U \"auditwheel>=6\"\n     else\n         pip install -U \"auditwheel<5.2\"\n     fi\n-- \n2.56.1\n\n\nFrom 3bfdb4a94e111fa37e93277bfcc999ba787a0581 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 19:01:35 +0000\nSubject: [PATCH 2/2] CI(GHActions): Build and publish wheels on Linux/riscv64\n\nAdd a Linux/riscv64 step using uraimo/run-on-arch-action@v3 (ubuntu24.04)\nand Miniforge3-Linux-riscv64 right after Linux/aarch64, mirroring its\ntag-push build and PyPI publish flow for conda-forge's available\nlinux-riscv64 Python versions (3.14 and 3.15). Install gcc_linux-riscv64\nand cryptography from conda-forge so the C extension compiles with\nmatching sysconfig flags and twine<6 installs without building\ncryptography from source. Record the change in docs/news.rst.\n---\n .github/workflows/test-publish.yaml | 31 +++++++++++++++++++++++++++++\n docs/news.rst                       |  4 ++++\n 2 files changed, 35 insertions(+)\n\ndiff --git a/.github/workflows/test-publish.yaml b/.github/workflows/test-publish.yaml\nindex 8d412a1..af0b4ba 100644\n--- a/.github/workflows/test-publish.yaml\n+++ b/.github/workflows/test-publish.yaml\n@@ -10,6 +10,7 @@ jobs:\n     env:\n       not_in_conda: \"['3.15']\"\n       not_in_aarch64: \"['=3.9[build=*_pypy]']\"\n+      not_in_riscv64: \"['2.7', '3.6', '3.7', '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '=3.9[build=*_pypy]']\"\n \n     strategy:\n       matrix:\n@@ -166,6 +167,36 @@ jobs:\n             fi\n             exec devscripts/CI/ghactions-release\n         if: ${{ !contains(fromJSON(env.not_in_aarch64), matrix.python-version) && runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/') }}\n+      - name: Build and publish wheel on Linux/riscv64\n+        uses: uraimo/run-on-arch-action@v3\n+        with:\n+          arch: riscv64\n+          distro: ubuntu24.04\n+          env: |\n+            PY_VER: \"${{ matrix.python-version }}\"\n+            RUNNER_OS: ${{ runner.os }}\n+            TWINE_USERNAME: ${{ secrets.TWINE_USERNAME }}\n+            TWINE_PASSWORD: ${{ secrets.TWINE_PASSWORD }}\n+          install: |\n+            set -ex\n+            apt-get update -q -y\n+            apt-get install -q -y curl patchelf\n+          run: |\n+            set -ex\n+            CONDA_ROOT=\"$HOME\"/miniforge3\n+            curl -L -o /tmp/Miniforge3.sh \"https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh\"\n+            bash /tmp/Miniforge3.sh -b -u -p \"$CONDA_ROOT\"\n+            rm -f /tmp/Miniforge3.sh\n+            source \"$CONDA_ROOT\"/etc/profile.d/conda.sh\n+            pyv=\"`echo $PY_VER | sed 's/\\.//'`\"\n+            conda create -n py$pyv --yes python=$PY_VER gcc_linux-riscv64 cryptography\n+            conda activate py$pyv\n+            python --version\n+            python -m pip || python -m ensurepip --default-pip --upgrade\n+            python -m pip install --upgrade pip \"setuptools<77\" wheel\n+            pip --version\n+            exec devscripts/CI/ghactions-release\n+        if: ${{ !contains(fromJSON(env.not_in_riscv64), matrix.python-version) && runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/') }}\n       - name: Publish wheel to Releases\n         uses: ncipollo/release-action@v1\n         with:\ndiff --git a/docs/news.rst b/docs/news.rst\nindex e32d91a..72383a5 100644\n--- a/docs/news.rst\n+++ b/docs/news.rst\n@@ -68,6 +68,10 @@ Tests:\n \n   - Tested with Python 3.15.\n \n+CI:\n+\n+  - GHActions: Build and publish wheels on Linux/riscv64.\n+\n Docs:\n \n   - Added a chapter on security to the User's Guide. Templates\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked e21cb5d (Build(release): Support riscv64 in ghactions-release) and 2f09e33 (CI(GHActions): Build and publish wheels on Linux/riscv64) onto base_sha 832fabde on branch rewrite, preserving exact commit order and tree hashes while wrapping commit bodies to <= 73 chars. Wrote PR title and body covering motivation, RISE links, cost, branch model, and fork-only CI adjustments.",
+          "evidence": "Tree hashes verified identical (379e17d8ed4457352a2a7cf33c876528c4837a99 and 83790645d7ef38b8b74d8b8de6dbecaa34e34dc4); patches.mbox sha256 3d90d995ea011502e77c311235d592b2cd10a37d25a2d16c8f7c837cf0b7b17b; text_digest 34212687bc973aaa7e1263e44fd8dfd4d17c858e6ecba60ac3179dc25fe5dd89; 3/3 independent reviewers returned OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "Keeping the 2 non-debug commits intact and wrapping bodies satisfies upstream conventions without changing any tree state.",
+          "outcome": "adopted",
+          "title": "Two-commit cherry-pick on rewrite branch with wrapped bodies and maintainer-focused PR body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the 2 non-debug commits of 832fabde..d57db5d2 on branch rewrite with wrapped commit messages matching upstream commit conventions.",
+          "why": "Deliver a clean upstream series with exact tree parity against the approved non-debug commits and zero {debug} commits."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md following upstream-engagement.md and CheetahTemplate3/cheetah3 contributing docs.",
+          "why": "Provide motivation, RISE links, infrastructure/build-time cost, target branch note, and fork validation disclosures for the maintainer."
+        },
+        {
+          "what": "Ran Round 1 of the 3-reviewer independent review loop on series.mbox and text.md.",
+          "why": "Verify tree integrity, commit conventions, PR text accuracy, scope, and workflow security before producing porting-out/."
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "5eb6509242d6d7ba36a2d335f8ae5fda7062bc1b301b939a614248de0c2b1576",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "text.md line 12 says 'mirroring its uraimo/run-on-arch-action@v3 (ubuntu24.04) and Miniforge3-Linux-riscv64 tag-push flow'; Linux/aarch64 uses ubuntu22.04 while Linux/riscv64 uses ubuntu24.04 for conda-forge glibc >= 2.39.",
+            "resolution": "Deferred as optional P2 phrasing note; the diff itself is unambiguous and the PR body accurately states ubuntu24.04 for Linux/riscv64.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording ambiguity on ubuntu24.04 vs Linux/aarch64 ubuntu22.04 in PR body"
+          }
+        ],
+        "round_digests": [
+          "3d90d995ea011502e77c311235d592b2cd10a37d25a2d16c8f7c837cf0b7b17b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent reviewers (tree integrity/commit conventions, PR text/upstream engagement/accuracy, scope/security/owner fidelity) on series.mbox (3d90d995ea011502e77c311235d592b2cd10a37d25a2d16c8f7c837cf0b7b17b) and text.md (34212687bc973aaa7e1263e44fd8dfd4d17c858e6ecba60ac3179dc25fe5dd89): 2 OK and 1 OK with 1 optional P2 phrasing note; 0 P0 and 0 P1 findings. Stopped with optional_only.",
+        "text_digest": "34212687bc973aaa7e1263e44fd8dfd4d17c858e6ecba60ac3179dc25fe5dd89"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for CheetahTemplate3/cheetah3 (ct3) on branch rewrite from base_sha 832fabde: cherry-picked the 2 non-debug commits (dropping the 3 fork-only {debug} commits), wrapped commit bodies cleanly while keeping exact tree equality, and drafted the upstream PR title and description. 1-round 3-reviewer loop finished with 0 P0, 0 P1, and 1 optional P2 note.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Git tree-SHA equality of rewrite commits against approved non-debug commits e21cb5d and 2f09e33",
+          "evidence": "HEAD~1^{tree} == 379e17d8ed4457352a2a7cf33c876528c4837a99; HEAD^{tree} == 83790645d7ef38b8b74d8b8de6dbecaa34e34dc4",
+          "result": "passed"
+        },
+        {
+          "check": "PR template discovery in CheetahTemplate3/cheetah3 and CheetahTemplate3/.github",
+          "evidence": "Confirmed no PR template in repo or org .github repo (only profile/ exists in CheetahTemplate3/.github)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51086616045 step durations and job conclusions via github-authenticated",
+          "evidence": "22/22 jobs succeeded; Linux/riscv64 step took 340s (Python 3.14) and 338s (Python 3.15)",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r7:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141533671"
+    }
+  },
+  "digests": {
+    "report": "f68553301e63ef0388c4880d29008b197bd7096a7a336dcfe1348b5646b4eb99"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r7-51141533671",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for CheetahTemplate3/cheetah3 (ct3) on branch rewrite from base_sha 832fabde: cherry-picked the 2 non-debug commits (dropping the 3 fork-only {debug} commits), wrapped commit bodies cleanly while keeping exact tree equality, and drafted the upstream PR title and description. 1-round 3-reviewer loop finished with 0 P0, 0 P1, and 1 optional P2 note."
+}

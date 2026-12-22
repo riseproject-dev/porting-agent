@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "instagram--libcst/693@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/Instagram/LibCST\n\n### Packages\n\nlibcst\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 77 (libcst 1.10.0). The RISE index has riscv64 wheels up to 1.9.0.\n\n- A riscv64 PR is already open: `#1453` by `@justeph` (2026-05-21), adding a native `ubuntu-24.04-riscv` row and skipping musllinux riscv64. The Meta CLA was signed on 2026-05-27 (`CLA Signed` label), but no maintainer has reviewed or commented in seven months. The PR reports 1h39 per native build against 3h under QEMU. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/build.yml`: one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, macOS, Windows) running cibuildwheel v4.2.0 with the default archs; Rust is installed in `before-all` of `[tool.cibuildwheel.linux]` in `pyproject.toml`, which also skips musllinux for ppc64le, s390x and armv7l. riscv64 would follow the `ubuntu-24.04-arm` row.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-libcst.yml (no patches).\n",
-      "description_digest": "466230fc7e8487cb2aa74aaa416e5fd6d03754563d7f13493be9dd44c9ddfc75",
-      "id": 7192992316,
-      "number": 693,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/693"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "RISE contributor `@justeph` already has open, CLA-signed PR `#1453` implementing the exact native `ubuntu-24.04-riscv` + `musllinux_riscv64` skip patch.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17585170092
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "instagram--libcst",
@@ -103,7 +87,7 @@
     "number": 693,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/693"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "d4a31cd559b6720e846856739525a8a9cc2b929f",

@@ -1,0 +1,902 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "huggingface--xet-core/658",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "5fda3b95a4ea91299a34e894583c3862153e4b97",
+              "version": "v6"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1.51.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "sha": "4d101475d8b20a2381f78447822ac1eab6504dd8",
+              "version": "v4.2.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+              "version": "v1.14.2"
+            }
+          ],
+          "generator": "maturin v1.7.0",
+          "origin": "generated",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "PyO3/maturin-action"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "e2a55d2ffb04f378e9626c28d38b36d230d1e12f",
+              "version": "master"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "5fda3b95a4ea91299a34e894583c3862153e4b97",
+              "version": "v6"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1.51.0"
+            },
+            {
+              "name": "huggingface/hf-workflows/.github/actions/setup-hf-registry-proxies",
+              "sha": "21845492ef47d4e46b07a3b2a6e14fd4748c39cc",
+              "version": "main"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "aws-general-8-plus"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "dtolnay/rust-toolchain",
+            "actions/setup-python",
+            "PyO3/maturin-action"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "e2a55d2ffb04f378e9626c28d38b36d230d1e12f",
+              "version": "master"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/git-xet-release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "dtolnay/rust-toolchain"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Simplify download stream and background-download APIs (#1139)",
+          "Extend workflow that creates PyPI release with a step running integration tests (#1074)",
+          "Drop hf-xet Python release for Python 3.13t (#877)",
+          "ci: run registry proxy setup after the Rust toolchain install (#1073)",
+          "Update gearhash to 0.1.4 to enable SIMD on aarch64"
+        ],
+        "observations": "PRs are squash-merged onto `main` with the PR number appended as `(#N)`. Titles use imperative mood, mix plain capitalized sentences with optional bracketed (`[git-xet]`, `[Docs]`) or conventional (`ci:`, `fix(ci):`, `chore:`) prefixes, and never end with a period (0/100). 93/100 squash commits include a body describing motivation and changes; only 1/100 has a `Signed-off-by:` trailer (no DCO required).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[git-hf]",
+            "[git-xet]",
+            "chore:",
+            "feat(telemetry):",
+            "fix:",
+            "ci:",
+            "fix(ci):",
+            "chore(ci):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "de71453d952b..30227986c4aa"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits (`de71453d952b..30227986c4aa`) on `main` plus the workflow histories of `.github/workflows/release.yml` and `.github/workflows/ci.yml`.",
+            "url": "https://github.com/huggingface/xet-core/commits/30227986c4aac7ddcdc711ea7884ce79338fe75b"
+          }
+        ],
+        "title_lengths": {
+          "max": 87,
+          "median": 61,
+          "p90": 79
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers ways to contribute, real-world motivation requirements, bug report and feature request checklists, documentation contributions, and maintainer onboarding; references `CODE_OF_CONDUCT.md` and specifies no CLA or DCO.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Follow the Code of Conduct (`CODE_OF_CONDUCT.md`).",
+          "Explain the real-world problem or user motivation behind any PR; PRs without a real-world failure or clear use case are usually closed.",
+          "Open an issue describing motivation and usage before proposing a new feature.",
+          "Keep `Cargo.lock` and `hf_xet/Cargo.lock` clean and formatted with `cargo +nightly fmt --all -- --check` and `cargo clippy -r --verbose -- -D warnings` (as enforced by `ci.yml`).",
+          "Pin every GitHub Action in `.github/workflows/` to a full 40-character commit SHA with a trailing version comment."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Explains contribution process, Code of Conduct, bug report details, feature request process (open an issue explaining motivation first), and explicitly discourages static-analysis-only PRs with no real-world problem.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "huggingface/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `ISSUE_TEMPLATE/`, `actions/`, `workflows/`, and `dependabot.yml`; no pull request template exists in root, `.github/`, or `docs/`, and `huggingface/.github` returns 404.",
+            "url": "https://github.com/huggingface/xet-core/tree/30227986c4aac7ddcdc711ea7884ce79338fe75b/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Do not open a new riscv64 CI/packaging PR unless maintainers have agreed to revisit `#700` and `#704`.",
+          "Any `.github/workflows/release.yml` change must show green fork CI runs, exact produced wheel tags, and consistent matrix updates across jobs.",
+          "Every GitHub Action ref must be pinned to a full 40-character commit SHA.",
+          "Maintainers expect test coverage alongside new release architectures (`@assafvayner` in `#704`, `integration-test` in `#1074`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires clear maintainer priority and customer demand before adding new CI environments; verifies fork CI runs, exact wheel tags, matrix symmetry, and zero unrelated changes.",
+                "login": "rajatarya",
+                "review_urls": [
+                  "https://github.com/huggingface/xet-core/pull/704#issuecomment-4113601625",
+                  "https://github.com/huggingface/xet-core/pull/877#pullrequestreview-4519725436",
+                  "https://github.com/huggingface/xet-core/pull/1017#pullrequestreview-5690687380",
+                  "https://github.com/huggingface/xet-core/pull/1074#pullrequestreview-5843791857"
+                ],
+                "role": "COLLABORATOR, lead hf-xet maintainer"
+              },
+              {
+                "expectations": "Checks workflow dry-run evidence, release pipeline hygiene, and customer demand for new architectures.",
+                "login": "seanses",
+                "review_urls": [
+                  "https://github.com/huggingface/xet-core/pull/1074#pullrequestreview-5857267605",
+                  "https://github.com/huggingface/xet-core/pull/877#pullrequestreview-4520210036"
+                ],
+                "role": "COLLABORATOR, hf-xet maintainer"
+              },
+              {
+                "expectations": "Expects new target architectures to be represented in the test matrix, not only built in release packaging.",
+                "login": "assafvayner",
+                "review_urls": [
+                  "https://github.com/huggingface/xet-core/pull/704#issuecomment-4070670944",
+                  "https://github.com/huggingface/xet-core/pull/1044#pullrequestreview-5608164603"
+                ],
+                "role": "CONTRIBUTOR, hf-xet maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews on .github/workflows/release.yml and .github/workflows/ci.yml (#704, #877, #1017, #1044, #1074, #1085)"
+        ],
+        "sources": [
+          {
+            "finding": "`@rajatarya` reviewed `.github/workflows/release.yml`, verifying matrix symmetry across all 4 OS jobs, repo-wide consistency, and sdist fallback.",
+            "url": "https://github.com/huggingface/xet-core/pull/877#pullrequestreview-4519725436"
+          },
+          {
+            "finding": "`@rajatarya` verified contributor fork workflow runs, wheel filename tags, and local `hf_xet/tests` passes before approving release workflow changes.",
+            "url": "https://github.com/huggingface/xet-core/pull/1017#pullrequestreview-5690687380"
+          },
+          {
+            "finding": "`@seanses` reviewed and approved `.github/workflows/release.yml` integration test additions after dry-run verification.",
+            "url": "https://github.com/huggingface/xet-core/pull/1074#pullrequestreview-5857267605"
+          },
+          {
+            "finding": "`@assafvayner` requested test matrix coverage alongside wheel builds for riscv64.",
+            "url": "https://github.com/huggingface/xet-core/pull/704#issuecomment-4070670944"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "huggingface--xet-core/658",
+    "dependency_graph": {
+      "assessment": "`hf-xet` has zero runtime Python dependencies (only optional `pytest` for tests) and 18 direct reverse dependencies led by `huggingface-hub` 2.8.0.\n\nComparing the graph against the checkout (`hf_xet/pyproject.toml` and `Cargo.toml`):\n- **Runtime Python dependencies:** None, matching `hf_xet/pyproject.toml` (`[project]` declares no `dependencies`).\n- **Optional test Python dependencies:** `pytest` (`[project.optional-dependencies].tests`), which is pure Python (`py3-none-any`) on public PyPI.\n- **Build-system Python dependencies (omitted from the PyPI runtime graph):** `maturin>=1.7,<2.0` (`[build-system].requires`) and `wheel` (installed in `release.yml` for debug symbol stripping). Both have public PyPI wheels for riscv64 (`maturin` ships `py3-none-manylinux_2_31_riscv64.whl`; `wheel` is `py3-none-any`).\n- **Rust/native crate dependencies (omitted from the PyPI graph):** Compiled via Cargo (`Cargo.lock`), including `pyo3` 0.29, `tokio` 1.49, `reqwest` 0.13.1 (default `rustls-tls`), `blake3` 1.8, `gearhash` 0.1.4, `lz4_flex` 0.13, `crc-fast` 1.10, `sysinfo` 0.39. All compile and link cleanly on `riscv64gc-unknown-linux-gnu` as demonstrated by RISE's `python-wheels` builds.\n- **Reverse dependency impact:** `hf-xet` is a core dependency of `huggingface-hub` and downstream ML packages (`optimum`, `unsloth`, `lighteval`, `kserve-storage`), explaining its high ecosystem rank (Rank 17).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/hf-xet",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?kind ?pkg ?ver WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?kind)\n    ?pkg core:isDirectDependencyOf ?ver .\n    ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/hf-xet> .\n  } UNION {\n    BIND(\"reverse_dependency\" AS ?kind)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/hf-xet> core:isDirectDependencyOf ?ver .\n    OPTIONAL { ?ver core:isVersionOf ?pkg }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "on_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/hf-xet/1.8.2",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+          }
+        ],
+        "reverse_dependencies": [
+          "huggingface-hub/2.8.0",
+          "optimum/2.3.1",
+          "optimum-onnx/0.1.0",
+          "optimum-intel/2.4.1",
+          "optimum-benchmark/0.6.0",
+          "unsloth/2026.12.13",
+          "lighteval/0.13.0",
+          "pydantic-ai-slim/2.83.0",
+          "aider-chat/0.86.2",
+          "kserve-storage/0.21.0",
+          "inspect-evals/0.30.0",
+          "inspect-evals-utils/0.3.0",
+          "langchain-redis/0.3.1",
+          "openpipe-art/0.5.24",
+          "galaxy/26.1.2",
+          "pet-mad/1.4.4",
+          "upet/0.3.1",
+          "headroom-ai/0.46.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`huggingface/xet-core` is the Rust client and `hf-xet` Python extension (PyO3/maturin) powering Hugging Face Hub Xet storage.",
+      "Public PyPI `hf-xet` 1.8.2 ships x86_64 and aarch64/arm64 wheels only; RISE publishes riscv64 wheels (`cp311-abi3`, `cp314t`) on its own index.",
+      "Upstream explicitly declined riscv64 packaging in `#700` and `#704` (2026-03-23), citing bandwidth and reluctance to add another CI environment.",
+      "Decision: `park` until there is a concrete reason or maintainer agreement to revisit upstream riscv64 support (or to link RISE artifacts in docs)."
+    ],
+    "history": [
+      {
+        "decision": "Closed as `not_planned` by `@rajatarya` on 2026-03-23: team is stretched thin on Rust crate bindings and Storage Buckets and will not prioritize adding another CI packaging environment, while offering to point users to external artifacts.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/huggingface/xet-core/issues/700#issuecomment-4113598208"
+        ],
+        "reviewers": [
+          "rajatarya"
+        ],
+        "url": "https://github.com/huggingface/xet-core/issues/700"
+      },
+      {
+        "decision": "Closed unmerged by `@rajatarya` on 2026-03-23 (\"this is not work we are taking on right now\"). Earlier in the thread, `@assafvayner` requested riscv64 in the test matrix too; `@gounthar` found QEMU (`cross-rs`) failed 172/727 tests while native `ubuntu-24.04-riscv` passed 703+ with 1 timing failure (`test_active_window_protection`).",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/huggingface/xet-core/pull/704#issuecomment-4070670944",
+          "https://github.com/huggingface/xet-core/pull/704#issuecomment-4113601625"
+        ],
+        "reviewers": [
+          "assafvayner",
+          "rajatarya"
+        ],
+        "url": "https://github.com/huggingface/xet-core/pull/704"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Rajat Arya (`@rajatarya`)",
+        "role": "COLLABORATOR and lead `hf-xet` maintainer (`hf_xet/pyproject.toml`). Closed `#700` and `#704` (riscv64), reviews `.github/workflows/release.yml` changes (`#877`, `#1017`, `#1074`), and manages releases.",
+        "sources": [
+          "https://github.com/huggingface/xet-core/issues/700#issuecomment-4113598208",
+          "https://github.com/huggingface/xet-core/pull/704#issuecomment-4113601625",
+          "https://github.com/huggingface/xet-core/pull/877#pullrequestreview-4519725436",
+          "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/hf_xet/pyproject.toml"
+        ]
+      },
+      {
+        "name": "Di Xiao (`@seanses`)",
+        "role": "COLLABORATOR and `hf-xet` maintainer (`hf_xet/pyproject.toml`). Authors and reviews release/CI workflow PRs (`#877`, `#1044`, `#1074`, `#1085`, `#1116`) and asks about customer demand on architecture requests (`#889`).",
+        "sources": [
+          "https://github.com/huggingface/xet-core/pull/1074#pullrequestreview-5857267605",
+          "https://github.com/huggingface/xet-core/issues/889#issuecomment-4911824873",
+          "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/hf_xet/pyproject.toml"
+        ]
+      },
+      {
+        "name": "Assaf Vayner (`@assafvayner`)",
+        "role": "CONTRIBUTOR and `hf-xet` maintainer (`hf_xet/pyproject.toml`). Requested riscv64 test-matrix coverage in `#704` and reviews CI changes (`#1044`).",
+        "sources": [
+          "https://github.com/huggingface/xet-core/pull/704#issuecomment-4070670944",
+          "https://github.com/huggingface/xet-core/pull/1044#pullrequestreview-5608164603",
+          "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/hf_xet/pyproject.toml"
+        ]
+      },
+      {
+        "name": "Ilya Polyakovskiy (`@k1nkreet`)",
+        "role": "CONTRIBUTOR and `hf-xet` maintainer (added in `#1138`). Added release integration tests (`#1074`), updated `gearhash` for aarch64 SIMD (`#1111`), and reviews release workflow PRs (`#1085`).",
+        "sources": [
+          "https://github.com/huggingface/xet-core/pull/1074",
+          "https://github.com/huggingface/xet-core/pull/1085#pullrequestreview-5842416283",
+          "https://github.com/huggingface/xet-core/pull/1138#pullrequestreview-6374458087"
+        ]
+      },
+      {
+        "name": "Lucain Pouget (`@Wauplin`)",
+        "role": "COLLABORATOR (`huggingface_hub` lead). Consulted on customer demand for new architectures (`#889`).",
+        "sources": [
+          "https://github.com/huggingface/xet-core/issues/889#issuecomment-4914481981"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Workspace Rust crates (`xet_runtime`, `xet_core_structures`, `xet_client`, `xet_data`, `xet_pkg`, `git_xet`, `git_xet_v2`, `git_extension_common`, `xet_pointer_file`) build and test with `cargo build` and `cargo test --verbose --no-fail-fast --features \"strict simulation internal-tools git-xet-for-integration-test\"` on Rust 1.95.0 (edition 2024). Linting uses `cargo clippy -r --verbose -- -D warnings` (workspace and `hf_xet/Cargo.toml`), formatting uses `cargo +nightly fmt --all -- --check`, and dependency checks use `cargo machete` and `cargo audit -D warnings`.\n\nThe Python package `hf-xet` lives in `hf_xet/` (excluded from the root workspace) and builds with `maturin` (`requires = [\"maturin>=1.7,<2.0\"]`, `pyo3` 0.29 with `abi3-py38`). Its CI runs `cd hf_xet && cargo test --verbose --no-fail-fast` (linking `libpython` via `pyo3/auto-initialize` dev-dependency), `maturin develop`, and `pytest hf_xet/tests/ -v`. Release wheels are built by `.github/workflows/release.yml` using `PyO3/maturin-action@v1.51.0` for Python `3.14` (`cp38-abi3`) and `3.14t` (`cp314-cp314t`), followed by `integration-test` running `huggingface_hub` transfer tests (`pytest tests -m \"transfer\"`) on Linux x86_64, Windows x64, and macOS aarch64.",
+      "build_systems": [
+        "cargo",
+        "maturin"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `hf-xet` 1.8.2 publishes 16 wheels (`cp38-abi3` and `cp314-cp314t` across `manylinux2014_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_2_x86_64`, `musllinux_1_2_aarch64`, `macosx_10_12_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`) plus `hf_xet-1.8.2.tar.gz`; zero `riscv64` wheels exist across all versions on public PyPI.",
+          "kind": "pypi",
+          "name": "hf-xet",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/hf-xet/"
+        },
+        {
+          "evidence": "Publishes `hf_xet-1.8.2-cp311-abi3-manylinux_2_39_riscv64.whl` and `hf_xet-1.8.2-cp314-cp314t-manylinux_2_39_riscv64.whl` built from `v1.8.2` via `riseproject-dev/python-wheels` with a single patch raising PyO3's limited API floor from `abi3-py38` to `abi3-py311`.",
+          "kind": "other",
+          "name": "RISE Python wheels index (hf-xet)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/hf-xet/"
+        },
+        {
+          "evidence": "Source-only Rust crates (latest 1.8.2 published 2026-12-08 via `.github/workflows/crates-release.yml` OIDC Trusted Publishing); crates.io distributes source tarballs compiled for the consumer's target architecture.",
+          "kind": "crates_io",
+          "name": "hf-xet (and xet-client, xet-data, xet-core-structures, xet-runtime)",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/hf-xet"
+        },
+        {
+          "evidence": "`.github/workflows/release.yml` attaches `wheels-*/*` and `dbg-symbols.zip` for x86_64 and aarch64/arm64 only; `.github/workflows/git-xet-release.yml` builds `git-xet` Linux binaries on `ubuntu-22.04` (x86_64) and `ubuntu-22.04-arm` (aarch64), with no riscv64 entry.",
+          "kind": "github_release",
+          "name": "huggingface/xet-core GitHub Releases (hf-xet wheels and git-xet binaries)",
+          "riscv64": "absent",
+          "url": "https://github.com/huggingface/xet-core/releases"
+        }
+      ],
+      "riscv64_toolchain": "Rust tier-2 target with host tools (`riscv64gc-unknown-linux-gnu` and `riscv64gc-unknown-linux-musl`) is supported on Rust 1.95.0 (the pinned CI toolchain). Pure Rust crates and `hf_xet` compile cleanly on riscv64 (verified by RISE's native `ubuntu-24.04-riscv` builds in `riseproject-dev/python-wheels` and `@gounthar`'s native and cross builds in `#704`).\n\nFor Python wheels, `maturin` publishes `py3-none-manylinux_2_31_riscv64.whl` on public PyPI, `pytest` and `wheel` are pure-Python `py3-none-any` wheels, and `PyO3/maturin-action@v1.51.0` (already pinned in `.github/workflows/release.yml`) supports `target: riscv64` / `riscv64gc-unknown-linux-gnu` cross-compilation (`manylinux: auto`/`2_31` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`, or `manylinux: 2_39` via `quay.io/pypa/manylinux_2_39_riscv64`, plus `musllinux_1_2`). No extra RISE wheel index is required to build or test `hf-xet` itself because its only Python build/test dependencies (`maturin`, `wheel`, `pytest`) already resolve as wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `huggingface/xet-core` parked while RISE continues serving `hf-xet` riscv64 wheels from `https://pypi.riseproject.dev/simple/hf-xet/`.",
+        "If a human later coordinates with `@rajatarya` and `@seanses` to reopen upstream riscv64 wheel builds (using `PyO3/maturin-action@v1.51.0` cross-compilation on `ubuntu-22.04` with no new runner), resume with `refresh class=configuration_integration paths=.github/workflows/release.yml`.",
+        "Alternatively, a human may follow up on `@rajatarya`'s `#700` offer to link the RISE wheel index in `hf_xet/README.md`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If upstream later accepts riscv64, `.github/workflows/release.yml` would add `riscv64` rows following the `aarch64` shared-host `ubuntu-22.04` cross-compilation precedent in `linux` and `musllinux` (plus `binutils-riscv64-linux-gnu` for debug-symbol stripping). `PyO3/maturin-action` is already pinned to `v1.51.0`, which supports riscv64. `.github/workflows/git-xet-release.yml` uses native `ubuntu-22.04-arm` for `git-xet` CLI binaries and would only change if `git-xet` riscv64 binaries were also requested.",
+          "paths": [
+            ".github/workflows/release.yml",
+            ".github/workflows/git-xet-release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` currently tests Linux only on x86_64 (`aws-general-8-plus`), with no Linux aarch64 job. However, `@assafvayner` asked for riscv64 test coverage in `#704`, where QEMU failed 172/727 tests and native `ubuntu-24.04-riscv` passed 703+ with one timing-sensitive failure (`test_active_window_protection` in `xet_runtime/tests/integration_tests.rs`). Adding a native riscv64 test job would require installing the RISE GitHub App on `huggingface/xet-core`, which maintainers have not agreed to.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "xet_runtime/tests/integration_tests.rs"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`release-pypi` and `github-release` in `.github/workflows/release.yml` automatically collect all `wheels-*/*` and `dbg-*/*` artifacts, attest them, and publish to PyPI via OIDC Trusted Publishing on `workflow_dispatch`. No changes to the publish jobs would be needed beyond adding the `linux` and `musllinux` matrix rows.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`hf_xet/pyproject.toml` and `hf_xet/Cargo.toml` require no upstream changes for riscv64 (`maturin>=1.7,<2.0`, `pyo3` 0.29 with `abi3-py38`, no architecture-restricted dependencies). The single patch in `riseproject-dev/python-wheels` (`abi3-py38` -> `abi3-py311`) is RISE-index-specific and marked `Upstream-Status: Inappropriate`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.md` nor `hf_xet/README.md` lists a supported CPU architecture table, so no documentation edit is needed for a wheel build PR. If maintainers instead want to act on `@rajatarya`'s `#700` offer to point riscv64 users to external wheels, `hf_xet/README.md` (and optionally `README.md`) would be the place to link `https://pypi.riseproject.dev/simple/hf-xet/`.",
+          "paths": [
+            "README.md",
+            "hf_xet/README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Architecture-specific code in `xet_core_structures/src/xorb_object/byte_grouping/bg4_prediction.rs` (aarch64 NEON) and `xet_client/src/cas_client/retry_wrapper.rs` (wasm32) has clean portable fallbacks on riscv64. `hf-xet` 1.8.2 already compiles and passes Rust and Python tests natively on riscv64 without source changes.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the right outcome because upstream maintainers have already given a clear, recent refusal on riscv64 packaging and nothing has changed upstream to justify reopening the request unilaterally:\n\n- **Explicit upstream refusal (`#700`, `#704`):** On 2026-03-23, `@rajatarya` closed `#700` as `not_planned` and closed `#704` unmerged, explaining that the team is stretched thin on Rust crate bindings and Storage Buckets and will not prioritize adding another CI environment for packaging. In `#704`, `@assafvayner` also asked for riscv64 in the test matrix; QEMU (`cross-rs`) failed 172/727 tests due to timing/concurrency assumptions, while native `ubuntu-24.04-riscv` passed 703+ tests (1 timing failure in `test_active_window_protection`) but requires a third-party runner app.\n- **Consistent demand-first posture (`#889`):** In July 2026, IBM offered managed ppc64le runners and active maintenance in `#889`, and maintainers (`@seanses`, `@Wauplin`) noted zero customer requests and left the issue unacted on.\n- **RISC-V users are already served downstream:** `https://pypi.riseproject.dev/simple/hf-xet/` already publishes `hf_xet-1.8.2-cp311-abi3-manylinux_2_39_riscv64.whl` and `hf_xet-1.8.2-cp314-cp314t-manylinux_2_39_riscv64.whl` via `riseproject-dev/python-wheels`.\n- **Path to revisit later:** If an authorized human later coordinates with `@rajatarya` and `@seanses` to revisit upstream support, two bounded options exist: (1) add `riscv64` cross-compilation rows (`ubuntu-22.04`, `PyO3/maturin-action@v1.51.0` already pinned upstream, `binutils-riscv64-linux-gnu` debug stripping) to `.github/workflows/release.yml` (`linux` and `musllinux`, no new runner required), or (2) take up `@rajatarya`'s offer in `#700` to link RISE's riscv64 wheel index in `hf_xet/README.md` or `README.md`.",
+      "why": [
+        "Upstream explicitly declined riscv64 wheel packaging in `#700` (closed `not_planned`) and `#704` (closed unmerged) on 2026-03-23.",
+        "No new upstream demand or maintainer reversal has occurred; a later ppc64le CI request (`#889`) also received no uptake.",
+        "RISE already publishes `hf-xet` 1.8.2 riscv64 wheels (`cp311-abi3`, `cp314-cp314t`) on `https://pypi.riseproject.dev/simple/hf-xet/`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `huggingface.co/blog` for Xet announcements and architecture/platform roadmap posts."
+        },
+        "findings": "Hugging Face blog posts on Xet (`xet-on-the-hub`, `migrating-the-hub-to-xet`, `storage-buckets`, `from-chunks-to-blocks`) focus on Hub storage backend scale, chunk deduplication, and Storage Buckets, corroborating `@rajatarya`'s stated engineering priorities in `#700` and containing no RISC-V support plans.",
+        "queries": [
+          "web_search site:huggingface.co/blog xet"
+        ],
+        "sources": [
+          {
+            "finding": "2025-07-15 blog post covering Hub migration from Git LFS to Xet; focuses on storage scale and deduplication with no CPU architecture roadmap.",
+            "url": "https://huggingface.co/blog/migrating-the-hub-to-xet"
+          },
+          {
+            "finding": "2026-03-10 blog post introducing Storage Buckets on Hugging Face Hub, corroborating `@rajatarya`'s `#700` statement that the team's priority is Bucket Storage and backend enhancements.",
+            "url": "https://huggingface.co/blog/storage-buckets"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 7 workflow files in `fork/.github/workflows/`, git history of `release.yml` and `ci.yml`, and recent workflow run outcomes on `main`."
+        },
+        "findings": "Two distinct Linux topologies exist in the repository:\n\n- `.github/workflows/release.yml` uses a shared-host cross-compilation topology: `ubuntu-22.04` x86_64 hosts run `PyO3/maturin-action@v1.51.0` for both `x86_64` and `aarch64` (`manylinux` and `musllinux`). All actions are pinned by full 40-char commit SHA (enforced by `hf-security-analysis[bot]` in `#772`, `#1027`). There are no `github.repository ==` fork guards in `release.yml`, though `release-pypi` and `github-release` only execute on `workflow_dispatch`, and `ci.yml` relies on custom `aws-general-8-plus` runners and `HF_SMOKE_TEST_TOKEN`.\n- `.github/workflows/git-xet-release.yml` uses native runners per architecture (`ubuntu-22.04` and `ubuntu-22.04-arm`).\n- `.github/workflows/ci.yml` tests Linux only on x86_64 (`aws-general-8-plus`), with no Linux aarch64 job.",
+        "queries": [
+          "git -C fork log --follow -n 15 --oneline -- .github/workflows/release.yml",
+          "git -C fork log --follow -n 10 --oneline -- .github/workflows/ci.yml",
+          "Read all workflows in fork/.github/workflows/ (release.yml, ci.yml, hf-xet-tests.yml, pre-release-testing.yml, git-xet-release.yml, crates-release.yml)",
+          "github-authenticated actions_list list_workflow_runs for release.yml and ci.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) on `ubuntu-22.04` x86_64 hosts for both `x86_64` and `aarch64` in `linux` (`manylinux: auto` / `manylinux_2_28`) and `musllinux` (`manylinux: musllinux_1_2`) across Python `3.14` (`cp38-abi3`) and `3.14t` (`cp314-cp314t`), then runs `integration-test` (x86_64 Linux, x64 Windows, aarch64 macOS only) before `github-release` and `release-pypi` (OIDC Trusted Publishing + PEP 740 attestations on `workflow_dispatch`).",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Runs Rustfmt, `cargo-machete`, benchmark compilation, `build_and_test-linux`, `build_and_test-wasm`, and `cargo-audit` on Hugging Face's custom runner group `aws-general-8-plus` with internal `huggingface/hf-workflows/.github/actions/setup-hf-registry-proxies`, plus `windows-latest` and `macos-latest`. No Linux aarch64 test job exists.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Builds `git-xet` CLI binaries natively on `ubuntu-22.04` (x86_64) and `ubuntu-22.04-arm` (aarch64), `macos-15-intel`, `macos-15`, `windows-latest`, and `windows-11-arm`.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/.github/workflows/git-xet-release.yml"
+          },
+          {
+            "finding": "Recent `ci.yml` run on `main` (`30227986c4aa`) succeeded in ~22 minutes; `release.yml` on `main` runs on every push (build + integration tests) and publishes only on `workflow_dispatch`.",
+            "url": "https://github.com/huggingface/xet-core/actions/runs/50846500660"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root and package documentation in the checkout (`README.md`, `CONTRIBUTING.md`, `hf_xet/README.md`, `docs/`) and the official Hugging Face Hub Xet documentation."
+        },
+        "findings": "Repository and Hub documentation describe build, test, and usage for `xet-core`, `hf-xet`, and `git-xet`, without maintaining a supported CPU architecture table. `CONTRIBUTING.md` emphasizes real-world motivation for features and fixes and directs feature requests to issues first.",
+        "highlights": [
+          "Neither `README.md` nor `https://huggingface.co/docs/hub/xet` maintains a CPU architecture support matrix.",
+          "`CONTRIBUTING.md` asks feature requests to provide real-world motivation in an issue first and discourages unsolicited low-signal PRs.",
+          "`hf_xet/pyproject.toml` lists the current maintainers (`@rajatarya`, `@seanses`, `@assafvayner`, `@k1nkreet`) updated in `#1138`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/hf_xet/README.md, fork/hf_xet/pyproject.toml, fork/Cargo.toml",
+          "List fork/docs/ directory",
+          "fetch_content https://huggingface.co/docs/hub/xet"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the three product surfaces (crates.io Rust crates, PyPI `hf-xet`, GitHub Releases `git-xet`), local build/test commands, Nix devshell, WebAssembly compatibility rules, and diagnostic scripts. Lists no supported-architecture matrix.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/README.md"
+          },
+          {
+            "finding": "Welcomes bug fixes, feature requests, and documentation improvements, but explicitly warns (added in `#1124`) that PRs based only on static analysis without a real-world problem will usually be closed, and asks feature requests to open an issue with motivation first.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Official Hub Xet storage documentation explains Xet architecture, deduplication, security, telemetry, and Git LFS compatibility; does not list platform wheel matrices or mention riscv64.",
+            "url": "https://huggingface.co/docs/hub/xet"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full `project-reports/` directory listing (584 entries) and `projects.yml` at `riseproject-dev/sw-ecosystem` commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`."
+        },
+        "findings": "`riseproject-dev/sw-ecosystem` registers `hf-xet` (`https://github.com/huggingface/xet-core`) in `projects.yml`, but has no report in `project-reports/` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports/` and searching the repository via GitHub code search that no matching project report exists for `hf-xet` or `xet-core`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports (584 entries, 0 matching xet/hf)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=projects.yml (matched `- name: hf-xet`)",
+          "github-authenticated search_code repo:riseproject-dev/sw-ecosystem xet-core OR hf-xet OR hf_xet"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `- name: hf-xet`, `repo: https://github.com/huggingface/xet-core`, `home: https://huggingface.co/docs/hub/xet`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory contains 584 entries and no report file matching `hf-xet`, `hf_xet`, or `xet-core`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched repository docs (`README.md`, `CONTRIBUTING.md`) and web/Hugging Face Forums (`discuss.huggingface.co`) for any mailing list or forum threads on `xet-core`/`hf-xet` riscv64 support."
+        },
+        "findings": "`huggingface/xet-core` has no mailing list; engineering discussions occur on GitHub Issues and PRs, and Hugging Face Forums (`discuss.huggingface.co`) contains no riscv64 discussions for `xet-core` or `hf-xet`.",
+        "justification": "Verified via `CONTRIBUTING.md`, `README.md`, and web search that `huggingface/xet-core` does not operate a mailing list and conducts development exclusively on GitHub.",
+        "queries": [
+          "web_search \"xet-core\" mailing list",
+          "web_search site:discuss.huggingface.co \"hf-xet\" OR \"xet-core\"",
+          "web_search site:discuss.huggingface.co xet-core OR hf-xet OR riscv64"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all bug reports, feature requests, and contributor discussions exclusively to GitHub Issues and PRs; lists no mailing list.",
+            "url": "https://github.com/huggingface/xet-core/blob/30227986c4aac7ddcdc711ea7884ce79338fe75b/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Hugging Face Forums (`discuss.huggingface.co`) hosts general user support threads (e.g., Windows download issues), with no `xet-core` or `hf-xet` riscv64 platform discussions found.",
+            "url": "https://discuss.huggingface.co/t/unable-to-download-models/173493"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer comments and formal reviews on riscv64 (`#700`, `#704`), ppc64le (`#889`), and recent release/CI workflow PRs (`#877`, `#1017`, `#1044`, `#1074`, `#1085`, `#1138`)."
+        },
+        "findings": "The core `hf-xet` maintainers (`@rajatarya`, `@seanses`, `@assafvayner`, `@k1nkreet`, listed in `hf_xet/pyproject.toml` after `#1138`) enforce high rigor on `.github/workflows/release.yml`: matrix consistency across jobs, verified fork CI runs with checked wheel tags, and real test coverage (`@assafvayner` in `#704`, `integration-test` in `#1074`). Crucially, `@rajatarya` explicitly closed `#700` and `#704` on 2026-03-23 to avoid maintaining another CI environment, and `@seanses` / `@Wauplin` expressed the same demand-first bar on `#889` (ppc64le).",
+        "highlights": [
+          "`@rajatarya` declined riscv64 packaging in `#700` and `#704` (2026-03-23), citing team bandwidth and reluctance to add another CI environment.",
+          "`@assafvayner` asked in `#704` for riscv64 in the test matrix too, which QEMU failed (172/727) and native testing needed a third-party runner.",
+          "`@rajatarya` offered in `#700` to point users to externally built riscv64 artifacts rather than hosting them in upstream CI."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews & get_comments on #704, #877, #1017, #1044, #1074, #1085, #1138",
+          "github-authenticated issue_read get_comments on #700 and #889"
+        ],
+        "sources": [
+          {
+            "finding": "`@rajatarya` declined riscv64 support on 2026-03-23 due to limited team bandwidth and priority on Rust crate bindings and Storage Buckets, declining to add another CI packaging environment while offering to point users to external artifacts.",
+            "url": "https://github.com/huggingface/xet-core/issues/700#issuecomment-4113598208"
+          },
+          {
+            "finding": "`@assafvayner` requested adding riscv64 to the test matrix in addition to wheel building, demonstrating that maintainers expect test coverage alongside release wheels.",
+            "url": "https://github.com/huggingface/xet-core/pull/704#issuecomment-4070670944"
+          },
+          {
+            "finding": "`@rajatarya` thoroughly audits workflow matrix consistency across all 4 release jobs (`linux`, `musllinux`, `windows`, `macos`), checks for dangling references repo-wide, verifies sdist fallback behavior, and checks `pyproject.toml` trove classifiers.",
+            "url": "https://github.com/huggingface/xet-core/pull/877#pullrequestreview-4519725436"
+          },
+          {
+            "finding": "`@rajatarya` verifies fork CI runs, inspects produced wheel filename tags across all targets, and tests locally before approving `.github/workflows/release.yml` changes.",
+            "url": "https://github.com/huggingface/xet-core/pull/1017#pullrequestreview-5690687380"
+          },
+          {
+            "finding": "`@seanses` and `@rajatarya` reviewed and approved adding `huggingface_hub` transfer integration tests to `release.yml`, with `@k1nkreet` demonstrating a dry-run workflow execution.",
+            "url": "https://github.com/huggingface/xet-core/pull/1074#pullrequestreview-5857267605"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all release channels: public PyPI (`hf-xet` 1.8.2), RISE Python wheels index, crates.io (`hf-xet` 1.8.2), and GitHub Releases (`huggingface/xet-core`)."
+        },
+        "findings": "All official releases (`hf-xet` on PyPI, crates on crates.io, `git-xet` on GitHub Releases) originate directly from `huggingface/xet-core` with no separate release repository. Public PyPI `hf-xet` 1.8.2 lacks riscv64 wheels, while the RISE index already serves `cp311-abi3` and `cp314-cp314t` `manylinux_2_39_riscv64` wheels for 1.8.2.",
+        "queries": [
+          "fetch_content https://pypi.org/simple/hf-xet/ and get_search_content for hf_xet-1.8.2 and riscv64",
+          "fetch_content https://pypi.riseproject.dev/simple/hf-xet/",
+          "fetch_content https://crates.io/api/v1/crates/hf-xet",
+          "github-authenticated list_releases on huggingface/xet-core",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels docs/packages/hf-xet.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `hf-xet` 1.8.2 publishes 16 wheels (`cp38-abi3` and `cp314-cp314t` for Linux x86_64/aarch64 manylinux & musllinux, macOS x86_64/arm64, Windows amd64/arm64) and `hf_xet-1.8.2.tar.gz`. Zero `riscv64` wheels exist on public PyPI.",
+            "url": "https://pypi.org/simple/hf-xet/"
+          },
+          {
+            "finding": "Publishes `hf_xet-1.8.2-cp311-abi3-manylinux_2_39_riscv64.whl` and `hf_xet-1.8.2-cp314-cp314t-manylinux_2_39_riscv64.whl` (no musllinux wheels), along with earlier versions back to 1.1.4.",
+            "url": "https://pypi.riseproject.dev/simple/hf-xet/"
+          },
+          {
+            "finding": "Latest Rust crate `hf-xet` 1.8.2 published 2026-12-08 via OIDC Trusted Publishing (`crates-release.yml`); source-only distribution.",
+            "url": "https://crates.io/crates/hf-xet"
+          },
+          {
+            "finding": "GitHub Release for `hf-xet` 1.8.2 (2026-12-08); `git-xet` CLI releases (latest `git-xet-v0.2.1`, 2026-02-13) are also published from the same repository.",
+            "url": "https://github.com/huggingface/xet-core/releases/tag/v1.8.2"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue description, history snapshot, timeline events, and verified 0 comments on `riseproject-dev/porting-agent#658`."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#658` was opened by `@luhenry` (`authority: true`) with no follow-up comments. It flags the prior upstream refusal (`#700`, `#704`) and notes that a new PR requires a reason to revisit that decision or else the contribution should likely be parked. Reading the linked RISE `python-wheels` workflow and patch confirms that `hf-xet` 1.8.2 already builds and passes `hf_xet` Rust and Python tests natively on `ubuntu-24.04-riscv` with no upstream code bugs.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/history.json (2 conversation items, 0 prior plans, 0 timeline entries)",
+          "github-authenticated issue_read get & get_comments on riseproject-dev/porting-agent#658"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) for `huggingface/xet-core` (`hf-xet`, Rank 17, 1.8.2). Notes that `@rajatarya` declined `#700` and `#704` on 2026-03-23 and explicitly states: \"A new PR needs a reason to revisit that decision; otherwise likely park.\" Links the RISE `python-wheels` recipe.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/658"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `hf-xet` on `ubuntu-24.04-riscv` using `PyO3/maturin-action@v1.51.0` with `manylinux: 2_39` for Python `3.14` and `3.14t`, plus a native `test` job on Python 3.12 running `cargo test` and `pytest hf_xet/tests/ -v`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hf-xet.yml"
+          },
+          {
+            "finding": "Single RISE-specific patch changes `pyo3` feature from `abi3-py38` to `abi3-py311` in `Cargo.toml` and `hf_xet/Cargo.toml` (marked `Upstream-Status: Inappropriate` because it reflects RISE's Python 3.11+ support floor rather than an upstream bug).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/hf-xet/1.8.2/0001-hf_xet-build-against-the-CPython-3.11-limited-API.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 132 issues (open and closed) in `huggingface/xet-core` across complete pagination, and read full threads of `#700` (riscv64) and `#889` (ppc64le)."
+        },
+        "findings": "Across all 132 upstream issues, `#700` is the sole RISC-V issue and was explicitly closed as `not_planned` by `@rajatarya` on 2026-03-23. A subsequent non-mainstream architecture request (`#889` for ppc64le, July 2026) reinforces that maintainers require concrete customer demand before adding new architecture CI environments, even when third-party runners and ongoing maintenance are offered.",
+        "queries": [
+          "github-authenticated list_issues on huggingface/xet-core (all states, paginated 2 pages: 132 issues total, hasNextPage=false)",
+          "github-authenticated issue_read get & get_comments on huggingface/xet-core#700",
+          "github-authenticated issue_read get & get_comments on huggingface/xet-core#889"
+        ],
+        "sources": [
+          {
+            "finding": "`Add riscv64 (linux_riscv64) wheel to PyPI releases` opened by `@gounthar` on 2026-03-11. Closed as `not_planned` on 2026-03-23 by `@rajatarya` (COLLABORATOR): team is stretched thin on Rust crate and backend work and will not prioritize another CI packaging environment, though willing to link external artifacts.",
+            "url": "https://github.com/huggingface/xet-core/issues/700"
+          },
+          {
+            "finding": "`Enable CI Support for ppc64le (IBM Power) Architecture` opened 2026-07-08 by `@sandeepgupta12` offering IBM-managed runners and maintenance. `@seanses` asked whether there are customers on Power; `@Wauplin` replied \"genuinely never got a feature request for that\". Remains open with no maintainer uptake.",
+            "url": "https://github.com/huggingface/xet-core/issues/889"
+          },
+          {
+            "finding": "`Feature Request: Add Windows ARM64 Support` (closed 2026-02-24), which was prioritized and shipped in `v1.3.1` using GitHub-hosted `windows-11-arm` runners.",
+            "url": "https://github.com/huggingface/xet-core/issues/588"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete search of all PRs mentioning RISC-V/riscv64/rv64/rvv (only `#704` plus 4 unrelated dependabot action bumps), plus full inspection of `#704` diff, comments, and recent workflow/architecture PRs (`#877`, `#1017`, `#1044`, `#1074`, `#1085`, `#1111`, `#1138`)."
+        },
+        "findings": "PR `#704` is the only riscv64 PR in `huggingface/xet-core`. It showed that wheel building in `.github/workflows/release.yml` is small (13 lines in `#704`), but `@assafvayner` asked for riscv64 in the test matrix as well. QEMU user-mode testing failed heavily (555 passed, 172 failed on async/timing tests), whereas native `ubuntu-24.04-riscv` passed 703+ tests with one timing-sensitive failure (`test_active_window_protection` in `xet_runtime/tests/integration_tests.rs`). `@rajatarya` closed `#704` unmerged on 2026-03-23 because the team cannot take on another CI environment right now.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:huggingface/xet-core query:\"riscv OR riscv64 OR rv64 OR rvv\" (5 results, incomplete_results=false)",
+          "github-authenticated search_pull_requests repo:huggingface/xet-core query:\"aarch64 OR arm64 OR manylinux OR musllinux OR maturin OR wheel\"",
+          "github-authenticated pull_request_read get, get_comments, get_reviews, get_review_comments, get_files on huggingface/xet-core#704",
+          "github-authenticated list_pull_requests closed recent 30 PRs"
+        ],
+        "sources": [
+          {
+            "finding": "`ci: add riscv64 target to Linux wheel builds` by `@gounthar` (2026-03-12) added a `riscv64` row (`manylinux_2_28`) and `binutils-riscv64-linux-gnu` stripping to `.github/workflows/release.yml`. `@assafvayner` asked for riscv64 in the test matrix; QEMU (`cross-rs`) had 172/727 failures while native `ubuntu-24.04-riscv` had 703+ passes and 1 timing failure (`test_active_window_protection`). Closed unmerged by `@rajatarya` on 2026-03-23.",
+            "url": "https://github.com/huggingface/xet-core/pull/704"
+          },
+          {
+            "finding": "Merged 2026-11-12 by `@k1nkreet` (approved by `@rajatarya` and `@seanses`). Added `integration-test` job to `.github/workflows/release.yml` testing built wheels against `huggingface_hub` transfer tests before `github-release` and `release-pypi`.",
+            "url": "https://github.com/huggingface/xet-core/pull/1074"
+          },
+          {
+            "finding": "Open PR by `@shaanmajid` for `cp315-abi3.abi3t` wheels in `.github/workflows/release.yml`; reviewed by `@rajatarya`, who checked fork run wheel tags and tested locally.",
+            "url": "https://github.com/huggingface/xet-core/pull/1017"
+          },
+          {
+            "finding": "Merged 2026-12-07 by `@k1nkreet`: bumped `gearhash` to 0.1.4 to enable SIMD on aarch64.",
+            "url": "https://github.com/huggingface/xet-core/pull/1111"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official project home page (`https://huggingface.co/docs/hub/xet` from `projects.yml` and `hf_xet/pyproject.toml`) and web search for any riscv64 statements."
+        },
+        "findings": "The project website (`https://huggingface.co/docs/hub/xet`) documents Xet storage concepts and Hub integration, with no RISC-V platform documentation or external wheel index links.",
+        "queries": [
+          "fetch_content https://huggingface.co/docs/hub/xet",
+          "web_search \"xet-core\" OR \"hf-xet\" riscv OR riscv64"
+        ],
+        "sources": [
+          {
+            "finding": "Project documentation site hosted on Hugging Face Docs; covers Xet overview, protocol specification, usage, and telemetry, with no mention of RISC-V or alternative wheel indices.",
+            "url": "https://huggingface.co/docs/hub/xet"
+          },
+          {
+            "finding": "conda-forge packages `hf-xet` (updated 2026-12-08 for 1.8.2) for standard architectures; no upstream RISC-V announcement.",
+            "url": "https://anaconda.org/conda-forge/hf-xet"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`huggingface/xet-core` implements the Xet storage client in Rust (`hf-xet`, `xet-client`, `xet-data`, `xet-core-structures`, `xet-runtime` crates on crates.io), the `hf-xet` Python wheel package on PyPI (built via `maturin` and `PyO3`), and the `git-xet` CLI binary on GitHub Releases.\n\nPublic PyPI `hf-xet` 1.8.2 ships 16 wheels covering Linux (`manylinux` and `musllinux`), macOS, and Windows for `x86_64` and `aarch64`/`arm64` (`cp38-abi3` and `cp314-cp314t`), plus an sdist, with no `riscv64` wheels. The RISE Python wheels index (`https://pypi.riseproject.dev/simple/hf-xet/`) already publishes `hf-xet` 1.8.2 riscv64 wheels (`hf_xet-1.8.2-cp311-abi3-manylinux_2_39_riscv64.whl` and `hf_xet-1.8.2-cp314-cp314t-manylinux_2_39_riscv64.whl`) built natively on `ubuntu-24.04-riscv`.\n\nUpstream already reviewed and declined riscv64 wheel packaging on 2026-03-23: `@rajatarya` closed issue `#700` as `not_planned` and closed PR `#704` unmerged, stating the team is stretched thin and \"not going to prioritize introducing another CI environment for packaging\", while offering to point users to artifacts built elsewhere. In `#704`, `@assafvayner` also requested riscv64 coverage in the test matrix, where QEMU (`cross-rs`) suffered 172 timing/concurrency failures out of ~727 tests and native `ubuntu-24.04-riscv` required a third-party runner. A later ppc64le CI proposal (`#889`, July 2026) likewise received no maintainer uptake after `@Wauplin` noted zero customer requests. Because no new upstream demand or maintainer reversal has occurred, this contribution is parked.",
+    "tracking_issue_description_digest": "3b21a8a3656ca642befeb5d17bc169885cd4abaf08f69946b4b3d9c5916e7569"
+  },
+  "digests": {
+    "artifact": "sha256:0f52cba5c609bcfa830cb0a347beb6ae5c5c1c6d1674158d1a7289d1d018d992"
+  },
+  "evidence_id": "plan-huggingface--xet-core--658-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned huggingface/xet-core (hf-xet 1.8.2) as park: public PyPI lacks riscv64 wheels, RISE already publishes 1.8.2 riscv64 wheels (cp311-abi3 and cp314-cp314t) on https://pypi.riseproject.dev/simple/hf-xet/, and upstream maintainer `@rajatarya` explicitly declined riscv64 packaging in `#700` and `#704` on 2026-03-23 (with a later ppc64le request `#889` also receiving no uptake)."
+}

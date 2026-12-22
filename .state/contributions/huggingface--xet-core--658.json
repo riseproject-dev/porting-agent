@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "huggingface--xet-core/658@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/huggingface/xet-core\n\n### Packages\n\nhf-xet\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 17 (hf-xet 1.8.2). The RISE index has riscv64 wheels for 1.8.2.\n\n- Upstream declined: `@rajatarya` (COLLABORATOR) closed issue `#700` and PR `#704` on 2026-03-23, \"not going to prioritize introducing another CI environment for packaging\", while offering to point users at artifacts built elsewhere. A new PR needs a reason to revisit that decision; otherwise likely park.\n- In `#704`, `@assafvayner` asked for riscv64 in the test matrix too. `@gounthar` reported cross-rs QEMU tests failing heavily (555 passed, 172 failed, timing and concurrency) versus native `ubuntu-24.04-riscv` (703+ passed, 1 failed: `test_active_window_protection` in `xet_runtime/tests/integration_tests.rs`).\n- Topology in `.github/workflows/release.yml`: `PyO3/maturin-action` on `ubuntu-22.04` x86_64 hosts for both x86_64 and aarch64 (aarch64 cross-compiled, `manylinux_2_28`, plus `musllinux_1_2`); wheels are `cp38-abi3` plus `cp314t`. riscv64 would follow the aarch64 cross rows with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hf-xet.yml (single patch: build against the CPython 3.11 limited API).\n",
-      "description_digest": "3b21a8a3656ca642befeb5d17bc169885cd4abaf08f69946b4b3d9c5916e7569",
-      "id": 7192941504,
-      "number": 658,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/658"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream explicitly declined riscv64 wheel packaging in `#700` (closed `not_planned`) and `#704` (closed unmerged) on 2026-03-23.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584951467
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "huggingface--xet-core",
@@ -103,7 +87,7 @@
     "number": 658,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/658"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "30227986c4aac7ddcdc711ea7884ce79338fe75b",

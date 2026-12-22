@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "approved_head": "7d3a6f54f5976d33687340a90a35d2785e8e156d",
+    "artifact": {
+      "artifact_id": 17584430618,
+      "expires_at": "2027-01-21T19:09:03Z",
+      "run_id": "51141550561"
+    },
+    "base_sha": "9561151848bd1e7a20b0dd185d284d67d13ba918",
+    "body": "## Summary\n\nAdd a native `ubuntu-24.04-riscv` (`arch: riscv64`, `python-version: \"3.12\"`) matrix `include` entry and matching `Build wheel (riscv64 Linux Ubuntu 24.04)` step to `.github/workflows/build-kernel-wheels.yml`.\n\nThe job follows the existing Ubuntu runner steps: it uses the existing SHA-pinned `astral-sh/setup-uv`, `uv sync --frozen --only-group dev`, and `uv run --no-sync maturin build --manifest-path delta-kernel-rust-sharing-wrapper/Cargo.toml --release` (producing a `cp310-abi3` `manylinux` `riscv64` wheel since `Cargo.toml` enables `pyo3`'s `abi3-py310` feature). It uploads a distinct `wheel-ubuntu-24.04-riscv-riscv64` artifact that the `merge` job combines into `all-wheels`, while preserving `permissions: read-all` and all existing SHA-pinned actions.\n\n## Motivation\n\nPython and the wider ecosystem now officially support `linux/riscv64` ([background](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). `delta-sharing` (`1.5.0`) is pure Python and depends on `delta-kernel-rust-sharing-wrapper`, which currently publishes `cp310-abi3` wheels on PyPI for Linux `x86_64`, macOS, and Windows, but not Linux `riscv64`. Without a prebuilt wheel, `riscv64` users fall back to a slow from-source Rust build requiring `cargo`, `rustc`, and C build tools.\n\n`delta-kernel-rust-sharing-wrapper` is tracked on the [RISE dashboard of riscv64 Python wheels](https://pypi.riseproject.dev/dashboard/). All `dev` build dependencies in `python/uv.lock` are either pure Python or already ship `riscv64` wheels on public PyPI (`maturin==1.12.6`), so no extra package index is required. To be transparent about demand, we do not know of a specific end user requesting `delta-sharing` on `riscv64` yet; this is proactive ecosystem enablement so `delta-sharing` installs cleanly on `linux/riscv64` out of the box.\n\n## Runner requirements, cost, and alternative\n\n- **GitHub App requirement**: `ubuntu-24.04-riscv` is a self-hosted runner on real RISC-V hardware provided by [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) (not GitHub-hosted). It requires installing the RISE RISC-V Runners GitHub App on the `delta-io` organization (see [setup instructions](https://ci.riseproject.dev/); for organizations, the app requests only `Self-hosted runners: read and write`). Until the app is installed, the `ubuntu-24.04-riscv` job will stay queued and cancel after 24 hours.\n- **Alternative without a third-party app**: If you prefer not to install an external GitHub App, we can switch this job to build under QEMU on a GitHub-hosted `ubuntu-24.04` runner instead, with the trade-off that Rust compilation under QEMU is roughly 10-15x slower than native `x86_64` and does not run natively on `riscv64` hardware.\n- **Build time**: In fork CI ([run 51099491034](https://github.com/riseproject-upstreaming/delta-io--delta-sharing/actions/runs/51099491034)), `build (ubuntu-24.04-riscv, 3.12, riscv64)` completed in ~47 minutes (compared to ~4 minutes on `ubuntu-24.04` `x86_64` and ~6 minutes on `windows-latest`), and the `merge` job merged `wheel-ubuntu-24.04-riscv-riscv64` cleanly into `all-wheels`.\n\n## Testing and fork CI notes\n\n- Fork CI ([run 51099491034](https://github.com/riseproject-upstreaming/delta-io--delta-sharing/actions/runs/51099491034)) temporarily removed `macos-latest` from the matrix in a fork-only `{debug}` commit (not included in this PR) because GitHub Actions cancelled the macOS jobs on the fork with no available runner.\n- During development, the built `riscv64` wheel was also installed and smoke-tested on `riscv64` to verify `import delta_kernel_rust_sharing_wrapper` and `Table`/`PythonInterface` instantiation; no extra test step was added to `build-kernel-wheels.yml` so it stays consistent with the other platforms in the workflow.",
+    "candidate_tree": "26011bf75df17740fd919907b169b1bef32f7336",
+    "clean_tree": "727f9450691c25dc95c0a2c1a096859bc12e6d54",
+    "commits": [
+      {
+        "message": "Add riscv64 Linux wheel build for delta-kernel-rust-sharing-wrapper\n\nPyPI currently ships no linux/riscv64 wheel for\ndelta-kernel-rust-sharing-wrapper, forcing delta-sharing users on riscv64\nto build the Rust extension from source.\n\nAdd a native ubuntu-24.04-riscv matrix row (using RISC-V GitHub Runners [1])\nand matching build step to build the cp310-abi3 manylinux riscv64 wheel\nusing uv and maturin, matching the existing Ubuntu runner steps and merging\ninto the all-wheels artifact. The row sets python-version: \"3.12\" and still\nproduces a cp310-abi3 wheel because Cargo.toml enables pyo3's abi3-py310\nfeature.\n\nTested by running build-kernel-wheels.yml on ubuntu-24.04-riscv in fork CI\n(confirming wheel-ubuntu-24.04-riscv-riscv64 builds and merges into\nall-wheels) and by smoke-testing wheel installation and import on riscv64.\n\n[1]: https://ci.riseproject.dev/\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "727f9450691c25dc95c0a2c1a096859bc12e6d54"
+      }
+    ],
+    "head": "86fc5ae276a45f5c4f9a3741218ca1c5c07271ef",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "5ef2b025a2551d5880b6d0680b60886b47aa7c92f2c685dbe86a3fb2c6190e17",
+    "text_digest": "54bd22935dc147aa90fa901f95fa64576732d73cbe46837301973e76a50a7270",
+    "title": "[CI] Add riscv64 Linux wheel build for delta-kernel-rust-sharing-wrapper",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "5ef2b025a2551d5880b6d0680b60886b47aa7c92f2c685dbe86a3fb2c6190e17"
+  },
+  "evidence_id": "submission-rewrite-delta-io--delta-sharing--158-r5-51141550561",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

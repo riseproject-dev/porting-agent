@@ -1,0 +1,846 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "h5py--h5py/692",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/cache",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "c00fd09edf27d24e38c7ca523f71e198115bee93",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "scientific-python/upload-nightly-action",
+              "sha": "5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0",
+              "version": "0.6.6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_excerpt": "    strategy:\n      matrix:\n        include:\n          - os: ubuntu-latest\n            arch: x86_64\n          - os: ubuntu-24.04-arm\n            arch: aarch64\n          - os: windows-latest\n            arch: AMD64\n          - os: windows-11-arm\n            arch: ARM64\n          - os: macos-latest\n            arch: arm64\n          - os: macos-15-intel\n            arch: x86_64",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (uses custom ghcr.io/h5py/*-hdf5 containers on Linux)",
+            "actions/setup-python (build_sdist and Windows jobs only)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "zizmorcore/zizmor-action",
+              "sha": "1b4550e929643b8b26a62303c6bd64814271a4f1",
+              "version": "v0.9.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/gha-security-scan.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "WHL: enable cp315 nightly builds for Linux [pip-pre]",
+          "CI/DEP: stop testing against deprecated `macos-14` image (arm64) in favor of `macos-latest`",
+          "REL: publish trailing abi3 wheels in addition to version-specific ones",
+          "Document the minimum HDF5 build version (#3026)",
+          "Recognize --no-network when running the installed tests (#3042)"
+        ],
+        "observations": "Commit subjects use imperative mood and never end with a period (0/100). Maintainers frequently use short uppercase prefixes (`WHL:`, `CI:`, `MNT:`, `DEP:`, `REL:`) followed by lowercase text, while other contributors use plain capitalized imperative sentences without a prefix. `Signed-off-by:` appears only on the 29/100 Dependabot commits, not on human commits. Both merge commits and squash merges appear on `master`; PR numbers are appended by GitHub on squash merges.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "WHL:",
+            "CI:",
+            "MNT:",
+            "DEP:",
+            "BUG:",
+            "TST:",
+            "BLD:",
+            "SEC:",
+            "REL:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "bd48434606..3e502c6082 (100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`bd48434606..3e502c6082`) on `master`: median title 52 chars, p90 69 chars, max 91 chars, 0 trailing periods, optional uppercase tags (`WHL:`, `CI:`, `MNT:`, `DEP:`, `BLD:`, `BUG:`, `TST:`, `REL:`) used by maintainers.",
+            "url": "https://github.com/h5py/h5py/commits/d3f5dd4a6cee982b77d7542355755d747806a83c"
+          }
+        ],
+        "title_lengths": {
+          "max": 91,
+          "median": 52,
+          "p90": 69
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing.rst",
+            "summary": "Explains bug reporting, developing on topic branches off `master`, running static checks and tests via `tox`, adding user-visible release notes in `news/` (using `New features` for prebuilt wheel changes), and keeping PR review commits appended rather than force-pushing.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/docs/contributing.rst"
+          }
+        ],
+        "instructions": [
+          "Base all changes on the `master` branch.",
+          "Keep pull requests focused on a single issue with minimal formatting clutter.",
+          "Run static checks with `tox -e pre-commit` and tests with `tox -e py312-test-deps` (or equivalent).",
+          "Add a release note fragment in `news/` (copied from `news/TEMPLATE.rst`) for changes visible to users or packagers; wheel-packaging additions go under `New features` rather than `Building h5py`.",
+          "During pull request review, append follow-up commits rather than rebasing."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Complete contributor guide covering branching from master, tox test execution, news/ release notes, and review workflow.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/docs/contributing.rst"
+          },
+          {
+            "finding": "Template for release note fragments with sections New features, Deprecations, Exposing HDF5 functions, Bug fixes, Building h5py, Development.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/news/TEMPLATE.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "h5py/.github repository (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Single HTML-comment PR template listing 3 pre-PR checklist items and linking to docs/contributing.html.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Run simple static checks with `tox -e pre-commit`",
+              "Run the tests with e.g. `tox -e py312-test-deps`",
+              "If your change is visible to someone using or building h5py, add a release note in the news/ folder."
+            ],
+            "content": "<!--\nThanks for contributing to h5py!\n\nBefore opening a pull request, please:\n\n- Run simple static checks with `tox -e pre-commit`\n- Run the tests with e.g. `tox -e py312-test-deps`\n- If your change is visible to someone using or building h5py, add a release\n  note in the news/ folder.\n\nFor more information, see the contribution guide:\nhttp://docs.h5py.org/en/stable/contributing.html#how-to-get-your-code-into-h5py\n\n-->\n",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [],
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Port `h5py/hdf5-manylinux` first so `ghcr.io/h5py/*-hdf5` images exist before adding the architecture to `h5py/h5py`.",
+          "Keep per-architecture cibuildwheel configuration in `pyproject.toml` (`[[tool.cibuildwheel.overrides]]`) with inline comments explaining every skip or override.",
+          "Pin all GitHub Actions by full 40-character commit SHA with a `# vX.Y.Z` comment, and update `.github/zizmor.yaml` line numbers whenever lines shift in `.github/workflows/build_wheels.yml`.",
+          "Do not build NumPy from source in CI; consume prebuilt wheels from a binary index (RISE) with explicit vendor support commitment.",
+          "Include a `news/` release note fragment for newly published pre-built wheels."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep cibuildwheel configuration in `pyproject.toml` rather than workflow env vars; pin actions by full commit SHA with version comments; update `.github/zizmor.yaml` line numbers when shifting lines in `build_wheels.yml`; add inline comments explaining any non-obvious skips or workarounds.",
+                "login": "neutrinoceros",
+                "review_urls": [
+                  "https://github.com/h5py/h5py/pull/2772#pullrequestreview-4245709622",
+                  "https://github.com/h5py/h5py/pull/2772#pullrequestreview-4733735392",
+                  "https://github.com/h5py/h5py/pull/2653#pullrequestreview-3125919751"
+                ],
+                "role": "Core maintainer and primary wheel/CI reviewer"
+              },
+              {
+                "expectations": "Keep CI and `h5py/hdf5-manylinux` simple; do not build NumPy from source in h5py CI; port `h5py/hdf5-manylinux` first.",
+                "login": "takluyver",
+                "review_urls": [
+                  "https://github.com/h5py/h5py/pull/2772#issuecomment-3760723866",
+                  "https://github.com/h5py/h5py/pull/2772#issuecomment-3767495525"
+                ],
+                "role": "Co-maintainer and org admin"
+              },
+              {
+                "expectations": "Non-PyPI wheel indexes for dependencies like NumPy are acceptable if the vendor commits to supporting the CI jobs with a clear fallback to disable them if broken.",
+                "login": "tacaswell",
+                "review_urls": [
+                  "https://github.com/h5py/h5py/pull/2772#issuecomment-4290738533",
+                  "https://github.com/h5py/h5py/pull/2947#pullrequestreview-4860227627"
+                ],
+                "role": "Co-maintainer and org admin"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Express per-architecture cibuildwheel settings via `[[tool.cibuildwheel.overrides]]`, document every `skip` entry with an inline comment, and include a `news/` changelog fragment for user-visible wheel additions.",
+                "login": "neutrinoceros",
+                "review_urls": [
+                  "https://github.com/h5py/h5py/pull/2772#pullrequestreview-4245709622",
+                  "https://github.com/h5py/h5py/pull/2947#pullrequestreview-4848163067"
+                ],
+                "role": "Core maintainer and primary packaging reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PRs touching .github/workflows/build_wheels.yml and pyproject.toml (#2772, #2632, #2653, #2947)"
+        ],
+        "sources": [
+          {
+            "finding": "Reviewed by `@neutrinoceros` (approved 2026-07-20) with policy feedback from `@takluyver` and `@tacaswell`.",
+            "url": "https://github.com/h5py/h5py/pull/2772"
+          },
+          {
+            "finding": "Windows ARM64 wheel PR reviewed and approved by `@neutrinoceros`.",
+            "url": "https://github.com/h5py/h5py/pull/2653"
+          },
+          {
+            "finding": "HDF5 2.2.0 wheel bundling PR reviewed by `@neutrinoceros` and approved by `@tacaswell` and `@neutrinoceros`.",
+            "url": "https://github.com/h5py/h5py/pull/2947"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "h5py--h5py/692",
+    "dependency_graph": {
+      "assessment": "`h5py` has only one direct PyPI runtime dependency (`numpy`, zero transitive PyPI dependencies) and 214 direct PyPI reverse dependents, making it a high-leverage scientific-Python leaf library. Comparing the graph with `pyproject.toml` and `_custom_build/backend.py`:\n\n- **Runtime dependencies:** `numpy` (dynamic from `setup.py`, matching the graph's single `directlyDependsOn` edge for 3.16.0). Public PyPI `numpy` 2.5.5 has no riscv64 wheels; `https://pypi.riseproject.dev/simple/numpy/` ships riscv64 manylinux and musllinux wheels for cp311-cp315 and cp314t/cp315t.\n- **Build dependencies (omitted from the runtime PyPI graph):** `Cython >=3.0.0, <4` (no public PyPI riscv64 wheel; RISE index has cp312-cp314 manylinux wheels and sdist builds cleanly), `numpy >=1.25.0, <3`, `packaging >=23.0`, `pkgconfig >=1.5.5`, `setuptools >=77.0.1` (all pure-Python `py3-none-any`), plus native C libraries `libhdf5` (>=1.10.7), `zlib`, and `libaec`/SZIP (bundled via `ghcr.io/h5py/*-hdf5` images).\n- **Test and optional dependencies:** `pytest`, `pytest-cov`, `pytest-mpi`, `pytest-run-parallel`, `tox`, `tox-uv`, `codecov` (all `py3-none-any`), `uv` 0.14.0 (riscv64 manylinux/musllinux wheel on public PyPI), `coverage` 7.18.0 (riscv64 manylinux wheels on public PyPI); optional `mpi4py` and `tables` are not used in wheel builds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/h5py",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?h5pyVer ?dep ?transDep WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/h5py/3.16.0> core:directlyDependsOn ?dep .\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/h5py/3.16.0> AS ?h5pyVer)\n  OPTIONAL {\n    ?depVer core:isVersionOf ?dep .\n    ?depVer core:directlyDependsOn ?transDep .\n  }\n} LIMIT 50",
+        "reverse_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/h5py> .\n}"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+        ],
+        "reverse_dependency_count": 214,
+        "sample_reverse_dependents": [
+          "keras",
+          "tensorflow-cpu",
+          "datasets",
+          "ultralytics",
+          "hdf5plugin",
+          "arviz",
+          "sunpy",
+          "meshio",
+          "deepmd-kit",
+          "torch-geometric",
+          "vaex-core",
+          "virtualizarr"
+        ],
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`h5py/h5py` is the Pythonic Cython/C interface to HDF5, with 214 direct PyPI reverse dependents and zero `riscv64` wheels on public PyPI.",
+      "Linux wheels are built natively per architecture in `.github/workflows/build_wheels.yml` using custom prebuilt HDF5 containers from `h5py/hdf5-manylinux`.",
+      "Decision: `park` until `h5py/hdf5-manylinux` publishes `riscv64` HDF5 builder images and the `h5py` org installs the RISC-V GitHub Runners app.",
+      "Next step: port `h5py/hdf5-manylinux` first (following `h5py/hdf5-manylinux#23`), then refresh this contribution to add `ubuntu-24.04-riscv` wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Thomas Kluyver (`@takluyver`)",
+        "role": "Co-maintainer and h5py GitHub organization admin; listed in pyproject.toml maintainers; manages h5py/hdf5-manylinux and org GitHub App installations.",
+        "sources": [
+          "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/pyproject.toml",
+          "https://github.com/h5py/h5py/issues/2683#issuecomment-3724319543",
+          "https://github.com/h5py/h5py/pull/2772#issuecomment-3760723866",
+          "https://github.com/h5py/hdf5-manylinux/pull/23"
+        ]
+      },
+      {
+        "name": "Thomas A Caswell (`@tacaswell`)",
+        "role": "Co-maintainer and h5py GitHub organization admin; listed in pyproject.toml maintainers; reviews CI and release policy decisions.",
+        "sources": [
+          "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/pyproject.toml",
+          "https://github.com/h5py/h5py/pull/2772#issuecomment-4290738533",
+          "https://github.com/h5py/h5py/pull/2947#pullrequestreview-4860227627"
+        ]
+      },
+      {
+        "name": "Clément Robert (`@neutrinoceros`)",
+        "role": "Active core maintainer and primary reviewer for GitHub Actions, cibuildwheel, pyproject.toml, and h5py/hdf5-manylinux changes (does not hold org-level admin permissions).",
+        "sources": [
+          "https://github.com/h5py/h5py/pull/2772#pullrequestreview-4733735392",
+          "https://github.com/h5py/h5py/pull/2632",
+          "https://github.com/h5py/h5py/pull/2653#pullrequestreview-3125919751",
+          "https://github.com/h5py/h5py/pull/2772#issuecomment-4740856589"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI builds use PEP 517 via `_custom_build/backend.py` (wrapping `setuptools.build_meta`) with `Cython >=3.0.0, <4`, `numpy >=1.25.0, <3`, `packaging >=23.0`, `pkgconfig >=1.5.5`, `setuptools >=77.0.1`, and native `libhdf5` (>=1.10.7) plus `zlib` and optional `libaec`/SZIP. Wheel builds run in `.github/workflows/build_wheels.yml` via `pypa/cibuildwheel@v4.4.0` using prebuilt HDF5 containers (`ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`) on native runners (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for aarch64), and test each built wheel with `ci/cibw_test_command.sh` invoking `tox --installpkg <wheel> -e py<ver>-test-mindeps,py<ver>-test-deps,py<ver>-test-deps-pre` (running `ci/run_tests.py` via `pytest`, `pytest-cov`, `pytest-mpi`, `coverage`, `tox-uv`, and `uv`). Additional matrix tests (older HDF5 1.10-2.2, MPI, free-threaded concurrency, and static checks `checkreadme`, `checkmanifest`, `pre-commit`) run on Azure Pipelines (`azure-pipelines.yml`).",
+      "build_systems": [
+        "setuptools (in-tree PEP 517 backend _custom_build/backend.py)",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "h5py 3.16.0 on https://pypi.org/pypi/h5py/3.16.0/json publishes 47 wheels (macosx x86_64/arm64, manylinux_2_28 and musllinux_1_2 x86_64/aarch64, win_amd64/win_arm64 for cp310-cp314 and cp314t) plus 1 sdist; no riscv64 wheel exists.",
+          "kind": "pypi",
+          "name": "h5py",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/h5py/"
+        },
+        {
+          "evidence": "Uploaded by upload_artifacts in .github/workflows/build_wheels.yml on tag push with the same wheel set as PyPI; no riscv64 assets.",
+          "kind": "github_release",
+          "name": "h5py/h5py GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/h5py/h5py/releases/tag/3.16.0"
+        },
+        {
+          "evidence": "Uploaded on daily schedule by upload_artifacts in .github/workflows/build_wheels.yml using the same Linux x86_64 and aarch64 matrix.",
+          "kind": "other",
+          "name": "Scientific Python Nightly Wheels (Anaconda Cloud)",
+          "riscv64": "absent",
+          "url": "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/h5py/"
+        },
+        {
+          "evidence": "conda-forge.yml builds linux_64, linux_aarch64, linux_ppc64le, osx_64, osx_arm64, and win_64; no linux_riscv64 target.",
+          "kind": "distribution_package",
+          "name": "conda-forge h5py-feedstock",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/h5py-feedstock/blob/main/conda-forge.yml"
+        },
+        {
+          "evidence": "Alpine edge and v3.25 community repositories publish py3-h5py 3.16.0-r0 for riscv64 built against system hdf5-dev, py3-numpy, and cython.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-h5py (community)",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-h5py"
+        },
+        {
+          "evidence": "Downstream RISE index publishes h5py 3.16.0 cp311-cp314 and cp314t wheels for manylinux_2_38_riscv64.manylinux_2_39_riscv64 and musllinux_1_2_riscv64.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/h5py/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11-3.15 (including free-threaded cp314t/cp315t) and GCC/CMake are supported on linux/riscv64 inside `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` and on `ubuntu-24.04-riscv`. `pypa/cibuildwheel@v4.4.0` (already pinned in `.github/workflows/build_wheels.yml`) natively supports `riscv64`. Pure-Python build/test dependencies (`packaging`, `pkgconfig`, `setuptools`, `pytest`, `pytest-cov`, `pytest-mpi`, `pytest-run-parallel`, `tox`, `tox-uv`, `codecov`) ship `py3-none-any` wheels on public PyPI, and `uv` 0.14.0 (`uv-0.14.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`) and `coverage` 7.18.0 (`coverage-7.18.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` etc.) also ship riscv64 wheels on public PyPI. However, `numpy` (checked up to 2.5.5) and `Cython` (checked up to 3.3.2) have no riscv64 wheels on public PyPI; `https://pypi.riseproject.dev/simple/numpy/` provides `numpy` 2.0.1-2.5.5 for cp311-cp315 and cp314t/cp315t on both manylinux_2_38/2_39_riscv64 and musllinux_1_2_riscv64, and `https://pypi.riseproject.dev/simple/cython/` provides `cython` 3.2.9-3.3.0 for cp312-cp314 manylinux_2_31/2_39_riscv64 (Cython also builds from sdist). Because `pyproject.toml` sets `build-frontend = { name = \"pip\", args = [\"--only-binary\", \"numpy\"] }` and `[tool.uv] no-build-package = [\"numpy\"]`, riscv64 wheel builds and tests require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` (plus a corresponding `[[tool.uv.index]]` or `UV_EXTRA_INDEX_URL` if running `tox-uv` tests)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Port `h5py/hdf5-manylinux` first (following `h5py/hdf5-manylinux#23`) to add `Dockerfile_manylinux_2_39_riscv64` (from `quay.io/pypa/manylinux_2_39_riscv64`), `Dockerfile_musllinux_1_2_riscv64` (from `quay.io/pypa/musllinux_1_2_riscv64`), any `dnf`/`yum` adjustment in `install_hdf5.sh`, and `ubuntu-24.04-riscv` matrix rows in `.github/workflows/build-image.yml`.",
+        "Coordinate with `h5py` org admins (`@takluyver` or `@tacaswell`) to install the RISC-V GitHub Runners app (`https://ci.riseproject.dev/`) for `h5py/hdf5-manylinux` and `h5py/h5py` (and configure org runner-group permissions) with RISE CI support commitment.",
+        "Once `ghcr.io/h5py/manylinux_2_39_riscv64-hdf5` and `ghcr.io/h5py/musllinux_1_2_riscv64-hdf5` are published, refresh this contribution with `refresh class=configuration_integration paths=.github/workflows/build_wheels.yml,.github/zizmor.yaml,pyproject.toml,news/*`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_wheels.yml` defines the native-runner-per-arch `build_wheels` matrix (would add `{os: ubuntu-24.04-riscv, arch: riscv64}` once `h5py/hdf5-manylinux` publishes the riscv64 images). `.github/zizmor.yaml` ignores `cache-poisoning` by exact line numbers in `build_wheels.yml`, so shifting lines above line 91 requires updating `.github/zizmor.yaml` to keep `.github/workflows/gha-security-scan.yml` green. `ci/triage_build.sh` is architecture-agnostic (`CIBW_BUILD=\"cp${PYTHON//./}-*_$ARCH\"`) and needs no change.",
+          "paths": [
+            ".github/workflows/build_wheels.yml",
+            ".github/zizmor.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel testing is configured in `pyproject.toml` (`[tool.cibuildwheel]` `test-groups = [\"wheels\"]`, `test-command = \"bash {project}/ci/cibw_test_command.sh {project} {wheel}\"`, and `[tool.uv]`). A riscv64 override in `pyproject.toml` will need to propagate `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` (and handle `deps-pre` / `mindeps` NumPy resolution on riscv64, similar to `#2772`). `azure-pipelines.yml` only tests x86_64 Linux and Windows and has no aarch64 precedent.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload_artifacts` job in `.github/workflows/build_wheels.yml` downloads all artifacts matching `cibw-wheels-*` and publishes them to Anaconda Cloud (nightly), GitHub Releases (tag), and PyPI (tag via `pypa/gh-action-pypi-publish@v1.14.3`), so any new `build_wheels` matrix row automatically flows into all three release channels without changing `upload_artifacts`.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` `[tool.cibuildwheel]` sets `manylinux-<arch>-image` and `musllinux-<arch>-image` (`ghcr.io/h5py/manylinux_2_39_riscv64-hdf5` and `ghcr.io/h5py/musllinux_1_2_riscv64-hdf5` once available) and `[[tool.cibuildwheel.overrides]]` for riscv64 index configuration. `setup.py`, `setup_build.py`, `setup_configure.py`, and `_custom_build/backend.py` are architecture-neutral.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/contributing.rst` and `.github/pull_request_template.md` require a `news/` fragment for user-visible wheel additions (matching `#2632` and `#2653` in `docs/whatsnew/3.15.rst`). `docs/build.rst` does not maintain a per-architecture wheel table and needs no change.",
+          "paths": [
+            "news/*"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Searched `h5py/`, `lzf/`, `setup*.py`, and `_custom_build/` for architecture macros (`__aarch64__`, `__x86_64__`, `__riscv`, `platform.machine`, etc.) and found zero architecture-specific code. Both Alpine Linux (`py3-h5py` 3.16.0-r0) and the RISE Python Wheels index (`h5py` 3.16.0) already build and pass tests on riscv64 with zero source-code patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `h5py/h5py` is required because a bounded patch in `h5py/h5py` alone cannot follow upstream's Linux wheel architecture without first porting the separate builder-image repository `h5py/hdf5-manylinux`:\n\n- **Builder-image prerequisite (`h5py/hdf5-manylinux`):** In `pyproject.toml`, `[tool.cibuildwheel]` configures every Linux architecture (`x86_64`, `aarch64`, and pending `ppc64le` in `#2772`) to build inside prebuilt HDF5 + libaec images (`ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`) published by `https://github.com/h5py/hdf5-manylinux`. No `riscv64` Dockerfiles or images exist there yet. While `riseproject-dev/python-wheels` works around this downstream by compiling libaec and HDF5 in `cibw-before-all-linux`, upstream maintainers (`@takluyver` in `#2772`) explicitly keep HDF5 compilation in `h5py/hdf5-manylinux` and required `h5py/hdf5-manylinux#23` to land before `#2772`.\n- **Runner onboarding & maintainer precedent:** `.github/workflows/build_wheels.yml` uses a native-runner-per-architecture topology (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64), so riscv64 follows the native `ubuntu-24.04-riscv` row precedent (and `h5py/hdf5-manylinux` uses native `ubuntu-24.04-arm` and `ubuntu-24.04-ppc64le` runners). Using `ubuntu-24.04-riscv` requires an `h5py` org admin (`@takluyver` or `@tacaswell`) to install the RISC-V GitHub Runners app (`https://ci.riseproject.dev/`) and allow public-repo runner groups; note that ppc64le (`#2683`, `#2772`, and recent `h5py/hdf5-manylinux` runs) has been stalled on this exact org runner-group setting since July 2026.\n- **Dependency availability:** `h5py` has no architecture-specific source code and builds cleanly on riscv64 (confirmed by Alpine `py3-h5py` 3.16.0 and the RISE index `h5py` 3.16.0 wheels). `uv` 0.14.0 and `coverage` 7.18.0 already ship riscv64 wheels on public PyPI, and all other build/test dependencies except `numpy` and `Cython` are pure-Python `py3-none-any`. Because `numpy` 2.5.5 has no public PyPI riscv64 wheel, riscv64 wheel builds and tests will need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` (plus uv index configuration if running `tox-uv` tests), an approach `@tacaswell` explicitly confirmed as acceptable in `#2772` when paired with vendor CI support.\n- **Not `close`:** Public PyPI `h5py` 3.16.0 has zero riscv64 wheels (the 3.16.0 riscv64 wheels exist only on the downstream RISE index).",
+      "required_changes": [
+        "External prerequisite in `h5py/hdf5-manylinux`: publish `ghcr.io/h5py/manylinux_2_39_riscv64-hdf5` and `ghcr.io/h5py/musllinux_1_2_riscv64-hdf5`.",
+        "In `.github/workflows/build_wheels.yml`: add `{os: ubuntu-24.04-riscv, arch: riscv64}` to `build_wheels` matrix (and ensure `upload_artifacts` `cibw-wheels-*` pattern picks it up).",
+        "In `.github/zizmor.yaml`: update `build_wheels.yml` cache-poisoning ignore line numbers after shifting lines in `build_wheels.yml`.",
+        "In `pyproject.toml`: set `manylinux-riscv64-image` and `musllinux-riscv64-image` to `ghcr.io/h5py/...-hdf5` and add `[[tool.cibuildwheel.overrides]]` for `*-*linux_riscv64` configuring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `PIP_PREFER_BINARY=true`, and `uv`/test-env settings as needed.",
+        "In `news/`: add a release note fragment under `New features` announcing pre-built Linux riscv64 wheels."
+      ],
+      "why": [
+        "`h5py/h5py` Linux wheel builds require prebuilt `ghcr.io/h5py/manylinux_2_39_riscv64-hdf5` and `ghcr.io/h5py/musllinux_1_2_riscv64-hdf5` images from `h5py/hdf5-manylinux`, which do not exist yet.",
+        "Native `ubuntu-24.04-riscv` jobs require `h5py` org admins (`@takluyver` or `@tacaswell`) to install the RISC-V GitHub Runners app and enable org runner-group permissions (the same bottleneck stalling `#2772`).",
+        "Once `h5py/hdf5-manylinux` publishes the riscv64 images and the runner app is enabled, a small `configuration_integration` patch following `#2772` can add native riscv64 wheels using the RISE index for NumPy."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked https://www.h5py.org/, pyproject.toml [project.urls], and web search for any project blog or riscv64 blog announcements."
+        },
+        "findings": "h5py does not operate a project blog; announcements go through GitHub Releases, Read the Docs `whatsnew` pages, and the HDF Group forum.",
+        "justification": "Verified from `https://www.h5py.org/`, `pyproject.toml`, and web search that the h5py project has no standalone blog channel; release announcements are published on Read the Docs and the HDF Group forum.",
+        "queries": [
+          "pi-web-access web_search '\"h5py\" \"riscv64\" OR \"risc-v\" wheels OR blog OR mailing list'",
+          "pi-web-access fetch_content https://www.h5py.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Homepage lists PyPI, Read the Docs, GitHub, and mailing list/forum, with no project blog.",
+            "url": "https://www.h5py.org/"
+          },
+          {
+            "finding": "HDF Group blog posts occasionally cover h5py usage (such as conda builds), with no riscv64 posts found.",
+            "url": "https://forum.hdfgroup.org/t/how-to-build-the-hdf5-library-and-h5py-in-a-conda-virtual-environment-blog-post/12696"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all GitHub Actions workflows, zizmor config, Azure Pipelines config, CI shell scripts, git history of build_wheels.yml and pyproject.toml, and recent Actions runs in both h5py/h5py and h5py/hdf5-manylinux."
+        },
+        "findings": "`.github/workflows/build_wheels.yml` uses a native-runner-per-architecture matrix (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for aarch64) with SHA-pinned actions (`actions/checkout@v7.0.1`, `actions/setup-python@v7.1.0`, `pypa/cibuildwheel@v4.4.0`, `actions/upload-artifact@v7.0.2`). Every Linux wheel build uses custom `ghcr.io/h5py/*-hdf5` images from `h5py/hdf5-manylinux`. Adding rows to `build_wheels.yml` shifts line numbers checked by `.github/zizmor.yaml` in `gha-security-scan.yml`. Fork guards (`github.repository_owner == 'h5py'`) apply only to `upload_artifacts` and the tag-triggered `cp315-*` abi3 wheel step, so `build_wheels` runs on forks.",
+        "queries": [
+          "git -C fork log --follow -n 20 --oneline -- .github/workflows/build_wheels.yml",
+          "git -C fork log --follow -n 15 --oneline -- pyproject.toml",
+          "github-authenticated actions_list list_workflows and list_workflow_runs for h5py/h5py (workflow 102194440) and h5py/hdf5-manylinux (workflow 10128330)",
+          "Inspect fork/.github/workflows/build_wheels.yml, gha-security-scan.yml, .github/zizmor.yaml, ci/triage_build.sh, ci/cibw_test_command.sh, tox.ini, azure-pipelines.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Native-runner-per-arch topology (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64, `windows-latest`, `windows-11-arm`, `macos-latest`, `macos-15-intel`) running `pypa/cibuildwheel@v4.4.0` (SHA-pinned); `build_wheels` has `continue-on-error: true` and no fork guard, while `upload_artifacts` and the tag abi3 step guard on `github.repository_owner == 'h5py'`.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Ignores `cache-poisoning` by exact line numbers (`build_wheels.yml:91` and `build_wheels.yml:109`), so adding lines above line 91 in `build_wheels.yml` breaks `gha-security-scan.yml` unless `.github/zizmor.yaml` line numbers are updated too.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/.github/zizmor.yaml"
+          },
+          {
+            "finding": "Recent PR run of `build_wheels.yml` completed with `success` on 2026-12-22; scheduled run `51001961568` failed.",
+            "url": "https://github.com/h5py/h5py/actions/runs/50966824070"
+          },
+          {
+            "finding": "Builds `ghcr.io/h5py/{manylinux_2_28,musllinux_1_2}_{x86_64,aarch64,ppc64le}-hdf5` on native runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `ubuntu-24.04-ppc64le`); `install_hdf5.sh` checks `which yum` (which needs verification/adjustment on `manylinux_2_39_riscv64` if only `dnf` is present).",
+            "url": "https://github.com/h5py/hdf5-manylinux/blob/master/.github/workflows/build-image.yml"
+          },
+          {
+            "finding": "Recent master runs (`48952637463`, `48119373605`, `46611432034`) in `h5py/hdf5-manylinux` were all cancelled after 24 hours because the `ubuntu-24.04-ppc64le` job stays queued due to missing org runner-group permissions.",
+            "url": "https://github.com/h5py/hdf5-manylinux/actions/runs/48952637463"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contribution, build/installation, release, and news-entry documentation in the upstream checkout."
+        },
+        "findings": "Upstream documentation in `docs/contributing.rst`, `docs/build.rst`, and `docs/release_guide.rst` describes a straightforward tag-driven PyPI/GitHub release process and requires a `news/` fragment for user-visible changes (such as newly published pre-built wheels, as seen in `docs/whatsnew/3.15.rst` for musllinux and Windows ARM64). No architecture restriction or riscv64 policy appears in the docs.",
+        "highlights": [
+          "`docs/contributing.rst` requires a `news/` fragment (from `news/TEMPLATE.rst`) for user-visible changes such as new pre-built wheels.",
+          "`docs/release_guide.rst` confirms tag pushes on `master` trigger `.github/workflows/build_wheels.yml` to publish to GitHub Releases and PyPI.",
+          "`docs/build.rst` imposes no architecture restrictions; source builds require HDF5 >= 1.10.7, a C compiler, and `pkg-config`."
+        ],
+        "queries": [
+          "Read fork/docs/contributing.rst, fork/docs/build.rst, fork/docs/release_guide.rst, fork/news/TEMPLATE.rst, fork/.github/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents development against `master`, testing with `tox`, user-visible release notes in `news/` (copied from `news/TEMPLATE.rst`), no rebase required during review, and support channels on GitHub and the HDF5 forum.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/docs/contributing.rst"
+          },
+          {
+            "finding": "Documents pre-built PyPI wheels, conda-forge, OS package managers, and source installation requiring HDF5 >= 1.10.7, C compiler, and pkg-config; does not enumerate a per-architecture table beyond brief prose.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/docs/build.rst"
+          },
+          {
+            "finding": "Confirms that pushing a git tag on `master` triggers `.github/workflows/build_wheels.yml` to build sdist and wheels, create a GitHub release, and publish to PyPI.",
+            "url": "https://github.com/h5py/h5py/blob/d3f5dd4a6cee982b77d7542355755d747806a83c/docs/release_guide.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched the entire projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for h5py or hdf5."
+        },
+        "findings": "No report or entry matching `h5py` or `hdf5` exists in `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all lines of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no report exists for `h5py` or `hdf5`.",
+        "queries": [
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents owner:riseproject-dev repo:sw-ecosystem path:projects.yml",
+          "github-authenticated get_commit owner:riseproject-dev repo:sw-ecosystem sha:main"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 reports; none matched `h5py` or `hdf5`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` returned zero matches for `h5py` or `hdf5`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched both the active HDF Group forum h5py category (forum.hdfgroup.org/c/hdf5/h5py) and the archived Google Groups h5py mailing list (groups.google.com/g/h5py)."
+        },
+        "findings": "Neither the active HDF Group h5py forum nor the archived h5py Google Group contains any riscv64 or RISC-V wheel discussion.",
+        "queries": [
+          "pi-web-access web_search 'site:forum.hdfgroup.org h5py riscv OR riscv64 OR wheels OR ppc64le OR aarch64'",
+          "pi-web-access web_search 'site:groups.google.com/g/h5py riscv OR riscv64 OR wheels OR arm64'"
+        ],
+        "sources": [
+          {
+            "finding": "Official active discussion forum linked from `pyproject.toml` and `docs/contributing.rst`; search returned no riscv64 or RISC-V threads for h5py.",
+            "url": "https://forum.hdfgroup.org/c/hdf5/h5py"
+          },
+          {
+            "finding": "Legacy Google Group closed in favor of the HDF Group forum; archive contains release announcements and historical build questions, with no riscv64 discussion.",
+            "url": "https://groups.google.com/g/h5py"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all 20 comments, 12 reviews, and 8 inline review threads on #2772, all 18 comments on #2683, plus reviews on #2632, #2653, #2947, and h5py/hdf5-manylinux#23."
+        },
+        "findings": "Core maintainers `@takluyver`, `@tacaswell`, and `@neutrinoceros` have clearly articulated positions from `#2683` and `#2772`: (1) `h5py/hdf5-manylinux` must remain simple (only HDF5 + libaec) and be ported first; (2) `h5py` CI must not build NumPy from source, though consuming prebuilt NumPy wheels from a non-PyPI index is acceptable (`@tacaswell`) with vendor support commitment; (3) per-architecture cibuildwheel configuration belongs in `pyproject.toml` `[[tool.cibuildwheel.overrides]]` with inline comments explaining skips, and `.github/zizmor.yaml` line numbers must stay in sync (`@neutrinoceros`); (4) only org admins (`@takluyver`, `@tacaswell`) can install third-party runner GitHub Apps and update runner-group permissions.",
+        "highlights": [
+          "`@takluyver` rejects building NumPy from source in `h5py` or `hdf5-manylinux`, requiring `hdf5-manylinux` to stay simple and be ported first.",
+          "`@tacaswell` accepts pulling prebuilt NumPy wheels from a non-PyPI index (such as RISE) when the vendor commits to supporting the CI jobs.",
+          "`@neutrinoceros` reviews wheel PRs and requires static `[[tool.cibuildwheel.overrides]]` in `pyproject.toml`, inline comments for skips, and updated `.github/zizmor.yaml` line numbers."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on h5py/h5py#2772",
+          "github-authenticated pull_request_read get_reviews on h5py/h5py#2632, #2653, #2947 and h5py/hdf5-manylinux#23",
+          "github-authenticated issue_read get_comments on h5py/h5py#2683"
+        ],
+        "sources": [
+          {
+            "finding": "`@takluyver` stated that h5py wheels depend on NumPy wheels being available and he does not want the complexity or slowness of building NumPy from source in h5py CI.",
+            "url": "https://github.com/h5py/h5py/pull/2772#issuecomment-3760723866"
+          },
+          {
+            "finding": "`@takluyver` also opposed building NumPy inside `h5py/hdf5-manylinux`, emphasizing that `hdf5-manylinux` should stay simple and only rebuild when HDF5 or libaec updates.",
+            "url": "https://github.com/h5py/h5py/pull/2772#issuecomment-3767495525"
+          },
+          {
+            "finding": "`@tacaswell` agreed it is acceptable to pull prebuilt NumPy wheels from a non-PyPI source, provided the vendor supports the CI jobs with a backup plan of turning them off again.",
+            "url": "https://github.com/h5py/h5py/pull/2772#issuecomment-4290738533"
+          },
+          {
+            "finding": "`@neutrinoceros` requested keeping per-arch cibuildwheel config in `pyproject.toml` `[[tool.cibuildwheel.overrides]]` rather than `CIBW_*` workflow env vars, documenting every `skip` reason with inline comments, and updating `.github/zizmor.yaml` line numbers.",
+            "url": "https://github.com/h5py/h5py/pull/2772#pullrequestreview-4245709622"
+          },
+          {
+            "finding": "`@neutrinoceros` requested a changelog entry (`news/`) before approving `#2947`.",
+            "url": "https://github.com/h5py/h5py/pull/2947#pullrequestreview-4848163067"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI (h5py 3.16.0 and all build/test dependencies), GitHub Releases, h5py/hdf5-manylinux, conda-forge/h5py-feedstock, Alpine Linux community packages, and the RISE Python Wheels index."
+        },
+        "findings": "Official `h5py` releases go to public PyPI and GitHub Releases from `.github/workflows/build_wheels.yml`, which depends directly on container images published by `h5py/hdf5-manylinux` to `ghcr.io/h5py/`. Neither `h5py/hdf5-manylinux` nor public PyPI has riscv64 artifacts. Downstream Alpine Linux (`py3-h5py` 3.16.0-r0) and the RISE Python Wheels index (`h5py` 3.16.0) already build and publish working riscv64 artifacts, proving there is no code-level riscv64 blocker in `h5py` itself.",
+        "queries": [
+          "github-authenticated get_file_contents and list_pull_requests on h5py/hdf5-manylinux",
+          "pi-web-access fetch_content https://pypi.org/pypi/h5py/3.16.0/json and https://pypi.riseproject.dev/simple/h5py/",
+          "pi-web-access fetch_content https://pypi.org/pypi/{numpy/2.5.5,Cython/3.3.2,uv/0.14.0,coverage/7.18.0}/json and https://pypi.riseproject.dev/simple/{numpy,cython,coverage,uv}/",
+          "github-authenticated get_file_contents on conda-forge/h5py-feedstock conda-forge.yml and riseproject-dev/python-wheels .github/workflows/build-h5py.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest public PyPI release 3.16.0 ships 47 platform wheels (x86_64/aarch64 manylinux_2_28 and musllinux_1_2, macOS x86_64/arm64, Windows AMD64/ARM64) and 1 sdist; zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/h5py/3.16.0/json"
+          },
+          {
+            "finding": "Separate builder-image repository producing `ghcr.io/h5py/{manylinux_2_28,musllinux_1_2}_{x86_64,aarch64,ppc64le}-hdf5` with HDF5 2.2.0 and libaec 1.1.8; no riscv64 Dockerfiles or workflow rows exist.",
+            "url": "https://github.com/h5py/hdf5-manylinux"
+          },
+          {
+            "finding": "RISE index publishes 10 riscv64 wheels for h5py 3.16.0 (cp311-cp314 and cp314t, manylinux_2_38/2_39_riscv64 and musllinux_1_2_riscv64).",
+            "url": "https://pypi.riseproject.dev/simple/h5py/"
+          },
+          {
+            "finding": "Public PyPI `numpy` 2.5.5 has no riscv64 wheels, whereas the RISE index publishes `numpy` 2.0.1-2.5.5 riscv64 wheels for cp311-cp315 and cp314t/cp315t on manylinux_2_38/2_39 and musllinux_1_2.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "Public PyPI `uv` 0.14.0 ships `uv-0.14.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and `coverage` 7.18.0 ships `cp311`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels.",
+            "url": "https://pypi.org/pypi/uv/0.14.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full immutable description, history.json (2 conversation items, 0 plans, 0 timeline entries), and live comments on riseproject-dev/porting-agent#692."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#692` has no prior plans, attempts, or comments. The owner's notes (`@luhenry`, `authority: true`) highlight that `h5py/h5py` builds Linux wheels on native runners using prebuilt HDF5 containers from `h5py/hdf5-manylinux`, and that `riscv64` needs `manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5` from `h5py/hdf5-manylinux` first.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#692",
+          "github-authenticated issue_read get_comments on riseproject-dev/porting-agent#692"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) noted Rank 76 (h5py 3.16.0), native per-arch topology in `.github/workflows/build_wheels.yml`, prerequisite custom HDF5 images from `h5py/hdf5-manylinux` (`manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5`), downstream RISE recipe, and zero comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/692"
+          },
+          {
+            "finding": "Downstream RISE workflow builds h5py 3.16.0 riscv64 manylinux and musllinux wheels by compiling libaec 1.1.4 and HDF5 2.0.0 in `cibw-before-all-linux` with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`, and one patch packaging libaec's SZIP license.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-h5py.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in h5py/h5py for riscv/riscv64/rv64/RISC-V (0 matches) and for aarch64/ppc64le wheel precedents (20 matches), read h5py/h5py#2683 in full, and listed all 8 issues in h5py/hdf5-manylinux."
+        },
+        "findings": "There are zero riscv/riscv64 issues in `h5py/h5py` or `h5py/hdf5-manylinux`. The closest architecture precedent is `#2683` (`CI: Enable GitHub Actions CI for ppc64le (Power architecture) support`), which documents the exact two-repository onboarding path (`h5py/hdf5-manylinux` first, then `h5py/h5py`) and the org-admin GitHub App + runner-group approval bottleneck.",
+        "queries": [
+          "github-authenticated search_issues owner:h5py repo:h5py query:'riscv riscv64 rv64 RISC-V'",
+          "github-authenticated search_issues owner:h5py repo:h5py query:'aarch64 ppc64le wheels'",
+          "github-authenticated list_issues owner:h5py repo:hdf5-manylinux perPage:50",
+          "github-authenticated issue_read get and get_comments on h5py/h5py#2683"
+        ],
+        "sources": [
+          {
+            "finding": "Open ppc64le CI tracking issue with 18 comments: `@neutrinoceros` asked if third-party runners incur cost, `@takluyver` welcomed a PR and installed the IBM GitHub App for the `h5py` org, `h5py/hdf5-manylinux#23` was merged first, and the effort remains stalled awaiting org admin runner-group configuration.",
+            "url": "https://github.com/h5py/h5py/issues/2683"
+          },
+          {
+            "finding": "Historical issue requesting linux aarch64 wheels, resolved via custom HDF5 manylinux images and native aarch64 wheel builds.",
+            "url": "https://github.com/h5py/h5py/issues/1682"
+          },
+          {
+            "finding": "Closed issue requesting Windows ARM64 wheels, resolved by `#2653` using native `windows-11-arm` runner.",
+            "url": "https://github.com/h5py/h5py/issues/2578"
+          },
+          {
+            "finding": "All 8 issues in `h5py/hdf5-manylinux` reviewed; none mention riscv or riscv64.",
+            "url": "https://github.com/h5py/hdf5-manylinux/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in h5py/h5py for riscv terms (only 3 Dependabot PRs referencing cibuildwheel release notes) and architecture/wheel PRs, plus all 34 PRs in h5py/hdf5-manylinux."
+        },
+        "findings": "No riscv64 pull request has ever been opened in `h5py/h5py` or `h5py/hdf5-manylinux` (the 3 PRs matching `riscv` in `h5py/h5py` are Dependabot bumps of `pypa/cibuildwheel`). The open ppc64le PR `#2772` and merged `h5py/hdf5-manylinux#23` establish the exact technical and governance blueprint for adding a new Linux architecture.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:h5py repo:h5py query:'riscv OR riscv64 OR rv64 OR RISC-V'",
+          "github-authenticated search_pull_requests owner:h5py repo:h5py query:'aarch64 OR ppc64le OR s390x OR loong64 OR wheel'",
+          "github-authenticated list_pull_requests owner:h5py repo:hdf5-manylinux state:all perPage:50",
+          "github-authenticated pull_request_read get/get_diff/get_comments/get_reviews/get_review_comments on h5py/h5py#2772",
+          "github-authenticated pull_request_read get/get_reviews on h5py/h5py#2632, #2653, #2947, #3008 and h5py/hdf5-manylinux#23"
+        ],
+        "sources": [
+          {
+            "finding": "Open ppc64le wheel PR by `@sandeepgupta12` modifying `.github/workflows/build_wheels.yml`, `.github/zizmor.yaml`, and `pyproject.toml`; approved by `@neutrinoceros` on 2026-07-20 using `[[tool.cibuildwheel.overrides]]` pointing to IBM's devpi index for NumPy, still blocked waiting on org runner-group permissions.",
+            "url": "https://github.com/h5py/h5py/pull/2772"
+          },
+          {
+            "finding": "Merged PR adding `Dockerfile_manylinux_2_28_ppc64le`, `Dockerfile_musllinux_1_2_ppc64le`, and `ubuntu-24.04-ppc64le` matrix rows to `build-image.yml`, reviewed and merged by `@takluyver` on 2026-01-12.",
+            "url": "https://github.com/h5py/hdf5-manylinux/pull/23"
+          },
+          {
+            "finding": "Merged PR by `@neutrinoceros` enabling `musllinux` wheels for x86_64 and aarch64 using `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`.",
+            "url": "https://github.com/h5py/h5py/pull/2632"
+          },
+          {
+            "finding": "Merged PR adding Windows ARM64 wheels on `windows-11-arm`, reviewed and approved by `@neutrinoceros`.",
+            "url": "https://github.com/h5py/h5py/pull/2653"
+          },
+          {
+            "finding": "Dependabot cibuildwheel bump matching `riscv` only in upstream cibuildwheel release notes; no riscv64 changes in h5py.",
+            "url": "https://github.com/h5py/h5py/pull/2700"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://www.h5py.org/ in full and searched h5py.org and docs.h5py.org for riscv, riscv64, architecture, and wheel announcements."
+        },
+        "findings": "The project website (`https://www.h5py.org/`) and Read the Docs site (`https://docs.h5py.org/`) contain no mention of riscv64. Release notes confirm that newly added wheel platforms (`musllinux` in 3.15, Windows ARM64 in 3.15) are announced under New features.",
+        "queries": [
+          "pi-web-access fetch_content https://www.h5py.org/",
+          "pi-web-access web_search 'site:h5py.org OR site:docs.h5py.org riscv OR riscv64 OR architecture OR wheels'"
+        ],
+        "sources": [
+          {
+            "finding": "Project homepage points downloads to PyPI, documentation to docs.h5py.org, and development to GitHub; no riscv64 mention and no blog.",
+            "url": "https://www.h5py.org/"
+          },
+          {
+            "finding": "Release notes for 3.15 document new pre-built packages for Windows on ARM (`#2653`) and `musllinux` on `x86_64` and `aarch64` (`#2632`).",
+            "url": "https://docs.h5py.org/en/3.16.0/whatsnew/3.15.html"
+          },
+          {
+            "finding": "Release notes for 3.16 document HDF5 2.0 bundling and free-threaded Python compatibility; no riscv64 mention.",
+            "url": "https://docs.h5py.org/en/stable/whatsnew/3.16.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "h5py is a widely used Python and Cython wrapper around the HDF5 C library, with 47 platform wheels (macOS x86_64/arm64, Linux manylinux_2_28 and musllinux_1_2 x86_64/aarch64, Windows AMD64/ARM64) and an sdist published on public PyPI for 3.16.0, and zero riscv64 wheels on public PyPI. Its own source tree contains no architecture-specific assembly or conditional compilation, and the RISE index (`https://pypi.riseproject.dev/simple/h5py/`) already ships working 3.16.0 riscv64 manylinux and musllinux wheels built by compiling libaec and HDF5 inside stock PyPA riscv64 containers.\n\nUpstream `h5py/h5py` cannot yet accept a bounded configuration patch to build official riscv64 wheels because of two hard upstream prerequisites:\n\n- Every Linux wheel job in `.github/workflows/build_wheels.yml` and `pyproject.toml` consumes prebuilt HDF5 + libaec container images (`ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`) published by the separate repository `h5py/hdf5-manylinux`, which currently builds only `x86_64`, `aarch64`, and `ppc64le` and publishes no `riscv64` images.\n- Maintainer precedent in `#2683` and `#2772` (ppc64le) confirms that `h5py/hdf5-manylinux` must be ported first (`h5py/hdf5-manylinux#23`), that org admins (`@takluyver` or `@tacaswell`) must install the third-party runner GitHub App and enable org runner-group permissions, and that pulling prebuilt NumPy wheels from a non-PyPI index (`https://pypi.riseproject.dev/simple`) is acceptable when paired with vendor CI support.\n\nThis contribution is therefore parked until `h5py/hdf5-manylinux` publishes `manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5` and the `h5py` organization enables RISC-V GitHub Runners.",
+    "tracking_issue_description_digest": "80a397e4ee88257fccc47e4123980699983e7c58750ec0e8b45d92d384334946"
+  },
+  "digests": {
+    "artifact": "sha256:863a87ca64a51b9d8523cf0bf1bd9b0448e140bef4225b001ece880b93a24ac5"
+  },
+  "evidence_id": "plan-h5py--h5py--692-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked h5py/h5py: Linux wheel builds in .github/workflows/build_wheels.yml and pyproject.toml depend on prebuilt HDF5 builder images (ghcr.io/h5py/manylinux_2_39_riscv64-hdf5 and ghcr.io/h5py/musllinux_1_2_riscv64-hdf5) from the separate h5py/hdf5-manylinux repository, which does not build riscv64 images yet, and native ubuntu-24.04-riscv CI requires h5py org admin installation of the RISC-V GitHub Runners app and runner-group configuration (the same bottleneck currently stalling ppc64le PR #2772). Port h5py/hdf5-manylinux first, then refresh this contribution."
+}

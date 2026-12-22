@@ -1,0 +1,853 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            }
+          ],
+          "matrix_change_lines": 10,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-22.04, windows-2022]\n        arch: [auto64]\n        include:\n        - os: ubuntu-22.04-arm\n          arch: aarch64\n        - os: macos-15\n          arch: arm64\n        - os: macos-15-intel\n          arch: x86_64\n        - os: windows-11-arm\n          arch: ARM64",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -213,6 +213,8 @@ jobs:\n         include:\n           - os: ubuntu-22.04-arm\n             backend: openblas\n+          - os: ubuntu-24.04-riscv\n+            backend: openblas-riscv64\n           - os: macos-15\n             backend: ruy\n@@ -403,6 +405,8 @@ jobs:\n         include:\n         - os: ubuntu-22.04-arm\n           arch: aarch64\n+        - os: ubuntu-24.04-riscv\n+          arch: riscv64\n         - os: macos-15\n           arch: arm64\n@@ -526,6 +530,10 @@ jobs:\n           - os: ubuntu-22.04-arm\n             artifact_pattern: python-wheels-Linux-aarch64\n             wheel_pattern: \"*cp312*manylinux*_aarch64.whl\"\n+\n+          - os: ubuntu-24.04-riscv\n+            artifact_pattern: python-wheels-Linux-riscv64\n+            wheel_pattern: \"*cp312*manylinux*_riscv64.whl\"\n",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "pypa/cibuildwheel@v4.2.1"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Update OpenBLAS to 0.3.34 in Arm wheels and CI (#2254)",
+          "Add Windows ARM64 build and CI support (#2099)",
+          "Fall back to generic kernels on unsupported CPU architectures (#2124)",
+          "Bump Ruy to 922de12: ARM crash and OOM fixes (#2201)",
+          "Speed up CI on pull requests without the full_ci label (#2236)"
+        ],
+        "observations": "All 100 sampled commits on `master` are squash-merged PRs ending with `(#N)` added by GitHub on merge. Most titles (89/100) start with an uppercase imperative verb without a conventional-commit prefix (`Add ...`, `Fix ...`, `Update ...`, `Speed up ...`); 0/100 end with a trailing period. Optional short topic prefixes (`docs:`, `Whisper:`, `cpu:`) appear occasionally (~11%). Bodies are present in 52/100 commits (median line length 65, p90 78) and `Signed-off-by:` appears in only 2/100 commits (not required). Keep the PR series to 1-3 focused commits (one per concern) with capitalized imperative titles and no trailing period.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "Whisper:",
+            "docs:",
+            "cpu:",
+            "tests:",
+            "fix:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on master up to 767f1168f3439d4dfb171aa9487ff8284eb570c6"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the latest 100 non-merge commits on `master` ending at `767f1168f3439d4dfb171aa9487ff8284eb570c6` plus recent commits touching `.github/workflows/ci.yml`, `python/tools/prepare_build_environment_linux.sh`, and `CMakeLists.txt`.",
+            "url": "https://github.com/OpenNMT/CTranslate2/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 105,
+          "median": 59,
+          "p90": 77
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers issue reporting, feature requests, mandatory deep understanding and justification of submitted code, building from sources, running C++ tests (`tests/ctranslate2_test ../tests/data`), running Python tests (`pytest tests/`) and style checks (`black .`, `isort .`, `flake8 .`), benchmarking, architecture overview, cibuildwheel maintenance, and release/PyPI quota procedures.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "path": "contributors.md",
+            "summary": "Describes maintainer GPU release validation via `bash tools/release-check.sh cuda|rocm` on Linux x86-64 machines.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/contributors.md"
+          }
+        ],
+        "instructions": [
+          "Contributors must fully understand every part of their submitted code and be prepared to justify its purpose, correctness, performance, and design.",
+          "Run C++ tests using Google Test (`cmake -DBUILD_TESTS=ON`, then `./tests/ctranslate2_test ../tests/data`).",
+          "Run Python tests with `pytest tests/` from `python/`.",
+          "Check Python code formatting and style with `black --check .`, `isort --check-only .`, and `flake8 .` under `python/`.",
+          "Ensure new changes do not negatively impact performance.",
+          "If updating a dependency, update it consistently across platforms where it is used."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "contributors.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide covering issue reporting, code contribution expectations, C++ Google Test execution, Python pytest and black/isort/flake8 checks, performance profiling, cibuildwheel maintenance, and PyPI release management.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Release validation checklist for maintainers running GPU checks (`tools/release-check.sh cuda` / `rocm`) on x86-64 machines.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/contributors.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "OpenNMT/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `workflows/` (`ci.yml` and `release-gate.yml`); no pull request template exists in the repository or in an `OpenNMT/.github` repository.",
+            "url": "https://github.com/OpenNMT/CTranslate2/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Include both native C++ `ctranslate2_test` coverage and Python wheel test coverage for `riscv64`, matching `aarch64` and Windows ARM64 (`#2099`).",
+          "Preserve all existing CI jobs, build paths, and test assertions unchanged (`#2023`, `#2099`).",
+          "Keep changes minimal and direct rather than introducing extra helper scripts (`#2156`).",
+          "Clearly disclose in the upstream PR that `ubuntu-24.04-riscv` requires the RISE RISC-V Runners GitHub App and offer QEMU as an alternative."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects native C++ test coverage (`ctranslate2_test`) alongside Python wheel tests for new architectures, preservation of all existing CI jobs and assertions, and minimal duplication.",
+                "login": "jordimas",
+                "review_urls": [
+                  "https://github.com/OpenNMT/CTranslate2/pull/2099#discussion_r4828653631",
+                  "https://github.com/OpenNMT/CTranslate2/pull/2109#discussion_r4236806582",
+                  "https://github.com/OpenNMT/CTranslate2/pull/2023#issuecomment-7667704979"
+                ],
+                "role": "Primary maintainer and CI reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "CMakeLists.txt",
+            "reviewers": [
+              {
+                "expectations": "Expects clean CMake integration without breaking existing x86_64/ARM64/CUDA/ROCm/MPS builds or changing defaults for other platforms.",
+                "login": "jordimas",
+                "review_urls": [
+                  "https://github.com/OpenNMT/CTranslate2/pull/2067#issuecomment-6651699668",
+                  "https://github.com/OpenNMT/CTranslate2/pull/2124"
+                ],
+                "role": "Primary maintainer and build reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "python/tools/prepare_build_environment_linux.sh",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, direct changes modelled on the existing `aarch64` branch (OpenBLAS 0.3.34 + Ruy) without extra helper scripts or changes to the x86_64 CUDA/MKL/oneDNN path.",
+                "login": "jordimas",
+                "review_urls": [
+                  "https://github.com/OpenNMT/CTranslate2/pull/2156#issuecomment-6948677185",
+                  "https://github.com/OpenNMT/CTranslate2/pull/2254"
+                ],
+                "role": "Primary maintainer and packaging reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "python/tools/prepare_test_environment.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects wheel tests to run cleanly outside the build container with existing platform behavior preserved.",
+                "login": "jordimas",
+                "review_urls": [
+                  "https://github.com/OpenNMT/CTranslate2/pull/2056",
+                  "https://github.com/OpenNMT/CTranslate2/pull/2099#discussion_r4828789019"
+                ],
+                "role": "Primary maintainer and CI reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "python/tests/requirements.txt",
+            "reviewers": [
+              {
+                "expectations": "Expects test dependency pins to keep all existing platform test jobs green without weakening assertions on existing wheels.",
+                "login": "jordimas",
+                "review_urls": [
+                  "https://github.com/OpenNMT/CTranslate2/pull/2056",
+                  "https://github.com/OpenNMT/CTranslate2/pull/2099#discussion_r4828789019"
+                ],
+                "role": "Primary maintainer and CI reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ci.yml CMakeLists.txt python/tools/prepare_build_environment_linux.sh python/tools/prepare_test_environment.sh python/tests/requirements.txt",
+          "PR reviews on #2099, #2109, #2023, #2067, #2077, #2156, #2166, #2231, #2253"
+        ],
+        "sources": [
+          {
+            "finding": "`@jordimas` reviewed `.github/workflows/ci.yml`, `CMakeLists.txt`, and `python/tests/test_translator.py` for Windows ARM64, requesting native C++ tests and keeping existing wheel assertions intact.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2099#discussion_r4828653631"
+          },
+          {
+            "finding": "`@jordimas` reviewed `.github/workflows/ci.yml` cibuildwheel changes and verified no regression on existing Windows/Linux/macOS wheel builds.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2109#discussion_r4236806582"
+          },
+          {
+            "finding": "`@jordimas` reviewed `python/tools/prepare_build_environment_linux.sh` and requested minimal direct edits without unnecessary helper scripts.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2156#issuecomment-6948677185"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "opennmt--ctranslate2/705",
+    "dependency_graph": {
+      "assessment": "CTranslate2 4.9.4 has only two direct runtime PyPI dependencies (`numpy` and `pyyaml`) with no transitive runtime dependencies, and four recorded reverse dependents (`faster-whisper`, `whisperx`, `whisper-s2t-reborn`, `argostranslate`). This matches `python/setup.py`'s `install_requires = [\"numpy\", \"pyyaml>=5.3,<7\"]` exactly. The project graph does not capture PEP 517 build-time dependencies (`setuptools`, `wheel`, `pybind11==2.13.6` in `python/pyproject.toml`), native C++ submodules (`third_party/spdlog`, `third_party/ruy` + nested `cpuinfo`, OpenBLAS 0.3.34), or CI test dependencies (`pytest`, `wurlitzer`, `sentencepiece`, `protobuf`, `transformers`, `torch`, `safetensors` in `python/tests/requirements.txt`). Both runtime dependencies (`numpy`, `pyyaml`) currently lack public PyPI riscv64 wheels but are published on `https://pypi.riseproject.dev/simple`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ctranslate2",
+      "query": {
+        "direct_and_reverse_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?direction ?rel ?target ?version WHERE { { ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/ctranslate2> . ?pkg core:hasVersion ?version . ?pkg core:directlyDependsOn ?target . BIND(\"direct_dependency\" AS ?direction) BIND(\"directlyDependsOn\" AS ?rel) } UNION { <https://packagegraph.github.io/d/pkg/pypi/index/any/ctranslate2> core:isDirectDependencyOf ?target . BIND(\"reverse_dependency\" AS ?direction) BIND(\"isDirectDependencyOf\" AS ?rel) } } LIMIT 200",
+        "transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep1 ?dep2 WHERE { ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/ctranslate2> . ?pkg core:directlyDependsOn ?dep1 . OPTIONAL { ?v1 core:isVersionOf ?dep1 . ?v1 core:directlyDependsOn ?dep2 . } } LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy",
+            "version": "4.9.4"
+          },
+          {
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml",
+            "version": "4.9.4"
+          }
+        ],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/faster-whisper/1.2.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/whisperx/3.8.6",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/whisper-s2t-reborn/1.8.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/argostranslate/1.11.0"
+        ],
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "CTranslate2 is a C++17 and Python Transformer inference engine published on PyPI as `ctranslate2` (latest `4.9.4`).",
+      "PyPI ships `x86_64` and `aarch64` Linux wheels, macOS wheels, and Windows x64/ARM64 wheels, with no `riscv64` wheels.",
+      "Upstream already falls back to generic CPU kernels on non-x86/ARM64 CPUs (`#2124`), leaving only CI, build-script, and `cpuinfo` `_GNU_SOURCE` wiring.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` C++ test and Python wheel build/test rows in `.github/workflows/ci.yml`.",
+      "Downstream RISE wheels exist up to `4.8.2`, confirming feasibility on `manylinux_2_39_riscv64` once `_GNU_SOURCE=1` is defined for Ruy's `cpuinfo`."
+    ],
+    "history": [
+      {
+        "decision": "Contributor `@little-creator` opened PR `#1914` on 2025-08-20 to add RISC-V Vector (RVV) intrinsics (`vec_rvv.h`) and runtime CPU dispatch to `src/cpu/kernels.cc`, `cpu_info.cc`, `cpu_isa.cc`, and `CMakeLists.txt`. It has received zero maintainer reviews or comments and is focused on RVV kernel optimization rather than baseline `rv64gc` CI or PyPI wheel packaging.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/OpenNMT/CTranslate2/pull/1914"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Jordi Mas (`@jordimas`)",
+        "role": "Primary active maintainer and release/CI reviewer for OpenNMT/CTranslate2; authored or merged nearly all recent architecture, build, and CI PRs (`#2056`, `#2099`, `#2124`, `#2201`, `#2254`).",
+        "sources": [
+          "https://github.com/OpenNMT/CTranslate2/pull/2099#discussion_r4828653631",
+          "https://github.com/OpenNMT/CTranslate2/pull/2124",
+          "https://github.com/OpenNMT/CTranslate2/pull/2254"
+        ]
+      },
+      {
+        "name": "Guillaume Klein (`@guillaumekln`)",
+        "role": "Original author and creator of CTranslate2; established the AArch64 wheel build pattern (`#674`) and OpenNMT forum ARM build guidance.",
+        "sources": [
+          "https://github.com/OpenNMT/CTranslate2/pull/674",
+          "https://github.com/OpenNMT/CTranslate2/issues/673"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The C++17 library builds with CMake (>= 3.24) and Make/Ninja (`cmake -DBUILD_TESTS=ON ... && make -j$(nproc) install`), tested via Google Test (`tests/ctranslate2_test tests/data`). The Python extension builds with `setuptools` and `pybind11==2.13.6` inside `pypa/cibuildwheel@v4.2.1` in `.github/workflows/ci.yml` (`build-python-wheels`), where `CIBW_BEFORE_ALL_LINUX` runs `python/tools/prepare_build_environment_linux.sh` to build native dependencies and install `libctranslate2`. Built wheels are tested outside the build container in `test-python-wheels` via `python/tools/prepare_test_environment.sh` and `pytest -v python/tests/ --ignore=python/tests/test_fairseq.py --ignore=python/tests/test_opennmt_py.py --ignore=python/tests/test_opennmt_tf.py`. Release tags also run `release-gate` (`.github/workflows/release-gate.yml`), `test-python314-native-finalizer`, `test-legacy-converters`, and `publish-python-wheels-on-pypi`.",
+      "build_systems": [
+        "cmake",
+        "setuptools",
+        "pybind11",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "Python",
+        "CUDA",
+        "HIP",
+        "Objective-C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 4.9.4 (2026-12-17) publishes 54 wheels on PyPI covering cp39-cp315 (plus cp314t, cp315t) for manylinux_2_28 x86_64/aarch64, macosx_11_0 x86_64/arm64, win_amd64, and win_arm64; 0 riscv64 wheels and no sdist.",
+          "kind": "pypi",
+          "name": "ctranslate2",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ctranslate2/"
+        },
+        {
+          "evidence": "GitHub Releases publish only AMD ROCm GPU wheel zips (`rocm-python-wheels-Linux.zip` and `rocm-python-wheels-Windows.zip`) built for x86_64 (`auto64`), not CPU architecture wheels (not even aarch64).",
+          "kind": "github_release",
+          "name": "OpenNMT/CTranslate2 GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/OpenNMT/CTranslate2/releases"
+        },
+        {
+          "evidence": "`docker/build_all.sh` and `docker/Dockerfile` / `docker/Dockerfile_rocm` build only x86_64 NVIDIA CUDA 12.8 and AMD ROCm 7.2.1 GPU images on `ubuntu-22.04`; aarch64 Docker images are not published.",
+          "kind": "container_image",
+          "name": "ghcr.io/opennmt/ctranslate2",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/OpenNMT/CTranslate2/pkgs/container/ctranslate2"
+        }
+      ],
+      "riscv64_toolchain": "C++17 compiles cleanly on `linux/riscv64` with GCC 13/14 (Ubuntu 24.04 native runner `ubuntu-24.04-riscv` and `quay.io/pypa/manylinux_2_39_riscv64`) targeting baseline `rv64gc`. `pypa/cibuildwheel@v4.2.1` natively supports `riscv64` and automatically selects `quay.io/pypa/manylinux_2_39_riscv64` (CPython 3.11-3.15, RHEL-family `dnf`). CMake >= 3.24 is available via `dnf install -y cmake` in `manylinux_2_39_riscv64` or public PyPI `cmake==4.5.1` (`manylinux_2_31_riscv64`); CMake 4.x requires `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for `third_party/ruy/third_party/cpuinfo`'s `clog` subproject. OpenBLAS 0.3.34 supports `TARGET=RISCV64_GENERIC` on `rv64gc`, and Ruy's pinned `cpuinfo` (`082deffc`) compiles on Linux riscv64 once `_GNU_SOURCE=1` is defined on target `cpuinfo`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "CMakeLists.txt",
+        "python/tools/prepare_build_environment_linux.sh",
+        "python/tools/prepare_test_environment.sh",
+        "python/tests/requirements.txt"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `CMakeLists.txt` `_GNU_SOURCE=1` fix and `prepare_build_environment_linux.sh` riscv64 branch, and validate C++ build and `ctranslate2_test` in the riscv64 reproduction container.",
+        "Add the `ubuntu-24.04-riscv` matrix rows in `.github/workflows/ci.yml` and update `prepare_test_environment.sh` / `python/tests/requirements.txt`, then verify all fork CI jobs (including `build-and-test-cpp`, `build-python-wheels`, `test-python-wheels`, and `check-python-style`) pass.",
+        "Verify that all existing x86_64, aarch64, Windows, and macOS CI jobs remain unaffected and measure native riscv64 build/test runtimes for any scoped timeout adjustment."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci.yml` defines `build-and-test-cpp-arm64` and `build-python-wheels` (`pypa/cibuildwheel@v4.2.1`), where `ubuntu-24.04-riscv` rows are added following `ubuntu-22.04-arm`. `CMakeLists.txt` needs `target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1)` for Linux riscv64 after `add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)` so Ruy's pinned `cpuinfo` compiles under GCC 14. `python/tools/prepare_build_environment_linux.sh` needs a `riscv64` branch (modelled on `aarch64`) using a riscv64-available CMake, building OpenBLAS 0.3.34 (`TARGET=RISCV64_GENERIC`), and configuring CTranslate2 with `-DWITH_OPENBLAS=ON -DWITH_RUY=ON -DWITH_MKL=OFF -DOPENMP_RUNTIME=COMP`.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "CMakeLists.txt",
+            "python/tools/prepare_build_environment_linux.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` runs native C++ tests in `build-and-test-cpp-arm64` and installed-wheel pytest suites in `test-python-wheels`, both of which need `ubuntu-24.04-riscv` rows. `python/tools/prepare_test_environment.sh` forces `pip<24.1` (incompatible with `manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` tags) and needs a riscv64-safe pip upgrade path. `python/tests/requirements.txt` pins `torch==2.12` (absent on both public PyPI and RISE index, which starts at `2.13.0+cpu` and includes `2.15.0+cpu`). `.github/workflows/release-gate.yml` is intentionally left untouched (matching `windows-11-arm`) because it requires heavy extra dependencies (`datasets`, `soundfile`, `faster-whisper`) and is not run for every wheel architecture.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "python/tools/prepare_test_environment.sh",
+            "python/tests/requirements.txt"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`publish-python-wheels-on-pypi` in `.github/workflows/ci.yml` already downloads `pattern: python-wheels-*` from `build-python-wheels` and uploads all wheels to PyPI on `v*` tags, so adding the `ubuntu-24.04-riscv` row (`python-wheels-Linux-riscv64`) integrates riscv64 into the official PyPI release path automatically. `build-and-push-docker-images` and GitHub Releases (`rocm-python-wheels-*`) are GPU-only x86_64 channels that do not include `aarch64` and do not need riscv64 changes.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`python/setup.py`, `python/pyproject.toml`, and `python/install_requirements.txt` are already architecture-neutral (`pybind11==2.13.6`, `setuptools`, `wheel`, `numpy`, `pyyaml>=5.3,<7`; Linux compile flags in `setup.py` use only `-std=c++17 -fvisibility=hidden -fPIC -g0` and `-Wl,--strip-debug` with no x86-specific flags) and need no changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation.md`, `docs/hardware_support.md`, and `README.md` list supported architectures, but recent architecture PR `#2099` (Windows ARM64) did not modify them and `CONTRIBUTING.md` does not require documentation edits for CI/wheel additions. Leaving documentation untouched follows project precedent.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Upstream PR `#2124` (`2ec9d9c`) already updated `CMakeLists.txt` to disable `ENABLE_CPU_DISPATCH` and fall back to generic kernels on architectures other than `x86_64` and `arm64`, so `src/cpu/` compiles cleanly for baseline `rv64gc` without source edits. The missing `_GNU_SOURCE=1` in Ruy's pinned `third_party/ruy/third_party/cpuinfo/src/api.c` is fixed cleanly via `target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1)` in `CMakeLists.txt`.",
+          "paths": []
+        }
+      ],
+      "rationale": "OpenNMT/CTranslate2 is ready for official `linux/riscv64` C++ CI and PyPI wheel publishing with a small, clean `configuration_integration` series.\n\n- **Topology and precedent:** `.github/workflows/ci.yml` already runs one native runner per architecture (`ubuntu-22.04` for x86_64, `ubuntu-22.04-arm` for `aarch64`, `windows-11-arm` for `ARM64`, `macos-15` for Apple Silicon) with `pypa/cibuildwheel@v4.2.1`. Following `ubuntu-22.04-arm`, adding `ubuntu-24.04-riscv` rows to `build-and-test-cpp-arm64` (native C++ tests, matching what `@jordimas` requested in `#2099`), `build-python-wheels` (`arch: riscv64`, automatically selecting `quay.io/pypa/manylinux_2_39_riscv64`), and `test-python-wheels` gives `riscv64` parity with `aarch64` and automatically publishes `riscv64` wheels to PyPI via `publish-python-wheels-on-pypi` (`pattern: python-wheels-*`).\n- **Native build and `cpuinfo` fix:** Upstream `#2124` already disables `ENABLE_CPU_DISPATCH` and uses generic kernels on non-x86/ARM64 architectures. In `CMakeLists.txt`, adding `if(TARGET cpuinfo AND CMAKE_SYSTEM_NAME STREQUAL \"Linux\" AND CMAKE_SYSTEM_PROCESSOR MATCHES \"^riscv\") target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1) endif()` right after `add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)` resolves the missing `syscall()` declaration in Ruy's pinned `cpuinfo` (`082deffc`) for both C++ and wheel builds without modifying submodules. In `python/tools/prepare_build_environment_linux.sh`, a `riscv64` branch (modelled on `aarch64`) installs CMake from `dnf` (or PyPI `cmake>=4.1` with `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`), builds OpenBLAS 0.3.34 with `TARGET=RISCV64_GENERIC`, and configures CTranslate2 with `-DWITH_OPENBLAS=ON -DWITH_RUY=ON -DWITH_MKL=OFF -DOPENMP_RUNTIME=COMP`.\n- **Wheel test dependencies and RISE index:** In `test-python-wheels`, `prepare_test_environment.sh` currently forces `'pip<24.1'`, which cannot recognize `manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` wheel tags; on `riscv64` (or `uname -m == riscv64`) it must upgrade pip instead. Runtime/test dependencies `numpy`, `pyyaml`, `sentencepiece`, and `torch` lack public PyPI riscv64 wheels, so the `ubuntu-24.04-riscv` row needs `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in its step environment, plus handling `torch==2.12` (since the RISE index starts at `torch 2.13.0+cpu` and goes up to `2.15.0+cpu`, matching `tools/release-gates/requirements.txt`).\n- **Risks:** `ubuntu-24.04-riscv` is a RISE third-party runner requiring the RISE RISC-V Runners GitHub App on `OpenNMT`; we must disclose this up front and offer QEMU as a fallback. Full-matrix `build-python-wheels` on native riscv64 (building `cp311`-`cp315t`) and `test-python-wheels` (HF model downloads + inference) may need scoped `timeout-minutes` on the riscv64 row, and `build-and-test-cpp` / OpenBLAS `TARGET=RISCV64_GENERIC` should be verified on the riscv64 runner (falling back to Ruy-only only if OpenBLAS hits an issue, though OpenBLAS 0.3.34 supports `RISCV64_GENERIC` and avoids Ruy scalar FP32 tolerance drift seen in downstream `python-wheels`).",
+      "required_changes": [
+        "Define `_GNU_SOURCE=1` on the `cpuinfo` target for Linux riscv64 in `CMakeLists.txt` after `add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)`.",
+        "Add a `riscv64` branch to `python/tools/prepare_build_environment_linux.sh` using a riscv64-available CMake, OpenBLAS 0.3.34 (`TARGET=RISCV64_GENERIC`), and `-DWITH_OPENBLAS=ON -DWITH_RUY=ON -DWITH_MKL=OFF -DOPENMP_RUNTIME=COMP`.",
+        "Add native `ubuntu-24.04-riscv` rows to `build-and-test-cpp-arm64`, `build-python-wheels`, and `test-python-wheels` in `.github/workflows/ci.yml`.",
+        "Adapt `python/tools/prepare_test_environment.sh` (upgrade pip on riscv64 instead of `pip<24.1`) and `python/tests/requirements.txt` / `test-python-wheels` env (`PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, `PIP_PREFER_BINARY=true`, and a riscv64-available `torch` version) so riscv64 wheel tests pass cleanly."
+      ],
+      "why": [
+        "PyPI `ctranslate2==4.9.4` ships 54 wheels across x86_64 and ARM64 but 0 `riscv64` wheels, while RISE downstream wheels lag at `4.8.2`.",
+        "Upstream already merged generic CPU kernel fallback (`#2124`) and uses `pypa/cibuildwheel@v4.2.1` on native per-arch runners, so adding `ubuntu-24.04-riscv` is a bounded config change.",
+        "The only build blocker in Ruy's pinned `cpuinfo` (`082deffc`) can be fixed cleanly from `CMakeLists.txt` via `target_compile_definitions(cpuinfo PRIVATE _GNU_SOURCE=1)` without forking Ruy.",
+        "Primary maintainer `@jordimas` recently welcomed and merged native Windows ARM64 CI/wheel support (`#2099`), establishing a clear blueprint."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked OpenNMT homepage, repository README/docs/setup.py project_urls, and web search for any OpenNMT or CTranslate2 blog or announcement channel."
+        },
+        "findings": "OpenNMT/CTranslate2 does not maintain a project blog; release notes are published in `CHANGELOG.md` and GitHub Releases, and announcements occur on `forum.opennmt.net`.",
+        "justification": "Verified via `opennmt.net`, `python/setup.py` `project_urls`, `README.md`, and web search that OpenNMT/CTranslate2 has no official blog channel.",
+        "queries": [
+          "web_search('OpenNMT CTranslate2 mailing list OR blog OR announcement riscv')",
+          "web_search('CTranslate2 riscv64 wheel OR port OR build')",
+          "fetch_content(https://opennmt.net/)"
+        ],
+        "sources": [
+          {
+            "finding": "Official OpenNMT website links Documentation, Forum, GitHub, and Publications, with no project blog.",
+            "url": "https://opennmt.net/"
+          },
+          {
+            "finding": "`project_urls` lists only Documentation, Forum, Gitter, and Source; no blog channel is maintained.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/python/setup.py"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read both workflow files in full, all Linux build/test helper scripts, recent git history of ci.yml and prepare_build_environment_linux.sh, and the latest 5 master CI runs."
+        },
+        "findings": "`.github/workflows/ci.yml` uses a native-runner-per-architecture topology (`ubuntu-22.04` for x86_64, `ubuntu-22.04-arm` for aarch64, `windows-11-arm` for Windows ARM64, `macos-15` for Apple Silicon) with `pypa/cibuildwheel@v4.2.1`, which already supports `riscv64` (`quay.io/pypa/manylinux_2_39_riscv64`) out of the box. There are no `github.repository` fork guards, so PRs on forks run the build and test jobs (building `cp312-* cp314-*` on PRs without `full_ci`, and `*` on `master`, tags, and `full_ci` PRs). `publish-python-wheels-on-pypi` automatically uploads every artifact matching `python-wheels-*` on tags. Three concrete gaps block riscv64 today: (1) `prepare_build_environment_linux.sh` installs `cmake==3.24.*` from PyPI and falls into the x86_64 CUDA/MKL branch for non-aarch64; (2) Ruy's pinned `cpuinfo` needs `_GNU_SOURCE=1` on Linux riscv64; (3) `prepare_test_environment.sh` downgrades pip to `<24.1` and `python/tests/requirements.txt` pins `torch==2.12`.",
+        "queries": [
+          "read(fork/.github/workflows/ci.yml)",
+          "read(fork/.github/workflows/release-gate.yml)",
+          "read(fork/python/tools/prepare_build_environment_linux.sh)",
+          "read(fork/python/tools/prepare_test_environment.sh)",
+          "git log --no-merges -n 12 -- .github/workflows/ci.yml",
+          "actions_list(OpenNMT/CTranslate2, method=list_workflows & list_workflow_runs for ci.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Single main workflow handles C++ tests (`build-and-test-cpp-x86_64`, `build-and-test-cpp-arm64`), Python wheels (`build-python-wheels` with `pypa/cibuildwheel@v4.2.1` on native runners `ubuntu-22.04`, `ubuntu-22.04-arm`, `windows-2022`, `windows-11-arm`, `macos-15`, `macos-15-intel`), wheel tests (`test-python-wheels`), `release-gate`, and PyPI publishing (`publish-python-wheels-on-pypi` downloading `pattern: python-wheels-*`). No fork guards (`github.repository == ...`) block PR runs; tag-only publish steps gate on `startsWith(github.ref, 'refs/tags')`.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Reusable workflow running `tools/release-gates/run_gate.py` on `ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15`, and `windows-2022` (omitting `windows-11-arm`), requiring `faster-whisper`, `datasets`, `soundfile`, `torch==2.15.0`, and `sentencepiece==0.2.3`.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/.github/workflows/release-gate.yml"
+          },
+          {
+            "finding": "Runs `pip install \"cmake==3.24.*\"` unconditionally (no riscv64 wheel on PyPI), then branches only on `$CIBW_ARCHS == \"aarch64\"` (OpenBLAS 0.3.34 + Ruy) vs else (CUDA 12.8 rhel8 x86_64, MKL, oneDNN, `-msse4.1`).",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/python/tools/prepare_build_environment_linux.sh"
+          },
+          {
+            "finding": "Downgrades pip to `'pip<24.1'` (which cannot recognize `manylinux_2_31_riscv64`/`manylinux_2_39_riscv64` wheel tags) and installs `python/tests/requirements.txt` including `torch==2.12` (no riscv64 wheel on PyPI or RISE index).",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/python/tools/prepare_test_environment.sh"
+          },
+          {
+            "finding": "Latest CI run on master (`767f1168`, 2026-12-20) completed with conclusion `success`, confirming green baseline CI.",
+            "url": "https://github.com/OpenNMT/CTranslate2/actions/runs/50681867105"
+          },
+          {
+            "finding": "Switched AArch64 wheel builds from QEMU emulation to native ARM runner (`ubuntu-22.04-arm`), cutting CI build time by 66% and establishing the native-runner-per-architecture topology.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2056"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read root README, CONTRIBUTING.md, contributors.md, docs/installation.md, and docs/hardware_support.md in full."
+        },
+        "findings": "`CONTRIBUTING.md` specifies testing with `ctranslate2_test` and `pytest`, formatting Python with `black`/`isort`/`flake8`, and requires contributors to understand and justify every change. It also notes that `ctranslate2` has a 50 GB PyPI storage quota (`pypi/support#8119`), which is relevant context when adding another wheel platform (manylinux riscv64 adds ~5-7 wheels per release, well within quota). `docs/installation.md` and `docs/hardware_support.md` document prebuilt wheel architectures but were not updated by the recent Windows ARM64 PR `#2099`, indicating docs updates are not mandatory for CI/wheel additions.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires running `ctranslate2_test` and `pytest`, checking Python with `black`/`isort`/`flake8`, and maintaining deep understanding of all changes.",
+          "`docs/installation.md` documents `-DWITH_OPENBLAS=ON -DWITH_RUY=ON` as the standard non-MKL CPU backend pairing (Ruy for quantized, OpenBLAS for non-quantized).",
+          "`CONTRIBUTING.md` notes a 50 GB PyPI storage quota (`pypi/support#8119`), which should be acknowledged when adding riscv64 wheels."
+        ],
+        "queries": [
+          "read(fork/CONTRIBUTING.md)",
+          "read(fork/README.md)",
+          "read(fork/docs/installation.md)",
+          "read(fork/docs/hardware_support.md)",
+          "read(fork/contributors.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents C++ and Python test commands (`ctranslate2_test`, `pytest`, `black`, `isort`, `flake8`), cibuildwheel maintenance, PyPI 50GB storage limit (`pypi/support#8119`), and mandatory deep understanding of submitted code.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Lists prebuilt PyPI wheels for Linux (x86-64, AArch64), macOS (x86-64, ARM64), Windows (x86-64), Python >= 3.9, and documents `-DWITH_OPENBLAS=ON -DWITH_RUY=ON` for non-MKL CPUs.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/docs/installation.md"
+          },
+          {
+            "finding": "Documents prebuilt CPU binary support for x86-64 (SSE 4.1+) and AArch64/ARM64 processors, plus CUDA, ROCm, and experimental Apple MPS GPU backends.",
+            "url": "https://github.com/OpenNMT/CTranslate2/blob/master/docs/hardware_support.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed riseproject-dev/sw-ecosystem/project-reports and searched riseproject-dev/sw-ecosystem/projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for ctranslate2 and opennmt."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `OpenNMT/CTranslate2` or `ctranslate2` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing `project-reports/` and searching `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for CTranslate2.",
+        "queries": [
+          "get_file_contents(riseproject-dev/sw-ecosystem, path=project-reports)",
+          "get_file_contents(riseproject-dev/sw-ecosystem, path=projects.yml)",
+          "list_commits(riseproject-dev/sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing at revision `87dbb7c2` contains no report matching `ctranslate2` or `opennmt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` at revision `87dbb7c2` returned zero lines matching `ctranslate2` or `opennmt`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified from README.md, setup.py project_urls, and CONTRIBUTING.md that OpenNMT uses Discourse (forum.opennmt.net) and Gitter rather than a traditional mailing list; searched forum.opennmt.net for RISC-V and ARM64 discussions."
+        },
+        "findings": "OpenNMT has no separate mailing list; its community channel is the Discourse forum at `https://forum.opennmt.net` (tag `ctranslate2`) plus Gitter (`https://gitter.im/OpenNMT/CTranslate2`). Searches across `forum.opennmt.net` found ARM/Raspberry Pi compilation guidance from `@guillaumekln` and zero RISC-V discussions or objections.",
+        "queries": [
+          "web_search('site:forum.opennmt.net CTranslate2 riscv OR riscv64 OR \"RISC-V\" OR aarch64')",
+          "fetch_content(https://forum.opennmt.net/tag/ctranslate2)",
+          "web_search('OpenNMT CTranslate2 mailing list OR blog OR announcement riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Official community discussion forum linked from README.md and CONTRIBUTING.md (no separate mailing list exists); recent ctranslate2 topics cover model inference and quantization.",
+            "url": "https://forum.opennmt.net/tag/ctranslate2"
+          },
+          {
+            "finding": "Historical forum thread where `@guillaumekln` guided users on compiling CTranslate2 for ARM with `-DWITH_MKL=OFF` and OpenBLAS; no RISC-V threads were found on `forum.opennmt.net`.",
+            "url": "https://forum.opennmt.net/t/ctranslate2-on-raspberrypi-4/4221"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, inline review threads, and comments across 9 recent merged and closed PRs touching CI, build scripts, CMakeLists.txt, and architecture support."
+        },
+        "findings": "Jordi Mas (`@jordimas`) is the primary active maintainer and reviewer of `OpenNMT/CTranslate2`, authoring or merging almost all recent PRs (including `#2056`, `#2099`, `#2124`, `#2129`, `#2201`, `#2217`, `#2236`, `#2254`). His review pattern is consistent and constructive: he welcomes new architecture support (`#2099` Windows ARM64, `#2077` Apple MPS), expects both native C++ tests and Python wheel tests on the new architecture, insists on preserving all existing CI jobs and assertions unchanged, and prefers minimal, direct edits over extra helper scripts. Because `ubuntu-24.04-riscv` requires the RISE RISC-V Runners GitHub App on the `OpenNMT` organization, the upstream PR description must disclose that requirement clearly with the install link and offer QEMU as the fallback alternative.",
+        "highlights": [
+          "`@jordimas` is the primary active maintainer and welcomes new architecture support when paired with native C++ and Python wheel tests (`#2099`).",
+          "Reviews consistently require preserving all existing CI jobs and assertions unchanged while keeping diffs minimal (`#2023`, `#2156`).",
+          "Using `ubuntu-24.04-riscv` requires disclosing the RISE RISC-V Runners GitHub App requirement and offering QEMU as an alternative."
+        ],
+        "queries": [
+          "pull_request_read(#2099, #2109, #2023, #2067, #2077, #2156, #2166, #2231, #2253: get_reviews, get_review_comments, get_comments)",
+          "list_pull_requests(OpenNMT/CTranslate2, state=closed, sort=updated, perPage=25)"
+        ],
+        "sources": [
+          {
+            "finding": "`@jordimas` asked the Windows ARM64 contributor to add native C++ `ctranslate2_test` coverage in `build-and-test-cpp-arm64` alongside Python wheel tests, and to preserve INT8 assertions on existing wheels.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2099#discussion_r4828653631"
+          },
+          {
+            "finding": "`@jordimas` checked cross-platform cibuildwheel regressions carefully (catching Windows `delvewheel` failure) and asked for maintainer-edit permission when branches needed rebasing.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2109#issuecomment-6307547249"
+          },
+          {
+            "finding": "`@jordimas` required preserving all existing CI jobs, minimizing duplication via architecture-specific configuration, and matching current CMake requirements.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2023#issuecomment-7667704979"
+          },
+          {
+            "finding": "`@jordimas` strongly preferred minimal, direct changes over adding extra helper scripts or abstractions when a small edit suffices.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2156#issuecomment-6948677185"
+          },
+          {
+            "finding": "`@jordimas` consistently requests CI test coverage for new code paths and build configurations.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2166#issuecomment-7006994414"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI for ctranslate2 4.9.4 and all direct/transitive build, runtime, and test dependencies, cross-checked against the RISE Python wheel index and GitHub Releases."
+        },
+        "findings": "All Python wheels are built and published directly from `OpenNMT/CTranslate2/.github/workflows/ci.yml` (`publish-python-wheels-on-pypi`); there is no separate release repository. Public PyPI `ctranslate2==4.9.4` has 54 wheels and 0 riscv64 wheels. Build-time Python dependencies (`pybind11==2.13.6`, `setuptools`, `wheel`) are all pure-Python `py3-none-any` wheels on public PyPI. For CMake inside `manylinux_2_39_riscv64`, `cmake==3.24.*` has no riscv64 wheel on PyPI, so riscv64 must use `dnf install -y cmake` (or public PyPI `cmake>=4.1` with `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`). At test/runtime, `pytest`, `wurlitzer==3.1.1`, `protobuf`, `transformers==5.24.0`, `safetensors==0.8.0`, and `tokenizers==1.0.0` resolve as pure-Python or riscv64 wheels from public PyPI, while `numpy`, `pyyaml`, `sentencepiece`, and `torch` lack public PyPI riscv64 wheels and require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` in the `test-python-wheels` riscv64 row (and `torch>=2.12` / `2.15.0` or skipping torch-only tests since RISE index starts at `torch 2.13.0+cpu`).",
+        "queries": [
+          "GET https://pypi.org/pypi/ctranslate2/json",
+          "GET https://pypi.riseproject.dev/simple/ctranslate2/",
+          "GET https://pypi.org/pypi/{numpy,pyyaml,pybind11,setuptools,wheel,cmake,pytest,wurlitzer,sentencepiece,protobuf,transformers,torch,safetensors,tokenizers}/json",
+          "GET https://pypi.riseproject.dev/simple/{numpy,pyyaml,torch,sentencepiece,safetensors,cmake}/",
+          "list_releases(OpenNMT/CTranslate2, perPage=10)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `4.9.4` (2026-12-17) has 54 wheels (`cp39`-`cp315`, `cp314t`, `cp315t`) for `manylinux_2_28` x86_64/aarch64, `macosx_11_0` x86_64/arm64, `win_amd64`, and `win_arm64`; `requires_dist` is `['numpy', 'pyyaml<7,>=5.3']`; 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/ctranslate2/json"
+          },
+          {
+            "finding": "RISE index publishes `ctranslate2` `4.8.1` and `4.8.2` `manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`; lags upstream `4.9.4`.",
+            "url": "https://pypi.riseproject.dev/simple/ctranslate2/"
+          },
+          {
+            "finding": "Public PyPI has no `cmake==3.24.*` riscv64 wheel; `cmake==4.5.1` publishes `py3-none-manylinux_2_31_riscv64.whl` and `py3-none-musllinux_1_2_riscv64.whl`.",
+            "url": "https://pypi.org/simple/cmake/"
+          },
+          {
+            "finding": "Public PyPI `numpy==2.5.5` has 0 riscv64 wheels; RISE index publishes `numpy-2.4.3` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `cp311`-`cp314t`.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "Public PyPI `pyyaml==6.0.5` has 0 riscv64 wheels; RISE index publishes `pyyaml-6.0.4` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp311`-`cp315t`.",
+            "url": "https://pypi.riseproject.dev/simple/pyyaml/"
+          },
+          {
+            "finding": "Public PyPI `torch==2.12.0` has 0 riscv64 wheels; RISE index publishes `torch` `2.13.0+cpu`, `2.14.0+cpu`, `2.14.1+cpu`, and `2.15.0+cpu` `manylinux_2_39_riscv64` wheels (`cp311`-`cp315t`), but not `2.12`.",
+            "url": "https://pypi.riseproject.dev/simple/torch/"
+          },
+          {
+            "finding": "Public PyPI `sentencepiece==0.2.3` has 0 riscv64 wheels; RISE index publishes `sentencepiece-0.2.2` `manylinux_2_39_riscv64` wheels for `cp312`-`cp314t` (and `0.2.1` for `cp311`).",
+            "url": "https://pypi.riseproject.dev/simple/sentencepiece/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, full history.json conversation (2 authority items, 0 prior plans, 0 prior timeline entries), and confirmed 0 follow-up comments on issue 705."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#705` (opened by `@luhenry`, authority=true) has no follow-up comments and no prior planning or development attempts. It points to the native-runner cibuildwheel topology in `.github/workflows/ci.yml`, the missing `riscv64` branch in `python/tools/prepare_build_environment_linux.sh`, the downstream `riseproject-dev/python-wheels` recipe (which built `4.8.1` and `4.8.2` wheels for `cp312`-`cp314t`), and open RVV PR `#1914` (unreviewed, performance-only). Cross-checking upstream `master` (`767f1168`) shows that upstream has since merged `#2124` (automatic generic kernel fallback on unsupported CPUs), `#2201` (Ruy bump to `922de12`, which still pins `cpuinfo` at `082deffc`), `#2099` (Windows ARM64 native C++ and wheel CI), and `#2254` (OpenBLAS 0.3.34).",
+        "queries": [
+          "issue_read(riseproject-dev/porting-agent#705, method=get)",
+          "issue_read(riseproject-dev/porting-agent#705, method=get_comments)",
+          "read(/tmp/gh-aw/agent/history.json)"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue opened by `@luhenry` requesting riscv64 upstreaming for `OpenNMT/CTranslate2` (`ctranslate2`, rank 95, latest 4.9.4), noting RISE wheels up to 4.8.2, native-runner topology (`ubuntu-24.04-riscv` on `manylinux_2_39`), the two-branch `prepare_build_environment_linux.sh`, the downstream recipe's `_GNU_SOURCE` cpuinfo patch, and open RVV PR `#1914`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
+          },
+          {
+            "finding": "Downstream RISE wheel workflow builds `ctranslate2` 4.8.1-4.8.2 for `cp312`/`cp313`/`cp314`/`cp314t` on `manylinux_2_39_riscv64` using `dnf install -y cmake unzip`, `-DCMAKE_POLICY_VERSION_MINIMUM=3.5`, `-DWITH_RUY=ON`, and a patch defining `_GNU_SOURCE=1` in `third_party/ruy/third_party/cpuinfo/src/api.c`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ctranslate2.yml"
+          },
+          {
+            "finding": "Documents why Ruy's pinned `cpuinfo` (`082deffc`) fails to compile on Linux riscv64 with GCC 14: `cpuinfo`'s CMakeLists.txt only defines `_GNU_SOURCE=1` when `CPUINFO_SUPPORTED_PLATFORM` is set, hiding glibc's `syscall()` declaration in `src/api.c`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/ctranslate2/4.8.2/0001-cpuinfo-fix-missing-syscall-declaration-on-riscv64.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Exhaustively paginated all 9 pages (875 total issues, hasNextPage=false) of OpenNMT/CTranslate2 across both OPEN and CLOSED states; read architecture precedent issues `#673` and `#1906`."
+        },
+        "findings": "An exhaustive scan of all 875 issues (open and closed) in `OpenNMT/CTranslate2` shows zero prior RISC-V issues or maintainer objections to RISC-V support. Prior architecture requests (`#673` for Linux AArch64 wheels, `#1756` for Windows ARM64) were received positively and fulfilled via native CI wheel builds once contributors or maintainers supplied clean CI integration and test coverage.",
+        "queries": [
+          "list_issues(OpenNMT/CTranslate2, perPage=100, all 9 pages = 875 issues scanned for riscv/risc-v/rv64/rvv and architecture/wheel keywords)",
+          "issue_read(OpenNMT/CTranslate2#673, method=get & get_comments)",
+          "issue_read(OpenNMT/CTranslate2#1906, method=get & get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete scan of all 875 open and closed issues in OpenNMT/CTranslate2 found 0 issues mentioning RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/OpenNMT/CTranslate2/issues"
+          },
+          {
+            "finding": "Closed issue requesting AArch64 PyPI wheels; `@guillaumekln` responded constructively by implementing AArch64 wheel builds in `#674` and asking community members to test the CI artifacts.",
+            "url": "https://github.com/OpenNMT/CTranslate2/issues/673"
+          },
+          {
+            "finding": "Windows ARM64 support request issue, showing community demand and leading to the merged Windows ARM64 CI/wheel contribution `#2099`.",
+            "url": "https://github.com/OpenNMT/CTranslate2/issues/1756"
+          },
+          {
+            "finding": "Closed issue tracking migration off manylinux2014 to manylinux_2_28 and updated CI toolchains.",
+            "url": "https://github.com/OpenNMT/CTranslate2/issues/1906"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs across 4 query sets (1 RISC-V PR, 31 ARM64/manylinux PRs, 12 cibuildwheel PRs, 29 ruy/cpuinfo/openblas PRs) and read full details, reviews, comments, and changed files of key precedent PRs."
+        },
+        "findings": "Only one RISC-V PR exists in `OpenNMT/CTranslate2`: `#1914` (RVV intrinsics for `cpu/kernels.cc`, open since August 2025 with no maintainer engagement), which is orthogonal to baseline `rv64gc` CI and wheel publishing. Recent merged architecture PRs show a clear, welcoming precedent: `#2124` already made `CMakeLists.txt` fall back to generic kernels on non-x86/ARM64 architectures, `#2099` added native Windows ARM64 C++ and Python wheel CI on `windows-11-arm`, `#2201` bumped Ruy (still pinning 2022 `cpuinfo` `082deffc`), and `#2254` bumped OpenBLAS to `0.3.34`.",
+        "queries": [
+          "search_pull_requests(OpenNMT/CTranslate2, 'riscv OR riscv64 OR rv64 OR rvv')",
+          "search_pull_requests(OpenNMT/CTranslate2, 'aarch64 OR arm64 OR manylinux')",
+          "search_pull_requests(OpenNMT/CTranslate2, 'cibuildwheel OR prepare_build_environment_linux')",
+          "search_pull_requests(OpenNMT/CTranslate2, 'ruy OR cpuinfo OR openblas')",
+          "pull_request_read(#1914, #2099, #2124, #2201, #2254, #2109, #2086, #2023, #2236, #674, #2056, #2217)"
+        ],
+        "sources": [
+          {
+            "finding": "Only RISC-V PR in repository history (`Feat:[riscv] Add rvv support to cpu/kernels.cc` by `@little-creator`, opened 2025-08-20, still open with 0 comments and 0 reviews); targets RVV vector kernels, not CI or wheel packaging.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/1914"
+          },
+          {
+            "finding": "Merged PR by `@jordimas` (2026-10-23) updating `CMakeLists.txt` to automatically set `ENABLE_CPU_DISPATCH OFF` and fall back to generic kernels on architectures other than `x86_64` and `arm64`.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2124"
+          },
+          {
+            "finding": "Merged PR by `@Harishmcw` (2026-12-09) adding Windows ARM64 (`windows-11-arm`) native C++ tests, Python wheel build, and wheel tests; `@jordimas` reviewed and requested native C++ test coverage alongside wheel tests.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2099"
+          },
+          {
+            "finding": "Merged PR by `@jordimas` (2026-12-11) bumping `third_party/ruy` to `922de128296c181e812eba5a1038898e04b51253`; verified via `google/ruy` tree that Ruy still pins `third_party/cpuinfo` at `082deffc` (2022-06-17), which lacks riscv64 recognition.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2201"
+          },
+          {
+            "finding": "Merged PR by `@jordimas` (2026-12-20) updating OpenBLAS to `0.3.34` across `ci.yml`, `prepare_build_environment_linux.sh`, and `prepare_build_environment_windows_arm64.sh`.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/2254"
+          },
+          {
+            "finding": "Merged PR by `@guillaumekln` (2022-01-11) that originally added Linux AArch64 Python wheels using OpenBLAS and Ruy.",
+            "url": "https://github.com/OpenNMT/CTranslate2/pull/674"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched OpenNMT homepage and CTranslate2 documentation website and searched site:opennmt.net for RISC-V references."
+        },
+        "findings": "The OpenNMT website (`opennmt.net`) and hosted CTranslate2 4.9.4 Sphinx documentation (`opennmt.net/CTranslate2/`) mirror the repository `docs/` directory and contain no RISC-V references, announcements, or platform restrictions.",
+        "queries": [
+          "fetch_content(https://opennmt.net/)",
+          "fetch_content(https://opennmt.net/CTranslate2/installation.html)",
+          "web_search('site:opennmt.net CTranslate2 riscv OR riscv64 OR \"RISC-V\"')"
+        ],
+        "sources": [
+          {
+            "finding": "OpenNMT ecosystem homepage describing governance (started by Harvard NLP and SYSTRAN, maintained by SYSTRAN and Ubiqus) and linking CTranslate2 docs and forum.",
+            "url": "https://opennmt.net/"
+          },
+          {
+            "finding": "Published Sphinx documentation mirrors `docs/installation.md` at version 4.9.4, listing Linux x86-64 and AArch64 wheels with no mention of RISC-V.",
+            "url": "https://opennmt.net/CTranslate2/installation.html"
+          },
+          {
+            "finding": "Published hardware support page for 4.9.4 lists x86-64 and AArch64/ARM64 CPUs; no RISC-V discussion or policy statement exists on opennmt.net.",
+            "url": "https://opennmt.net/CTranslate2/hardware_support.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "OpenNMT/CTranslate2 is a C++17 inference engine for Transformer models with pybind11 Python bindings published to PyPI as `ctranslate2` (latest release `v4.9.4`, 2026-12-17). Public PyPI publishes 54 binary wheels for `4.9.4` covering CPython 3.9 through 3.15 (including `cp314t` and `cp315t`) on Linux `x86_64`/`aarch64` (`manylinux_2_28`), macOS `x86_64`/`arm64`, and Windows `amd64`/`arm64`, with no `riscv64` wheels. Upstream already merged generic CPU kernel fallback (`#2124`), so CTranslate2's own C++ sources require no architecture-specific changes for baseline `rv64gc`.\n\nA bounded `configuration_integration` contribution can add official `linux/riscv64` C++ tests and Python wheel builds on the project's existing native-runner topology (`ubuntu-24.04-riscv`, following `ubuntu-22.04-arm` and `windows-11-arm`) by updating `.github/workflows/ci.yml`, adding a `riscv64` branch to `python/tools/prepare_build_environment_linux.sh` (modelled on `aarch64` with OpenBLAS 0.3.34 `TARGET=RISCV64_GENERIC` and Ruy), defining `_GNU_SOURCE=1` on the `cpuinfo` target in `CMakeLists.txt` for Linux riscv64 (working around Ruy's pinned 2022 `cpuinfo` submodule without forking Ruy), and adapting `python/tools/prepare_test_environment.sh` and `python/tests/requirements.txt` for riscv64 wheel testing with the RISE Python index.",
+    "tracking_issue_description_digest": "ceda10c9d225bce9fb6b79645911110c994fe996e4a829aea090581b3e7b29a7"
+  },
+  "digests": {
+    "artifact": "sha256:e0625a3448a076a3a1a331d32722a9aff6da16d5a0a324678db232c296e1ede4"
+  },
+  "evidence_id": "plan-opennmt--ctranslate2--705-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a configuration_integration contribution for OpenNMT/CTranslate2 (ctranslate2 4.9.4) to add native ubuntu-24.04-riscv C++ tests and manylinux_2_39_riscv64 Python wheel builds/tests in .github/workflows/ci.yml, add a riscv64 branch (OpenBLAS 0.3.34 TARGET=RISCV64_GENERIC + Ruy) in python/tools/prepare_build_environment_linux.sh, define _GNU_SOURCE=1 for Ruy's pinned cpuinfo target on Linux riscv64 in CMakeLists.txt, and adapt python/tools/prepare_test_environment.sh and python/tests/requirements.txt for riscv64 wheel testing with the RISE Python index."
+}

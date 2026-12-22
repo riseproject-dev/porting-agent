@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "snowflakedb--drivers/668@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/snowflakedb/drivers\n\n### Packages\n\nsnowflake-connector-python\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 36 (snowflake-connector-python 5.4.0, manylinux_2_28 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 4.8.0.\n\n- snowflakedb/drivers is a monorepo published by Copybara from an internal Snowflake repo (see `.github/workflows/close-imported-pr.yml`): external PRs are imported and replayed, and no workflow here publishes to PyPI. Versions up to 4.8.1 lived in `snowflakedb/snowflake-connector-python`, which PyPI no longer points at. Find out how a contribution reaches the internal release pipeline before scoping anything.\n- Topology in `.github/workflows/_build-python-wheels.yml` (called from the test workflows): native runners per arch (`linux_aarch` on `ubuntu-24.04-arm`), a Rust `python_bridge` built by `docker run` in `quay.io/pypa/manylinux_2_28_<arch>`, then `pypa/cibuildwheel` with `CIBW_MANYLINUX_*_IMAGE: manylinux_2_28`. riscv64 would follow the aarch64 entry on `ubuntu-24.04-riscv` with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-snowflake-connector-python.yml. Its 5 patches (per version, up to 5.4.0) are all test-only: longer wiremock and `detect_platforms` timeouts, a looser `get_application_path` timing bound, a sleep before an mtime check, and a `mock_cnt` race fix in `test_auth_mfa`. Each is a finding to diagnose (slow runner vs real race), not to upstream as is.\n- No riscv64 issue or PR found in this repo or in `snowflakedb/snowflake-connector-python`.\n",
-      "description_digest": "0bc373940538b34547a899f0365853c938141dca7df71b76e26e1a0a772f7e17",
-      "id": 7192956021,
-      "number": 668,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/668"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "PyPI wheel publication runs in a private, Copybara-excluded Snowflake Jenkins pipeline (`jenkins-snowflake-github-app-prod[bot]`), so an external PR cannot publish `riscv64` wheels to PyPI.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583549668
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "snowflakedb--drivers",
@@ -103,7 +87,7 @@
     "number": 668,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/668"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "677a9ce04e18757124d8ff9ac19e2e88138099da",

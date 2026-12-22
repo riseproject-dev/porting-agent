@@ -1,0 +1,810 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v7"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            },
+            {
+              "name": "./.github/actions/dynamatrix"
+            }
+          ],
+          "matrix_change_lines": 6,
+          "matrix_excerpt": "          # riscv64 manylinux\n          - { spec: cp39-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n          - { spec: cp311-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n          - { spec: cp312-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n          - { spec: cp313-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n          - { spec: cp314-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }\n          - { spec: cp314t-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yaml",
+          "proposed_change": "--- a/.github/workflows/ci.yaml\n+++ b/.github/workflows/ci.yaml\n@@ -122,10 +122,11 @@ jobs:\n           # riscv64 manylinux\n-          - { spec: cp39-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n-          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n+          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n           - { spec: cp311-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n           - { spec: cp312-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n           - { spec: cp313-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n-          - { spec: cp314-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }\n-          - { spec: cp314t-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }\n+          - { spec: cp314-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n+          - { spec: cp314t-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }\n+          - { spec: cp315-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }\n+          - { spec: cp315t-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "cibuildwheel (unpinned latest via pip install --upgrade cibuildwheel)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: add riscv64 manylinux wheels",
+          "Delete missed cp39 Windows builds",
+          "Drop python 3.9, add Python 3.15 CI",
+          "Update GitHub runners: ubuntu 24.04 -> 26.04 (#260)"
+        ],
+        "observations": "Commits use concise imperative titles without trailing periods, with optional prefixes such as `ci:` (only 3 of 100 commits use a prefix). PRs are typically squash-merged or single-commit merges with GitHub PR numbers (`#NNN`) appended on merge. No DCO (`Signed-off-by:`) is required (only 3 of 100 commits include it).",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "setup.py:",
+            "pyproject.toml:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "daf21adf7af5..eeefe7ca1bcf"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`daf21adf7af5..eeefe7ca1bcf`): median title length 39, p90 62, max 93; 0 trailing periods; 39% have bodies; only 3% have `Signed-off-by:`; 66% capitalized, 34% lowercase.",
+            "url": "https://github.com/python-cffi/cffi/commits/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3"
+          },
+          {
+            "finding": "Recent workflow commits are short imperative summaries (e.g. `Delete missed cp39 Windows builds`, `ci: add riscv64 manylinux wheels`, `Drop python 3.9, add Python 3.15 CI`).",
+            "url": "https://github.com/python-cffi/cffi/commits/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/.github/workflows/ci.yaml"
+          }
+        ],
+        "title_lengths": {
+          "max": 93,
+          "median": 39,
+          "p90": 62
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Brief project overview with a 'Testing/development tips' section showing how to install CFFI in editable mode and run the pytest test suite.",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/README.md"
+          }
+        ],
+        "instructions": [
+          "Run local tests with `pytest src/c/ testing/` after installing `pytest` and `pip install -e .`.",
+          "No CLA, DCO, or changelog fragment is required for CI workflow changes."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "README.md",
+          "doc/source/installation.rst",
+          "python-cffi/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Provides 'Testing/development tips' documenting editable install (`pip install -e .`) and running tests (`pytest src/c/ testing/`).",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/README.md"
+          },
+          {
+            "finding": "Documents CPython 3.10+ requirement, `libffi-dev` prerequisite on Linux, and running `pytest c/ testing/`.",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/doc/source/installation.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md",
+          "doc/pull_request_template.md",
+          "python-cffi/.github (org default repository)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `actions/`, `workflows/`, and `dependabot.yml`; no pull request template exists in the repo, and `python-cffi/.github` returns 404.",
+            "url": "https://github.com/python-cffi/cffi/tree/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep riscv64 manylinux on QEMU emulation on `ubuntu-26.04`, matching `ppc64le` and `s390x` (`#234`).",
+          "Do not add `musllinux_riscv64` in this PR (`#277`).",
+          "Demonstrate a green `workflow_dispatch` CI run covering all `cp310`-`cp315t` riscv64 rows (including `cp315` and `cp315t`) on the fork."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yaml",
+            "reviewers": [
+              {
+                "expectations": "Expects riscv64 builds to use QEMU on GitHub-hosted runners (`#234`), stay on manylinux without musllinux for now (`#277`), and demonstrate green CI runs on the fork or PR before merge (`#227`).",
+                "login": "mattip",
+                "review_urls": [
+                  "https://github.com/python-cffi/cffi/pull/227#issuecomment-5596181539",
+                  "https://github.com/python-cffi/cffi/pull/234#issuecomment-5590400540",
+                  "https://github.com/python-cffi/cffi/pull/260#issuecomment-6983885591"
+                ],
+                "role": "Primary maintainer reviewing and merging CI workflow PRs"
+              },
+              {
+                "expectations": "Expects emulated architecture rows to stay fast and reliable (using `test_args: '{package}/src/c'` and `skip_slow_jobs`) so they do not delay or break releases.",
+                "login": "nitzmahone",
+                "review_urls": [
+                  "https://github.com/python-cffi/cffi/pull/186#issuecomment-3846173378",
+                  "https://github.com/python-cffi/cffi/pull/69#issuecomment-2005562370"
+                ],
+                "role": "Maintainer (MEMBER) and release manager"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "doc/CODEOWNERS",
+          "git log -- .github/workflows/ci.yaml",
+          "PR reviews on `#186`, `#227`, `#234`, `#260`, `#277`, `#288`"
+        ],
+        "sources": [
+          {
+            "finding": "`@mattip` reviewed and merged the riscv64 manylinux CI addition (`a852067`).",
+            "url": "https://github.com/python-cffi/cffi/pull/227"
+          },
+          {
+            "finding": "`@nitzmahone` reviewed riscv64 CI and emphasized keeping emulated builds reliable so they do not block releases.",
+            "url": "https://github.com/python-cffi/cffi/pull/186#issuecomment-3846173378"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "python-cffi--cffi/645",
+    "dependency_graph": {
+      "assessment": "cffi has only one runtime dependency (`pycparser`, pure Python) and 116 direct reverse dependents in the package graph, with zero riscv64 dependency blockers.\n\n- **Runtime dependencies:** Matches `pyproject.toml` (`pycparser; implementation_name != 'pypy'`). `pycparser` has no transitive dependencies and ships `py3-none-any` wheels on PyPI.\n- **Build and test dependencies (not modeled in the runtime graph):** `pyproject.toml` requires `setuptools >= 77.0.3` (`py3-none-any`); `.github/workflows/ci.yaml` builds `libffi` 3.4.6 from source and installs `pytest`, `setuptools`, `meson-python` (all `py3-none-any`), and `ninja` (which ships `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI).\n- **Reverse impact:** 116 direct reverse dependents (including `cryptography`, `pyzmq`, `pynacl`, `argon2-cffi-bindings`, and `trio`) depend on `cffi`, making complete `cp310`-`cp315t` riscv64 wheels high-leverage across the Python ecosystem.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cffi",
+      "query": {
+        "direct_and_transitive": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?pkg ?dep ?depName ?spec ?marker WHERE {\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/cffi/2.1.1> AS ?pkg)\n  ?pkg core:directlyDependsOn+ ?dep .\n  OPTIONAL {\n    ?pkg core:hasDependency ?b .\n    ?b ?bp ?dep .\n    OPTIONAL { ?b pypi:versionSpecifier ?spec }\n    OPTIONAL { ?b pypi:environmentMarker ?marker }\n  }\n  OPTIONAL { ?dep core:packageName ?depName }\n} LIMIT 50",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?revdep_count) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/cffi> core:isDirectDependencyOf ?rev .\n}"
+      },
+      "result": {
+        "direct_and_transitive_dependencies": [
+          {
+            "dep": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycparser",
+            "pkg": "https://packagegraph.github.io/d/pkg/pypi/index/any/cffi/2.1.1"
+          }
+        ],
+        "reverse_dependencies_count": 116,
+        "sample_reverse_dependents": [
+          "cryptography/51.0.1",
+          "pyzmq/27.3.0",
+          "pynacl/1.6.2",
+          "argon2-cffi-bindings/26.2.0",
+          "trio/0.35.0",
+          "salt/3008.6",
+          "pdm/2.29.8",
+          "cmarkgfm/2025.10.22",
+          "pyinstrument/5.1.4",
+          "yt-dlp/2026.12.12"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "cffi is a CPython C extension and Foreign Function Interface library wrapping libffi, with 116 direct reverse dependents in the package graph.",
+      "PyPI cffi 2.1.1 (2026-08-03) predates PR `#227` and has no riscv64 wheels; the RISE index hosts 2.1.1 riscv64 manylinux and musllinux wheels.",
+      "PR `#227` added riscv64 manylinux rows to `.github/workflows/ci.yaml`, but left stale `cp39` (failing every weekly CI run) and omitted `cp315`/`cp315t`.",
+      "Decision: develop a bounded `.github/workflows/ci.yaml` fix to drop `cp39`, add `cp315`/`cp315t`, and align `test_args` and `omit` with `ppc64le`/`s390x`."
+    ],
+    "history": [
+      {
+        "decision": "Initial QEMU-based riscv64 manylinux PR by `@ffgan` (2025-08-13). `@mattip` questioned `manylinux_2_39` compatibility (`@markdryan` confirmed Rocky Linux 10 / Ubuntu 24.04 is the standard riscv64 baseline) and `@nitzmahone` gave '+0.5' while warning that emulated builds skipped on PRs can block releases. Closed by `@mattip` on 2026-09-09 in favor of `#227`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/python-cffi/cffi/pull/186#issuecomment-3332372047",
+          "https://github.com/python-cffi/cffi/pull/186#issuecomment-3832162290",
+          "https://github.com/python-cffi/cffi/pull/186#issuecomment-3846173378",
+          "https://github.com/python-cffi/cffi/pull/186#issuecomment-5596171498"
+        ],
+        "reviewers": [
+          "mattip",
+          "nitzmahone",
+          "ngoldbaum"
+        ],
+        "url": "https://github.com/python-cffi/cffi/pull/186"
+      },
+      {
+        "decision": "Merged by `@mattip` on 2026-09-09 (`a852067`). Added `cp39`-`cp314t` `manylinux_riscv64` rows under QEMU (`docker/setup-qemu-action`) and `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`, modeled on `s390x`. Because it was written in February 2026 before `5dda062` dropped Python 3.9 and added 3.15/3.15t, it left a broken `cp39` row and omitted `cp315`/`cp315t`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/python-cffi/cffi/pull/227#issuecomment-5590419141",
+          "https://github.com/python-cffi/cffi/pull/227#issuecomment-5596181539"
+        ],
+        "reviewers": [
+          "mattip"
+        ],
+        "url": "https://github.com/python-cffi/cffi/pull/227"
+      },
+      {
+        "decision": "Issue by `@gounthar` requesting `linux_riscv64` PyPI wheels. `@mattip` pointed to `#227` and the author closed it as a duplicate on 2026-03-12.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/python-cffi/cffi/issues/233#issuecomment-4042968816"
+        ],
+        "reviewers": [
+          "mattip"
+        ],
+        "url": "https://github.com/python-cffi/cffi/issues/233"
+      },
+      {
+        "decision": "PR by `@gounthar` proposing native RISE `ubuntu-24.04-riscv` runners instead of QEMU. `@mattip` rejected switching from QEMU ('if qemu is good enough for NumPy it should be good enough for CFFI') and merged `#227`; closed unmerged on 2026-09-18.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/python-cffi/cffi/pull/234#issuecomment-5590400540",
+          "https://github.com/python-cffi/cffi/pull/234#pullrequestreview-4029290120"
+        ],
+        "reviewers": [
+          "mattip",
+          "justeph"
+        ],
+        "url": "https://github.com/python-cffi/cffi/pull/234"
+      },
+      {
+        "decision": "Test PR ('riscv64 qemu test') opened and closed immediately by `@threexc` on 2026-09-09.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/python-cffi/cffi/pull/275"
+      },
+      {
+        "decision": "QEMU manylinux and musllinux PR by `@threexc`, closed on 2026-09-09 after `#227` merged.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/python-cffi/cffi/pull/276#issuecomment-5601588047"
+        ],
+        "reviewers": [],
+        "url": "https://github.com/python-cffi/cffi/pull/276"
+      },
+      {
+        "decision": "Open draft PR by `@threexc` proposing riscv64 musllinux and abi3 wheels. `@mattip` asked for download statistics and stated 'My inclination is to leave riscv64-muslinux out of the mix for now.'",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/python-cffi/cffi/pull/277#issuecomment-5601797300",
+          "https://github.com/python-cffi/cffi/pull/277#issuecomment-5603260214"
+        ],
+        "reviewers": [
+          "mattip"
+        ],
+        "url": "https://github.com/python-cffi/cffi/pull/277"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Matti Picus (`@mattip`)",
+        "role": "Active maintainer and primary CI/release reviewer who merged `#227`, `#260`, `#288`, `#181`, and `#232`; set policy favoring QEMU over native RISE runners (`#234`) and deferring musllinux riscv64 (`#277`).",
+        "sources": [
+          "https://github.com/python-cffi/cffi/pull/227#issuecomment-5596181539",
+          "https://github.com/python-cffi/cffi/pull/234#issuecomment-5590400540",
+          "https://github.com/python-cffi/cffi/pull/277#issuecomment-5603260214"
+        ]
+      },
+      {
+        "name": "Matt Davis (`@nitzmahone`)",
+        "role": "Listed maintainer in `pyproject.toml`, org MEMBER, and release manager; reviewed `#186` and `#69`, emphasizing that emulated builds must not destabilize or block releases.",
+        "sources": [
+          "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/pyproject.toml",
+          "https://github.com/python-cffi/cffi/pull/186#issuecomment-3846173378",
+          "https://github.com/python-cffi/cffi/pull/253"
+        ]
+      },
+      {
+        "name": "Matt Clay (`@mattclay`)",
+        "role": "Listed maintainer in `pyproject.toml` and org MEMBER; reviews release and packaging PRs such as `#253`.",
+        "sources": [
+          "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/pyproject.toml",
+          "https://github.com/python-cffi/cffi/pull/253#pullrequestreview-4639603277"
+        ]
+      },
+      {
+        "name": "Armin Rigo (`@arigo`)",
+        "role": "Original author (`pyproject.toml`); defers CI workflow reviews to the release maintainers (`#69`).",
+        "sources": [
+          "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/pyproject.toml",
+          "https://github.com/python-cffi/cffi/pull/69#issuecomment-2005172346"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdists are built by `.github/workflows/ci.yaml`. Job `python_sdist` builds the sdist via `python -m build --sdist` on `ubuntu-26.04`. Job `linux` unpacks the sdist and runs `python -m cibuildwheel --output-dir dist ./cffi` using `setuptools >= 77.0.3` (`setuptools.build_meta`), building static `libffi` 3.4.6 from source in `CIBW_BEFORE_BUILD` (`./autogen.sh && ./configure --without-gcc-arch --disable-docs --with-pic --enable-shared=no && make install`) and compiling `src/c/_cffi_backend.c`. Tests run inside the container with `CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja` and `CIBW_TEST_COMMAND: PYTHONUNBUFFERED=1 python -m pytest ${{ matrix.test_args || '{project}' }}` (emulated `ppc64le` and `s390x` rows pass `test_args: '{package}/src/c'`). Local development tests run `pytest src/c/ testing/`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "autotools (libffi 3.4.6 built in CIBW_BEFORE_BUILD)"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release cffi 2.1.1 (uploaded 2026-08-03, before PR `#227` merged on 2026-09-09) has zero `riscv64` files in https://pypi.org/pypi/cffi/2.1.1/json; ships manylinux2014 (`x86_64`, `i686`, `aarch64`, `ppc64le`, `s390x`), musllinux_1_2 (`x86_64`, `i686`, `aarch64`), macOS, Windows, and iOS wheels for CPython 3.10-3.15t.",
+          "kind": "pypi",
+          "name": "cffi",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cffi/"
+        },
+        {
+          "evidence": "GitHub Releases (latest `v2.1.1`, published 2026-08-03) are source tag releases; binary wheels are published to PyPI from the `dist-cffi-<version>` artifact merged by `.github/workflows/ci.yaml`.",
+          "kind": "github_release",
+          "name": "python-cffi/cffi releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/python-cffi/cffi/releases"
+        },
+        {
+          "evidence": "Downstream index hosts `cffi-2.1.1` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`, built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE riscv64 Python wheel index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cffi/"
+        }
+      ],
+      "riscv64_toolchain": "Linux riscv64 wheels build inside `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10-based, GCC devtoolset, CPython 3.10-3.15t) under `docker/setup-qemu-action@v4.4.0` on `ubuntu-26.04` x86_64 hosts via `cibuildwheel`. `libffi` 3.4.6 compiles cleanly from source on riscv64. All build and test dependencies resolve from public PyPI on linux/riscv64 without needing the RISE extra index: `setuptools`, `pycparser`, `pytest`, and `meson-python` publish pure-Python (`py3-none-any`) wheels, and `ninja` 1.13.0 publishes `ninja-1.13.0-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.0-py3-none-musllinux_1_2_riscv64.whl` on public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yaml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the single-commit matrix alignment in `.github/workflows/ci.yaml` on the fork branch.",
+        "Trigger `ci.yaml` on the fork with `skip_slow_jobs: false` and `skip_ci_redundant_jobs: false` to verify all 8 `cp310`-`cp315t` `manylinux_riscv64` jobs build and pass tests.",
+        "Submit the concise PR upstream referencing `#227` and `5dda062`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci.yaml` defines `make_linux_matrix` and the `linux` cibuildwheel job, including `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39` and the `libffi` 3.4.6 build step. Only the `riscv64 manylinux` matrix rows need updating; `.github/actions/dynamatrix/` is architecture-agnostic.",
+          "paths": [
+            ".github/workflows/ci.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`CIBW_TEST_COMMAND` and per-row `test_args: '{package}/src/c'` are configured in `.github/workflows/ci.yaml`. Adding `test_args: '{package}/src/c'` to `cp314`, `cp314t`, `cp315`, and `cp315t` riscv64 rows aligns them with `ppc64le` and `s390x`.",
+          "paths": [
+            ".github/workflows/ci.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/ci.yaml` uploads each wheel via `upload-artifact@v7` and merges all wheel artifacts into `dist-cffi-<version>` in `merge_artifacts`, gated by `check`. Dropping `cp39` and adding `cp315`/`cp315t` directly fixes the release artifact set.",
+          "paths": [
+            ".github/workflows/ci.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `setup.py` already declare `requires-python = \">=3.10\"`, CPython 3.10-3.15 classifiers, and portable `pkg-config` / `libffi` detection with no architecture list to edit.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`doc/source/installation.rst` already documents CPython 3.10-3.15 support and has no Linux architecture table; `doc/source/whatsnew.rst` is not edited for CI matrix fixes (`dc62c93`, `a852067`, `aa7584b`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected `src/c/_cffi_backend.c:5112`, `src/c/call_python.c:189`, and `src/cffi/_embedding.h:44`: riscv64 uses the standard GCC bitfield layout, runtime endianness detection, and `__sync_synchronize()` barriers, already verified passing on `cp310`-`cp314t` in run `50895923883`.",
+          "paths": []
+        }
+      ],
+      "rationale": "The tracking issue (`riseproject-dev/porting-agent#645`) asked us to check whether anything is left to do upstream after PR `#227` before choosing `park`. Inspection of `main` (`eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3`) and the latest weekly scheduled CI run (`50895923883`, 2026-12-21) revealed three concrete defects in the `riscv64 manylinux` matrix of `.github/workflows/ci.yaml` caused by `#227` being authored in February 2026 before commit `5dda062` (June 2026) dropped Python 3.9 and added Python 3.15/3.15t:\n\n- **Broken `cp39-manylinux_riscv64` job:** `pyproject.toml` sets `requires-python = \">=3.10\"`, and `linux (cp39-manylinux_riscv64, riscv64, {package}/src/c)` fails in 23 seconds on every weekly scheduled run (it is the sole failing Linux job across all architectures). Leaving it in place would fail release `workflow_dispatch` runs and directly trigger `@nitzmahone`'s concern in `#186`.\n- **Missing Python 3.15 and 3.15t riscv64 wheels:** Every other Linux architecture (`x86_64`, `aarch64`, `ppc64le`, `s390x`) builds `cp310`-`cp315t`, whereas `riscv64` stops at `cp314t`. `quay.io/pypa/manylinux_2_39_riscv64` already supports `cp315` and `cp315t` (confirmed by the RISE index shipping `cffi-2.1.1-cp315` and `cp315t` `manylinux_2_39_riscv64` wheels).\n- **Inconsistent `test_args` and `omit` flags:** `cp314` and `cp314t` riscv64 rows lack `test_args: '{package}/src/c'`, causing 53-71 minute QEMU runs instead of 6-8 minutes, and `cp310`/`cp314`/`cp314t` have stale `omit` expressions compared to `ppc64le` and `s390x`.\n\n**Scope and topology:** Follow the `ppc64le` and `s390x` precedent in `.github/workflows/ci.yaml` (shared-host QEMU via `docker/setup-qemu-action@v4.4.0` on `ubuntu-26.04`, skipped on push/PR via `skip_slow_jobs`). Respect `@mattip`'s settled decisions: do not switch to native RISE runners (`#234`) and do not add `musllinux_riscv64` (`#277`). All build and test dependencies (`setuptools`, `pycparser`, `pytest`, `meson-python`, `ninja`) already ship compatible wheels on public PyPI for linux/riscv64, so no RISE index environment variables are needed. No fork guards exist in `ci.yaml`, so the worker can validate all 8 `cp310`-`cp315t` riscv64 rows on the fork via `workflow_dispatch` with `skip_slow_jobs: false` and `skip_ci_redundant_jobs: false`.",
+      "required_changes": [
+        "Remove the failing `cp39-manylinux_riscv64` row from `make_linux_matrix` in `.github/workflows/ci.yaml`.",
+        "Update `cp310-manylinux_riscv64` `omit` to `${{ env.skip_slow_jobs }}` and add `test_args: '{package}/src/c'` plus `omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }}` to `cp314-manylinux_riscv64` and `cp314t-manylinux_riscv64`.",
+        "Add `cp315-manylinux_riscv64` and `cp315t-manylinux_riscv64` rows with `test_args: '{package}/src/c'` and `omit: ${{ env.skip_slow_jobs }}`, matching `ppc64le` and `s390x`."
+      ],
+      "why": [
+        "`cp39-manylinux_riscv64` in `.github/workflows/ci.yaml` fails on every weekly scheduled CI run (`50895923883`) because Python 3.9 was dropped in `5dda062`.",
+        "`cp315-manylinux_riscv64` and `cp315t-manylinux_riscv64` are missing from the riscv64 matrix, unlike `x86_64`, `aarch64`, `ppc64le`, and `s390x`.",
+        "`cp314` and `cp314t` riscv64 rows omit `test_args: '{package}/src/c'` (taking 53-71m under QEMU) and have stale `omit` expressions vs `ppc64le`/`s390x`.",
+        "A 6-line fix in `.github/workflows/ci.yaml` resolves all three issues under the QEMU topology maintainers chose (`#234`), without adding musllinux (`#277`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `pypy.org` (the umbrella project behind CFFI) and general web for blog posts or release announcements mentioning CFFI riscv64 wheels or platform policy."
+        },
+        "findings": "CFFI does not maintain a standalone project blog. Related posts on `pypy.org` cover PyPy interpreter releases (which support RISC-V), while CPython CFFI wheel policy is documented exclusively in GitHub PRs and `doc/source/whatsnew.rst`.",
+        "queries": [
+          "pi-web-access web_search: site:pypy.org cffi wheel OR riscv OR release",
+          "pi-web-access web_search: \"python-cffi\" OR \"cffi\" \"riscv64\" blog OR release"
+        ],
+        "sources": [
+          {
+            "finding": "PyPy blog publishes PyPy interpreter releases (which bundle CFFI and include a RISC-V JIT backend since PyPy 7.3.17), but CFFI itself has no separate project blog; CPython CFFI releases are announced via GitHub Releases and `whatsnew.rst`.",
+            "url": "https://pypy.org/posts/2026/09/pypy-v800-release.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all workflows, the 10 most recent scheduled runs and 10 most recent overall runs of `ci.yaml`, all 118 jobs of the latest scheduled run (`50895923883`), and full git history of `.github/workflows/ci.yaml`."
+        },
+        "findings": "`.github/workflows/ci.yaml` is the sole build, test, and artifact-staging workflow. There are no fork guards, so a fork can trigger full riscv64 builds via `workflow_dispatch` with `skip_slow_jobs: false` (and `skip_ci_redundant_jobs: false`). Every weekly scheduled run on `main` currently fails on `linux (cp39-manylinux_riscv64, riscv64, {package}/src/c)` because Python 3.9 is unsupported (`requires-python = \">=3.10\"`), while `cp315-manylinux_riscv64` and `cp315t-manylinux_riscv64` are absent. Furthermore, `cp314` and `cp314t` riscv64 rows lack `test_args: '{package}/src/c'`, running 53-71 minutes under QEMU instead of the 6-8 minutes seen on `cp310`-`cp313` and `ppc64le`/`s390x`.",
+        "queries": [
+          "github-authenticated: actions_list(owner=python-cffi, repo=cffi, method=list_workflows)",
+          "github-authenticated: actions_list(owner=python-cffi, repo=cffi, method=list_workflow_runs, resource_id=ci.yaml, event=schedule)",
+          "github-authenticated: actions_list(owner=python-cffi, repo=cffi, method=list_workflow_jobs, resource_id=50895923883, page=1..2)",
+          "local git: git -C fork log -n 15 --oneline .github/workflows/ci.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Single CI workflow with `dynamatrix` filtering. `aarch64` runs natively on `ubuntu-26.04-arm`; `ppc64le`, `s390x`, and `riscv64` run under `docker/setup-qemu-action@v4.4.0` on `ubuntu-26.04` and are skipped on push/PR via `skip_slow_jobs`. No fork guards (`github.repository == ...`) exist.",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "Latest weekly scheduled run on `main` (`eeefe7ca`, 2026-12-21, 118 jobs). `linux (cp39-manylinux_riscv64, riscv64, {package}/src/c)` failed in 23s and was the ONLY failing Linux job. `cp310`-`cp313` riscv64 passed in 5-8m; `cp314` (53m) and `cp314t` (71m) passed without `test_args`. `cp315` and `cp315t` passed on all other Linux arches.",
+            "url": "https://github.com/python-cffi/cffi/actions/runs/50895923883"
+          },
+          {
+            "finding": "Commit 'Drop python 3.9, add Python 3.15 CI' (2026-06-08) migrated all other matrices to `cp310`-`cp315t` three months before `#227` merged.",
+            "url": "https://github.com/python-cffi/cffi/commit/5dda06271cdbd41f02690cc5f904b0e738ad172d"
+          },
+          {
+            "finding": "Commit 'Delete missed cp39 Windows builds' (2026-06-29) shows direct precedent for a tiny follow-up commit removing missed `cp39` rows in `.github/workflows/ci.yaml`.",
+            "url": "https://github.com/python-cffi/cffi/commit/dc62c93af7be7c535dc17f621de2bfc99490d3bd"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, pyproject.toml, doc/source/installation.rst, doc/source/whatsnew.rst, and checked all standard repository and doc locations for contributing guides, templates, and architecture matrices."
+        },
+        "findings": "Documentation explicitly states CPython 3.10-3.15 support and has no Linux architecture wheel matrix that requires updating. Neither `CONTRIBUTING.md` nor `PULL_REQUEST_TEMPLATE.md` exists; `README.md` gives basic local pytest instructions.",
+        "highlights": [
+          "`pyproject.toml` and `doc/source/installation.rst` both require CPython 3.10-3.15, confirming `cp39-manylinux_riscv64` is invalid.",
+          "No Linux architecture wheel table exists in `doc/`, and CI matrix fixes (`dc62c93`, `a852067`, `aa7584b`) do not edit `doc/source/whatsnew.rst`."
+        ],
+        "queries": [
+          "local read: fork/README.md, fork/pyproject.toml, fork/doc/source/installation.rst, fork/doc/source/whatsnew.rst",
+          "local fs check: CONTRIBUTING*, DEVELOPMENT*, PULL_REQUEST_TEMPLATE*, CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "States 'CFFI is tested with CPython 3.10-3.15' and 'Requirements: CPython 3.10+, or PyPy'. Contains no per-architecture Linux wheel table.",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/doc/source/installation.rst"
+          },
+          {
+            "finding": "Declares `requires-python = \">=3.10\"`, classifiers for Python 3.10 through 3.15 and Free Threading, single runtime dependency `pycparser; implementation_name != 'pypy'`, and build backend `setuptools >= 77.0.3`.",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/pyproject.toml"
+          },
+          {
+            "finding": "Changelog records user-facing CFFI API/bug fixes and new platforms (e.g. arm64 iOS in v2.1.0), not routine CI matrix fixes (`dc62c93`, `aa7584b`, `7ac2b18`, `a852067` did not edit `whatsnew.rst`).",
+            "url": "https://github.com/python-cffi/cffi/blob/eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3/doc/source/whatsnew.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed `riseproject-dev/sw-ecosystem/project-reports/`, checked direct paths `cffi.md` and `python-cffi.md`, and searched all of `projects.yml` for `cffi`."
+        },
+        "findings": "No RISE `sw-ecosystem` project report exists for `python-cffi/cffi` in `project-reports/` or `projects.yml`.",
+        "justification": "Verified via direct directory listing of `riseproject-dev/sw-ecosystem/project-reports/`, 404 responses on `cffi.md` and `python-cffi.md`, and a full text scan of `projects.yml` showing zero matching entries for `cffi`.",
+        "queries": [
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/cffi.md)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/python-cffi.md)",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no `cffi.md` or `python-cffi.md` report (only `libffi.md` for the separate C library `libffi`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full `projects.yml` scan returned zero entries matching `cffi` or `python-cffi/cffi`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official `python-cffi` Google Group linked in `pyproject.toml` (`Contact`) and `README.md` for RISC-V, wheel, and platform policy threads."
+        },
+        "findings": "The `python-cffi` Google Group has no RISC-V discussions or conflicting platform constraints. Active maintenance and release decisions are conducted on GitHub (`python-cffi/cffi`).",
+        "queries": [
+          "pi-web-access web_search: site:groups.google.com/g/python-cffi riscv OR riscv64 OR wheel OR musllinux",
+          "pi-web-access web_search: \"groups.google.com\" \"python-cffi\" riscv OR wheel OR platform"
+        ],
+        "sources": [
+          {
+            "finding": "Official `python-cffi` Google Group archive contains historical wheel-building questions (e.g. 2021-2022) and no riscv64 policy threads; recent platform and CI decisions happen on GitHub issues and PRs.",
+            "url": "https://groups.google.com/g/python-cffi"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments, reviews, and inline review threads across all riscv64 PRs and 7 recent CI/architecture/packaging PRs to identify active maintainers, reviewers, and their constraints."
+        },
+        "findings": "Active maintainers for CI and releases are `@mattip` (who reviews and merges most CI and platform PRs), `@nitzmahone` (MEMBER, listed maintainer in `pyproject.toml`), and `@mattclay` (MEMBER, listed maintainer in `pyproject.toml`). Maintainer constraints are explicit and settled: keep QEMU emulation for riscv64 (`#234`), do not add `musllinux_riscv64` for now (`#277`), and keep emulated builds reliable so they do not block releases (`#186`).",
+        "highlights": [
+          "`@mattip` chose QEMU over native RISE runners (`#234`) and prefers leaving `riscv64-musllinux` out for now (`#277`).",
+          "`@nitzmahone` warned emulated builds must not become a release stumbling block (`#186`), making the failing `cp39-manylinux_riscv64` row urgent to fix."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read(get, get_comments, get_reviews, get_review_comments) on `#186`, `#227`, `#234`, `#277`, `#69`, `#181`, `#232`, `#253`, `#260`, `#288`, `#291`"
+        ],
+        "sources": [
+          {
+            "finding": "`@nitzmahone` (MEMBER) stated '+0.5' for riscv64 QEMU wheels, warning that emulated builds skipped in normal CI can become a stumbling block for releases.",
+            "url": "https://github.com/python-cffi/cffi/pull/186#issuecomment-3846173378"
+          },
+          {
+            "finding": "`@mattip` stated 'if qemu is good enough for NumPy it should be good enough for CFFI' and merged QEMU PR `#227` instead of native RISE runner PR `#234`.",
+            "url": "https://github.com/python-cffi/cffi/pull/234#issuecomment-5590400540"
+          },
+          {
+            "finding": "`@mattip` asked for download evidence on musllinux riscv64 and concluded 'My inclination is to leave riscv64-muslinux out of the mix for now.'",
+            "url": "https://github.com/python-cffi/cffi/pull/277#issuecomment-5603260214"
+          },
+          {
+            "finding": "`@mattip` actively reviews and merges `.github/workflows/ci.yaml` PRs (`#227`, `#260`, `#288`, `#181`, `#232`).",
+            "url": "https://github.com/python-cffi/cffi/pull/260#issuecomment-6983885591"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `cffi` 2.1.1 release files, RISE index `cffi` wheels, `riseproject-dev/python-wheels` build recipe, and public PyPI availability of every direct build/runtime/test dependency on linux/riscv64."
+        },
+        "findings": "There is no separate release repository: `.github/workflows/ci.yaml` builds all wheels and merges them into a single `dist-cffi-<version>` artifact when dispatched with `skip_artifact_upload: false`, which release managers download and upload to PyPI. Public PyPI `cffi` 2.1.1 has no riscv64 wheels because it was released before `#227`. Every build, runtime, and test dependency (`setuptools`, `pycparser`, `pytest`, `meson-python`, `ninja`) already has compatible wheels on public PyPI for linux/riscv64, so no extra index settings are required.",
+        "queries": [
+          "pi-web-access fetch_content: https://pypi.org/pypi/cffi/2.1.1/json",
+          "pi-web-access fetch_content: https://pypi.riseproject.dev/simple/cffi/",
+          "pi-web-access fetch_content: https://pypi.org/pypi/ninja/json, https://pypi.org/simple/{pycparser,meson-python,pytest,setuptools}/",
+          "github-authenticated: get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-cffi.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "cffi 2.1.1 (uploaded 2026-08-03) has 0 `riscv64` wheels on public PyPI; ships `cp310`-`cp315t` wheels for `x86_64`, `aarch64`, `ppc64le`, `s390x`, `i686`, macOS, Windows, and iOS.",
+            "url": "https://pypi.org/pypi/cffi/2.1.1/json"
+          },
+          {
+            "finding": "RISE index publishes `cffi-2.1.1` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311`-`cp315t` (including `cp315` and `cp315t`), confirming 3.15/3.15t build cleanly on `manylinux_2_39_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/cffi/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds cffi 2.x with no patches (patches exist only for 1.17.x) inside `quay.io/pypa/manylinux_2_39_riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml"
+          },
+          {
+            "finding": "Public PyPI ships `ninja-1.13.0-py3-none-manylinux_2_31_riscv64.whl` and `ninja-1.13.0-py3-none-musllinux_1_2_riscv64.whl`; `pycparser`, `setuptools`, `pytest`, and `meson-python` are pure-Python `py3-none-any` wheels.",
+            "url": "https://pypi.org/pypi/ninja/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, task history (4 conversation items, 0 prior plans, 0 timeline entries), and verified 0 issue comments via github-authenticated."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#645` (filed by `@luhenry`, `authority: true`, with 0 comments and no prior plans or worker attempts in `history.json`) directs us to verify whether anything remains to be done upstream after PR `#227` before choosing anything other than `park`. Our upstream CI and checkout inspection directly answered this check: PR `#227` merged a stale `cp39`-`cp314t` matrix that is actively failing on `cp39-manylinux_riscv64` every week and missing `cp315`/`cp315t`.",
+        "queries": [
+          "github-authenticated: issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=645, method=get_comments)",
+          "local: /tmp/gh-aw/agent/history.json and /tmp/gh-aw/agent/task.json"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) noted PR `#227` merged riscv64 manylinux on 2026-09-09 after 2.1.1 (2026-08-03), summarized maintainer stances on `#186`, `#234`, and `#277`, and explicitly instructed: 'Check whether anything is left to do before choosing anything other than park.' Zero comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all upstream issues for RISC-V terms and reviewed all 24 open issues plus the 50 most recently updated closed issues in python-cffi/cffi."
+        },
+        "findings": "Only one upstream issue specifically targeted RISC-V (`#233`, closed as a duplicate of PR `#227`). None of the 24 open issues report a RISC-V runtime or build bug in CFFI itself; open architecture issues are limited to Windows ARM64 embedded synchronization (`#201`) and macOS arm64 variadics (`#94`).",
+        "queries": [
+          "github-authenticated: search_issues(owner=python-cffi, repo=cffi, query='riscv riscv64 rv64')",
+          "github-authenticated: list_issues(owner=python-cffi, repo=cffi, state=OPEN, perPage=50)",
+          "github-authenticated: list_issues(owner=python-cffi, repo=cffi, state=CLOSED, orderBy=UPDATED_AT, direction=DESC, perPage=50)"
+        ],
+        "sources": [
+          {
+            "finding": "Issue requesting `linux_riscv64` wheels on PyPI, filed by `@gounthar` on 2026-03-11; `@mattip` pointed to `#227` and `@gounthar` closed it as a duplicate on 2026-03-12.",
+            "url": "https://github.com/python-cffi/cffi/issues/233"
+          },
+          {
+            "finding": "Closed issue tracking the CFFI 2.1 release with Python 3.15 support (`@ngoldbaum`).",
+            "url": "https://github.com/python-cffi/cffi/issues/249"
+          },
+          {
+            "finding": "Closed issue requesting musllinux builds for architectures other than x86_64 and aarch64.",
+            "url": "https://github.com/python-cffi/cffi/issues/142"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Retrieved all 6 riscv64 PRs (open and closed), 30 architecture/wheel PRs, and the 25 most recently updated closed PRs; read full descriptions, comments, reviews, and inline review threads of `#186`, `#227`, `#234`, `#275`, `#276`, `#277`, `#69`, `#181`, `#232`, `#253`, `#260`, `#288`, and `#291`."
+        },
+        "findings": "Upstream PR history settles two design questions clearly: maintainers chose QEMU emulation (`#227`) over native RISE runners (`#234`), and declined to add `musllinux_riscv64` for now (`#277`). However, because `#227` was originally written in February 2026 before `5dda062` (June 2026) dropped `cp39` and added `cp315`/`cp315t`, merging `#227` left `cp39-manylinux_riscv64` in the matrix and omitted `cp315`/`cp315t`. No open PR fixes the `riscv64 manylinux` matrix drift.",
+        "queries": [
+          "github-authenticated: search_pull_requests(owner=python-cffi, repo=cffi, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated: search_pull_requests(owner=python-cffi, repo=cffi, query='wheel OR cibuildwheel OR aarch64 OR s390x OR ppc64le OR musllinux')",
+          "github-authenticated: list_pull_requests(owner=python-cffi, repo=cffi, state=closed, sort=updated, direction=desc, perPage=25)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged by `@mattip` on 2026-09-09 (`a852067`). Added `cp39`-`cp314t` `manylinux_riscv64` rows under QEMU and `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`, modeled on `s390x`, but was not updated for the June 2026 Python 3.9 drop and 3.15 addition.",
+            "url": "https://github.com/python-cffi/cffi/pull/227"
+          },
+          {
+            "finding": "Earlier QEMU riscv64 PR by `@ffgan` (2025-08-13). `@nitzmahone` was '+0.5' with concern about emulated jobs not running in normal CI and blocking releases; closed by `@mattip` on 2026-09-09 in favor of `#227`.",
+            "url": "https://github.com/python-cffi/cffi/pull/186"
+          },
+          {
+            "finding": "Native RISE runner (`ubuntu-24.04-riscv`) PR by `@gounthar`. `@mattip` commented 'if qemu is good enough for NumPy it should be good enough for CFFI' and merged `#227`; `#234` was closed unmerged on 2026-09-18.",
+            "url": "https://github.com/python-cffi/cffi/pull/234"
+          },
+          {
+            "finding": "Open draft PR by `@threexc` for riscv64 musllinux and abi3 wheels. `@mattip` asked for download statistics, noted 26 existing workflows, and stated 'My inclination is to leave riscv64-muslinux out of the mix for now.'",
+            "url": "https://github.com/python-cffi/cffi/pull/277"
+          },
+          {
+            "finding": "Accidental/test PR ('riscv64 qemu test') by `@threexc`, closed within 5 seconds on 2026-09-09.",
+            "url": "https://github.com/python-cffi/cffi/pull/275"
+          },
+          {
+            "finding": "QEMU manylinux + musllinux PR by `@threexc`, closed on 2026-09-09 after `#227` merged.",
+            "url": "https://github.com/python-cffi/cffi/pull/276"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched and fetched the official CFFI Read the Docs site (`cffi.readthedocs.io`) linked from `pyproject.toml` and `README.md`."
+        },
+        "findings": "The official website (`https://cffi.readthedocs.io/`) is built directly from `doc/source/` via `.readthedocs.yaml`. It documents CPython 3.10-3.15 support and contains no platform restrictions against riscv64.",
+        "queries": [
+          "pi-web-access web_search: site:cffi.readthedocs.io platform OR wheel OR riscv OR installation",
+          "pi-web-access fetch_content: https://cffi.readthedocs.io/en/stable/installation.html"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs installation page mirrors `doc/source/installation.rst`: states CFFI works on POSIX/Linux with `libffi` and is tested on CPython 3.10-3.15, with no riscv64 caveats.",
+            "url": "https://cffi.readthedocs.io/en/stable/installation.html"
+          },
+          {
+            "finding": "Published changelog for v2.1.1 and v2.1.0 confirms Python 3.9 was dropped and Python 3.15 was added in v2.1.0.",
+            "url": "https://cffi.readthedocs.io/en/stable/whatsnew.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "CFFI (`python-cffi/cffi`) is a widely used C Foreign Function Interface for Python (`pyproject.toml` requires Python >=3.10 and depends only on `pycparser` on CPython, linking statically against `libffi` 3.4.6 in Linux wheels). Its latest PyPI release, `2.1.1` (2026-08-03), predates the merge of PR `#227` (2026-09-09) and therefore has no `riscv64` wheels on public PyPI.\n\nInspecting `main` (`eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3`) and the latest weekly scheduled CI run (`50895923883`, 2026-12-21) shows that riscv64 manylinux support in `.github/workflows/ci.yaml` is currently broken and incomplete:\n\n- PR `#227` was authored in February 2026 before commit `5dda062` (June 2026) dropped Python 3.9 and added Python 3.15/3.15t, and merged in September 2026 without rebasing its matrix rows.\n- `cp39-manylinux_riscv64` fails in 23 seconds on every weekly scheduled CI run and is the only failing Linux job across all architectures, which would block release artifact collection via `workflow_dispatch`.\n- `cp315-manylinux_riscv64` and `cp315t-manylinux_riscv64` are missing from the riscv64 matrix even though `x86_64`, `aarch64`, `ppc64le`, and `s390x` all build `cp310` through `cp315t`.\n- `cp314-manylinux_riscv64` and `cp314t-manylinux_riscv64` omit `test_args: '{package}/src/c'` (taking 53m and 71m under QEMU vs 6-8m for `cp310`-`cp313`) and use stale `omit` expressions relative to `ppc64le` and `s390x`.\n\nWe recommend `develop` (`configuration_integration`) scoped strictly to `.github/workflows/ci.yaml` to fix the riscv64 manylinux matrix so the next CFFI release ships complete, green `cp310`-`cp315t` riscv64 manylinux wheels under the QEMU topology maintainers explicitly chose (`#234`), without adding musllinux (`#277`).",
+    "tracking_issue_description_digest": "d5e527c72f55f7d2059de872ddcb1b4602cecb971da1f11aa64ebd3f983742f0"
+  },
+  "digests": {
+    "artifact": "sha256:d026057e53db2211b69cab8d1d65a387db5ed30dd5ba978e6542a8cc952f8b47"
+  },
+  "evidence_id": "plan-python-cffi--cffi--645-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "PR #227 merged riscv64 manylinux builds on 2026-09-09 after cffi 2.1.1 (2026-08-03), but left a stale cp39-manylinux_riscv64 row that fails on every weekly scheduled CI run (50895923883), omitted cp315-manylinux_riscv64 and cp315t-manylinux_riscv64, and omitted test_args on cp314/cp314t. Recommending develop (configuration_integration) scoped to .github/workflows/ci.yaml to align riscv64 manylinux with ppc64le and s390x under QEMU without adding musllinux."
+}

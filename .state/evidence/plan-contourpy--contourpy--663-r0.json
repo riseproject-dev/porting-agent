@@ -1,0 +1,865 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "contourpy--contourpy/663",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "99012661954931238ded8c8b007157a8430204e1",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "f9b966cfadf4109556cadc5bb39ddb72d0ce664e",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8"
+            },
+            {
+              "name": "scientific-python/upload-nightly-action",
+              "sha": "5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0",
+              "version": "0.6.6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (manylinux_2_39_riscv64 under QEMU)",
+            "actions/setup-python (sdist job only)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "99012661954931238ded8c8b007157a8430204e1",
+              "version": "v4"
+            },
+            {
+              "name": "pre-commit/action",
+              "sha": "2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd",
+              "version": "v3.0.1"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "docker run quay.io/pypa/manylinux_2_39_riscv64 (QEMU)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Test cp315-pyodide_wasm32 wheels (#587)",
+          "Unpin pytest-rerunfailures (#585)",
+          "Fully test python 3.15 on major platforms (#582)",
+          "Switch from ubuntu-24.04 to ubuntu-26.04 runners (#576)",
+          "ci: add riscv64 manylinux wheels (#527)",
+          "Test riscv64 in docker (#521)"
+        ],
+        "observations": "PRs are squash-merged onto `main` with `(#N)` appended to the PR title. 147 of 150 commit titles start with an uppercase imperative verb (e.g., `Test ...`, `Switch ...`, `Enable ...`, `Bump ...`), and 0 of 150 end with a period. Conventional prefixes (`ci:`, `WHL:`) appear rarely (3 of 150) and are not required. `Signed-off-by:` appears only on Dependabot commits (45 of 150) and is not required for human contributors.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "last 150 non-merge commits on main ending at b71cddda3c12ea7c88bd3a886c4c5af80357a034"
+        },
+        "sources": [
+          {
+            "finding": "Measured across the last 150 non-merge commits on `main` ending at `b71cddda` (squash-merged PR commits with `(#N)` suffixes).",
+            "url": "https://github.com/contourpy/contourpy/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 84,
+          "median": 44,
+          "p90": 72
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/developer_guide.md",
+            "summary": "Developer guide covering C++ compiler and Ninja setup, building from source and editable mode, debug and C++ standard options, running pytest (with `-k 'not image'` and `-n auto`), building Sphinx docs, and installing `pre-commit` hooks.",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/docs/developer_guide.md"
+          }
+        ],
+        "instructions": [
+          "Install and run `pre-commit` hooks (`pre-commit run --all-files`), including `zizmor` for GitHub Actions workflow files (all actions pinned by full 40-char commit SHA with version comment).",
+          "Run the test suite with `pytest -v` (or `pytest -k 'not image'` when Matplotlib/Pillow are not installed).",
+          "Do not edit `docs/changelog.md` directly; it is autogenerated from `docs/changelog.md.in` at release time by the maintainer.",
+          "No CLA or DCO (`Signed-off-by:`) is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing.md",
+          "docs/contributing.rst",
+          "docs/developer_guide.md"
+        ],
+        "sources": [
+          {
+            "finding": "Provides build, editable install, pytest, Sphinx docs, and `pre-commit` instructions for contributors.",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/docs/developer_guide.md"
+          },
+          {
+            "finding": "Configures `pre-commit` hooks including `ruff`, `codespell`, and `zizmor` (which enforces pinned SHA action refs and workflow security hygiene).",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/.pre-commit-config.yaml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "contourpy/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `CODE_OF_CONDUCT.md`, `SECURITY.md`, `codecov.yml`, `dependabot.yml`, and `workflows/`; no pull request template exists in the repo or in `contourpy/.github` (404).",
+            "url": "https://github.com/contourpy/contourpy/tree/b71cddda3c12ea7c88bd3a886c4c5af80357a034/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All GitHub Actions workflows must pass `zizmor` via `pre-commit` (actions pinned to full 40-char commit SHAs with version comments).",
+          "New or modified architectures must be tested in `.github/workflows/test.yml` before wheel publication.",
+          "Do not remove `github.repository_owner == 'contourpy'` guards or `test-skip` entries for slow architectures."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `github.repository_owner == 'contourpy'` guards, pin all actions by full commit SHA (enforced by `zizmor`), and do not bypass `test.yml` coverage.",
+                "login": "ianthomas23",
+                "review_urls": [
+                  "https://github.com/contourpy/contourpy/pull/527#pullrequestreview-3685305151",
+                  "https://github.com/contourpy/contourpy/pull/556#discussion_r3580251365"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test.yml",
+            "reviewers": [
+              {
+                "expectations": "Emulated architectures run in `test-in-docker` on a single CPython version with prebuilt `numpy`, and all actions must remain SHA-pinned for `zizmor`.",
+                "login": "ianthomas23",
+                "review_urls": [
+                  "https://github.com/contourpy/contourpy/pull/521#issuecomment-3683848452",
+                  "https://github.com/contourpy/contourpy/pull/578#pullrequestreview-5663622516"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `cibuildwheel` tests enabled where prebuilt `numpy` wheels exist, preserve `test-skip` for slow emulated targets (`ppc64le`, `s390x`), and keep `overrides` ordering intact.",
+                "login": "ianthomas23",
+                "review_urls": [
+                  "https://github.com/contourpy/contourpy/pull/527#pullrequestreview-3685305151",
+                  "https://github.com/contourpy/contourpy/pull/556#discussion_r3554297327",
+                  "https://github.com/contourpy/contourpy/pull/587#pullrequestreview-6166260990"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/build_wheels.yml, .github/workflows/test.yml, and pyproject.toml (#521, #527, #547, #556, #578, #585, #587)"
+        ],
+        "sources": [
+          {
+            "finding": "`@ianthomas23` reviewed and merged `#527` touching `.github/workflows/build_wheels.yml` and `pyproject.toml`.",
+            "url": "https://github.com/contourpy/contourpy/pull/527#pullrequestreview-3685305151"
+          },
+          {
+            "finding": "`@ianthomas23` reviewed `#556` touching `.github/workflows/build_wheels.yml`, `.github/workflows/test_with_cibuildwheel.yml`, and `pyproject.toml`, insisting on keeping `test-skip` and fork guards intact.",
+            "url": "https://github.com/contourpy/contourpy/pull/556#discussion_r3554297327"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "contourpy--contourpy/663",
+    "dependency_graph": {
+      "assessment": "ContourPy has one runtime dependency (`numpy >= 2.0`), zero PyPI `riscv64` wheels in `1.4.0`, and 12 external reverse dependents including `matplotlib` and `bokeh`.\n\nComparison with `./fork/pyproject.toml`:\n\n- **Runtime dependencies**: `pyproject.toml` lists only `numpy >= 2.0`. The graph does not separate required vs. optional extras on `core:hasDependency` nodes, so it merges `numpy` with optional extras (`docs`, `bokeh`, `mypy`, `test`, `test-no-images`).\n- **Build dependencies (omitted from graph)**: `pyproject.toml` `[build-system]` requires `meson-python >= 0.18.0` and `pybind11 >= 2.13.2, != 2.13.3` (plus `meson` and `ninja`). All build dependencies have pure-Python or `riscv64` wheels on public PyPI (`ninja 1.13.0` ships `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`).\n- **Transitive and reverse impact**: `numpy` has no transitive runtime dependencies, and is the sole blocker for official PyPI `riscv64` wheels (`numpy/numpy#30216`). Major downstream scientific packages (`matplotlib/3.11.2`, `bokeh/3.10.2`, `plotly/7.2.0`, `sunpy/8.0.2`, `yt/4.4.4`) depend directly on `contourpy`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/contourpy",
+      "query": {
+        "architectures_1_4_0": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?arch (COUNT(DISTINCT ?file) AS ?cnt) WHERE { ?file core:builtFromSource <https://packagegraph.github.io/d/pkg/pypi/index/any/contourpy/1.4.0> ; core:targetArchitecture ?arch . } GROUP BY ?arch",
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?target ?p ?val WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/contourpy/1.4.0> core:hasDependency ?d . ?d core:dependencyTarget ?target . OPTIONAL { ?d ?p ?val . FILTER(?p != core:dependencyTarget) } } ORDER BY ?target ?p",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/contourpy> . } ORDER BY ?rev LIMIT 50"
+      },
+      "result": {
+        "direct_dependencies_all_extras": [
+          "bokeh",
+          "contourpy",
+          "docutils-stubs",
+          "matplotlib",
+          "mypy",
+          "myst-parser",
+          "numpy",
+          "pillow",
+          "pre-commit",
+          "pytest",
+          "pytest-cov",
+          "pytest-rerunfailures",
+          "pytest-xdist",
+          "selenium",
+          "sphinx",
+          "sphinx-book-theme",
+          "sphinx-copybutton",
+          "types-pillow",
+          "wurlitzer"
+        ],
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/contourpy/1.4.0",
+        "pypi_1_4_0_wheel_architectures": {
+          "aarch64": 24,
+          "i686": 6,
+          "ppc64le": 6,
+          "riscv64": 0,
+          "s390x": 6,
+          "x86_64": 24
+        },
+        "reverse_dependencies": [
+          "aider-chat/0.86.2",
+          "bokeh/3.10.2",
+          "contourpy/1.4.0",
+          "fonttools/4.69.1",
+          "gfem/0.5.0",
+          "lerobot/0.7.1",
+          "matplotlib/3.11.2",
+          "plotly/7.2.0",
+          "pm4py/2.7.23.17",
+          "pyppg/1.0.73",
+          "qualang-tools/0.24.0",
+          "sunpy/8.0.2",
+          "yt/4.4.4"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "ContourPy is a C++11/pybind11 Python library built with `meson-python`, depending only on `numpy >= 2.0` at runtime.",
+      "Upstream already tests `riscv64` in `test.yml` (`#521`) and builds/tests `riscv64` wheels weekly in `build_wheels.yml` (`#527`).",
+      "Decision: park because `@ianthomas23` withheld PyPI `riscv64` wheels (`#517`, `v1.4.0`) until `numpy` publishes PyPI `riscv64` wheels.",
+      "`numpy/numpy#30216` remains open (`numpy 2.4.3` has no PyPI `riscv64` wheels), while `pypi.riseproject.dev` already serves `contourpy 1.4.0`.",
+      "Next step: refresh this contribution once `numpy` publishes PyPI `riscv64` wheels to drop the RISE index workaround and enable PyPI upload."
+    ],
+    "history": [
+      {
+        "decision": "`@ianthomas23` accepted `riscv64` support under a three-stage policy: (1) Docker QEMU tests in `test.yml` (`#521`), (2) `cibuildwheel` manylinux wheel builds uploaded to Scientific Python Nightly Wheels (`#527`), and (3) PyPI upload deferred until `numpy` publishes official `riscv64` wheels on PyPI (`numpy/numpy#30216`).",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/contourpy/contourpy/issues/517#issuecomment-3678947037",
+          "https://github.com/contourpy/contourpy/issues/517#issuecomment-3789371374"
+        ],
+        "reviewers": [
+          "ianthomas23"
+        ],
+        "url": "https://github.com/contourpy/contourpy/issues/517"
+      },
+      {
+        "decision": "Merged by `@ianthomas23` (Stage 1 of `#517`). Added `In docker riscv64 manylinux_2_39_riscv64` QEMU test job to `.github/workflows/test.yml` installing `numpy` from the RISE GitLab registry and passing 1746 tests.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/contourpy/contourpy/pull/521#issuecomment-3683848452"
+        ],
+        "reviewers": [
+          "ianthomas23"
+        ],
+        "url": "https://github.com/contourpy/contourpy/pull/521"
+      },
+      {
+        "decision": "Approved and merged by `@ianthomas23` (Stage 2 of `#517`). Added `riscv64` row to `.github/workflows/build_wheels.yml` on `ubuntu-24.04` (later `ubuntu-26.04`) via QEMU and added `*riscv64*` `before-test` override and `*-musllinux_riscv64` skip to `pyproject.toml`, closing `#517`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/contourpy/contourpy/pull/527#pullrequestreview-3685305151"
+        ],
+        "reviewers": [
+          "ianthomas23"
+        ],
+        "url": "https://github.com/contourpy/contourpy/pull/527"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Ian Thomas (`@ianthomas23`)",
+        "role": "Author, sole primary maintainer, CI reviewer, and release owner of `contourpy/contourpy` (96 of the last 150 commits).",
+        "sources": [
+          "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/pyproject.toml",
+          "https://github.com/contourpy/contourpy/issues/517#issuecomment-3678947037",
+          "https://github.com/contourpy/contourpy/pull/527#pullrequestreview-3685305151"
+        ]
+      },
+      {
+        "name": "Elliott Sales de Andrade (`@QuLogic`)",
+        "role": "Matplotlib core developer and occasional contributor to `contourpy/contourpy` (e.g., `#549`, `#585`).",
+        "sources": [
+          "https://github.com/contourpy/contourpy/pull/585",
+          "https://github.com/contourpy/contourpy/issues/549"
+        ]
+      },
+      {
+        "name": "Thomas A Caswell (`@tacaswell`)",
+        "role": "Matplotlib lead and occasional contributor to `contourpy/contourpy` CI/build maintenance (e.g., `#512`, `#578`).",
+        "sources": [
+          "https://github.com/contourpy/contourpy/pull/578",
+          "https://github.com/contourpy/contourpy/issues/512"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "ContourPy compiles its C++11/C++17 pybind11 extension (`src/*.cpp`) into `contourpy._contourpy` via `meson-python` (`meson.build`, `src/meson.build`) and Ninja.\n\n- **Build**: `python -m pip install -v .` (or `pypa/cibuildwheel` v4.3.5 in `.github/workflows/build_wheels.yml`).\n- **Tests**: `pytest -v tests/test_minimal.py` inside `cibuildwheel` (`pyproject.toml`), and `python -m pytest -v -n auto --color=yes --log-image-diffs tests/ -k 'not (big or image)'` in `.github/workflows/test.yml`'s `test-in-docker` job for `riscv64`.",
+      "build_systems": [
+        "meson-python",
+        "meson",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `contourpy 1.4.0` (2026-09-11) publishes sdist and wheels for x86_64, aarch64, i686, ppc64le, s390x, macOS, Windows, and Pyodide; zero `riscv64` wheels exist on `https://pypi.org/simple/contourpy/`.",
+          "kind": "pypi",
+          "name": "contourpy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/contourpy/"
+        },
+        {
+          "evidence": "Upstream `.github/workflows/build_wheels.yml` uploads weekly `contourpy-1.4.1.dev1` `manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`.",
+          "kind": "other",
+          "name": "Scientific Python Nightly Wheels (contourpy)",
+          "riscv64": "published",
+          "url": "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/contourpy/"
+        },
+        {
+          "evidence": "Publishes `contourpy 1.4.0` `manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t` built from upstream tag `v1.4.0` with no patches.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (contourpy)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/contourpy/"
+        },
+        {
+          "evidence": "`conda-forge.yml` enables `build_platform: linux_riscv64: linux_64` for cross-compiled `linux_riscv64` conda packages.",
+          "kind": "distribution_package",
+          "name": "conda-forge contourpy",
+          "riscv64": "published",
+          "url": "https://github.com/conda-forge/contourpy-feedstock"
+        },
+        {
+          "evidence": "GitHub Releases host release notes and source archives only; binary wheels are distributed via PyPI and Scientific Python Nightly Wheels.",
+          "kind": "github_release",
+          "name": "contourpy/contourpy GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/contourpy/contourpy/releases/tag/v1.4.0"
+        }
+      ],
+      "riscv64_toolchain": "Portable C++11/C++17 with zero architecture-specific assembly, intrinsics, or `#ifdef` branches in `src/` or `lib/`. Compiles cleanly with GCC in `quay.io/pypa/manylinux_2_39_riscv64` via `meson-python`, `meson`, `ninja` (`manylinux_2_31_riscv64` wheel on PyPI), and `pybind11` (pure-Python wheel on PyPI). Upstream CI already builds and passes tests on `riscv64` under QEMU on `ubuntu-26.04`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park this contribution until `numpy/numpy#30216` is resolved and `numpy` publishes official `riscv64` wheels on PyPI.",
+        "Continue serving `contourpy` `riscv64` wheels to users via `https://pypi.riseproject.dev/simple/contourpy/` (1.4.0 already published) and upstream Scientific Python Nightly Wheels.",
+        "Once `numpy` publishes official PyPI `riscv64` wheels, refresh this contribution to remove the RISE GitLab index workaround in `pyproject.toml` and `.github/workflows/test.yml` and coordinate Stage 3 PyPI upload with `@ianthomas23`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build_wheels.yml` already includes a working `linux riscv64 wheels` job on `ubuntu-26.04` via QEMU (`docker/setup-qemu-action` v4, `pypa/cibuildwheel` v4.3.5), matching the `ppc64le` and `s390x` topology. No build workflow change is needed to produce `riscv64` wheels.",
+          "paths": [
+            ".github/workflows/build_wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test.yml` already includes a passing `In docker riscv64 manylinux_2_39_riscv64` job under QEMU. Once `numpy` publishes official PyPI `riscv64` wheels (`numpy/numpy#30216`), the temporary RISE GitLab index pre-install step in `test.yml` can be removed.",
+          "paths": [
+            ".github/workflows/test.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No automated PyPI publish workflow exists in `contourpy/contourpy` (`#482` is still open); `@ianthomas23` manually uploads release wheels from `build_wheels.yml` artifacts and has gated `riscv64` PyPI uploads on `numpy/numpy#30216`. Weekly uploads to Scientific Python Nightly Wheels already include `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` already configures `cibuildwheel` for `riscv64` with a `*riscv64*` `before-test` override installing `numpy` from the legacy RISE GitLab index and skips `*-musllinux_riscv64` and `cp315*_riscv64`. Once `numpy` publishes official PyPI `riscv64` wheels, the `*riscv64*` override can be removed and `cp315*_riscv64` / `musllinux` support revisited.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/changelog.md` is autogenerated at release time from `docs/changelog.md.in` and already records experimental `riscv64` support in `v1.4.0`. No contributor documentation change is needed while parked.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All C++11/C++17 sources in `src/` and Python modules in `lib/` are architecture-independent with zero architecture macros, assembly, or intrinsics, and already compile and pass tests on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "ContourPy has already completed every upstream CI and wheel-building step possible today, and the sole remaining step (PyPI publication of `riscv64` wheels) is explicitly gated by the maintainer on an external upstream blocker (`numpy/numpy#30216`).\n\n- **Current upstream coverage**: `.github/workflows/test.yml` runs `In docker riscv64 manylinux_2_39_riscv64` under QEMU on `ubuntu-26.04` (`#521`, green in run `50594390675`), and `.github/workflows/build_wheels.yml` builds and tests `cp312`, `cp313`, `cp314`, and `cp314t` `manylinux_2_39_riscv64` wheels under QEMU on `ubuntu-26.04` (`#527`, green in run `50599185862`), publishing them weekly to Scientific Python Nightly Wheels.\n- **Maintainer decision**: In `#517` (`#issuecomment-3678947037`, `#issuecomment-3789371374`) and `docs/changelog.md` (`v1.4.0`), lead maintainer and release owner `@ianthomas23` stated that `riscv64` wheels are deliberately withheld from PyPI until `numpy` publishes official `riscv64` wheels on PyPI. PyPI uploads are also still performed manually by the maintainer (`#482` for Trusted Publishing is open).\n- **Blocker status**: `numpy/numpy#30216` remains open (last updated 2026-11-18) and `numpy 2.4.3` on PyPI has zero `riscv64` wheels.\n- **Why not `close`**: `contourpy 1.4.0` on PyPI has compiled C++ extensions and zero `riscv64` wheels, so it does not satisfy the `close` rule.\n- **Why not `develop`**: Minor cleanups (such as switching the temporary `numpy` test index in `pyproject.toml` and `.github/workflows/test.yml` from the legacy RISE GitLab registry to `https://pypi.riseproject.dev/simple`, or enabling `musllinux_1_2_riscv64` wheels now that `pypi.riseproject.dev/simple/numpy/` has them) would not advance official PyPI `riscv64` publication while `numpy/numpy#30216` is open, and are unnecessary churn while upstream CI is green. Once `numpy` publishes official PyPI `riscv64` wheels, this contribution can be refreshed to remove the temporary RISE index workarounds and coordinate Stage 3 PyPI upload with `@ianthomas23`.",
+      "why": [
+        "Upstream already tests `riscv64` in `test.yml` (`#521`) and builds/tests `riscv64` manylinux wheels weekly in `build_wheels.yml` (`#527`), uploading them to Scientific Python Nightly Wheels.",
+        "`@ianthomas23` explicitly stated in `#517` and the `v1.4.0` changelog that `riscv64` wheels will not be uploaded to PyPI until `numpy` publishes official `riscv64` wheels on PyPI.",
+        "The upstream blocker `numpy/numpy#30216` is still open and `numpy 2.4.3` on PyPI has zero `riscv64` wheels, so no upstream PR in `contourpy` can unblock PyPI publication today.",
+        "RISE already publishes `contourpy 1.4.0` `riscv64` wheels on `pypi.riseproject.dev` with zero patches, and `conda-forge` already builds `linux_riscv64` packages."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web and checked official documentation and repository metadata for any project blog or release announcement blog."
+        },
+        "findings": "ContourPy has no project blog; release announcements and compatibility notes are published in `docs/changelog.md` and GitHub Releases.",
+        "justification": "Verified via web search and inspection of `contourpy.readthedocs.io` and `README.md` that ContourPy does not maintain a blog; all release notes are published in `docs/changelog.md` and GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search('contourpy blog announcement riscv64')",
+          "Checked ./fork/README.md and https://contourpy.readthedocs.io/en/latest/ for blog or news feeds"
+        ],
+        "sources": [
+          {
+            "finding": "Official site hosts Sphinx documentation and `changelog.md` only, with no blog or news section.",
+            "url": "https://contourpy.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all 4 workflow files in full, inspected git history of `build_wheels.yml`, `test.yml`, and `pyproject.toml`, and verified job-level conclusions of the latest scheduled runs on `main` (`b71cddda`)."
+        },
+        "findings": "Upstream CI already builds, tests, and publishes nightly `riscv64` wheels cleanly on `main`. Both `build_wheels.yml` (run `50599185862`, 2026-12-20) and `test.yml` (run `50594390675`, 2026-12-20) are green for `riscv64` on `ubuntu-26.04` using QEMU (`docker/setup-qemu-action` v4). `build_wheels.yml` has a fork guard `if: github.repository_owner == 'contourpy'` on `build_wheels`, `build_sdist`, and `upload_nightlies`. In `pyproject.toml`, `*-musllinux_riscv64` and `cp315*_riscv64` are skipped, and the `*riscv64*` override installs `numpy` from the legacy RISE GitLab registry (`gitlab.com/api/v4/projects/riseproject%2Fpython%2Fwheel_builder/packages/pypi/simple`) rather than `pypi.riseproject.dev`.",
+        "queries": [
+          "Read ./fork/.github/workflows/build_wheels.yml, test.yml, test_own_nightlies.yml, test_with_cibuildwheel.yml",
+          "git log -n 20 -- .github/workflows/build_wheels.yml .github/workflows/test.yml pyproject.toml",
+          "github-authenticated actions_list(method='list_workflow_runs' and 'list_workflow_jobs') for build_wheels.yml (run 50599185862) and test.yml (run 50594390675)"
+        ],
+        "sources": [
+          {
+            "finding": "Builds Linux wheels with `aarch64` native on `ubuntu-26.04-arm`, and `ppc64le`, `riscv64`, `s390x`, `x86_64` on `ubuntu-26.04` using `docker/setup-qemu-action` (`tonistiigi/binfmt:qemu-v8.1.5`) and `pypa/cibuildwheel` v4.3.5. Guarded by `if: github.repository_owner == 'contourpy'`. Merges all wheels and uploads weekly on `main` to Scientific Python Nightly Wheels; no PyPI publish job exists.",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Runs `test-in-docker` job `In docker riscv64 manylinux_2_39_riscv64` on `ubuntu-26.04` with QEMU, creating a Python 3.14 venv, pre-installing `numpy` from the legacy RISE GitLab index, and running `pytest tests/ -k 'not (big or image)'`. Guarded only on schedule (`github.event_name != 'schedule' || github.repository_owner == 'contourpy'`).",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Latest weekly `build_wheels.yml` run on `main` (`b71cddda`, 2026-12-20): all 17 jobs succeeded, including `linux riscv64 wheels`, `Merge wheel build artifacts`, and `Upload nightly wheels`.",
+            "url": "https://github.com/contourpy/contourpy/actions/runs/50599185862"
+          },
+          {
+            "finding": "Latest weekly `test.yml` run on `main` (`b71cddda`, 2026-12-20): `In docker riscv64 manylinux_2_39_riscv64` succeeded.",
+            "url": "https://github.com/contourpy/contourpy/actions/runs/50594390675"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README, installation guide, developer guide, index, and v1.4.0 changelog in `./fork`, and verified absence of separate CONTRIBUTING, GOVERNANCE, or CODEOWNERS files."
+        },
+        "findings": "Documentation in `docs/` clearly states the project's current `riscv64` posture: `docs/changelog.md` for `v1.4.0` marks `riscv64` (and `iOS`) as experimental with wheels published on Scientific Python Nightly Wheels but not PyPI. `docs/installation.md` lists NumPy as the only compulsory runtime dependency and references PyPI, `conda-forge`, and Scientific Python Nightly Wheels. `docs/developer_guide.md` serves as the contributor guide and recommends `pre-commit` hooks and `pytest`.",
+        "highlights": [
+          "`docs/changelog.md` (`v1.4.0`) explicitly classifies `riscv64` and `iOS` as experimental, with wheels on Scientific Python Nightly Wheels but not PyPI.",
+          "`docs/developer_guide.md` is the contributor guide, requiring `pre-commit` checks (`ruff`, `zizmor`, `codespell`) and `pytest`.",
+          "`docs/installation.md` names `numpy` as the sole compulsory runtime dependency and lists PyPI, `conda-forge`, and Scientific Python Nightly Wheels."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/docs/index.md, ./fork/docs/installation.md, ./fork/docs/developer_guide.md, ./fork/docs/changelog.md",
+          "Check ./fork for CONTRIBUTING, GOVERNANCE, CODEOWNERS, and PULL_REQUEST_TEMPLATE files"
+        ],
+        "sources": [
+          {
+            "finding": "v1.4.0 (2026-09-11) changelog explicitly documents: 'Support for riscv64 and iOS architectures is added but considered experimental, wheels are available from the Scientific Python Nightly Wheels service but not PyPI.' Lists `#521` and `#527` under Compatibility.",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/docs/changelog.md"
+          },
+          {
+            "finding": "Documents C++11/C++17 build with GCC/Clang/MSVC and Ninja, editable installs (`pip install -ve . --no-build-isolation`), test invocations (`pytest -v`, `-k 'not image'`, `-n auto`), doc builds, and `pre-commit` hooks.",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/docs/developer_guide.md"
+          },
+          {
+            "finding": "Documents official releases on PyPI and conda-forge, NumPy as the sole compulsory runtime dependency, and weekly pre-release wheels on Scientific Python Nightly Wheels (SPEC 4).",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/docs/installation.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire `project-reports/` directory and searched all 6,572 lines of `projects.yml` in `riseproject-dev/sw-ecosystem` for `contourpy` or `contour`."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `contourpy` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing `project-reports/` and scanning all 6,572 lines of `projects.yml` in `riseproject-dev/sw-ecosystem` that no `contourpy` report or entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "github-authenticated get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml') and searched all 6,572 lines for 'contour'"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing skips alphabetically from `containerd.md` to `coreboot.md`; no `contourpy.md` report exists.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of all 6,572 lines of `projects.yml` returned 0 matches for `contour`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web and inspected `README.md`, `pyproject.toml`, and `docs/` for any mailing list, Discourse, Zulip, or forum channel."
+        },
+        "findings": "ContourPy does not operate a dedicated mailing list, Discourse category, or chat forum. All technical and platform support discussions take place on GitHub issues and pull requests in `contourpy/contourpy`.",
+        "justification": "Verified via `pyproject.toml` `[project.urls]`, `README.md`, `docs/index.md`, and web search that `contourpy` has no dedicated mailing list or forum; all project discussions happen on GitHub.",
+        "queries": [
+          "pi-web-access web_search('contourpy mailing list discourse forum')",
+          "Checked ./fork/README.md, ./fork/pyproject.toml [project.urls], and ./fork/docs/index.md for mailing list or forum links"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Homepage, Repository (`https://github.com/contourpy/contourpy`), Documentation, and Changelog (`https://contourpy.readthedocs.io`); no mailing list or forum is declared.",
+            "url": "https://github.com/contourpy/contourpy/blob/b71cddda3c12ea7c88bd3a886c4c5af80357a034/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all review verdicts, inline threads, and issue comments on recent architecture/CI PRs (`#521`, `#527`, `#547`, `#556`, `#578`, `#585`, `#587`) and `#517`, and counted commit authorship across the last 150 commits."
+        },
+        "findings": "Ian Thomas (`@ianthomas23`) is the sole primary maintainer, reviewer, and release owner of `contourpy` (author of 96 of the last 150 commits, with 45 from `dependabot[bot]`, and reviewer/merger of `#527`, `#547`, `#556`, `#578`, `#585`, `#587`). His position on `riscv64` is explicit and settled: `test.yml` and `build_wheels.yml` already satisfy Stages 1 and 2, and Stage 3 (PyPI publication) is intentionally held until `numpy` publishes official `riscv64` wheels on PyPI.",
+        "highlights": [
+          "`@ianthomas23` is the sole primary maintainer and release owner (96 of the last 150 commits and reviewer of all recent CI/wheel PRs).",
+          "In `#517`, `@ianthomas23` explicitly required `numpy` to publish official `riscv64` PyPI wheels before `contourpy` uploads `riscv64` wheels to PyPI.",
+          "In `#527` and `#556`, `@ianthomas23` expects `test.yml` CI coverage first, pre-installed `numpy` wheels for `cibuildwheel` tests, and keeping the `github.repository_owner == 'contourpy'` fork guard."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method='get_reviews' and 'get_review_comments' and 'get_comments') on #521, #527, #547, #556, #578, #585, #587",
+          "git log -n 150 --format='%an' in ./fork to identify active maintainers and release owners"
+        ],
+        "sources": [
+          {
+            "finding": "`@ianthomas23` stated the architecture support policy: CI tests in `test.yml` come before wheel building, QEMU Docker tests run on a single CPython version with prebuilt `numpy`, and PyPI upload waits for `numpy` to publish wheels on PyPI first.",
+            "url": "https://github.com/contourpy/contourpy/issues/517#issuecomment-3678947037"
+          },
+          {
+            "finding": "`@ianthomas23` confirmed Stages 1 and 2 complete and reiterated: 'For actual publishing of wheels on PyPI (stage 3 above) I will wait until numpy do so first. But once that happens it will be trivial to do the same here.'",
+            "url": "https://github.com/contourpy/contourpy/issues/517#issuecomment-3789371374"
+          },
+          {
+            "finding": "`@ianthomas23` approved and merged `#527` ('LGTM, I'll merge and try it out.'), confirming the QEMU `build_wheels.yml` + `pyproject.toml` override pattern.",
+            "url": "https://github.com/contourpy/contourpy/pull/527#pullrequestreview-3685305151"
+          },
+          {
+            "finding": "`@ianthomas23` asked to keep `test-skip` for slow emulated architectures and keep the `github.repository_owner == 'contourpy'` guard in `build_wheels.yml`.",
+            "url": "https://github.com/contourpy/contourpy/pull/556#discussion_r3554297327"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (`contourpy 1.4.0`, `numpy 2.4.3`, build dependencies), Scientific Python Nightly Wheels, RISE Python Wheels index and workflow, `conda-forge/contourpy-feedstock`, and GitHub Releases."
+        },
+        "findings": "Release channel audit:\n\n- **PyPI (`contourpy 1.4.0`)**: ships compiled wheels for Linux (`x86_64`, `aarch64`, `ppc64le`, `s390x`, `i686`), macOS (`x86_64`, `arm64`), Windows (`AMD64`, `ARM64`, `win32`), and Pyodide (`wasm32`), plus sdist; **zero `riscv64` wheels**.\n- **Scientific Python Nightly Wheels**: upstream `build_wheels.yml` already publishes `contourpy-1.4.1.dev1` `manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`.\n- **RISE index (`pypi.riseproject.dev`)**: already publishes `contourpy 1.4.0` `manylinux_2_39_riscv64` wheels (`cp312`, `cp313`, `cp314`, `cp314t`), built with zero patches.\n- **conda-forge**: `conda-forge/contourpy-feedstock` enables `linux_riscv64` cross-compilation (`linux_riscv64: linux_64`).\n- **Dependency availability on `linux/riscv64`**: build dependencies (`meson-python`, `pybind11`, `meson` pure-Python; `ninja 1.13.0` has public PyPI `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels) and `pytest` (pure-Python) are all available on public PyPI. The sole runtime dependency `numpy >= 2.0` has **no** public PyPI `riscv64` wheels (`numpy 2.4.3`), though `pypi.riseproject.dev/simple/numpy/` provides `manylinux` and `musllinux` `riscv64` wheels up to `2.4.3` (`cp311`..`cp314t`).",
+        "queries": [
+          "pi-web-access fetch_content on https://pypi.org/simple/contourpy/, https://pypi.org/pypi/numpy/2.4.3/json, https://pypi.org/pypi/ninja/1.13.0/json, https://pypi.org/simple/meson-python/, https://pypi.org/simple/pybind11/",
+          "pi-web-access fetch_content on https://pypi.riseproject.dev/simple/contourpy/, https://pypi.riseproject.dev/simple/numpy/, https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/contourpy/",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels:.github/workflows/build-contourpy.yml and conda-forge/contourpy-feedstock:conda-forge.yml",
+          "github-authenticated list_releases on contourpy/contourpy"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `contourpy 1.4.0` (2026-09-11). Zero `riscv64` wheels exist on PyPI across all versions (verified by case-insensitive search for `riscv64` returning no matches; `project_graph_query` confirms 1.4.0 ships x86_64, aarch64, i686, ppc64le, s390x wheels only).",
+            "url": "https://pypi.org/simple/contourpy/"
+          },
+          {
+            "finding": "Publishes weekly upstream `riscv64` wheels for `contourpy 1.4.1.dev1`: `cp312`, `cp313`, `cp314`, and `cp314t` `manylinux_2_39_riscv64`.",
+            "url": "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/contourpy/"
+          },
+          {
+            "finding": "Publishes `contourpy 1.4.0` `manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t` (plus older 1.3.x versions).",
+            "url": "https://pypi.riseproject.dev/simple/contourpy/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `contourpy` cleanly from upstream tags with zero patches (`cibw-environment-linux: 'PIP_ONLY_BINARY=numpy'`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-contourpy.yml"
+          },
+          {
+            "finding": "Conda-forge feedstock configures `build_platform: linux_riscv64: linux_64` for cross-compiled `linux_riscv64` conda packages.",
+            "url": "https://github.com/conda-forge/contourpy-feedstock/blob/main/conda-forge.yml"
+          },
+          {
+            "finding": "Latest `numpy 2.4.3` on PyPI has zero `riscv64` wheels. Meanwhile, `https://pypi.riseproject.dev/simple/numpy/` publishes `numpy 2.4.3` for `cp311`..`cp314t` on both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.org/pypi/numpy/2.4.3/json"
+          },
+          {
+            "finding": "Build dependency `ninja 1.13.0` publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI; `meson-python` and `pybind11` publish pure-Python `none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/ninja/1.13.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable tracking issue description, the full history.json conversation (2 items, both from command authority `@luhenry`), and verified zero follow-up comments via github-authenticated."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#663`) has no comments beyond the initial description by `@luhenry` (`authority: true`). It accurately summarizes that `contourpy` already builds and tests `riscv64` wheels upstream (`#521`, `#527`) but keeps them off PyPI pending `numpy/numpy#30216`, and indicates that unless `numpy`'s PyPI wheel status has changed, `park` is the expected decision. Upstream research confirms `numpy/numpy#30216` is still open and `numpy` still has no `riscv64` wheels on PyPI.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#663",
+          "github-authenticated issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=663, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (`authority: true`) noting Rank 25 (`contourpy 1.4.0`), RISE index coverage, `#517`/`#521`/`#527` upstream history, `numpy/numpy#30216` open blocker, legacy GitLab index usage in `pyproject.toml` and `test.yml`, and stating that unless `numpy`'s position has changed this is likely park. Zero comments exist on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/663"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 57 issues (open and closed) in `contourpy/contourpy` via `list_issues` pagination (1 page, `hasNextPage: false`), plus full read of `#517`, `#482`, and upstream dependency blocker `numpy/numpy#30216`."
+        },
+        "findings": "Scanning all 57 issues in `contourpy/contourpy` confirms `#517` is the sole RISC-V issue. In `#517`, `@ianthomas23` established an explicit, three-stage policy for `riscv64`: Docker CI testing (`#521`), `cibuildwheel` nightly wheel building (`#527`), and PyPI publication only after `numpy` publishes official `riscv64` wheels on PyPI. Issue `#482` confirms PyPI publishing is still performed manually rather than via a CI publish job. Cross-checking `numpy/numpy#30216` confirms it is still open as of November 2026 with no official `numpy` `riscv64` wheels on PyPI.",
+        "queries": [
+          "github-authenticated list_issues(owner='contourpy', repo='contourpy', perPage=100, orderBy='CREATED_AT', direction='DESC') [all 57 issues in repository scanned in 1 page]",
+          "github-authenticated issue_read(owner='contourpy', repo='contourpy', issue_number=517, method='get' and 'get_comments')",
+          "github-authenticated issue_read(owner='contourpy', repo='contourpy', issue_number=482, method='get' and 'get_comments')",
+          "github-authenticated issue_read(owner='numpy', repo='numpy', issue_number=30216, method='get' and 'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Only RISC-V issue in `contourpy/contourpy`. Opened by `@justeph` on 2025-12-19, closed 2026-01-21 by `#527`. `@ianthomas23` defined a 3-stage policy: (1) Docker CI tests in `test.yml`, (2) `cibuildwheel` builds uploaded to Scientific Python Nightly Wheels but withheld from PyPI, (3) PyPI publication only after `numpy` publishes official `riscv64` wheels on PyPI.",
+            "url": "https://github.com/contourpy/contourpy/issues/517"
+          },
+          {
+            "finding": "Open issue requesting PyPI Trusted Publishing in `build_wheels.yml` (0 comments). Confirms PyPI uploads are not automated in GitHub Actions and remain a manual maintainer release step.",
+            "url": "https://github.com/contourpy/contourpy/issues/482"
+          },
+          {
+            "finding": "Open NumPy enhancement issue for `riscv64` manylinux wheels (27 comments, last updated 2026-11-18). `@rgommers` noted native CI is running and a Tier 2 proposal would require cross-compilation for `numpy-release` since self-hosted runners are not allowed in the release repo; no PyPI wheels exist yet.",
+            "url": "https://github.com/numpy/numpy/issues/30216"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in every state matching RISC-V keywords (5 total results: `#521`, `#527`, plus 3 Dependabot cibuildwheel bumps `#494`, `#572`, `#575`), 67 wheel/architecture PRs, and the 50 most recently updated PRs; read full diffs, comments, and review threads on relevant PRs."
+        },
+        "findings": "Two RISC-V PRs exist in `contourpy/contourpy`, and both were accepted and merged: `#521` (Docker QEMU tests in `test.yml`) and `#527` (`cibuildwheel` manylinux wheel builds and tests in `build_wheels.yml` and `pyproject.toml`). No open or rejected RISC-V PRs exist. Recent architecture PRs (`#545`, `#556`, `#587`) show that `@ianthomas23` treats experimental architectures without PyPI `numpy` wheels (both `riscv64` and `iOS`) consistently: built and tested via `cibuildwheel` into the Scientific Python Nightly Wheels index, and withheld from PyPI.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner='contourpy', repo='contourpy', query='riscv OR riscv64 OR rv64 OR rvv', perPage=50)",
+          "github-authenticated search_pull_requests(owner='contourpy', repo='contourpy', query='build_wheels OR cibuildwheel OR aarch64 OR ppc64le OR s390x', perPage=50)",
+          "github-authenticated list_pull_requests(owner='contourpy', repo='contourpy', state='all', perPage=50, sort='updated', direction='desc')",
+          "github-authenticated pull_request_read on #521, #527, #537, #547, #556, #578, #585, #587 (get, get_reviews, get_comments, get_review_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-01-07 by `@ianthomas23` (`Test riscv64 in docker`). Added `manylinux_2_39_riscv64` QEMU Docker test job to `.github/workflows/test.yml` using `numpy` from the RISE GitLab registry; 1746 passed, 17 skipped in 48.13s.",
+            "url": "https://github.com/contourpy/contourpy/pull/521"
+          },
+          {
+            "finding": "Merged 2026-01-21 by `@justeph`, approved by `@ianthomas23` (`ci: add riscv64 manylinux wheels`). Added `riscv64` row to `.github/workflows/build_wheels.yml` and `*riscv64*` override + `*-musllinux_riscv64` skip to `pyproject.toml`.",
+            "url": "https://github.com/contourpy/contourpy/pull/527"
+          },
+          {
+            "finding": "Merged 2026-07-15 by `@freakboy3742` (`Add build configurations for iOS wheels.`). Demonstrated `@ianthomas23`'s review style: manually triggered `build_wheels.yml` on the branch, requested preserving `test-skip` for slow emulated architectures (`ppc64le`, `s390x`), and kept `github.repository_owner == 'contourpy'` guard.",
+            "url": "https://github.com/contourpy/contourpy/pull/556"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for the official ContourPy website and fetched the hosted documentation site at `https://contourpy.readthedocs.io/en/latest/`."
+        },
+        "findings": "ContourPy's only website is its ReadTheDocs documentation (`https://contourpy.readthedocs.io`), rendered directly from the `docs/` directory of `contourpy/contourpy`. It contains no separate platform policy beyond what is in `docs/changelog.md` and `docs/installation.md`.",
+        "queries": [
+          "pi-web-access web_search('contourpy website documentation')",
+          "pi-web-access fetch_content('https://contourpy.readthedocs.io/en/latest/')"
+        ],
+        "sources": [
+          {
+            "finding": "Official ReadTheDocs site built directly from `docs/` in `contourpy/contourpy`, linking to GitHub (`https://github.com/contourpy/contourpy`) and mirroring `docs/installation.md`, `docs/developer_guide.md`, and `docs/changelog.md`.",
+            "url": "https://contourpy.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "ContourPy (`contourpy/contourpy`) is a Python library with a C++11/pybind11 extension (`_contourpy`) built via `meson-python` and Ninja, requiring `numpy >= 2.0` at runtime and Python >= 3.12.\n\nUpstream already has working `riscv64` CI testing and wheel builds on `main`:\n\n- `.github/workflows/test.yml` runs `In docker riscv64 manylinux_2_39_riscv64` under QEMU on `ubuntu-26.04` (added in `#521` by `@ianthomas23`, passing in run `50594390675` on 2026-12-20).\n- `.github/workflows/build_wheels.yml` builds and tests `cp312`, `cp313`, `cp314`, and `cp314t` `manylinux_2_39_riscv64` wheels under QEMU on `ubuntu-26.04` via `pypa/cibuildwheel` v4.3.5 (added in `#527` by `@justeph`, passing in run `50599185862` on 2026-12-20) and uploads them weekly to the Scientific Python Nightly Wheels index.\n- `contourpy 1.4.0` on PyPI does not include `riscv64` wheels by deliberate maintainer decision: in `#517`, sole lead maintainer `@ianthomas23` defined a three-stage roadmap and stated that Stage 3 (PyPI publication) will wait until `numpy` publishes official `riscv64` wheels on PyPI (`numpy/numpy#30216`), which remains open with zero `riscv64` wheels in `numpy 2.4.3` on PyPI.\n\nBecause no upstream code or CI patch can unblock PyPI release while `numpy/numpy#30216` is open, and `contourpy 1.4.0` `riscv64` wheels are already published on `pypi.riseproject.dev` (built without patches) and on `conda-forge`, this contribution should be parked until `numpy` publishes official PyPI `riscv64` wheels.",
+    "tracking_issue_description_digest": "59f8e8bb83a45da2b45c5e648c5acedaeadc7e9b406515477e5d95c7e264b0b3"
+  },
+  "digests": {
+    "artifact": "sha256:0639fb5a550379ee681f09e7cec92fd3bffcdfa5d7c4a6591bd810037936e47c"
+  },
+  "evidence_id": "plan-contourpy--contourpy--663-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking contourpy/contourpy: upstream already tests riscv64 in test.yml (#521) and builds/tests riscv64 manylinux wheels weekly in build_wheels.yml (#527) to Scientific Python Nightly Wheels, but maintainer @ianthomas23 explicitly gated PyPI publication (#517, v1.4.0 changelog) on numpy publishing official PyPI riscv64 wheels (numpy/numpy#30216, still open with zero riscv64 wheels in numpy 2.4.3). RISE already publishes contourpy 1.4.0 riscv64 wheels on pypi.riseproject.dev."
+}

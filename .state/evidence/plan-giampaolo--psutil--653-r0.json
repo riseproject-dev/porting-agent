@@ -1,0 +1,877 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "giampaolo--psutil/653",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v10.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv@v10.4.0 (version 0.12.3, runs uvx cibuildwheel==4.3.5)",
+            "actions/setup-python@v7 (check-dist job)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Publish Linux wheels for ppc64le and s390x (#2976)",
+          "Publish abi3t wheels for free-threaded Python 3.15+ (#3125)",
+          "CI: separate wheels.yml and tests.yml (#2974)",
+          "CI: define wheel versions in wheel.yml instead of pyproject.toml",
+          "Makefile: replace install-pydeps* targets with 'make venv GROUP=...'"
+        ],
+        "observations": "Commit titles are concise imperative summaries without trailing periods (0/150 end with a period). Component prefixes like `CI:`, `Doc:`, `Tests:`, `Linux:`, `Makefile:` are frequently used (~60% of commits, usually followed by a lowercase word) but not strictly required (`Publish Linux wheels for ppc64le and s390x (#2976)`). PR numbers are appended in parentheses `(#N)` on squash-merged PRs; commit bodies are optional (35/150) and `Signed-off-by:` is not required (5/150).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "Doc:",
+            "Tests:",
+            "Linux:",
+            "Windows:",
+            "macOS:",
+            "C:",
+            "Makefile:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "last 150 non-merge commits on master up to 6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 150 non-merge commits on `master` (ending at `6cd3813ef66d`): median title 56 chars, p90 78 chars, max 105 chars, 0 trailing periods, 35/150 with bodies, 5/150 with `Signed-off-by:`.",
+            "url": "https://github.com/giampaolo/psutil/commits/master"
+          },
+          {
+            "finding": "Recent `wheels.yml` commits use concise imperative titles, often prefixed with `CI:` or descriptive component prefixes (`Makefile:`, `Publish ... (#N)`).",
+            "url": "https://github.com/giampaolo/psutil/commits/master/.github/workflows/wheels.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 105,
+          "median": 56,
+          "p90": 78
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers AI policy (human mediation required, human-authored PR/issue/comment text, do not open unsolicited PRs for others' issues), issue tracker etiquette, and PR process (discuss new features first, do not touch changelog or credits).",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/devguide.rst",
+            "summary": "Developer setup, GNU Make targets for building, testing, linting (`black`, `ruff`, `clang-format`, `make fix-all`, `make lint-all`), code layout, and release workflow.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/docs/devguide.rst"
+          }
+        ],
+        "instructions": [
+          "Discuss any new feature or wheel/CI addition on the issue tracker before opening a pull request.",
+          "Do not edit changelog (`docs/changelog.rst`) or credits (`docs/credits.rst`); `.github/workflows/changelog_bot.yml` updates them automatically before merge.",
+          "Run `make fix-all` and `make lint-all` (`black`, `ruff`, `clang-format`, `rstwrap`, `sphinx-lint`, `toml-sort`) and `make test` before submitting.",
+          "Human review and human-written PR descriptions and comments are mandatory per `CONTRIBUTING.md` and `AGENTS.md`.",
+          "No CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "docs/devguide.rst",
+          "AGENTS.md"
+        ],
+        "sources": [
+          {
+            "finding": "States AI policy (no unmediated AI-written PRs, issues, or comments), requires discussing new features on the issue tracker first, and instructs contributors not to edit changelog or credits files.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents local build/test (`make venv`, `make build`, `make test`) and formatting/linting (`make fix-all`, `make lint-all` using `black`, `ruff`, `clang-format`, `rstwrap`, `sphinx-lint`, `toml-sort`).",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/docs/devguide.rst"
+          },
+          {
+            "finding": "Records upstream's AI-agent rules for external contributors (requires human review and human-authored PR/issue text).",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/AGENTS.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template found at `.github/PULL_REQUEST_TEMPLATE.md` with two required headings (`## Summary` and `## Description`) and four summary metadata fields (`OS`, `Bug fix`, `Type`, `Fixes`).",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "## Summary\n\n- OS: { type-or-version }\n- Bug fix: { yes/no }\n- Type: { core, doc, performance, scripts, tests, wheels, new-api }\n- Fixes: { comma-separated list of issues fixed by this PR, if any }\n\n## Description\n\n{{{\n  A clear explanation of your bugfix or enhancement. Please read the contributing guidelines before submit:\n  https://github.com/giampaolo/psutil/blob/master/CONTRIBUTING.md\n}}}",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## Summary",
+              "## Description"
+            ],
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Discuss new wheel/CI additions on the issue tracker with `@giampaolo` before opening a PR.",
+          "Use GitHub-hosted runners only (QEMU on `ubuntu-latest`, matching `ppc64le`/`s390x`); do not propose third-party runners.",
+          "Keep wheel CI fast and simple with import-only `CIBW_TEST_COMMAND` rather than adding flaky emulated test runs.",
+          "Update `scripts/internal/print/dist.py` (`EXPECTED_WHEELS` and `Wheel.arch()`) whenever adding a wheel to `.github/workflows/wheels.yml`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires GitHub-hosted runners only (QEMU for secondary Linux architectures, no third-party runners), minimal matrix additions justified by PyPI download volume, fast builds (`timeout-minutes: 10`), and no flaky emulated test suites.",
+                "login": "giampaolo",
+                "review_urls": [
+                  "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5269579796",
+                  "https://github.com/giampaolo/psutil/pull/2425#issuecomment-2170602325",
+                  "https://github.com/giampaolo/psutil/issues/2821#issuecomment-5270578229"
+                ],
+                "role": "Sole repository owner and maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/wheels.yml and scripts/internal/print/dist.py",
+          "upstream PR reviews #2834, #2976, #2425, #2561, #2562"
+        ],
+        "sources": [
+          {
+            "finding": "`@giampaolo` is sole reviewer for `.github/workflows/wheels.yml` and gates new wheel architectures on PyPI download volume.",
+            "url": "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5269579796"
+          },
+          {
+            "finding": "`@giampaolo` expects minimal, maintainable CI changes without introducing flaky emulated tests.",
+            "url": "https://github.com/giampaolo/psutil/pull/2425#issuecomment-2170602325"
+          },
+          {
+            "finding": "`@giampaolo` requires GitHub-hosted runners only and rejects third-party runner services.",
+            "url": "https://github.com/giampaolo/psutil/issues/2821#issuecomment-5270578229"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "giampaolo--psutil/653",
+    "dependency_graph": {
+      "assessment": "`psutil` has zero runtime Python dependencies and 559 direct reverse dependents in the package graph, making it a foundational leaf package in the Python ecosystem.\n\nThe 29 direct edges recorded for `psutil/7.2.2` in the graph are all optional/dev/test/lint/docs extras (from 7.2.2's `extras_require`, which `master` has since moved to PEP 735 `[dependency-groups]` in `pyproject.toml`, excluding them from published package metadata). The sole build dependency in `pyproject.toml` is `setuptools>=75.3.4` (pure Python, available on public PyPI); the wheel CI in `.github/workflows/wheels.yml` runs only `cibuildwheel==4.3.5` with `build[uv]` and an import smoke test, requiring no compiled third-party test dependencies and no RISE extra index URL. If the full test suite were run on riscv64, `[dependency-groups].test` requires `pytest`, `pytest-instafail`, `pytest-xdist` (all pure Python on PyPI), and `psleak` (small C extension; pure-C source build works or check PyPI/RISE index).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/psutil",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#> SELECT DISTINCT ?target ?extra ?spec WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/psutil/7.2.2> core:hasDependency ?d . ?d core:dependencyTarget ?target . OPTIONAL { ?d pypi:extra ?extra } OPTIONAL { ?d core:versionSpec ?spec } } ORDER BY ?extra ?target LIMIT 100",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?reverse_dep_count) WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/psutil> . }"
+      },
+      "result": {
+        "direct_dependencies_7_2_2": [
+          "abi3audit",
+          "black",
+          "check-manifest",
+          "colorama",
+          "coverage",
+          "packaging",
+          "psleak",
+          "pylint",
+          "pyperf",
+          "pypinfo",
+          "pyreadline3",
+          "pytest",
+          "pytest-cov",
+          "pytest-instafail",
+          "pytest-xdist",
+          "pywin32",
+          "requests",
+          "rstcheck",
+          "ruff",
+          "setuptools",
+          "sphinx",
+          "sphinx-rtd-theme",
+          "toml-sort",
+          "twine",
+          "validate-pyproject",
+          "virtualenv",
+          "vulture",
+          "wheel",
+          "wmi"
+        ],
+        "direct_dependencies_7_2_2_count": 29,
+        "reverse_dependencies_count": 559,
+        "reverse_dependencies_sample": [
+          "glances/5.0.0",
+          "confluent-kafka/2.16.2",
+          "azure-cli-core/2.94.1",
+          "py7zr/1.1.4",
+          "warp-lang/1.20.1",
+          "crawl4ai/0.9.6"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`psutil` is a C-extension Python library for process and system monitoring with zero runtime dependencies and 559 direct reverse dependents.",
+      "PyPI 7.2.2 ships Linux `x86_64` and `aarch64` wheels only; `master` added `ppc64le`/`s390x` QEMU abi3 wheels in `#2976`, with no `riscv64`.",
+      "Sole maintainer `@giampaolo` refused `riscv64` wheels and CI twice (`#2714`, `#2834`), citing 2,201 monthly downloads vs 345K for `ppc64le`+`s390x`.",
+      "Decision: `park` until riscv64 download volume or maintainer stance changes; RISE already publishes 7.2.2 `riscv64` wheels on `pypi.riseproject.dev`."
+    ],
+    "history": [
+      {
+        "decision": "Maintainer `@giampaolo` closed the riscv64 Linux wheel request as `not_planned` on 2026-01-29, citing lack of native GitHub runner support, niche architecture demand, and single-maintainer CI burden.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/issues/2714#issuecomment-3818644314"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/issues/2714"
+      },
+      {
+        "decision": "PR adding `ubuntu-24.04-riscv` (RISE runner) to CI (paired with `#2833`) was closed unmerged on 2026-08-12 by `@giampaolo`, citing 30-day PyPI downloads (`riscv64`: 2,201 vs `ppc64le`+`s390x`: ~345K) and test-suite instability cost.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5269579796",
+          "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5285501106"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/pull/2834"
+      },
+      {
+        "decision": "Tracking issue for `ubuntu-24.04-riscv` workflow support closed by `@giampaolo` on 2026-08-12 referencing the `#2834` refusal.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/issues/2833#issuecomment-5270610177"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/issues/2833"
+      },
+      {
+        "decision": "Merged on 2025-04-16 by `@giampaolo` to skip `test_emulate_use_cpuinfo` on riscv64 where `/proc/cpuinfo` does not report `cpu MHz`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/pull/2561#issuecomment-2808922545"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/pull/2561"
+      },
+      {
+        "decision": "Merged on 2025-04-29 by `@giampaolo` to fix `/proc/<pid>/smaps` parsing crash on empty `VmFlags:` lines observed on riscv64 under QEMU.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/pull/2560"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/pull/2560"
+      },
+      {
+        "decision": "PR fixing `cpu_freq(percpu=True)` for shared cpufreq policies on riscv64 was closed unmerged on 2026-08-08 after `@giampaolo` landed the refined `affected_cpus` implementation in `#2969`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/pull/2562#issuecomment-5228521890"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/pull/2562"
+      },
+      {
+        "decision": "PR skipping riscv64 cpuinfo tests was closed unmerged on 2025-04-09 after `@giampaolo` pushed generic commit `8d8961f0`, confirmed working on riscv64 by `@kxxt`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/pull/2550#issuecomment-2788697915"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/pull/2550"
+      },
+      {
+        "decision": "Open Debian unstable issue tracking test failures on uncommon architectures including riscv64; `test_emulate_use_cpuinfo`, `test_cpu_freq`, and `test_emulate_multi_cpu` are now fixed on `master`, while `test_page_faults_minor_increase` was still observed on `ubuntu-24.04-riscv` in 2026-08.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/giampaolo/psutil/issues/2557#issuecomment-2809003252"
+        ],
+        "reviewers": [
+          "giampaolo"
+        ],
+        "url": "https://github.com/giampaolo/psutil/issues/2557"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Giampaolo Rodola (`@giampaolo`)",
+        "role": "Creator, sole owner, release manager, and primary reviewer/committer (94 of 97 recent non-merge commits); strictly prefers GitHub-hosted runners and gates wheel architectures on PyPI download volume.",
+        "sources": [
+          "https://github.com/giampaolo/psutil/issues/2714#issuecomment-3818644314",
+          "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5269579796",
+          "https://github.com/giampaolo/psutil/issues/2821#issuecomment-5270578229"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`psutil` builds a single CPython C extension (`psutil._psutil`) via `setuptools.build_meta` (`pyproject.toml` requires `setuptools>=75.3.4`; `setup.py` defines `Extension('psutil._psutil', ...)` with `Py_LIMITED_API=0x03080000` for `cp38-abi3` on standard CPython and `0x030f0000` for `cp315-abi3.abi3t` on free-threaded 3.15+, compiling C sources in parallel via `BuildExt`).\n\n- Local build and test: `make install-sysdeps`, `make venv GROUP=test`, `make build`, `make test` (or `make test-parallel` via `pytest` with `pytest-xdist` and `pytest-instafail`, plus `make test-memleaks-parallel` using `psleak`).\n- Wheel CI (`.github/workflows/wheels.yml`): runs `uvx --from 'cibuildwheel==4.3.5' cibuildwheel --output-dir wheelhouse` with `CIBW_BUILD_FRONTEND: build[uv]` and a minimal import smoke test (`CIBW_TEST_COMMAND: python -W error::RuntimeWarning -c \"import psutil; print(psutil.__version__)\"`). A downstream `check-dist` job on `ubuntu-latest` merges all wheels, builds the sdist, and runs `make ci-check-dist` (`twine`, `check-manifest`, `validate-pyproject[all]`, `abi3audit`, and `scripts/internal/print/dist.py --check`).\n- Test CI (`.github/workflows/tests.yml`): runs `make install-sysdeps && make venv GROUP=test && make ci-test` on `ubuntu-latest` (`x86_64`, Python 3.14 and 3.14t), `ubuntu-24.04-arm` (`aarch64`, Python 3.8), `macos-15`, `macos-15-intel`, `windows-2025`, and `windows-11-arm`, plus a `linters` job on `ubuntu-latest` (`black`, `clang-format`, `rstwrap`, `ruff`, `sphinx-lint`, `toml-sort`, and `make test-bots`).",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "GNU Make"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 7.2.2 publishes sdist plus 20 wheels covering Linux x86_64/aarch64 (manylinux and musllinux), macOS x86_64/arm64, and Windows amd64/arm64 (abi3, cp313t, cp314t). No riscv64 wheel is published on PyPI.",
+          "kind": "pypi",
+          "name": "psutil",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/psutil/"
+        },
+        {
+          "evidence": "Downstream RISE index publishes 7.2.2 riscv64 wheels built via riseproject-dev/python-wheels: psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl, psutil-7.2.2-cp311-abi3-musllinux_1_2_riscv64.whl, and psutil-7.2.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl.",
+          "kind": "other",
+          "name": "RISE Python wheel index (psutil)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/psutil/"
+        },
+        {
+          "evidence": "Debian distributes python3-psutil_7.2.2-3_riscv64.deb for riscv64.",
+          "kind": "distribution_package",
+          "name": "Debian python3-psutil (sid/riscv64)",
+          "riscv64": "published",
+          "url": "https://packages.debian.org/en/sid/riscv64/python3-psutil/download"
+        }
+      ],
+      "riscv64_toolchain": "Standard Linux C and Python toolchains support `linux/riscv64` cleanly: `psutil/arch/linux/*.c`, `psutil/arch/posix/*.c`, and `psutil/arch/all/*.c` use portable C with no assembly or architecture `#ifdef`s (the only architecture `#ifdef` in C is in `psutil/arch/osx/cpu.c` for Apple Silicon). `cibuildwheel==4.3.5` (pinned in `.github/workflows/wheels.yml`) natively supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` (GCC devtoolset, CPython 3.11-3.15) and `quay.io/pypa/musllinux_1_2_riscv64` under `docker/setup-qemu-action@v4` on `ubuntu-latest` or natively on `ubuntu-24.04-riscv`. `setuptools>=75.3.4` is pure Python and available on public PyPI. Note that `manylinux_2_39_riscv64` ships CPython 3.11+, whereas `setup.py` sets `abi3` to `cp38` (`Py_LIMITED_API=0x03080000`) and builds on `cp314` (`CIBW_BUILD: cp314-manylinux*`), so the wheel would be tagged `cp38-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64` (or `cp311-abi3` if floored as in the RISE recipe)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep this contribution parked until `psutil` riscv64 PyPI download volume grows substantially or `@giampaolo` indicates willingness to add a QEMU `abi3` riscv64 row.",
+        "Continue serving `riscv64` wheels for `psutil` from `https://pypi.riseproject.dev/simple/psutil/` via `riseproject-dev/python-wheels`.",
+        "If restarted later, add a `riscv64` QEMU `abi3` row next to `ppc64le`/`s390x` in `.github/workflows/wheels.yml` and update `scripts/internal/print/dist.py` (and `docs/platform.rst` if requested)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If restarted, `.github/workflows/wheels.yml` would receive one `riscv64` `abi3` QEMU matrix row (`os: ubuntu-latest`, `arch: riscv64`, `build: cp314-manylinux*`, `tag: abi3`, `qemu: riscv64`) matching the `ppc64le` and `s390x` precedent from `#2976`. Build time under QEMU would need checking against `timeout-minutes: 10`.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No changes to `.github/workflows/tests.yml` are needed under the `ppc64le`/`s390x` precedent: `tests.yml` runs only `x86_64` and `aarch64` on Linux, and `@giampaolo` explicitly rejected running the full test suite on low-volume architectures (`#2821`, `#2834`). `wheels.yml` already runs `CIBW_TEST_COMMAND` (import smoke test) inside the manylinux container.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "If restarted, `scripts/internal/print/dist.py` must add a `riscv64` pattern to `EXPECTED_WHEELS` and a `riscv64` branch to `Wheel.arch()`, because `wheels.yml`'s `check-dist` job runs `make ci-check-dist` which fails on any unlisted wheel filename.",
+          "paths": [
+            "scripts/internal/print/dist.py"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes to `setup.py` or `pyproject.toml` are required: `setup.py` already builds `cp38-abi3` wheels on Linux with `setuptools>=75.3.4` and zero runtime dependencies. (Verify `cp38-abi3` vs `cp311-abi3` tagging on `manylinux_2_39_riscv64` if restarted.)",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "If restarted and requested by `@giampaolo`, `docs/platform.rst` documents the Architectures table (currently showing no prebuilt wheels for `riscv64`) and Support history. Leave untouched unless confirmed in review.",
+          "paths": [
+            "docs/platform.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No C source changes are needed: `psutil/_psutil_linux.c`, `psutil/arch/linux/*.c`, `psutil/arch/posix/*.c`, and `psutil/arch/all/*.c` are portable C with no architecture `#ifdef`s or assembly. (RISE patch `0004` for `/proc/pid/smaps` `Name:` lines in `psutil/_pslinux.py` is a general Linux >= 5.17 / mimalloc bugfix rather than a riscv64 native-source requirement.)",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is the only appropriate decision because sole maintainer Giampaolo Rodola (`@giampaolo`) has explicitly refused `riscv64` wheel and CI support twice in 2026 on clear, quantitative grounds that have not changed:\n\n- In `#2714` (2026-01-29), he closed a riscv64 wheel request as `not_planned` (\"No thanks... the architecture looks too niche. Distributing wheels and maintaining additional architectures is quite a pain in the butt, especially in terms of CI. Too much for me alone.\").\n- In `#2834` and `#2833` (2026-08-12 and 2026-08-13), he measured 30-day PyPI downloads via `scripts/internal/print/downloads.py` (`riscv64`: 2,201 vs `ppc64le`: 177,119 and `s390x`: 167,645), added QEMU `abi3` wheels for `ppc64le` and `s390x` in `#2976`, rejected IBM's third-party `ppc64le` runner in `#2821`, and closed `#2834` unmerged (\"for 2 archs that together don't make 3000 downloads / month it's just not worth it\").\n- `CONTRIBUTING.md` also explicitly requires discussing new features on the issue tracker before opening a PR.\n\nOpening another riscv64 wheel PR now would contradict two recent explicit refusals and the tracking issue owner's (`@luhenry`) own note (\"Likely park unless that number changes\"). Meanwhile, `close` is not permitted because PyPI `psutil` 7.2.2 ships compiled C-extension wheels without `riscv64`; downstream users are currently served by `https://pypi.riseproject.dev/simple/psutil/`.\n\nIf riscv64 PyPI downloads rise significantly or `@giampaolo` reopens the question, an authorized human can restart this contribution with `admission_class: configuration_integration` and `allowed_paths: [\".github/workflows/wheels.yml\", \"scripts/internal/print/dist.py\", \"docs/platform.rst\"]`, following the `ppc64le`/`s390x` QEMU `abi3` precedent on `ubuntu-latest` (no third-party runner, no `tests.yml` row). Separately, the non-riscv64-specific Linux >= 5.17 `/proc/pid/smaps` `Name:` parsing bug from RISE patch `0004` (`psutil/_pslinux.py`) is an independent portable bugfix that `@giampaolo` is historically receptive to, though outside this wheel-enablement scope.",
+      "why": [
+        "Sole maintainer `@giampaolo` explicitly refused `riscv64` wheels and CI twice in 2026 (`#2714`, `#2834`), citing 2,201 monthly PyPI downloads vs 345K for `ppc64le`+`s390x`.",
+        "He rejects third-party runners (`#2714`, `#2821`) and `CONTRIBUTING.md` requires prior issue-tracker agreement before opening feature PRs.",
+        "PyPI 7.2.2 lacks `riscv64` wheels (so `close` is invalid), while RISE already serves `riscv64` 7.2.2 wheels on `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 19 blog posts in `fork/docs/blog/`, fetched the 2025 wheels blog post on `psutil.io/blog/`, and searched `psutil.io/blog/` and `@giampaolo`'s personal blog `gmpy.dev`."
+        },
+        "findings": "`psutil` maintains an official blog at `https://psutil.io/blog/` (mirrored on `@giampaolo`'s `gmpy.dev` and stored in `docs/blog/`). None of the 19 articles discuss riscv64; the 2025 wheels post focuses on free-threaded Python wheels.",
+        "queries": [
+          "Inspect fork/docs/blog/ directory listing",
+          "pi-web-access fetch_content(https://psutil.io/blog/2025/wheels-for-free-threaded-python/)",
+          "pi-web-access web_search(query='site:psutil.io/blog/ riscv OR ppc64le OR s390x OR wheels')",
+          "pi-web-access web_search(query='site:gmpy.dev psutil riscv OR wheels')"
+        ],
+        "sources": [
+          {
+            "finding": "Blog post by `@giampaolo` explaining psutil 7.1.2 free-threaded wheels and highlighting why binary wheels matter for C extensions like psutil; does not discuss riscv64.",
+            "url": "https://psutil.io/blog/2025/wheels-for-free-threaded-python/"
+          },
+          {
+            "finding": "Contains 19 blog articles from 2014 to 2026 (latest: `2026/event-driven-process-waiting.rst`); none address riscv64.",
+            "url": "https://github.com/giampaolo/psutil/tree/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/docs/blog"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in `.github/workflows/`, commit history of `wheels.yml` and `tests.yml` back to workflow split `#2974`, recent GitHub Actions runs, and downstream distribution validation in `Makefile` and `scripts/internal/print/dist.py`."
+        },
+        "findings": "On 2026-08-12, `@giampaolo` split CI into `wheels.yml` and `tests.yml` (`#2974`) and added `ppc64le` and `s390x` `abi3` manylinux wheels via `docker/setup-qemu-action@v4` on `ubuntu-latest` (`#2976`), without adding them to `tests.yml`. `wheels.yml` has no fork guard preventing execution on forks (`if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository`). Any future `riscv64` addition to `wheels.yml` must also update `EXPECTED_WHEELS` and `Wheel.arch()` in `scripts/internal/print/dist.py` so `check-dist` accepts the new wheel, and verify whether `timeout-minutes: 10` is sufficient under QEMU.",
+        "queries": [
+          "Inspect fork/.github/workflows/wheels.yml, fork/.github/workflows/tests.yml, fork/Makefile, fork/scripts/internal/print/dist.py",
+          "github-authenticated list_commits(giampaolo/psutil, path='.github/workflows/wheels.yml', perPage=20)",
+          "github-authenticated actions_list(giampaolo/psutil, list_workflow_runs, wheels.yml & tests.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-written workflow with 15 matrix legs, `timeout-minutes: 10`, running `uvx --from 'cibuildwheel==4.3.5' cibuildwheel --output-dir wheelhouse` with `CIBW_BUILD_FRONTEND: build[uv]`. Uses native `ubuntu-24.04-arm` for `aarch64` (manylinux + musllinux + cp314t + abi3t), and `ubuntu-latest` + `docker/setup-qemu-action@v4` for `ppc64le` and `s390x` (`build: cp314-manylinux*`, `tag: abi3`). No fork-blocking `github.repository == 'giampaolo/psutil'` guard (only skips duplicate same-repo PR runs).",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Hand-written test workflow running on `ubuntu-latest` (`x86_64`), `ubuntu-24.04-arm` (`aarch64`), `macos-15`, `macos-15-intel`, `windows-2025`, and `windows-11-arm`. Has no `ppc64le`, `s390x`, or `riscv64` rows.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "Run by `make ci-check-dist` in `wheels.yml`'s `check-dist` job. Hard-codes `EXPECTED_WHEELS` (including `ppc64le` and `s390x`) and `Wheel.arch()`, failing CI on any unexpected wheel filename.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/scripts/internal/print/dist.py"
+          },
+          {
+            "finding": "Recent `wheels.yml` run on 2026-12-22 succeeded across all 15 matrix jobs and `check-dist`.",
+            "url": "https://github.com/giampaolo/psutil/actions/runs/51106051023"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contributing, governance, platform support, installation, and developer guide documents in the repository checkout."
+        },
+        "findings": "Upstream documentation is explicit about architecture status and contribution rules: `docs/platform.rst` documents `riscv64` as manually tested only (Debian 13 on the GCC compile farm) with no CI or prebuilt wheels, while `ppc64le` and `s390x` receive prebuilt Linux wheels in 8.0.0. `CONTRIBUTING.md` mandates prior issue-tracker discussion for new features and enforces a strict human-authorship policy; `changelog_bot.yml` manages changelog and credits automatically.",
+        "highlights": [
+          "`docs/platform.rst` lists `riscv64` as manual-testing only (Debian 13 on GCC compile farm), with no CI and no prebuilt wheels.",
+          "`CONTRIBUTING.md` requires discussing new features on the issue tracker first and forbids unmediated AI-written PRs, issues, or comments.",
+          "Releases are uploaded manually to PyPI via `make release` after downloading CI wheel artifacts; `changelog_bot.yml` handles changelog and credits."
+        ],
+        "queries": [
+          "Read fork/CONTRIBUTING.md, fork/AGENTS.md, fork/docs/platform.rst, fork/docs/install.rst, fork/docs/devguide.rst, fork/setup.py, fork/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly lists `riscv64` in the Architectures table with no CI coverage, no prebuilt wheels, and 'Debian 13' manual testing on the GCC compile farm (`portal.cfarm.net`). Lists `ppc64le` and `s390x` as having prebuilt Linux wheels starting in 8.0.0.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/docs/platform.rst"
+          },
+          {
+            "finding": "Requires discussing new features on the issue tracker before opening a PR, states contributors do not need to edit changelog/credits (handled by `changelog_bot.yml`), and forbids unmediated AI-written PRs, issues, and comments.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents build/test via `Makefile` (`make venv`, `make build`, `make test`, `make lint-all`, `make fix-all`) and notes releases are uploaded manually to PyPI via `make release` (`twine upload`) and git tags `vX.Y.Z`.",
+            "url": "https://github.com/giampaolo/psutil/blob/6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c/docs/devguide.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `psutil`."
+        },
+        "findings": "No project report for `psutil` exists in `riseproject-dev/sw-ecosystem/project-reports` (584 files checked) and the `psutil` entry in `projects.yml` (lines 4815-4818) has no `report:` key.",
+        "justification": "Verified directly against both the full directory listing of `riseproject-dev/sw-ecosystem/project-reports` (584 entries, 0 matches for `psutil`) and `projects.yml` (entry exists without a `report:` field).",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no report matching `psutil`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Lines 4815-4818 list `name: psutil`, `repo: https://github.com/giampaolo/psutil`, `home: https://psutil.readthedocs.io/`, with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official psutil Google Group (`https://groups.google.com/g/psutil`) and `psutil.io` for mailing list and forum channels and riscv/wheel discussions."
+        },
+        "findings": "The `psutil` Google Group (`https://groups.google.com/g/psutil`) is active for release announcements (including 7.2.2 on 2026-02-02) while general support moved to GitHub Discussions (`CONTRIBUTING.md`). Searching the mailing list for riscv, riscv64, and wheels returned only release announcements (6.0.0 aarch64, 7.1.2 free-threaded, 7.2.2) and no riscv64 threads.",
+        "queries": [
+          "pi-web-access web_search(query='\"groups.google.com\" psutil')",
+          "pi-web-access web_search(query='site:groups.google.com/g/psutil riscv OR riscv64 OR wheels')"
+        ],
+        "sources": [
+          {
+            "finding": "Official `psutil` Google Group used primarily for release announcements (`ANN: psutil 7.2.2 released`, 2026-02-02, cross-posted to `python-announce-list`). Support forum moved to GitHub Discussions (`https://github.com/giampaolo/psutil/discussions`).",
+            "url": "https://groups.google.com/g/psutil"
+          },
+          {
+            "finding": "Release announcement for psutil 7.2.2 (2026-02-02) listing wheel hashes; no riscv64 wheels and no riscv64 discussion threads found on the list.",
+            "url": "https://groups.google.com/g/psutil/c/ukA0VXvxvH4"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all comments and decisions by sole maintainer `@giampaolo` across riscv64 and wheel-architecture PRs and issues (`#2714`, `#2821`, `#2833`, `#2834`, `#2976`, `#2425`, `#2550`, `#2561`, `#2562`, `#2092`) and confirmed 94/97 recent non-merge commits are authored/merged by `@giampaolo`."
+        },
+        "findings": "Giampaolo Rodola (`@giampaolo`) is the sole owner, release manager, and reviewer (94 of 97 recent non-merge commits). His stated constraints are unambiguous and consistent across 2024-2026: no third-party CI runners (`#2714`, `#2821`, `#2834`), no unstable emulated test suites (`#2425`, `#2834`), and wheel builds only for architectures with substantial PyPI download volume (`ppc64le`+`s390x` at ~345K/month accepted via QEMU `abi3` in `#2976`; `riscv64` at 2,201/month explicitly rejected twice in `#2714` and `#2834`).",
+        "highlights": [
+          "`@giampaolo` is sole owner/reviewer and refused `riscv64` wheels and CI twice (`#2714`, `#2834`), citing 2,201 monthly PyPI downloads.",
+          "He refuses third-party runners (`#2714`, `#2821`) and unstable test suites on low-volume architectures (`#2834`), using QEMU `abi3` wheels only for `ppc64le`/`s390x` (`#2976`).",
+          "He accepts targeted, portable Linux bugfixes discovered on riscv64 (`#2560`, `#2561`, `#2969`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(giampaolo/psutil, 2834/2425/2561/2562/2550/2092/2976, get_comments + get_reviews)",
+          "github-authenticated issue_read(giampaolo/psutil, 2714/2821/2833, get_comments)",
+          "github-authenticated list_commits(giampaolo/psutil, perPage=100)"
+        ],
+        "sources": [
+          {
+            "finding": "`@giampaolo` (OWNER, 2026-01-29): 'No thanks. The fact that GitHub does not support this natively is already a no-no. Even if it would, the architecture looks too niche. Distributing wheels and maintaining additional architectures is quite a pain in the butt, especially in terms of CI. Too much for me alone.'",
+            "url": "https://github.com/giampaolo/psutil/issues/2714#issuecomment-3818644314"
+          },
+          {
+            "finding": "`@giampaolo` (OWNER, 2026-08-12): posted 30-day PyPI download stats (`riscv64`: 2,201 vs `ppc64le`: 177,119 and `s390x`: 167,645) and concluded 'riscv is too far behind (2000 downloads / month is basically nothing), so I don't think offering wheels is justified right now.'",
+            "url": "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5269579796"
+          },
+          {
+            "finding": "`@giampaolo` (OWNER, 2026-08-13): 'Testing coverage is even more costly than providing wheels, because psutil tests are not stable, and a failure on 1 platform invalidates the whole build. Sorry but for 2 archs that together don't make 3000 downloads / month it's just not worth it.'",
+            "url": "https://github.com/giampaolo/psutil/pull/2834#issuecomment-5285501106"
+          },
+          {
+            "finding": "`@giampaolo` (OWNER, 2026-08-12): rejected IBM's third-party `ppc64le` runner ('psutil's CI runs entirely on GitHub-hosted runners and I'd rather not take on a third-party runner service as a dependency') and instead built `ppc64le`/`s390x` wheels under QEMU in `#2976`.",
+            "url": "https://github.com/giampaolo/psutil/issues/2821#issuecomment-5270578229"
+          },
+          {
+            "finding": "`@giampaolo` (OWNER, 2024-06-15): emphasized keeping CI simple and maintainable without adding flaky emulated tests.",
+            "url": "https://github.com/giampaolo/psutil/pull/2425#issuecomment-2170602325"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI 7.2.2 release metadata and wheel list, RISE simple index wheel list, and the full `riseproject-dev/python-wheels` build workflow, package manifest, and 7.2.2 patches."
+        },
+        "findings": "Upstream releases directly from `giampaolo/psutil` to PyPI via `make release` (`twine upload`) after downloading wheel artifacts from `.github/workflows/wheels.yml`; there is no separate upstream release repository. PyPI 7.2.2 has no `riscv64` wheels, whereas `https://pypi.riseproject.dev/simple/psutil/` already provides `riscv64` manylinux (`cp311-abi3`, `cp314t`) and musllinux (`cp311-abi3`) wheels for 7.2.2. Inspecting the RISE 7.2.2 patches against upstream `master` shows `0001` and `0002` are already fixed upstream (`#2969`), while `0004` (`Name:` in `/proc/pid/smaps` on Linux >= 5.17) remains unfixed in `psutil/_pslinux.py`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/psutil/7.2.2/json, mode='raw')",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/psutil/, mode='raw')",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-psutil.yml, docs/packages/psutil.yaml, patches/psutil/7.2.2)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release (7.2.2, 2026-02-02) publishes sdist and 20 wheels for `x86_64` and `aarch64` across Linux (manylinux + musllinux), macOS, and Windows (`abi3`, `cp313t`, `cp314t`). No `ppc64le`, `s390x`, or `riscv64` wheels are on PyPI yet.",
+            "url": "https://pypi.org/project/psutil/7.2.2/"
+          },
+          {
+            "finding": "Publishes 7.2.2 riscv64 wheels: `psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, `psutil-7.2.2-cp311-abi3-musllinux_1_2_riscv64.whl`, and `psutil-7.2.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/psutil/"
+          },
+          {
+            "finding": "Downstream RISE recipe building riscv64 wheels for psutil 5.9.8 through 7.2.2 with 5 patches on 7.2.2: `0001` (`cpu_freq` shared policy, now fixed on upstream master in `#2969`), `0002` (skip `test_emulate_multi_cpu`, now rewritten with mocks on upstream master in `#2969`), `0003` (abi3 floor cp311), `0004` (ignore `Name:` line in `/proc/pid/smaps`, still missing from upstream `psutil/_pslinux.py`), and `0005` (skip `test_heap_info` on free-threaded CPython because mimalloc does not populate glibc `mallinfo2()`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-psutil.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full immutable tracking issue description, complete task history (2 conversation items, 0 plans, 0 timeline entries), and verified 0 additional comments on riseproject-dev/porting-agent#653."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#653` (by `@luhenry`, `authority: true`) has no comments and no prior planning or development attempts in history. It explicitly flags the two prior upstream refusals (`#2714` and `#2834`) and notes 'Likely park unless that number changes'. Independent upstream verification confirms no change in upstream position since 2026-08-13, while also finding that two of the four RISE downstream 7.2.2 patches (`#2562` cpu_freq policy fix and `test_emulate_multi_cpu`) were already resolved on `master` via `#2969`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json conversation",
+          "github-authenticated issue_read(riseproject-dev/porting-agent, 653, get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (authority: true) for `giampaolo/psutil` (package `psutil`, rank 11, 7.2.2). Summarizes `@giampaolo`'s two prior refusals (`#2714` and `#2834`/`#2833`), notes 'Likely park unless that number changes', notes `ppc64le`/`s390x` QEMU topology in `.github/workflows/wheels.yml`, links the RISE `python-wheels` recipe, and lists related riscv64 threads (`#2562`, `#2561`, `#2550`, `#2557`). Zero comments posted on the issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/653"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream issue corpus across open and closed states (5 results for riscv/riscv64/rv64, 21 results for wheels/ppc64le/s390x/aarch64; no pagination overflow) and read full bodies and all comments of `#2714`, `#2833`, `#2557`, and `#2821`."
+        },
+        "findings": "Upstream issue history establishes two firm maintainer policies from `@giampaolo`: (1) `psutil` CI uses GitHub-hosted runners only and rejects third-party runner services even for `ppc64le` (`#2821`) and `riscv64` (`#2714`, `#2833`); and (2) wheel architecture inclusion is gated by PyPI download volume, where `ppc64le` + `s390x` (~345K/30d) met the bar (`#2976`) while `riscv64` (2,201/30d) was explicitly rejected as too niche (`#2714`, `#2833`). Meanwhile, `@giampaolo` has been receptive to portable Linux bugfixes reported from riscv64 systems (`#2557`, `#2560`, `#2561`, `#2969`).",
+        "queries": [
+          "github-authenticated search_issues(giampaolo/psutil, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(giampaolo/psutil, query='wheels ppc64le s390x aarch64')",
+          "github-authenticated issue_read(giampaolo/psutil, 2714/2833/2557/2821, get + get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-01-29 by `@yuzibo` requesting riscv64 Linux wheels with volunteer-maintained self-hosted runners. Closed same day as `not_planned` by `@giampaolo` (OWNER): 'No thanks. The fact that GitHub does not support this natively is already a no-no. Even if it would, the architecture looks too niche. Distributing wheels and maintaining additional architectures is quite a pain in the butt, especially in terms of CI. Too much for me alone.'",
+            "url": "https://github.com/giampaolo/psutil/issues/2714"
+          },
+          {
+            "finding": "Opened 2026-05-19 by `@eshattow` proposing `ubuntu-24.04-riscv` (RISE RISC-V Runner) for building/testing/uploading riscv64 wheels (paired with PR `#2834`). Closed 2026-08-12 by `@giampaolo` referencing `#2834#issuecomment-5269579796` (low PyPI download count).",
+            "url": "https://github.com/giampaolo/psutil/issues/2833"
+          },
+          {
+            "finding": "Open Debian unstable report by `@sandrotosi` (2025-04-12) tracking test failures on uncommon architectures including riscv64. `@justeph` reported `test_emulate_use_cpuinfo` (fixed by `#2561`), `test_cpu_freq` (fixed on master by `#2969`), and `test_emulate_multi_cpu` (fixed on master by `#2969`); `@eshattow` later observed `test_page_faults_minor_increase` on `ubuntu-24.04-riscv` (2026-08-09).",
+            "url": "https://github.com/giampaolo/psutil/issues/2557"
+          },
+          {
+            "finding": "Opened 2026-04-14 by `@sandeepgupta12` offering IBM's managed GitHub Actions runner for `ppc64le`. Closed 2026-08-12 by `@giampaolo`: 'psutil's CI runs entirely on GitHub-hosted runners and I'd rather not take on a third-party runner service as a dependency for an architecture that accounts for 0.045% of downloads', noting `#2976` adds QEMU-built `ppc64le` wheels instead.",
+            "url": "https://github.com/giampaolo/psutil/issues/2821"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched full upstream PR corpus across all states (8 results for riscv/riscv64/rv64, 30 results for wheels/arch queries) and read full PR descriptions, comments, and reviews for all relevant riscv64 and wheel-architecture PRs."
+        },
+        "findings": "All riscv64 functional/test bugfix PRs were either merged (`#2560`, `#2561`) or superseded by `@giampaolo`'s own generic fixes (`#2550` -> `8d8961f0`, `#2562` -> `#2969`). In contrast, the riscv64 CI/wheel PR (`#2834`) was explicitly rejected on download volume and test-instability cost, while `#2976` established the QEMU-based `abi3` manylinux wheel pattern for `ppc64le` and `s390x`.",
+        "queries": [
+          "github-authenticated search_pull_requests(giampaolo/psutil, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(giampaolo/psutil, query='wheels OR ppc64le OR s390x OR aarch64 OR arm64')",
+          "github-authenticated pull_request_read(giampaolo/psutil, 2834/2976/2550/2560/2561/2562/2969/2425/2092, get + get_comments + get_reviews)"
+        ],
+        "sources": [
+          {
+            "finding": "PR by `@eshattow` (2026-05-19) adding `ubuntu-24.04-riscv` runner to CI. Closed unmerged 2026-08-12 by `@giampaolo`, who cited 30-day PyPI download stats (`riscv64`: 2,201 vs `ppc64le`: 177,119 and `s390x`: 167,645) and added on 2026-08-13: 'Testing coverage is even more costly than providing wheels, because psutil tests are not stable, and a failure on 1 platform invalidates the whole build. Sorry but for 2 archs that together don't make 3000 downloads / month it's just not worth it.'",
+            "url": "https://github.com/giampaolo/psutil/pull/2834"
+          },
+          {
+            "finding": "Merged PR by `@giampaolo` (2026-08-12) adding Linux `abi3` manylinux wheels for `ppc64le` and `s390x` via `docker/setup-qemu-action` on `ubuntu-latest`, justified by ~340K combined monthly PyPI downloads.",
+            "url": "https://github.com/giampaolo/psutil/pull/2976"
+          },
+          {
+            "finding": "Merged PR by `@justeph` (2025-04-16) skipping `test_emulate_use_cpuinfo` on riscv64 because `/proc/cpuinfo` lacks `cpu MHz` (later generalized to `CPUINFO_HAS_MHZ` on master).",
+            "url": "https://github.com/giampaolo/psutil/pull/2561"
+          },
+          {
+            "finding": "Merged PR by `@justeph` (2025-04-29) fixing `/proc/<pid>/smaps` parsing crash (`IndexError`) on empty `VmFlags:` lines observed on riscv64 under QEMU.",
+            "url": "https://github.com/giampaolo/psutil/pull/2560"
+          },
+          {
+            "finding": "PR by `@justeph` (2025-04-16) fixing `cpu_freq(percpu=True)` for shared cpufreq policies on riscv64. Closed unmerged 2026-08-08 because `@giampaolo` landed the refined `affected_cpus` approach in `#2969` and credited `@justeph`.",
+            "url": "https://github.com/giampaolo/psutil/pull/2562"
+          },
+          {
+            "finding": "Merged PR by `@giampaolo` (2026-08-08) superseding `#2562`: fixes `cpu_freq(percpu=True)` via policy `affected_cpus` and adds mocked `test_emulate_multi_cpu` / `test_emulate_shared_policy` tests.",
+            "url": "https://github.com/giampaolo/psutil/pull/2969"
+          },
+          {
+            "finding": "PR by `@kxxt` (2025-04-09) skipping riscv64 `/proc/cpuinfo` tests; closed unmerged same day after `@giampaolo` pushed generic commit `8d8961f0` which `@kxxt` verified on riscv64.",
+            "url": "https://github.com/giampaolo/psutil/pull/2550"
+          },
+          {
+            "finding": "Merged PR by `@mayeut` (2024-06-18) adding `aarch64` manylinux wheels; `@giampaolo` insisted on keeping CI simple and excluding lower-demand architectures (`ppc64le`/`s390x`/`musllinux`) at that time.",
+            "url": "https://github.com/giampaolo/psutil/pull/2425"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official project website https://psutil.io/ and searched it for riscv, wheels, ppc64le, and s390x pages."
+        },
+        "findings": "The official website (`https://psutil.io/`, formerly `psutil.readthedocs.io`) is built directly from `docs/` in `giampaolo/psutil` on every push to `master`. Its platform support page (`https://psutil.io/platform/`) confirms `riscv64` has no CI coverage and no prebuilt wheels.",
+        "queries": [
+          "pi-web-access fetch_content(https://psutil.io/)",
+          "pi-web-access web_search(query='site:psutil.io riscv OR wheels OR ppc64le OR s390x')"
+        ],
+        "sources": [
+          {
+            "finding": "Official psutil website built from `docs/` on every push to `master` (per `docs/devguide.rst` and `.github/workflows/docs.yml`).",
+            "url": "https://psutil.io/"
+          },
+          {
+            "finding": "Published platform support page mirroring `docs/platform.rst`: lists `riscv64` under Architectures with no CI coverage and no prebuilt wheels.",
+            "url": "https://psutil.io/platform/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`psutil` (`giampaolo/psutil`) is a cross-platform Python and C library for process and system monitoring, built with `setuptools` and shipping prebuilt `abi3`, `cp314t`, and `abi3t` wheels on PyPI (`psutil` 7.2.2 latest release; `master` targets 8.0.0). Its Linux C extension (`psutil/_psutil_linux.c`, `psutil/arch/linux/*.c`, `psutil/arch/posix/*.c`, `psutil/arch/all/*.c`) is portable C with no architecture-specific assembly or `#ifdef` gates, and `psutil` has zero runtime Python dependencies.\n\nToday, PyPI `psutil` 7.2.2 publishes Linux wheels for `x86_64` and `aarch64` (manylinux and musllinux) only, while `master` added QEMU-built `abi3` manylinux wheels for `ppc64le` and `s390x` in `#2976` (2026-08-12). RISE publishes `riscv64` wheels for 7.2.2 (`cp311-abi3` manylinux and musllinux, plus `cp314t` manylinux) on `https://pypi.riseproject.dev/simple/psutil/`.\n\nHowever, sole owner and maintainer Giampaolo Rodola (`@giampaolo`) has explicitly declined `riscv64` wheels and CI twice in 2026: first in `#2714` (2026-01-29, closed `not_planned`, citing niche architecture and single-maintainer CI burden), and again in `#2834` / `#2833` (2026-08-12 and 2026-08-13, closed unmerged), where he measured 30-day PyPI downloads via `scripts/internal/print/downloads.py` (`riscv64`: 2,201 vs `ppc64le`: 177,119 and `s390x`: 167,645) and concluded that under 3,000 downloads/month is not worth the CI or wheel maintenance cost. He also refused IBM's third-party `ppc64le` runner in `#2821` (2026-08-12), stating `psutil` CI runs exclusively on GitHub-hosted runners. In addition, `CONTRIBUTING.md` requires discussing new features on the issue tracker first.\n\nThis plan therefore recommends `park`, matching the tracking issue owner's (`@luhenry`) assessment. If restarted later after demand or maintainer stance changes, `riscv64` should follow the `ppc64le`/`s390x` QEMU `abi3` precedent in `.github/workflows/wheels.yml` plus the wheel validation list in `scripts/internal/print/dist.py` and optionally `docs/platform.rst`.",
+    "tracking_issue_description_digest": "1fe2c94ca9a5628c8f7c91ac108269f2ebe935c577282c9e91220b9c08f71df5"
+  },
+  "digests": {
+    "artifact": "sha256:2ac86516fe43acc005e5558f051b1f009c528618042d412b26a0f632f9012ef1"
+  },
+  "evidence_id": "plan-giampaolo--psutil--653-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned park for giampaolo/psutil: sole maintainer `@giampaolo` explicitly refused riscv64 wheels and CI twice in 2026 (`#2714`, `#2834`/`#2833`) due to low PyPI download volume (2,201/30d vs ~345K for ppc64le+s390x) and rejects third-party runners (`#2821`). PyPI 7.2.2 lacks riscv64 wheels (so close is invalid), while RISE already publishes 7.2.2 riscv64 wheels on pypi.riseproject.dev. If restarted later, riscv64 should follow the ppc64le/s390x QEMU abi3 precedent in .github/workflows/wheels.yml plus scripts/internal/print/dist.py."
+}

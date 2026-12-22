@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "contourpy--contourpy/663@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/contourpy/contourpy\n\n### Packages\n\ncontourpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 25 (contourpy 1.4.0). The RISE index has riscv64 wheels for 1.4.0.\n\n- riscv64 is already built and tested upstream but deliberately kept off PyPI. `@ianthomas23` (MEMBER) on `#517` set three stages: QEMU docker test runs (done in `#521`), riscv64 in `build_wheels.yml` (done in `#527` by `@justeph`, merged 2026-01-21; wheels go weekly to the Scientific Python nightly index), and PyPI upload only after numpy publishes riscv64 wheels (\"once that happens it will be trivial to do the same here\"). numpy's position is in `numpy/numpy#30216` (open); unless that has changed, this is likely park.\n- Topology in `.github/workflows/build_wheels.yml`: aarch64 natively on `ubuntu-26.04-arm`; ppc64le, riscv64 and s390x on `ubuntu-26.04` through `docker/setup-qemu-action` (pinned `tonistiigi/binfmt:qemu-v8.1.5`). `pyproject.toml` skips `*-musllinux_riscv64` and `cp315*_riscv64`, and a `*riscv64*` override installs numpy before testing from the old RISE GitLab registry (`gitlab.com/api/v4/projects/riseproject%2Fpython%2Fwheel_builder/...`), not pypi.riseproject.dev.\n- `test.yml` has a riscv64 `manylinux_2_39_riscv64` QEMU row that uses the same GitLab index.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-contourpy.yml (no patches).\n",
-      "description_digest": "59f8e8bb83a45da2b45c5e648c5acedaeadc7e9b406515477e5d95c7e264b0b3",
-      "id": 7192948519,
-      "number": 663,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/663"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream already tests `riscv64` in `test.yml` (`#521`) and builds/tests `riscv64` manylinux wheels weekly in `build_wheels.yml` (`#527`), uploading them to Scientific Python Nightly Wheels.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17585131005
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "contourpy--contourpy",
@@ -103,7 +87,7 @@
     "number": 663,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/663"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",

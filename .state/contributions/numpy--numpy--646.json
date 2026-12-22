@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "numpy--numpy/646@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/numpy/numpy\n\n### Packages\n\nnumpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 4 (numpy 2.5.5, no riscv64 wheel on PyPI). The RISE index has riscv64 wheels for 2.5.5.\n\n- Upstream already runs riscv64 CI: `.github/workflows/linux_riscv64.yml` builds a cp313 wheel natively on `ubuntu-24.04-riscv`, but it only uploads an artifact. `linux_qemu.yml` also has a riscv64 row.\n- Releases are not built here: they come from https://github.com/numpy/numpy-release. Plan against that repo and its tier policy.\n- Tracking issue `numpy/numpy#30216` (open). `@rgommers` (2026-11-17): riscv64 needs a Tier 3 to Tier 2 proposal, and numpy-release has no self-hosted runners, so release wheels would be cross-compiled. `@gounthar` reported 221 green native runs since 7 October.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-numpy.yml (patches are about free-threading and sctype ordering, not riscv64).\n",
-      "description_digest": "6169a57c0832b383564b439cfc12c7d8a3f08985bd927d9d720e7f74bf5852bf",
-      "id": 7192924705,
-      "number": 646,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/646"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Official PyPI wheels are built and published from `numpy/numpy-release`, not `numpy/numpy`, and require a NEP 57 Tier 3 to Tier 2 promotion first.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17582503759
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "numpy--numpy",
@@ -103,7 +87,7 @@
     "number": 646,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/646"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "6ee2b4eabb5a56ffb1e702ddb5e48d3db7a9a988",

@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "imageio--imageio-ffmpeg/702@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/imageio/imageio-ffmpeg\n\n### Packages\n\nimageio-ffmpeg\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 90 (imageio-ffmpeg 0.8.2). Not on the RISE index, and there is no downstream recipe in riseproject-dev/python-wheels.\n\n- The wheels are `py3-none` wheels that bundle a prebuilt `ffmpeg` executable; nothing is compiled. One `build-wheels` job on `ubuntu-latest` in `.github/workflows/ci.yml` packages every platform with `invoke build`, from binaries pinned in `tools/ffmpeg-sources.json` (Linux binaries from BtbN/FFmpeg-Builds, `manylinux_2_28`). The `test-builds` matrix then smoke-tests each wheel on its own OS, Linux aarch64 natively on `ubuntu-24.04-arm`.\n- A riscv64 wheel needs a trusted riscv64 static ffmpeg first. FFmpeg-Builds (https://github.com/FFmpeg-Builds/FFmpeg-Builds, formerly BtbN) has `linuxriscv64` variants and builds a `linuxriscv64` base image in `.github/workflows/build.yml`, but its variant build and releases cover only `win64`, `winarm64`, `linux64` and `linuxarm64`. No riscv64 asset exists to pin.\n- `imageio_ffmpeg/_definitions.py` maps any unknown 64-bit `platform.machine()` to `x86_64`, so riscv64 needs its own entry in `_get_arch`, `FNAME_PER_PLATFORM` and `WHEEL_BUILDS`, and the wheel tag must match the binary's glibc floor.\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "646898cd3ef631737e22195a1aacbcbeba181477ef943be6b0183795b441f19c",
-      "id": 7193005635,
-      "number": 702,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/702"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "No FFmpeg-endorsed upstream `linux/riscv64` static `ffmpeg` release exists to pin in `tools/ffmpeg-sources.json`.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584612304
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "imageio--imageio-ffmpeg",
@@ -103,7 +87,7 @@
     "number": 702,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/702"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "06bfcb1c45363066dea2c02ab0dda2999642d5a3",

@@ -1,0 +1,747 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "psycopg--psycopg2/681",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/github-script",
+              "version": "v9"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/packages.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2.0 (containerized CPython 3.10-3.15)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-cache-libpq.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2.0 (cp313 container for libpq build)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: only attempt triggering documentation refresh when pushing on main repo",
+          "chore: bump dependencies in binary package",
+          "fix: fix handling of PostgreSQL 18 exceptions",
+          "Build CPython 3.15 wheels",
+          "chore!: drop support for Python 3.9"
+        ],
+        "observations": "Most recent commits use imperative mood with lowercase conventional prefixes (`ci:`, `chore:`, `fix:`, `docs:`), though unprefixed capitalized subjects (`Build CPython 3.15 wheels`) also appear. No trailing periods are used. Maintainer `@dvarrazzo` asked on `#1813` to squash into a single or few meaningful commits.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 75,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "chore:",
+            "build(deps):",
+            "ci:",
+            "docs:",
+            "fix:",
+            "test:",
+            "feat:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "829a7a2be93f5d0fb1edbc0feb104181f208efc6..7d0375492ec3707b82b89f632c9654b400466d86"
+        },
+        "sources": [
+          {
+            "finding": "Measured the 100 most recent non-merge commits on `master` (`829a7a2be93f..7d0375492ec3`): 77% use conventional-commit prefixes (`chore:`, `build(deps):`, `ci:`, `docs:`, `fix:`, `test:`, `feat:`), 0% end with a period, 46% include a body, and 21% include `Signed-off-by:`.",
+            "url": "https://github.com/psycopg/psycopg2/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 75,
+          "median": 42,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Squash PR branches into a single commit or a small number of meaningful commits (requested by `@dvarrazzo` on `#1813`).",
+          "For packaging workflow changes, demonstrate a completed `Build packages` (`packages.yml`) run on the fork before requesting merge."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "doc/contributing*",
+          "doc/src/contributing*",
+          "psycopg/.github"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING.*`, `DEVELOPMENT.md`, or `CODEOWNERS` file exists in `psycopg/psycopg2`; contributor expectations are conveyed through PR reviews such as `#1813`.",
+            "url": "https://github.com/psycopg/psycopg2/tree/master"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md",
+          "psycopg/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `FUNDING.yml`, `ISSUE_TEMPLATE/`, `dependabot.yml`, and `workflows/`; no PR template exists at root, `.github/`, `doc/`, or in an org-level `psycopg/.github` repo (404).",
+            "url": "https://github.com/psycopg/psycopg2/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Run the `Build packages` workflow to completion before requesting merge.",
+          "Keep platform-specific patches tightly scoped to the affected distribution or architecture.",
+          "Squash commits into a single or few clean commits with conventional commit messages."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/packages.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects a completed `packages.yml` workflow run demonstrating green wheel builds/tests, squashed meaningful commits, and separation of `libpq` caching into `build-and-cache-libpq.yml`.",
+                "login": "dvarrazzo",
+                "review_urls": [
+                  "https://github.com/psycopg/psycopg2/pull/1813#issuecomment-3456103043",
+                  "https://github.com/psycopg/psycopg2/pull/1813#issuecomment-3457709547"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-and-cache-libpq.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects clean psycopg2-specific comments/URLs, path triggers covering `scripts/build/build_libpq.sh`, and minimal OS-scoped build patches.",
+                "login": "dvarrazzo",
+                "review_urls": [
+                  "https://github.com/psycopg/psycopg2/pull/1813#pullrequestreview-3388776173"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "psycopg/psycopg2#1813",
+          "psycopg/psycopg2#1846"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@dvarrazzo` reviewed and merged `#1813` touching `.github/workflows/packages.yml`, `.github/workflows/build-and-cache-libpq.yml`, and `scripts/build/*`.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1813"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "psycopg--psycopg2/681",
+    "dependency_graph": {
+      "assessment": "`psycopg2` 2.9.13 has zero Python runtime dependencies, a single pure-Python build requirement (`setuptools>=70.1`), and 40 direct reverse dependencies in the graph (with 108 for `psycopg2-binary`).\n\nComparing the project graph with the checkout confirms full agreement: `setup.py` declares no `install_requires`, and `pyproject.toml` requires only `setuptools>=70.1` (pure-Python `py3-none-any` wheel on PyPI). Native build/runtime dependencies are `libpq` (PostgreSQL client library) and its C dependencies (`openssl`, `krb5`, `cyrus-sasl`/`openldap`, `zlib`), which are either provided by the Linux distribution (`libpq-dev` for `psycopg2` source builds) or built from source inside `manylinux_2_39_riscv64` / `musllinux_1_2_riscv64` containers by `scripts/build/build_libpq.sh` for `psycopg2-binary` wheels. The graph omits system C libraries (expected for a PyPI package graph), and no dependency blocks `riscv64`.",
+      "canonical_project": "psycopg2",
+      "query": {
+        "direct_dependencies": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?pkg WHERE {\n  ?dep pg:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/psycopg2/2.9.13> .\n  OPTIONAL { ?dep pg:packageName ?pkg . }\n} LIMIT 50",
+        "metadata_and_binaries": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?s ?p ?o WHERE {\n  VALUES ?s {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/psycopg2/2.9.13>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/psycopg2-binary/2.9.13>\n  }\n  ?s ?p ?o .\n} LIMIT 50",
+        "reverse_dependency_counts": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?dep) AS ?psycopg2RevDeps) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/psycopg2> pg:isDirectDependencyOf ?dep .\n}",
+        "riscv64_binaries_2_9_13": "PREFIX pg: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?bin WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/psycopg2-binary/2.9.13> pg:producedBinary ?bin .\n  FILTER(CONTAINS(STR(?bin), \"riscv64\"))\n} ORDER BY ?bin"
+      },
+      "result": {
+        "psycopg2_2_9_13": {
+          "direct_python_dependencies": [],
+          "direct_reverse_dependency_count": 40,
+          "produced_binaries": [
+            "psycopg2-2.9.13-cp310-cp310-win_amd64.whl",
+            "psycopg2-2.9.13-cp311-cp311-win_amd64.whl",
+            "psycopg2-2.9.13-cp312-cp312-win_amd64.whl",
+            "psycopg2-2.9.13-cp313-cp313-win_amd64.whl",
+            "psycopg2-2.9.13-cp314-cp314-win_amd64.whl",
+            "psycopg2-2.9.13-cp315-cp315-win_amd64.whl"
+          ],
+          "requires_python": ">=3.10",
+          "sample_reverse_dependencies": [
+            "pandas/3.1.2",
+            "ibis-framework/12.0.0",
+            "sqlmesh/0.237.0",
+            "leafmap/0.64.8",
+            "cognee/1.6.17",
+            "datacube/1.9.23"
+          ]
+        },
+        "psycopg2_binary_2_9_13": {
+          "direct_reverse_dependency_count": 108,
+          "requires_python": ">=3.10",
+          "riscv64_binaries": [
+            "psycopg2_binary-2.9.13-cp310-cp310-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp310-cp310-musllinux_1_2_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp311-cp311-musllinux_1_2_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp312-cp312-musllinux_1_2_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp313-cp313-musllinux_1_2_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp314-cp314-musllinux_1_2_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl",
+            "psycopg2_binary-2.9.13-cp315-cp315-musllinux_1_2_riscv64.whl"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/psycopg/psycopg2/pull/1813",
+        "https://pypi.org/pypi/psycopg2/2.9.13/json",
+        "https://pypi.org/project/psycopg2-binary/2.9.13/",
+        "https://github.com/psycopg/psycopg2/tags",
+        "https://github.com/psycopg/psycopg2/blob/master/.github/workflows/tests.yml"
+      ],
+      "revision": "323ac152edb4bd523540dda21cf31987240e58ac",
+      "riscv64_status": "Green: `riscv64` binary wheels are fully upstreamed and published on PyPI for both `psycopg2-binary` and `psycopg-binary`.\n\nCurrent upstream verification confirms and updates the 2026-08-26 report: `psycopg2-binary` is now at `2.9.13` with 12 `riscv64` wheels (`cp310`-`cp315`, `manylinux_2_39` and `musllinux_1_2`), and the first `psycopg2-binary` release shipping `riscv64` wheels was `2.9.11` (tag `2.9.11-riscv64`), not `2.9.12`.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/psycopg.md",
+      "used_findings": {
+        "dependencies": "Used the report's dependency audit (`libpq`, OpenSSL, CPython, `manylinux_2_39_riscv64`, `cibuildwheel`), confirming `psycopg2` does not require Cython (unlike `psycopg3`) and has no blocking Python or native dependencies on `riscv64`.",
+        "prior_work_and_blockers": "Used the report's timeline of `#1813` and `psycopg/psycopg#883`/`#1197`, and verified that its suggested `tests.yml` gap does not warrant a patch for `psycopg2` because `psycopg2`'s `tests.yml` runs only on `x86_64`/`x86` (not `aarch64` or `ppc64le`).",
+        "support_status": "Used the report's classification of `riscv64` as fully upstreamed with official PyPI binary wheels and Ubuntu 24.04 `python3-psycopg2` riscv64 availability, and cross-checked `packages.yml` and PyPI `2.9.13` to verify current coverage."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`psycopg2` is the maintenance-only PostgreSQL C-extension adapter for Python (`psycopg/psycopg2`), publishing `psycopg2` and `psycopg2-binary` on PyPI.",
+      "By design since 2.8, `psycopg2` publishes no Linux wheels for any architecture; all Linux binary wheels ship under `psycopg2-binary`.",
+      "`psycopg2-binary` 2.9.13 already publishes 12 official `riscv64` wheels (`cp310`-`cp315`, `manylinux_2_39` and `musllinux_1_2`), added in `#1813`.",
+      "Decision: `park` because `riscv64` support is already complete upstream and `psycopg2` itself is sdist-only on Linux (ineligible for `close`)."
+    ],
+    "history": [
+      {
+        "decision": "Added `riscv64` to Linux wheel CI (`.github/workflows/packages.yml` and `.github/workflows/build-and-cache-libpq.yml`) using `quay.io/pypa/manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` under QEMU, plus Rocky Linux support in `scripts/build/`. Merged by `@dvarrazzo` on 2025-10-29 and released as official `psycopg2-binary` riscv64 wheels on PyPI.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/psycopg/psycopg2/pull/1813#pullrequestreview-3388396516",
+          "https://github.com/psycopg/psycopg2/pull/1813#pullrequestreview-3388776173",
+          "https://github.com/psycopg/psycopg2/pull/1813#issuecomment-3457709547",
+          "https://github.com/psycopg/psycopg2/pull/1813#issuecomment-3465933437"
+        ],
+        "reviewers": [
+          "dvarrazzo"
+        ],
+        "url": "https://github.com/psycopg/psycopg2/pull/1813"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Daniele Varrazzo (`@dvarrazzo`)",
+        "role": "Primary maintainer, sole active reviewer, and PyPI release owner for `psycopg/psycopg2` and `psycopg/psycopg`.",
+        "sources": [
+          "https://github.com/psycopg/psycopg2/pull/1813",
+          "https://github.com/psycopg/psycopg2/blob/master/setup.py"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`psycopg2` builds its C extension `psycopg2._psycopg` via `setuptools` (`pyproject.toml` requiring `setuptools>=70.1` and `setup.py` invoking `pg_config` to locate `libpq` headers and libraries). Source installation runs `pip install .` and tests run via `make check` (`python -c \"import tests; tests.unittest.main(defaultTest='tests.test_suite')\"`) against a PostgreSQL server.\n\nRelease artifacts are built by `.github/workflows/packages.yml`: `sdist` builds source tarballs for `psycopg2` and `psycopg2-binary`, `linux` builds `psycopg2-binary` wheels via `pypa/cibuildwheel@v4.2.0` under QEMU (reusing `libpq` cached by `.github/workflows/build-and-cache-libpq.yml`) and runs the full unittest suite inside each wheel container against a `postgres:16` service container, `macos` builds `psycopg2-binary` macOS wheels, and `windows` builds `win_amd64` wheels for both `psycopg2` and `psycopg2-binary`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Release 2.9.13 publishes `psycopg2-2.9.13.tar.gz` and 6 `win_amd64` wheels (`cp310`-`cp315`). By deliberate design since 2.8, no Linux or macOS wheels are published for any architecture.",
+          "kind": "pypi",
+          "name": "psycopg2",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/psycopg2/"
+        },
+        {
+          "evidence": "Release 2.9.13 publishes 12 `riscv64` wheels covering `cp310`-`cp315` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (first published in 2.9.11 via tag `2.9.11-riscv64`).",
+          "kind": "pypi",
+          "name": "psycopg2-binary",
+          "riscv64": "published",
+          "url": "https://pypi.org/project/psycopg2-binary/"
+        },
+        {
+          "evidence": "Ubuntu Noble ships compiled `python3-psycopg2` for `riscv64` alongside `amd64`, `arm64`, `ppc64el`, and `s390x`.",
+          "kind": "distribution_package",
+          "name": "python3-psycopg2 (Ubuntu 24.04 Noble)",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/noble/python3-psycopg2"
+        }
+      ],
+      "riscv64_toolchain": "Portable C extension (`psycopg/*.c`) compiling cleanly with standard GCC on `linux/riscv64` with zero Linux architecture-specific `#ifdef` guards or assembly. Upstream CI builds `psycopg2-binary` in `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux) and `musllinux_1_2_riscv64` (Alpine) under `pypa/cibuildwheel@v4.2.0` and QEMU, compiling `libpq` 17.11 and OpenSSL 3.5.8 from source for CPython 3.10 through 3.15."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park this contribution with no upstream PR; official `riscv64` Linux wheels are already published under `psycopg2-binary` 2.9.13 on PyPI.",
+        "Reopen only if a future `psycopg2` release regresses `riscv64` in `packages.yml` or `build-and-cache-libpq.yml`, or if upstream changes its policy on `psycopg2` Linux wheels."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build-and-cache-libpq.yml`, `.github/workflows/packages.yml`, and `scripts/build/build_libpq.sh` already include `riscv64` alongside `x86_64`, `aarch64`, and `ppc64le` using `quay.io/pypa/manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` under QEMU. No build changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/packages.yml` already runs `CIBW_TEST_COMMAND` against a `postgres:16` service container for all 12 `riscv64` wheel builds (all passed in `2.9.13` run `34413675861`). Per-PR `.github/workflows/tests.yml` runs only `x86_64`/`x86` and does not test `aarch64` or `ppc64le`, so no test changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/packages.yml` builds and uploads all `psycopg2-binary` `riscv64` wheels (`cp310`-`cp315`, manylinux and musllinux) for PyPI release, and `psycopg2` intentionally ships no Linux wheels on any architecture. No release changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`setuptools>=70.1`), `setup.cfg`, and `setup.py` (`platforms=['any']`, `python_requires='>= 3.10'`, zero runtime Python dependencies) already support `linux/riscv64` without modification.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `doc/src/install.rst` accurately describe `psycopg2` (source build) vs `psycopg2-binary` (prebuilt wheels) and list no architecture exclusions that omit `riscv64`. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All C sources in `psycopg/` are portable C with only `_WIN32` and `__APPLE__`/`__GNUC__` guards and zero Linux architecture-specific code or assembly. They already compile and pass tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Research confirms there is no remaining `riscv64` porting work to do in `psycopg/psycopg2`:\n\n- **Deliberate distribution split:** Since Psycopg 2.8 (`doc/src/install.rst`, 2018-02-08 release article), `psycopg2` intentionally publishes only a source tarball (`psycopg2-2.9.13.tar.gz`) and Windows `win_amd64` wheels on PyPI so Linux production users compile against system `libpq` and `libssl`. Prebuilt Linux wheels for all architectures are published exclusively under `psycopg2-binary` from the same repository.\n- **Official `riscv64` wheels already published:** Merged PR `#1813` (2025-10-29) added `riscv64` to `.github/workflows/build-and-cache-libpq.yml`, `.github/workflows/packages.yml`, and `scripts/build/`. PyPI `psycopg2-binary` 2.9.13 ships all 12 `riscv64` wheels (`cp310`-`cp315` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), and all 12 `riscv64` jobs (including the full unittest suite against `postgres:16`) passed in the `2.9.13` build run (`34413675861`).\n- **Full parity with `aarch64`:** Per-PR `.github/workflows/tests.yml` runs only on `ubuntu-latest` (`x86_64` and `x86`); neither `aarch64` nor `ppc64le` runs there. Adding `riscv64` to `tests.yml` would exceed the existing architecture precedent for a maintenance-only repository.\n- **No source or packaging gaps:** `psycopg/*.c` contains zero Linux architecture-specific `#ifdef` guards or assembly, and `psycopg2` builds cleanly from source on `linux/riscv64` (as demonstrated both by `packages.yml` and Ubuntu 24.04's `python3-psycopg2` riscv64 package).\n- **Why `park` instead of `close`:** Under the pipeline contract, `close` applies only when the latest PyPI release of every requested distribution (`psycopg2`) itself publishes a `riscv64` wheel or pure-Python `py3-none-any` wheel. Because `psycopg2` is sdist-only on Linux, `park` is the required decision, matching the owner's guidance in `riseproject-dev/porting-agent#681`.",
+      "why": [
+        "`psycopg2` publishes no Linux wheels for any architecture by design; `psycopg2-binary` 2.9.13 already publishes all 12 `riscv64` Linux wheels (`cp310`-`cp315`, manylinux and musllinux).",
+        "Upstream CI (`packages.yml` and `build-and-cache-libpq.yml`) already builds and tests `riscv64` wheels with full parity to `aarch64` and `ppc64le`, and `psycopg2` source has no riscv64 gaps.",
+        "`close` is ineligible because the requested PyPI distribution `psycopg2` is sdist-only on Linux (no `riscv64` wheel on `psycopg2` itself)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the Psycopg articles index at https://www.psycopg.org/articles/, searched articles for riscv/wheel/binary discussions, and read the 2018 wheel-split announcement."
+        },
+        "findings": "The project's official articles confirm the deliberate architectural policy behind `psycopg2` publishing no Linux wheels on PyPI and keeping all Linux binary wheels in `psycopg2-binary`.",
+        "queries": [
+          "pi-web-access fetch_content https://www.psycopg.org/articles/",
+          "pi-web-access fetch_content https://www.psycopg.org/articles/2018/02/08/psycopg-274-released/",
+          "pi-web-access web_search 'site:psycopg.org/articles riscv OR riscv64 OR wheel OR binary'"
+        ],
+        "sources": [
+          {
+            "finding": "Daniele Varrazzo explained why `psycopg2` stopped shipping self-contained Linux wheels and split them into `psycopg2-binary` (due to `libssl` conflicts reported in `#543`).",
+            "url": "https://www.psycopg.org/articles/2018/02/08/psycopg-274-released/"
+          },
+          {
+            "finding": "Project articles cover Psycopg 2.9 and 3.x releases and features; no separate blog post objects to or restricts `riscv64`.",
+            "url": "https://www.psycopg.org/articles/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 workflow files in fork/.github/workflows/, their git history, active workflow list, recent runs for packages.yml and build-and-cache-libpq.yml, and per-job results for runs 34397136203 and 34413675861."
+        },
+        "findings": "CI already builds, repairs, and tests `riscv64` wheels on every release run of `packages.yml` and caches `libpq` for `riscv64` in `build-and-cache-libpq.yml`, using the exact same shared-host QEMU topology as `aarch64` and `ppc64le`. All 12 `riscv64` jobs passed on the `2.9.13` release commit `f650e7af`. Per-PR `tests.yml` is `x86_64`/`x86` only and does not test `aarch64` or `ppc64le`, so `riscv64` already has full parity with `aarch64`.",
+        "queries": [
+          "Inspect fork/.github/workflows/{packages.yml,build-and-cache-libpq.yml,tests.yml,docs.yml}",
+          "git log -n 15 --oneline -- .github/workflows/",
+          "github-authenticated actions_list list_workflows and list_workflow_runs for packages.yml and build-and-cache-libpq.yml",
+          "github-authenticated actions_list list_workflow_jobs for runs 34397136203 and 34413675861"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-written `workflow_dispatch` workflow using `ubuntu-latest`, `docker/setup-qemu-action@v4`, and `pypa/cibuildwheel@v4.2.0` to build and test `psycopg2-binary` wheels for `platform: [manylinux, musllinux]`, `arch: [x86_64, aarch64, ppc64le, riscv64]`, `pyver: [cp310, cp311, cp312, cp313, cp314, cp315]` against a `postgres:16` service container. No fork guard (`if: true`).",
+            "url": "https://github.com/psycopg/psycopg2/blob/master/.github/workflows/packages.yml"
+          },
+          {
+            "finding": "Builds and caches `libpq` 17.11 and OpenSSL 3.5.8 for `arch: [x86_64, ppc64le, aarch64, riscv64]` x `platform: [manylinux, musllinux]` under QEMU (`tonistiigi/binfmt:qemu-v8.1.5`) so `packages.yml` reuses cached `libpq` builds. Recent runs all succeeded.",
+            "url": "https://github.com/psycopg/psycopg2/blob/master/.github/workflows/build-and-cache-libpq.yml"
+          },
+          {
+            "finding": "2.9.13 release build on `master` (`f650e7af`, 2026-09-09): all 12 `riscv64` jobs (`manylinux` and `musllinux` across `cp310`-`cp315`, including full unittest suite against `postgres:16`) succeeded; only the final `merge` job failed.",
+            "url": "https://github.com/psycopg/psycopg2/actions/runs/34413675861"
+          },
+          {
+            "finding": "Pre-release `py315` branch build (`628f44d0`, 2026-09-09): all 87 jobs succeeded, including all 14 `riscv64` jobs (`cp39`-`cp315`, `manylinux` and `musllinux`).",
+            "url": "https://github.com/psycopg/psycopg2/actions/runs/34397136203"
+          },
+          {
+            "finding": "Per-PR `Tests` workflow runs only on `ubuntu-latest` (`x86_64` and `x86`, Python 3.10-3.15, PostgreSQL 13-18). Neither `aarch64` nor `ppc64le` runs in `tests.yml`.",
+            "url": "https://github.com/psycopg/psycopg2/blob/master/.github/workflows/tests.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, installation and FAQ documentation in doc/src/, and packaging/build metadata in pyproject.toml, setup.cfg, and setup.py."
+        },
+        "findings": "Upstream documentation explicitly explains the split between `psycopg2` (source distribution on Linux) and `psycopg2-binary` (self-contained binary wheels with vendored `libpq`/`libssl`), confirms `psycopg2` is in maintenance mode with no new features planned, and lists no architecture restrictions for building from source.",
+        "highlights": [
+          "`doc/src/install.rst` states that since Psycopg 2.8, `psycopg2-binary` is the only binary wheel package on Linux while `psycopg2` is built from source.",
+          "`README.rst` notes that `psycopg2` is actively maintained for bug fixes and compatibility but is not expected to receive new features."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/doc/src/install.rst, fork/doc/src/faq.rst, fork/pyproject.toml, fork/setup.cfg, fork/setup.py"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly documents that since Psycopg 2.8, `psycopg2-binary` is the only way to install precompiled Linux/macOS wheels, while `psycopg2` is intended to be built from source against system `libpq` and `libssl` for production use to avoid `libssl` conflicts.",
+            "url": "https://github.com/psycopg/psycopg2/blob/master/doc/src/install.rst"
+          },
+          {
+            "finding": "States `psycopg2` is widely used and actively maintained but not expected to receive new features, directing new projects to Psycopg 3, and directs binary wheel users to `pip install psycopg2-binary`.",
+            "url": "https://github.com/psycopg/psycopg2/blob/master/README.rst"
+          },
+          {
+            "finding": "Declares `python_requires='>= 3.10'`, `platforms=['any']`, no Python runtime dependencies, and builds the C extension `psycopg2._psycopg` using `pg_config`.",
+            "url": "https://github.com/psycopg/psycopg2/blob/master/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked sw-ecosystem projects.yml and project-reports directory, found project-reports/psycopg.md (covers psycopg3 and psycopg2), and read the full 30,961-byte report."
+        },
+        "findings": "The `sw-ecosystem` report `project-reports/psycopg.md` (green status) covers both `psycopg3` and `psycopg2` and confirms `riscv64` support is substantially complete. Current upstream evidence updates two details from the 2026-08-26 report: (1) `psycopg2` and `psycopg2-binary` are now at `2.9.13` (dropping Python 3.9 and adding `cp315` riscv64 wheels, with `libpq` 17.11 and OpenSSL 3.5.8), and (2) the first `psycopg2-binary` release shipping riscv64 wheels was `2.9.11` (via tag `2.9.11-riscv64`), not `2.9.12`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/ (584 files)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/psycopg.md"
+        ],
+        "sources": [
+          {
+            "finding": "Report dated 2026-08-26 (SHA `323ac152edb4bd523540dda21cf31987240e58ac`, color: green) documents that riscv64 support is fully upstreamed in both `psycopg/psycopg` (`#1197`) and `psycopg/psycopg2` (`#1813`), with no architecture-specific code or functional gaps.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/psycopg.md"
+          },
+          {
+            "finding": "Maps `psycopg` (`https://github.com/psycopg/psycopg`, home `https://www.psycopg.org/`) to `project-reports/psycopg.md`; no separate `psycopg2` report exists.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified the official Psycopg mailing list archive at postgresql.org/list/psycopg/ and searched PostgreSQL mailing list archives for psycopg riscv/riscv64 discussions."
+        },
+        "findings": "The official mailing list (`https://www.postgresql.org/list/psycopg/`) has no recorded `riscv64` issues or maintainer objections to `riscv64` support; platform CI work has been handled directly via GitHub pull requests.",
+        "queries": [
+          "pi-web-access fetch_content https://www.postgresql.org/list/psycopg/",
+          "pi-web-access web_search 'site:postgresql.org/list/psycopg riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Confirmed active official Psycopg mailing list archive hosted by PostgreSQL (referenced in `doc/src/faq.rst`); low traffic in 2025-2026 and no riscv64 threads or objections found in search results.",
+            "url": "https://www.postgresql.org/list/psycopg/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments on #1813 and #1846."
+        },
+        "findings": "Daniele Varrazzo (`@dvarrazzo`) is the sole primary maintainer and release owner. His reviews on `#1813` show he welcomes clean `riscv64` packaging contributions using the existing QEMU `cibuildwheel` workflow, expects clean squashed commits and a verified `packages.yml` run, and releases official `psycopg2-binary` riscv64 wheels on PyPI.",
+        "highlights": [
+          "`@dvarrazzo` reviewed and merged `#1813` within 36 hours and immediately released official `riscv64` wheels for `psycopg2-binary`.",
+          "For workflow changes, `@dvarrazzo` expects a verified `packages.yml` run, tightly scoped platform patches, and squashed commits."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read psycopg/psycopg2#1813 (get_reviews, get_review_comments, get_comments)",
+          "github-authenticated pull_request_read psycopg/psycopg2#1846 (get_comments, get_reviews)"
+        ],
+        "sources": [
+          {
+            "finding": "`@dvarrazzo` requested scoping the `time.h` `sed` patch in `scripts/build/build_libpq.sh` to Rocky Linux only.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1813#pullrequestreview-3388396516"
+          },
+          {
+            "finding": "`@dvarrazzo` asked to trigger `build-and-cache-libpq.yml` on `scripts/build/build_libpq.sh` changes and fix copied psycopg3 comments/URLs.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1813#pullrequestreview-3388776173"
+          },
+          {
+            "finding": "`@dvarrazzo` asked for a completed `packages.yml` workflow run and squashed meaningful commits before merging, then rebuilt and released official riscv64 packages immediately after merge.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1813#issuecomment-3457709547"
+          },
+          {
+            "finding": "`@dvarrazzo` confirmed on 2025-10-30: 'riscv64 packages released'.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1813#issuecomment-3465933437"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI metadata and artifact lists for psycopg2 2.9.13 and psycopg2-binary 2.9.13 (and 2.9.11), RISE PyPI index, GitHub releases/tags, and Ubuntu Noble distribution packaging."
+        },
+        "findings": "All release artifacts come from `psycopg/psycopg2` directly to PyPI (no separate release repository; GitHub Releases are unused). `psycopg2` 2.9.13 ships only an sdist and Windows `win_amd64` wheels by design, while `psycopg2-binary` 2.9.13 ships complete `riscv64` manylinux and musllinux wheels for every supported Python version (`cp310`-`cp315`).",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/psycopg2/2.9.13/json",
+          "pi-web-access fetch_content https://pypi.org/simple/psycopg2-binary/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/psycopg2/ and /psycopg2-binary/",
+          "github-authenticated list_releases and list_tags for psycopg/psycopg2",
+          "project_graph_query for psycopg2-binary 2.9.13 and 2.9.11 riscv64 producedBinary artifacts"
+        ],
+        "sources": [
+          {
+            "finding": "Latest `psycopg2` release is `2.9.13` (`requires_python: '>=3.10'`, `requires_dist: null`, Code URL `https://github.com/psycopg/psycopg2`), publishing 7 files: `psycopg2-2.9.13.tar.gz` and 6 `win_amd64` wheels (`cp310`-`cp315`). Zero Linux or macOS wheels are published for any architecture.",
+            "url": "https://pypi.org/pypi/psycopg2/2.9.13/json"
+          },
+          {
+            "finding": "Latest `psycopg2-binary` release is `2.9.13`, publishing 12 `riscv64` wheels covering `cp310`-`cp315` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.org/project/psycopg2-binary/2.9.13/"
+          },
+          {
+            "finding": "GitHub Releases list is empty; releases are tagged in git (`2.9.13`, `2.9.12`, `2.9.11`, `2.9.11-riscv64`) and uploaded directly to PyPI. Tag `2.9.11-riscv64` (`0f828799`) confirms `2.9.11` was the first release with `psycopg2-binary` riscv64 wheels.",
+            "url": "https://github.com/psycopg/psycopg2/tags"
+          },
+          {
+            "finding": "Both `psycopg2` and `psycopg2-binary` return 404 on the RISE wheel index because upstream already ships official `riscv64` wheels for `psycopg2-binary` on public PyPI.",
+            "url": "https://pypi.riseproject.dev/simple/psycopg2/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history in /tmp/gh-aw/agent/history.json (2 conversation items, 0 plans, 0 timeline entries), and all comments on riseproject-dev/porting-agent#681 (0 comments)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#681` has no prior plans, no prior worker attempts, and no follow-up comments. The owner's authoritative description asks to verify that nothing remains to do for `psycopg2` itself given that `psycopg2` intentionally ships no Linux wheels and `psycopg2-binary` 2.9.13 already ships official `riscv64` wheels.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue description and /tmp/gh-aw/agent/history.json conversation",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#681"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority=true) noted Rank 56 (`psycopg2` 2.9.13), stated that `psycopg2` publishes no Linux wheels by design while `psycopg2-binary` 2.9.13 already ships riscv64 manylinux and musllinux wheels from `#1813`, and instructed to confirm nothing remains to do for `psycopg2` itself before choosing anything other than `park`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/681"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched psycopg/psycopg2 issues for RISC-V keywords across all states (1 result, Windows ARM64 #1843, 0 riscv64 issues) and reviewed the 30 most recently updated open and closed issues."
+        },
+        "findings": "There are zero open or closed `riscv64` bug reports or feature requests in `psycopg/psycopg2`. Upstream maintenance activity in `psycopg/psycopg2` is limited to bug fixes, Python version updates, and dependency/wheel updates.",
+        "queries": [
+          "github-authenticated search_issues repo:psycopg/psycopg2 query:'riscv64 riscv rv64'",
+          "github-authenticated list_issues repo:psycopg/psycopg2 orderBy:UPDATED_AT direction:DESC perPage:30"
+        ],
+        "sources": [
+          {
+            "finding": "No open or closed riscv64-specific issues exist in psycopg/psycopg2. Recent issues concern Windows ARM64 (`#1843`), PostgreSQL 18 / libpq 16 behavior, and Python packaging (`#1788` PEP 517).",
+            "url": "https://github.com/psycopg/psycopg2/issues"
+          },
+          {
+            "finding": "Cross-checked companion psycopg3 issue `psycopg/psycopg#883` referenced by the sw-ecosystem report: `@dvarrazzo` stated that riscv64 support requires CI coverage, which was later fulfilled in both psycopg3 (`psycopg/psycopg#1197`) and psycopg2 (`#1813`).",
+            "url": "https://github.com/psycopg/psycopg/issues/883"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in psycopg/psycopg2 for riscv, riscv64, wheel, aarch64, ppc64le, and cibuildwheel, and read full details, diffs, comments, and review threads of #1813 and #1846."
+        },
+        "findings": "Upstream already accepted and merged full `linux/riscv64` binary wheel CI in `#1813`. `@dvarrazzo` reviewed it positively, asked to backport the separate `build-and-cache-libpq.yml` workflow from psycopg3 to avoid libpq cache races, requested squashing commits and proving a green `packages.yml` run, merged it on 2025-10-29, and confirmed 'riscv64 packages released' on 2025-10-30.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:psycopg/psycopg2 query:'riscv'",
+          "github-authenticated search_pull_requests repo:psycopg/psycopg2 query:'riscv64'",
+          "github-authenticated search_pull_requests repo:psycopg/psycopg2 query:'wheel OR aarch64 OR ppc64le OR cibuildwheel'",
+          "github-authenticated pull_request_read psycopg/psycopg2#1813 (get, get_comments, get_reviews, get_review_comments, get_files)",
+          "github-authenticated pull_request_read psycopg/psycopg2#1846 (get, get_comments, get_reviews)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#1813` by `@mliezun` ('Add riscv64 support for linux builds', merged 2025-10-29 by `@dvarrazzo`) added `.github/workflows/build-and-cache-libpq.yml`, added `riscv64` to `.github/workflows/packages.yml` (`CIBW_ARCHS_LINUX`, matrix `arch`, `CIBW_MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64`), and updated `scripts/build/build_libpq.sh`, `scripts/build/wheel_linux_before_all.sh`, and `scripts/build/print_so_versions.sh` for Rocky Linux.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1813"
+          },
+          {
+            "finding": "Open PR `#1846` ('Add Windows ARM64 support to CI') confirms the project's pattern of adding new platform wheel builds in `.github/workflows/packages.yml` without adding non-x86 architectures to `tests.yml`.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1846"
+          },
+          {
+            "finding": "Open Dependabot PR `#1857` bumps `pypa/cibuildwheel` from `4.2.0` to `4.3.5`; no riscv64 work is pending or broken.",
+            "url": "https://github.com/psycopg/psycopg2/pull/1857"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official project website homepage at https://www.psycopg.org/."
+        },
+        "findings": "The project website confirms the official binary installation path for Psycopg 2 is `psycopg2-binary` and lists no architecture-specific caveats or restrictions for `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content https://www.psycopg.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Homepage compares Psycopg 3 and Psycopg 2, recommends `pip install psycopg2-binary` for quick installation of Psycopg 2, and links to docs and GitHub repositories.",
+            "url": "https://www.psycopg.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`psycopg/psycopg2` is the mature, maintenance-mode PostgreSQL DB-API 2.0 C extension for Python (`psycopg2` and `psycopg2-binary`). Since release 2.8, the project deliberately publishes no Linux or macOS wheels under the `psycopg2` distribution on PyPI (only the source tarball `psycopg2-2.9.13.tar.gz` and `win_amd64` wheels), directing Linux users who want prebuilt wheels to `psycopg2-binary` and production Linux users to build `psycopg2` from source against system `libpq` and `libssl`.\n\nOfficial `linux/riscv64` wheel building, testing, and release support is already merged and active upstream via `#1813` (merged 2025-10-29 by `@dvarrazzo`). Both `.github/workflows/build-and-cache-libpq.yml` and `.github/workflows/packages.yml` include `riscv64` alongside `x86_64`, `aarch64`, and `ppc64le` under `cibuildwheel` with QEMU, using `quay.io/pypa/manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, and running the full test suite against a `postgres:16` service container. PyPI `psycopg2-binary` 2.9.13 ships all 12 `riscv64` wheels (`cp310`-`cp315` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). Per-PR `tests.yml` runs only on `ubuntu-latest` (`x86_64`/`x86`) and does not run on `aarch64` or `ppc64le`, so adding `riscv64` there would exceed the existing architecture precedent. The C source has no Linux architecture-specific code. Because nothing remains to port for `psycopg2` and `psycopg2` on PyPI is sdist-only on Linux (so `close` does not apply), the recommendation is `park`.",
+    "tracking_issue_description_digest": "7c666370475630449c409f2ab7f6dfd6c4fcf57da633086d9f46edd12c9d73b6"
+  },
+  "digests": {
+    "artifact": "sha256:362b167e96b754397e5fdcd31f55bbe6cc09cfac2842283fd0375bbe96484f1c"
+  },
+  "evidence_id": "plan-psycopg--psycopg2--681-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park: psycopg2 intentionally publishes no Linux wheels for any architecture (sdist + win_amd64 only), while companion psycopg2-binary 2.9.13 from the same repository already builds, tests, and publishes all 12 official riscv64 wheels (cp310-cp315, manylinux_2_39 and musllinux_1_2) via merged PR #1813. Per-PR tests.yml is x86_64/x86-only (no aarch64/ppc64le), and C sources are portable with no riscv64 gaps. Because psycopg2 itself is sdist-only on Linux, park (not close) is the required decision."
+}

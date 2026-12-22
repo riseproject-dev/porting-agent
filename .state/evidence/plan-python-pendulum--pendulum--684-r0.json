@@ -1,0 +1,765 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "python-pendulum--pendulum/684",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "83679a892e2d95755f2dac6acb0bfd1e9ac5d548",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "86b9d133d34bc1b40018696f782949dac11bd380",
+              "version": "v1.49.4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+              "version": "v6.0.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "37930b1c2abaa49bbe596cd826c3c89aef350131",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "ncipollo/release-action",
+              "sha": "b7eabc95ff50cbeeedec83973935c8f306dfcd0b",
+              "version": "v1.20.0"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e",
+              "version": "v1.13.0"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "          - os: ubuntu\n            platform: linux\n            target: ppc64le\n            interpreter: 3.10 3.11 3.12 3.13 3.14 3.15\n          - os: ubuntu\n            platform: linux\n            target: s390x\n            interpreter: 3.10 3.11 3.12 3.13 3.14 3.15",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "If #1129 is revised or replaced, keep ubuntu-latest cross-compilation:\n- Upgrade PyO3/maturin-action from v1.49.4 to v1.51.0 (e83996d129638aa358a18fbd1dfb82f0b0fb5d3b)\n- Add a 4-line matrix.include entry matching ppc64le and s390x:\n+          - os: ubuntu\n+            platform: linux\n+            target: riscv64\n+            interpreter: 3.10 3.11 3.12 3.13 3.14 3.15",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "j178/prek-action",
+              "sha": "0bb87d7f00b0c99306c8bcb8b8beba1eb581c037",
+              "version": "v1.1.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "83679a892e2d95755f2dac6acb0bfd1e9ac5d548",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/cache",
+              "sha": "9255dc7a253b0ccc959486e2bca901246202afeb",
+              "version": "v5.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build free-threaded wheels for Windows x86-64 and macOS arm64 (#1104)",
+          "Add Python 3.15 to CI matrix (#1037)",
+          "Add support for free-threaded Python (PEP 703) (#952)",
+          "Update GH Action pins (#932)",
+          "Fix release workflow (#893)"
+        ],
+        "observations": "Pull requests are squash-merged onto `master` with GitHub appending `(#N)` to the title. Titles use imperative mood, start with a capital letter in 85% of commits (only 10% use conventional prefixes like `feat:` or `fix:`), and never end with a trailing period (0/100). No DCO or CLA is required (`Signed-off-by:` appears in only 5/100 commits). Issue references go in the PR description or commit body.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "75a87a4e..74e7b19c (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `master` (`75a87a4e..74e7b19c`): median title length 42, p90 66, max 97; 0 trailing periods, 5/100 `Signed-off-by:`, 49/100 with body, 10/100 conventional prefixes, 85/100 capitalized first word.",
+            "url": "https://github.com/python-pendulum/pendulum/commits/74e7b19cba01de22b8cc44612143243aff4d0813"
+          }
+        ],
+        "title_lengths": {
+          "max": 97,
+          "median": 42,
+          "p90": 66
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "external:https://python-poetry.org/docs/contributing/",
+            "summary": "General Poetry contribution guidelines linked from `.github/PULL_REQUEST_TEMPLATE.md`, covering bug reports, enhancements, code contributions, and documentation.",
+            "url": "https://python-poetry.org/docs/contributing/"
+          }
+        ],
+        "instructions": [
+          "Base pull requests on `master` (despite the outdated `develop` note in `.github/PULL_REQUEST_TEMPLATE.md`, all recent PRs target `master`).",
+          "Ensure linting (`rustfmt`, `clippy`, `prek`), `mypy`, pure-Python tests (`PENDULUM_EXTENSIONS=0 pytest -q tests`), and Rust extension tests (`pytest -q tests`) pass.",
+          "Do not edit `CHANGELOG.md` in contributor PRs; `@Secrus` updates `CHANGELOG.md` during releases.",
+          "Keep workflow changes minimal without extraneous comments (per `@Secrus` in `#1104`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/docs/* (no contributing page)",
+          "https://python-poetry.org/docs/contributing/ (linked from .github/PULL_REQUEST_TEMPLATE.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Links to `https://python-poetry.org/docs/contributing/` as the project's contribution guide; no local `CONTRIBUTING.md` exists.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Provides general contribution guidelines (issues, enhancements, documentation, code contributions, pull request etiquette) inherited from the Poetry ecosystem.",
+            "url": "https://python-poetry.org/docs/contributing/"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "python-pendulum/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Found single pull request template at `.github/PULL_REQUEST_TEMPLATE.md` with heading `## Pull Request Check List`, two checklist items (tests and documentation), and a link to Poetry's contributing guide.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Added **tests** for changed code.",
+              "Updated **documentation** for changed code."
+            ],
+            "content": "## Pull Request Check List\n\n<!--\nThis is just a reminder about the most common mistakes. Please make sure that you tick all *appropriate* boxes.  But please read our [contribution guide](https://python-poetry.org/docs/contributing/) at least once, it will save you unnecessary review cycles!\n-->\n\n- [ ] Added **tests** for changed code.\n- [ ] Updated **documentation** for changed code.\n\n<!--\n**Note**: If your Pull Request introduces a new feature or changes the current behavior, it should be based\non the `develop` branch. If it's a bug fix or only a documentation update, it should be based on the `master` branch.\n\nIf you have *any* questions to *any* of the points above, just **submit and ask**!  This checklist is here to *help* you, not to deter you from contributing!\n-->",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## Pull Request Check List"
+            ],
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `.github/workflows/release.yml` diffs minimal and avoid unnecessary comments (`@Secrus` in `#1104`).",
+          "Pin GitHub Actions by full 40-character commit SHA with an inline `# vX.Y.Z` version comment (matching existing `release.yml` and `#932`).",
+          "Provide clear technical motivation and fork CI evidence for any release workflow change."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers minimal, well-justified diffs in `.github/workflows/release.yml` with no extraneous comments, pinned action SHAs with version comments, and clean CI runs.",
+                "login": "Secrus",
+                "review_urls": [
+                  "https://github.com/python-pendulum/pendulum/pull/1104#discussion_r4752900527",
+                  "https://github.com/python-pendulum/pendulum/pull/952#pullrequestreview-4636229834",
+                  "https://github.com/python-pendulum/pendulum/pull/923#pullrequestreview-3388650642"
+                ],
+                "role": "Lead maintainer and release owner"
+              },
+              {
+                "expectations": "Reviews release workflow fixes for correctness and minimal disruption to existing build jobs.",
+                "login": "ashb",
+                "review_urls": [
+                  "https://github.com/python-pendulum/pendulum/pull/937#pullrequestreview-3727485331"
+                ],
+                "role": "Maintainer and CI reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Merged PRs touching .github/workflows/release.yml: #1104, #1037, #952, #937, #932, #923, #893, #871"
+        ],
+        "sources": [
+          {
+            "finding": "`@Secrus` reviewed and merged `.github/workflows/release.yml` changes in `#1104`, asking to drop an unnecessary comment.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/1104"
+          },
+          {
+            "finding": "`@ashb` reviewed and approved `.github/workflows/release.yml` fixes in `#937`.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/937"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "python-pendulum--pendulum/684",
+    "dependency_graph": {
+      "assessment": "Pendulum 3.3.0 has 2 pure-Python runtime dependencies (`python-dateutil`, `tzdata`), 1 optional C-extension test dependency (`time-machine`), and 19 direct reverse dependencies in the graph including Apache Airflow, Prefect, dlt, and SkyPilot. Compared with `pyproject.toml`, the graph captures all declared `[project].dependencies` (`python-dateutil>=2.6`, `tzdata>=2020.1`) and `[project.optional-dependencies].test` (`time-machine>=3.0.0,<4.0.0`), while omitting PEP 517 build-system (`maturin>=1.0,<2.0`) and Rust crate (`pyo3 0.29.3`) dependencies and `python-dateutil`'s transitive `six` dependency (not linked via `hasRelease` in the graph). On riscv64, `python-dateutil`, `tzdata`, and `maturin` are all available on public PyPI; `time-machine` lacks public PyPI riscv64 wheels but is available on `https://pypi.riseproject.dev/simple/` for `cp312`-`cp314t`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum",
+      "query": {
+        "direct_and_transitive": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?source ?dep ?depName ?depType WHERE {\n  {\n    BIND(\"direct\" AS ?depType)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum/3.3.0> core:directlyDependsOn ?dep .\n    BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum/3.3.0> AS ?source)\n    OPTIONAL { ?dep core:identityName ?depName . }\n  }\n  UNION\n  {\n    BIND(\"transitive\" AS ?depType)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum/3.3.0> core:directlyDependsOn ?d1 .\n    ?d1 core:hasRelease ?d1rel .\n    ?d1rel core:directlyDependsOn ?dep .\n    BIND(?d1 AS ?source)\n    OPTIONAL { ?dep core:identityName ?depName . }\n  }\n} LIMIT 100",
+        "reverse_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?revPkg) AS ?reverse_dependency_releases) WHERE {\n  ?revPkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum> .\n}",
+        "reverse_sample": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?revName WHERE {\n  ?revPkg core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pendulum> .\n  ?revPkg core:packageName ?revName .\n} ORDER BY ?revName LIMIT 25"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "name": "python-dateutil",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/python-dateutil"
+          },
+          {
+            "name": "tzdata",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/tzdata"
+          },
+          {
+            "name": "time-machine",
+            "uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/time-machine"
+          }
+        ],
+        "reverse_dependencies": [
+          "SQLAlchemy-Utils",
+          "allianceauth-discordbot",
+          "apache-airflow-core",
+          "apache-airflow-task-sdk",
+          "brickflows",
+          "cel-python",
+          "cuallee",
+          "dlt",
+          "fastapi-cache2",
+          "maya",
+          "prefect",
+          "prefect-client",
+          "pydantic-extra-types",
+          "rpaframework",
+          "skypilot",
+          "skypilot-nightly",
+          "sqlbag",
+          "swimlane",
+          "tecton"
+        ],
+        "reverse_dependency_releases_count": 19,
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pendulum` is a Python datetime library with a Rust/PyO3 extension (`rust/`), built with `maturin` and released on PyPI and GitHub Releases.",
+      "PyPI `3.3.0` ships 82 compiled wheels across x86_64, aarch64, ppc64le, s390x, macOS, and Windows plus a `py3-none-any` fallback, with no riscv64 wheels.",
+      "RISE contributor `@threexc` opened `#1129` on 2026-12-18 to add riscv64 wheels to `.github/workflows/release.yml`; it has no review or comment yet.",
+      "Decision: park so RISE does not open a duplicate competing PR while `#1129` is open and awaiting review from `@Secrus`.",
+      "If `#1129` is revised or replaced, cross-compiling `target: riscv64` on `ubuntu-latest` matches `ppc64le`/`s390x` without requiring the RISE runner app."
+    ],
+    "history": [
+      {
+        "decision": "Opened 2026-12-18 by `@threexc` on behalf of RISE to add riscv64 manylinux wheel builds using `ubuntu-24.04-riscv`, bump `PyO3/maturin-action` to `v1.51.0`, bump `actions/setup-python` to `v7.1.0` with the RISE `python-versions` mirror, bump `musllinux` to `1_2`, and edit `.github/PULL_REQUEST_TEMPLATE.md`. No maintainer review or comment has been posted yet, and PR CI is in `action_required` awaiting first-time contributor approval.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/python-pendulum/pendulum/pull/1129"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Mateusz (`@Secrus`)",
+        "role": "Active lead maintainer, primary reviewer of CI and release workflow PRs, and release owner for 3.1.0-3.3.0.",
+        "sources": [
+          "https://github.com/python-pendulum/pendulum/pull/1104",
+          "https://github.com/python-pendulum/pendulum/pull/1050",
+          "https://github.com/python-pendulum/pendulum/pull/952",
+          "https://github.com/python-pendulum/pendulum/actions/runs/38306168302"
+        ]
+      },
+      {
+        "name": "Ash Berlin-Taylor (`@ashb`)",
+        "role": "Maintainer and reviewer on release pipeline changes (approved `#937`, authored `#890`).",
+        "sources": [
+          "https://github.com/python-pendulum/pendulum/pull/937",
+          "https://github.com/python-pendulum/pendulum/pull/890"
+        ]
+      },
+      {
+        "name": "Sébastien Eustace (`@sdispater`)",
+        "role": "Project creator and original author (authored `#755` migrating releases to `maturin`; less active on recent 3.2-3.3 reviews).",
+        "sources": [
+          "https://github.com/python-pendulum/pendulum/pull/755",
+          "https://pendulum.eustace.io/blog/announcing-pendulum-3-0-0.html"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Extension wheels are built with `maturin` (`[build-system]` uses `maturin>=1.0,<2.0`) via `PyO3/maturin-action` in `.github/workflows/release.yml`, producing compiled wheels for CPython 3.10-3.15, free-threaded 3.14t/3.15t, and PyPy 3.11 (on x86_64/aarch64/macOS/Windows amd64). A separate `build_no_ext` job swaps `[build-system]` to `poetry-core` to emit `py3-none-any` without Rust extensions.\n\nCI tests run in `.github/workflows/tests.yml` on `Ubuntu`, `MacOS`, and `Windows` across Python `3.10`-`3.15`, `3.14t`, and `3.15t` using `poetry install`, `poetry run maturin develop`, `poetry run mypy` (non-free-threaded), `PENDULUM_EXTENSIONS=0 poetry run pytest -q tests`, and `poetry run pytest -q tests`. Linting runs `rustfmt`, `clippy`, and `j178/prek-action` on `ubuntu-latest`. Benchmarks run in `.github/workflows/codspeed.yml` on `ubuntu-22.04`.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "poetry"
+      ],
+      "languages": [
+        "Python",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `pendulum 3.3.0` (84 files) publishes 82 compiled wheels (`manylinux_2_17_{x86_64,aarch64,ppc64le,s390x}`, `musllinux_1_1_{x86_64,aarch64}`, macOS x86_64/arm64, Windows amd64/arm64), `pendulum-3.3.0-py3-none-any.whl` (no Rust extension), and `pendulum-3.3.0.tar.gz`, with 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "pendulum",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pendulum/"
+        },
+        {
+          "evidence": "Release `3.3.0` (published 2026-10-12 via `ncipollo/release-action` from `.github/workflows/release.yml`) attaches the same `dist/*` artifacts published to PyPI, with no riscv64 wheels.",
+          "kind": "github_release",
+          "name": "python-pendulum/pendulum Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/python-pendulum/pendulum/releases/tag/3.3.0"
+        },
+        {
+          "evidence": "Downstream index publishes 4 compiled `manylinux_2_39_riscv64` wheels for `pendulum 3.3.0` (`cp312`, `cp313`, `cp314`, `cp314t`) built without patches by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pendulum/"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as Tier 2 with host tools and `riscv64gc-unknown-linux-musl` as Tier 2. `pendulum`'s Rust crate (`rust/Cargo.toml`) depends only on `pyo3 = 0.29.3` with zero architecture-specific code, assembly, or `cfg(target_arch)` guards. `PyO3/maturin-action` added the `riscv64` target alias in `v1.50.0` (`PyO3/maturin-action#399`, cross-compiling on x86_64 via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `manylinux: auto`/`2_31` and `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl` for musllinux) and native riscv64 host support in `v1.51.0` (`PyO3/maturin-action#429`, using `quay.io/pypa/manylinux_2_39_riscv64:latest`)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Do not open a second RISE PR while `#1129` by `@threexc` is open and awaiting review from `@Secrus`.",
+        "Coordinate with `@threexc` on `#1129` to consider dropping the unrelated `.github/PULL_REQUEST_TEMPLATE.md` and `musllinux_1_2` changes and evaluating `ubuntu-latest` cross-compilation (`PyO3/maturin-action@v1.51.0` + `target: riscv64`, matching `ppc64le`/`s390x`) so maintainers do not have to install the RISE runner app.",
+        "If `#1129` is closed or abandoned and RISE wants this pipeline to submit a clean cross-compilation PR, restart with `refresh class=configuration_integration paths=.github/workflows/release.yml`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Parked due to open PR `#1129`. If later restarted, `.github/workflows/release.yml` is the only build workflow needing changes (upgrade `PyO3/maturin-action` to `v1.51.0` and add a `target: riscv64` matrix row matching `ppc64le`/`s390x`).",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/tests.yml` runs tests only on `Ubuntu`, `MacOS`, and `Windows` default runners (no `aarch64`, `ppc64le`, or `s390x` Linux test jobs exist), so no test workflow change is needed for riscv64.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `Release` job in `.github/workflows/release.yml` downloads `pattern: dist*` with `merge-multiple: true` and uploads `dist/*` to GitHub Releases and PyPI; a new `dist-ubuntu-riscv64-auto` artifact is picked up automatically with no changes to the `Release` job.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `rust/Cargo.toml` contain no architecture lists or target restrictions; `maturin` and `pyo3 0.29.3` already build `pendulum._pendulum` on riscv64 with zero patches.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Neither `README.rst` nor `docs/docs/installation.md` lists supported CPU architectures, and `CHANGELOG.md` is maintained by `@Secrus` at release time, so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Verified across `rust/src/` and `src/` that there is no architecture-specific code, assembly, intrinsics, or `cfg(target_arch)` dispatch; `riseproject-dev/python-wheels` builds and tests `pendulum 3.3.0` on riscv64 with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "### Direct answer on `#1129`\n\nOpening a new PR right now **only adds noise**. `#1129` was opened just four days ago (2026-12-18) by `@threexc` explicitly on behalf of RISE, has not yet been reviewed or commented on by `@Secrus`, and is waiting for first-time contributor CI approval. Submitting a second RISE PR against `.github/workflows/release.yml` while `#1129` is open would create duplicate, competing PRs from the same organization.\n\n### Release coverage and dependency audit\n\n- **PyPI `3.3.0`** publishes 82 compiled wheels (`manylinux_2_17_{x86_64,aarch64,ppc64le,s390x}`, `musllinux_1_1_{x86_64,aarch64}`, macOS x86_64/arm64, Windows amd64/arm64), 1 pure-Python fallback wheel (`pendulum-3.3.0-py3-none-any.whl`, which disables the Rust extensions), and 1 sdist. Because compiled wheels are shipped for all supported platforms and no riscv64 wheels are published, `close` is not applicable.\n- **RISE index** (`https://pypi.riseproject.dev/simple/pendulum/`) already publishes 4 compiled `manylinux_2_39_riscv64` wheels for `3.3.0` (`cp312`, `cp313`, `cp314`, `cp314t`) built without patches by `riseproject-dev/python-wheels`.\n- **Dependencies**: Runtime dependencies (`python-dateutil`, `tzdata`) and build backend (`maturin`) are available on public PyPI for riscv64. The optional test dependency `time-machine` lacks public PyPI riscv64 wheels but is available on `https://pypi.riseproject.dev/simple/` (only needed if running tests on riscv64, which `.github/workflows/release.yml` does not do for any architecture; if tests are ever added on riscv64, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` or `UV_EXTRA_INDEX_URL` would be needed for `time-machine`).\n\n### Topology, precedent, and comparison with `#1129`\n\n- **Release graph**: `.github/workflows/release.yml` runs `build`, `build_sdist`, and `build_no_ext` on `*.*.*` tags or `workflow_dispatch`, then `Release` downloads `dist*` and publishes to GitHub Releases and PyPI via Trusted Publishing. There are no `github.repository` fork guards.\n- **Existing precedent and topology**: Every Linux row in `release.yml` (`x86_64`, `aarch64`, `ppc64le`, `s390x`, plus `musllinux_1_1` for `x86_64` and `aarch64`) runs on a shared `ubuntu-latest` x86_64 host and cross-compiles with `PyO3/maturin-action`. In `threexc/pendulum#1` (run `50365600834`), `ppc64le` took 2m 38s, `s390x` took 2m 21s, and `aarch64` took 2m 35s on `ubuntu-latest`, whereas `riscv64` on `ubuntu-24.04-riscv` took 21m 44s.\n- **Issues with `#1129`'s current shape** (useful if coordinating with `@threexc` or if later restarted via `refresh`):\n  - Departs from the `ubuntu-latest` cross-compilation topology by introducing the third-party `ubuntu-24.04-riscv` runner, requiring `python-pendulum` maintainers to install the RISE RISC-V Runners GitHub App in their `release` workflow.\n  - Makes an unrelated edit to `.github/PULL_REQUEST_TEMPLATE.md` and an unrelated bump of `musllinux_1_1` to `musllinux_1_2` (without adding riscv64 musllinux).\n  - Bumps `PyO3/maturin-action` to `v1.51.0` in `build` while leaving `build_sdist` on `v1.49.4`, and bumps `actions/setup-python` to `v7.1.0` with a `mirror` URL pointing at `versions-manifest.json` (unnecessary on `ubuntu-latest`).\n- **Recommended minimal scope if `#1129` is revised or replaced**: Upgrade `PyO3/maturin-action` to `v1.51.0` (`e83996d129638aa358a18fbd1dfb82f0b0fb5d3b`) consistently in `.github/workflows/release.yml` and add a 4-line `target: riscv64` row on `ubuntu-latest` matching `ppc64le` and `s390x` (cross-compiling via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` with `manylinux: auto`). Note one risk to verify in fork CI if taking that route: `rust-cross/manylinux-cross` `manylinux_2_31/riscv64/Dockerfile` installs CPython 3.9-3.14, so confirm `3.15`, `3.14t`, and `3.15t` cross-compile cleanly just as `ppc64le` and `s390x` do; if not, fall back to `ubuntu-24.04-riscv` or narrow the interpreter list.\n\n### Contribution rules\n\nNo local `CONTRIBUTING.md`, `CODEOWNERS`, or CLA/DCO exists; PRs target `master` and are squash-merged by `@Secrus` without contributor `CHANGELOG.md` edits. If `#1129` is closed or abandoned and a fresh PR is wanted, restart this contribution with `refresh class=configuration_integration paths=.github/workflows/release.yml`.",
+      "required_changes": [
+        "None from this pipeline while `#1129` is open; if later restarted, update `.github/workflows/release.yml` to bump `PyO3/maturin-action` to `v1.51.0` and add a `riscv64` matrix row matching `ppc64le` and `s390x`."
+      ],
+      "why": [
+        "RISE contributor `@threexc` already opened `#1129` on 2026-12-18 to add riscv64 wheels to `.github/workflows/release.yml`; opening a second RISE PR now would only add noise.",
+        "Coordinating with `@threexc` on `#1129` (or waiting for `@Secrus` to respond) avoids competing RISE PRs in front of the same maintainer.",
+        "If `#1129` is revised or replaced, cross-compiling `target: riscv64` on `ubuntu-latest` matches `ppc64le`/`s390x` without requiring the RISE runner GitHub App."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the Pendulum blog index and the latest release announcement (Pendulum 3.0.0, Dec 2023)."
+        },
+        "findings": "The official blog (`https://pendulum.eustace.io/blog/`) has not been updated since the 3.0.0 release announcement in December 2023 and contains no statements restricting architecture or wheel support.",
+        "queries": [
+          "pi-web-access fetch_content(https://pendulum.eustace.io/blog/)",
+          "pi-web-access fetch_content(https://pendulum.eustace.io/blog/announcing-pendulum-3-0-0.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official blog contains release announcements up to Pendulum 3.0.0 (Dec 16, 2023); no posts on 3.1-3.3 or CPU architecture policy.",
+            "url": "https://pendulum.eustace.io/blog/"
+          },
+          {
+            "finding": "Announces Pendulum 3.0.0 (internal rewrite and `time-machine` optional test extra); mentions no riscv64 or third-party runner constraints.",
+            "url": "https://pendulum.eustace.io/blog/announcing-pendulum-3-0-0.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflows in .github/workflows/ (release.yml, tests.yml, codspeed.yml), full git history of release.yml (25 commits), recent Actions runs, and PyO3/maturin-action v1.51.0 plus rust-cross/manylinux-cross source."
+        },
+        "findings": "`.github/workflows/release.yml` uses a shared-host x86_64 cross-compilation topology on `ubuntu-latest` for all Linux architectures (`x86_64`, `aarch64`, `ppc64le`, `s390x`). There are no `github.repository` fork guards, though jobs reference GitHub environments (`release` and `pypi`) and `release.yml` triggers only on `*.*.*` tags and `workflow_dispatch`. `.github/workflows/tests.yml` tests only `Ubuntu`, `MacOS`, and `Windows` on default GitHub-hosted x86_64/arm64 runners (no per-architecture Linux test matrix). Upgrading `PyO3/maturin-action` from `v1.49.4` to `v1.51.0` enables `target: riscv64` on `ubuntu-latest` via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+        "queries": [
+          "git log --follow --oneline -n 25 -- .github/workflows/release.yml in ./fork",
+          "github-authenticated list_commits(owner=python-pendulum, repo=pendulum, path=.github/workflows/release.yml)",
+          "github-authenticated actions_list(list_workflow_runs) for release.yml and tests.yml",
+          "github-authenticated get_file_contents on PyO3/maturin-action@v1.51.0 src/index.ts and rust-cross/manylinux-cross manylinux_2_31/riscv64/Dockerfile"
+        ],
+        "sources": [
+          {
+            "finding": "Shared-host cross-compilation topology on `ubuntu-latest` using `PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380` (`v1.49.4`). Every Linux target (`x86_64`, `aarch64`, `ppc64le`, `s390x`, plus `musllinux_1_1` for `x86_64`/`aarch64`) runs on `ubuntu-latest`. No `github.repository` fork guards; `build`, `build_sdist`, and `build_no_ext` declare `environment: release` and `Release` declares `environment: pypi` with Trusted Publishing (`id-token: write`).",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest `Release` workflow run on tag `3.3.0` (2026-10-12, triggered by `@Secrus`) succeeded in ~10 minutes.",
+            "url": "https://github.com/python-pendulum/pendulum/actions/runs/38306168302"
+          },
+          {
+            "finding": "`PyO3/maturin-action` `v1.50.0` added the `riscv64` alias (`PyO3/maturin-action#399`) mapping `target: riscv64` with `manylinux: auto`/`2_31` on x86_64 to `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` and musllinux to `ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl`. `v1.51.0` (`PyO3/maturin-action#429`) added native riscv64 host support (`quay.io/pypa/manylinux_2_39_riscv64:latest`).",
+            "url": "https://github.com/PyO3/maturin-action/blob/v1.51.0/src/index.ts"
+          },
+          {
+            "finding": "Built from the same `Dockerfile.j2` as `manylinux2014-cross:{ppc64le,s390x}`, installing CPython 3.9-3.14; verify `3.15`, `3.14t`, and `3.15t` cross-compilation in CI if switching from native to cross-compile.",
+            "url": "https://github.com/rust-cross/manylinux-cross/blob/main/manylinux_2_31/riscv64/Dockerfile"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all documentation files in ./fork (README.rst, CHANGELOG.md, docs/docs/*, .github/PULL_REQUEST_TEMPLATE.md) and verified absence of local CONTRIBUTING/CODEOWNERS files."
+        },
+        "findings": "Pendulum has no local `CONTRIBUTING.md` or `CODEOWNERS`; its PR template links to Poetry's contributing guide. Neither `README.rst` nor `docs/docs/installation.md` lists supported CPU architectures, and `CHANGELOG.md` is updated by maintainers during releases rather than in contributor PRs.",
+        "highlights": [
+          "No supported-architecture table exists in `README.rst` or `docs/docs/installation.md`, so no docs update is needed for riscv64 wheels.",
+          "No `CONTRIBUTING.md` or `CODEOWNERS` exists in the repository; `.github/PULL_REQUEST_TEMPLATE.md` links to Poetry's contributing guide.",
+          "`CHANGELOG.md` is updated at release time by `@Secrus` (for example `#1050`), not by individual feature/CI pull requests."
+        ],
+        "queries": [
+          "Read README.rst, CHANGELOG.md, docs/docs/installation.md, .github/PULL_REQUEST_TEMPLATE.md in ./fork",
+          "Checked for CONTRIBUTING.md, CONTRIBUTING.rst, DEVELOPMENT.md, CODEOWNERS in root, .github/, docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python 3.10+ support, website/docs/issue tracker links, and usage/limitations; does not maintain a supported CPU architecture table.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/README.rst"
+          },
+          {
+            "finding": "Documents only `pip install pendulum` / `poetry add pendulum` and the `test` extra; no architecture matrix to update.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/docs/docs/installation.md"
+          },
+          {
+            "finding": "Provides a two-item checklist (tests, documentation) and links to `https://python-poetry.org/docs/contributing/`. Still contains a legacy comment referencing a `develop` branch, though all recent PRs target `master`.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Maintainers update `CHANGELOG.md` at release time (for example `#1050` by `@Secrus`); individual contributor PRs do not edit `CHANGELOG.md`.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and scanned all 6,572 lines of projects.yml for 'pendulum'."
+        },
+        "findings": "No matching project report or `projects.yml` entry exists for `pendulum` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and scanning all 6,572 lines of projects.yml that no report exists for pendulum.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 reports with 0 files matching `pendulum`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full scan of `projects.yml` (6,572 lines) found 0 entries matching `pendulum`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, pyproject.toml URLs, website, and web search results for any mailing list, forum, or chat channel."
+        },
+        "findings": "No mailing list exists for `python-pendulum/pendulum`; project communication takes place on GitHub Issues and GitHub Discussions.",
+        "justification": "Verified via README.rst, pyproject.toml, pendulum.eustace.io, and web search that python-pendulum/pendulum operates no mailing list and uses GitHub Issues/Discussions exclusively.",
+        "queries": [
+          "pi-web-access web_search('\"python-pendulum\" OR \"pendulum.eustace.io\" mailing list OR forum OR discord OR blog')",
+          "Checked README.rst Resources section and pyproject.toml [project.urls]"
+        ],
+        "sources": [
+          {
+            "finding": "Project uses GitHub Discussions and GitHub Issues for community Q&A and announcements; no mailing list exists.",
+            "url": "https://github.com/python-pendulum/pendulum/discussions"
+          },
+          {
+            "finding": "Resources section lists only the official website, documentation, and GitHub issue tracker; no mailing list is referenced.",
+            "url": "https://github.com/python-pendulum/pendulum/blob/74e7b19cba01de22b8cc44612143243aff4d0813/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews, inline review threads, and comments across 7 merged release/CI pull requests touching .github/workflows/release.yml and .github/workflows/tests.yml."
+        },
+        "findings": "`@Secrus` is the active lead maintainer who reviews, approves, and merges CI and release workflow PRs (`#1104`, `#1037`, `#952`, `#923`, `#871`) and cuts releases (`#1050`, tag `3.3.0`). `@ashb` also reviews build pipeline PRs (`#937`). `@Secrus` prefers minimal, clean workflow diffs without unnecessary comments, expects clear technical justification for build/runtime changes, and has not yet commented on `#1129`.",
+        "highlights": [
+          "`@Secrus` is the active maintainer and release owner for `.github/workflows/release.yml` (reviewed and merged `#1104`, `#1037`, `#952`, `#923`, `#871`, and cut `3.3.0`).",
+          "In `#1104`, `@Secrus` requested removing unnecessary comments in `release.yml`, favoring minimal workflow diffs.",
+          "`@Secrus` asks for concise technical justification on build/packaging changes (as in `#871` and `#952`) and has not yet reviewed `#1129`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get, get_reviews, get_review_comments, get_comments) on #1104, #1037, #952, #937, #923, #871, #755"
+        ],
+        "sources": [
+          {
+            "finding": "`@Secrus` reviewed `.github/workflows/release.yml` in `#1104` and asked to remove an unnecessary comment ('I don't think we need this comment. Let's just remove the if clause.'), then approved and merged.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/1104#discussion_r4752900527"
+          },
+          {
+            "finding": "`@Secrus` reviewed `#952` (free-threaded Python support), asked to drop experimental `3.13t` and keep `3.14t+`, and checked `mypy` typing compliance before approving.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/952#issuecomment-4874026077"
+          },
+          {
+            "finding": "`@Secrus` asked for clear technical rationale when removing `mimalloc` on musllinux and worked constructively with external contributors (`@rudolfix`, `@potiuk`) on release workflow changes.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/871#issuecomment-2627007916"
+          },
+          {
+            "finding": "`@ashb` reviewed and approved `@Secrus`'s build pipeline fixes in `#937`.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/937#pullrequestreview-3727485331"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 3.3.0 distribution files, GitHub release 3.3.0, RISE index wheels, downstream build recipe, and all direct runtime/build/test dependencies on both PyPI and RISE index."
+        },
+        "findings": "Upstream publishes to PyPI and GitHub Releases from `.github/workflows/release.yml` (no separate release repository). Public PyPI `3.3.0` lacks riscv64 compiled wheels, falling back to `py3-none-any` without Rust extensions. All runtime dependencies (`python-dateutil`, `tzdata`) and build tool (`maturin`) are available on public PyPI for riscv64; only the optional test dependency `time-machine` lacks public PyPI riscv64 wheels (available on `https://pypi.riseproject.dev/simple/`, needed only if running tests on riscv64).",
+        "queries": [
+          "Queried https://pypi.org/pypi/pendulum/3.3.0/json and latest wheels for python-dateutil, tzdata, time-machine, maturin, pytest, pytest-benchmark",
+          "Queried https://pypi.riseproject.dev/simple/pendulum/ and https://pypi.riseproject.dev/simple/time-machine/",
+          "github-authenticated get_latest_release(owner=python-pendulum, repo=pendulum) and get_file_contents(riseproject-dev/python-wheels .github/workflows/build-pendulum.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI `pendulum 3.3.0` has 84 files: 82 compiled wheels across Linux (`manylinux_2_17_{x86_64,aarch64,ppc64le,s390x}`, `musllinux_1_1_{x86_64,aarch64}`), macOS (`x86_64`, `arm64`), and Windows (`amd64`, `arm64`), plus `pendulum-3.3.0-py3-none-any.whl` and `pendulum-3.3.0.tar.gz`. Zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/pendulum/3.3.0/json"
+          },
+          {
+            "finding": "RISE index publishes 4 compiled `manylinux_2_39_riscv64` wheels for `pendulum 3.3.0` (`cp312`, `cp313`, `cp314`, `cp314t`).",
+            "url": "https://pypi.riseproject.dev/simple/pendulum/"
+          },
+          {
+            "finding": "Downstream recipe builds `pendulum` on `ubuntu-24.04-riscv` with `PyO3/maturin-action@v1.51.0` (`target: riscv64gc-unknown-linux-gnu`, `manylinux: '2_39'`) and zero patches, testing with `UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/` for `time-machine`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pendulum.yml"
+          },
+          {
+            "finding": "Optional test dependency `time-machine` (`3.5.0`-`3.6.0`) has no riscv64 wheels on public PyPI, but the RISE index publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, `cp314`, and `cp314t`. Runtime deps `python-dateutil` and `tzdata` and test deps `pytest`/`pytest-benchmark` are pure-Python `none-any` wheels on public PyPI; `maturin` publishes `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheels on public PyPI.",
+            "url": "https://pypi.riseproject.dev/simple/time-machine/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, work history (2 conversation items, 0 plans, 0 timeline entries), and verified 0 follow-up comments via github-authenticated."
+        },
+        "findings": "The owner (`@luhenry`) explicitly directed this planning run to read `#1129` by `@threexc` before proposing anything and answer whether opening a new PR helps or only adds noise. No subsequent comments exist on `riseproject-dev/porting-agent#684`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=684)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` opened `riseproject-dev/porting-agent#684` noting `pendulum 3.3.0` (Rank 59), existing open PR `#1129` by `@threexc` (2026-12-18), the `ubuntu-latest` cross-compilation topology in `.github/workflows/release.yml`, and the downstream `riseproject-dev/python-wheels` recipe; explicitly asked to read `#1129` before proposing anything and state whether a new PR helps or only adds noise.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/684"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in python-pendulum/pendulum for riscv/riscv64/rv64 (0 matches, incomplete_results=false) and for Linux/architecture wheel issues (4 matches, incomplete_results=false)."
+        },
+        "findings": "There are no open or closed riscv64 issues in `python-pendulum/pendulum`. Prior architecture wheel issues (`#517`, `#869`, `#872`, `#1103`) show that maintainers accept wheel-matrix additions in `.github/workflows/release.yml` when kept minimal.",
+        "queries": [
+          "github-authenticated search_issues(owner=python-pendulum, repo=pendulum, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=python-pendulum, repo=pendulum, query='ppc64le s390x aarch64 arm64 wheels musllinux')"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue `#517` ('Wheel support for linux aarch64') was resolved when Pendulum 3.0.0 moved to Rust/maturin and began shipping aarch64 manylinux and musllinux wheels.",
+            "url": "https://github.com/python-pendulum/pendulum/issues/517"
+          },
+          {
+            "finding": "Closed issue `#1103` ('Free-threaded wheel step skips Windows x86_64 and macOS arm64') was quickly resolved via `#1104`, showing active maintenance of `.github/workflows/release.yml` by `@Secrus`.",
+            "url": "https://github.com/python-pendulum/pendulum/issues/1103"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in python-pendulum/pendulum for riscv/riscv64/rv64 (1 match: #1129, incomplete_results=false) and for ppc64le/s390x/musllinux/maturin (12 matches, incomplete_results=false), and inspected #1129 and its fork test run threexc/pendulum#1 in full."
+        },
+        "findings": "`#1129` is the only riscv64 pull request in `python-pendulum/pendulum`. It was opened four days ago (2026-12-18) by `@threexc` explicitly on behalf of RISE and has not yet received maintainer review. While `#1129` demonstrated passing riscv64 builds on `ubuntu-24.04-riscv` in `threexc/pendulum#1`, it introduces an unrelated `.github/PULL_REQUEST_TEMPLATE.md` edit, an unrelated `musllinux_1_2` bump, and a third-party runner requiring the RISE GitHub App instead of following the workflow's `ubuntu-latest` cross-compilation topology used by `aarch64`, `ppc64le`, and `s390x`.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=python-pendulum, repo=pendulum, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=python-pendulum, repo=pendulum, query='ppc64le OR s390x OR musllinux OR maturin')",
+          "github-authenticated pull_request_read(get, get_diff, get_commits, get_comments, get_reviews, get_review_comments, get_check_runs) on python-pendulum/pendulum#1129",
+          "github-authenticated pull_request_read(get) and actions_list(list_workflow_jobs) on threexc/pendulum#1 (run 50365600834)"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR `#1129` ('workflows/release.yml: update versions, add riscv64 build') opened 2026-12-18 by `@threexc` on behalf of RISE; 5 commits, 0 comments, 0 reviews, Tests CI in `action_required`. Edits `.github/PULL_REQUEST_TEMPLATE.md` (unrelated), bumps `musllinux_1_1` to `musllinux_1_2` (without adding riscv64 musllinux), bumps `PyO3/maturin-action` to `v1.51.0` in `build` (leaving `build_sdist` on `v1.49.4`), bumps `actions/setup-python` to `v7.1.0` with RISE `python-versions` mirror, and adds a `riscv64` manylinux row on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/1129"
+          },
+          {
+            "finding": "Fork test PR `threexc/pendulum#1` ran `.github/workflows/release.yml` (run `50365600834`): `Build on linux (riscv64 - auto)` passed on `ubuntu-24.04-riscv` in 21m 44s (16m 23s regular wheels + 4m 51s free-threaded wheels), whereas `ppc64le` (2m 38s), `s390x` (2m 21s), and `aarch64` (2m 35s) all passed on `ubuntu-latest`.",
+            "url": "https://github.com/threexc/pendulum/pull/1"
+          },
+          {
+            "finding": "Merged PR `#1104` (2026-12-04) modified `.github/workflows/release.yml` to build free-threaded wheels for Windows x86_64 and macOS arm64; `@Secrus` requested removing an unnecessary comment and merged cleanly.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/1104"
+          },
+          {
+            "finding": "Merged PR `#755` ('Use Maturin directly for building distributions') introduced `PyO3/maturin-action` with `ubuntu-latest` cross-compilation for Linux architectures including `aarch64`, `ppc64le`, and `s390x`.",
+            "url": "https://github.com/python-pendulum/pendulum/pull/755"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read the official Pendulum homepage and documentation landing page at pendulum.eustace.io."
+        },
+        "findings": "The official website (`https://pendulum.eustace.io/`) and hosted docs mirror the repository's `docs/` directory and contain no CPU architecture support tables or platform restrictions.",
+        "queries": [
+          "pi-web-access fetch_content(https://pendulum.eustace.io/)",
+          "pi-web-access fetch_content(https://pendulum.eustace.io/docs/)"
+        ],
+        "sources": [
+          {
+            "finding": "Official website showcasing DateTime, Duration, Period, and Timezone usage; contains no architecture support matrix or platform policy.",
+            "url": "https://pendulum.eustace.io/"
+          },
+          {
+            "finding": "Hosted MkDocs documentation mirroring `docs/docs/`; installation section lists only `pip install pendulum` and `poetry add pendulum`.",
+            "url": "https://pendulum.eustace.io/docs/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`python-pendulum/pendulum` is a Python datetime library with an optional Rust/PyO3 extension (`pendulum._pendulum`, `pyo3 0.29.3`) built with `maturin`. Release `3.3.0` on PyPI publishes 82 compiled wheels (`manylinux_2_17_{x86_64,aarch64,ppc64le,s390x}`, `musllinux_1_1_{x86_64,aarch64}`, macOS x86_64/arm64, Windows amd64/arm64), a pure-Python fallback wheel (`pendulum-3.3.0-py3-none-any.whl`) that disables Rust speedups, and an sdist, with no compiled riscv64 wheels. The RISE Python Wheels index already publishes `3.3.0` riscv64 wheels (`cp312`, `cp313`, `cp314`, `cp314t`) built with zero patches.\n\nAn upstream riscv64 pull request, `#1129` by `@threexc` (opened 2026-12-18 on behalf of RISE), is already open and awaiting maintainer review. Opening a second RISE pull request now would only add noise. This plan recommends parking the contribution and coordinating with `@threexc` on `#1129` (including the option to align with `.github/workflows/release.yml`'s existing `ubuntu-latest` cross-compilation topology used by `ppc64le` and `s390x`, which avoids requiring maintainers to install the third-party RISE runner GitHub App).",
+    "tracking_issue_description_digest": "b7405dc373f134007d24b894a86b97c8419ff07d2057e442076245c7ccca151c"
+  },
+  "digests": {
+    "artifact": "sha256:9bf2643eae635047d6929e52f83d91265d361e6665dc4cec380c78f1b6829d8d"
+  },
+  "evidence_id": "plan-python-pendulum--pendulum--684-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking: RISE contributor `@threexc` already opened upstream PR `#1129` on 2026-12-18 to add riscv64 wheel builds to `.github/workflows/release.yml` (no maintainer review yet). Opening a second RISE PR now would only add noise. Coordinate on `#1129` (including considering `ubuntu-latest` cross-compilation matching `ppc64le`/`s390x` via `PyO3/maturin-action` v1.51.0 to avoid requiring the RISE runner GitHub App), or restart via refresh if `#1129` is closed or abandoned."
+}

@@ -1,0 +1,744 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "redis--hiredis-py/213",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "tracebit-com/tracebit-community-action",
+              "sha": "b149c6c24dbd25df59fe3c81419a96757a06a2e8",
+              "version": "v1.4.0"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "       - name: Build wheels\n         if: matrix.os != 'windows-11-arm'\n         uses: pypa/cibuildwheel@v4.2.1\n         env:\n           # configure cibuildwheel to build native archs ('auto'), and some\n           # emulated ones\n           CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x",
+          "origin": "hand_written",
+          "path": ".github/workflows/REUSABLE-wheeler.yaml",
+          "proposed_change": "--- a/.github/workflows/REUSABLE-wheeler.yaml\n+++ b/.github/workflows/REUSABLE-wheeler.yaml\n@@ -43,7 +43,7 @@ jobs:\n          env:\n            # configure cibuildwheel to build native archs ('auto'), and some\n            # emulated ones\n-           CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x\n+           CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x riscv64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.2.1",
+            "docker/setup-qemu-action@v3",
+            "actions/setup-python@v6"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "./.github/workflows/REUSABLE-wheeler.yaml"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheelbuild-labeled.yaml",
+          "runners": [],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "./.github/workflows/REUSABLE-wheeler.yaml"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi-publish.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: publish to PyPI with Trusted Publishing from a top-level job (#271)",
+          "ci: enable Tracebit canary credentials in GitHub workflows (#266)",
+          "Build wheels for Python 3.15 (#255)",
+          "Add support for building and releasing hiredis-py on Windows ARM64 (#225)",
+          "Run integration tests on Windows ARM64 for Python 3.11 and 3.14 (#226)"
+        ],
+        "observations": "Pull requests are squash-merged into `master` with `(#N)` appended to the commit subject. Titles are concise imperative summaries without a trailing period; recent workflow commits use either a lowercase `ci:` prefix (`#266`, `#271`) or an imperative capitalized sentence (`#225`, `#255`). No DCO/CLA or `Signed-off-by:` trailer is required (only 5/120 commits include one, mostly Dependabot). Commit bodies are optional (59/120 include one) and wrapped around 72 columns when present.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "f9b2d23dee78935260e8829f62a1065997b1c4a0..49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc"
+        },
+        "sources": [
+          {
+            "finding": "Measured 120 non-merge commits on `master` (`f9b2d23dee78935260e8829f62a1065997b1c4a0..49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc`): median title length 38 chars, p90 60 chars, max 80 chars; 0/120 end with a period; 98/120 start uppercase; 5/120 have `Signed-off-by:`; recent CI commits use `ci:` prefix or imperative capitalized sentences.",
+            "url": "https://github.com/redis/hiredis-py/commits/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc"
+          }
+        ],
+        "title_lengths": {
+          "max": 80,
+          "median": 38,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "redis/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain no `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory; `README.md` only documents local build/test commands.",
+            "url": "https://github.com/redis/hiredis-py/tree/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "redis/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `assets/`, `dependabot.yml`, `release-drafter-config.yml`, and `workflows/`; no pull request template exists in the repository or in `redis/.github` (404).",
+            "url": "https://github.com/redis/hiredis-py/tree/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the change minimal in `.github/workflows/REUSABLE-wheeler.yaml` without unrelated workflow rewrites.",
+          "Verify wheel generation via `wheelbuild-labeled.yaml` (`test-wheels` label) so all manylinux and musllinux `riscv64` wheels are built and uploaded cleanly.",
+          "Do not edit `CHANGELOG.md` (release notes are generated via `release-drafter` on GitHub Releases)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/REUSABLE-wheeler.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep wheel-builder changes minimal and focused on `.github/workflows/REUSABLE-wheeler.yaml`, preserve existing `tracebit-com/tracebit-community-action` and OIDC publish structure, and validate wheel production via the `test-wheels` label (`wheelbuild-labeled.yaml`) plus verification of the built wheels.",
+                "login": "uglide",
+                "review_urls": [
+                  "https://github.com/redis/hiredis-py/pull/225#pullrequestreview-4242028944",
+                  "https://github.com/redis/hiredis-py/pull/255#pullrequestreview-5536121403",
+                  "https://github.com/redis/hiredis-py/pull/271#pullrequestreview-6392880507"
+                ],
+                "role": "Primary maintainer and release owner"
+              },
+              {
+                "expectations": "Keep `REUSABLE-wheeler.yaml` cleanly callable by both `wheelbuild-labeled.yaml` and `pypi-publish.yaml`.",
+                "login": "ofekshenawa",
+                "review_urls": [
+                  "https://github.com/redis/hiredis-py/pull/179#pullrequestreview-1785418737"
+                ],
+                "role": "Past reviewer of wheel-builder workflow"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow .github/workflows/REUSABLE-wheeler.yaml",
+          "PR reviews on #271, #266, #255, #225, #179"
+        ],
+        "sources": [
+          {
+            "finding": "`@uglide` reviewed and approved changes to `.github/workflows/REUSABLE-wheeler.yaml` after running `wheelbuild-labeled.yaml` via the `test-wheels` label.",
+            "url": "https://github.com/redis/hiredis-py/pull/271#pullrequestreview-6392880507"
+          },
+          {
+            "finding": "`@uglide` approved adding Windows ARM64 wheels in `.github/workflows/REUSABLE-wheeler.yaml` and asked the contributor to verify the preview wheel on the target architecture.",
+            "url": "https://github.com/redis/hiredis-py/pull/225#pullrequestreview-4242028944"
+          },
+          {
+            "finding": "`@ofekshenawa` reviewed and approved the initial `.github/workflows/REUSABLE-wheeler.yaml` workflow.",
+            "url": "https://github.com/redis/hiredis-py/pull/179#pullrequestreview-1785418737"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "redis--hiredis-py/213",
+    "dependency_graph": {
+      "assessment": "`hiredis` has zero runtime dependencies and 13 direct reverse dependents in PackageGraph (including `redis`, `litellm`, `matrix-synapse`, and `open-webui`), with no `riscv64` wheels in `3.5.0`. PackageGraph matches `setup.py` on runtime dependencies (none); the only version delta is `requiresPython`, which was `>=3.9` in `3.5.0` and was bumped to `>=3.10` on `master` in PR `#267`. Build dependencies (`setuptools`, `wheel`) are not modeled as runtime edges in PackageGraph and were audited directly against PyPI (`py3-none-any.whl`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/hiredis",
+      "query": {
+        "direct_dependencies": "SELECT ?dep ?p ?ver WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/hiredis/3.5.0> ?p ?dep . FILTER(CONTAINS(LCASE(STR(?p)), \"depend\") || CONTAINS(LCASE(STR(?p)), \"require\")) OPTIONAL { ?dep <http://www.w3.org/2000/01/rdf-schema#label> ?ver } } LIMIT 50",
+        "release_3_5_0_architectures": "SELECT DISTINCT ?arch ?tag WHERE { ?f <https://purl.org/packagegraph/ontology/core#builtFromSource> <https://packagegraph.github.io/d/pkg/pypi/index/any/hiredis/3.5.0> . ?f <https://purl.org/packagegraph/ontology/core#targetArchitecture> ?arch . OPTIONAL { ?f <https://purl.org/packagegraph/ontology/core#targetPlatformTag> ?tag } } ORDER BY ?arch ?tag LIMIT 100",
+        "reverse_dependencies": "SELECT DISTINCT ?rev ?label WHERE { ?rev ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/hiredis> . FILTER(CONTAINS(LCASE(STR(?p)), \"depend\")) OPTIONAL { ?rev <http://www.w3.org/2000/01/rdf-schema#label> ?label } } ORDER BY ?rev LIMIT 50"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "predicate": "https://purl.org/packagegraph/ontology/pypi#requiresPython",
+            "value": ">=3.9"
+          }
+        ],
+        "release_3_5_0_architectures": [
+          "aarch64 (manylinux2014/manylinux_2_17/manylinux_2_28, musllinux_1_2, macosx_11_0_arm64, macosx_10_15_universal2, win_arm64)",
+          "i686 (win32)",
+          "ppc64le (manylinux2014/manylinux_2_17/manylinux_2_28, musllinux_1_2)",
+          "s390x (manylinux2014/manylinux_2_17/manylinux_2_28, musllinux_1_2)",
+          "x86_64 (manylinux2014/manylinux_2_17/manylinux_2_28, musllinux_1_2, macosx_10_15_x86_64, macosx_10_15_universal2, win_amd64)"
+        ],
+        "reverse_dependencies_count": 13,
+        "reverse_dependencies_named": [
+          "aioredis/2.0.1",
+          "cashews/7.6.0",
+          "django-q2/1.11.1",
+          "feast/0.69.0",
+          "litellm/1.114.2",
+          "matrix-synapse/1.167.1",
+          "open-webui/0.14.3",
+          "redis/8.2.1",
+          "redis-om/1.2.0",
+          "redis-py-cluster/2.1.3",
+          "remoulade/8.1.6",
+          "tensorizer/2.12.1",
+          "weblate/2026.12.2"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`redis/hiredis-py` is a Python C extension wrapping the vendored `hiredis` C99 protocol parser (`hiredis` on PyPI).",
+      "PyPI 3.5.0 ships Linux wheels for `x86_64`, `aarch64`, `ppc64le`, and `s390x` but not `riscv64`; RISE hosts `riscv64` wheels up to 3.4.2.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/REUSABLE-wheeler.yaml`.",
+      "The existing `ubuntu-latest` QEMU + `pypa/cibuildwheel@v4.2.1` job builds and uploads all Linux wheels with zero external index dependencies."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Igor Malinovskiy (`@uglide`)",
+        "role": "Primary active maintainer, reviewer, and release owner for `redis/hiredis-py` (authored v3.4.0-v3.4.2 releases and recent CI updates `#226`, `#266`, `#267`; approved `#225`, `#255`, `#271`).",
+        "sources": [
+          "https://github.com/redis/hiredis-py/pull/225#pullrequestreview-4242028944",
+          "https://github.com/redis/hiredis-py/pull/255#pullrequestreview-5536121403",
+          "https://github.com/redis/hiredis-py/pull/271#pullrequestreview-6392880507",
+          "https://github.com/redis/hiredis-py/releases/tag/v3.4.2"
+        ]
+      },
+      {
+        "name": "Petya Slavova (`@petyaslavova`)",
+        "role": "Redis contributor and CI/release workflow author (authored OIDC PyPI Trusted Publishing PR `#271`).",
+        "sources": [
+          "https://github.com/redis/hiredis-py/pull/271"
+        ]
+      },
+      {
+        "name": "Ofek Shenawa (`@ofekshenawa`)",
+        "role": "Reviewer of the wheel-building workflow setup (`#179`).",
+        "sources": [
+          "https://github.com/redis/hiredis-py/pull/179#pullrequestreview-1785418737"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local build and test use `python setup.py build_ext --inplace` followed by `python -m pytest` (with `git submodule update --init --recursive` for `vendor/hiredis`). CI runs `.github/workflows/integration.yaml` across `ubuntu-latest`, `windows-latest`, `macos-latest`, and `windows-11-arm` (Python 3.10-3.15, PyPy 3.10-3.11), `.github/workflows/freebsd.yaml` in a FreeBSD VM, and `.github/workflows/REUSABLE-wheeler.yaml` (via `wheelbuild-labeled.yaml` and `pypi-publish.yaml`) using `pypa/cibuildwheel@v4.2.1` to produce wheels and `python3 setup.py sdist` for the source distribution.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `3.5.0` publishes wheels for `x86_64`, `aarch64`, `ppc64le`, `s390x` (manylinux and musllinux), Windows (`win32`, `win_amd64`, `win_arm64`), and macOS (`x86_64`, `arm64`, `universal2`), plus sdist, with zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "hiredis",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/hiredis/"
+        },
+        {
+          "evidence": "GitHub Releases (`v3.5.0`, `v3.4.2`, etc.) publish release notes and source archives only; binary wheels are published to PyPI.",
+          "kind": "github_release",
+          "name": "redis/hiredis-py",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/redis/hiredis-py/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `3.4.1` and `3.4.2` (`cp312`, `cp313`, `cp314`, `cp314t`), built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (hiredis)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/hiredis/"
+        },
+        {
+          "evidence": "Alpine Linux `edge/community/riscv64` ships `py3-hiredis` `3.5.0-r0` built from `redis/hiredis-py`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-hiredis",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-hiredis"
+        }
+      ],
+      "riscv64_toolchain": "Portable C99 (`-std=c99` and `-Wl,-Bsymbolic` on Linux) with GCC in `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` (selected automatically by `pypa/cibuildwheel@v4.2.1` under `docker/setup-qemu-action@v3` with `platforms: all`). Neither `src/*.c` nor `vendor/hiredis/` (v1.5.0) contains architecture-specific assembly or preprocessor gates. Pure-Python `setuptools` and `wheel` resolve directly from public PyPI."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/REUSABLE-wheeler.yaml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the 1-line change to `.github/workflows/REUSABLE-wheeler.yaml` on the development branch.",
+        "Trigger `.github/workflows/wheelbuild-labeled.yaml` (via the `test-wheels` label on the development PR) and verify `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels are built and uploaded.",
+        "Verify the built `riscv64` wheel imports `hiredis` and passes `pytest` in a `linux/riscv64` container before nominating for upstream submission."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/REUSABLE-wheeler.yaml` defines `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x` on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1`. Appending `riscv64` to `CIBW_ARCHS_LINUX` builds both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+          "paths": [
+            ".github/workflows/REUSABLE-wheeler.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/integration.yaml` runs only on `ubuntu-latest` (x86_64), `windows-latest`, `macos-latest`, and `windows-11-arm`, and does not test Linux `aarch64`, `ppc64le`, or `s390x`. `REUSABLE-wheeler.yaml` sets no `CIBW_TEST_COMMAND`. Following the project's Linux architecture precedent, no test workflow file requires modification.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/pypi-publish.yaml` calls `REUSABLE-wheeler.yaml`, downloads all artifacts with `merge-multiple: true`, and publishes `./dist` to PyPI via OIDC Trusted Publishing (`pypa/gh-action-pypi-publish`). `.github/workflows/wheelbuild-labeled.yaml` likewise delegates directly to `REUSABLE-wheeler.yaml`. Neither caller requires changes because `riscv64` wheels are uploaded inside the existing `ubuntu-latest-wheels` artifact.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `setup.cfg`, and `MANIFEST.in` contain no architecture lists, platform filters, or `cibuildwheel` tables (there is no `pyproject.toml`). Packaging metadata requires no changes for `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` has no supported-architecture matrix, and `CHANGELOG.md` has been superseded by GitHub Releases (`release-drafter`) since `v2.2.1`. No documentation files require modification.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All C sources in `src/` (`hiredis.c`, `pack.c`, `reader.c` and headers) and the vendored `vendor/hiredis` v1.5.0 C99 library are architecture-independent with no assembly, intrinsics, or CPU-specific `#if` guards, as confirmed by source inspection, Alpine Linux `py3-hiredis` `3.5.0-r0` on `riscv64`, and RISE `3.4.2` `riscv64` wheel builds.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/REUSABLE-wheeler.yaml` is a minimal, bounded `configuration_integration` change that gives `riscv64` exact parity with the project's existing emulated Linux architectures (`aarch64`, `ppc64le`, `s390x`).\n\nKey verified facts supporting `develop`:\n- **Release coverage:** PyPI `3.5.0` publishes `manylinux` and `musllinux` wheels for `x86_64`, `aarch64`, `ppc64le`, and `s390x`, plus Windows and macOS wheels, with `riscv64` absent. Downstream RISE (`pypi.riseproject.dev`) hosts `3.4.1`/`3.4.2` `riscv64` wheels, and Alpine Linux builds `py3-hiredis` `3.5.0-r0` on `riscv64`, proving the C99 codebase builds cleanly on `riscv64`.\n- **Topology and precedent:** `REUSABLE-wheeler.yaml` uses a shared-host QEMU topology on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1` (`CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`). Following the nearest precedent (`aarch64`, `ppc64le`, `s390x`), `riscv64` joins `CIBW_ARCHS_LINUX` in the same job on the GitHub-hosted `ubuntu-latest` runner; no custom `ubuntu-24.04-riscv` runner or GitHub App installation is needed, and `integration.yaml` is left untouched because Linux `aarch64`, `ppc64le`, and `s390x` are not tested there.\n- **Dependencies and release graph:** `hiredis` has zero runtime dependencies and builds with pure-Python `setuptools` and `wheel` from public PyPI, so `pypi.riseproject.dev` is not needed. Built `riscv64` wheels land in `./wheelhouse/*.whl`, are uploaded in the existing `ubuntu-latest-wheels` artifact, and are automatically downloaded (`merge-multiple: true`) and published by `.github/workflows/pypi-publish.yaml` on release tags.\n- **CI duration and risks:** Run `50071043521` completed `Build wheels on ubuntu-latest` in 74 minutes for 4 Linux architectures. Adding `riscv64` adds roughly 20-25 minutes, staying well below GitHub Actions' 360-minute limit. There are no fork guards; applying the `test-wheels` label on the development PR exercises `wheelbuild-labeled.yaml` -> `REUSABLE-wheeler.yaml` directly.",
+      "required_changes": [
+        "Append `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/REUSABLE-wheeler.yaml` (`auto aarch64 ppc64le s390x riscv64`)."
+      ],
+      "why": [
+        "PyPI `3.5.0` ships Linux wheels for `x86_64`, `aarch64`, `ppc64le`, and `s390x` but omits `riscv64`.",
+        "`.github/workflows/REUSABLE-wheeler.yaml` already uses `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1` on `ubuntu-latest`, so adding `riscv64` to `CIBW_ARCHS_LINUX` is a 1-line change.",
+        "All build dependencies (`setuptools`, `wheel`) are pure-Python wheels on public PyPI, requiring no extra index or third-party runners.",
+        "No prior upstream `riscv64` issue or PR exists, and maintainers have welcomed minimal wheel-architecture PRs (`#98`, `#225`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web indices for project blogs or blog announcements discussing hiredis-py platform support or riscv64."
+        },
+        "findings": "`redis/hiredis-py` does not maintain a project blog; release notes and announcements are published via GitHub Releases. Web searches found no blog posts discussing `hiredis-py` `riscv64` support.",
+        "justification": "Verified via repository files, GitHub Releases, and web search that `redis/hiredis-py` has no project blog and publishes release notes solely on GitHub Releases.",
+        "queries": [
+          "web_search: '\"hiredis-py\" riscv64 OR risc-v'",
+          "web_search: '\"redis/hiredis-py\" mailing list OR forum OR blog OR documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "Project release announcements are published exclusively as GitHub Releases (`v3.5.0`, `v3.4.2`, etc.) rather than on a project blog.",
+            "url": "https://github.com/redis/hiredis-py/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 6 active/configured workflow files in .github/workflows/, git history of REUSABLE-wheeler.yaml back to 2022, recent CI runs for integration.yaml and wheelbuild-labeled.yaml, and per-job timings of run 50071043521."
+        },
+        "findings": "The project's Linux wheel builds follow a shared-host QEMU topology in `.github/workflows/REUSABLE-wheeler.yaml`: a single `ubuntu-latest` job installs QEMU (`docker/setup-qemu-action@v3` with `platforms: all`) and runs `pypa/cibuildwheel@v4.2.1` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`.\n\nNo tests are executed inside `cibuildwheel` (no `CIBW_TEST_COMMAND`), and `integration.yaml` does not run on Linux `aarch64`, `ppc64le`, or `s390x`. In run `50071043521`, the `ubuntu-latest` wheel job took 74 minutes for 4 Linux architectures; adding `riscv64` is expected to add roughly 20-25 minutes, staying well under the 360-minute GitHub Actions job limit. There are no repository-name fork guards in any workflow; `wheelbuild-labeled.yaml` runs `REUSABLE-wheeler.yaml` on PRs when the `test-wheels` label is applied.",
+        "queries": [
+          "git -C fork log --follow -n 20 -- .github/workflows/REUSABLE-wheeler.yaml",
+          "Read all files under fork/.github/workflows/ and fork/.github/",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on redis/hiredis-py including run 50071043521"
+        ],
+        "sources": [
+          {
+            "finding": "Shared-host QEMU topology: `build_wheels` runs on `ubuntu-latest` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`. Uploads `./wheelhouse/*.whl` as `${{matrix.os}}-wheels`. No fork guards; Tracebit step is gated on `secrets.SECURITY_API_TOKEN != ''` so forks skip it cleanly.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/.github/workflows/REUSABLE-wheeler.yaml"
+          },
+          {
+            "finding": "Most recent `wheelbuild-labeled.yaml` run on PR `#271` (2026-12-17) succeeded across all 5 jobs. `wheelbuilder / Build wheels on ubuntu-latest` took 74 minutes (14:04:42Z to 15:18:42Z) for x86_64, aarch64, ppc64le, and s390x across manylinux and musllinux.",
+            "url": "https://github.com/redis/hiredis-py/actions/runs/50071043521"
+          },
+          {
+            "finding": "Triggered on `v[0-9]+.[0-9]+.[0-9]+` tags and `workflow_dispatch`; calls `REUSABLE-wheeler.yaml` and publishes all artifacts downloaded via `actions/download-artifact@v6` (`merge-multiple: true`) using `pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086` (`v1.14.3`). Note: GitHub API reports `pypi-publish.yaml` state as `disabled_manually` (updated 2026-12-15).",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/.github/workflows/pypi-publish.yaml"
+          },
+          {
+            "finding": "Triggered on `pull_request: types: [labeled]` when `github.event.label.name == 'test-wheels'`; calls `REUSABLE-wheeler.yaml` with no fork guard.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/.github/workflows/wheelbuild-labeled.yaml"
+          },
+          {
+            "finding": "Runs tests on `ubuntu-latest` (x86_64), `windows-latest`, `macos-latest`, and `windows-11-arm` across Python 3.10-3.15 and PyPy 3.10-3.11. Does not test Linux `aarch64`, `ppc64le`, or `s390x`. Latest `master` run (`50071732326`) passed.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/.github/workflows/integration.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and packaging file in the repository checkout and checked for organization-level docs in redis/.github (404 Not Found)."
+        },
+        "findings": "The repository has no `docs/` directory, no `CONTRIBUTING.md`, no `PULL_REQUEST_TEMPLATE.md`, and no `CODEOWNERS` file; `redis/.github` also does not exist (HTTP 404). `README.md` covers installation, local build/test commands, and Python 3.10+ requirements without listing supported CPU architectures. `CHANGELOG.md` notes that release notes are generated automatically via GitHub Releases (`release-drafter`) since `v2.2.1`, so no documentation or changelog edits are required for adding `riscv64` wheel builds.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, PR template, `CODEOWNERS`, or `docs/` directory exists in `redis/hiredis-py` or `redis/.github`.",
+          "`README.md` has no supported-architecture table, and `CHANGELOG.md` is retired in favor of GitHub Releases (`release-drafter`) since `v2.2.1`.",
+          "`setup.py` builds portable C99 sources with `python_requires='>=3.10'` and zero runtime dependencies."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CHANGELOG.md, fork/SECURITY.md, fork/setup.py, fork/setup.cfg, fork/MANIFEST.in, fork/tox.ini, fork/dev_requirements.txt",
+          "Checked fork/ and fork/.github/ for docs/, CONTRIBUTING*, PULL_REQUEST_TEMPLATE*, CODEOWNERS",
+          "github-authenticated get_file_contents on redis/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation via `pip install hiredis`, building from source (`git clone --recurse-submodules`, `python setup.py build_ext --inplace`, `python -m pytest`), and Python 3.10+ requirement. Contains no supported-architecture matrix or platform table.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/README.md"
+          },
+          {
+            "finding": "Explicitly states that since `v2.2.1` the changelog is tracked using GitHub Releases (`release-drafter`), so contributors do not edit `CHANGELOG.md`.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/CHANGELOG.md"
+          },
+          {
+            "finding": "Defines the `hiredis.hiredis` C99 extension compiling `src/*.c` and 7 files from `vendor/hiredis/` (`alloc`, `async`, `hiredis`, `net`, `read`, `sds`, `sockcompat`) with `python_requires='>=3.10'`, zero `install_requires`, and no architecture-specific branches.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the complete projects.yml and project-reports/ directory listing of riseproject-dev/sw-ecosystem at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report for `redis/hiredis-py` exists in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` (`projects.yml` lists only the C library `redis/hiredis` without a report, and `project-reports/` contains no `hiredis` or `hiredis-py` file).",
+        "justification": "Verified by inspecting the full `projects.yml` file and `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` at revision `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `redis/hiredis-py`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='projects.yml')",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports')",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Contains an entry for the C library `redis/hiredis` (line 2380, with no `report` field) and several Redis server/module projects, but no entry for `redis/hiredis-py`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing contains reports for `redis.md`, `redis-operator.md`, `redis_exporter.md`, `redisbloom.md`, `redisearch.md`, `redisjson.md`, and `redistimeseries.md`, with no report for `hiredis` or `hiredis-py`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched repository documentation and web indices for any hiredis-py mailing list or forum channel."
+        },
+        "findings": "No project-specific mailing list or forum exists for `redis/hiredis-py`. All development discussion, issue tracking, and release coordination occur on GitHub Issues and Pull Requests.",
+        "justification": "Verified via `README.md`, `SECURITY.md`, and web searches across Google Groups, Redis forums, and mailing list archives that `hiredis-py` has no mailing list.",
+        "queries": [
+          "web_search: '\"hiredis-py\" site:groups.google.com OR site:lists.redis.io OR site:forum.redis.com OR site:discord.gg'",
+          "Checked fork/README.md and fork/SECURITY.md for mailing list links"
+        ],
+        "sources": [
+          {
+            "finding": "Links only to generic Redis community portals (`https://redis.com/community/`) and GitHub Issues; no project mailing list is listed.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/README.md"
+          },
+          {
+            "finding": "Lists only `security@redis.com` for vulnerability disclosure; no developer mailing list exists.",
+            "url": "https://github.com/redis/hiredis-py/blob/49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc/SECURITY.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all review verdicts, comments, and merge activity across recent workflow, release, and architecture-support PRs (#98, #179, #215, #225, #226, #255, #266, #271)."
+        },
+        "findings": "Igor Malinovskiy (`@uglide`) is the primary active maintainer and release owner for `redis/hiredis-py`, having reviewed and merged recent workflow and architecture PRs (`#225`, `#255`, `#271`) and authored recent releases (`v3.4.0`-`v3.4.2`) and CI updates (`#226`, `#266`, `#267`). Petya Slavova (`@petyaslavova`) recently authored the OIDC PyPI publishing refactor (`#271`).\n\nMaintainer expectations observed in reviews:\n- Keep wheel-building changes focused on `.github/workflows/REUSABLE-wheeler.yaml` (`#225`).\n- Validate wheel builds on PRs using the `test-wheels` label (`wheelbuild-labeled.yaml`, as done on `#271`).\n- No objection to emulated architectures or new wheel platforms; Linux non-x86 architectures (`aarch64`, `ppc64le`, `s390x`) are built via QEMU in `REUSABLE-wheeler.yaml` without separate `integration.yaml` jobs.",
+        "highlights": [
+          "Igor Malinovskiy (`@uglide`) is the primary active maintainer and reviewer of `.github/workflows/REUSABLE-wheeler.yaml` (`#225`, `#255`, `#271`).",
+          "Maintainers accept minimal wheel-builder PRs (`#225`) and validate them via the `test-wheels` label (`wheelbuild-labeled.yaml`).",
+          "Linux non-x86 architectures (`aarch64`, `ppc64le`, `s390x`) are built under QEMU in `REUSABLE-wheeler.yaml` without `integration.yaml` jobs."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_review_comments) on #271, #266, #255, #226, #225, #215, #179, #98",
+          "git -C fork log -n 30 --format='%H %an %s' and git show --stat on recent workflow commits"
+        ],
+        "sources": [
+          {
+            "finding": "`@uglide` approved Windows ARM64 wheel addition in `REUSABLE-wheeler.yaml` directly, later adding `windows-11-arm` tests himself in `#226` and publishing a `.dev0` preview on PyPI for contributor verification.",
+            "url": "https://github.com/redis/hiredis-py/pull/225#pullrequestreview-4242028944"
+          },
+          {
+            "finding": "`@uglide` reviewed and approved upgrading `pypa/cibuildwheel` to `v4.2.1` for Python 3.15 wheel builds.",
+            "url": "https://github.com/redis/hiredis-py/pull/255#pullrequestreview-5536121403"
+          },
+          {
+            "finding": "`@uglide` triggered the `test-wheels` label (`wheelbuild-labeled.yaml` run `50071043521`) to validate `REUSABLE-wheeler.yaml` before approving and merging `@petyaslavova`'s Trusted Publishing PR `#271`.",
+            "url": "https://github.com/redis/hiredis-py/pull/271#pullrequestreview-6392880507"
+          },
+          {
+            "finding": "`@ofekshenawa` reviewed and approved `@chayim`'s PR `#179` establishing `REUSABLE-wheeler.yaml` and `wheelbuild-labeled.yaml`.",
+            "url": "https://github.com/redis/hiredis-py/pull/179#pullrequestreview-1785418737"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 3.5.0, GitHub Releases, the RISE Python wheels index, Alpine Linux riscv64 package, and all build/test dependencies on public PyPI and pypi.riseproject.dev."
+        },
+        "findings": "`hiredis` is released to PyPI directly from `redis/hiredis-py` via `.github/workflows/pypi-publish.yaml` (no separate release repository). PyPI `3.5.0` ships wheels for Linux `x86_64`, `aarch64`, `ppc64le`, and `s390x` (both manylinux and musllinux), Windows (`win32`, `win_amd64`, `win_arm64`), and macOS (`x86_64`, `arm64`, `universal2`), with `riscv64` absent.\n\nDependency audit for `linux/riscv64`:\n- Build dependencies (`setuptools`, `wheel`): pure-Python `py3-none-any` wheels on public PyPI.\n- Runtime dependencies: none.\n- Test dependencies (`pytest`): pure-Python `py3-none-any` wheel on public PyPI. (`memray==1.20.0` in `dev_requirements.txt` is only used by `integration.yaml`, which is not modified.)\n- Therefore, no `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` or `PIP_PREFER_BINARY=true` configuration is needed.",
+        "queries": [
+          "fetch_content(raw) https://pypi.org/pypi/hiredis/3.5.0/json",
+          "fetch_content(raw) https://pypi.riseproject.dev/simple/hiredis/",
+          "fetch_content(raw) https://pypi.org/pypi/setuptools/75.8.0/json, wheel/0.45.1/json, pytest/8.3.5/json, memray/1.20.0/json, pytest-memray/1.7.0/json",
+          "fetch_content(raw) https://pypi.riseproject.dev/simple/memray/ and pytest-memray/",
+          "github-authenticated list_releases on redis/hiredis-py",
+          "web_search: '\"hiredis-py\" riscv64 OR risc-v' (Alpine Linux py3-hiredis)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `3.5.0` links `https://github.com/redis/hiredis-py` and ships sdist plus wheels for `x86_64`, `aarch64`, `ppc64le`, `s390x` (manylinux2014/manylinux_2_17/manylinux_2_28 and musllinux_1_2), `win32`, `win_amd64`, `win_arm64`, and macOS (`x86_64`, `arm64`, `universal2`). Zero `riscv64` wheels are published.",
+            "url": "https://pypi.org/pypi/hiredis/3.5.0/json"
+          },
+          {
+            "finding": "RISE index publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `hiredis` `3.4.1` and `3.4.2` (`cp312`, `cp313`, `cp314`, `cp314t`), not `3.5.0`.",
+            "url": "https://pypi.riseproject.dev/simple/hiredis/"
+          },
+          {
+            "finding": "Alpine Linux `edge/community/riscv64` already builds and ships `py3-hiredis` `3.5.0-r0`, confirming `hiredis` 3.5.0 compiles cleanly on `musl`/`riscv64`.",
+            "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-hiredis"
+          },
+          {
+            "finding": "Build dependency `setuptools` publishes pure-Python `py3-none-any.whl` on public PyPI (likewise `wheel` `0.45.1` and `pytest` `8.3.5`).",
+            "url": "https://pypi.org/pypi/setuptools/75.8.0/json"
+          },
+          {
+            "finding": "`memray==1.20.0` (used only in `integration.yaml` via `dev_requirements.txt`, not in wheel builds) has no `riscv64` wheel on public PyPI; RISE hosts `cp312`-`cp314t` `manylinux_2_39_riscv64` wheels. Because wheel builds do not install `dev_requirements.txt`, `pypi.riseproject.dev` is not needed.",
+            "url": "https://pypi.riseproject.dev/simple/memray/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all 4 history conversation items, and verified zero comments on riseproject-dev/porting-agent#213."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#213` (generation 0, revision 0; no earlier plans or worker attempts in history) directs planning for `redis/hiredis-py` (`hiredis`). The owner notes the shared-host QEMU topology in `.github/workflows/REUSABLE-wheeler.yaml`, confirms no prior upstream `riscv64` issue or PR was found, and points to the working downstream RISE recipe in `riseproject-dev/python-wheels`. No follow-up comments exist on the tracking issue.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json (generation 0, revision 0)",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#213"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) requested upstreaming `riscv64` support for `redis/hiredis-py` (`hiredis`, rank 73). Notes that RISE hosts `riscv64` wheels up to 3.4.2, `REUSABLE-wheeler.yaml` uses shared-host QEMU with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`, and all build/runtime/test dependencies are available on pypi.org without `pypi.riseproject.dev`. No comments exist on the tracking issue.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/213"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `hiredis` `riscv64` wheels with `cibuildwheel` and tests them with `pytest` (skipping `pytest-memray`, which lacks public PyPI `riscv64` wheels). Its only downstream patch bundles `vendor/hiredis/COPYING` as `LICENSE.hiredis` alongside `LICENSE`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hiredis.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 97 issues (open and closed) in redis/hiredis-py via paginated list_issues plus full-text search for riscv/riscv64/rv64, and read architecture-support issues #102 and #231 in full."
+        },
+        "findings": "Across the entire 97-issue corpus of `redis/hiredis-py` (open and closed), there are no issues mentioning `riscv`, `riscv64`, `rv64`, or `RVV`.\n\nPrior architecture-support issues (`#102` for Linux `aarch64` and `#231` for Windows ARM64) show maintainers are receptive to community pull requests that add wheel builds for additional architectures, and ship new wheels in the next tagged release rather than modifying existing PyPI releases.",
+        "queries": [
+          "github-authenticated search_issues(owner=redis, repo=hiredis-py, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated list_issues(owner=redis, repo=hiredis-py, perPage=100) paginated across all 97 issues (open and closed)",
+          "github-authenticated issue_read(get_comments) on #102 and #231"
+        ],
+        "sources": [
+          {
+            "finding": "Full enumeration of all 97 issues in `redis/hiredis-py` returned zero issues mentioning `riscv`, `riscv64`, `rv64`, or `RVV`.",
+            "url": "https://github.com/redis/hiredis-py/issues"
+          },
+          {
+            "finding": "Linux `aarch64` wheel request (`#102`): collaborator `@ifduyue` welcomed a PR and noted new architecture wheels are shipped on a new release tag rather than backfilled onto an existing tag (`v2.0.0` delivered `aarch64` wheels).",
+            "url": "https://github.com/redis/hiredis-py/issues/102"
+          },
+          {
+            "finding": "Windows ARM64 wheel request (`#231`): resolved via PR `#225` and verified on PyPI starting with `3.4.0.dev0` and `3.4.0`.",
+            "url": "https://github.com/redis/hiredis-py/issues/231"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 175 pull requests (open, closed, merged, unmerged) in redis/hiredis-py via paginated list_pull_requests plus full-text PR search for riscv/riscv64/rv64, and read the full metadata and reviews of 8 wheel/CI/architecture PRs."
+        },
+        "findings": "Across all 175 pull requests in `redis/hiredis-py`, there are no open, merged, or closed PRs for `riscv64`.\n\nRecent CI and wheel PRs establish a clear pattern:\n- PR `#255` upgraded `pypa/cibuildwheel` to `v4.2.1` (which supports `riscv64` out of the box).\n- PR `#225` added a new wheel architecture (Windows ARM64) in `.github/workflows/REUSABLE-wheeler.yaml` alone.\n- PR `#271` decoupled `REUSABLE-wheeler.yaml` (wheel/sdist build only) from `pypi-publish.yaml` (OIDC publish of all downloaded artifacts).",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=redis, repo=hiredis-py, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated list_pull_requests(owner=redis, repo=hiredis-py, state='all', perPage=100) paginated across all 175 pull requests",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments, get_review_comments) on #271, #266, #255, #226, #225, #215, #179, #98"
+        ],
+        "sources": [
+          {
+            "finding": "Full enumeration of all 175 pull requests in `redis/hiredis-py` returned zero PRs mentioning `riscv`, `riscv64`, `rv64`, or `RVV`.",
+            "url": "https://github.com/redis/hiredis-py/pulls"
+          },
+          {
+            "finding": "Merged PR `#271` by `@petyaslavova` (approved by `@uglide`) moved PyPI publishing to a top-level OIDC Trusted Publishing job in `pypi-publish.yaml` that downloads all artifacts from `REUSABLE-wheeler.yaml` with `merge-multiple: true`.",
+            "url": "https://github.com/redis/hiredis-py/pull/271"
+          },
+          {
+            "finding": "Merged PR `#255` by `@shaanmajid` (approved by `@uglide`) bumped `pypa/cibuildwheel` to `v4.2.1` to build Python 3.15 wheels, already placing the workflow on a `cibuildwheel` version with native `riscv64` support.",
+            "url": "https://github.com/redis/hiredis-py/pull/255"
+          },
+          {
+            "finding": "Merged PR `#225` by `@MugundanMCW` (approved by `@uglide`) added Windows ARM64 wheel builds by editing only `.github/workflows/REUSABLE-wheeler.yaml`.",
+            "url": "https://github.com/redis/hiredis-py/pull/225"
+          },
+          {
+            "finding": "Follow-up PR `#226` by `@uglide` added `windows-11-arm` to `integration.yaml` because GitHub hosts native `windows-11-arm` runners; no Linux non-x86 architectures (`aarch64`, `ppc64le`, `s390x`) were added to `integration.yaml`.",
+            "url": "https://github.com/redis/hiredis-py/pull/226"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked setup.py, README.md, PyPI metadata, and redis.io search results for any standalone hiredis-py website."
+        },
+        "findings": "`hiredis-py` has no dedicated project website outside its GitHub repository (`https://github.com/redis/hiredis-py`) and PyPI page (`https://pypi.org/project/hiredis/`). `redis.io` documents `redis-py` and the C `hiredis` library separately.",
+        "justification": "Verified via `setup.py`, `README.md`, PyPI metadata, and `site:redis.io` web search that `hiredis-py` uses its GitHub repository as its sole homepage and has no standalone website.",
+        "queries": [
+          "web_search: 'site:redis.io hiredis-py OR hiredis python'",
+          "web_search: '\"redis/hiredis-py\" mailing list OR forum OR blog OR documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI project metadata lists `https://github.com/redis/hiredis-py` as the sole homepage; no separate website exists for `hiredis-py`.",
+            "url": "https://pypi.org/project/hiredis/"
+          },
+          {
+            "finding": "Redis official docs cover `redis-py` and the C `hiredis` library (`https://redis.io/docs/latest/develop/clients/hiredis/`), with no dedicated website for `hiredis-py`.",
+            "url": "https://redis.io/docs/latest/develop/clients/redis-py/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "The upstream project `redis/hiredis-py` publishes the `hiredis` C extension on PyPI (latest release `3.5.0`, current `master` at `3.6.0-dev` requiring Python `>=3.10`). It wraps the vendored portable C99 `redis/hiredis` v1.5.0 protocol parser with no runtime Python dependencies and only pure-Python build dependencies (`setuptools` and `wheel`).\n\nOfficial wheel builds run in `.github/workflows/REUSABLE-wheeler.yaml` (invoked by `pypi-publish.yaml` on version tags and `wheelbuild-labeled.yaml` on PRs labeled `test-wheels`). The Linux wheel job runs on a single shared `ubuntu-latest` host using `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v4.2.1` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`, producing both manylinux and musllinux wheels.\n\nNo prior `riscv64` issues or pull requests exist in `redis/hiredis-py`. Following the project's shared-host QEMU architecture precedent (`aarch64`, `ppc64le`, `s390x`), adding `riscv64` to `CIBW_ARCHS_LINUX` in `.github/workflows/REUSABLE-wheeler.yaml` is a single-line `configuration_integration` change that automatically flows into the existing `ubuntu-latest-wheels` artifact and OIDC PyPI publish job with no extra index or runner changes required.",
+    "tracking_issue_description_digest": "923e05df6e58738d7cf2831a927a98c5641fe61643729303a42bbdbbf21aea87"
+  },
+  "digests": {
+    "artifact": "sha256:22958bc9625029c0f6afcab36e0478620084807ed1ffc365dc7742ebd8c735f3"
+  },
+  "evidence_id": "plan-redis--hiredis-py--213-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a develop (configuration_integration) contribution for redis/hiredis-py: PyPI 3.5.0 ships Linux wheels for x86_64, aarch64, ppc64le, and s390x but omits riscv64, while .github/workflows/REUSABLE-wheeler.yaml already uses docker/setup-qemu-action@v3 (platforms: all) and pypa/cibuildwheel@v4.2.1 on ubuntu-latest with pure-Python build dependencies. Appending riscv64 to CIBW_ARCHS_LINUX in .github/workflows/REUSABLE-wheeler.yaml builds manylinux and musllinux riscv64 wheels and feeds directly into the existing ubuntu-latest-wheels artifact and OIDC PyPI publish job."
+}

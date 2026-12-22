@@ -1,0 +1,631 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "uqfoundation--multiprocess/674",
+  "data": {
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "sync with python 3.16.0a3 (#287)",
+          "add formal support for python 3.15 (#274)",
+          "enforce correct tags for wheels from setup.py (#197)",
+          "Do not 'return' inside a 'finaly' block (#199) (#272)",
+          "travis use noble, 3.15t, 3.14, coverage on 3.10 (#247)"
+        ],
+        "observations": "Most maintainer commits use short lowercase imperative titles without conventional-commit prefixes (e.g. `sync with python 3.16.0a3 (#287)`), while external PRs use either uppercase or lowercase titles and GitHub squash-merge appends `(#NNN)`. Only release tag commits use `tag:`. `Signed-off-by:` is not required for human contributors (19 of 20 occurrences in the sample are from `dependabot[bot]`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "tag:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "fc33e36626..4d5abc14cc (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (`fc33e36626..4d5abc14cc`): median title length 41, p90 50, max 66; 79 lowercase / 20 uppercase; 0 trailing periods; 29 with bodies; 20 with Signed-off-by (19 of which are `dependabot[bot]`).",
+            "url": "https://github.com/uqfoundation/multiprocess/commits/4d5abc14cccf309771d148c8b3d42405b5cca7f3"
+          }
+        ],
+        "title_lengths": {
+          "max": 66,
+          "median": 41,
+          "p90": 50
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "uqfoundation/.github/CONTRIBUTING.md",
+            "summary": "Encourages opening an issue before large or significant PRs, licensing contributions under the project's 3-clause BSD license, adhering to the Code of Conduct, keeping PRs focused, writing tests, writing clear commit messages, and tagging `@mmckerns` when ready for review.",
+            "url": "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Open an issue first to discuss large PRs or significant changes to existing code.",
+          "Follow standards for style and code quality.",
+          "Write tests that confirm the behavior of any new code and run with `python tests/__main__.py`.",
+          "Keep changes focused; split unrelated changes into separate pull requests.",
+          "Write clear commit messages following standard Git conventions (50-char summary, imperative mood).",
+          "Tag project leadership (`@mmckerns`) when ready for review.",
+          "Contributions are licensed under the project's 3-clause BSD license unless a separate CLA is arranged."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "uqfoundation/.github/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Organization-wide `CONTRIBUTING.md` specifies issue reporting, BSD licensing of contributions, Code of Conduct, PR focus, tests, commit messages, and tagging `@mmckerns` for review.",
+            "url": "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "uqfoundation/.github/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Organization-wide PR template exists in `uqfoundation/.github/PULL_REQUEST_TEMPLATE.md` (no repo-local template exists in `uqfoundation/multiprocess`).",
+            "url": "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Added relevant tests that run with `python tests/__main__.py`, and pass.",
+              "Added relevant documentation that builds in sphinx without error.",
+              "Added new features that are documented with examples.",
+              "Artifacts produced with the main branch work as expected under this PR.",
+              "Added \"Fixes #NNN\" in the PR body, referencing the issue (#NNN) it closes.",
+              "Added a comment to issue #NNN, linking back to this PR.",
+              "Added rationale for any breakage of backwards compatibility.",
+              "Requested a review."
+            ],
+            "content": "## Summary\n\n\n## Checklist\n\n<!-- Please delete any checkboxes that do not apply to this PR. -->\n\n**Documentation and Tests**\n- [ ] Added relevant tests that run with `python tests/__main__.py`, and pass.\n- [ ] Added relevant documentation that builds in sphinx without error.\n- [ ] Added new features that are documented with examples.\n- [ ] Artifacts produced with the main branch work as expected under this PR.\n\n**Release Management**\n- [ ] Added \"Fixes #NNN\" in the PR body, referencing the issue (#NNN) it closes.\n- [ ] Added a comment to issue #NNN, linking back to this PR.\n- [ ] Added rationale for any breakage of backwards compatibility.\n- [ ] Requested a review.",
+            "path": "uqfoundation/.github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## Summary",
+              "## Checklist"
+            ],
+            "url": "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Do not propose architecture-specific wheels on Python 3 where pure-Python `py3xx-none-any` wheels already work (`#75`, `#197`).",
+          "Provide clear reproduction steps and passing test results (`#131`, `#140`).",
+          "Duplicate stdlib-derived fixes across all supported version directories and report stdlib bugs upstream to CPython (`#221`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Preserves `py3xx-none-any` pure-Python wheel tags for CPython and minimal manual release steps; does not add platform-specific wheels where pure-Python wheels already work.",
+                "login": "mmckerns",
+                "review_urls": [
+                  "https://github.com/uqfoundation/multiprocess/pull/197#pullrequestreview-3695406082"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "py3.12/multiprocess/*",
+            "reviewers": [
+              {
+                "expectations": "Requires reproduction steps, passing tests across supported Python versions, and duplicating stdlib-derived fixes across all version directories.",
+                "login": "mmckerns",
+                "review_urls": [
+                  "https://github.com/uqfoundation/multiprocess/pull/131#pullrequestreview-1299461579",
+                  "https://github.com/uqfoundation/multiprocess/pull/221"
+                ],
+                "role": "Sole maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "uqfoundation/.github",
+          "uqfoundation/multiprocess PRs #197, #272, #221, #140, #131, #80"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@mmckerns` is the sole reviewer and merger across `setup.py`, `.travis.yml`, and `py3.*/multiprocess/`.",
+            "url": "https://github.com/uqfoundation/multiprocess/pull/197#pullrequestreview-3695406082"
+          },
+          {
+            "finding": "`@mmckerns` reviews test and packaging PRs and asks for reproduction steps and clean test results.",
+            "url": "https://github.com/uqfoundation/multiprocess/pull/131#pullrequestreview-1299461579"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "uqfoundation--multiprocess/674",
+    "dependency_graph": {
+      "assessment": "`multiprocess` has a single pure-Python runtime dependency (`dill>=0.4.1`) and 26 tracked PyPI reverse dependencies including `datasets`, `dash`, `evaluate`, and `pathos`.\n\n- Build dependencies from `pyproject.toml`: `packaging` and `setuptools>=42` (both pure Python on public PyPI; not represented as runtime edges in project-graph).\n- Direct runtime dependency: `dill>=0.4.1` matches both `setup.py` and project-graph (`dill-0.4.1-py3-none-any.whl` is pure Python on public PyPI).\n- Transitive dependencies in project-graph (`gprof2dot`, `objgraph`) are optional extras of `dill` (`extra == \"profile\"` and `extra == \"graph\"`), not required at runtime.\n- No dependency requires the RISE wheel index or native compilation on `linux/riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/multiprocess",
+      "query": {
+        "debian_package": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?s ?p ?o WHERE { <https://packagegraph.github.io/d/src/debian/resolute/multiprocess/0.70.19-1> ?p ?o . BIND(<https://packagegraph.github.io/d/src/debian/resolute/multiprocess/0.70.19-1> AS ?s) } LIMIT 50",
+        "direct_and_transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName ?dep2 ?dep2Name WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/multiprocess/0.70.19> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:packageName ?depName } OPTIONAL { ?depVer core:isVersionOf ?dep ; core:directlyDependsOn ?dep2 . OPTIONAL { ?dep2 core:packageName ?dep2Name } } } LIMIT 50",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName ?revVer WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/multiprocess> . OPTIONAL { ?rev core:packageName ?revName } OPTIONAL { ?rev core:versionString ?revVer } } LIMIT 50"
+      },
+      "result": {
+        "debian_source_package": "https://packagegraph.github.io/d/src/debian/resolute/multiprocess/0.70.19-1",
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/dill"
+        ],
+        "package_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/multiprocess/0.70.19",
+        "pypi_reverse_dependencies_count": 26,
+        "pypi_reverse_dependencies_sample": [
+          "datasets (5.2.0)",
+          "dash (4.5.2)",
+          "pathos (0.3.5)",
+          "evaluate (0.4.6)",
+          "qwen-agent (0.0.34)",
+          "langflow-base (1.14.1)",
+          "bluesky (1.16.0)",
+          "SALib (1.6.0)",
+          "dynesty (3.2.0)",
+          "pykeops (2.3)",
+          "mpire (2.10.2)"
+        ],
+        "transitive_dependencies_optional": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/gprof2dot",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/objgraph"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`uqfoundation/multiprocess` is a pure-Python fork of stdlib `multiprocessing` using `dill` for serialization, with no compiled C extensions on Python 3.",
+      "PyPI release `0.70.19` already publishes pure-Python `py39-none-any` through `py314-none-any` wheels that install and run on `linux/riscv64` out of the box.",
+      "Decision: `park` because CPython on `linux/riscv64` is already covered, the repo has no GitHub Actions, and PyPy has no official `linux/riscv64` binaries.",
+      "Docker verification on `linux/riscv64` (Python 3.12.3) confirmed `pip install multiprocess==0.70.19` downloads pure wheels and passes a `Pool.map` smoke test."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Mike McKerns (`@mmckerns`)",
+        "role": "Creator, sole active maintainer, reviewer, and PyPI release owner of uqfoundation/multiprocess.",
+        "sources": [
+          "https://github.com/uqfoundation/multiprocess/blob/4d5abc14cccf309771d148c8b3d42405b5cca7f3/setup.py",
+          "https://github.com/uqfoundation/multiprocess/pull/197#pullrequestreview-3695406082",
+          "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/CONTRIBUTING.md"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The package uses `setuptools>=42` with `pyproject.toml` (`build-backend = \"setuptools.build_meta\"`, requiring `packaging` and `setuptools>=42`) and `setup.py`. Although `py3.*/Modules/_multiprocess/` contains reference C files copied from CPython stdlib, `setup.py` unconditionally calls `run_setup(False)`, so no C extension is compiled on Python 3; `_multiprocess/__init__.py` executes `from _multiprocessing import *`.\n\n- Build: `python -m pip install .` or `python -m build` (wheels are built and uploaded manually by `@mmckerns` per `#197`).\n- Test: `python -m multiprocess.tests` or per-version `python py3.XX/multiprocess/tests/__main__.py` (configured in `tox.ini` and `.travis.yml`).\n- CI: Travis CI (`.travis.yml`, Ubuntu Noble/Jammy x86_64) tests CPython 3.10 through 3.16t-dev and PyPy 3.10 through 3.12. There are no GitHub Actions build, test, or release workflows.",
+      "build_systems": [
+        "setuptools"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Release 0.70.19 publishes pure-Python CPython wheels `py39-none-any` through `py314-none-any` plus sdist `multiprocess-0.70.19.tar.gz`, which install directly on `linux/riscv64` (verified in Docker). The 9 PyPy wheels (`pp39`, `pp310`, `pp311`) are tagged `manylinux_2_28_x86_64` and `macosx_*` only.",
+          "kind": "pypi",
+          "name": "multiprocess",
+          "riscv64": "published",
+          "url": "https://pypi.org/project/multiprocess/0.70.19/"
+        },
+        {
+          "evidence": "GitHub Release `0.70.19` (published 2026-01-19) mirrors the same pure-Python `py39-none-any` through `py314-none-any` wheels, PyPy wheels, and source archives.",
+          "kind": "github_release",
+          "name": "uqfoundation/multiprocess",
+          "riscv64": "published",
+          "url": "https://github.com/uqfoundation/multiprocess/releases/tag/0.70.19"
+        },
+        {
+          "evidence": "`conda-forge/multiprocess-feedstock` already enables `linux_riscv64: linux_64` in `conda-forge.yml` for version `0.70.19`.",
+          "kind": "distribution_package",
+          "name": "conda-forge/multiprocess",
+          "riscv64": "published",
+          "url": "https://github.com/conda-forge/multiprocess-feedstock/blob/main/conda-forge.yml"
+        },
+        {
+          "evidence": "Debian packages `multiprocess` `0.70.19-1` as `python3-multiprocess` (tracked in project-graph for `amd64` and `arm64`).",
+          "kind": "distribution_package",
+          "name": "debian/python3-multiprocess",
+          "riscv64": "not_applicable",
+          "url": "https://packagegraph.github.io/d/src/debian/resolute/multiprocess/0.70.19-1"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.10 through 3.15 is fully supported on `linux/riscv64` and consumes the pure-Python `py3XX-none-any.whl` wheels directly from public PyPI, along with its sole runtime dependency `dill>=0.4.1` (`dill-0.4.1-py3-none-any.whl`). Verified in `docker run --rm --platform linux/riscv64` using `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (Python 3.12.3): `pip install multiprocess==0.70.19` downloaded `multiprocess-0.70.19-py312-none-any.whl` and `dill-0.4.1-py3-none-any.whl` with zero compilation, and `multiprocess.Pool(2).map(sq, [1, 2, 3, 4])` returned `[1, 4, 9, 16]`. PyPy does not provide official `linux/riscv64` releases or `manylinux_2_39_riscv64` images."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park this contribution with no upstream pull request, as `linux/riscv64` CPython users already install pure-Python wheels from public PyPI.",
+        "Revisit only if upstream introduces compiled C extensions for Python 3 or if PyPy adds official `linux/riscv64` support and `manylinux` images."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`setup.py` unconditionally runs `run_setup(False)` and compiles no C extensions on Python 3; `pyproject.toml` only requires pure-Python `packaging` and `setuptools>=42`. No build changes are needed for `linux/riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "Tests run via `.travis.yml` (Travis CI x86_64) and `tox.ini` (`python -m multiprocess.tests`). There are no GitHub Actions test workflows to extend, and `multiprocess` runs cleanly on `linux/riscv64` CPython.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No release workflow exists in the repository; `@mmckerns` builds and uploads wheels to PyPI manually (`#197`), and all CPython wheels are already `none-any` pure-Python wheels.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "PyPI metadata in `setup.py` and `pyproject.toml` already produces architecture-independent `py3XX-none-any` wheels for CPython, and `conda-forge/multiprocess-feedstock` already enables `linux_riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and ReadTheDocs already state that Python 3 installs require no C compiler and impose no Linux CPU architecture restrictions. No documentation updates are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The C files under `py3.*/Modules/_multiprocess/` are legacy stdlib reference copies that are never compiled on Python 3 (`_multiprocess/__init__.py` re-exports stdlib `_multiprocessing`). No native source changes are needed.",
+          "paths": []
+        }
+      ],
+      "rationale": "There is no actionable upstream `riscv64` porting work to perform on `uqfoundation/multiprocess`.\n\n- **CPython on `linux/riscv64` is already fully covered by public PyPI:** `multiprocess` `0.70.19` publishes pure-Python wheels (`multiprocess-0.70.19-py39-none-any.whl` through `multiprocess-0.70.19-py314-none-any.whl`) and its sole runtime dependency `dill>=0.4.1` publishes `dill-0.4.1-py3-none-any.whl`. In `setup.py`, `run_setup(False)` is called unconditionally so no C extension is compiled on Python 3 (`_multiprocess/__init__.py` simply re-exports stdlib `_multiprocessing`). Local verification in the `linux/riscv64` Ubuntu 24.04 container (Python 3.12.3) confirmed that `pip install multiprocess==0.70.19` downloads the pure wheels directly from PyPI with zero compilation and passes a `Pool.map` smoke test.\n- **PyPy wheels are not actionable for `linux/riscv64`:** The only platform-tagged wheels on PyPI (`pp39`, `pp310`, `pp311` for `manylinux_2_28_x86_64` and macOS) do not contain compiled extensions; they carry `plat_name='manylinux_2_28_x86_64'` via a `setup.py` workaround (`#197`). Moreover, PyPy has no official `linux/riscv64` binary distribution and `manylinux_2_39_riscv64` ships no PyPy interpreters.\n- **No GitHub Actions CI or release workflow exists:** The repository has no `.github/workflows/` files; CI runs on Travis CI (`.travis.yml`, x86_64) and releases are built and uploaded manually by `@mmckerns`. In `#75` (`aarch64`), `@mmckerns` explicitly confirmed that Python 3 pure wheels already suffice for non-x86_64 Linux architectures.\n- **Why `park` rather than `close`:** Because PyPI release `0.70.19` includes 9 non-pure PyPy wheel filenames (`manylinux_2_28_x86_64` and `macosx_*`) alongside the pure CPython wheels (and no `riscv64`-tagged wheel), it does not satisfy the strict `close` condition (riscv64 wheel or pure-Python wheels only), and owner `@luhenry` explicitly requested `park` in `riseproject-dev/porting-agent#674` if nothing remains to do.",
+      "required_changes": [],
+      "why": [
+        "PyPI `0.70.19` already ships pure-Python CPython wheels (`py39-none-any` to `py314-none-any`) that install and run on `linux/riscv64` without compilation.",
+        "The only arch-specific wheels on PyPI are PyPy (`manylinux_2_28_x86_64`), which have no compiled code and no official `linux/riscv64` PyPy runtime.",
+        "The repository has no GitHub Actions workflows (CI is `.travis.yml` and releases are manual), and `@mmckerns` confirmed in `#75` that pure Python 3 wheels suffice."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for UQ Foundation or multiprocess blogs, release announcements, and RISC-V posts, and inspected http://www.uqfoundation.org/."
+        },
+        "findings": "No project blog exists for `uqfoundation/multiprocess`. Web searches found no blog posts or external announcements discussing RISC-V support for `multiprocess`.",
+        "justification": "Verified via `http://www.uqfoundation.org/`, GitHub Releases, and web searches that `uqfoundation/multiprocess` does not maintain a project blog; release notes are published only on GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search('\"uqfoundation\" \"multiprocess\" blog OR announcement')",
+          "pi-web-access web_search('uqfoundation multiprocess riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "The URL listed in the GitHub organization's `Blog` field (`http://uqfoundation.org`) is a static nonprofit landing page without blog posts or release announcements.",
+            "url": "http://www.uqfoundation.org/"
+          },
+          {
+            "finding": "Release announcements are published solely as GitHub Releases (`0.70.19` and earlier); no separate project blog exists.",
+            "url": "https://github.com/uqfoundation/multiprocess/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Actions workflow list via API, full git history of .travis.yml and .github in ./fork, and read .travis.yml, tox.ini, setup.py, setup.cfg, and pyproject.toml."
+        },
+        "findings": "The repository has never had GitHub Actions workflows. All automated testing runs on Travis CI (`.travis.yml`) on x86_64 Linux, and there is no automated wheel-building or PyPI publishing pipeline in the repository; wheels are built and uploaded manually by `@mmckerns`. Because there are no GitHub Actions workflows, there are no fork guards or runner topologies to extend.",
+        "queries": [
+          "github-authenticated actions_list(uqfoundation/multiprocess, method=list_workflows)",
+          "git -C fork log -n 10 --oneline -- .travis.yml",
+          "git -C fork log --oneline -- .github",
+          "read fork/.travis.yml, fork/tox.ini, fork/setup.py, fork/setup.cfg, fork/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "CI runs exclusively on Travis CI (`dist: noble` and `jammy`, x86_64 only), testing CPython 3.10-3.16t-dev and PyPy 3.10-3.12 with `python -m pip install .` and `multiprocess/tests`.",
+            "url": "https://github.com/uqfoundation/multiprocess/blob/4d5abc14cccf309771d148c8b3d42405b5cca7f3/.travis.yml"
+          },
+          {
+            "finding": "No repository-defined GitHub Actions workflows exist (`.github/` has never existed in git history); only GitHub's dynamic `Dependabot Updates` and `Dependency Graph` workflows are active.",
+            "url": "https://github.com/uqfoundation/multiprocess/actions"
+          },
+          {
+            "finding": "`setup.py` unconditionally invokes `run_setup(False)`, producing pure-Python `py3XX-none-any` wheels on CPython and `manylinux_2_28_x86_64`-tagged wheels (still without C extensions) on Linux PyPy.",
+            "url": "https://github.com/uqfoundation/multiprocess/blob/4d5abc14cccf309771d148c8b3d42405b5cca7f3/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, .readthedocs.yml, docs/source/index.rst, org-level uqfoundation/.github/CONTRIBUTING.md and PULL_REQUEST_TEMPLATE.md, and the live ReadTheDocs site."
+        },
+        "findings": "Both `README.md` and the ReadTheDocs documentation explicitly state that Python 3 installs do not require a C compiler. Organization-level contribution guidelines live in `uqfoundation/.github/CONTRIBUTING.md` and `uqfoundation/.github/PULL_REQUEST_TEMPLATE.md`. No documentation mentions RISC-V or limits Linux CPU architectures.",
+        "highlights": [
+          "`README.md` explicitly states that Python 3 installs do not require a C compiler.",
+          "Organization-wide contribution rules and PR template live in `uqfoundation/.github`.",
+          "No documentation restricts Linux CPU architectures or mentions `riscv64`."
+        ],
+        "queries": [
+          "read fork/README.md, fork/.readthedocs.yml, fork/docs/source/index.rst",
+          "github-authenticated get_file_contents(uqfoundation/.github, CONTRIBUTING.md + PULL_REQUEST_TEMPLATE.md)",
+          "pi-web-access fetch_content(https://multiprocess.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "README states: 'For Python 2, a C compiler is required to build the included extension module from source. Python 3 and binary installs do not require a C compiler.' Requirements are `python` (or `pypy`) >=3.10, `setuptools>=42`, and `dill>=0.4.1`.",
+            "url": "https://github.com/uqfoundation/multiprocess/blob/4d5abc14cccf309771d148c8b3d42405b5cca7f3/README.md"
+          },
+          {
+            "finding": "ReadTheDocs builds Sphinx documentation from `docs/source/` (mirroring README) and contains no architecture-specific restrictions or platform support matrices.",
+            "url": "https://multiprocess.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Organization-wide `CONTRIBUTING.md` describes opening issues before large PRs, following style/tests, writing good commit messages, and tagging `@mmckerns` for review.",
+            "url": "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and scanned all 6,572 lines of projects.yml for multiprocess, uqfoundation, pathos, or dill."
+        },
+        "findings": "No ecosystem report exists for `uqfoundation/multiprocess` in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,572 lines of `riseproject-dev/sw-ecosystem/projects.yml`; no report or entry exists for `multiprocess` or `uqfoundation`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 files; none matched `multiprocess`, `uqfoundation`, `pathos`, or `dill` (the only `multi*` entry was `multichase.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Scanned all 6,572 lines of `projects.yml`; 0 lines matched `multiprocess` or `uqfoundation`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, uqfoundation/.github/CONTRIBUTING.md, and ran web searches for UQ Foundation, pathos, and multiprocess mailing lists or forums."
+        },
+        "findings": "No public mailing list or discussion forum exists for `uqfoundation/multiprocess`. Support and development communication happen via GitHub Issues, StackOverflow, and direct email to `@mmckerns`.",
+        "justification": "Verified from `README.md`, `uqfoundation/.github/CONTRIBUTING.md`, and web search that `uqfoundation/multiprocess` has no mailing list or public forum; all issue tracking and community support are routed to GitHub Issues, StackOverflow, and direct email.",
+        "queries": [
+          "pi-web-access web_search('\"uqfoundation\" \"multiprocess\" mailing list OR google groups')",
+          "pi-web-access web_search('uqfoundation pathos mailing list OR forum OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "README directs users to GitHub Issues, StackOverflow (`multiprocess` tag), or direct email to `mmckerns@uqfoundation.org`; no mailing list is listed.",
+            "url": "https://github.com/uqfoundation/multiprocess/blob/4d5abc14cccf309771d148c8b3d42405b5cca7f3/README.md"
+          },
+          {
+            "finding": "CONTRIBUTING.md directs questions to GitHub Issues or direct email to project leadership; no mailing list or forum exists.",
+            "url": "https://github.com/uqfoundation/.github/blob/340c2f4e4d3cb242dd468ea2ae24caad51572548/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Reviewed all non-bot PR reviews and comments on #197, #272, #221, #140, #131, #80, issue #75, and authorship of the last 100 non-merge commits on master."
+        },
+        "findings": "Mike McKerns (`@mmckerns`) is the sole active maintainer and release owner (authoring 78 of the last 100 non-merge commits; 19 are `dependabot[bot]` and 3 are external contributors). His reviews emphasize keeping Python 3 wheels pure (`py3xx-none-any`), avoiding unnecessary architecture-specific wheels (`#75`), duplicating stdlib-derived changes across all version directories (`#221`), and providing clear reproduction steps (`#131`).",
+        "highlights": [
+          "Mike McKerns (`@mmckerns`) is the sole maintainer, reviewer, and manual release owner.",
+          "In `#75` and `#197`, `@mmckerns` confirmed Python 3 wheels are pure (`py3xx-none-any`) and already cover non-x86_64 Linux.",
+          "External PRs require clear reproduction details and, for stdlib-derived code, updates across all version directories."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(uqfoundation/multiprocess#197, #272, #221, #140, #131, #80, get_reviews + get_comments)",
+          "github-authenticated issue_read(uqfoundation/multiprocess#75, get_comments)",
+          "git -C fork log --no-merges -n 100 --format='%an'"
+        ],
+        "sources": [
+          {
+            "finding": "`@mmckerns` is the sole maintainer reviewing and merging PRs; in `#197` he approved automating wheel tags in `setup.py` while insisting on keeping `py3xx-none-any` for CPython pure-Python wheels.",
+            "url": "https://github.com/uqfoundation/multiprocess/pull/197#pullrequestreview-3695406082"
+          },
+          {
+            "finding": "`@mmckerns` explicitly questioned the need for architecture-specific Linux wheels on Python 3 because `multiprocess` is pure Python and platform-independent wheels already work on `aarch64`.",
+            "url": "https://github.com/uqfoundation/multiprocess/issues/75"
+          },
+          {
+            "finding": "`@mmckerns` asks contributors for clear reproduction steps, expected vs. actual behavior, and confirmation that tests pass across supported versions.",
+            "url": "https://github.com/uqfoundation/multiprocess/pull/131#pullrequestreview-1299461579"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI metadata and wheel filenames for multiprocess 0.70.19 and dill 0.4.1, checked the RISE wheel index and riseproject-dev/python-wheels, and inspected conda-forge/multiprocess-feedstock."
+        },
+        "findings": "Public PyPI release `multiprocess 0.70.19` already installs cleanly on `linux/riscv64` for all supported CPython versions via its `py39-none-any`..`py314-none-any` pure wheels, and its sole dependency `dill 0.4.1` is also `py3-none-any`. Neither package is on the RISE index (`pypi.riseproject.dev` returns 404) or in `riseproject-dev/python-wheels`, and `conda-forge/multiprocess-feedstock` already enables `linux_riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/multiprocess/0.70.19/json, mode=raw)",
+          "pi-web-access fetch_content(https://pypi.org/pypi/dill/0.4.1/json, mode=raw)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/multiprocess/, mode=raw)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/dill/, mode=raw)",
+          "github-authenticated get_file_contents(conda-forge/multiprocess-feedstock, conda-forge.yml + recipe/recipe.yaml)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, /)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.70.19` links `https://github.com/uqfoundation/multiprocess` and publishes 6 pure-Python CPython wheels (`multiprocess-0.70.19-py39-none-any.whl` through `multiprocess-0.70.19-py314-none-any.whl`), 9 platform-tagged PyPy wheels (`pp39`/`pp310`/`pp311` for `manylinux_2_28_x86_64` and `macosx_*`), and 1 sdist (`multiprocess-0.70.19.tar.gz`).",
+            "url": "https://pypi.org/pypi/multiprocess/0.70.19/json"
+          },
+          {
+            "finding": "Sole runtime dependency `dill>=0.4.1` publishes pure-Python `dill-0.4.1-py3-none-any.whl` and `dill-0.4.1.tar.gz` on public PyPI.",
+            "url": "https://pypi.org/pypi/dill/0.4.1/json"
+          },
+          {
+            "finding": "Returns HTTP 404 (not hosted on the RISE index; `dill` also returns 404 because both are pure Python on public PyPI).",
+            "url": "https://pypi.riseproject.dev/simple/multiprocess/"
+          },
+          {
+            "finding": "conda-forge feedstock already lists `linux_riscv64: linux_64` under `build_platform` and builds `0.70.19`.",
+            "url": "https://github.com/conda-forge/multiprocess-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (2 authority conversation items, 0 plans, 0 timeline entries), and confirmed 0 comments on issue #674."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#674` has no prior plans or attempts and 0 comments. The owner's authority note explicitly points out that riscv64 CPython users are already covered by pure wheels and instructs confirming whether any actionable work remains before choosing anything other than `park`.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#674, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` (authority) noted that `multiprocess` 0.70.19 (Rank 45) ships pure CPython wheels (`py39-none-any` to `py314-none-any`), only PyPy wheels are arch-specific (`manylinux_2_28_x86_64`), CI is `.travis.yml` with no GitHub Actions, and asked to confirm whether anything is left to do before choosing anything other than `park`. No additional comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/674"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 161 issues (every OPEN and CLOSED issue) in uqfoundation/multiprocess via paginated list_issues, screened all titles for RISC-V/architecture/wheel/PyPy/CI terms, and read full threads of #75, #149, #95, #72, #70, and #44."
+        },
+        "findings": "There are zero RISC-V issues in the entire 161-issue history of `uqfoundation/multiprocess`. The closest architecture precedent is `#75` (`aarch64`), where `@mmckerns` explicitly stated that Python 3 `multiprocess` is pure Python and platform-independent wheels already cover non-x86_64 Linux architectures.",
+        "queries": [
+          "github-authenticated list_issues(uqfoundation/multiprocess, state=OPEN, perPage=100, paginated)",
+          "github-authenticated list_issues(uqfoundation/multiprocess, state=CLOSED, perPage=100, paginated)",
+          "github-authenticated issue_read(uqfoundation/multiprocess#75, #149, #95, #72, #70, #44, get + get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete enumeration of all 161 issues (open and closed) found 0 issues mentioning `riscv`, `riscv64`, `rv64`, or `rvv`.",
+            "url": "https://github.com/uqfoundation/multiprocess/issues"
+          },
+          {
+            "finding": "In `#75` ('Wheel support for linux aarch64 [arm64]'), `@mmckerns` stated that Python 3 `multiprocess` is pure Python with platform-independent wheels and that existing Python 3 wheels already provide sufficient support for `aarch64` users. Reporter `@odidev` confirmed they had accidentally invoked Python 2.7 and closed the issue.",
+            "url": "https://github.com/uqfoundation/multiprocess/issues/75"
+          },
+          {
+            "finding": "In `#95` ('pypy wheels are not name-compliant for pip >= 20.0'), `@mmckerns` tracked fixing PyPy wheel tags for `0.70.13`, establishing why PyPy wheels carry platform tags even though no C extension is compiled.",
+            "url": "https://github.com/uqfoundation/multiprocess/issues/95"
+          },
+          {
+            "finding": "In `#149` ('python 3.11+ wheel(s) for pypi?'), `@mmckerns` confirmed wheels are released manually per Python minor version when cutting a release.",
+            "url": "https://github.com/uqfoundation/multiprocess/issues/149"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 127 pull requests (all states) via paginated list_pull_requests, ran search_pull_requests for riscv/riscv64/rv64 (0 results), and read full discussions and reviews of PRs #197, #272, #221, #140, #131, and #80."
+        },
+        "findings": "There are zero RISC-V pull requests across all 127 PRs in `uqfoundation/multiprocess`. Most PRs (113 of 127) are authored by `@mmckerns` (Python/PyPy version syncs) or `dependabot[bot]` (docs dependency bumps). PR `#197` confirms that Python 3 wheels are pure Python and built manually via `setup.py` without CI release automation.",
+        "queries": [
+          "github-authenticated list_pull_requests(uqfoundation/multiprocess, state=all, perPage=100, paginated)",
+          "github-authenticated search_pull_requests(uqfoundation/multiprocess, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated pull_request_read(uqfoundation/multiprocess#197, #272, #221, #140, #131, #80, get + get_comments + get_reviews + get_review_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete enumeration of all 127 PRs and search for `riscv OR riscv64 OR rv64` returned 0 RISC-V pull requests.",
+            "url": "https://github.com/uqfoundation/multiprocess/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "In `#197` ('enforce correct tags for wheels from setup.py', by `@mgorny`, merged Jan 2026), `@mmckerns` documented the manual release recipe and explained why CPython wheels use `py3xx-none-any` (pure Python, no compiled code) while Linux PyPy wheels hardcode `plat_name='manylinux_2_28_x86_64'` with `BinaryDistribution`.",
+            "url": "https://github.com/uqfoundation/multiprocess/pull/197"
+          },
+          {
+            "finding": "In `#221`, `@mmckerns` explained that changes mirroring stdlib `multiprocessing` must be duplicated across all supported version directories (`py3.10`..`py3.15`, `pypy3.10`..`pypy3.12`) and requested filing upstream CPython PRs for stdlib-originated fixes.",
+            "url": "https://github.com/uqfoundation/multiprocess/pull/221"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the pathos project page (following its redirect to mmckerns.github.io/project/pathos/wiki.html) and the UQ Foundation homepage."
+        },
+        "findings": "The project websites (`uqfoundation.github.io/project/pathos` redirecting to `mmckerns.github.io/project/pathos/wiki.html`, and `http://www.uqfoundation.org/`) provide high-level project and foundation descriptions only, with no RISC-V discussion or platform-support restrictions.",
+        "queries": [
+          "pi-web-access fetch_content(https://uqfoundation.github.io/project/pathos, mode=raw)",
+          "pi-web-access fetch_content(https://mmckerns.github.io/project/pathos/wiki.html, mode=readable)",
+          "pi-web-access fetch_content(http://www.uqfoundation.org/, mode=readable)"
+        ],
+        "sources": [
+          {
+            "finding": "Legacy `pathos` wiki (redirect target of `https://uqfoundation.github.io/project/pathos`) describes the five `pathos` subpackages (`dill`, `klepto`, `pox`, `ppft`, `multiprocess`) with no RISC-V or architecture-specific policies.",
+            "url": "https://mmckerns.github.io/project/pathos/wiki.html"
+          },
+          {
+            "finding": "The Uncertainty Quantification Foundation website is an organizational overview page with no package-specific platform policies or RISC-V announcements.",
+            "url": "http://www.uqfoundation.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`uqfoundation/multiprocess` (latest release `0.70.19`) is a fork of the Python standard library `multiprocessing` module that replaces `pickle` with `dill` (`dill>=0.4.1`). On Python 3, `setup.py` unconditionally calls `run_setup(False)` and builds no C extensions; `_multiprocess/__init__.py` simply re-exports Python's built-in `_multiprocessing` module. Public PyPI already serves pure-Python wheels (`multiprocess-0.70.19-py39-none-any.whl` through `multiprocess-0.70.19-py314-none-any.whl`) along with pure-Python `dill-0.4.1-py3-none-any.whl`, so all supported CPython versions on `linux/riscv64` install from PyPI without compilation. The only platform-tagged wheels on PyPI are PyPy wheels (`pp39`, `pp310`, `pp311` for `manylinux_2_28_x86_64` and macOS), which are tagged as platform-specific solely via a `setup.py` `BinaryDistribution`/`plat_name` workaround rather than containing compiled code, and PyPy itself does not ship official `linux/riscv64` builds or `manylinux_2_39_riscv64` images. The repository has no GitHub Actions workflows (CI runs on Travis CI via `.travis.yml` and releases are built and uploaded manually by `@mmckerns`), and `@mmckerns` previously confirmed in `#75` (for `aarch64`) that the existing Python 3 pure wheels already suffice. Consistent with the owner's guidance in `riseproject-dev/porting-agent#674` and the presence of non-pure PyPy wheels on PyPI, the recommended decision is `park`.",
+    "tracking_issue_description_digest": "0fa41cb31c8dfcfd35ff5d47c2aebaa46db5b2563c95e2ffb534ec630680631a"
+  },
+  "digests": {
+    "artifact": "sha256:25dfeffacc0b320ed54c0420a5cd32d508206c4fad5aa9f6e0b1dc387184ac16"
+  },
+  "evidence_id": "plan-uqfoundation--multiprocess--674-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park: uqfoundation/multiprocess 0.70.19 is pure Python on Python 3 (setup.py unconditionally calls run_setup(False)) and already ships py39-none-any through py314-none-any wheels on public PyPI (verified installing and passing Pool.map on linux/riscv64 Python 3.12.3 in Docker), with pure-Python dependency dill>=0.4.1. The only platform-tagged wheels on PyPI are PyPy wheels (manylinux_2_28_x86_64/macOS) without compiled code, PyPy has no official linux/riscv64 release, the repo has no GitHub Actions workflows (Travis CI only, manual releases), and @mmckerns confirmed in #75 that pure Python 3 wheels already suffice for non-x86_64 Linux."
+}

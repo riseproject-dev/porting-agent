@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "berriai--litellm/669@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/BerriAI/litellm\n\n### Packages\n\nlitellm\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 37 (litellm 1.114.2, `cp310-abi3` manylinux_2_28 and musllinux_1_2 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 1.103.2.\n\n- The wheel now carries a Rust extension (`litellm.rust_bridge._rust`, built with maturin through the custom backend `.github/packaging/build_backend.py`), so it is no longer pure Python.\n- Release wheels are not built by any workflow in this repo: none of the current `.github/workflows/` files builds or publishes wheels, and GitHub releases carry no assets. Find the real release path before scoping anything.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-litellm.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "2630fc8c26e559634f6d1021b7a401ee9c85bdb7802676d60d76ecdb6c350f97",
-      "id": 7192957470,
-      "number": 669,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/669"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Official `litellm` PyPI wheels and GHCR images are built and published from private repo `BerriAI/project-releaser`, not `BerriAI/litellm`.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583967063
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "berriai--litellm",
@@ -103,7 +87,7 @@
     "number": 669,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/669"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fff7d8dcac23364883bad5d2c1fdfbcf7a93bc35",

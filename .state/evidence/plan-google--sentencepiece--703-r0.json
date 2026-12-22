@@ -1,0 +1,973 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "google--sentencepiece/703",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "tj-actions/glob",
+              "sha": "2deae40528141fc53131606d56b4e4ce2a486b29",
+              "version": "v22.0.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "svenstaro/upload-release-action",
+              "sha": "29e53e917877a24fad85510ded594ab3c9ca12de",
+              "version": "v2"
+            },
+            {
+              "name": "slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml",
+              "sha": "f7dd8c54c2067bafc12ca7a55595d5ee9b75204a",
+              "version": "v2.1.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheel.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "cibuildwheel==4.3.5 (pip --require-hashes)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cross_build.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "apt gcc-14-riscv64-linux-gnu g++-14-riscv64-linux-gnu qemu-user"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "svenstaro/upload-release-action",
+              "sha": "29e53e917877a24fad85510ded594ab3c9ca12de",
+              "version": "v2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cmake.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "system cmake + C++20 compiler"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/cache",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "svenstaro/upload-release-action",
+              "sha": "29e53e917877a24fad85510ded594ab3c9ca12de",
+              "version": "v2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/bazel.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "bazel (.bazelversion)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci(wheel): install built wheel with --no-index in free-threading job",
+          "ci: exclude m68k from cross-build matrix due to build failure",
+          "ci: drop legacy macOS x86_64 builds in cmake and wheel workflows",
+          "fix(python): accept a tuple of texts as a batch in encode and normalize",
+          "build(cmake): add SPM_FLATBUFFERS_PROVIDER and flatc version check"
+        ],
+        "observations": "Recent commits predominantly follow Conventional Commits style (`type:` or `type(scope):` such as `ci(wheel):`, `build:`, `fix(python):`, `lite:`, `docs:`) with lower-case first word after the prefix (89/100) and no trailing period (99/100). Bodies are present on 59/100 commits, `Signed-off-by:` appears on only 14/100 (Google CLA is used instead of DCO), and very long titles occur mainly on automated dependency-update PRs (`max: 331`). Imperative mood is standard, and issue references appear in PR descriptions or commit bodies.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "build(deps):",
+            "fix(python):",
+            "build:",
+            "fix:",
+            "python:",
+            "lite:",
+            "docs:",
+            "ci:",
+            "ci(wheel):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "5e9f694f6fd8..6e1c3a665a95"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (`5e9f694f6fd8..6e1c3a665a95`) plus recent workflow commits touching `.github/workflows/wheel.yml` and `cross_build.yml`.",
+            "url": "https://github.com/google/sentencepiece/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 331,
+          "median": 63,
+          "p90": 92
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Short contribution policy requiring contributors to sign the Google Individual or Corporate Contributor License Agreement (CLA) before merge, coordinate larger contributions via the issue tracker first, and submit all changes as GitHub pull requests for review.",
+            "url": "https://github.com/google/sentencepiece/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Google Individual CLA (or Corporate CLA for corporate contributions) before the PR can be merged (`google-cla[bot]` enforces this check).",
+          "Discuss larger contributions and new features on the GitHub issue tracker before opening a pull request.",
+          "Keep pull requests small, focused on a single issue or feature, and accompanied by unit tests.",
+          "Follow Google C++ coding style for C++ changes.",
+          "Submit all changes through GitHub pull requests for maintainer review."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "doc/"
+        ],
+        "sources": [
+          {
+            "finding": "Found `CONTRIBUTING.md` at repository root specifying Google Individual/Corporate CLA requirement, issue-first coordination for larger contributions, and GitHub PR review process.",
+            "url": "https://github.com/google/sentencepiece/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md",
+          "doc/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single pull request template found at `.github/pull_request_template.md`; requires prior issue discussion for new features and bug fixes, small focused PRs, unit tests, Google C++ style, and structured Pull Request Details.",
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Keep Pull Requests Small and Focused",
+              "New Features: create an Issue first to discuss the idea with maintainers",
+              "Bug Fixes: open a corresponding Issue first and confirm the bug",
+              "Testing: accompany all code changes with appropriate unit tests",
+              "Code Style: follow Google C++ coding style guidelines",
+              "Describe the change",
+              "Link to a related Issue (Fixes # / Closes #)",
+              "Testing Information"
+            ],
+            "content": "## Thank you for your contribution\n\nWe sincerely appreciate your interest in contributing to this project. Our goal is to maintain a high-quality, stable, and secure codebase. Your cooperation in adhering to these guidelines helps us achieve that.\n\n---\n\n### Important Notes on the Review Process\n\nReviewing and validating code takes a significant amount of time and resources. To mitigate security risks and prevent regressions, all changes undergo a rigorous review process. Please understand the following:\n\n* **Keep Pull Requests Small and Focused:** Each pull request should address a single, specific issue or feature. Avoid bundling multiple bug fixes, new features, or unrelated refactoring into a single PR. This makes the review process faster and more effective.\n* **Not All Contributions Will Be Merged:** We cannot guarantee that every pull request will be merged. The decision to merge is based on various factors, including code quality, adherence to project style, performance implications, and alignment with the project's long-term vision.\n\n---\n\n### Before Submitting Your Pull Request\n\nTo ensure your contribution has the best chance of being accepted, please check the following:\n\n* **New Features:** New feature requests are not accepted directly via pull requests. To propose a new feature, you must first create an **Issue** to discuss the idea with the project maintainers and community. This allows us to align on the design and necessity of the feature before any code is written.\n* **Bug Fixes:** For bug fixes, please open a corresponding **Issue** first. Describe the bug, provide steps to reproduce it, and explain the expected behavior. This helps us confirm the bug and track its resolution. Once a bug is confirmed, you may submit a pull request referencing the issue.\n* **Testing:** All code changes, especially bug fixes and new features, must be accompanied by appropriate unit tests. If your change is not covered by existing tests, please include new tests to demonstrate that your code works correctly and that the issue is resolved.\n* **Code Style:** Please ensure your code follows the [Google C++ coding style](https://google.github.io/styleguide/cppguide.html) guidelines.\n\n### Pull Request Details\n\n* **Describe the change:** Clearly and concisely describe the purpose of your pull request. Explain what it does, why it's needed, and how it was implemented.\n* **Link to a related Issue:** If this pull request resolves or is related to a specific issue, please link it here using the `Fixes #` or `Closes #` syntax (e.g., `Fixes #123`).\n* **Testing Information:** Detail the steps you took to test your changes. Include any relevant test cases, commands, or scenarios you used.",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "## Thank you for your contribution",
+              "### Important Notes on the Review Process",
+              "### Before Submitting Your Pull Request",
+              "### Pull Request Details"
+            ],
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `@taku910` is the sole maintainer reviewing and merging all PRs.",
+          "All GitHub Actions in `.github/workflows/` must be pinned by full 40-character commit SHA with version comment and pass zizmor hygiene checks (`persist-credentials: false`, no template injection).",
+          "New wheel targets require prior issue consensus (`#1250`) and ecosystem readiness (`numpy`, `torch`, `protobuf` publishing riscv64 wheels on PyPI).",
+          "Free-threading test failures (`#1303`) require a `gdb` backtrace root-cause investigation before `@taku910` will consider marking tests `thread_unsafe` (`#1328`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheel.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires minimal ongoing release maintenance cost, green CI without flaky emulation, and ecosystem readiness (`numpy`, `torch`, `protobuf` publishing riscv64 wheels on PyPI) before committing to a new official wheel target. Also pins all GitHub Actions by full commit SHA and runs zizmor security checks.",
+                "login": "taku910",
+                "review_urls": [
+                  "https://github.com/google/sentencepiece/pull/1196#issuecomment-4364098471",
+                  "https://github.com/google/sentencepiece/issues/1250#issuecomment-6790029582"
+                ],
+                "role": "Sole active maintainer and release owner (COLLABORATOR)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "python/pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Prefers static, low-complexity packaging metadata and root-cause fixes (with debug backtraces) over workarounds that mask test failures.",
+                "login": "taku910",
+                "review_urls": [
+                  "https://github.com/google/sentencepiece/pull/1322#issuecomment-7459992597",
+                  "https://github.com/google/sentencepiece/issues/1303#issuecomment-5522491272"
+                ],
+                "role": "Sole active maintainer and release owner (COLLABORATOR)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "doc/CODEOWNERS",
+          "Recent PRs touching .github/workflows/wheel.yml, cross_build.yml, python/pyproject.toml, and CMakeLists.txt"
+        ],
+        "sources": [
+          {
+            "finding": "`@taku910` is the sole reviewer and decision-maker for `.github/workflows/wheel.yml` and release targets.",
+            "url": "https://github.com/google/sentencepiece/issues/1250#issuecomment-6790029582"
+          },
+          {
+            "finding": "`@taku910` reviews build and CI PRs and rejects changes that add maintenance or build-time complexity.",
+            "url": "https://github.com/google/sentencepiece/pull/1322#issuecomment-7459992597"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "google--sentencepiece/703",
+    "dependency_graph": {
+      "assessment": "SentencePiece has zero mandatory runtime Python dependencies, 3 optional/test Python dependencies in the graph (`numpy`, `protobuf`, `pytest`), and 132 direct reverse-dependent PyPI packages across the LLM/NLP stack.\n\nComparing the graph against the checkout (`python/pyproject.toml` and `CMakeLists.txt`):\n- **Optional/test Python dependencies:** The graph lists `numpy`, `protobuf`, and `pytest` as direct dependencies, which correspond to `[project.optional-dependencies]` (`numpy`, `protobuf`, `test`) and `[tool.cibuildwheel] test-requires` in `python/pyproject.toml`; the package has no mandatory runtime `dependencies`.\n- **Build-time Python dependencies (omitted from graph):** `python/pyproject.toml` declares `setuptools>=61.0`, `wheel`, and `pybind11>=2.13,<3.1`, all pure-Python `py3-none-any` wheels on PyPI.\n- **Native C++ dependencies (omitted from PyPI graph):** `CMakeLists.txt` fetches and statically links `abseil-cpp` (`20260817.0`), `protobuf` (`v37.1`), and `flatbuffers` (`v26.12.11`, for `lite/`), plus optional `tcmalloc` (falls back to glibc on riscv64).\n- **Ecosystem impact:** 132 PyPI packages directly depend on `sentencepiece`, including `vllm-cpu`, `sglang`, `deepspeed`, `diffusers`, `torchtune`, `torchtitan`, `megatron-core`, `llamafactory`, `nemo-toolkit`, `flax`, `keras-hub`, `pytorch-tokenizers`, and `xgrammar`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/sentencepiece",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?relation ?target WHERE { { <https://packagegraph.github.io/d/pkg/pypi/index/any/sentencepiece> core:isDirectDependencyOf ?target . BIND(\"reverse_direct_dependency\" AS ?relation) } UNION { ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/sentencepiece> . ?ver core:directlyDependsOn ?target . BIND(\"direct_dependency\" AS ?relation) } } ORDER BY ?relation ?target LIMIT 200"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/sentencepiece",
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/protobuf",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest"
+        ],
+        "direct_dependencies_count": 3,
+        "latest_version_in_graph": "0.2.3",
+        "reverse_direct_dependencies_count": 132,
+        "reverse_direct_dependencies_sample": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/deepspeed/0.20.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/diffusers/0.43.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/evaluate/0.4.6",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/fastai/2.8.13",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/flax/0.12.12",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/keras-hub/0.34.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/lancedb/0.42.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/llamafactory/0.9.5",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/megatron-core/0.21.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/mistral-common/1.13.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/nemo-toolkit/3.1.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/outlines/1.3.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytorch-tokenizers/1.6.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sglang/1.0.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/torchtitan/0.4.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/torchtune/0.6.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/vllm-cpu/0.35.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/xgrammar/0.2.9"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/google/sentencepiece/issues/1250#issuecomment-6790029582",
+        "https://github.com/google/sentencepiece/releases/tag/v0.2.3",
+        "https://github.com/google/sentencepiece/actions/runs/51068641367/job/157683190260",
+        "https://pypi.org/pypi/sentencepiece/json",
+        "https://pypi.org/pypi/numpy/json",
+        "https://pypi.org/pypi/torch/json",
+        "https://pypi.org/pypi/protobuf/json"
+      ],
+      "revision": "18a544660e724b3317b26986c2bc78eceb6a6919",
+      "riscv64_status": "Blue readiness (C++ cross-build and QEMU tests pass upstream, no official riscv64 PyPI or GitHub Release artifacts); `#1250` was subsequently closed on 2026-11-11 declining official wheels for now.\n\nThe report (dated 2026-10-01) accurately documents that SentencePiece has zero architecture-specific code, already links `-latomic` on riscv64, passes `cross_build.yml` under GCC 14 + QEMU, and lacks official PyPI wheels. Current 2026-12-22 evidence supersedes the report's open-status note for `#1250` (now closed with an explicit maintainer refusal pending `numpy`/`torch`/`protobuf` PyPI riscv64 wheels), updates the latest release from `v0.2.2` to `v0.2.3`, and confirms `#1303` is closed while `#1328` was put on hold.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/18a544660e724b3317b26986c2bc78eceb6a6919/project-reports/sentencepiece.md",
+      "used_findings": {
+        "dependencies": "Confirmed C++ runtime dependencies (`abseil-cpp`, `protobuf` bundled via FetchContent/module, optional `tcmalloc` which falls back to glibc on riscv64) and build/test dependencies (`GCC 14+` required for Abseil 1-byte lock-free atomics on riscv64, `CMake >= 3.14`, `QEMU`). Cross-checked Python test dependency `numpy` against public PyPI (absent on riscv64) and RISE index (available).",
+        "prior_work_and_blockers": "Used the report's timeline of `#1195`, `#1196`, `#1226`, `#1214`, `#1250`, `#1303`, and `#1328`, plus the RISE `build-sentencepiece.yml` downstream recipe, and updated it with `@taku910`'s 2026-11-11 closure of `#1250` which converts the wheel gap from an open operational question into an explicit maintainer precondition.",
+        "support_status": "Confirmed no architecture-specific source code, SIMD, or JIT exists in SentencePiece; `CMakeLists.txt` links `-latomic` for riscv64 (commit `835932f`); `.github/workflows/cross_build.yml` builds and runs `spm_test` and `lite/` tests under GCC 14 and `qemu-riscv64`; Ubuntu 26.04 and Debian sid ship riscv64 distro packages (`0.2.1`); official PyPI and GitHub Releases omit riscv64."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "SentencePiece is a C++20 tokenizer with Python bindings published on PyPI (`0.2.3`) and GitHub Releases.",
+      "Upstream already builds and tests riscv64 C++ in `.github/workflows/cross_build.yml` with GCC 14 and QEMU, and links `-latomic` in `CMakeLists.txt`.",
+      "Sole maintainer `@taku910` closed `#1250` on 2026-11-11 declining official riscv64 PyPI wheels until `numpy`, `torch`, and `protobuf` ship riscv64 wheels.",
+      "Direct PyPI verification on 2026-12-22 confirms `numpy 2.5.5`, `torch 2.16.0`, and `protobuf 7.37.1` still publish zero riscv64 wheels on PyPI.",
+      "Decision: `park`; riscv64 users can build from the `0.2.3` sdist with GCC 14+ or install wheels up to `0.2.2` from the RISE index until PyPI prerequisites land."
+    ],
+    "history": [
+      {
+        "decision": "Issue requesting `linux_riscv64` PyPI wheels with native BananaPi F3 test evidence was closed as completed on 2026-04-14 when `@taku910` merged PR `#1196`, though the change was later reverted by `#1226`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/google/sentencepiece/pull/1196"
+        ],
+        "reviewers": [
+          "`@taku910`"
+        ],
+        "url": "https://github.com/google/sentencepiece/issues/1195"
+      },
+      {
+        "decision": "Added `docker/setup-qemu-action@v3` and `CIBW_ARCHS_LINUX: auto riscv64` to `.github/workflows/wheel.yml`; merged by `@taku910` on 2026-04-14, then reverted on 2026-05-02 in `#1226` after `exec /usr/local/bin/manylinux-entrypoint: exec format error` in `manylinux_2_39_riscv64`.",
+        "outcome": "superseded",
+        "review_urls": [
+          "https://github.com/google/sentencepiece/pull/1196#issuecomment-4364098471"
+        ],
+        "reviewers": [
+          "`@taku910`"
+        ],
+        "url": "https://github.com/google/sentencepiece/pull/1196"
+      },
+      {
+        "decision": "Merged by `@taku910` on 2026-05-02 to revert PR `#1196` and restore `CIBW_ARCHS_LINUX: auto` in `.github/workflows/wheel.yml` after QEMU binfmt `exec format error` broke wheel CI.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/google/sentencepiece/pull/1196#issuecomment-4364098471"
+        ],
+        "reviewers": [
+          "`@taku910`"
+        ],
+        "url": "https://github.com/google/sentencepiece/pull/1226"
+      },
+      {
+        "decision": "Requested reinstating riscv64 wheels using RISE native `ubuntu-24.04-riscv` runners. The thread fixed the GCC 13 abseil sub-word atomic failure in `cross_build.yml` by upgrading to GCC 14 (2026-08-12), but `@taku910` closed the issue on 2026-11-11 declining official riscv64 wheels until `numpy`, `torch`, and `protobuf` ship riscv64 wheels on PyPI.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/google/sentencepiece/issues/1250#issuecomment-6790029582",
+          "https://github.com/google/sentencepiece/issues/1250#issuecomment-5264069616"
+        ],
+        "reviewers": [
+          "`@taku910`"
+        ],
+        "url": "https://github.com/google/sentencepiece/issues/1250"
+      },
+      {
+        "decision": "Reported intermittent aborts (~24% on RISE runners) in trainer tests under `pytest --parallel-threads 4` on free-threaded CPython 3.14 riscv64. `@taku910` suspected nested threading in `Train`, asked for a `gdb` backtrace, and closed the issue on 2026-10-03 without a merged fix.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/google/sentencepiece/issues/1303#issuecomment-5522491272"
+        ],
+        "reviewers": [
+          "`@taku910`"
+        ],
+        "url": "https://github.com/google/sentencepiece/issues/1303"
+      },
+      {
+        "decision": "Attempted to mark `SentencePieceTrainer` and `ThreadPool` tests `@pytest.mark.thread_unsafe` for `#1303`; `@taku910` put it on hold on 2026-09-11 until the root cause is identified (PR endpoint subsequently returned 404).",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/google/sentencepiece/pull/1328#issuecomment-5630758536"
+        ],
+        "reviewers": [
+          "`@taku910`"
+        ],
+        "url": "https://github.com/google/sentencepiece/pull/1328"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Taku Kudo (`@taku910`)",
+        "role": "Creator, sole active maintainer (`COLLABORATOR`), reviewer, and release owner for PyPI and GitHub Releases.",
+        "sources": [
+          "https://github.com/google/sentencepiece/issues/1250#issuecomment-6790029582",
+          "https://github.com/google/sentencepiece/releases/tag/v0.2.3",
+          "https://github.com/google/sentencepiece/pull/1322#issuecomment-7459992597"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "SentencePiece builds and tests through four CI workflows:\n\n- **C++ CMake (`cmake.yml`):** `cmake -B build -DSPM_BUILD_TEST=ON -DCMAKE_INSTALL_PREFIX=build/root`, `cmake --build build --config Release --target install --parallel 32`, `ctest -C Release --output-on-failure`, and `cpack`.\n- **C++ Cross-build (`cross_build.yml`):** Cross-compiles with `gcc-14-riscv64-linux-gnu` / `g++-14-riscv64-linux-gnu`, `-DSPM_BUILD_TEST=ON -DSPM_ENABLE_SHARED=OFF -DSPM_CROSS_SYSTEM_PROCESSOR=riscv64`, and runs `src/spm_test`, `lite/sentencepiece_lite_test`, `lite/cached_sentencepiece_lite_test`, and `lite/sentencepiece_lite_canonical_test` under `qemu-riscv64`.\n- **C++ Bazel (`bazel.yml`):** `bazel build //...` and `bazel test //... --test_output=errors`.\n- **Python wheels (`wheel.yml`):** `python build_sdist.py`, `python -m cibuildwheel --output-dir wheelhouse` (`CIBW_BEFORE_ALL_LINUX: sh build_bundled.sh`, `test-command = \"pytest -v {project}/test\"`), `twine check --strict`, plus `pytest -v --parallel-threads 4` in `free-threading` (`3.14t`, `3.15t`).",
+      "build_systems": [
+        "cmake",
+        "bazel",
+        "setuptools",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "C++",
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `0.2.3` publishes 41 files including 16 Linux wheels (`x86_64`, `aarch64` for `cp310`-`cp315`, `cp314t`, `cp315t`) and sdist; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "sentencepiece",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/sentencepiece/"
+        },
+        {
+          "evidence": "GitHub Release `v0.2.3` (2026-11-05) publishes Python wheels, CMake/Bazel `.7z` archives, and SLSA provenance for `x86_64` and `arm64`; zero riscv64 assets.",
+          "kind": "github_release",
+          "name": "google/sentencepiece releases",
+          "riscv64": "absent",
+          "url": "https://github.com/google/sentencepiece/releases/tag/v0.2.3"
+        },
+        {
+          "evidence": "Publishes 11 unofficial riscv64 wheels up to `0.2.2` (`cp312`-`cp314`, `cp314t`, `manylinux_2_39_riscv64`) built by `riseproject-dev/python-wheels` with zero source patches.",
+          "kind": "other",
+          "name": "RISE Python wheel index (unofficial)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/sentencepiece/"
+        },
+        {
+          "evidence": "Both Ubuntu 26.04 (`0.2.1-1build1`) and Debian sid (`0.2.1-2`) ship `sentencepiece`, `libsentencepiece0`, `libsentencepiece-dev`, and `python3-sentencepiece` for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 (resolute) / Debian sid",
+          "riscv64": "published",
+          "url": "https://tracker.debian.org/pkg/sentencepiece"
+        }
+      ],
+      "riscv64_toolchain": "Requires a C++20 compiler with GCC 14+ (or equivalent sub-word atomic inlining) on `linux/riscv64` because bundled `abseil-cpp` (`20260817.0`) asserts `std::atomic<WaitState>::is_always_lock_free` for a 1-byte type, which fails on GCC 13 and passes on GCC 14+. `CMakeLists.txt` already links `-latomic` unconditionally on `riscv64`. For Python wheels, `cibuildwheel 4.3.5` natively supports `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux 10 with GCC 14), and `ubuntu-24.04-riscv` is available via RISC-V GitHub Runners."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep the contribution parked while monitoring PyPI for official riscv64 wheels of `numpy`, `torch`, and `protobuf`.",
+        "Continue serving riscv64 users via `riseproject-dev/python-wheels` (updating `docs/packages/sentencepiece.yaml` to `0.2.3`) and GCC 14+ sdist builds.",
+        "Optionally obtain a debug-symbol `gdb` backtrace of the `#1303` `3.14t` parallel trainer abort on `ubuntu-24.04-riscv` if upstream debugging is desired independently.",
+        "Once `numpy`, `torch`, and `protobuf` ship riscv64 wheels on PyPI, reopen `#1250` with `@taku910` and refresh this plan with `configuration_integration` scope."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheel.yml` builds Linux wheels natively per architecture (`ubuntu-latest`, `ubuntu-24.04-arm`) with `CIBW_ARCHS_LINUX: auto` and `cibuildwheel==4.3.5`. `.github/workflows/cross_build.yml` already cross-builds and tests riscv64 with GCC 14 (`build (riscv64)` is green). `.github/workflows/cmake.yml` and `.github/workflows/bazel.yml` build native C++ `.7z` archives on `ubuntu-24.04-arm` and could optionally add `ubuntu-24.04-riscv` if C++ release binaries were ever requested, but this contribution is parked.",
+          "paths": [
+            ".github/workflows/wheel.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`python/pyproject.toml` configures `[tool.cibuildwheel] test-requires = [\"pytest\", \"numpy\", \"protobuf\"]` and `test-command = \"pytest -v {project}/test\"` (with a `*-win_arm64` override dropping `numpy`). Free-threading tests in `.github/workflows/wheel.yml` run on `ubuntu-latest` only (not on `ubuntu-24.04-arm`), so riscv64 would not require a separate free-threading job to match `aarch64` parity, though `#1303` remains an open diagnostic item for `3.14t`.",
+          "paths": [
+            "python/pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/wheel.yml` uploads wheel artifacts via `svenstaro/upload-release-action` on `refs/tags/` and aggregates per-OS SHA-256 digests in `gather-digests` for `slsa-framework/slsa-github-generator`. Adding a riscv64 row would require adding `digests-linux-riscv64` to `build_wheels.outputs` and `gather-digests`, and installing the RISE GitHub App on `google/sentencepiece`.",
+          "paths": [
+            ".github/workflows/wheel.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No packaging metadata changes are required for riscv64: `python/pyproject.toml`, `python/setup.py`, `python/build_sdist.py`, and `python/build_bundled.sh` are architecture-agnostic and already build working riscv64 wheels unmodified in `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No documentation changes are required: `README.md`, `python/README.md`, and `https://google.github.io/sentencepiece/` do not maintain an architecture wheel table that would need updating.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are required: SentencePiece has zero architecture-specific assembly, intrinsics, or `#ifdef` guards in `src/`, `lite/`, or `python/`, and `CMakeLists.txt` already appends `-latomic` unconditionally for `CMAKE_SYSTEM_PROCESSOR STREQUAL \"riscv64\"`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking this contribution is required because the sole upstream maintainer (`@taku910`) explicitly declined official riscv64 PyPI wheels in `#1250` on 2026-11-11 with a clear, verifiable precondition that has not yet been met, while upstream C++ riscv64 build and test support is already merged and green.\n\n- **Maintainer decision and precondition check:** In `#1250`, `@taku910` stated that adding a new wheel target is a long-term release commitment and that core packages in the SentencePiece stack (`numpy`, `torch`, `protobuf`) do not yet publish riscv64 wheels on PyPI, inviting contributors to reopen `#1250` once ecosystem riscv64 wheels are more widely available. Direct inspection of PyPI JSON metadata on 2026-12-22 confirms `numpy 2.5.5` (0 riscv64 wheels), `torch 2.16.0` (0 riscv64 wheels), and `protobuf 7.37.1` (0 riscv64 binary wheels, though a `py3-none-any` wheel exists) still do not publish riscv64 wheels on PyPI.\n- **Release coverage:** `sentencepiece 0.2.3` on PyPI and GitHub Releases ships Linux `x86_64` and `aarch64` (`cp310`-`cp315`, `cp314t`, `cp315t`), macOS, and Windows artifacts, with zero riscv64 wheels. Unofficial riscv64 wheels up to `0.2.2` are published on `https://pypi.riseproject.dev/simple/sentencepiece/` by `riseproject-dev/python-wheels` with zero source patches, and building from the `0.2.3` sdist works with GCC 14+.\n- **Build system, native dependencies, and test dependencies:** SentencePiece is portable C++20 with zero architecture-specific source code, unconditional `-latomic` linkage for riscv64 in `CMakeLists.txt`, and FetchContent `abseil-cpp` (`20260817.0`), `protobuf`, and `flatbuffers`. Python build deps (`setuptools`, `wheel`, `pybind11`) and `pytest`/`pytest-run-parallel`/`cibuildwheel` are pure-Python `py3-none-any` wheels on PyPI. Only `numpy` in `[tool.cibuildwheel] test-requires` lacks a public PyPI riscv64 wheel (RISE hosts `numpy` riscv64 wheels, so a future wheel job would either set `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT` or mirror the existing `*-win_arm64` override in `python/pyproject.toml` dropping `numpy` from `test-requires` until PyPI has `numpy` riscv64 wheels).\n- **Release graph, architecture precedent, and fork guards:** `.github/workflows/wheel.yml` uses a native-runner-per-architecture topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`) with `CIBW_ARCHS_LINUX: auto`, uploads wheels on tags via `svenstaro/upload-release-action`, and merges per-OS digests in `gather-digests` for `slsa-framework/slsa-github-generator`. The nearest precedent is `ubuntu-24.04-arm`, so a future riscv64 wheel row would use native `ubuntu-24.04-riscv` (requiring the RISE GitHub App on `google/sentencepiece`) and add a `digests-linux-riscv64` output to `build_wheels` and `gather-digests`. There are no `github.repository` fork guards.\n- **Free-threading risk (`#1303` / `#1328`):** Intermittent aborts (~24% on RISE runners) in `pytest -v --parallel-threads 4` on `3.14t` riscv64 remain undiagnosed; `@taku910` put `#1328` on hold pending a `gdb` backtrace.\n- **Contribution rules:** Google CLA is required (`CONTRIBUTING.md`), all Actions are SHA-pinned, and `.github/pull_request_template.md` requires prior issue agreement before opening a feature PR.",
+      "required_changes": [
+        "If `#1250` is reopened after PyPI ecosystem prerequisites land: add an `ubuntu-24.04-riscv` row and `digests-linux-riscv64` SLSA digest wiring in `.github/workflows/wheel.yml` (mirroring `ubuntu-24.04-arm`), plus `actions/setup-python` RISE mirror if a requested Python version is absent from the runner toolcache.",
+        "If `numpy` still lacks a riscv64 wheel at that time, add a `*-manylinux_riscv64` override in `python/pyproject.toml` (mirroring `*-win_arm64`) or pass `PIP_EXTRA_INDEX_URL` and `PIP_PREFER_BINARY=true` to `CIBW_TEST_ENVIRONMENT`."
+      ],
+      "why": [
+        "Sole maintainer `@taku910` closed `#1250` on 2026-11-11 declining official riscv64 PyPI wheels until `numpy`, `torch`, and `protobuf` ship riscv64 wheels on PyPI, and none of those three publish riscv64 wheels on PyPI as of 2026-12-22.",
+        "Upstream C++ riscv64 support is already merged and green (`CMakeLists.txt` `-latomic` and `.github/workflows/cross_build.yml` GCC 14 + QEMU tests pass on `master` HEAD).",
+        "Submitting another `wheel.yml` PR now would contradict `@taku910`'s explicit closure of `#1250` and `.github/pull_request_template.md`'s issue-first rule."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for official SentencePiece blogs and external RISE/community blog posts discussing sentencepiece on riscv64, and fetched RISE's August 2026 PyTorch-on-riscv64 announcement."
+        },
+        "findings": "SentencePiece has no official project blog. External RISE blog posts document the free native `ubuntu-24.04-riscv` GitHub Actions runners (2026-03-24) and the riscv64 PyTorch/ML wheel stack including `sentencepiece` (2026-08-18). Community posts by `@gounthar` also cover early riscv64 wheel building for `sentencepiece`.",
+        "queries": [
+          "pi-web-access web_search('sentencepiece riscv64 blog OR announcement')",
+          "pi-web-access web_search('riseproject sentencepiece riscv64')",
+          "pi-web-access fetch_content('https://riseproject.dev/2026/08/18/pytorch-is-available-on-riscv64/')"
+        ],
+        "sources": [
+          {
+            "finding": "RISE blog announcing PyTorch on riscv64, noting sentencepiece as part of the ML/NLP dependency stack built and distributed on riscv64 via RISE's wheel infrastructure.",
+            "url": "https://riseproject.dev/2026/08/18/pytorch-is-available-on-riscv64/"
+          },
+          {
+            "finding": "RISE announcement of free native `ubuntu-24.04-riscv` GitHub Actions runners, cited by `@justeph` in `#1250` when proposing native riscv64 wheel CI to `@taku910`.",
+            "url": "https://riseproject.dev/2026/03/24/announcing-the-rise-risc-v-runners-free-native-risc-v-ci-on-github/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 9 repository workflows (plus 5 dynamic/other workflows listed by Actions API), git history of wheel.yml/cross_build.yml/cmake.yml, and latest master runs and job outcomes on HEAD `6e1c3a665a952aca0ae02bcd66712f5b946a6798`."
+        },
+        "findings": "Upstream CI is healthy and green on `master` (`6e1c3a665a95`).\n\n- **Topology:** `wheel.yml`, `cmake.yml`, and `bazel.yml` all use one native runner per architecture (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for arm64). In `wheel.yml`, `CIBW_ARCHS_LINUX: auto` builds native wheels on each runner, and `gather-digests` explicitly enumerates per-OS digest outputs (`digests-linux-x64`, `digests-linux-arm64`, `digests-macos`, `digests-windows-x64`, `digests-windows-arm64`) for SLSA provenance.\n- **Existing riscv64 CI:** `cross_build.yml` cross-compiles and runs `spm_test` and three `lite/` test binaries on `riscv64` via GCC 14 and `qemu-riscv64` on every push, PR, tag, and release; `@taku910` considers it informational, and it is currently green (`run 51068641367`).\n- **Fork guards:** None of `wheel.yml`, `cross_build.yml`, `cmake.yml`, or `bazel.yml` have `github.repository` fork guards; release upload and SLSA provenance steps are gated only on `startsWith(github.ref, 'refs/tags/')`.",
+        "queries": [
+          "Inspected all 9 workflow files in fork/.github/workflows/ and requirements/cibuildwheel.txt",
+          "git log --oneline on .github/workflows/wheel.yml, cross_build.yml, cmake.yml in fork checkout",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on google/sentencepiece for wheel.yml, cross_build.yml, cmake.yml, bazel.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native per-architecture runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`) with `CIBW_ARCHS_LINUX: auto`, `cibuildwheel==4.3.5` (pinned with hashes), `actions/setup-python@v7.1.0`, `twine check`, SLSA provenance via `gather-digests` + `provenance`, `svenstaro/upload-release-action` on `refs/tags/`, and a `free-threading` job on `ubuntu-latest` for `3.14t` and `3.15t`. No fork guards (`github.repository == ...`).",
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/workflows/wheel.yml"
+          },
+          {
+            "finding": "Runs on `ubuntu-latest` across 11 architectures including `riscv64`, using `gcc-14-riscv64-linux-gnu` / `g++-14-riscv64-linux-gnu`, `-DSPM_ENABLE_SHARED=OFF`, `-DSPM_CROSS_SYSTEM_PROCESSOR=riscv64`, and executes `spm_test` plus three `lite/*_test` binaries under `qemu-riscv64`.",
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/workflows/cross_build.yml"
+          },
+          {
+            "finding": "Latest master `cross_build.yml` run (`51068641367` on `6e1c3a665a`, 2026-12-22): `build (riscv64)` completed with `success`.",
+            "url": "https://github.com/google/sentencepiece/actions/runs/51068641367/job/157683190260"
+          },
+          {
+            "finding": "Latest master `wheel.yml` run (`51068642577` on `6e1c3a665a`, 2026-12-22): all 5 platform wheel jobs, both `free-threading` jobs (`3.14t`, `3.15t`), and `gather-digests` completed with `success`.",
+            "url": "https://github.com/google/sentencepiece/actions/runs/51068642577"
+          },
+          {
+            "finding": "Native CMake build/test/cpack workflow on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest` (Win32, x64), and `windows-11-arm`; uploads `.7z` release assets on tags.",
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/workflows/cmake.yml"
+          },
+          {
+            "finding": "Native Bazel build/test/package workflow on `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`, and `windows-11-arm`; uploads `.7z` release assets on tags.",
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/workflows/bazel.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All root, `.github/`, `doc/`, and `python/` documentation and build configuration files in the upstream checkout at `6e1c3a665a95`."
+        },
+        "findings": "Documentation confirms Google CLA is mandatory, PRs for new features require prior issue agreement (matching `.github/pull_request_template.md`), and there is no formal platform support policy or architecture tier table in the repository. `CMakeLists.txt` explicitly supports `riscv64` via `-latomic` and `-DSPM_CROSS_SYSTEM_PROCESSOR=riscv64`. `python/pyproject.toml` sets `requires-python = \">=3.10\"`, declares zero runtime Python dependencies, and lists `pytest`, `numpy`, and `protobuf` in `[tool.cibuildwheel] test-requires` (notably already overriding `*-win_arm64` to drop `numpy`).",
+        "highlights": [
+          "Google Individual or Corporate CLA is required before any PR can be merged (`CONTRIBUTING.md`).",
+          "`.github/pull_request_template.md` states new features require prior issue agreement and keeps PRs small and focused.",
+          "`CMakeLists.txt` requires C++20 and already links `-latomic` unconditionally on `riscv64`; `python/pyproject.toml` has zero runtime Python dependencies."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/.github/pull_request_template.md, fork/mkdocs.yml, fork/CMakeLists.txt, fork/python/pyproject.toml, fork/python/build_bundled.sh, fork/python/build_sdist.py",
+          "Listed fork/doc/ and fork/python/ documentation files"
+        ],
+        "sources": [
+          {
+            "finding": "Requires signing the Google Individual or Corporate CLA before merge, discussing larger contributions via an issue first, and submitting all changes via GitHub PRs.",
+            "url": "https://github.com/google/sentencepiece/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "States new feature requests are not accepted directly via PR without a prior issue, requires small focused PRs, Google C++ coding style, unit tests, and sections for Describe the change, Link to a related Issue, and Testing Information.",
+            "url": "https://github.com/google/sentencepiece/blob/master/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Documents Python installation (`pip install sentencepiece`), SentencePiece Lite C++20 runtime, CMake/Bazel builds, performance benchmarks (24-core x86), and links to `https://google.github.io/sentencepiece/`; no formal platform tier list.",
+            "url": "https://github.com/google/sentencepiece/blob/master/README.md"
+          },
+          {
+            "finding": "Requires CMake >= 3.14 and C++20 (`CMAKE_CXX_STANDARD 20`), unconditionally appends `-latomic` when `CMAKE_SYSTEM_PROCESSOR STREQUAL \"riscv64\"`, and uses FetchContent (`module` default) for `abseil-cpp` (`20260817.0`), `protobuf`, and `flatbuffers`.",
+            "url": "https://github.com/google/sentencepiece/blob/master/CMakeLists.txt"
+          },
+          {
+            "finding": "Build-system requires `setuptools>=61.0`, `wheel`, `pybind11>=2.13,<3.1`; no mandatory runtime Python dependencies; optional/test deps `pytest`, `numpy`, `protobuf`; `cibuildwheel` runs `pytest -v {project}/test` (with an override dropping `numpy` on `*-win_arm64`).",
+            "url": "https://github.com/google/sentencepiece/blob/master/python/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full 45 KB report project-reports/sentencepiece.md at commit 18a544660e724b3317b26986c2bc78eceb6a6919 (dated 2026-10-01) and cross-checked every finding against current upstream state on 2026-12-22."
+        },
+        "findings": "The `riseproject-dev/sw-ecosystem` report `project-reports/sentencepiece.md` (commit `18a544660e72`, dated 2026-10-01) rates SentencePiece `blue` (C++ cross-build and QEMU tests upstream, no official riscv64 release artifacts). Current upstream evidence on 2026-12-22 confirms its technical analysis (no arch-specific code, `-latomic` committed, `cross_build.yml` green with GCC 14, `wheel.yml` uses native `ubuntu-24.04-arm`), but supersedes three time-sensitive items: (1) `v0.2.3` was released on 2026-11-05 with `cibuildwheel 4.3.5` and Python `3.15`/`3.15t`; (2) `#1250` is no longer open/unanswered (`@taku910` closed it on 2026-11-11 declining official riscv64 wheels until `numpy`, `torch`, and `protobuf` ship riscv64 wheels on PyPI); and (3) `#1303` was closed on 2026-10-03 and PR `#1328` was put on hold and is no longer accessible at the pulls endpoint.",
+        "queries": [
+          "github-authenticated get_file_contents(project-reports) and get_file_contents(project-reports/sentencepiece.md) on riseproject-dev/sw-ecosystem",
+          "github-authenticated list_commits(path=project-reports/sentencepiece.md) on riseproject-dev/sw-ecosystem"
+        ],
+        "sources": [
+          {
+            "finding": "Comprehensive blue-readiness report dated 2026-10-01 detailing BDFL governance (`@taku910`), zero arch-specific source code, `-latomic` in `CMakeLists.txt`, green GCC 14 `cross_build.yml`, `#1195`/`#1196`/`#1226`/`#1250`/`#1303`/`#1328` history, Abseil/Protobuf/tcmalloc dependencies, and Ubuntu 26.04/Debian sid distro availability. Superseded on `#1250` (closed 2026-11-11 with explicit refusal) and latest version (`0.2.3` released 2026-11-05).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/18a544660e724b3317b26986c2bc78eceb6a6919/project-reports/sentencepiece.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project documentation and ran targeted web searches for Google Groups, mailing lists, and forums for google/sentencepiece."
+        },
+        "findings": "No official mailing list, Google Group, or external discussion forum exists for `google/sentencepiece`. All project discussion and decisions happen on GitHub Issues and Pull Requests.",
+        "justification": "Verified via `README.md`, `CONTRIBUTING.md`, `https://google.github.io/sentencepiece/`, and web search that `google/sentencepiece` maintains no mailing list or forum and uses GitHub Issues exclusively.",
+        "queries": [
+          "Checked fork/README.md, fork/CONTRIBUTING.md, and https://google.github.io/sentencepiece/ for mailing list, Google Group, or forum links",
+          "pi-web-access web_search('\"google/sentencepiece\" mailing list OR \"google groups\" OR forum')",
+          "pi-web-access web_search('sentencepiece riscv64 mailing list OR discussion')"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all contributor coordination exclusively to the GitHub issue tracker and pull requests; lists no mailing list, forum, or chat channel.",
+            "url": "https://github.com/google/sentencepiece/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Lists GitHub Issues and the MkDocs documentation site only; no mailing list or Google Group exists.",
+            "url": "https://github.com/google/sentencepiece/blob/master/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments and reviews by `@taku910` across all riscv64 issues/PRs (`#1195`, `#1196`, `#1226`, `#1214`, `#1250`, `#1303`, `#1328`) and recent CI/build PRs (`#1120`, `#1322`, `#1085`, `#1399`)."
+        },
+        "findings": "Taku Kudo (`@taku910`, `COLLABORATOR`) is the sole active maintainer, reviewer, and release owner of `google/sentencepiece`. His reviews consistently emphasize minimal CI/release maintenance cost, avoiding long-term release commitments before ecosystem readiness, and diagnosing root causes rather than masking test failures (putting `#1328` on hold pending a `gdb` backtrace for `#1303`). He actively maintains C++ riscv64 buildability (merging `-latomic` and upgrading `cross_build.yml` to GCC 14), but explicitly closed `#1250` on 2026-11-11 declining official riscv64 PyPI wheels until `numpy`, `torch`, and `protobuf` ship riscv64 wheels on PyPI.",
+        "highlights": [
+          "Sole maintainer `@taku910` closed `#1250` on 2026-11-11 declining official riscv64 PyPI wheels until `numpy`, `torch`, and `protobuf` publish riscv64 wheels on PyPI.",
+          "`@taku910` prioritizes minimal CI/release maintenance cost (`#1250`, `#1322`) and reverted `#1196` immediately when QEMU failed (`#1226`).",
+          "For `#1303` (`3.14t` riscv64 parallel test aborts), `@taku910` put `#1328` on hold until a `gdb` backtrace identifies the root cause."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on google/sentencepiece#1196, #1226, #1214, #1328, #1120, #1322, #1085, #1399",
+          "github-authenticated issue_read(get_comments) on google/sentencepiece#1250 and #1303"
+        ],
+        "sources": [
+          {
+            "finding": "On 2026-11-11, `@taku910` declined shipping official riscv64 PyPI wheels for now: 'Adding a new wheel target is effectively a long-term commitment for our release pipeline. Once published, dropping it later would be a breaking change for users. Core packages in the typical sentencepiece stack (`numpy`, `torch`, `protobuf`) don't publish riscv64 wheels on PyPI yet.' Invited reopening once riscv64 wheels are more widely available.",
+            "url": "https://github.com/google/sentencepiece/issues/1250#issuecomment-6790029582"
+          },
+          {
+            "finding": "`@taku910` stated `.github/workflows/cross_build.yml` cross-builds are informational (FYI), though he still upgraded the matrix to GCC 14 to turn `riscv64` green on 2026-08-12.",
+            "url": "https://github.com/google/sentencepiece/issues/1250#issuecomment-4852055930"
+          },
+          {
+            "finding": "`@taku910` confirmed `SentencePieceTrainer.Train` is intended to be thread-safe, suspected nested threading under `pytest-run-parallel`, and asked for a debug-symbol `gdb` backtrace to diagnose the riscv64 `3.14t` abort.",
+            "url": "https://github.com/google/sentencepiece/issues/1303#issuecomment-5522491272"
+          },
+          {
+            "finding": "`@taku910` put PR `#1328` (marking trainer tests `thread_unsafe`) on hold until the root cause of `#1303` is identified.",
+            "url": "https://github.com/google/sentencepiece/pull/1328#issuecomment-5630758536"
+          },
+          {
+            "finding": "On 2026-12-06, `@taku910` declined a dynamic build-time version-generation PR in favor of keeping release and CI complexity minimal, confirming strong preference for low-maintenance build/CI workflows.",
+            "url": "https://github.com/google/sentencepiece/pull/1322#issuecomment-7459992597"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Direct verification of PyPI latest releases for sentencepiece and all key ecosystem/build/test packages, RISE simple index wheel listings, GitHub Releases for google/sentencepiece v0.2.3, and RISE's downstream build-sentencepiece.yml recipe."
+        },
+        "findings": "Official `sentencepiece 0.2.3` on PyPI and GitHub Releases ships Linux `x86_64` and `aarch64` (`cp310`-`cp315`, `cp314t`, `cp315t`), macOS, and Windows artifacts, with zero riscv64 artifacts.\n\n- **Maintainer precondition check:** On 2026-12-22, `numpy 2.5.5` (0 riscv64 wheels), `torch 2.16.0` (0 riscv64 wheels), and `protobuf 7.37.1` (0 riscv64 compiled wheels, though a `py3-none-any` wheel exists) still do not publish riscv64 wheels on public PyPI.\n- **Build/test dependency audit:** Build deps (`setuptools 84.2.1`, `wheel 0.48.0`, `pybind11 3.1.0`) and test runners (`pytest 9.2.0`, `pytest-run-parallel 0.10.0`, `cibuildwheel 4.4.0`) are all pure-Python `py3-none-any` wheels on PyPI. Only `numpy` in `test-requires` lacks a public PyPI riscv64 wheel, while `https://pypi.riseproject.dev/simple/` hosts riscv64 wheels for `numpy` (78 wheels up to `2.4.3`, `cp311`-`cp314t`), `protobuf` (`7.35.1`-`7.36.2`, `cp311-abi3`), `torch` (up to `2.15.0+cpu`), and `sentencepiece` (up to `0.2.2`).\n- **Downstream RISE recipe:** `riseproject-dev/python-wheels` builds `sentencepiece` on `ubuntu-24.04-riscv` with zero source patches.",
+        "queries": [
+          "Fetched https://pypi.org/pypi/sentencepiece/json, numpy/json, torch/json, protobuf/json, pytest/json, pytest-run-parallel/json, cibuildwheel/json, setuptools/json, wheel/json, pybind11/json",
+          "Fetched https://pypi.riseproject.dev/simple/sentencepiece/, numpy/, torch/, protobuf/",
+          "github-authenticated list_releases and get_release_by_tag(v0.2.3) on google/sentencepiece",
+          "github-authenticated get_file_contents(.github/workflows/build-sentencepiece.yml) on riseproject-dev/python-wheels"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is `0.2.3` (`requires-python >= 3.10`, Homepage `https://github.com/google/sentencepiece`) with 41 files: 16 Linux wheels (`manylinux_2_27_x86_64.manylinux_2_28_x86_64` and `manylinux_2_27_aarch64.manylinux_2_28_aarch64` for `cp310`-`cp315`, `cp314t`, `cp315t`), Windows, macOS, and sdist; 0 riscv64 wheels ever published.",
+            "url": "https://pypi.org/pypi/sentencepiece/json"
+          },
+          {
+            "finding": "Latest release `numpy 2.5.5` (66 files): 0 riscv64 wheels on PyPI (and 0 across all historical releases).",
+            "url": "https://pypi.org/pypi/numpy/json"
+          },
+          {
+            "finding": "Latest release `torch 2.16.0` (28 files): 0 riscv64 wheels on PyPI (and 0 across all historical releases).",
+            "url": "https://pypi.org/pypi/torch/json"
+          },
+          {
+            "finding": "Latest release `protobuf 7.37.1` (8 files): 0 riscv64 binary wheels on PyPI (publishes 1 pure-Python `py3-none-any.whl` plus compiled wheels for x86_64/aarch64/win/macos).",
+            "url": "https://pypi.org/pypi/protobuf/json"
+          },
+          {
+            "finding": "Hosts 11 riscv64 wheels covering `0.2.0` (`cp311`-`cp312`), `0.2.1` (`cp311`-`cp314`, `cp314t`), and `0.2.2` (`cp312`-`cp314`, `cp314t`, `manylinux_2_39_riscv64`). Does not yet have `0.2.3`.",
+            "url": "https://pypi.riseproject.dev/simple/sentencepiece/"
+          },
+          {
+            "finding": "Builds `sentencepiece` riscv64 wheels natively on `ubuntu-24.04-riscv` with zero source patches using `cibuildwheel==3.4.0`, `quay.io/pypa/manylinux_2_39_riscv64`, and `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` for `numpy` during `test-requires`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-sentencepiece.yml"
+          },
+          {
+            "finding": "Published 2026-11-05 by `@taku910` with wheels, `.7z` CMake/Bazel archives, and SLSA provenance for x86_64 and arm64; zero riscv64 release assets.",
+            "url": "https://github.com/google/sentencepiece/releases/tag/v0.2.3"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, history.json conversation (2 items: description and label event), and all comments (0 comments) on riseproject-dev/porting-agent#703 as of 2026-12-22."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#703` has 0 follow-up comments and no prior plans or worker attempts in `history.json`. The owner (`@luhenry`, `authority: true`) explicitly asks to verify whether `@taku910`'s condition in `#1250` (that `numpy`, `torch`, and `protobuf` lack riscv64 wheels on PyPI) has changed before proposing any upstream change, and notes that otherwise the contribution should likely be parked.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#703",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#703"
+        ],
+        "sources": [
+          {
+            "finding": "Authority item from `@luhenry` notes Rank 91 (`sentencepiece 0.2.3`), RISE index coverage up to `0.2.2`, `@taku910`'s 2026-11-11 closure of `#1250` citing missing `numpy`, `torch`, and `protobuf` riscv64 wheels on PyPI, prior history (`#1195`, `#1196`, `#1226`, `#1303`), native-runner topology in `wheel.yml`, and directs checking whether `@taku910`'s condition has changed before proposing anything, noting this is likely `park` otherwise.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/703"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 4 open issues, the 100 most recently updated and 100 most recently created closed issues (covering all 2025-2026 architecture, wheel, and free-threading issues), and full bodies plus all comments of `#1195`, `#1250`, and `#1303`, cross-checked against the 2026-10-01 sw-ecosystem report."
+        },
+        "findings": "Upstream has three riscv64-specific issues (`#1195`, `#1250`, `#1303`), all closed, and 4 open issues (`#1375`, `#1403`, `#1413`, `#1414`), none related to riscv64 or wheels.\n\n- `#1195` led to PR `#1196`, which was merged and later reverted in `#1226`.\n- `#1250` resolved the GCC 13 abseil atomic build error in `cross_build.yml` by upgrading to GCC 14 (2026-08-12), but ended on 2026-11-11 with `@taku910` explicitly deciding not to ship official riscv64 PyPI wheels until core ecosystem packages (`numpy`, `torch`, `protobuf`) publish riscv64 wheels on PyPI.\n- `#1303` documented intermittent aborts (~20-24% rate on RISE runners, 0/90 on BananaPi F3 boards) under `pytest --parallel-threads 4` on free-threaded CPython `3.14t` riscv64; `@taku910` asked for a `gdb` backtrace before closing it on 2026-10-03.",
+        "queries": [
+          "github-authenticated list_issues(state=OPEN, perPage=30) on google/sentencepiece (complete: 4 open issues, hasNextPage=false)",
+          "github-authenticated list_issues(state=CLOSED, orderBy=UPDATED_AT, direction=DESC, perPage=100) on google/sentencepiece",
+          "github-authenticated list_issues(state=CLOSED, orderBy=CREATED_AT, direction=DESC, perPage=100) on google/sentencepiece",
+          "github-authenticated issue_read(get, get_comments) on google/sentencepiece#1195, #1250, #1303"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-03-11 by `@gounthar` requesting `linux_riscv64` PyPI wheels with native BananaPi F3 test evidence; closed 2026-04-14 by `@taku910` when PR `#1196` merged.",
+            "url": "https://github.com/google/sentencepiece/issues/1195"
+          },
+          {
+            "finding": "Opened 2026-05-20 by `@justeph` after the `#1226` revert, offering RISE native `ubuntu-24.04-riscv` runners. Thread resolved the GCC 13 abseil sub-word atomic `static_assert` failure in `cross_build.yml` via a GCC 14 upgrade (confirmed green 2026-08-12). Closed 2026-11-11 by `@taku910` declining official riscv64 wheels for now because adding a wheel target is a long-term release commitment and `numpy`, `torch`, and `protobuf` do not publish riscv64 wheels on PyPI yet.",
+            "url": "https://github.com/google/sentencepiece/issues/1250"
+          },
+          {
+            "finding": "Opened 2026-08-09 by `@gounthar` reporting intermittent aborts in `test_trainer_with_normalizer` (and 5 other tests in a 25-run master head experiment: 19 passed, 6 aborted) under `pytest -v --parallel-threads 4` on free-threaded CPython 3.14 riscv64. On 2026-09-03 `@taku910` suspected nested multi-threading in `Train`, invited a PR marking trainer tests and `test_batch` `@pytest.mark.thread_unsafe` plus a `gdb` backtrace, and closed the issue on 2026-10-03 after no backtrace followed.",
+            "url": "https://github.com/google/sentencepiece/issues/1303"
+          },
+          {
+            "finding": "Free-threading policy discussion (`v0.2.1pre1 incorrectly claims support for free-threading`) establishing const-method thread-safety expectations referenced by `@gounthar` in `#1303`.",
+            "url": "https://github.com/google/sentencepiece/issues/1134"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete search of all riscv/qemu PRs (4 and 10 results with incomplete_results=false), recent closed PRs, and full inspection of `#1196`, `#1226`, `#1214`, `#1328`, `#1120`, `#1322`, and `#1085`."
+        },
+        "findings": "Upstream PR history confirms one merged-and-reverted wheel attempt (`#1196` -> `#1226`), one closed-unmerged cross-build header fix superseded by a direct commit (`#1214`), and one on-hold/removed PR for `#1303` (`#1328`, where `@taku910` explicitly paused marking tests `thread_unsafe` until the root cause is identified). No open PR currently targets riscv64 wheel builds or free-threading tests.",
+        "queries": [
+          "github-authenticated search_pull_requests(query='riscv OR riscv64 OR rv64 OR rvv') on google/sentencepiece (4 results, complete)",
+          "github-authenticated search_pull_requests(query='cross_build OR qemu') on google/sentencepiece (10 results, complete)",
+          "github-authenticated search_pull_requests(query='wheel OR aarch64 OR arm64 OR cibuildwheel') on google/sentencepiece",
+          "github-authenticated list_pull_requests(state='closed', sort='updated', direction='desc', perPage=20) on google/sentencepiece",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews) on google/sentencepiece#1196, #1226, #1214, #1328, #1120, #1322, #1085"
+        ],
+        "sources": [
+          {
+            "finding": "Authored by `@gounthar`, merged 2026-04-14 by `@taku910`. Added `docker/setup-qemu-action@v3` and `CIBW_ARCHS_LINUX: auto riscv64` in `.github/workflows/wheel.yml`. Reverted after `exec /usr/local/bin/manylinux-entrypoint: exec format error` in `quay.io/pypa/manylinux_2_39_riscv64:2026.03.01-1`.",
+            "url": "https://github.com/google/sentencepiece/pull/1196"
+          },
+          {
+            "finding": "Authored and merged 2026-05-02 by `@taku910`, reverting PR `#1196` commit `3f1a3509`.",
+            "url": "https://github.com/google/sentencepiece/pull/1226"
+          },
+          {
+            "finding": "Authored by `@gounthar` for missing `DCHECK` macros in internal absl cross builds (affecting riscv64 and other arches); closed unmerged 2026-05-01 because `@taku910` fixed `model_interface.h` directly.",
+            "url": "https://github.com/google/sentencepiece/pull/1214"
+          },
+          {
+            "finding": "PR `#1328` (referenced in sw-ecosystem report as marking trainer/ThreadPool tests `thread_unsafe` for `#1303`; PR endpoint now returns 404, comment endpoint preserved) received `@taku910`'s 2026-09-11 comment: 'I'm sorry, but I'm going to put this on hold until we can identify the cause.'",
+            "url": "https://github.com/google/sentencepiece/pull/1328#issuecomment-5630758536"
+          },
+          {
+            "finding": "General CI refresh by `@crusaderky` establishing modern `wheel.yml` and `cibuildwheel` workflow structure.",
+            "url": "https://github.com/google/sentencepiece/pull/1120"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified the official SentencePiece documentation website URL from mkdocs.yml and fetched its live landing page."
+        },
+        "findings": "The project hosts an official documentation website at `https://google.github.io/sentencepiece/`, automatically built and deployed from repository Markdown files by `.github/workflows/docs.yml`. It contains no additional platform support statements beyond the repository documentation.",
+        "queries": [
+          "Inspected fork/mkdocs.yml and fork/.github/workflows/docs.yml",
+          "pi-web-access fetch_content(https://google.github.io/sentencepiece/)"
+        ],
+        "sources": [
+          {
+            "finding": "Live MkDocs Material documentation site deployed from `master` by `.github/workflows/docs.yml`, mirroring `README.md`, `doc/*.md`, `python/*.md`, `lite/*.md`, and `benchmark/*.md`; contains no separate platform tier policy or riscv64 wheel commitment.",
+            "url": "https://google.github.io/sentencepiece/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "SentencePiece (`google/sentencepiece`, currently `v0.2.3`) is a C++20 unsupervised text tokenizer and detokenizer with pybind11 Python bindings (`sentencepiece` on PyPI) and a zero-dependency C++20 Lite runtime (`lite/`). The codebase contains no architecture-specific assembly, intrinsics, or SIMD paths, and already includes unconditional `-latomic` linkage for riscv64 in `CMakeLists.txt` (commit `835932f`) plus green cross-compilation and QEMU test execution in `.github/workflows/cross_build.yml` (GCC 14).\n\nHowever, official riscv64 PyPI wheels are blocked by an explicit maintainer policy decision. PR `#1196` added QEMU-based riscv64 wheel builds to `.github/workflows/wheel.yml` on 2026-04-14 but was reverted in `#1226` on 2026-05-02 after `exec format error` under `docker/setup-qemu-action@v3`. In follow-up issue `#1250`, sole maintainer `@taku910` closed the request on 2026-11-11, stating that adding a wheel target is a long-term release commitment and that core stack packages (`numpy`, `torch`, `protobuf`) do not yet publish riscv64 wheels on PyPI, directing users to the sdist (GCC 14+) or the RISE wheel index and inviting reopening once ecosystem riscv64 wheels are more widely available. Direct verification of PyPI on 2026-12-22 confirms that `numpy 2.5.5`, `torch 2.16.0`, and `protobuf 7.37.1` still ship zero riscv64 wheels on PyPI (though `protobuf` provides a `py3-none-any` wheel and RISE hosts riscv64 wheels for all three plus `sentencepiece` through `0.2.2`). In addition, `#1303` and on-hold PR `#1328` show an unresolved intermittent abort in free-threaded CPython `3.14t` parallel trainer tests on riscv64. Because `@taku910`'s stated precondition for revisiting official riscv64 wheels has not been met, this contribution is parked.",
+    "tracking_issue_description_digest": "9467040167086ebf56f7204c6e7440fe538faf5fb3a71f66b1a27a0d52206c34"
+  },
+  "digests": {
+    "artifact": "sha256:9ea38dd87eaa983f6eac59e7918286c04a6fc83f19c7c464cf8a483825e300f4"
+  },
+  "evidence_id": "plan-google--sentencepiece--703-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommended decision: park. Sole upstream maintainer Taku Kudo (`@taku910`) closed `google/sentencepiece#1250` on 2026-11-11 declining official riscv64 PyPI wheels until core stack packages (`numpy`, `torch`, `protobuf`) publish riscv64 wheels on PyPI; direct verification on 2026-12-22 confirms `numpy 2.5.5`, `torch 2.16.0`, and `protobuf 7.37.1` still publish zero riscv64 wheels on PyPI. Upstream C++ riscv64 support (`-latomic` in `CMakeLists.txt` and GCC 14 + QEMU tests in `.github/workflows/cross_build.yml`) is already merged and green on `master`."
+}

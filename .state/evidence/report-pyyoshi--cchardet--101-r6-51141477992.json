@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "artifact": {
+      "artifact_id": 17582922888,
+      "run_id": "51141477992"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b"
+      },
+      "series": {
+        "bytes": 4816,
+        "sha256": "f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc",
+        "text": "From 53b7e31a245973e998cfe3ef338351cc0b1aa472 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 16:04:40 +0000\nSubject: [PATCH] feat: build and publish Linux riscv64 wheels\n\nAdd manylinux_riscv64 wheel entries (cp311 through cp315t) to the\nbuild-wheels matrix in .github/workflows/build.yaml via matrix.include,\nrunning on GitHub-hosted ubuntu-26.04 with QEMU emulation. Each matrix\nrow builds and tests one CPython version in parallel using\npypa/cibuildwheel and uploads its wheel artifact so the existing publish\njob picks it up automatically on v* tags, while keeping the five\nexisting Wheels / <os> job names unchanged.\n\nRetire the test-only .github/workflows/riscv64.yml workflow now that\nbuild.yaml builds and runs both tools/wheel_smoke.py and the full pytest\nsuite on all seven manylinux_riscv64 wheels via the existing\npyproject.toml override, and list riscv64 under Support Platforms in\nREADME.md.\n---\n .github/workflows/build.yaml  | 31 +++++++++++++++++++++++-\n .github/workflows/riscv64.yml | 44 -----------------------------------\n README.md                     |  2 +-\n 3 files changed, 31 insertions(+), 46 deletions(-)\n delete mode 100644 .github/workflows/riscv64.yml\n\ndiff --git a/.github/workflows/build.yaml b/.github/workflows/build.yaml\nindex 02354ee..9c52507 100644\n--- a/.github/workflows/build.yaml\n+++ b/.github/workflows/build.yaml\n@@ -44,18 +44,47 @@ jobs:\n \n   build-wheels:\n     name: Wheels / ${{ matrix.os }}\n-    runs-on: ${{ matrix.os }}\n+    runs-on: ${{ matrix.runner || matrix.os }}\n     strategy:\n       fail-fast: false\n       matrix:\n         os: [ubuntu-26.04, ubuntu-26.04-arm, windows-2025, windows-11-arm, macos-26]\n+        include:\n+          - os: riscv64-cp311\n+            runner: ubuntu-26.04\n+            only: cp311-manylinux_riscv64\n+          - os: riscv64-cp312\n+            runner: ubuntu-26.04\n+            only: cp312-manylinux_riscv64\n+          - os: riscv64-cp313\n+            runner: ubuntu-26.04\n+            only: cp313-manylinux_riscv64\n+          - os: riscv64-cp314\n+            runner: ubuntu-26.04\n+            only: cp314-manylinux_riscv64\n+          - os: riscv64-cp314t\n+            runner: ubuntu-26.04\n+            only: cp314t-manylinux_riscv64\n+          - os: riscv64-cp315\n+            runner: ubuntu-26.04\n+            only: cp315-manylinux_riscv64\n+          - os: riscv64-cp315t\n+            runner: ubuntu-26.04\n+            only: cp315t-manylinux_riscv64\n \n     steps:\n       - uses: actions/checkout@v7\n         with:\n           submodules: recursive\n \n+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n+        if: startsWith(matrix.os, 'riscv64-')\n+        with:\n+          platforms: riscv64\n+\n       - uses: pypa/cibuildwheel@v4.4.0\n+        with:\n+          only: ${{ matrix.only }}\n \n       - uses: actions/upload-artifact@v7\n         with:\ndiff --git a/.github/workflows/riscv64.yml b/.github/workflows/riscv64.yml\ndeleted file mode 100644\nindex f76e5bf..0000000\n--- a/.github/workflows/riscv64.yml\n+++ /dev/null\n@@ -1,44 +0,0 @@\n-name: riscv64\n-\n-# Test-only. RISE publishes unofficial cchardet riscv64 wheels in its own index, so this\n-# keeps a baseline that the latest CPython passes the full test suite on riscv64.\n-# The wheel built here is not uploaded or published.\n-\n-on:\n-  push:\n-    branches: [master]\n-  # Pull requests run this slow emulated job only when they change the files that\n-  # define it; other code is tested after merge, or by hand.\n-  pull_request:\n-    paths:\n-      - .github/workflows/riscv64.yml\n-      - pyproject.toml\n-      - tools/wheel_smoke.py\n-  workflow_dispatch:\n-\n-permissions:\n-  contents: read\n-\n-concurrency:\n-  group: ${{ github.workflow }}-${{ github.ref }}\n-  # Master runs are the coverage, so let each one finish.\n-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n-\n-jobs:\n-  test:\n-    name: Python 3.15 / riscv64 (QEMU)\n-    runs-on: ubuntu-26.04\n-    timeout-minutes: 30\n-    steps:\n-      - uses: actions/checkout@v7\n-        with:\n-          submodules: recursive\n-\n-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n-        with:\n-          platforms: riscv64\n-\n-      # The full test suite runs through the riscv64 override in pyproject.toml.\n-      - uses: pypa/cibuildwheel@v4.4.0\n-        with:\n-          only: cp315-manylinux_riscv64\ndiff --git a/README.md b/README.md\nindex 6140a09..8a49471 100644\n--- a/README.md\n+++ b/README.md\n@@ -247,6 +247,6 @@ See **COPYING** file.\n ## Support Platforms\n \n - Windows x86, x86_64, ARM64\n-- Linux x86_64, aarch64\n+- Linux x86_64, aarch64, riscv64\n - Linux musl (e.g. Alpine) x86_64, aarch64\n - macOS x86_64, arm64\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 8ade9585f86f3089b97c37b85d6dcf64d9d9c434 onto base_sha 8078fc98b7f43c369b5917e4652be9aef1404d8a on branch rewrite, wrapped and clarified the commit body without changing any file content, kept ./fork checked out on riscv64 (expected_head), and drafted PR text citing runs 51104318029 and 51104318036.",
+          "evidence": "Tree SHA 5417b459bcc90ec35df9fa822ef50ab4661c21ff matches approved non-debug commit 8ade9585f86f3089b97c37b85d6dcf64d9d9c434 identically; series.mbox SHA-256 f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc; text_digest bda1206beabaa103ba2225d3148973f8722800cc98dc0cc88ddff999084bf297; 3/3 independent reviewers returned OK.",
+          "lesson": "Keeping ./fork on the approved branch while generating series.mbox from base_sha..rewrite lets read-only reviewers verify tree identity directly.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-pick with refined Conventional Commit message and PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the single non-debug commit onto base_sha on branch rewrite and refined its commit message body",
+          "why": "Drop the two fork-only {debug} commits (99326d53 and 01249fdd) and conform to Conventional Commits and 72-column body conventions observed on master while keeping the tree identical to 8ade9585f86f3089b97c37b85d6dcf64d9d9c434."
+        },
+        {
+          "what": "Drafted upstream PR title and description and ran a 3-reviewer independent review loop",
+          "why": "Meet all project contributing instructions, reviewer expectations (#176, #184, #185), and upstream engagement guidelines with verified fork CI links and build timings."
+        }
+      ],
+      "contribution_id": "pyyoshi--cchardet/101",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "a5cbc2c64338cdb3bce5864a84820296deb9c307d5db8c1fdf1f30f676736eb5",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc) and text.md (bda1206beabaa103ba2225d3148973f8722800cc98dc0cc88ddff999084bf297) with 3 parallel read-only reviewers covering commit conventions/tree integrity, upstream PR text/engagement, and contributing instructions/reviewer expectations/series requirements. All 3 returned OK with no findings.",
+        "text_digest": "bda1206beabaa103ba2225d3148973f8722800cc98dc0cc88ddff999084bf297"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for PyYoshi/cChardet on branch rewrite from base_sha 8078fc98b7f43c369b5917e4652be9aef1404d8a, dropping the two fork-only macos-26 {debug} commits, preserving the exact non-debug tree, and writing the PR title and description matching PyYoshi/cChardet conventions.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite commit and approved non-debug commit",
+          "evidence": "git rev-parse rewrite^{tree} == git rev-parse 8ade9585f86f3089b97c37b85d6dcf64d9d9c434^{tree} == 5417b459bcc90ec35df9fa822ef50ab4661c21ff",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution hygiene",
+          "evidence": "Subject 'feat: build and publish Linux riscv64 wheels' matches feat: prefix, lowercase after colon, no trailing period, no AI mentions, no unauthorized trailers",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 series digest f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc, text digest bda1206beabaa103ba2225d3148973f8722800cc98dc0cc88ddff999084bf297: 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "pyyoshi--cchardet/101@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141477992"
+    }
+  },
+  "digests": {
+    "report": "4eb04d88e643f1061d6ea0e5b207ef3f2a32937618425fadde7eaaa2b61942de"
+  },
+  "evidence_id": "report-pyyoshi--cchardet--101-r6-51141477992",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for PyYoshi/cChardet on branch rewrite from base_sha 8078fc98b7f43c369b5917e4652be9aef1404d8a, dropping the two fork-only macos-26 {debug} commits, preserving the exact non-debug tree, and writing the PR title and description matching PyYoshi/cChardet conventions."
+}

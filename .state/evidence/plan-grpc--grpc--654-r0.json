@@ -1,0 +1,816 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "grpc--grpc/654",
+  "data": {
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[Python][AIO] Fix deadlocks and thread-pool leaks for sync streaming handlers (#43669)",
+          "[Python] Build manylinux aarch64 without cross-compilation",
+          "[Python] Support 3.15",
+          "[xDS] Fix TSAN race in ExtProcFlowControlClientWindowUpdateForRequests (#44316)",
+          "[CI] Update dockerfiles"
+        ],
+        "observations": "External PRs are squashed and imported via Google Copybara by a Google employee (`CONTRIBUTING_STEPS.md`), so `master` commits carry Piper/Copybara footers and PR numbers (`(#NNNNN)`). GitHub PR titles are checked by `.github/pr_title_checker_config.json` to start with `[component] ` (such as `[Python] `). After the prefix, 78% of sampled titles start uppercase and 17% lowercase; 33% end with a period; zero commits use `Signed-off-by:` (EasyCLA is used instead).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "[Python]",
+            "[CI]",
+            "[xDS]",
+            "[PH2]",
+            "[Security]",
+            "[chttp2]"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "29fc09c..076b1cb (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`29fc09c..076b1cb`) on `master`: median title 67 chars, p90 90 chars, max 201 chars; 73/100 use bracketed component prefixes (`[PH2]`, `[CI]`, `[xDS]`, `[Python]`); 0/100 use `Signed-off-by:`; 99/100 include a commit body (Copybara/Piper metadata).",
+            "url": "https://github.com/grpc/grpc/commits/076b1cb980353eed12f4d18daa58ab00345c0119"
+          },
+          {
+            "finding": "PR title checker requires bracketed component prefix `[component] Brief summary` on GitHub PRs.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/.github/pr_title_checker_config.json"
+          }
+        ],
+        "title_lengths": {
+          "max": 201,
+          "median": 67,
+          "p90": 90
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires signing the CNCF EasyCLA, human-authored GitHub communication (prohibiting automated agents from publishing directly to GitHub), narrowly scoped single-concern PRs, copyright headers on new files, running `tools/distrib/sanitize.sh`, and separating generated project changes into a `regenerate projects` commit.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/CONTRIBUTING.md"
+          },
+          {
+            "path": "CONTRIBUTING_STEPS.md",
+            "summary": "Step-by-step guide for non-Google contributors covering EasyCLA authorization, reviewer assignment, waiting for Kokoro tests, and Copybara submission by a Google employee.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/CONTRIBUTING_STEPS.md"
+          }
+        ],
+        "instructions": [
+          "Sign the CNCF Contributor License Agreement via EasyCLA (`https://identity.linuxfoundation.org/projects/cncf`).",
+          "All communication in the repository must be authored by a human; automated agents are prohibited from directly publishing to GitHub.",
+          "Format PR titles as `[component] Brief summary` matching `.github/pr_title_checker_config.json` (e.g., `[Python] ...`).",
+          "Keep PRs small and narrowly focused on a single concern; split dependency or toolchain upgrades into separate PRs.",
+          "Add the Apache 2.0 copyright header to any new file.",
+          "If regenerating project files via `tools/buildgen/generate_projects.sh`, put generated changes in a separate commit titled `regenerate projects`.",
+          "Run `tools/distrib/sanitize.sh` and local language tests (`tools/run_tests/run_tests.py -l python`) before submitting.",
+          "Consider adding the copyright holder to `AUTHORS` once for non-trivial contributions."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING_STEPS.md",
+          "GOVERNANCE.md",
+          "MAINTAINERS.md",
+          ".github/CONTRIBUTING.md",
+          ".github/pr_title_checker_config.json",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Defines CNCF EasyCLA requirement, human-authored communication policy (no automated agents publishing directly to GitHub), small single-concern PRs, copyright headers on new files, `tools/distrib/sanitize.sh`, and separate `regenerate projects` commits.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Details EasyCLA verification and explains that Google employees submit approved PRs via Copybara rather than GitHub merge.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/CONTRIBUTING_STEPS.md"
+          },
+          {
+            "finding": "Enforces PR title regex `^((\\[[^\\]]+\\])+|Revert|Automated fix for) ` (e.g. `[Python] Brief summary`).",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/.github/pr_title_checker_config.json"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/pull_request_template.md` containing an HTML comment instructing contributors to assign a known reviewer and add the appropriate `lang/*` label.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "<!--\n\nIf you know who should review your pull request, please assign it to that\nperson, otherwise the pull request would get assigned randomly.\n\nIf your pull request is for a specific language, please add the appropriate\nlang label.\n\n-->",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [],
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "New CPU architecture wheel support requires alignment with Google's Foundational C++ Support Policy (`#41591`).",
+          "Python wheel build changes must pass internal Kokoro adhoc master wheel-building and distribtest jobs (`#40354`, `#42388`).",
+          "Keep PRs single-purpose; split dependency or build-system upgrades into separate PRs (`#42388`).",
+          "Verify checksums for downloaded tarballs or binaries in Dockerfiles (`#42388`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@sergiitk"
+            ],
+            "path": "tools/dockerfile/*",
+            "reviewers": [
+              {
+                "expectations": "Requires compliance with Google's Foundational C++ Support Policy (`#41591`), checksum verification on downloaded toolchains, separate PRs for dependency upgrades, and passing internal Kokoro adhoc wheel-building jobs.",
+                "login": "sergiitk",
+                "review_urls": [
+                  "https://github.com/grpc/grpc/pull/40354#pullrequestreview-3138599543",
+                  "https://github.com/grpc/grpc/pull/42388#pullrequestreview-4554879054"
+                ],
+                "role": "CODEOWNER and maintainer (Google LLC)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tools/run_tests/artifacts/artifact_targets.py",
+            "reviewers": [
+              {
+                "expectations": "Checks Dockerfile tag alignment, keeping comments accurate to target behavior, and execution time impact on Kokoro jobs.",
+                "login": "asheshvidyut",
+                "review_urls": [
+                  "https://github.com/grpc/grpc/pull/40354#pullrequestreview-3083529025"
+                ],
+                "role": "gRPC Python maintainer (Google LLC)"
+              },
+              {
+                "expectations": "Checks cross-platform Bazel and wheel test logs and prefers clean, uniform Python tooling across versions.",
+                "login": "sreenithi",
+                "review_urls": [
+                  "https://github.com/grpc/grpc/pull/42388#pullrequestreview-4476283078"
+                ],
+                "role": "gRPC Python contributor and release publisher (Google LLC)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "MAINTAINERS.md",
+          "recent Python packaging and architecture PRs (#40354, #42388, #40833, #39727)"
+        ],
+        "sources": [
+          {
+            "finding": "`@sergiitk` owns `/tools/dockerfile/**` and `/tools/dockerfile/**/*python*`.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/.github/CODEOWNERS"
+          },
+          {
+            "finding": "Reviewed and approved by `@asheshvidyut` and `@sergiitk` for `tools/run_tests/artifacts/artifact_targets.py`, `tools/internal_ci/linux/`, and Python Dockerfiles.",
+            "url": "https://github.com/grpc/grpc/pull/40354"
+          },
+          {
+            "finding": "Reviewed by `@sreenithi` and `@sergiitk` for Python wheel matrix and Dockerfile updates.",
+            "url": "https://github.com/grpc/grpc/pull/42388"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "grpc--grpc/654",
+    "dependency_graph": {
+      "assessment": "High-impact leaf-adjacent Python packages with 337 direct PyPI reverse dependents for `grpcio` and 67 for `grpcio-tools`, and minimal Python runtime dependencies (`typing-extensions` pure-Python, plus `protobuf` for `grpcio-tools`).\n\nComparing the package graph against `pyproject.toml`, `tools/distrib/python/grpcio_tools/pyproject.toml`, and PyPI `1.86.1` metadata:\n- **Runtime dependencies**: `grpcio` requires only `typing-extensions~=4.12` (pure-Python `py3-none-any` on PyPI), with `grpcio-tools>=1.86.1` as an optional `[protobuf]` extra (note that the package graph flattens optional extras into `directlyDependsOn`). `grpcio-tools` requires `protobuf>=7.35.1,<8.0.0` (no public PyPI riscv64 wheel; RISE index provides `protobuf` `7.35.1` to `7.36.2` `cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64`) and `grpcio>=1.86.1`.\n- **Build dependencies (omitted by the runtime package graph)**: Both `pyproject.toml` files require `setuptools>=78.1.1`, `wheel`, and `Cython~=3.2`. `setuptools` and `wheel` are pure-Python on PyPI; `Cython` `3.2.8` has no public PyPI riscv64 wheel, while RISE's index provides `cython` `3.2.9` and `3.3.0` (`cp312`-`cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64`).\n- **Vendored native C/C++ dependencies (omitted by the PyPI graph)**: BoringSSL, Abseil, Protobuf, c-ares, RE2, zlib, xxHash, upb, and utf8_range are compiled directly from git submodules during wheel builds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/grpcio (and grpcio-tools) @ 1.86.1",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?tdep WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/grpcio/1.86.1> <https://packagegraph.github.io/d/pkg/pypi/index/any/grpcio-tools/1.86.1> } ?pkg core:directlyDependsOn+ ?tdep . } LIMIT 100",
+        "reverse_dependency_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?pkg (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/grpcio> <https://packagegraph.github.io/d/pkg/pypi/index/any/grpcio-tools> } ?pkg core:isDirectDependencyOf ?rev . } GROUP BY ?pkg"
+      },
+      "result": {
+        "grpcio_1_86_1": {
+          "direct_dependencies": [
+            "typing-extensions",
+            "grpcio-tools"
+          ],
+          "direct_reverse_dependents_count": 337,
+          "sample_reverse_dependents": [
+            "grpcio-tools/1.86.1",
+            "grpcio-channelz/1.86.1",
+            "grpcio-observability/1.86.1",
+            "googleapis-common-protos/1.76.0",
+            "google-cloud-spanner/3.72.3",
+            "google-cloud-container/2.67.0",
+            "tensorflow-cpu-aws/2.15.1",
+            "skypilot/0.15.0"
+          ]
+        },
+        "grpcio_tools_1_86_1": {
+          "direct_dependencies": [
+            "protobuf",
+            "grpcio"
+          ],
+          "direct_reverse_dependents_count": 67
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/grpc/grpc/issues/41591",
+        "https://github.com/grpc/grpc/issues/36112",
+        "https://pypi.org/pypi/grpcio/1.86.1/json",
+        "https://pypi.riseproject.dev/simple/grpcio/"
+      ],
+      "revision": "3445428dad13642a1268cd4b7ebb45f6be3f0fe7",
+      "riscv64_status": "Orange (downstream-only): gRPC compiles and works on riscv64 via portable C/C++ fallbacks and distro/RISE builds, but has zero upstream riscv64 CI or official PyPI wheels after `#41591` was declined on policy grounds.\n\nUsed extensively to map gRPC's Google-dominated governance (6 of 7 Steering Committee seats Google-affiliated), internal Kokoro CI, vendored dependency gaps (BoringSSL scalar C `nohw` with no FIPS, Abseil `#1702` and `#2002`, Protobuf no prebuilt `protoc`, xxHash RVV unreleased), and Debian/Ubuntu distro packaging (`1.51.1`).",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/3445428dad13642a1268cd4b7ebb45f6be3f0fe7/project-reports/grpc.md",
+      "used_findings": {
+        "dependencies": "Confirmed vendored native dependencies: BoringSSL uses scalar C (`nohw`) with no riscv64 assembly or FIPS; Abseil removed `RDCYCLE` in `abseil/abseil-cpp#1644` and has open riscv64 issues `#1702` (`-latomic`) and `#2002` (test segfaults); Protobuf has no official riscv64 `protoc` prebuilt; xxHash RVV 1.0 is on dev branch only; c-ares, RE2, and zlib build portably.",
+        "prior_work_and_blockers": "Confirmed `#41591` was closed on Google OSS Support Policy grounds rather than technical blockers, `#28272` is the only riscv64-motivated merged PR, `#37791` was fixed by the `abseil-cpp` submodule bump (`#37543`), and official wheel building lives in internal Kokoro CI rather than GitHub Actions.",
+        "support_status": "Confirmed orange (downstream-only) status: no formal `PLATFORMS.md` or architecture tier policy, zero upstream riscv64 CI, source-only GitHub Releases, zero official PyPI riscv64 wheels (verified directly at `1.86.1`), and downstream Debian/Ubuntu packages (`1.51.1`) plus RISE wheels."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "gRPC (`grpc/grpc`) is a C++ core RPC framework shipping compiled Python wheels `grpcio` and `grpcio-tools` (latest PyPI release `1.86.1`, 0 riscv64 wheels).",
+      "Upstream declined official riscv64 wheels in `#41591` citing Google's Foundational C++ Support Policy (continued in discussion `#43605`).",
+      "Official Python wheels are built and staged on Google's internal Kokoro CI with Google Artifact Registry images, not GitHub Actions.",
+      "Decision: park until Google's support policy admits riscv64 via `#43605` and maintainers can provision internal Kokoro riscv64 runners and images."
+    ],
+    "history": [
+      {
+        "decision": "Maintainer `@sergiitk` closed the request to build and publish official riscv64 manylinux/musllinux wheels on 2026-07-15, stating that gRPC follows Google's Foundational C++ Support Policy (`cplusplus-support#cpu_architectures`), which does not cover riscv64. Continuation moved to GitHub Discussion `#43605` on 2026-10-06.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/grpc/grpc/issues/41591#issuecomment-4982270844",
+          "https://github.com/grpc/grpc/issues/41591#issuecomment-6008287857"
+        ],
+        "reviewers": [
+          "@sergiitk"
+        ],
+        "url": "https://github.com/grpc/grpc/issues/41591"
+      },
+      {
+        "decision": "Non-deterministic SIGILL on riscv64 Linux 6.6+ caused by stale `abseil-cpp` submodule reading privileged `RDCYCLE`. Resolved by `@yashykt` via `abseil-cpp` submodule bump in `#37543`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/grpc/grpc/issues/37791#issuecomment-2386908553"
+        ],
+        "reviewers": [
+          "@yashykt"
+        ],
+        "url": "https://github.com/grpc/grpc/issues/37791"
+      },
+      {
+        "decision": "Missing `-latomic` linkage (`__atomic_compare_exchange_1`) on riscv64 Ubuntu 22.04. `@gnossen` stated gRPC does not officially support RISC-V but would accept a contributed patch; closed after the reporter upgraded to `1.60.1` without changing `setup.py`.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/grpc/grpc/issues/35839#issuecomment-1932905747",
+          "https://github.com/grpc/grpc/issues/35839#issuecomment-1945088478"
+        ],
+        "reviewers": [
+          "@gnossen",
+          "@XuanWang-Amos"
+        ],
+        "url": "https://github.com/grpc/grpc/issues/35839"
+      },
+      {
+        "decision": "Cython poisoned-extension build failure when building `grpcio` from source on riscv64. `@gnossen` and `@XuanWang-Amos` requested environment details; auto-closed after 30 days. Later user diagnosis identified pip PEP 517 build isolation missing Cython.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/grpc/grpc/issues/36112#issuecomment-2000587491",
+          "https://github.com/grpc/grpc/issues/36112#issuecomment-2030787231"
+        ],
+        "reviewers": [
+          "@gnossen",
+          "@XuanWang-Amos"
+        ],
+        "url": "https://github.com/grpc/grpc/issues/36112"
+      },
+      {
+        "decision": "Merged 2021-12-06 by `@drfloob`: made CMake prefer `-pthread` over `-lpthread` on UNIX so GCC 11.1.0 on riscv64 automatically pulls `-latomic`. Only riscv64-motivated PR merged into `grpc/grpc`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/grpc/grpc/pull/28272#pullrequestreview-824340056"
+        ],
+        "reviewers": [
+          "@drfloob"
+        ],
+        "url": "https://github.com/grpc/grpc/pull/28272"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Sergii Tkachenko (`@sergiitk`)",
+        "role": "Active maintainer (Google LLC), `CODEOWNERS` owner for `/tools/dockerfile/**` and `/tools/dockerfile/**/*python*`, primary reviewer for Python packaging/wheel PRs (`#40354`, `#42388`, `#40833`), and decision-maker who closed `#41591`.",
+        "sources": [
+          "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/.github/CODEOWNERS",
+          "https://github.com/grpc/grpc/issues/41591#issuecomment-4982270844",
+          "https://github.com/grpc/grpc/pull/40354#pullrequestreview-3138599543",
+          "https://github.com/grpc/grpc/pull/42388#pullrequestreview-4554879054"
+        ]
+      },
+      {
+        "name": "Ashesh Vidyut (`@asheshvidyut`)",
+        "role": "Active maintainer (Google LLC) for gRPC Python, author of Python 3.15 support (`#42388`), reviewer of native aarch64 wheel builds (`#40354`), and experimenter on Python distribution tests.",
+        "sources": [
+          "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/MAINTAINERS.md",
+          "https://github.com/grpc/grpc/pull/40354#pullrequestreview-3083529025",
+          "https://github.com/grpc/grpc/pull/42388"
+        ]
+      },
+      {
+        "name": "Sreenithi (`@sreenithi`)",
+        "role": "gRPC Python contributor and release publisher (Google LLC), author of `#40354` (native aarch64 wheels) and `#40833` (`pyproject.toml` migration), and publisher of GitHub release `v1.86.1`.",
+        "sources": [
+          "https://github.com/grpc/grpc/pull/40354",
+          "https://github.com/grpc/grpc/pull/40833",
+          "https://github.com/grpc/grpc/releases/tag/v1.86.1"
+        ]
+      },
+      {
+        "name": "Richard Belleville (`@gnossen`)",
+        "role": "Active maintainer (Google LLC) for gRPC Python who triaged earlier riscv64 issues `#35839` and `#36112`.",
+        "sources": [
+          "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/MAINTAINERS.md",
+          "https://github.com/grpc/grpc/issues/35839#issuecomment-1932905747",
+          "https://github.com/grpc/grpc/issues/36112#issuecomment-2000587491"
+        ]
+      },
+      {
+        "name": "Yash Tibrewal (`@yashykt`)",
+        "role": "Active maintainer (Google LLC) for gRPC Core who resolved riscv64 SIGILL issue `#37791` via the `abseil-cpp` submodule update.",
+        "sources": [
+          "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/MAINTAINERS.md",
+          "https://github.com/grpc/grpc/issues/37791#issuecomment-2386908553"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The C++ core builds with Bazel (`MODULE.bazel`, `BUILD`) or CMake (`CMakeLists.txt`, minimum CMake 3.16, C++17 required). The Python packages `grpcio` (`pyproject.toml`, `setup.py`) and `grpcio-tools` (`tools/distrib/python/grpcio_tools/pyproject.toml`, `setup.py`, prepared by `tools/distrib/python/make_grpcio_tools.py`) build via `setuptools.build_meta` with Cython (`Cython~=3.2`), compiling vendored C/C++ submodules (BoringSSL, Abseil, Protobuf, c-ares, RE2, zlib, xxHash, upb, utf8_range).\n\nUpstream build, unit test, and wheel distribution tests run on Google's internal Kokoro CI (`tools/internal_ci/linux/grpc_distribtests_python.sh` via `tools/run_tests/task_runner.py` with targets defined in `tools/run_tests/artifacts/artifact_targets.py`, `package_targets.py`, and `distribtest_targets.py`), not on GitHub Actions. Local Python unit tests run via `src/python/grpcio_tests/setup.py test_lite` or `tools/run_tests/run_tests.py -l python`.",
+      "build_systems": [
+        "Bazel",
+        "CMake",
+        "setuptools (pyproject.toml)",
+        "Cython",
+        "Makefile"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "Ruby",
+        "PHP",
+        "Objective-C",
+        "C#"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for `grpcio` `1.86.1` (`https://pypi.org/pypi/grpcio/1.86.1/json`) lists 61 files: 42 Linux wheels (`manylinux_2_17_{x86_64,i686,aarch64}`, `musllinux_1_2_{x86_64,i686,aarch64}`, `linux_armv7l` for cp310-cp315), macOS universal2, Windows win32/win_amd64, and `grpcio-1.86.1.tar.gz`. Zero riscv64 wheels exist.",
+          "kind": "pypi",
+          "name": "grpcio",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/grpcio/"
+        },
+        {
+          "evidence": "PyPI JSON API for `grpcio-tools` `1.86.1` (`https://pypi.org/pypi/grpcio-tools/1.86.1/json`) lists 61 files: 42 Linux wheels (`manylinux_2_17_{x86_64,i686,aarch64}`, `musllinux_1_2_{x86_64,i686,aarch64}`, `linux_armv7l` for cp310-cp315), macOS universal2, Windows win32/win_amd64, and `grpcio_tools-1.86.1.tar.gz`. Zero riscv64 wheels exist.",
+          "kind": "pypi",
+          "name": "grpcio-tools",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/grpcio-tools/"
+        },
+        {
+          "evidence": "Release `v1.86.1` (published 2026-12-14 by `@sreenithi`) and prior GitHub Releases publish source-only archives for all architectures with no binary assets.",
+          "kind": "github_release",
+          "name": "grpc/grpc GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/grpc/grpc/releases/tag/v1.86.1"
+        },
+        {
+          "evidence": "Unofficial RISE index publishes `grpcio` up to `1.86.0` (cp311-cp315, `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) and `grpcio-tools` up to `1.85.0` (cp312-cp314, `manylinux_2_39_riscv64`) built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (unofficial downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/grpcio/"
+        },
+        {
+          "evidence": "Ubuntu 26.04 and Debian trixie/sid package `grpc` (`libgrpc-dev`, `python3-grpcio`, `protobuf-compiler-grpc`) for riscv64 at version `1.51.1`, maintained downstream by distros.",
+          "kind": "distribution_package",
+          "name": "Debian and Ubuntu grpc packages",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/source/resolute/grpc"
+        }
+      ],
+      "riscv64_toolchain": "C++17 on `linux/riscv64` is well-supported by GCC 13/14/15 and Clang 18+ on Ubuntu 24.04, Debian, and `quay.io/pypa/manylinux_2_39_riscv64` / `musllinux_1_2_riscv64`. gRPC core itself is portable C++ with no hand-written ISA assembly; architecture-specific code lives in vendored BoringSSL (falls back to scalar C `nohw`, no riscv64 assembly or FIPS support), Abseil (`RDCYCLE` removed upstream in `abseil/abseil-cpp#1644`, fixed in gRPC via `#37543`), and xxHash (scalar C until a tagged release includes RVV 1.0).\n\nFor Python builds, `setup.py` and `tools/distrib/python/grpcio_tools/setup.py` check `std::atomic<int64_t>{}` for `-latomic`, which misses sub-word atomic helper needs on older GCC 11/12 toolchains (`#35839`), though modern GCC in `manylinux_2_39_riscv64` compiles and links cleanly. For build/test Python dependencies: `setuptools`, `wheel`, `typing-extensions` (`py3-none-any`), and `pytest` are available on public PyPI; `Cython` (`3.2.8`/`3.2.9`/`3.3.0`) and `protobuf` (`7.35.1` to `7.36.2`) lack public PyPI riscv64 wheels but have compatible `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on `https://pypi.riseproject.dev/simple`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Monitor GitHub Discussion `#43605` and Google's Foundational C++ Support Policy for riscv64 admission.",
+        "Continue publishing `grpcio` and `grpcio-tools` riscv64 wheels downstream via `riseproject-dev/python-wheels` (`https://pypi.riseproject.dev/simple`), updating `grpcio` and `grpcio-tools` to `1.86.1`.",
+        "Independently diagnose the `DynamicStubTest.test_sunny_day` hang (`0002-Skip-test_sunny_day.patch`) on riscv64 before proposing any upstream test fix.",
+        "If a human contributor wishes to send non-riscv64 cleanup upstream separately, `0003-fix-per-package-command-cwd-relative-path-regression.patch` is a standalone Python build fix for `#40833`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Official Python wheels are built on internal Kokoro via `artifact_targets.py` (`PythonArtifact`) and Google Artifact Registry Dockerfiles following the `aarch64` precedent (`grpc_distribtests_python_arm64.cfg`). Adding riscv64 requires new `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` Dockerfile templates, Google-pushed `.current_version` digests in `us-docker.pkg.dev/grpc-testing/testing-images-public/`, and a Kokoro riscv64 config, none of which can be built or tested from an external fork.",
+          "paths": [
+            "tools/run_tests/artifacts/artifact_targets.py",
+            "tools/internal_ci/linux/release/grpc_distribtests_python.cfg",
+            "tools/internal_ci/linux/grpc_distribtests_python.sh",
+            "templates/tools/dockerfile/grpc_artifact_python_manylinux2014_aarch64",
+            "templates/tools/dockerfile/grpc_artifact_python_musllinux_1_2_aarch64",
+            "tools/dockerfile/grpc_artifact_python_manylinux2014_aarch64.current_version",
+            "tools/dockerfile/grpc_artifact_python_musllinux_1_2_aarch64.current_version"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel distribution tests are defined in `distribtest_targets.py` (`PythonDistribTest`, following `linux/aarch64` `python310_bookworm` and `alpine`) and run inside internal Kokoro. Separately, `DynamicStubTest.test_sunny_day` hangs on RISE riscv64 builders (`0002-Skip-test_sunny_day.patch`) and needs root-cause diagnosis rather than a skip.",
+          "paths": [
+            "tools/run_tests/artifacts/distribtest_targets.py",
+            "src/python/grpcio_tests/tests/unit/_dynamic_stubs_test.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Package collection (`PythonPackage` in `package_targets.py`) and staging (`grpc_publish_packages.sh` to `gs://packages.grpc.io/`) run inside internal Kokoro, followed by internal Google PyPI publication. No GitHub Actions release workflow publishes Python wheels.",
+          "paths": [
+            "tools/run_tests/artifacts/package_targets.py",
+            "tools/internal_ci/linux/grpc_publish_packages.sh"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "Both `grpcio` and `grpcio-tools` use `setuptools.build_meta` with `Cython~=3.2` and already build clean riscv64 wheels on `manylinux_2_39_riscv64` without source patches. Note that `check_linker_need_libatomic()` in both `setup.py` files tests `std::atomic<int64_t>{}`, which does not catch sub-word atomic helper needs on older GCC 11/12 toolchains (`#35839`).",
+          "paths": [
+            "pyproject.toml",
+            "setup.py",
+            "tools/distrib/python/grpcio_tools/pyproject.toml",
+            "tools/distrib/python/grpcio_tools/setup.py"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "No repository-local `PLATFORMS.md` or CPU architecture support matrix exists in `grpc/grpc`; platform policy is governed externally by Google's Foundational C++ Support Policy (`opensource.google/documentation/policies/cplusplus-support`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "gRPC C-core (`include/grpc/support/port_platform.h`, `src/core/`) is portable C++17 with no CPU-ISA assembly or riscv64-specific source gaps. Performance-sensitive ISA assembly lives in vendored third-party submodules (BoringSSL, Abseil, xxHash), which are maintained in their own upstream repositories.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `grpc/grpc` (`grpcio` and `grpcio-tools`) is required because both policy and infrastructure blockers prevent a bounded external PR from advancing official riscv64 wheel publishing:\n\n1. **Explicit upstream policy refusal**: In `#41591`, `@sergiitk` closed the request for official riscv64 manylinux/musllinux wheels on 2026-07-15, stating that gRPC follows Google's Foundational C++ Support Policy (`https://opensource.google/documentation/policies/cplusplus-support#cpu_architectures`), which covers only x86 (64- and 32-bit), AArch64, and iOS/Android emulators. Discussion moved to `#43605`, and no policy update has occurred. Additionally, `CONTRIBUTING.md` prohibits automated agents from directly publishing to GitHub.\n2. **Closed internal build, test, and release infrastructure**: None of the 7 GitHub Actions workflows on `master` build, test, or publish Python wheels. Official Linux wheels follow a native-per-architecture Kokoro topology (`tools/internal_ci/linux/release/grpc_distribtests_python.cfg` for x86/x64/armv7 and `grpc_distribtests_python_arm64.cfg` for aarch64), running `tools/internal_ci/linux/grpc_distribtests_python.sh` -> `tools/run_tests/task_runner.py` -> `tools/run_tests/artifacts/artifact_targets.py`, `package_targets.py`, and `distribtest_targets.py`. Those jobs pull prebuilt Docker images from Google Artifact Registry (`us-docker.pkg.dev/grpc-testing/testing-images-public/grpc_artifact_python_*`) pinned by `.current_version` files, stage packages to `gs://packages.grpc.io/` via `tools/internal_ci/linux/grpc_publish_packages.sh`, and upload to PyPI internally. An external contributor cannot add Kokoro riscv64 machines, push images to `grpc-testing`, or run Kokoro on a fork.\n3. **Downstream patch audit**: RISE already builds `grpcio` `1.86.0` (cp311-cp315, manylinux and musllinux) and `grpcio-tools` `1.85.0` (cp312-cp314, manylinux) in `riseproject-dev/python-wheels` on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.2.0` (`manylinux_2_39_riscv64`, `musllinux_1_2_riscv64`) with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` (needed for `Cython` and `protobuf` riscv64 wheels). Of the 5 patches in `patches/grpcio/1.86.0/`: `0001` is RISE-harness-only, `0005` works around a RISE runner checkout quirk (`features/test.proto` exists on upstream `master`), `0003` and `0004` are non-riscv64 upstream bugs (`#40833` relative-path regression and stale `tests.json`), and `0002` skips an undiagnosed `DynamicStubTest.test_sunny_day` hang that requires root-cause diagnosis before any upstream PR.\n\nRevisit and restart this contribution only if Google updates its Foundational C++ Support Policy via `#43605` (or gRPC migrates Python wheel publishing to public GitHub Actions) and a human owner specifies an explicit admission class and target scope.",
+      "required_changes": [
+        "No upstream code changes proposed while parked; official riscv64 wheel publishing requires Google OSS policy approval (`#43605`) plus internal Kokoro riscv64 runner provisioning and Google Artifact Registry Docker image publication."
+      ],
+      "why": [
+        "Upstream explicitly declined official riscv64 wheels in `#41591` citing Google's Foundational C++ Support Policy (continued in `#43605`).",
+        "Official `grpcio` and `grpcio-tools` wheels are built on Google's internal Kokoro CI with Google Artifact Registry images, not GitHub Actions.",
+        "An external PR cannot provision Kokoro riscv64 runners, push `.current_version` Docker images to `grpc-testing`, or validate the release pipeline on a fork.",
+        "Both packages already build on riscv64 in `riseproject-dev/python-wheels` (`grpcio` `1.86.0`, `grpcio-tools` `1.85.0`); none of the 5 downstream patches unblock official upstream wheels."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched grpc.io/blog for riscv and arm64/aarch64 posts and read the official ARM64 support announcement."
+        },
+        "findings": "The gRPC blog (`grpc.io/blog/`) has zero posts mentioning RISC-V. The 2021 ARM64 Linux announcement (`grpc.io/blog/grpc-on-arm64/`) illustrates the precedent for adding an official CPU architecture: it required an explicit gRPC team decision and internal Kokoro CI investment across core and language packages.",
+        "queries": [
+          "pi-web-access web_search 'site:grpc.io/blog riscv OR arm64 OR aarch64'",
+          "pi-web-access fetch_content https://grpc.io/blog/grpc-on-arm64/"
+        ],
+        "sources": [
+          {
+            "finding": "2021-06-23 post by Jan Tattermusch explaining that official ARM64 Linux support required dedicated upstream CI testing and team commitment driven by high user and cloud demand; zero blog posts mention riscv64.",
+            "url": "https://grpc.io/blog/grpc-on-arm64/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 7 GitHub Actions workflows on master, all 14 Actions workflow entries via API, internal Kokoro release/PR configs, artifact_targets.py, package_targets.py, distribtest_targets.py, and Dockerfile .current_version pins."
+        },
+        "findings": "gRPC's real build, test, and wheel-packaging CI runs exclusively on Google's internal Kokoro and RBE infrastructure, not GitHub Actions. On `master`, `.github/workflows/` has no Python build, test, or wheel-publishing workflow.\n\nArchitecture precedent for Linux Python wheels is native-per-architecture Kokoro jobs: `grpc_distribtests_python.cfg` (`-e aarch64`) runs on x86_64 Kokoro workers, while `grpc_distribtests_python_arm64.cfg` (`aarch64`) runs on native arm64 Kokoro workers. Both invoke `tools/internal_ci/linux/grpc_distribtests_python.sh`, which runs `task_runner.py` for `artifact`, `package`, and `distribtest` phases inside Docker images pulled from `us-docker.pkg.dev/grpc-testing/testing-images-public/`. Because Kokoro does not run on public forks and external contributors cannot push `.current_version` images to `grpc-testing`, a fork-based PR cannot exercise or validate the real release path.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) grpc/grpc",
+          "github-authenticated actions_list(list_workflow_runs) workflow_id:260279383",
+          "local checkout inspection of fork/.github/workflows/*, fork/tools/internal_ci/linux/release/grpc_distribtests_python*.cfg, fork/tools/internal_ci/linux/grpc_distribtests_python.sh, fork/tools/run_tests/artifacts/artifact_targets.py"
+        ],
+        "sources": [
+          {
+            "finding": "Contains only 7 administrative workflows (`issue-triage.yaml`, `pr-auto-fix.yaml`, `pr-auto-tag.yaml`, `pr-check-bzlmod-deps.yaml`, `publish-to-bcr.yaml`, `push_php_mirror.yml`, `update-artifacts-branch.yaml`). None build or test Python wheels.",
+            "url": "https://github.com/grpc/grpc/tree/076b1cb980353eed12f4d18daa58ab00345c0119/.github/workflows"
+          },
+          {
+            "finding": "API-listed `python_distribtests.yaml` was an experimental `[DO NOT REVIEW/MERGE]` branch `exp` run by `@asheshvidyut` in April 2026 and does not exist on `master`.",
+            "url": "https://github.com/grpc/grpc/actions/runs/24400148284"
+          },
+          {
+            "finding": "Kokoro release config for native arm64 Python wheels (`TASK_RUNNER_EXTRA_FILTERS=\"aarch64\"`, `timeout_mins: 240`), invoking `tools/internal_ci/linux/grpc_distribtests_python.sh`.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/tools/internal_ci/linux/release/grpc_distribtests_python_arm64.cfg"
+          },
+          {
+            "finding": "Defines `PythonArtifact` targets for `manylinux2014` (`x64`, `x86`, `aarch64`), `musllinux_1_2` (`x64`, `x86`, `aarch64`), `linux_extra` (`armv7`), `macos`, and `windows` across cp310-cp315, using prebuilt images pinned in `tools/dockerfile/grpc_artifact_python_*.current_version` (`us-docker.pkg.dev/grpc-testing/testing-images-public/...`).",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/tools/run_tests/artifacts/artifact_targets.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository contributing, governance, maintainer, and PR rules in checkout plus Google's Foundational C++ Support Policy referenced by @sergiitk in #41591."
+        },
+        "findings": "gRPC has no repository-local `PLATFORMS.md` or `SUPPORT.md` defining CPU architecture tiers; instead, maintainers enforce Google's Foundational C++ Support Policy (`https://opensource.google/documentation/policies/cplusplus-support`), which explicitly limits CPU architectures to x86 (64/32-bit), AArch64, and iOS/Android emulators.\n\nContribution rules in `CONTRIBUTING.md` and `CONTRIBUTING_STEPS.md` require CNCF EasyCLA, human-authored GitHub interactions, Copybara submission by a Google employee, and `[component] Brief summary` PR titles enforced by `.github/pr_title_checker_config.json`.",
+        "highlights": [
+          "Google's Foundational C++ Support Policy (`cplusplus-support`) lists only x86, AArch64, and iOS/Android emulators, excluding riscv64.",
+          "`CONTRIBUTING.md` requires CNCF EasyCLA, human-authored GitHub communication, and Google Copybara submission (`CONTRIBUTING_STEPS.md`).",
+          "No repository-local `PLATFORMS.md` or architecture tier document exists; `grpc.io/docs/platforms/` lists only Android and Web."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.md, fork/CONTRIBUTING_STEPS.md, fork/MAINTAINERS.md, fork/.github/CODEOWNERS, fork/.github/pull_request_template.md, fork/.github/pr_title_checker_config.json",
+          "pi-web-access fetch_content https://opensource.google/documentation/policies/cplusplus-support"
+        ],
+        "sources": [
+          {
+            "finding": "Google's Foundational C++ Support Policy explicitly restricts supported CPU architectures to: `x86 (64- and 32-bit)`, `AArch64`, `iOS Emulator`, and `Android Emulator`. RISC-V (`riscv64`) is not listed.",
+            "url": "https://opensource.google/documentation/policies/cplusplus-support"
+          },
+          {
+            "finding": "Requires CNCF EasyCLA, narrowly focused PRs, human-authored GitHub communication (no automated agents publishing directly to GitHub), and separate `regenerate projects` commits when running `tools/buildgen/generate_projects.sh`.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents that external contributors cannot merge PRs on GitHub; after EasyCLA and reviewer approval, a Google employee triggers internal Copybara submission.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/CONTRIBUTING_STEPS.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full 56.9 KB project-reports/grpc.md at commit 3445428dad13642a1268cd4b7ebb45f6be3f0fe7 (2026-09-30) and cross-checked its claims against current upstream master, PyPI 1.86.1, RISE index, and issue threads."
+        },
+        "findings": "The `sw-ecosystem` report `project-reports/grpc.md` (commit `3445428dad13642a1268cd4b7ebb45f6be3f0fe7`, dated 2026-09-30) rates gRPC as orange (downstream-only) and aligns closely with current upstream evidence on governance, `#41591` policy refusal, internal Kokoro CI, and vendored dependency gaps (BoringSSL scalar C, Abseil `#1702`/`#2002`, Protobuf no prebuilt `protoc`).\n\nCurrent upstream verification updates or corrects three details from the 2026-09-30 report:\n- Upstream is now at `1.86.1` (report checked `1.84.0`) and RISE's `https://pypi.riseproject.dev/simple` index now publishes `grpcio` `1.86.0` and `grpcio-tools` `1.85.0` (superseding the report's outdated 1.76.0 GitLab index lag).\n- `#41591` received a follow-up comment on 2026-10-06 linking GitHub Discussion `#43605`.\n- Contrary to the report's statement that `#36112` had zero comments in-thread, direct inspection shows 7 comments including responses from `@gnossen` and `@XuanWang-Amos` and a root-cause diagnosis of PEP 517 build isolation by `@ffgan`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/grpc.md",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem path:project-reports/grpc.md"
+        ],
+        "sources": [
+          {
+            "finding": "Full RISC-V readiness report (orange / downstream-only) documenting Google-dominated governance, `#41591` policy refusal, internal Kokoro CI, BoringSSL/Abseil/xxHash/Protobuf dependency gaps, and distro packaging.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/3445428dad13642a1268cd4b7ebb45f6be3f0fe7/project-reports/grpc.md"
+          },
+          {
+            "finding": "Maps `https://github.com/grpc/grpc` to `project-reports/grpc.md`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/3445428dad13642a1268cd4b7ebb45f6be3f0fe7/projects.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the grpc-io Google Group and mail-archive.com archives for riscv and riscv64 discussions."
+        },
+        "findings": "The `grpc-io@googlegroups.com` mailing list has no decision or commitment to add riscv64 support or Python wheels in `grpc/grpc`. The only recent riscv64 announcement on the list is for the separate `grpc-java` project (`v1.78.0` compiler build config).",
+        "queries": [
+          "pi-web-access web_search '\"grpc-io\" googlegroups riscv OR riscv64'",
+          "pi-web-access web_search 'site:groups.google.com/g/grpc-io riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "2023-09-18 thread asking about CPU architecture porting complexity assessment for RISC-V; no maintainer commitment on riscv64 CI or Python wheels.",
+            "url": "https://www.mail-archive.com/grpc-io@googlegroups.com/msg10544.html"
+          },
+          {
+            "finding": "2025-12-23 `gRPC-Java v1.78.0` release announcement noting RISC-V 64-bit compiler build configuration in the separate `grpc-java` repository (not `grpc/grpc` C-core/Python).",
+            "url": "https://groups.google.com/g/grpc-io/c/U8b3kzFHhM0"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual review verdicts, inline review threads, and issue decisions from Python packaging and build maintainers on #41591, #40354, #42388, #40833, #37791, #35839, and #28272."
+        },
+        "findings": "Python packaging and wheel infrastructure in `grpc/grpc` is actively owned by Google maintainers `@sergiitk` (`CODEOWNERS` for `/tools/dockerfile/**` and `/tools/dockerfile/**/*python*`), `@asheshvidyut`, and `@sreenithi`. Their reviews consistently require: (1) compliance with Google's Foundational C++ Support Policy for new architectures (`#41591`), (2) narrowly scoped PRs that split dependency upgrades from feature changes (`#42388`), (3) checksum verification for downloaded build toolchains in Dockerfiles (`#42388`), and (4) passing internal Kokoro adhoc wheel-building and distribution test jobs (`#40354`, `#42388`).",
+        "highlights": [
+          "`@sergiitk` (`CODEOWNERS` for Python Dockerfiles) closed `#41591` because Google's Foundational C++ Support Policy excludes riscv64.",
+          "Python wheel PR reviews (`#40354`, `#42388`) require passing internal Kokoro adhoc master wheel jobs and strict PR scoping.",
+          "`@gnossen` noted in `#35839` that gRPC does not officially support RISC-V, though small standalone build-fix patches can be considered."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_review_comments) grpc/grpc#40354, #42388, #40833, #28272",
+          "github-authenticated issue_read(get_comments) grpc/grpc#41591, #37791, #35839, #36112"
+        ],
+        "sources": [
+          {
+            "finding": "`@sergiitk` (Python Dockerfile CODEOWNER and maintainer) closed `#41591` citing Google OSS Support Policy excluding riscv64, noting it can be revisited only if the official policy updates.",
+            "url": "https://github.com/grpc/grpc/issues/41591#issuecomment-4982270844"
+          },
+          {
+            "finding": "`@sergiitk` and `@asheshvidyut` reviewed aarch64 wheel builds, checking Dockerfile tags, `artifact_targets.py` comments, musllinux exclusion lists, and internal Kokoro CI build results before approval.",
+            "url": "https://github.com/grpc/grpc/pull/40354#pullrequestreview-3138599543"
+          },
+          {
+            "finding": "`@sergiitk` requested separating `rules_python` upgrades into a standalone PR, adding tarball checksum verification, and running the adhoc Kokoro master wheel-building job before merge.",
+            "url": "https://github.com/grpc/grpc/pull/42388#pullrequestreview-4554879054"
+          },
+          {
+            "finding": "`@gnossen` stated gRPC does not officially support RISC-V while remaining open to small contributed build-fix patches.",
+            "url": "https://github.com/grpc/grpc/issues/35839#issuecomment-1932905747"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified exact PyPI 1.86.1 file lists for grpcio and grpcio-tools, RISE index simple pages, GitHub release v1.86.1, and internal Kokoro staging script grpc_publish_packages.sh."
+        },
+        "findings": "Official `grpcio` and `grpcio-tools` releases on PyPI (`1.86.1`) do not ship riscv64 wheels. No separate public GitHub release repository builds them; instead, Google's internal Kokoro release jobs build the wheels, `tools/internal_ci/linux/grpc_publish_packages.sh` stages them to `gs://packages.grpc.io/`, and Google's internal release process uploads them to PyPI. GitHub Releases (`v1.86.1`) contain source archives only. Downstream, RISE's `https://pypi.riseproject.dev/simple` index serves `grpcio` `1.86.0` and `grpcio-tools` `1.85.0` riscv64 wheels.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/grpcio/1.86.1/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/grpcio-tools/1.86.1/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/grpcio/ and /simple/grpcio-tools/",
+          "read fork/tools/internal_ci/linux/grpc_publish_packages.sh",
+          "github-authenticated get_latest_release grpc/grpc"
+        ],
+        "sources": [
+          {
+            "finding": "Latest `grpcio` `1.86.1` has 61 files: 42 Linux wheels (`manylinux_2_17_{x86_64,i686,aarch64}`, `musllinux_1_2_{x86_64,i686,aarch64}`, `linux_armv7l` for cp310-cp315), macOS, Windows, and sdist; 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/grpcio/1.86.1/json"
+          },
+          {
+            "finding": "Latest `grpcio-tools` `1.86.1` has 61 files with the same Linux wheel matrix (`x86_64`, `i686`, `aarch64`, `armv7l`) and 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/grpcio-tools/1.86.1/json"
+          },
+          {
+            "finding": "Kokoro staging script collects `grpcio` and `grpcio-tools` wheels and sdists from `$KOKORO_GFILE_DIR/github/grpc/artifacts` and publishes them to `gs://packages.grpc.io/archive/...`; PyPI uploads happen from internal Google release tooling.",
+            "url": "https://github.com/grpc/grpc/blob/076b1cb980353eed12f4d18daa58ab00345c0119/tools/internal_ci/linux/grpc_publish_packages.sh"
+          },
+          {
+            "finding": "RISE index publishes unofficial riscv64 wheels for `grpcio` up to `1.86.0` (cp311-cp315, `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) and `grpcio-tools` up to `1.85.0` (cp312-cp314, `manylinux_2_39_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/grpcio/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full description of riseproject-dev/porting-agent#654, complete history.json (2 conversation items, 0 prior plans/attempts), and verified 0 additional comments via github-authenticated."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#654` (generation 0, revision 0, no prior plans or attempts) asks to evaluate upstreaming riscv64 support for `grpcio` and `grpcio-tools` in `grpc/grpc` while explicitly checking the real release path, the policy refusal in `#41591` / `#43605`, and the 5 downstream patches in `riseproject-dev/python-wheels`.\n\nInspection of `riseproject-dev/python-wheels` `patches/grpcio/1.86.0/` shows:\n- `0001-don-t-build-grpcio-in-install_all_python_modules.sh.patch`: RISE-only cibuildwheel test harness adjustment (`Upstream-Status: Inappropriate`).\n- `0002-Skip-test_sunny_day.patch`: Skips `DynamicStubTest.test_sunny_day` due to an undiagnosed hang on riscv64 builders (`Further investigation needed`).\n- `0003-fix-per-package-command-cwd-relative-path-regression.patch`: Fixes a general (non-riscv64) CWD-relative path regression introduced by `#40833` across 6 `*_commands.py` files; confirmed still present on upstream `master` (`src/python/grpcio_channelz/channelz_commands.py`).\n- `0004-Skip-testTestsJsonUpToDate.patch`: Skips `SanityTest.testTestsJsonUpToDate` due to upstream `tests.json` staleness since `v1.82.1` (non-riscv64).\n- `0005-skip-test_features_import-on-riscv64.patch`: Skips `ModuleMainTest.test_features_import` due to a missing `features/test.proto` on RISE's runner; verified present in upstream `master` checkout at `src/python/grpcio_tests/tests/protoc_plugin/protos/features/test.proto`.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#654"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue by `@luhenry` requesting planning for `grpc/grpc` (`grpcio` and `grpcio-tools`, ranks 12 and 31 at `1.86.1`). Notes `#41591` refusal by `@sergiitk` citing Google OSS policy, discussion `#43605`, earlier bugs `#37791`, `#35839`, `#36112`, that release wheels are not built by GitHub Actions, and 5 downstream patches in `riseproject-dev/python-wheels`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/654"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `grpcio` on `ubuntu-24.04-riscv` using `pypa/cibuildwheel@v4.2.0` (`manylinux_2_39_riscv64`, `musllinux_1_2_riscv64`) and applies 5 patches under `patches/grpcio/1.86.0/`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grpcio.yml"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `grpcio-tools` on `ubuntu-24.04-riscv` with `make_grpcio_tools.py`, `GRPC_PYTHON_BUILD_WITH_CYTHON=1`, and `pypa/cibuildwheel@v4.2.0` with zero source patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grpcio-tools.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched grpc/grpc issue corpus via github-authenticated (total_count: 3, incomplete_results: false) and read full issue bodies and all comments of #41591, #37791, #35839, and #36112."
+        },
+        "findings": "All four riscv64-related upstream issues in `grpc/grpc` are closed. The decisive issue for Python wheels is `#41591`, where `@sergiitk` declined official riscv64 wheel publishing on policy grounds (`Google OSS Support Policy` does not cover riscv64) rather than a technical objection, closing the issue instead of keeping it open; follow-up discussion moved to `#43605`.\n\nEarlier bug reports (`#37791`, `#35839`, `#36112`) show that upstream accepts reactive dependency updates (`#37543` fixing SIGILL) and stated in 2024 (`@gnossen` in `#35839`) that a contributed build-fix patch would be accepted, but maintains no official riscv64 support tier or CI.",
+        "queries": [
+          "github-authenticated search_issues owner:grpc repo:grpc query:'riscv' perPage:30",
+          "github-authenticated issue_read(get, get_comments) grpc/grpc#41591, #37791, #35839, #36112"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-02-10 by `@justeph` requesting official riscv64 manylinux/musllinux wheels with RISE engineering support. Closed 2026-07-15 by `@sergiitk` citing Google OSS Support Policy excluding riscv64; `@eshattow` linked continuation discussion `#43605` on 2026-10-06.",
+            "url": "https://github.com/grpc/grpc/issues/41591"
+          },
+          {
+            "finding": "SIGILL on riscv64 Linux 6.6+ in gRPC 1.66.1 due to stale `abseil-cpp` submodule reading privileged `RDCYCLE`. Resolved by `@yashykt` via abseil bump in `#37543`.",
+            "url": "https://github.com/grpc/grpc/issues/37791"
+          },
+          {
+            "finding": "Undefined symbol `__atomic_compare_exchange_1` on riscv64 Ubuntu 22.04. `@gnossen` replied gRPC does not officially support RISC-V but would accept a patch; closed after reporter upgraded to 1.60.1 without a `setup.py` fix.",
+            "url": "https://github.com/grpc/grpc/issues/35839"
+          },
+          {
+            "finding": "Cython poisoned-extension build error on riscv64 openSUSE Tumbleweed. `@gnossen` and `@XuanWang-Amos` requested details; auto-closed by `@grpc-bot`; later comment by `@ffgan` diagnosed pip PEP 517 build isolation missing Cython.",
+            "url": "https://github.com/grpc/grpc/issues/36112"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PR states in grpc/grpc for riscv (0 results), aarch64 python wheel (14 results), and s390x/ppc64le/loong64 (9 results), and inspected PR #28272, #40354, #42388, #40833, #39414, #40482, and #36165."
+        },
+        "findings": "No PR targeting riscv64 wheel building or CI has ever been opened in `grpc/grpc`. The only riscv64-motivated PR ever merged was `#28272` (generic CMake `-pthread` preference in 2021). Architecture precedent for Python wheels is `#40354` (2025), which moved aarch64 manylinux/musllinux wheels onto dedicated native arm64 Kokoro jobs (`grpc_distribtests_python_arm64.cfg`) backed by Google-built Docker images in `us-docker.pkg.dev/grpc-testing/testing-images-public/`. Non-policy architecture PRs such as s390x (`#39414` closed unmerged, `#40482` open without review) confirm high friction for architectures outside Google's support matrix.",
+        "queries": [
+          "github-authenticated search_pull_requests owner:grpc repo:grpc query:'riscv' perPage:50",
+          "github-authenticated search_pull_requests owner:grpc repo:grpc query:'aarch64 python wheel' perPage:20",
+          "github-authenticated search_pull_requests owner:grpc repo:grpc query:'s390x OR ppc64le OR loong64' perPage:20",
+          "github-authenticated pull_request_read(get, get_reviews, get_review_comments) #28272, #40354, #42388, #40833, #39414, #40482, #36165"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2021-12-06 by `@drfloob`. Only riscv64-motivated PR merged in `grpc/grpc`: made CMake prefer `-pthread` over `-lpthread` on UNIX so GCC 11.1.0 on riscv64 pulls `-latomic`.",
+            "url": "https://github.com/grpc/grpc/pull/28272"
+          },
+          {
+            "finding": "Merged 2025-08-22 (`[Python] Build manylinux aarch64 without cross-compilation` by `@sreenithi`, approved by `@asheshvidyut` and `@sergiitk`). Switched aarch64 wheels from dockcross to native Kokoro arm64 runners (`grpc_distribtests_python_arm64.cfg`) and Google Artifact Registry Dockerfiles.",
+            "url": "https://github.com/grpc/grpc/pull/40354"
+          },
+          {
+            "finding": "Merged 2026-06-29 (`[Python] Support 3.15` by `@asheshvidyut`, reviewed by `@sreenithi` and `@sergiitk`). Demonstrates full Python wheel matrix maintenance across `artifact_targets.py`, Dockerfiles, Bazel, and internal Kokoro release jobs.",
+            "url": "https://github.com/grpc/grpc/pull/42388"
+          },
+          {
+            "finding": "Open external PR since 2025-08-19 adding s390x support for C# tools (`@medhatiwari`), showing that non-Google-policy architecture PRs stall without maintainer sponsorship.",
+            "url": "https://github.com/grpc/grpc/pull/40482"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched grpc.io documentation and platform pages via pi-web-access."
+        },
+        "findings": "The official website `grpc.io` has no mentions of `riscv` or `riscv64` and documents no CPU architecture support tiers; `grpc.io/docs/platforms/` covers only Android and Web.",
+        "queries": [
+          "pi-web-access web_search 'site:grpc.io riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only Android and Web (with Flutter and iOS coming soon); contains no CPU architecture support matrix or riscv64 documentation.",
+            "url": "https://grpc.io/docs/platforms/"
+          },
+          {
+            "finding": "Documents supported languages including C++ and Python, with no riscv64-specific instructions or platform status.",
+            "url": "https://grpc.io/docs/languages/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "gRPC (`grpc/grpc`) is a CNCF Incubating multi-language RPC framework whose C++ core backs the `grpcio` and `grpcio-tools` Python distributions on PyPI. Both `grpcio` `1.86.1` and `grpcio-tools` `1.86.1` ship 61 files on PyPI (including 42 Linux wheels across `manylinux_2_17_{x86_64,i686,aarch64}`, `musllinux_1_2_{x86_64,i686,aarch64}`, and `linux_armv7l` for CPython 3.10 to 3.15) and zero riscv64 wheels.\n\nThis plan recommends **park** for two independent, hard blockers:\n\n- **Explicit upstream policy refusal**: Maintainer `@sergiitk` closed `#41591` (\"Building and publishing riscv64 wheels?\") on 2026-07-15, stating that gRPC follows Google's Foundational C++ Support Policy (`https://opensource.google/documentation/policies/cplusplus-support#cpu_architectures`), which lists only x86 (64- and 32-bit), AArch64, iOS Emulator, and Android Emulator and excludes riscv64. Community follow-up moved to GitHub Discussion `#43605`.\n- **Closed internal build and release infrastructure**: None of the 7 GitHub Actions workflows on `master` build, test, or publish Python wheels. Official wheels are built, tested, and staged on Google's internal Kokoro CI (`tools/internal_ci/linux/release/grpc_distribtests_python.cfg` and `grpc_distribtests_python_arm64.cfg`, running `tools/internal_ci/linux/grpc_distribtests_python.sh` -> `tools/run_tests/task_runner.py` -> `tools/run_tests/artifacts/artifact_targets.py`) inside pre-pushed Docker images hosted in Google Artifact Registry (`us-docker.pkg.dev/grpc-testing/testing-images-public/grpc_artifact_python_*`, pinned by `.current_version` files), staged to `gs://packages.grpc.io/` by `tools/internal_ci/linux/grpc_publish_packages.sh`, and uploaded to PyPI internally. An external contributor cannot provision Kokoro riscv64 runners, push images to `grpc-testing`, or run release CI on a fork.\n\nDownstream, RISE already builds and publishes working riscv64 wheels on `https://pypi.riseproject.dev/simple` (`grpcio` `1.86.0` for cp311-cp315 manylinux/musllinux, `grpcio-tools` `1.85.0` for cp312-cp314 manylinux). Audit of the 5 downstream patches in `riseproject-dev/python-wheels` (`patches/grpcio/1.86.0/`) shows none are unblocked riscv64 upstream wheel-publishing fixes: `0001` is a RISE test-harness patch, `0005` works around a runner checkout quirk (`features/test.proto` is present in upstream `master`), `0003` and `0004` address non-riscv64 upstream bugs (`#40833` relative-path regression and stale `tests.json`), and `0002` skips an undiagnosed `DynamicStubTest.test_sunny_day` hang on riscv64.",
+    "tracking_issue_description_digest": "c09cc5a1c5b50fdcee8353cdb5b2ca925f7335659ffbf46e9723fdfc086e57e9"
+  },
+  "digests": {
+    "artifact": "sha256:36cceb85f2a57539b71dccfed301168340ea7d29c5c7a26a8165a76dad1f5f7e"
+  },
+  "evidence_id": "plan-grpc--grpc--654-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking grpc/grpc (grpcio and grpcio-tools). Official PyPI 1.86.1 releases ship 42 Linux wheels per package across x86_64, i686, aarch64, and armv7l, with zero riscv64 wheels. Upstream explicitly declined official riscv64 wheel publishing in #41591 (closed 2026-07-15 by @sergiitk citing Google's Foundational C++ Support Policy, which covers only x86, AArch64, and iOS/Android emulators; continued in discussion #43605). Moreover, official Python wheels are not built by GitHub Actions: they are built, tested, and staged on Google's internal Kokoro CI (tools/internal_ci/linux/release/grpc_distribtests_python*.cfg and grpc_distribtests_python.sh) using Google Artifact Registry Docker images (us-docker.pkg.dev/grpc-testing/testing-images-public/*) and gs://packages.grpc.io/. Neither Kokoro runners nor grpc-testing container digests can be provisioned or verified from an external fork PR. Both grpcio (1.86.0) and grpcio-tools (1.85.0) already build on riscv64 in riseproject-dev/python-wheels; the 5 downstream patches are harness-only (0001), a runner checkout quirk (0005), non-riscv64 upstream bugs (0003, 0004), or an undiagnosed test hang (0002). Upstreaming official wheels is blocked on policy reconsideration in #43605 and internal Google CI enablement."
+}

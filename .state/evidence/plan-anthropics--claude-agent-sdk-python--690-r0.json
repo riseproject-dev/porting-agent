@@ -1,0 +1,988 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "anthropics--claude-agent-sdk-python/690",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5 (Python 3.12)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-wheel-check.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5 (Python 3.12)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238",
+              "version": "v4.6.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-firewall"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5 (Python 3.13)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5 (Python 3.10-3.13)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/auto-release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: download release artifacts by ID (#1703)",
+          "ci: validate the release version before building anything (#1659)",
+          "ci: hash-pin the release build tools (#1415)",
+          "ci: publish macOS x86_64 wheel (#661)",
+          "fix: keep optional tool inputs optional and forked messages intact (#1663)"
+        ],
+        "observations": "Pull requests are squash-merged onto `main` with GitHub appending `(#N)` to the commit subject (33/100 commits in the sample; the remaining 67 are automated `chore: bump bundled CLI version to X.Y.Z` and `chore: release vX.Y.Z` commits). Titles use imperative mood, conventional commit prefixes (with optional scope such as `fix(transport):` or `fix(sessions):`), lowercase first word after the colon, and no trailing period. No DCO `Signed-off-by:` trailer or CLA is used.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "chore:",
+            "fix:",
+            "ci:",
+            "docs:",
+            "feat:",
+            "test:",
+            "refactor:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "784e3f754540..bbfbf1633434 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits (`784e3f754540..bbfbf1633434`): 98/100 use conventional commit prefixes (`chore:`, `fix:`, `ci:`, `docs:`, `feat:`, `test:`, `refactor:`), 98/100 lowercase first word after prefix, 0/100 trailing period, 0/100 `Signed-off-by:`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 127,
+          "median": 42,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CLAUDE.md",
+            "summary": "Developer workflow guide specifying ruff lint/format, strict mypy typechecking on `src/` and `scripts/`, pytest unit tests, and GitHub Actions security hardening constraints (minimal `permissions:`, egress-firewall runner for jobs calling Claude, and keeping publish credentials isolated).",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/CLAUDE.md"
+          },
+          {
+            "path": "README.md",
+            "summary": "Development section instructing contributors to run `./scripts/initial-setup.sh` for pre-push lint checks and explaining local `scripts/build_wheel.py` usage.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md"
+          },
+          {
+            "path": "RELEASING.md",
+            "summary": "Release process documentation covering automatic and manual releases, the 5 native wheel targets, `build-wheel-check.yml`, and PyPI quota/trusted-publishing rules.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/RELEASING.md"
+          }
+        ],
+        "instructions": [
+          "Run `./scripts/initial-setup.sh` to install the pre-push lint hook.",
+          "Run `python -m ruff check src/ tests/ scripts/` and `python -m ruff format --check src/ tests/ scripts/`.",
+          "Run `python -m mypy src/ scripts/` (strict mode).",
+          "Run `python -m pytest tests/`.",
+          "Keep every GitHub Actions workflow's `permissions:` block minimal and never print tokens or environment variables in logs.",
+          "Keep `.github/workflows/build-wheel-check.yml` and `.github/workflows/build-and-publish.yml` runner matrices synchronized (enforced by `verify-matrix-sync`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "CLAUDE.md",
+          "README.md",
+          "RELEASING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents local lint (`ruff check`, `ruff format`), typecheck (`mypy src/ scripts/`), test (`pytest tests/`), and mandatory GitHub Actions security hardening rules checked by `.github/workflows/workflow-hardening.yml`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/CLAUDE.md"
+          },
+          {
+            "finding": "Development section instructs contributors to run `./scripts/initial-setup.sh` to install the pre-push lint hook matching CI.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md"
+          },
+          {
+            "finding": "Documents the wheel build targets, `build-wheel-check.yml` PR validation, PyPI storage/per-file limits, and PyPI trusted publishing.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/RELEASING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "anthropics/.github (org default repo)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains only `actions/`, `egress-firewall.yaml`, `scripts/`, and `workflows/`; no pull request template file or directory exists at the root, `.github/`, or `docs/`, and `anthropics/.github` returns HTTP 404.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Changes to workflows or what gets built, bundled, or released require two human approvals from org members with write access (`#1277`).",
+          "Keep `build-wheel-check.yml` and `build-and-publish.yml` runner matrices synchronized (`verify-matrix-sync`).",
+          "Maintain hash-pinned `--require-hashes --only-binary :all:` build and recompression requirements covering every runner in the matrix.",
+          "Keep `permissions:` blocks minimal and pass `workflow-hardening.yml`, `ruff`, `mypy`, and `pytest`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-and-publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep release build tools hash-pinned (`--require-hashes --only-binary :all:`), keep `build-wheel-check.yml` in sync with `build-and-publish.yml`, verify every expected wheel platform tag before upload, and keep `permissions:` minimal.",
+                "login": "qing-ant",
+                "review_urls": [
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/661",
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/1415",
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/1659"
+                ],
+                "role": "Primary author and maintainer of release workflows"
+              },
+              {
+                "expectations": "Verify release jobs have minimal permissions (`contents: read` on `build-wheels`) and clean input validation.",
+                "login": "mhegazy",
+                "review_urls": [
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/1659#pullrequestreview-6365001687"
+                ],
+                "role": "Anthropic reviewer"
+              },
+              {
+                "expectations": "Preserve all-expected-wheels verification and artifact integrity before PyPI upload.",
+                "login": "jdjiang-ant",
+                "review_urls": [
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/1703#pullrequestreview-6466370908"
+                ],
+                "role": "Anthropic reviewer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build-wheel-check.yml",
+            "reviewers": [
+              {
+                "expectations": "Ensure hash-pinned build lockfiles cover every matrix platform and `build-wheel-check.yml` exercises the exact same build and sdist steps as `build-and-publish.yml`.",
+                "login": "tiago-ant",
+                "review_urls": [
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/1415#pullrequestreview-5575736487"
+                ],
+                "role": "Anthropic reviewer"
+              },
+              {
+                "expectations": "Ensure `zopfli` recompression hashes cover every runner in the build matrix and wheel checks pass.",
+                "login": "stephanien-ant",
+                "review_urls": [
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/1283#pullrequestreview-5285770056"
+                ],
+                "role": "Anthropic reviewer"
+              },
+              {
+                "expectations": "Ensure any new platform row has an existing upstream CLI binary and passes bundled-CLI verification.",
+                "login": "dhollman",
+                "review_urls": [
+                  "https://github.com/anthropics/claude-agent-sdk-python/pull/661#pullrequestreview-3918639160"
+                ],
+                "role": "Anthropic reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow on .github/workflows/build-and-publish.yml, build-wheel-check.yml, scripts/build_wheel.py, scripts/download_cli.py",
+          "PR reviews on #661, #1283, #1415, #1418, #1659, #1703"
+        ],
+        "sources": [
+          {
+            "finding": "`@tiago-ant` reviewed and approved hash-pinned build requirements across the 5-platform build matrix.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1415#pullrequestreview-5575736487"
+          },
+          {
+            "finding": "`@stephanien-ant` reviewed and approved `zopfli` recompression and `scripts/requirements-recompress.txt`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1283#pullrequestreview-5285770056"
+          },
+          {
+            "finding": "`@mhegazy` reviewed and approved release workflow version validation and permission tightening.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1659#pullrequestreview-6365001687"
+          },
+          {
+            "finding": "`@jdjiang-ant` reviewed and approved release artifact download updates in `build-and-publish.yml`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1703#pullrequestreview-6466370908"
+          },
+          {
+            "finding": "`@dhollman` reviewed and approved adding `macos-15-intel` to the wheel build matrix.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/661#pullrequestreview-3918639160"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "anthropics--claude-agent-sdk-python/690",
+    "dependency_graph": {
+      "assessment": "All 5 runtime Python dependencies and their compiled transitive dependencies already ship riscv64 or pure-Python wheels on public PyPI; the sole hard blocker is the external native Claude Code CLI binary. The project graph indexes `claude-agent-sdk` at version `0.2.200` (two patch releases behind `0.2.202` in `fork/pyproject.toml`) and flattens runtime dependencies (`anyio`, `sniffio`, `typing-extensions`, `mcp`, `jsonschema`) together with optional extras (`[dev]`: `pytest`, `pytest-cov`, `mypy`, `ruff`; `[otel]`: `opentelemetry-api`; `[examples]`: `boto3`, `moto`, `redis`, `fakeredis`, `asyncpg`) into 15 direct edges. It also records 28 direct reverse dependencies in the Python AI ecosystem (`pydantic-ai-slim`, `langsmith`, `weave`, `agno`, `deepeval`, `posthoganalytics`, `apache-airflow-providers-common-ai`, etc.). The graph omits the `hatchling` build backend and the CI-only `scripts/requirements-build.txt` / `scripts/requirements-recompress.txt` lockfiles, as well as the external non-PyPI Claude Code CLI binary bundled into platform wheels.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/claude-agent-sdk",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?transDep WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/claude-agent-sdk/0.2.200> . OPTIONAL { ?depVer core:isVersionOf ?dep . FILTER(CONTAINS(STR(?depVer), \"/d/pkg/pypi/index/any/\")) ?transDep core:isDirectDependencyOf ?depVer . } } LIMIT 200",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?revdep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/claude-agent-sdk> core:isDirectDependencyOf ?revdep . } LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "anyio",
+          "asyncpg",
+          "boto3",
+          "fakeredis",
+          "jsonschema",
+          "mcp",
+          "moto",
+          "mypy",
+          "opentelemetry-api",
+          "pytest",
+          "pytest-cov",
+          "redis",
+          "ruff",
+          "sniffio",
+          "typing-extensions"
+        ],
+        "graph_version": "0.2.200",
+        "reverse_dependencies_sample": [
+          "posthoganalytics/8.19.1",
+          "promptlayer/1.5.17",
+          "apache-airflow-providers-common-ai/1.3.0",
+          "pydantic-ai-slim/2.83.0",
+          "weave/0.54.1",
+          "agno/3.3.5",
+          "langsmith/0.18.0",
+          "deepeval/4.3.7",
+          "openinference-instrumentation-claude-agent-sdk/0.1.36"
+        ],
+        "reverse_dependency_count": 28,
+        "runtime_dependencies_from_pyproject": [
+          "anyio>=4.0.0",
+          "sniffio>=1.0.0",
+          "typing_extensions>=4.0.0; python_version<'3.11'",
+          "mcp>=1.23.0,<3.0.0",
+          "jsonschema>=4.20.0"
+        ],
+        "transitive_sample_for_runtime": {
+          "anyio": [
+            "exceptiongroup",
+            "idna",
+            "trio",
+            "typing-extensions"
+          ],
+          "jsonschema": [
+            "attrs",
+            "fqdn",
+            "idna",
+            "isoduration",
+            "jsonpointer",
+            "jsonschema-specifications",
+            "referencing",
+            "rfc3339-validator",
+            "rfc3986-validator",
+            "rfc3987",
+            "rfc3987-syntax",
+            "rpds-py",
+            "uri-template",
+            "webcolors"
+          ],
+          "mcp": [
+            "anyio",
+            "httpx2",
+            "jsonschema",
+            "mcp-types",
+            "opentelemetry-api",
+            "pydantic",
+            "pyjwt",
+            "python-dotenv",
+            "python-multipart",
+            "pywin32",
+            "pyyaml",
+            "rich",
+            "sse-starlette",
+            "starlette",
+            "typer",
+            "typing-extensions",
+            "typing-inspection",
+            "uvicorn"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`claude-agent-sdk` is a pure-Python SDK whose platform wheels exist solely to bundle the proprietary native Claude Code CLI binary.",
+      "PyPI 0.2.202 ships x86_64/arm64 wheels and an sdist, with no `riscv64` wheel; `pip install` on `linux/riscv64` falls back to the sdist without a bundled CLI.",
+      "Decision: `park` because `https://claude.ai/install.sh` and the Claude Code release manifest publish no `linux-riscv64` binary.",
+      "Resume via `refresh` only after Anthropic ships a `linux-riscv64` Claude Code CLI binary (tracked in `anthropics/claude-code#111350`)."
+    ],
+    "history": [
+      {
+        "decision": "Open upstream feature request in `anthropics/claude-code` asking Anthropic to publish a native `linux-riscv64` Claude Code CLI binary (or restore a Node.js fallback). Notes that earlier RISC-V requests (`anthropics/claude-code#10895`, `#19406`, `#35016`, `#59813`) were closed without implementation; no maintainer response yet.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/anthropics/claude-code/issues/111350"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Qing Wang (`@qing-ant`)",
+        "role": "Primary maintainer of the wheel-build, CLI-bundling, and PyPI release workflows (`build-and-publish.yml`, `build-wheel-check.yml`, `scripts/build_wheel.py`, `scripts/download_cli.py`).",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/661",
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1283",
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1415",
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1659",
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1703"
+        ]
+      },
+      {
+        "name": "Kurt (`@ant-kurt`)",
+        "role": "Anthropic maintainer who implemented PyPI OIDC trusted publishing in `build-and-publish.yml`.",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1418"
+        ]
+      },
+      {
+        "name": "Mohamed Hegazy (`@mhegazy`)",
+        "role": "Anthropic contributor and reviewer of release-pipeline pull requests.",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1659#pullrequestreview-6365001687"
+        ]
+      },
+      {
+        "name": "Tiago (`@tiago-ant`)",
+        "role": "Anthropic reviewer of build-dependency hash-pinning pull requests.",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1415#pullrequestreview-5575736487"
+        ]
+      },
+      {
+        "name": "Stephanie (`@stephanien-ant`)",
+        "role": "Anthropic reviewer of wheel-recompression and PyPI release pull requests.",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1283#pullrequestreview-5285770056"
+        ]
+      },
+      {
+        "name": "JD Jiang (`@jdjiang-ant`)",
+        "role": "Anthropic reviewer of release-artifact workflow pull requests.",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1703#pullrequestreview-6466370908"
+        ]
+      },
+      {
+        "name": "Dickson Tsai (`@dicksontsai`)",
+        "role": "Repository collaborator who reviews release-pipeline pull requests.",
+        "sources": [
+          "https://github.com/anthropics/claude-agent-sdk-python/pull/1418#pullrequestreview-5589751304"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Pure-Python package built with `hatchling` (`pyproject.toml`, `requires-python = \">=3.10\"`). Platform wheels are built natively per OS/arch by `python scripts/build_wheel.py --skip-sdist --clean --recompress zopfli --no-isolation`, which runs `scripts/download_cli.py` to fetch the pinned Claude Code CLI binary (`src/claude_agent_sdk/_cli_version.py`, currently `2.1.355`) via `https://claude.ai/install.sh` (or `install.ps1` on Windows), copies it into `src/claude_agent_sdk/_bundled/`, builds a wheel with `python -m build --wheel --no-isolation`, retags it with `python -m wheel tags --platform-tag ...`, and recompresses it with `zopfli`.\n\nCI workflows:\n- `.github/workflows/test.yml`: unit tests (`python -m pytest tests/ -v --cov=claude_agent_sdk --cov-report=xml`) on `ubuntu-latest`, `macos-latest`, and `windows-latest` (Python 3.13), plus `test-mcp-v1-floor` (`mcp==1.23.0` + `mypy src/ scripts/`), plus fork-guarded `test-e2e`, `test-e2e-docker`, and `test-examples`.\n- `.github/workflows/lint.yml`: `ruff check`, `ruff format --check`, and `mypy src/ scripts/` on `ubuntu-latest` (Python 3.12).\n- `.github/workflows/build-wheel-check.yml`: PR dry-run of the 5-platform wheel build matrix, sdist build, platform-tag check, bundled-CLI verification, smoke-test install/import, and `verify-matrix-sync`.\n- `.github/workflows/build-and-publish.yml`: reusable release workflow invoked by `.github/workflows/auto-release.yml` and `.github/workflows/publish.yml` to build all 5 wheels, verify expected tags, build the sdist, run the PyPI quota/per-file limit check, publish via PyPI trusted publishing (`twine upload`), generate the changelog, tag, and create a GitHub Release.",
+      "build_systems": [
+        "hatchling",
+        "python -m build",
+        "scripts/build_wheel.py"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.2.202 publishes 6 files: `claude_agent_sdk-0.2.202-py3-none-macosx_11_0_arm64.whl`, `claude_agent_sdk-0.2.202-py3-none-macosx_11_0_x86_64.whl`, `claude_agent_sdk-0.2.202-py3-none-manylinux_2_17_aarch64.whl`, `claude_agent_sdk-0.2.202-py3-none-manylinux_2_17_x86_64.whl`, `claude_agent_sdk-0.2.202-py3-none-win_amd64.whl`, and `claude_agent_sdk-0.2.202.tar.gz`. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "claude-agent-sdk",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/claude-agent-sdk/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.2.202` and earlier) publish release notes and git tags pointing users to `pip install claude-agent-sdk==0.2.202` on PyPI rather than separate release binaries.",
+          "kind": "github_release",
+          "name": "anthropics/claude-agent-sdk-python",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/anthropics/claude-agent-sdk-python/releases/tag/v0.2.202"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.10 through 3.13 and `hatchling` are fully supported on `linux/riscv64`, and all runtime dependencies (`anyio`, `sniffio`, `typing_extensions`, `mcp`, `jsonschema`, plus compiled transitive dependencies `rpds-py==2026.9.1` and `pydantic-core==2.50.5`) have pure-Python or `manylinux_2_31_riscv64` wheels on public PyPI.\n\nHowever, the project's platform wheels bundle the closed-source native Claude Code CLI binary (`claude`), which has no `linux-riscv64` build: `https://claude.ai/install.sh` exits with `Unsupported architecture: riscv64`, and `https://downloads.claude.ai/claude-code-releases/2.1.355/manifest.json` (and `2.1.356/manifest.json`) list only `x64` and `arm64` binaries. Additionally, the hash-pinned CI build files `scripts/requirements-recompress.txt` (`zopfli==0.4.3`) and `scripts/requirements-build.txt` (`cffi==2.1.1`, `cryptography==50.0.2`) rely on packages that currently lack `riscv64` wheels on public PyPI (though `zopfli==0.4.3`, `cffi==2.1.1`, and `cryptography==50.0.2` have wheels on `https://pypi.riseproject.dev/simple`)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Track `anthropics/claude-code#111350` and `https://downloads.claude.ai/claude-code-releases/latest` for official `linux-riscv64` Claude Code CLI binary availability.",
+        "Once Anthropic publishes a `linux-riscv64` binary and updates `https://claude.ai/install.sh`, restart this contribution via `refresh` to add a native `ubuntu-24.04-riscv` wheel row."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`scripts/build_wheel.py` (`get_platform_tag()`) only maps `x86_64`/`amd64` and `aarch64`/`arm64` to `manylinux_2_17_*` tags and falls back to PyPI-rejected `linux_riscv64`. `scripts/requirements-build.txt` (`cffi`, `cryptography`) and `scripts/requirements-recompress.txt` (`zopfli`) are hash-pinned with `--only-binary :all:` and currently omit `riscv64` wheel hashes. None of these can produce a working wheel until the external Claude Code CLI ships a `linux-riscv64` binary.",
+          "paths": [
+            "scripts/build_wheel.py",
+            "scripts/requirements-build.txt",
+            "scripts/requirements-recompress.txt"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/build-wheel-check.yml` mirrors the release wheel matrix and enforces exact parity via `verify-matrix-sync`; `tests/test_build_wheel.py` unit-tests `get_platform_tag()` and workflow invariants. Both would need a `riscv64` entry once the upstream CLI binary exists.",
+          "paths": [
+            ".github/workflows/build-wheel-check.yml",
+            "tests/test_build_wheel.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/build-and-publish.yml` defines the 5-runner `build-wheels` matrix and the `publish` job's expected platform-tag list (`manylinux_2_17_x86_64`, `manylinux_2_17_aarch64`, etc.). Adding `ubuntu-24.04-riscv` and its expected tag here would be required once the CLI ships for `linux-riscv64`.",
+          "paths": [
+            ".github/workflows/build-and-publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` uses pure-Python `hatchling` metadata with no architecture-specific extensions, markers, or cibuildwheel configuration; no change is required in `pyproject.toml`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`RELEASING.md` contains the table of wheel targets (runners and platform tags) and would need a `riscv64` row if a `riscv64` wheel target is later added.",
+          "paths": [
+            "RELEASING.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Verified via repository-wide search across `src/claude_agent_sdk/` that the package is 100% pure Python with no C, C++, Rust, assembly, or architecture-specific dispatch code; the only native binary is the externally downloaded closed-source Claude Code CLI.",
+          "paths": []
+        }
+      ],
+      "rationale": "`anthropics/claude-agent-sdk-python` (`claude-agent-sdk`, latest release `0.2.202`) is a pure-Python Hatchling package whose platform-tagged wheels exist exclusively to bundle Anthropic's closed-source native Claude Code CLI binary. During wheel builds, `scripts/build_wheel.py` invokes `scripts/download_cli.py`, which downloads and runs `https://claude.ai/install.sh` (or `install.ps1` on Windows) on each native runner.\n\nDirect verification of the external blocker:\n- `https://claude.ai/install.sh` explicitly accepts only `x86_64|amd64` and `arm64|aarch64` from `uname -m` and exits with `Unsupported architecture: riscv64`.\n- Both the pinned CLI release manifest (`https://downloads.claude.ai/claude-code-releases/2.1.355/manifest.json`) and latest (`https://downloads.claude.ai/claude-code-releases/2.1.356/manifest.json`) ship exactly 8 platform binaries (`darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `linux-arm64-musl`, `linux-x64-musl`, `win32-x64`, `win32-arm64`) and no `linux-riscv64` binary.\n- Official Claude Code system requirements (`https://code.claude.com/docs/en/setup`) specify `x64 or ARM64 processor`, and upstream demand for `linux-riscv64` is tracked in `anthropics/claude-code#111350`.\n\nWhy `park` (and not `close` or `develop`):\n- `develop` is blocked externally: no patch to `anthropics/claude-agent-sdk-python` can build a `riscv64` wheel with a bundled CLI until Anthropic publishes a `linux-riscv64` CLI binary.\n- `close` does not apply: PyPI `claude-agent-sdk==0.2.202` publishes platform wheels (`manylinux_2_17_x86_64`, `manylinux_2_17_aarch64`, `macosx_11_0_arm64`, `macosx_11_0_x86_64`, `win_amd64`) and an sdist (`claude_agent_sdk-0.2.202.tar.gz`), not a `riscv64` wheel and not pure-Python (`py3-none-any`) wheels only.\n\nSecondary findings recorded for when the blocker lifts:\n- Architecture precedent and topology: `.github/workflows/build-and-publish.yml` and `.github/workflows/build-wheel-check.yml` use one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `macos-15-intel`, `windows-latest`, as extended in `#661`). Once a `linux-riscv64` CLI binary exists, the matching row would be `ubuntu-24.04-riscv`, together with a `riscv64` branch in `scripts/build_wheel.py`'s `get_platform_tag()` (which currently falls back to `linux_riscv64`, rejected by PyPI, instead of a `manylinux` tag), an updated expected-tag list in `build-and-publish.yml`, and matching updates to `RELEASING.md` and `tests/test_build_wheel.py`.\n- Build-tool hash pinning: `build-and-publish.yml` and `build-wheel-check.yml` install `scripts/requirements-build.txt` and `scripts/requirements-recompress.txt` with `pip install --require-hashes --only-binary :all:`. While runtime dependencies (`anyio`, `sniffio`, `typing_extensions`, `mcp`, `jsonschema`, `rpds-py==2026.9.1`, `pydantic-core==2.50.5`) and `nh3==0.3.7` already have `riscv64` or pure-Python wheels on public PyPI, `zopfli==0.4.3`, `cffi==2.1.1`, and `cryptography==50.0.2` lack public PyPI `riscv64` wheels (though RISE hosts them at `https://pypi.riseproject.dev/simple`). Adding a `riscv64` row later will require either public PyPI `riscv64` wheels for those pinned tools, excluding `twine`/`keyring` from the wheel-build job, or configuring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` with `PIP_PREFER_BINARY=true` and matching hashes.\n- Fork guards: unit tests in `test.yml` and wheel builds in `build-wheel-check.yml` run on forks; `test-e2e`, `test-e2e-docker`, and `test-examples` are fork-guarded because they require Anthropic OIDC workload identity federation.",
+      "required_changes": [
+        "Upstream prerequisite (external to this repository): Anthropic must publish a `linux-riscv64` Claude Code CLI binary in `downloads.claude.ai/claude-code-releases` and add `riscv64` to `https://claude.ai/install.sh`.",
+        "Once unblocked, add `riscv64` platform tag handling in `scripts/build_wheel.py`, add `ubuntu-24.04-riscv` to `.github/workflows/build-and-publish.yml` and `.github/workflows/build-wheel-check.yml`, update `scripts/requirements-build.txt` and `scripts/requirements-recompress.txt` for `riscv64` wheels, and update `tests/test_build_wheel.py` and `RELEASING.md`."
+      ],
+      "why": [
+        "Anthropic's Claude Code CLI installer (`https://claude.ai/install.sh`) and release manifests (`2.1.355`, `2.1.356`) do not publish a `linux-riscv64` binary.",
+        "`claude-agent-sdk` platform wheels exist solely to bundle that closed-source CLI binary, so no patch in this repository can build a `riscv64` wheel.",
+        "PyPI `0.2.202` ships platform-specific wheels (`x86_64` and `arm64`) plus an sdist, so `close` is ineligible (`pip install` on `riscv64` falls back to the sdist without a bundled CLI)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched anthropic.com for Claude Agent SDK engineering posts and read the primary announcement post."
+        },
+        "findings": "Anthropic's engineering blog post on the Claude Agent SDK confirms the SDK's architecture as a wrapper around the Claude Code CLI harness and contains no announcements or plans regarding `riscv64` support.",
+        "queries": [
+          "pi-web-access web_search for 'site:anthropic.com \"claude agent sdk\" OR \"claude-agent-sdk\"'",
+          "pi-web-access fetch_content(readable) on https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk"
+        ],
+        "sources": [
+          {
+            "finding": "Anthropic engineering post announcing the rename from Claude Code SDK to Claude Agent SDK and explaining that the SDK wraps the Claude Code agent harness; contains no mention of RISC-V or Linux architecture roadmaps.",
+            "url": "https://www.anthropic.com/engineering/building-agents-with-the-claude-agent-sdk"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all release, wheel-check, test, and lint workflow files in full, inspected git log history for build workflows and scripts, and checked recent GitHub Actions runs via github-authenticated."
+        },
+        "findings": "The wheel-build topology is strictly one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `macos-15-intel`, `windows-latest`) with no QEMU or cross-compilation. `build-wheel-check.yml` enforces matrix synchronization with `build-and-publish.yml` via `verify-matrix-sync`. Recent commits (`#1283`, `#1415`, `#1418`, `#1659`, `#1703`) hardened the release pipeline with hash-pinned `--only-binary :all:` build/recompress requirements, `zopfli` recompression, PyPI 250 MiB per-file and 150 GiB quota checks, and OIDC trusted publishing. `test.yml` runs unit tests on forks while fork-guarding E2E/example jobs that require OIDC Claude API authentication.",
+        "queries": [
+          "git -C fork log --follow on .github/workflows/build-and-publish.yml, .github/workflows/build-wheel-check.yml, scripts/build_wheel.py, scripts/download_cli.py",
+          "Read .github/workflows/build-and-publish.yml, build-wheel-check.yml, test.yml, publish.yml, auto-release.yml, lint.yml",
+          "github-authenticated actions_list(list_workflow_runs) for build-and-publish.yml, auto-release.yml, build-wheel-check.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable release workflow running 5 native matrix runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `macos-15-intel`, `windows-latest`), hash-pinned build/recompress installs (`--require-hashes --only-binary :all:`), expected-tag verification, PyPI quota/250 MiB per-file check, and OIDC trusted publishing.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/.github/workflows/build-and-publish.yml"
+          },
+          {
+            "finding": "PR dry-run mirroring the 5-runner matrix with `verify-matrix-sync` enforcing exact runner-list parity with `build-and-publish.yml`, plus bundled CLI and smoke-test install checks.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/.github/workflows/build-wheel-check.yml"
+          },
+          {
+            "finding": "Unit tests run on forks across `ubuntu-latest`, `macos-latest`, `windows-latest`; `test-e2e`, `test-e2e-docker`, and `test-examples` are fork-guarded (`github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository`) and run on `ubuntu-24.04-firewall`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Recent successful `Build Wheel Check` run (2026-12-21) confirming the 5-platform wheel build pipeline is healthy on main.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/actions/runs/50893820654"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation files (README.md, RELEASING.md, CLAUDE.md) and official online documentation for both the Python Agent SDK and Claude Code system requirements."
+        },
+        "findings": "Repository docs (`README.md`, `RELEASING.md`, `CLAUDE.md`) document the exact 5-runner wheel release pipeline, security hardening rules for GitHub Actions, and local `ruff`/`mypy`/`pytest` workflow. The official Claude Code setup documentation (`https://code.claude.com/docs/en/setup`) explicitly restricts supported hardware to `x64 or ARM64 processor`.",
+        "highlights": [
+          "`RELEASING.md` documents the 5 native wheel targets (`x86_64`, `aarch64`, macOS arm64/x86_64, `win_amd64`) and hash-pinned release tooling.",
+          "Official Claude Code system requirements (`https://code.claude.com/docs/en/setup`) explicitly restrict supported hardware to `x64` or `ARM64` processors.",
+          "`README.md` notes the SDK can use an external binary via `ClaudeAgentOptions(cli_path=...)`, but no official `linux-riscv64` CLI binary exists."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/RELEASING.md, fork/CLAUDE.md, fork/pyproject.toml",
+          "pi-web-access fetch_content on https://platform.claude.com/docs/en/agent-sdk/python and https://code.claude.com/docs/en/setup"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python 3.10+ prerequisite, bundled Claude Code CLI via `https://claude.ai/install.sh`, custom `cli_path` override, and `./scripts/initial-setup.sh` pre-push lint hook.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md"
+          },
+          {
+            "finding": "Documents the 5 wheel targets (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `macos-15-intel`, `windows-latest`), automatic/manual release flows, 250 MiB per-file and 150 GiB PyPI limits, and PyPI trusted publishing.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/RELEASING.md"
+          },
+          {
+            "finding": "Official Claude Code system requirements explicitly specify `Hardware: 4 GB+ RAM, x64 or ARM64 processor`, confirming RISC-V is not a supported hardware architecture for the CLI.",
+            "url": "https://code.claude.com/docs/en/setup"
+          },
+          {
+            "finding": "Official Python Agent SDK reference covering installation via `pip install claude-agent-sdk` and API usage; lists no RISC-V or non-x64/ARM64 platform support.",
+            "url": "https://platform.claude.com/docs/en/agent-sdk/python"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and scanned all 6,572 lines of riseproject-dev/sw-ecosystem/projects.yml for 'claude', 'anthropic', or 'agent'."
+        },
+        "findings": "No RISE ecosystem report exists for `anthropics/claude-agent-sdk-python` or `claude-agent-sdk` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting the full `project-reports/` directory listing (584 files) and full `projects.yml` (6,572 lines) in `riseproject-dev/sw-ecosystem`; neither contains an entry for `claude-agent-sdk` or `anthropics/claude-agent-sdk-python`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'project-reports')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 report files contains 0 reports matching `claude`, `anthropic`, or `claude-agent-sdk`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,572-line file contains 0 entries mentioning `claude` or `anthropic`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, pyproject.toml project URLs, and web search results for any mailing list or public forum for anthropics/claude-agent-sdk-python."
+        },
+        "findings": "No mailing list exists for `anthropics/claude-agent-sdk-python`; all project issue tracking and developer discussion occur on GitHub Issues and PRs.",
+        "justification": "Verified from `pyproject.toml`, `README.md`, and web search that Anthropic does not operate a public mailing list for `claude-agent-sdk-python`; GitHub Issues is the sole public issue tracker.",
+        "queries": [
+          "pi-web-access web_search for '\"claude-agent-sdk-python\" mailing list OR forum OR discord'",
+          "Inspect fork/README.md and fork/pyproject.toml [project.urls] for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only GitHub Homepage, Anthropic Documentation, and GitHub Issues; no mailing list exists.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Documents no mailing list or public email group; support and bug tracking are handled via GitHub Issues.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual PR reviews and approval-bot comments across seven build, wheel, and release pull requests touching .github/workflows/build-and-publish.yml, build-wheel-check.yml, and scripts/build_wheel.py."
+        },
+        "findings": "Release and wheel-packaging changes are primarily authored by `@qing-ant` and reviewed by Anthropic engineers (`@tiago-ant`, `@stephanien-ant`, `@mhegazy`, `@jdjiang-ant`, `@dhollman`, `@dicksontsai`, `@ant-kurt`). Reviews consistently enforce strict supply-chain hygiene (hash-pinned `--only-binary :all:` build requirements, minimal workflow `permissions:`, keeping `build-wheel-check.yml` synchronized with `build-and-publish.yml`, and enforcing expected-wheel checks before upload). Org policy requires two human approvals from write-access members for any workflow or release-artifact change.",
+        "highlights": [
+          "`@qing-ant` is the primary maintainer of the wheel-build and release pipeline, with reviews from `@tiago-ant`, `@stephanien-ant`, `@mhegazy`, `@jdjiang-ant`, `@dhollman`, and `@ant-kurt`.",
+          "Org policy (`#1277`) requires two human approvals from write-access members for any change to workflows or what gets built, bundled, or released.",
+          "Release reviews strictly enforce hash-pinned `--only-binary :all:` build tools, minimal `permissions:`, and matrix sync between `build-wheel-check.yml` and `build-and-publish.yml`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews) on #661, #1283, #1415, #1418, #1659, #1703",
+          "github-authenticated pull_request_read(get_comments) on #1277"
+        ],
+        "sources": [
+          {
+            "finding": "`@dhollman` approved `#661` (authored by `@qing-ant`) adding `macos-15-intel` once the upstream CLI already shipped `darwin-x64`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/661#pullrequestreview-3918639160"
+          },
+          {
+            "finding": "`@tiago-ant` approved hash-pinning the release build tools (`scripts/requirements-build.txt`) across all five matrix runners.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1415#pullrequestreview-5575736487"
+          },
+          {
+            "finding": "`@stephanien-ant` approved `zopfli` wheel recompression and hash-pinned `scripts/requirements-recompress.txt`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1283#pullrequestreview-5285770056"
+          },
+          {
+            "finding": "`@mhegazy` approved release version validation and minimal `contents: read` permissions on `build-wheels`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1659#pullrequestreview-6365001687"
+          },
+          {
+            "finding": "`@jdjiang-ant` approved switching `build-and-publish.yml` to per-leg artifact ID downloads while preserving the all-expected-wheels check.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1703#pullrequestreview-6466370908"
+          },
+          {
+            "finding": "External PR (`ci: add Windows ARM64 build`) shows Anthropic's approval policy (`anthropics/claude-config/.claude/approvals.yml`) requires 2 human approvals from org members with write access for any change to workflows or what gets built, bundled, or released.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1277"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 0.2.202, the RISE Python index, GitHub Releases, the live Claude Code CLI release manifests (2.1.355 and 2.1.356), and public PyPI vs RISE index wheel availability for compiled runtime and build dependencies."
+        },
+        "findings": "PyPI `claude-agent-sdk==0.2.202` publishes 5 platform wheels (`x86_64` and `arm64` only) and an sdist; no `riscv64` wheel exists on PyPI or the RISE index. The upstream Claude Code CLI release server (`downloads.claude.ai/claude-code-releases`) publishes binaries only for `x64` and `arm64` in both the pinned `2.1.355` and latest `2.1.356` manifests. Runtime dependencies (`anyio`, `sniffio`, `typing_extensions`, `mcp`, `jsonschema`, `rpds-py==2026.9.1`, `pydantic-core==2.50.5`) and `nh3==0.3.7` all have pure-Python or `manylinux_2_31_riscv64` wheels on public PyPI, whereas hash-pinned build tools `zopfli==0.4.3`, `cffi==2.1.1`, and `cryptography==50.0.2` lack public PyPI `riscv64` wheels (with wheels available on `https://pypi.riseproject.dev/simple`).",
+        "queries": [
+          "Fetch https://pypi.org/pypi/claude-agent-sdk/0.2.202/json",
+          "Fetch https://pypi.riseproject.dev/simple/claude-agent-sdk/, zopfli/, cryptography/, cffi/",
+          "Fetch https://downloads.claude.ai/claude-code-releases/latest, 2.1.355/manifest.json, 2.1.356/manifest.json",
+          "Fetch PyPI JSON for zopfli 0.4.3, nh3 0.3.7, cffi 2.1.1, cryptography 50.0.2, rpds-py, pydantic-core",
+          "github-authenticated list_releases(anthropics/claude-agent-sdk-python)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.2.202` ships 5 platform wheels (`macosx_11_0_arm64`, `macosx_11_0_x86_64`, `manylinux_2_17_aarch64`, `manylinux_2_17_x86_64`, `win_amd64`) plus sdist `claude_agent_sdk-0.2.202.tar.gz`; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/claude-agent-sdk/0.2.202/json"
+          },
+          {
+            "finding": "Returns HTTP 404; `claude-agent-sdk` is not published on the RISE index.",
+            "url": "https://pypi.riseproject.dev/simple/claude-agent-sdk/"
+          },
+          {
+            "finding": "Pinned CLI version `2.1.355` lists exactly 8 platform binaries (`darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `linux-arm64-musl`, `linux-x64-musl`, `win32-x64`, `win32-arm64`) and no `linux-riscv64` binary.",
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.355/manifest.json"
+          },
+          {
+            "finding": "Latest CLI version `2.1.356` lists the same 8 platform binaries and no `linux-riscv64` binary.",
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.356/manifest.json"
+          },
+          {
+            "finding": "Public PyPI `zopfli==0.4.3` has no `riscv64` wheel; the RISE index ships `zopfli-0.4.3-cp310-abi3-manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/zopfli/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable description of riseproject-dev/porting-agent#690, the complete history.json (2 conversation items, 0 earlier plans, 0 earlier attempts), and verified 0 comments on the tracking issue via github-authenticated."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#690` (opened by `@luhenry`, authority true) requests planning for `anthropics/claude-agent-sdk-python` (`claude-agent-sdk`) and specifically directs checking whether `https://claude.ai/install.sh` ships a `linux-riscv64` Claude Code CLI binary before attempting any wheel build changes. There are no earlier plans, worker attempts, or comments on the issue. Our verification confirmed that neither `https://claude.ai/install.sh` nor the release manifests at `https://downloads.claude.ai/claude-code-releases/` ship a `linux-riscv64` binary.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#690"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue opened by `@luhenry` noting `claude-agent-sdk` 0.2.202 ships x86_64 and aarch64 platform wheels only to bundle the native Claude Code CLI from `https://claude.ai/install.sh`, and explicitly instructing to check first whether that installer ships a `linux-riscv64` CLI build. No follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/690"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Paginated all 635 issues (7 pages of 100, both open and closed) in anthropics/claude-agent-sdk-python via GraphQL list_issues, read platform-wheel precedent #645 in full, and verified the upstream CLI riscv64 request anthropics/claude-code#111350 via github-authenticated."
+        },
+        "findings": "A complete scan of all 635 issues in `anthropics/claude-agent-sdk-python` confirms there are no RISC-V or `riscv64` issues in the Python SDK repository. Precedent issue `#645` (requesting a macOS `x86_64` wheel) shows the SDK team readily adds a wheel platform when the upstream Claude Code CLI already publishes a native binary for it. In the upstream CLI repository, `anthropics/claude-code#111350` is an open feature request documenting that native Claude Code CLI binaries are not published for `linux/riscv64` and that previous RISC-V requests were closed without implementation.",
+        "queries": [
+          "github-authenticated list_issues(anthropics/claude-agent-sdk-python, perPage=100, all pages) across all 635 issues",
+          "github-authenticated issue_read(anthropics/claude-agent-sdk-python#645)",
+          "pi-web-access web_search for '\"claude-code\" riscv64 OR \"risc-v\" site:github.com/anthropics/claude-code'",
+          "github-authenticated issue_read(anthropics/claude-code#111350)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete scan of all 635 issues (open and closed) found 0 issues mentioning `riscv`, `riscv64`, or `rv64`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/issues"
+          },
+          {
+            "finding": "Closed issue requesting macOS x86_64 wheels; resolved by `@qing-ant` via `#661` because the upstream CLI installer already shipped a `darwin-x64` binary.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/issues/645"
+          },
+          {
+            "finding": "Open feature request in the upstream Claude Code CLI repository (`[FEATURE] riscv64 support: native binary or a Node.js fallback`) confirming Claude Code has not worked on `linux/riscv64` since switching from pure-JS npm (`2.1.112`) to native binaries, and noting earlier closed requests (`anthropics/claude-code#10895`, `#19406`, `#35016`, `#59813`).",
+            "url": "https://github.com/anthropics/claude-code/issues/111350"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs (open and closed) for RISC-V keywords, searched architecture/wheel PRs, listed the 30 most recently updated closed PRs, and inspected PR details and comments for platform-wheel and release-pipeline PRs."
+        },
+        "findings": "No RISC-V pull request has ever been opened in `anthropics/claude-agent-sdk-python`. Platform-wheel additions follow a native-runner-per-platform pattern (`#661` added `macos-15-intel` once `darwin-x64` existed in the CLI release). Open external PR `#1277` (Windows ARM64) also reveals the repository's approval policy: any change to workflows or what gets built, bundled, or released requires two human approvals from org members with write access.",
+        "queries": [
+          "github-authenticated search_pull_requests(anthropics/claude-agent-sdk-python, 'riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(anthropics/claude-agent-sdk-python, 'arm64 OR aarch64 OR wheel OR manylinux')",
+          "github-authenticated list_pull_requests(anthropics/claude-agent-sdk-python, state='closed', perPage=30)",
+          "github-authenticated pull_request_read on #661, #1277, #1283, #1415, #1418, #1659, #1703"
+        ],
+        "sources": [
+          {
+            "finding": "Search for `riscv OR riscv64 OR rv64` returned 0 pull requests across all states.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pulls"
+          },
+          {
+            "finding": "Merged PR by `@qing-ant` (`ci: publish macOS x86_64 wheel`) adding `macos-15-intel` to the native build matrix, explicitly noting that the CLI distribution already shipped `darwin-x64`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/661"
+          },
+          {
+            "finding": "Open external PR by `@ndabas` (`ci: add Windows ARM64 build`) awaiting 2 approvals from org members with write access under `anthropics/claude-config/.claude/approvals.yml` because changes to workflows or what gets built/bundled/released require two human approvals.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1277"
+          },
+          {
+            "finding": "Merged PR by `@qing-ant` introducing hash-pinned `scripts/requirements-build.txt` and `--no-isolation` for all five build platforms.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1415"
+          },
+          {
+            "finding": "Merged PR by `@qing-ant` adding `--recompress zopfli` and hash-pinned `scripts/requirements-recompress.txt`.",
+            "url": "https://github.com/anthropics/claude-agent-sdk-python/pull/1283"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and inspected the live installer script at https://claude.ai/install.sh and the official SDK and Claude Code documentation websites."
+        },
+        "findings": "The official installer script at `https://claude.ai/install.sh` (which `scripts/download_cli.py` executes during every Unix wheel build) hardcodes `uname -m` support to `x86_64|amd64` and `arm64|aarch64` and exits immediately with status 1 on `riscv64`. Its upstream release endpoint `https://downloads.claude.ai/claude-code-releases` likewise lists no `linux-riscv64` binary.",
+        "queries": [
+          "pi-web-access fetch_content(raw) on https://claude.ai/install.sh",
+          "pi-web-access fetch_content(readable) on https://platform.claude.com/docs/en/agent-sdk/python and https://code.claude.com/docs/en/setup"
+        ],
+        "sources": [
+          {
+            "finding": "Live installer script switches on `uname -m` for `x86_64|amd64` (`x64`) and `arm64|aarch64` (`arm64`) only, exiting with `Unsupported architecture: $(uname -m)` on `riscv64`, and fetches binaries from `https://downloads.claude.ai/claude-code-releases`.",
+            "url": "https://claude.ai/install.sh"
+          },
+          {
+            "finding": "Official Python SDK portal referenced by `README.md` and PyPI metadata.",
+            "url": "https://platform.claude.com/docs/en/agent-sdk/python"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`claude-agent-sdk` (`anthropics/claude-agent-sdk-python`, latest release `0.2.202`) is a pure-Python Hatchling package with no compiled extensions of its own. Its five platform-tagged PyPI wheels (`manylinux_2_17_x86_64`, `manylinux_2_17_aarch64`, `macosx_11_0_arm64`, `macosx_11_0_x86_64`, `win_amd64`) exist solely to bundle Anthropic's closed-source native Claude Code CLI binary (`claude` / `claude.exe`, ~320-350 MB uncompressed), downloaded during CI builds by `scripts/download_cli.py` via `https://claude.ai/install.sh`.\n\nDirect inspection of `https://claude.ai/install.sh` and the official release manifests for both the pinned CLI version (`2.1.355`) and latest (`2.1.356`) confirms that Anthropic only publishes native binaries for `x86_64` and `arm64` (`darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64`, `linux-arm64-musl`, `linux-x64-musl`, `win32-x64`, `win32-arm64`) and explicitly rejects `riscv64` (`Unsupported architecture: riscv64`). Upstream demand for a `linux-riscv64` CLI binary is tracked in `anthropics/claude-code#111350`. Because no bounded patch to `anthropics/claude-agent-sdk-python` can produce a `riscv64` wheel with a bundled CLI, and because PyPI publishes platform wheels rather than pure-Python wheels only (so `close` does not apply), the recommendation is `park`.",
+    "tracking_issue_description_digest": "0b252f9b14947c7f2bf30956594f88489a75664cbea1269f9ae5e5b98f5b11d5"
+  },
+  "digests": {
+    "artifact": "sha256:95f4142baa1244d6e23b7fede7b8f50460a56d666c30c5800e9e96886a112001"
+  },
+  "evidence_id": "plan-anthropics--claude-agent-sdk-python--690-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking anthropics/claude-agent-sdk-python (claude-agent-sdk 0.2.202). The package is pure Python and its platform wheels exist solely to bundle Anthropic's closed-source native Claude Code CLI binary downloaded from https://claude.ai/install.sh. Direct inspection of https://claude.ai/install.sh and the official release manifests for both pinned CLI 2.1.355 and latest 2.1.356 confirms no linux-riscv64 binary is published (only x64 and arm64; upstream request tracked in anthropics/claude-code#111350). Because PyPI publishes platform-specific wheels rather than pure-Python wheels only, close does not apply and the contribution should be parked until Anthropic ships a linux-riscv64 CLI binary."
+}

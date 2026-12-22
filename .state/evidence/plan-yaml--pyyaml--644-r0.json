@@ -1,0 +1,774 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "yaml--pyyaml/644",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "actions/cache/restore",
+              "version": "v6"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            },
+            {
+              "name": "./.github/actions/dynamatrix"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025-vs2026"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "limit sexagesimal int construction to 1000 places (#1036)",
+          "Fix merge keys regressions, add tests (#1018)",
+          "Expose/test libyaml recursion controls (#1010)",
+          "Minimal CI refresh for 3.15 (#971)",
+          "Update CI and Build Targets for Python 3.14 and Windows/arm64 (#864)"
+        ],
+        "observations": "Commits on `main` are squash-merged from PRs with `(#N)` appended by GitHub. No conventional-commit prefix or DCO `Signed-off-by:` trailer is required (only 4/100 have `Signed-off-by:`), though capitalized imperative subjects are most common (81/100 capitalized, 14/100 lowercase, 0/100 ending in a period). `CHANGES` is updated by maintainers at release time, not in feature/CI PRs.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 2,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on main ending at a93e028b5f193cbd80e188f983fa2ff8d30c02f2"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits on `main` up to `a93e028b5f` (2026-12-14). Titles are concise plain English without mandatory conventional-commit prefixes, with median length 33, p90 54, max 77, 0 trailing periods, and 4/100 containing `Signed-off-by:`.",
+            "url": "https://github.com/yaml/pyyaml/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 77,
+          "median": 33,
+          "p90": 54
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "docs/",
+          "README.md",
+          ".github/SECURITY.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING.md`, `CONTRIBUTING.rst`, `DEVELOPMENT.md`, or `docs/` directory exists. `README.md` documents local testing (`make test`) and Matrix/IRC contact channels.",
+            "url": "https://github.com/yaml/pyyaml/tree/main"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "yaml/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains only `SECURITY.md`, `actions/`, and `workflows/`; no pull request template exists in the repository or in `yaml/.github` (404 Not Found).",
+            "url": "https://github.com/yaml/pyyaml/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep slow emulated architectures (`s390x`, `riscv64`) omitted on normal PR/push CI via `skip_slow_jobs`.",
+          "Avoid third-party runners unless the maintainer explicitly asks for them.",
+          "Do not add unjustified pip/setuptools upgrade steps or unrelated workflow edits.",
+          "Integrate Rocky Linux `prove` installation inside the existing prerequisite check in `packaging/build/libyaml.sh`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yaml",
+            "reviewers": [
+              {
+                "expectations": "Keep emulated non-commodity architectures behind `skip_slow_jobs` so PR CI stays fast; avoid third-party/self-hosted runners; ensure `libyaml` cache keys and CRT ABI match; prefers batching new architectures with PyYAML 7.0 `abi3`/`abi3t` transition.",
+                "login": "nitzmahone",
+                "review_urls": [
+                  "https://github.com/yaml/pyyaml/pull/877#issuecomment-3348250696",
+                  "https://github.com/yaml/pyyaml/pull/670#issuecomment-1731672925",
+                  "https://github.com/yaml/pyyaml/issues/710#issuecomment-1520475146"
+                ],
+                "role": "Primary maintainer of CI, wheel builds, and PyPI releases"
+              },
+              {
+                "expectations": "No unjustified extra CI commands (such as upgrading pip/setuptools without evidence of failure); keep diffs minimal and cleanly integrated into existing blocks.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/yaml/pyyaml/pull/877#discussion_r2251985326",
+                  "https://github.com/yaml/pyyaml/pull/877#discussion_r2375050788"
+                ],
+                "role": "Community packaging reviewer (non-maintainer)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "packaging/build/libyaml.sh",
+            "reviewers": [
+              {
+                "expectations": "Minimal, portable prerequisite handling across manylinux/musllinux container OSes without breaking existing AlmaLinux or Alpine builds.",
+                "login": "nitzmahone",
+                "review_urls": [
+                  "https://github.com/yaml/pyyaml/pull/670#issuecomment-1731672925",
+                  "https://github.com/yaml/pyyaml/pull/971"
+                ],
+                "role": "Primary maintainer of CI and libyaml build script"
+              },
+              {
+                "expectations": "Keep `prove` installation inside the existing `if ! command -v prove` prerequisite section.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/yaml/pyyaml/pull/877#discussion_r2375050788"
+                ],
+                "role": "Community packaging reviewer (non-maintainer)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow .github/workflows/ci.yaml",
+          "git log --follow packaging/build/libyaml.sh",
+          "PR reviews on #877, #864, #971, #670"
+        ],
+        "sources": [
+          {
+            "finding": "`@nitzmahone` authored 11 of the last 15 commits to `.github/workflows/ci.yaml` and 3 of the 4 commits to `packaging/build/libyaml.sh`.",
+            "url": "https://github.com/yaml/pyyaml/commits/main/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "`@webknjaz` reviewed `#877` as an active community packaging reviewer (explicitly noted he is not a maintainer).",
+            "url": "https://github.com/yaml/pyyaml/pull/877#pullrequestreview-3084936280"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "yaml--pyyaml/644",
+    "dependency_graph": {
+      "assessment": "PyYAML has zero runtime dependencies and 1,439 direct reverse dependent packages in the package graph, making it a high-impact leaf package with no dependency blockers.\n\nThe package graph matches the checkout's `setup.py` (no `install_requires`) and PyPI metadata for `6.0.5` (`requires_dist: None`, `requires_python: >=3.10`, 0 `riscv64` wheels). Build-time dependencies (`setuptools`, `Cython`, and C `libyaml` 0.2.6) and test dependency (`pytest`) are not modeled as runtime edges in the graph; auditing them directly against `pyproject.toml`, `.github/workflows/ci.yaml`, and public PyPI confirms all Python build/test tools are available as `py3-none-any` wheels on public PyPI and `libyaml` builds cleanly from source on `riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?ver ?p ?dep WHERE { ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml> . ?ver ?p ?dep . FILTER(?p IN (core:directlyDependsOn, core:buildDependsOn, core:optionalDependsOn, core:dependsOn)) } LIMIT 100",
+        "latest_version_metadata": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml/6.0.5> ?p ?o . } LIMIT 50",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?revPkg) AS ?revDepCount) WHERE { ?revVer core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml> . ?revVer core:isVersionOf ?revPkg . }"
+      },
+      "result": {
+        "direct_runtime_dependencies": [],
+        "latest_version": "6.0.5",
+        "requires_python": ">=3.10",
+        "reverse_dependent_packages_count": 1439,
+        "reverse_dependent_sample": [
+          "audio-separator",
+          "openreward",
+          "selectorlib",
+          "npe2",
+          "triton-model-analyzer",
+          "hdmf",
+          "glean-parser",
+          "evo",
+          "sphinx-external-toc",
+          "optimade",
+          "tach",
+          "edk2-pytool-extensions",
+          "agent-governance-toolkit",
+          "datarobot-drum",
+          "gliner2",
+          "kantoku",
+          "pykube-ng",
+          "multi-storage-client",
+          "cumulusci",
+          "spsdk"
+        ],
+        "riscv64_wheels_in_graph": 0
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "PyYAML is a Python YAML 1.1 parser and emitter with an optional Cython/LibYAML C extension (`yaml._yaml`) and zero runtime dependencies.",
+      "PyPI `PyYAML` 6.0.5 ships 74 wheels across x86_64, aarch64, s390x, macOS, and Windows, but zero `riscv64` wheels; the RISE index covers up to 6.0.4.",
+      "Three riscv64 PRs are already open upstream (`#877`, `#909`, `#926`) alongside `#924`, and RISE's own `#909` is rebased, complete, and green on fork CI.",
+      "Maintainer `@nitzmahone` stated on `#877` that riscv64 wheels are likely a PyYAML 7.0 item alongside the planned `abi3`/`abi3t` transition.",
+      "Decision: park. Opening a fourth riscv64 PR would only add noise; coordinate on `#909` and build 6.0.5 downstream in `riseproject-dev/python-wheels`."
+    ],
+    "history": [
+      {
+        "decision": "Stale open PR by `@ffgan` (2025-08-04, targeting `cp38`-`cp313`, pinning `cibuildwheel==3.1.3`, omitting `musllinux_1_2`). Community reviewer `@webknjaz` requested removing an unjustified pip/setuptools upgrade and folding the `libyaml.sh` change into the existing `prove` block. Maintainer `@nitzmahone` commented on 2025-09-29 that it looks OK at a glance but will almost certainly be a PyYAML 7.0 item alongside the planned `abi3`/`abi3t` transition.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/yaml/pyyaml/pull/877#issuecomment-3348250696",
+          "https://github.com/yaml/pyyaml/pull/877#pullrequestreview-3084936280",
+          "https://github.com/yaml/pyyaml/pull/877#pullrequestreview-3261853839"
+        ],
+        "reviewers": [
+          "`@nitzmahone`",
+          "`@webknjaz`"
+        ],
+        "url": "https://github.com/yaml/pyyaml/pull/877"
+      },
+      {
+        "decision": "Active, rebased, RISE-authored PR by `@justeph` (opened 2026-02-05, rebased 2026-11-30, pinged 2026-12-10). Adds both `manylinux_2_39` and `musllinux_1_2` `riscv64` rows for `cp310`-`cp315t` following the `s390x` QEMU topology, fixes `packaging/build/libyaml.sh` for Rocky Linux `prove`, and passed all 18 `riscv64` jobs on fork CI (`justeph/pyyaml` run 46428004725). Also offered RISE native `ubuntu-24.04-riscv` runners if preferred. No maintainer review yet.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/yaml/pyyaml/pull/909"
+      },
+      {
+        "decision": "Open feature request by `@gounthar` (2026-03-11) asking for `linux_riscv64` wheels on PyPI, linked to PR `#926`. No comments or maintainer response.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/yaml/pyyaml/issues/924"
+      },
+      {
+        "decision": "Stale, conflicting open PR by `@gounthar` (2026-03-12, `mergeable_state: dirty`) linked to `#924`. Covers `cp310`-`cp314t` only (misses `cp315`/`cp315t`), omits `musllinux_1_2`, lacks the `packaging/build/libyaml.sh` Rocky Linux fix, and inaccurately states `manylinux_2_28` in its body while using `manylinux_2_39` in the diff. Community member `@threexc` pinged on 2026-09-09; no maintainer response.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/yaml/pyyaml/pull/926"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Matt Davis (`@nitzmahone`)",
+        "role": "Primary maintainer for CI, packaging, wheel builds, and PyPI releases; authored recent CI updates (`#808`, `#864`, `#971`) and 6.0.x releases.",
+        "sources": [
+          "https://github.com/yaml/pyyaml/pull/877#issuecomment-3348250696",
+          "https://github.com/yaml/pyyaml/pull/971",
+          "https://github.com/yaml/pyyaml/pull/864",
+          "https://github.com/yaml/pyyaml/issues/710#issuecomment-1520475146"
+        ]
+      },
+      {
+        "name": "Ingy döt Net (`@ingydotnet`)",
+        "role": "Co-maintainer and YAML organization lead; authored security and core fixes (e.g., `#937`) and maintains YAML org channels.",
+        "sources": [
+          "https://github.com/yaml/pyyaml/pull/937",
+          "https://sourceforge.net/p/yaml/mailman/yaml-core/thread/CALbkv0eKPvcSRDNCbM-HfNU7nBp=f2F09i9OmYL+TsZUod_Jdw@mail.gmail.com/"
+        ]
+      },
+      {
+        "name": "Tina Müller (`@perlpunk`)",
+        "role": "Co-maintainer in the YAML organization with repository commit history.",
+        "sources": [
+          "https://github.com/yaml/pyyaml/pull/188"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "PyYAML builds via a custom PEP 517 backend (`packaging/_pyyaml_pep517.py` wrapping `setuptools.build_meta`) and `setup.py`, requiring `setuptools` and `Cython` (`>=3.0` on Python 3.13+). In `.github/workflows/ci.yaml`, `python_sdist` builds the source distribution with `python -m build -s .`, `linux_libyaml` builds static `libyaml` (`0.2.6` from `yaml/libyaml`) inside each `quay.io/pypa/*` container via `packaging/build/libyaml.sh` (which runs `./bootstrap`, `./configure --disable-dependency-tracking --with-pic --enable-shared=no`, `make`, and `make test-all`), and `linux_pyyaml` runs `python3 -m cibuildwheel` against the sdist and cached `libyaml` with `CIBW_TEST_COMMAND: cd {project}; pytest` and `CIBW_TEST_REQUIRES: pytest`. Local development also provides `make test` (`make test-python` and `make test-libyaml`).",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel",
+        "autoconf/make (libyaml)"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/PyYAML/json: latest release 6.0.5 (2026-12-15) ships 75 files (1 sdist + 74 wheels across macosx_10_15_x86_64, macosx_11_0_arm64, manylinux2014/2_28 x86_64/aarch64/s390x, musllinux_1_2 x86_64/aarch64, win32, win_amd64, win_arm64) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "PyYAML",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/PyYAML/"
+        },
+        {
+          "evidence": "GitHub releases (6.0.5, 6.0.4, 6.0.3, 6.0.2) are tag-only releases without uploaded binary wheel assets; release wheels are produced by workflow_dispatch runs of .github/workflows/ci.yaml and published to PyPI.",
+          "kind": "github_release",
+          "name": "yaml/pyyaml",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/yaml/pyyaml/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 34 riscv64 wheels across PyYAML 6.0.1 (4), 6.0.2 (6), 6.0.3 (10), and 6.0.4 (14) for manylinux_2_31_riscv64.manylinux_2_39_riscv64 and musllinux_1_2_riscv64 via riseproject-dev/python-wheels; 6.0.5 is not yet built there.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pyyaml/"
+        }
+      ],
+      "riscv64_toolchain": "All required build and test components work on `linux/riscv64`. PyPA publishes official `quay.io/pypa/manylinux_2_39_riscv64` (Rocky Linux based) and `quay.io/pypa/musllinux_1_2_riscv64` (Alpine based) images with CPython 3.10 through 3.15 (including free-threaded `cp314t` and `cp315t`) and GCC/autotools. `cibuildwheel` 3.1+ (current 4.4.0, pure-Python `py3-none-any`) supports `riscv64` out of the box via QEMU user-mode emulation (`docker/setup-qemu-action@v4`). All Python build and test dependencies (`setuptools` 84.2.1, `Cython` 3.3.2 via its `py3-none-any` fallback wheel, `build` 1.6.1, `pytest` 9.2.0 and its pure-Python transitive deps) resolve from public PyPI without needing `https://pypi.riseproject.dev/simple`. Static `libyaml` 0.2.6 compiles and passes `make test-all` on `riscv64` once `packaging/build/libyaml.sh` installs `perl-Test-Harness` (`prove`) on Rocky Linux. Verified by `@justeph`'s fork CI run (46428004725), where all 18 `riscv64` jobs (`libyaml`, `manylinux_2_39`, and `musllinux_1_2` across `cp310`-`cp315t`) passed in 4 to 12 minutes each."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Do not open a fourth upstream riscv64 PR on `yaml/pyyaml`; coordinate with `@justeph` on RISE's existing open PR `#909` (optionally reverting its incidental `s390x` `manylinux_2_28` omit line).",
+        "Build and publish PyYAML `6.0.5` `riscv64` wheels downstream via `riseproject-dev/python-wheels` while upstream waits for PyYAML 7.0 / `abi3`.",
+        "Revisit upstreaming (or refresh `#909`) once `@nitzmahone` begins PyYAML 7.0 / `abi3` CI work."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If restarted, `.github/workflows/ci.yaml` needs `manylinux_2_39` and `musllinux_1_2` `riscv64` rows in `make_linux_libyaml_matrix` and `make_linux_pyyaml_matrix` (following `s390x` QEMU topology with `skip_slow_jobs`) plus `CIBW_MANYLINUX_RISCV64_IMAGE` (and optionally `CIBW_MUSLLINUX_RISCV64_IMAGE` for symmetry), and `packaging/build/libyaml.sh` needs `Rocky Linux` added to the `AlmaLinux` `dnf install perl-Test-Harness -y` check so `prove` is installed in `quay.io/pypa/manylinux_2_39_riscv64`. `.github/actions/dynamatrix` is architecture-agnostic and needs no change.",
+          "paths": [
+            ".github/workflows/ci.yaml",
+            "packaging/build/libyaml.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`linux_pyyaml` in `.github/workflows/ci.yaml` already runs `CIBW_TEST_COMMAND: cd {project}; pytest` with `CIBW_TEST_REQUIRES: pytest` for every matrix row, and `packaging/build/libyaml.sh` runs `make test-all`. No separate test workflow or test source file requires changes; all 18 `riscv64` test runs passed on `#909` fork CI.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`merge_artifacts` in `.github/workflows/ci.yaml` automatically merges all uploaded wheel artifacts from `linux_pyyaml` into `dist-pyyaml-<version>` on `workflow_dispatch` with `skip_artifact_upload: false`. There is no separate release workflow or artifact allowlist script.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `MANIFEST.in`, and `packaging/_pyyaml_pep517.py` contain no architecture lists or platform-specific build conditionals that exclude `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` has no supported-architecture or wheel-platform table, and `CHANGES` is updated only by maintainers at release time. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`yaml/_yaml.pyx`, `yaml/_yaml.pxd`, and `yaml/_yaml.h` contain no architecture-specific code, assembly, or intrinsics, and `libyaml` 0.2.6 compiles and passes `make test-all` cleanly on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "To directly answer `riseproject-dev/porting-agent#644`: **a new PR would only add noise, not help.**\n\n- **Three riscv64 PRs are already open upstream (`#877`, `#909`, `#926`) alongside `#924`.** While `#877` (by `@ffgan`, stale `cp38`-`cp313`, no `musllinux_1_2`) and `#926` (by `@gounthar`, merge conflicts, no `cp315`/`cp315t`, no `musllinux_1_2`, missing `libyaml.sh` Rocky Linux fix) are outdated, **`#909` by RISE contributor `@justeph` is already current, complete, and tested.**\n- **`#909` already does what a new PR would do.** Rebased on `main` on 2026-11-30 and pinged on 2026-12-10, `#909` adds both `manylinux_2_39` and `musllinux_1_2` `riscv64` rows for `cp310`-`cp315t` in `.github/workflows/ci.yaml` (following the `s390x` QEMU topology on `ubuntu-26.04` with `skip_slow_jobs`), fixes `packaging/build/libyaml.sh` to install `perl-Test-Harness` on Rocky Linux, and passed all 18 `riscv64` jobs in 4-12 minutes each on fork CI (`https://github.com/justeph/pyyaml/actions/runs/46428004725`). `@justeph` also offered to switch to RISE native runners if preferred. (The only minor cleanup `#909` could make is reverting its incidental edit to the `s390x` `manylinux_2_28` `omit` expression in `make_linux_libyaml_matrix`.)\n- **The blocker is maintainer timing, not patch availability.** `@nitzmahone` (the sole active CI/release maintainer) reviewed `#877` on 2025-09-29 and stated riscv64 looks OK at a glance but 'will almost certainly be a 7.0 thing' alongside the `abi3`/`abi3t` cutover. Historically (`#670`, `#858`, `#963`), `@nitzmahone` batches CI/target changes into his own PRs (`#864`, `#971`) when cutting a release, and none of the open architecture PRs (`#705`, `#877`, `#909`, `#915`, `#926`, `#1016`) have received maintainer merges.\n- **Recommended path:** Park this automated contribution, coordinate internally with `@justeph` on `#909` (revert the incidental `s390x` line and monitor for PyYAML 7.0 / `abi3` work), and build PyYAML `6.0.5` downstream in `riseproject-dev/python-wheels` so `https://pypi.riseproject.dev/simple/pyyaml/` stays current. If an authorized human later decides to take over with a fresh PR, restart with `refresh class=configuration_integration paths=.github/workflows/ci.yaml,packaging/build/libyaml.sh`.",
+      "required_changes": [
+        "No new upstream PR is recommended while `#909` is open and current; if restarted later, changes are bounded to `.github/workflows/ci.yaml` and `packaging/build/libyaml.sh`."
+      ],
+      "why": [
+        "Opening a fourth riscv64 PR would only add noise because RISE's own `#909` is already open, rebased on `main`, complete (`manylinux_2_39` + `musllinux_1_2`, `cp310`-`cp315t`), and verified green on fork CI.",
+        "Primary maintainer `@nitzmahone` stated on `#877` (2025-09-29) that riscv64 wheels are likely a PyYAML 7.0 item alongside the `abi3`/`abi3t` transition, and has not yet acted on any of the three open riscv64 PRs (`#877`, `#909`, `#926`).",
+        "All build and test dependencies resolve cleanly on riscv64 from public PyPI, so the only blocker is upstream maintainer timing rather than a missing patch."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web for any official PyYAML blog or release announcement site and checked pyyaml.org and README.md for blog links."
+        },
+        "findings": "PyYAML does not maintain an official project blog. Release announcements are published via GitHub Releases and PyPI.",
+        "justification": "Discovery via `pyyaml.org`, `README.md`, `setup.py` `PROJECT_URLS`, and web search confirmed that PyYAML has no official blog; its legacy `pyyaml.org` news feed has been inactive since 2020-06-01.",
+        "queries": [
+          "pi-web-access web_search 'pyyaml blog OR announcement riscv64 OR 7.0 OR abi3'",
+          "pi-web-access fetch_content https://pyyaml.org/"
+        ],
+        "sources": [
+          {
+            "finding": "No official PyYAML blog exists; the only news feed is the pyyaml.org News section, which stopped updating in June 2020.",
+            "url": "https://pyyaml.org/"
+          },
+          {
+            "finding": "Lists only GitHub, pyyaml.org wiki, Matrix, and IRC; no project blog is referenced.",
+            "url": "https://github.com/yaml/pyyaml/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full .github/workflows/ci.yaml, .github/actions/dynamatrix, packaging/build/libyaml.sh, git history of CI and build scripts, recent upstream push/workflow_dispatch runs on main and release/6.0, and all riscv64 jobs on justeph/pyyaml run 46428004725."
+        },
+        "findings": "PyYAML uses a single hand-written workflow (`.github/workflows/ci.yaml`) with no fork guards (`if: github.repository == ...`), though external PRs require maintainer approval (`action_required`) to run on upstream. The topology is mixed: `aarch64` uses native `ubuntu-26.04-arm`, while `s390x` uses `ubuntu-26.04` with `docker/setup-qemu-action@v4` and `omit: ${{ env.skip_slow_jobs }}`. `riscv64` follows the `s390x` precedent cleanly because `linux_pyyaml` already triggers QEMU whenever `matrix.arch != 'x86_64' && matrix.arch != 'aarch64'`. Only `packaging/build/libyaml.sh` needs a 1-line fix so Rocky Linux (`manylinux_2_39_riscv64`) installs `perl-Test-Harness` (`prove`). `release/6.0` has an equivalent workflow without `riscv64`.",
+        "queries": [
+          "git -C fork log --follow -n 15 -- .github/workflows/ci.yaml",
+          "git -C fork log --follow -n 10 -- packaging/build/libyaml.sh",
+          "github-authenticated actions_list list_workflows and list_workflow_runs yaml/pyyaml ci.yaml",
+          "github-authenticated actions_list list_workflow_jobs justeph/pyyaml run 46428004725",
+          "github-authenticated get_file_contents yaml/pyyaml .github/workflows/ci.yaml ref=release/6.0"
+        ],
+        "sources": [
+          {
+            "finding": "Single hand-written workflow (`PyYAML CI`) builds sdist, static `libyaml` (ref `0.2.6`), and wheels via `cibuildwheel` and `dynamatrix`. `aarch64` runs natively on `ubuntu-26.04-arm`; `s390x` runs on `ubuntu-26.04` via `docker/setup-qemu-action@v4` with `omit: skip_slow_jobs` on PRs/pushes. No `github.repository ==` fork guards exist; `workflow_dispatch` with `skip_slow_jobs: false` and `skip_artifact_upload: false` runs the full release matrix.",
+            "url": "https://github.com/yaml/pyyaml/blob/main/.github/workflows/ci.yaml"
+          },
+          {
+            "finding": "Installs `prove` only when `/etc/os-release` matches `alpine` or `AlmaLinux`; `quay.io/pypa/manylinux_2_39_riscv64` is Rocky Linux based and fails without adding `Rocky Linux` (or `dnf`) detection.",
+            "url": "https://github.com/yaml/pyyaml/blob/main/packaging/build/libyaml.sh"
+          },
+          {
+            "finding": "Release `workflow_dispatch` run on `release/6.0` (2026-12-14) succeeded and produced the PyYAML 6.0.5 release artifacts.",
+            "url": "https://github.com/yaml/pyyaml/actions/runs/49421769654"
+          },
+          {
+            "finding": "Fork CI run for `#909` (2026-11-30): all 18 riscv64 jobs (`libyaml` for `manylinux_2_39` and `musllinux_1_2`, plus 8 `manylinux_2_39_riscv64` and 8 `musllinux_1_2_riscv64` wheels from `cp310` to `cp315t`) succeeded in 4 to 12 minutes each.",
+            "url": "https://github.com/justeph/pyyaml/actions/runs/46428004725"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all documentation and metadata files in the repository checkout and verified absence of docs/, CONTRIBUTING.md, CODEOWNERS, and PR templates."
+        },
+        "findings": "The repository has no `docs/` directory, no `CONTRIBUTING.md`, no `CODEOWNERS`, and no pull request template. `README.md` does not maintain a supported architecture or wheel platform table, and `CHANGES` is updated by maintainers only at release time. No documentation file requires modification for `riscv64` wheel support.",
+        "highlights": [
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, `docs/`, or PR template exists in `yaml/pyyaml` or `yaml/.github`.",
+          "`README.md` has no architecture/wheel support table and `CHANGES` is updated only at release time, so no docs changes are needed for riscv64."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CHANGES, fork/Makefile, fork/setup.py, fork/pyproject.toml, fork/.github/SECURITY.md",
+          "check root, .github/, and docs/ for CONTRIBUTING, DEVELOPMENT, CODEOWNERS, PULL_REQUEST_TEMPLATE"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`setup.py`), local testing (`make test`), Matrix (`#pyyaml:yaml.io`) and IRC (`#pyyaml` on Libera.Chat) channels, and MIT license; does not list supported CPU architectures or wheel platforms.",
+            "url": "https://github.com/yaml/pyyaml/blob/main/README.md"
+          },
+          {
+            "finding": "Release changelog maintained at release time by maintainers (`7.0.0.dev0 (TBD)` currently placeholder); contributors do not add entries in PRs.",
+            "url": "https://github.com/yaml/pyyaml/blob/main/CHANGES"
+          },
+          {
+            "finding": "Lists `VERSION = '7.0.0.dev0'`, `python_requires='>=3.8'` on `main` (`>=3.10` on `release/6.0`), zero `install_requires`, and `Operating System :: OS Independent` classifier.",
+            "url": "https://github.com/yaml/pyyaml/blob/main/setup.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed entire project-reports/ directory in riseproject-dev/sw-ecosystem and searched projects.yml for PyYAML and libyaml entries."
+        },
+        "findings": "No project report for `yaml/pyyaml` exists in `riseproject-dev/sw-ecosystem/project-reports/` (verified by full directory listing); `projects.yml` includes only basic repository metadata for `PyYAML` and `libyaml`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports/` (only `yamlfmt.md` matched `yaml`) and inspecting `projects.yml` (catalog entry only, no report file).",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (searched for pyyaml, yaml/pyyaml, libyaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains `yamlfmt.md` as the only filename matching `yaml`; no report exists for `pyyaml` or `libyaml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Lists `PyYAML` (line 4913, `https://github.com/yaml/pyyaml`) and `libyaml` (line 3332, `https://github.com/yaml/libyaml`) in the catalog, with no accompanying report file in `project-reports/`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the SourceForge yaml-core mailing list linked in setup.py PROJECT_URLS for riscv, riscv64, and wheel discussions."
+        },
+        "findings": "The `yaml-core` SourceForge mailing list listed in `setup.py` has been inactive for PyYAML development since at least 2021 (`@ingydotnet` explicitly noted it is no longer used), with no riscv64 discussions. Active chat channels listed in `README.md` are Matrix (`#pyyaml:yaml.io`) and IRC (`#pyyaml` on Libera.Chat).",
+        "queries": [
+          "pi-web-access web_search 'site:sourceforge.net/p/yaml/mailman yaml-core riscv OR riscv64 OR wheel'"
+        ],
+        "sources": [
+          {
+            "finding": "Archived YAML Core Development mailing list linked from `setup.py`; no riscv64 or wheel build discussions found.",
+            "url": "https://sourceforge.net/p/yaml/mailman/yaml-core/"
+          },
+          {
+            "finding": "`@ingydotnet` stated on 2021-12-20: 'As a reminder, we don't use the mailing list for this or almost anything anymore.'",
+            "url": "https://sourceforge.net/p/yaml/mailman/yaml-core/thread/CALbkv0eKPvcSRDNCbM-HfNU7nBp=f2F09i9OmYL+TsZUod_Jdw@mail.gmail.com/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments, reviews, and inline review threads across all riscv64 PRs (#877, #909, #926) and key prior architecture/CI PRs and issues (#670, #710, #787, #858, #864, #963, #971)."
+        },
+        "findings": "Matt Davis (`@nitzmahone`) is the sole active maintainer reviewing and merging CI and wheel-building changes. On `#877` he was receptive to `riscv64` in principle ('looks OK') but explicitly deferred it to PyYAML 7.0 alongside the `abi3`/`abi3t` transition. He keeps slow emulated architectures behind `skip_slow_jobs`, avoids third-party runners, and frequently lands his own omnibus CI PRs (`#864`, `#971`) rather than merging overlapping external PRs. Community reviewer `@webknjaz` also enforces minimal, well-justified CI diffs.",
+        "highlights": [
+          "`@nitzmahone` on `#877` (2025-09-29): riscv64 'looks OK', but 'will almost certainly be a 7.0 thing' alongside `abi3`/`abi3t`.",
+          "`@nitzmahone` keeps emulated arches behind `skip_slow_jobs`, avoids third-party runners (`#710`), and often replaces external CI PRs with his own (`#864`, `#971`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on #877, #909, #926, #670, #858, #864, #963, #971",
+          "github-authenticated issue_read get_comments on #710, #787"
+        ],
+        "sources": [
+          {
+            "finding": "`@nitzmahone` (2025-09-29): 'At a glance this looks OK- I've assumed the requests for riscv64 wheels would be incoming for awhile now... This will almost certainly be a 7.0 thing, as that's also where I'm currently planning to cut everything over to abi3/abi3t, which should significantly cut down the build and test overhead for adding new arches/platforms/Python versions.'",
+            "url": "https://github.com/yaml/pyyaml/pull/877#issuecomment-3348250696"
+          },
+          {
+            "finding": "Community reviewer `@webknjaz` rejected unjustified pip/setuptools upgrade steps in CI and asked to keep `packaging/build/libyaml.sh` changes inside the existing `prove` prerequisite block.",
+            "url": "https://github.com/yaml/pyyaml/pull/877#discussion_r2251985326"
+          },
+          {
+            "finding": "`@nitzmahone` (2023-04-24) stated emulated non-commodity architectures will not run in normal PR CI (only release-time via `skip_slow_jobs`), expressed skepticism toward third-party/handcrafted runners, and highlighted `abi3` as the path to manageable matrices.",
+            "url": "https://github.com/yaml/pyyaml/issues/710#issuecomment-1520475146"
+          },
+          {
+            "finding": "`@nitzmahone` (2023-09-22) closed an external musllinux PR after implementing his own solution in commit `e9bf819`, emphasizing that new targets must properly handle `libyaml` caching and ABI.",
+            "url": "https://github.com/yaml/pyyaml/pull/670#issuecomment-1731672925"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyYAML 6.0.5 on PyPI, all build/test dependencies on public PyPI and RISE index, yaml/pyyaml and yaml/libyaml GitHub releases, and the downstream RISE wheel recipe."
+        },
+        "findings": "There is no separate upstream release repository; wheels are built by `.github/workflows/ci.yaml` in `yaml/pyyaml` on `workflow_dispatch` and uploaded to PyPI (`PyYAML`). PyYAML 6.0.5 on PyPI has 74 wheels and 0 `riscv64` wheels. All build and test dependencies (`setuptools`, `Cython`, `build`, `cibuildwheel`, `pytest`) resolve as `py3-none-any` wheels from public PyPI, so no RISE index configuration is needed. Downstream, `riseproject-dev/python-wheels` builds and publishes `riscv64` wheels up to 6.0.4 on `https://pypi.riseproject.dev/simple/pyyaml/`.",
+        "queries": [
+          "fetch https://pypi.org/pypi/PyYAML/json and audit build/test deps (Cython, setuptools, build, cibuildwheel, pytest)",
+          "fetch https://pypi.riseproject.dev/simple/pyyaml/ and https://pypi.riseproject.dev/simple/cython/",
+          "github-authenticated list_releases yaml/pyyaml and yaml/libyaml",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-pyyaml.yml"
+        ],
+        "sources": [
+          {
+            "finding": "PyYAML 6.0.5 (2026-12-15, `requires_python: >=3.10`, `requires_dist: None`) publishes 1 sdist and 74 wheels across x86_64, aarch64, s390x, macOS, and Windows; 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/PyYAML/json"
+          },
+          {
+            "finding": "RISE index publishes 34 `riscv64` wheels for PyYAML 6.0.1 through 6.0.4 (`manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`); 6.0.5 is not yet published there.",
+            "url": "https://pypi.riseproject.dev/simple/pyyaml/"
+          },
+          {
+            "finding": "Upstream `yaml/libyaml` released `0.2.6` (2026-11-20, used by `ci.yaml`) and `0.2.7` (2026-11-24); built from source during PyYAML wheel CI.",
+            "url": "https://github.com/yaml/libyaml/releases"
+          },
+          {
+            "finding": "Cython 3.3.2 publishes `cython-3.3.2-py3-none-any.whl` on public PyPI; `setuptools` 84.2.1, `build` 1.6.1, `cibuildwheel` 4.4.0, and `pytest` 9.2.0 also publish `py3-none-any` wheels on public PyPI. No RISE extra index is required.",
+            "url": "https://pypi.org/pypi/Cython/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete work history (4 conversation items, 0 prior plans, 0 prior attempts), and verified 0 issue comments on riseproject-dev/porting-agent#644."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#644` has no follow-up comments and no prior plans or worker attempts. The owner (`@luhenry`) explicitly directed that all three open upstream riscv64 PRs (`#877`, `#909`, `#926`) and issue `#924` be read before proposing anything, and that the plan answer whether opening another PR helps or only adds noise.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#644"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue by `@luhenry` (authority true) notes PyYAML 6.0.5 is Rank 2, RISE index covers up to 6.0.4, three riscv64 PRs (`#877`, `#909`, `#926`) and `#924` are already open, and explicitly asks to read all of them and state whether a new PR helps or only adds noise.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/644"
+          },
+          {
+            "finding": "Downstream RISE recipe builds manylinux_2_39 and musllinux_1_2 riscv64 wheels from upstream sdist and libyaml 0.2.5 release tarball, with a single downstream patch to ship libyaml's license.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyyaml.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in yaml/pyyaml for riscv and architecture/wheel topics, plus listed the 100 most recently updated open issues, and read full discussions on #924, #710, and #787."
+        },
+        "findings": "Only one upstream issue (`#924`) directly requests `riscv64` wheels, and it has no maintainer comments. Historical architecture issues (`#710`, `#787`, `#857`, `#415`) establish `@nitzmahone`'s consistent position: he avoids third-party/self-hosted runners, restricts slow emulated architectures (like `s390x`) to release-time (`skip_slow_jobs`) builds, and views `abi3` wheel consolidation as the key enabler for expanding the architecture matrix.",
+        "queries": [
+          "github-authenticated search_issues yaml/pyyaml query='riscv'",
+          "github-authenticated search_issues yaml/pyyaml query='s390x ppc64le aarch64 wheel'",
+          "github-authenticated list_issues yaml/pyyaml state=OPEN perPage=100 orderBy=UPDATED_AT"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by `@gounthar` (2026-03-11) requesting `linux_riscv64` wheels on PyPI, linked to PR `#926`; 0 comments.",
+            "url": "https://github.com/yaml/pyyaml/issues/924"
+          },
+          {
+            "finding": "Open issue requesting PPC wheels; `@nitzmahone` explained on 2023-04-24 that emulated builds are slow due to static libyaml and per-Python wheel matrices, that third-party/handcrafted runners are avoided, and that Cython `abi3` support would make adding architectures much easier.",
+            "url": "https://github.com/yaml/pyyaml/issues/710"
+          },
+          {
+            "finding": "Closed issue requesting `musllinux` `arm64` wheels; `@nitzmahone` noted it was added for 6.0.2 once native GitHub-hosted Linux arm64 runners became available.",
+            "url": "https://github.com/yaml/pyyaml/issues/787"
+          },
+          {
+            "finding": "Closed issue requesting Windows ARM64 wheels, resolved via `@nitzmahone`'s own PR `#864`.",
+            "url": "https://github.com/yaml/pyyaml/issues/857"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for riscv/riscv64/rv64 (3 matches, complete) and architecture/wheel PRs (41 matches), listed 100 open PRs and 30 recently updated closed PRs, and read full details, comments, reviews, and diffs of #877, #909, #926, #971, #864, #858, #915, #963, #670, #504, #705, #1016, #1004, #1036."
+        },
+        "findings": "Three riscv64 PRs are currently open (`#877`, `#909`, `#926`). `#877` and `#926` are stale and incomplete, whereas `#909` by RISE contributor `@justeph` is already rebased on `main`, covers both `manylinux_2_39` and `musllinux_1_2` for `cp310`-`cp315t`, fixes `packaging/build/libyaml.sh`, and has green fork CI across all 18 riscv64 jobs (only minor nit: `#909` also edits the `s390x` `manylinux_2_28` omit condition in `make_linux_libyaml_matrix`). Upstream's historical pattern (`#670`, `#858`, `#963`) shows `@nitzmahone` batches CI/target changes into his own PRs on his release schedule rather than merging duplicate external PRs.",
+        "queries": [
+          "github-authenticated search_pull_requests yaml/pyyaml query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests yaml/pyyaml query='s390x OR ppc64le OR aarch64 OR loong64 OR wheel'",
+          "github-authenticated list_pull_requests yaml/pyyaml state=open perPage=100",
+          "github-authenticated list_pull_requests yaml/pyyaml state=closed sort=updated perPage=30"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by RISE contributor `@justeph` (opened 2026-02-05, rebased 2026-11-30, pinged 2026-12-10). Adds both `manylinux_2_39` and `musllinux_1_2` `riscv64` rows for `cp310`-`cp315t` following `s390x` QEMU topology, fixes `packaging/build/libyaml.sh` for Rocky Linux `prove`, and passed all 18 riscv64 CI jobs on fork run 46428004725. 0 maintainer reviews.",
+            "url": "https://github.com/yaml/pyyaml/pull/909"
+          },
+          {
+            "finding": "Open PR by `@ffgan` (opened 2025-08-04, last updated 2025-10-10). Stale (`cp38`-`cp313`, pins `cibuildwheel==3.1.3`, no `musllinux_1_2`). Reviewed by community member `@webknjaz`; `@nitzmahone` commented on 2025-09-29 that it looks OK at a glance but will almost certainly be a 7.0 thing alongside `abi3`/`abi3t`.",
+            "url": "https://github.com/yaml/pyyaml/pull/877"
+          },
+          {
+            "finding": "Open PR by `@gounthar` (opened 2026-03-12, linked to `#924`). Dirty/conflicting with `main`, misses `cp315`/`cp315t`, omits `musllinux_1_2`, lacks the `packaging/build/libyaml.sh` Rocky Linux fix, and inaccurately mentions `manylinux_2_28` in its body while using `manylinux_2_39` in the diff.",
+            "url": "https://github.com/yaml/pyyaml/pull/926"
+          },
+          {
+            "finding": "Open PR by `@PankhudiJ17` for `ppc64le` (opened 2026-02-16, pinged 2026-07-15) with no maintainer response, mirroring the queue pattern on architecture PRs.",
+            "url": "https://github.com/yaml/pyyaml/pull/915"
+          },
+          {
+            "finding": "External PR for Windows ARM64 wheels closed unmerged by `@nitzmahone` when he landed his own omnibus CI update `#864`.",
+            "url": "https://github.com/yaml/pyyaml/pull/858"
+          },
+          {
+            "finding": "External PR for Python 3.15 wheels closed as superseded by `@nitzmahone`'s `#971`.",
+            "url": "https://github.com/yaml/pyyaml/pull/963"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://pyyaml.org/ homepage and searched pyyaml.org documentation and news entries."
+        },
+        "findings": "The official website (`https://pyyaml.org/`) is largely historical (last news entry from June 2020) and redirects active development and issue tracking to `https://github.com/yaml/pyyaml`. It contains no riscv64 discussion or platform support matrix.",
+        "queries": [
+          "pi-web-access fetch_content https://pyyaml.org/",
+          "pi-web-access web_search 'pyyaml.org documentation contributing'"
+        ],
+        "sources": [
+          {
+            "finding": "Official PyYAML homepage links to wiki documentation, LibYAML, GitHub repository/issues, and legacy downloads; its News section has not been updated since 2020-06-01 (LibYAML 0.2.5 / PyYAML 5.3.1) and contains no riscv64 or wheel architecture policy.",
+            "url": "https://pyyaml.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "PyYAML (`yaml/pyyaml`) is a core Python YAML library with an optional Cython binding to `libyaml`. Its latest PyPI release (`6.0.5`, published 2026-12-15) ships 74 binary wheels across Linux (`x86_64`, `aarch64`, `s390x`, plus `musllinux_1_2` for `x86_64` and `aarch64`), macOS, and Windows, with no `riscv64` wheels. Upstream already has three open riscv64 pull requests (`#877`, `#909`, `#926`) and one open issue (`#924`). In particular, `#909` by RISE contributor `@justeph` (rebased 2026-11-30, pinged 2026-12-10) already implements both `manylinux_2_39` and `musllinux_1_2` `riscv64` wheel builds across `cp310` to `cp315t` following the `s390x` QEMU topology, fixes `packaging/build/libyaml.sh` for Rocky Linux's missing `prove` binary, and passed all 18 `riscv64` jobs on fork CI. Primary CI/release maintainer `@nitzmahone` commented on `#877` (2025-09-29) that the approach looks OK at a glance but will almost certainly wait for PyYAML 7.0 and a cutover to `abi3`/`abi3t` wheels. Opening a fourth riscv64 PR would duplicate RISE's own `#909` and add noise without unblocking maintainer timing, so this contribution is parked.",
+    "tracking_issue_description_digest": "afcef14154a8988f3a03b45e153325f7c4cec2b232dbd40de2e2b5eb32892e89"
+  },
+  "digests": {
+    "artifact": "sha256:d4df7feafa15255fdc92fb512ae710ac29045ee2de0cf7a0f7f1ddcf1709f5d2"
+  },
+  "evidence_id": "plan-yaml--pyyaml--644-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking `riseproject-dev/porting-agent#644`: three riscv64 PRs (`#877`, `#909`, `#926`) and issue `#924` are already open upstream, and RISE's own `#909` by `@justeph` is rebased on main, covers manylinux_2_39 and musllinux_1_2 for cp310-cp315t, fixes packaging/build/libyaml.sh for Rocky Linux, and passed all 18 riscv64 jobs on fork CI. Maintainer `@nitzmahone` deferred riscv64 to PyYAML 7.0 alongside the abi3/abi3t cutover (`#877`). Opening a fourth PR would only add noise."
+}

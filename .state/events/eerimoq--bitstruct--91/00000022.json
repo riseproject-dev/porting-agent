@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "comment-7964205431",
+    "type": "command"
+  },
+  "contribution_id": "eerimoq--bitstruct/91",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "restarted": {
+      "count": 3,
+      "counter": "failed_tasks"
+    },
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 4
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 5
+  }
+}

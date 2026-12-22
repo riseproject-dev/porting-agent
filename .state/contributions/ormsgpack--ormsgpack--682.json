@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "ormsgpack--ormsgpack/682@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/ormsgpack/ormsgpack\n\n### Packages\n\normsgpack\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 57 (ormsgpack 1.13.1). The RISE index has riscv64 wheels up to 1.12.2.\n\n- Already refused: `#694` by `@threexc` (add a riscv64 glibc build to `release.yml`). `@exg` (COLLABORATOR) first asked for evidence of downstream demand, then (2026-12-10) \"I am not fine with adding ~30 minutes of CI\", citing the run on `ubuntu-24.04-riscv`; `@threexc` closed it, asking what duration ceiling would be acceptable (no answer). Likely park until riscv64 jobs are much faster.\n- Topology in `.github/workflows/release.yml`: `PyO3/maturin-action` on native runners per arch (`ubuntu-24.04-arm` for aarch64, glibc and musllinux_1_2 jobs); armv7 was dropped after GitHub retired arm32 runners. riscv64 would follow the aarch64 rows.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ormsgpack.yml (no patches).\n",
-      "description_digest": "a53aa5eac50a28b8e441521dd92f31f5b9dd611b30d6ace62703c399d2dc0e07",
-      "id": 7192976532,
-      "number": 682,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/682"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream maintainer `@exg` explicitly rejected `#694` on 2026-12-10 over ~30 minutes of added CI time on `ubuntu-24.04-riscv` and lack of downstream demand.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583982143
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "ormsgpack--ormsgpack",
@@ -103,7 +87,7 @@
     "number": 682,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/682"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4423427b4e6abb703f6d25bcd90b998e9c1bb362",

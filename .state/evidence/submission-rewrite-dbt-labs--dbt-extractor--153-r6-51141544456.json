@@ -1,0 +1,46 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "approved_head": "5990663f76efc27708776da076f0185e26ddc631",
+    "artifact": {
+      "artifact_id": 17584336500,
+      "expires_at": "2027-01-21T19:11:21Z",
+      "run_id": "51141544456"
+    },
+    "base_sha": "322e4c59b2b7b5058f315fda27fa0a007f9088b2",
+    "body": "### Description\n\nAdd `linux/riscv64` (`cp39-abi3-manylinux_2_31_riscv64`) wheel builds to `.github/workflows/release.yml` so `dbt-extractor` publishes prebuilt `riscv64` wheels to PyPI alongside the existing Linux cross-compiled architectures.\n\n#### Background and motivation\n\nPython and the broader ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without a prebuilt wheel, installing `dbt-extractor` on `riscv64` falls back to a source build that requires a Rust toolchain. `dbt-extractor` is a direct dependency of `dbt-core` and `dbt-autofix` and is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/). We are not aware of a specific end user currently running `dbt-extractor` on `riscv64`; this change is part of ecosystem enablement so downstream dbt packages can install cleanly on `linux/riscv64` without compiling from source.\n\n#### Summary of changes\n\nAll changes are confined to `.github/workflows/release.yml`:\n\n1. **Upgrade `env.python-version` from `3.9` to `3.12`**: `ubuntu-latest` now runs Ubuntu 26.04, for which `actions/python-versions` no longer provides Python 3.9, causing `actions/setup-python` to fail on Linux runners. Python 3.12 is available across `ubuntu-latest`, `windows-latest` (`x64` and `x86`), and `macos-latest`. `Cargo.toml` enables `pyo3`'s `abi3-py39` feature, so the built wheels remain `cp39-abi3`.\n2. **Upgrade `PyO3/maturin-action` from `v1.49.4` to `v1.51.0`**: Updates all 7 SHA-pinned `PyO3/maturin-action` references to `e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # PyO3/maturin-action@v1` (preserving the commit-SHA pinning convention from #132). `PyO3/maturin-action` v1.50.0 added the `riscv64` short target alias (`PyO3/maturin-action#399`), allowing `linux-cross` to list `riscv64` consistently with the other architecture aliases.\n3. **Add `riscv64` to `jobs.linux-cross`**: Extends `strategy.matrix.target` from `[aarch64, armv7, s390x, ppc64le, ppc64]` to `[aarch64, armv7, s390x, ppc64le, ppc64, riscv64]`. `PyO3/maturin-action` cross-compiles the wheel using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`. All existing build jobs (`macos`, `windows`, `linux`, `linux-cross`, `musllinux`, `musllinux-cross`), single sdist generation, and publish jobs (`publish-test`, `publish-prod`) are otherwise unchanged.\n\n#### Maintenance cost and CI runtime\n\n- **Infrastructure**: Runs on standard GitHub-hosted `ubuntu-latest` via `PyO3/maturin-action`, identical to the existing `aarch64`, `armv7`, `s390x`, `ppc64le`, and `ppc64` targets. No third-party runners, GitHub Apps, or additional secrets are required.\n- **Build time**: In fork validation ([Release run 51103875450](https://github.com/riseproject-upstreaming/dbt-labs--dbt-extractor/actions/runs/51103875450)), `linux-cross (riscv64)` completed in **60s**, compared to 73s-89s for the other `linux-cross` targets (`ppc64le`: 73s, `aarch64`: 75s, `ppc64`: 75s, `s390x`: 86s, `armv7`: 89s). Because `release.yml` only triggers on `workflow_dispatch`, this adds no time to regular PR CI.\n\n#### Validation\n\n- **Fork CI**: [CI run 51103881519](https://github.com/riseproject-upstreaming/dbt-labs--dbt-extractor/actions/runs/51103881519) (`ci.yml`) and [Release run 51103875450](https://github.com/riseproject-upstreaming/dbt-labs--dbt-extractor/actions/runs/51103875450) (`release.yml`, including `linux-cross (riscv64)`) both passed. The fork validation branch used three temporary fork-only workflow adjustments that are **not** included in this PR: (1) adding a `pull_request` trigger to `release.yml` and gating `publish-test` to `workflow_dispatch` so wheel builds ran on the fork PR without publishing, (2) disabling `macos` on the fork due to unavailable hosted macOS runners, and (3) pinning `jobs.linux` to `ubuntu-24.04` on the fork to work around the `ubuntu-latest` (Ubuntu 26.04) Docker seccomp issue affecting `i686` containers (`actions/runner-images#14790`, `PyO3/maturin-action#484`).\n- **`linux/riscv64` container verification**: Ran `cargo test --locked` (27 lib, 27 bin, and 8 integration tests passed) and built, installed, and imported the `dbt_extractor` wheel (`dbt_extractor.py_extract_from_source()`) in an Ubuntu 24.04 `linux/riscv64` container (`rustc 1.100.1`, Python 3.12.3).\n\n### Checklist\n\n- [x] I have read [the contributing guide](https://github.com/dbt-labs/dbt-oss-template/blob/main/CONTRIBUTING.md) and understand what's expected of me\n- [ ] I have signed the [CLA](https://docs.getdbt.com/docs/contributor-license-agreements)\n- [x] I have run this code in development and it appears to resolve the stated issue *(validated via fork release workflow run and `linux/riscv64` container build/tests)*\n- [x] I have [opened an issue to add/update docs](https://github.com/dbt-labs/docs.getdbt.com/issues/new/choose), or docs changes are not required/relevant for this PR *(docs changes are not required for adding a Linux wheel target)*\n- [ ] I have run `changie new` to [create a changelog entry](https://github.com/dbt-labs/dbt-oss-template/blob/main/CONTRIBUTING.md#Adding-CHANGELOG-Entry) *(not applicable: this repository does not use `changie` and updates `CHANGELOG.md` manually during release version bumps)*\n",
+    "candidate_tree": "a2ba5968a10cc5b1eed85ebdac101840b2f6ffdb",
+    "clean_tree": "c3991bdd428dbca40413bc8320a3d16b4f096197",
+    "commits": [
+      {
+        "message": "Upgrade Python version in release workflow to 3.12\n\nubuntu-latest now runs Ubuntu 26.04, for which actions/python-versions\nno longer provides Python 3.9, causing actions/setup-python to fail in\nlinux-cross and the other Linux jobs. Upgrade env.python-version to\n3.12, which is available across ubuntu-latest, windows-latest (x64 and\nx86), and macos-latest. Cargo.toml enables pyo3's abi3-py39 feature, so\nbuilt wheels remain cp39-abi3.",
+        "tree": "0a5386f6fc3f9508ddd6deb4876989e06f9d1a78"
+      },
+      {
+        "message": "Upgrade PyO3/maturin-action to v1.51.0 in release workflow\n\nUpdate all pinned PyO3/maturin-action references in\n.github/workflows/release.yml from v1.49.4 (86b9d133) to v1.51.0\n(e83996d1, current v1 tag).\n\nThe riscv64 short target alias (mapping riscv64 to\nriscv64gc-unknown-linux-gnu for manylinux) was added in\nPyO3/maturin-action#399 (v1.50.0) and is required so linux-cross can\nspecify riscv64 consistently with the other architecture aliases.",
+        "tree": "4e71cee1ca690274484ffd13ee03218ab20b47a3"
+      },
+      {
+        "message": "Add Linux riscv64 wheel build to release workflow\n\nAdd riscv64 to the linux-cross matrix in .github/workflows/release.yml\nso PyO3/maturin-action cross-compiles cp39-abi3-manylinux_2_31_riscv64\nwheels on ubuntu-latest using\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64.\n\nValidated by building the manylinux_2_31_riscv64 wheel via the release\nworkflow on a fork and running cargo test --locked plus wheel build and\nimport checks in a linux/riscv64 container.",
+        "tree": "c3991bdd428dbca40413bc8320a3d16b4f096197"
+      }
+    ],
+    "head": "2cd1b5c98e6a6aecf9a323fa79a33e87f594a056",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "04664cb8a0ce065690cff8fcd9a96523f72442ee2dd14c5c346aa93196c43306",
+    "text_digest": "552ffdc06907240f123cb01476be068dfe557af70efdb2c80424933b297879c2",
+    "title": "Add Linux riscv64 wheel build to release workflow",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "04664cb8a0ce065690cff8fcd9a96523f72442ee2dd14c5c346aa93196c43306"
+  },
+  "evidence_id": "submission-rewrite-dbt-labs--dbt-extractor--153-r6-51141544456",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

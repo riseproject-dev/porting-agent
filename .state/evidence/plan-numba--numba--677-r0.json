@@ -1,0 +1,918 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "numba--numba/677",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/numba_linux-aarch64_wheel_builder.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "quay.io/pypa/manylinux_2_28_aarch64:2026.08.08-1"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "release/v1"
+            },
+            {
+              "name": "conda-incubator/setup-miniconda",
+              "sha": "be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb",
+              "version": "v4.1.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/upload_packages.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "conda-incubator/setup-miniconda"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "update complex fastmath test to handle CPython FMA behavior",
+          "clarify CPU pinning for aarch64 CPU tests",
+          "add concurrency settings to stale and towncrier workflows",
+          "CI: use `--pre` for llvmlite installs on wheel builder workflows",
+          "address zizmor finding: add comments to permisssions on workflow files to clarify use"
+        ],
+        "observations": "Numba merges pull requests with merge commits (`Merge pull request #N from ...`) rather than squashing, preserving multi-commit branches. Commit titles are predominantly lowercase imperative descriptions without prefixes (107/150 lowercase, 43/150 uppercase; only 8/150 use conventional prefixes like `fix:` or `ci:`). Only 47/150 commits include a body, 14/150 end with a period, and 0/150 include a `Signed-off-by:` trailer. Issue references are placed in the PR description (`## Related Issue`) rather than required in every commit title.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "fix:",
+            "ci:",
+            "docs:",
+            "test:",
+            "CI:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "c77f7273b8d73b8000df68f737a1201bbba7f43a..89d7314aa5ba1598b404d801870bfd3cd86830a8 (150 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 150 non-merge commits (`c77f7273b8d73b8000df68f737a1201bbba7f43a..89d7314aa5ba1598b404d801870bfd3cd86830a8`) plus last 15 workflow commits on `main`.",
+            "url": "https://github.com/numba/numba/commits/89d7314aa5ba1598b404d801870bfd3cd86830a8"
+          }
+        ],
+        "title_lengths": {
+          "max": 263,
+          "median": 48,
+          "p90": 90
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Brief overview inviting contributions, pointing questions to Discourse (`numba.discourse.group`), explaining the fork-and-branch PR workflow, and linking to the Sphinx contributing guide.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/source/developer/contributing.rst",
+            "summary": "Full contributor guide covering conda dev environments, `setup.py build_ext --inplace --werror --wall`, `python -m numba.runtests`, code review criteria, policy against large formatting PRs, towncrier release notes in `docs/upcoming_changes/`, and Azure/internal CI.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/docs/source/developer/contributing.rst"
+          }
+        ],
+        "instructions": [
+          "Reference an existing GitHub issue in every PR and obtain maintainer approval before submitting non-trivial new work.",
+          "Build C/C++ extensions with `python setup.py build_ext --inplace --werror --wall` when modifying native sources.",
+          "Validate changes with `python -m numba.runtests` and include unit tests for bug fixes or features.",
+          "Add a towncrier release note fragment in `docs/upcoming_changes/` for significant user-facing modifications.",
+          "Do not submit large-scale code formatting changes.",
+          "Do not rebase or force-push a PR branch after review has started; merge `main` to resolve conflicts.",
+          "No CLA or DCO (`Signed-off-by:`) is required; third-party GitHub Actions and runners require explicit maintainer approval."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/source/developer/contributing.rst",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Top-level contributing guide directing contributors to `numba.discourse.group`, fork-and-PR workflow, and `docs/source/developer/contributing.rst`.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Detailed developer guide specifying `--werror --wall` builds for C extensions, `python -m numba.runtests` testing, towncrier release notes in `docs/upcoming_changes/`, no large-scale formatting PRs, and Discourse/weekly meeting communication.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/docs/source/developer/contributing.rst"
+          },
+          {
+            "finding": "Defines Tier 1, 1.5, 2a, and 2b contribution and promotion rules; platform tier promotion requires a GitHub issue proposal and maintainer approval.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/docs/source/reference/support_tiers.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` requiring an existing issue reference, a Description, Related Issue, tool-use disclosure section, and Other Notes checklist (unit tests, no scope creep, no force-push after review starts).",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Reference an existing issue (open one and wait for maintainer approval / `PR Welcome` label if none exists)",
+              "I have read Numba's tool use policy and completed the disclosure section",
+              "I have added/updated unit tests for the changes made (if not, explain why)",
+              "Avoid scope creep once review has started",
+              "Do not rebase/force-push/rewrite history after review has begun; merge main instead"
+            ],
+            "content": "Requires referencing an existing issue (waiting for maintainer approval / `PR Welcome` label before opening a PR). Sections: `## Description`, `## Related Issue`, `## AI Tool Use Declaration` (must not be deleted; requires reading `ai_tools_policy.html` and disclosing YES/NO), and `## Other Notes` (unit tests added/updated, use Draft PR if not ready, avoid scope creep once review starts, do not rebase/force-push after review has begun - merge `main` instead).",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## Description",
+              "## Related Issue",
+              "## AI Tool Use Declaration",
+              "## Other Notes"
+            ],
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No third-party GitHub Actions or third-party self-hosted runners (including RISE `ubuntu-24.04-riscv`) without explicit maintainer approval.",
+          "CI workflows and official release artifacts are reserved for Tier 1 and Tier 1.5 platforms; Tier 2b platforms are limited to low-burden code-level patches.",
+          "All GitHub Actions must be pinned by full 40-character commit SHA with version comments and documented least-privilege permissions.",
+          "Keep `docs/source/reference/support_tiers.rst` consistent with any supported platform or matrix change."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@sklam",
+              "@stuartarchibald"
+            ],
+            "path": ".github/workflows/numba_linux-aarch64_wheel_builder.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires SHA-pinned approved actions, no unapproved third-party runners or GitHub Apps, least-privilege permissions with explanatory comments, and strict compliance with `support_tiers.rst`.",
+                "login": "swap357",
+                "review_urls": [
+                  "https://github.com/numba/llvmlite/pull/1485#pullrequestreview-5173360166",
+                  "https://github.com/numba/numba/pull/10809"
+                ],
+                "role": "Core maintainer and primary author/reviewer of wheel and conda builder workflows"
+              },
+              {
+                "expectations": "Checks clean scoping across Linux build scripts (`build_wheel_linux.sh`), alignment with `docs/source/reference/support_tiers.rst`, and green CI across all affected jobs.",
+                "login": "esc",
+                "review_urls": [
+                  "https://github.com/numba/numba/pull/10732#pullrequestreview-4866153664",
+                  "https://github.com/numba/numba/pull/10208#pullrequestreview-3180144396"
+                ],
+                "role": "Core maintainer reviewing wheel builder scripts and platform matrices"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "@sklam",
+              "@stuartarchibald"
+            ],
+            "path": "numba/core/config.py",
+            "reviewers": [
+              {
+                "expectations": "Accepts minimal, well-justified code-level Tier 2b patches that do not add maintenance burden or large untestable code, and prefers upstream fixes over hacky workarounds.",
+                "login": "stuartarchibald",
+                "review_urls": [
+                  "https://github.com/numba/numba/issues/6559#issuecomment-5570771064",
+                  "https://github.com/numba/llvmlite/issues/923#issuecomment-5695596496"
+                ],
+                "role": "Core maintainer for Linux/ARM targets and compiler pipeline"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "numba/numba PRs #10809, #10732, #10208",
+          "numba/llvmlite PR #1485"
+        ],
+        "sources": [
+          {
+            "finding": "Lists explicit codeowners for `/numba/cuda/`, `/numba/parfors/`, `/numba/stencils/`, and core compiler modules, directing anything else to `@sklam` and `@stuartarchibald`, with Linux/ARM/hardware targets under `@stuartarchibald` and build farm/CI under `@esc`.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@swap357` actively reviews wheel/conda GitHub Actions workflows and enforces strict third-party action, runner security, and Tier 2b policies.",
+            "url": "https://github.com/numba/llvmlite/pull/1485#pullrequestreview-5173360166"
+          },
+          {
+            "finding": "`@esc` reviews matrix/platform PRs and checks `docs/source/reference/support_tiers.rst` consistency.",
+            "url": "https://github.com/numba/numba/pull/10732#pullrequestreview-4866153664"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "numba--numba/677",
+    "dependency_graph": {
+      "assessment": "Numba 0.68.1 has exactly two direct PyPI runtime dependencies (`llvmlite` and `numpy`, zero transitive PyPI dependencies) and 226 direct PyPI reverse dependents in the graph.\n\nComparison with the checkout (`setup.py` and `docs/source/user/installing.rst`) confirms exact alignment for required runtime dependencies: `llvmlite<0.51,>=0.50.0dev0` (0.68.1) / `>=0.51.0dev0,<0.52` (`main`) and `numpy<2.6,>=1.22.3`. Build-time dependencies (`setuptools>=69.0.0`, `wheel`, `build`, `numpy`, `llvmlite`, C/C++ compiler, optional `tbb-devel`) and optional runtime dependencies (`scipy`, `tbb`, `cffi`, `jinja2`, `pyyaml`) are not modeled as PyPI `directlyDependsOn` edges, though Debian `resolute/riscv64` captures `python3-scipy`, `libtbb12`, and `libgomp1`. On `linux/riscv64`, `numpy` wheels are available on the RISE index up to `2.4.3`, whereas `llvmlite` is completely absent from both public PyPI and the RISE index, acting as a hard upstream wheel blocker.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/numba",
+      "query": {
+        "debian_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkg ?dep WHERE { ?pkg core:packageName \"python3-numba\" ; core:directlyDependsOn ?dep . } LIMIT 30",
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?ver ?dep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/numba/0.68.1> core:directlyDependsOn ?dep . BIND(\"0.68.1\" AS ?ver) } LIMIT 50",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/numba> . }"
+      },
+      "result": {
+        "debian_resolute_riscv64_dependencies": [
+          "python3-llvmlite",
+          "python3-numpy",
+          "python3-numpy2-abi0",
+          "python3-scipy",
+          "libtbb12",
+          "libgomp1",
+          "libstdc",
+          "libgcc-s1",
+          "libc6",
+          "python3",
+          "python3-pip",
+          "numba-doc"
+        ],
+        "direct_pypi_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/llvmlite",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+        ],
+        "direct_pypi_reverse_dependents_count": 226,
+        "pypi_version": "0.68.1",
+        "reverse_dependents_sample": [
+          "openai-whisper",
+          "datasets",
+          "napari",
+          "torch-geometric",
+          "bodo",
+          "ydata-profiling",
+          "aeon",
+          "coffea",
+          "darts",
+          "linearmodels",
+          "satpy",
+          "sparse",
+          "stardist",
+          "quantecon"
+        ],
+        "transitive_pypi_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/numba/llvmlite/issues/923#issuecomment-5695596496",
+        "https://github.com/numba/llvmlite/pull/1485#pullrequestreview-5173360166",
+        "https://github.com/numba/numba/issues/6559#issuecomment-5595017088",
+        "https://github.com/conda-forge/numba-feedstock/pull/212",
+        "https://github.com/numba/llvmlite/issues/923#issuecomment-4980921894"
+      ],
+      "revision": "83cf1a4c7a2b569a5e737daefe614521d45ff749",
+      "riscv64_status": "Rated red as of 2026-09-30 with no upstream riscv64 CI or PyPI wheels and Tier 2b community-only status, though conda-forge riscv64 packaging has since landed.\n\nLive verification confirms the report's core governance and distribution conclusions: Numba is Tier 2b for RISC-V, `numba/llvmlite#1485` was rejected on policy/security grounds, and neither `numba` nor `llvmlite` ships riscv64 PyPI wheels. However, current upstream evidence supersedes three specifics in the report: `#6559` has 32 comments (not zero) including passing `numba 0.67` + `llvmlite 0.49` riscv64 test runs with patches; `conda-forge/numba-feedstock#212` merged on 2026-11-18; and `llvmlite 0.47+` on LLVM 20/22 has passed unit tests on native riscv64 (`numba/llvmlite#923#issuecomment-4980921894`).",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/numba.md",
+      "used_findings": {
+        "dependencies": "Used the report's classification of `llvmlite` and `NumPy` as critical runtime dependencies and `SciPy`, `oneTBB`, `Intel SVML`, and `cffi` as optional runtime dependencies, cross-checked against `project-graph` and `setup.py`.",
+        "prior_work_and_blockers": "Used the report's chronology of `numba/llvmlite#1485` rejection reasons (`@swap357` third-party action, RISE runner app, and Tier 2b policy objections), RISE `python-wheels` exclusions (`vLLM`, `nutpie`), and the absence of Numba/llvmlite recipes in `riseproject-dev/python-wheels`.",
+        "support_status": "Used the report's analysis of `docs/source/reference/support_tiers.rst` (Tier 1 vs Tier 1.5 vs Tier 2a/2b), Anaconda sponsorship governance, and the inventory of architecture-specific code (`numba/core/codegen.py`, `numba/core/config.py`)."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Numba is an LLVM-based Python JIT compiler (Python, C, C++) with a hard build and runtime dependency on `llvmlite` and `numpy`.",
+      "Upstream `numba` 0.68.1 publishes Linux `x86_64` and `aarch64` wheels on PyPI and Anaconda.org, with no `riscv64` wheels on PyPI or the RISE index.",
+      "Maintainers formally decided on 2026-09-16 (`numba/llvmlite#923`) that RISC-V remains Tier 2b community support, excluding it from project CI and releases.",
+      "`numba/llvmlite#1485` (riscv64 wheel builder on `ubuntu-24.04-riscv`) was closed unmerged on 2026-09-22 over Tier 2b and third-party runner policies.",
+      "Decision: park; upstream rejects riscv64 CI/release workflows and `llvmlite` has no riscv64 PyPI wheels, while code-level patches remain welcome."
+    ],
+    "history": [
+      {
+        "decision": "Master RISC-V support tracking issue opened in 2020. In September 2026, `@mr-c` and `@felixonmars` reported passing `numba 0.67` + `llvmlite 0.49` tests on riscv64 with patches; `@stuartarchibald` confirmed RISC-V remains Tier 2b and linked the 2026-09-16 maintainers meeting decision in `numba/llvmlite#923`.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/numba/numba/issues/6559#issuecomment-5570771064",
+          "https://github.com/numba/numba/issues/6559#issuecomment-5695614540"
+        ],
+        "reviewers": [
+          "@stuartarchibald",
+          "@esc",
+          "@gmarkall"
+        ],
+        "url": "https://github.com/numba/numba/issues/6559"
+      },
+      {
+        "decision": "Duplicate RISC-V issue reporting `LLVM ERROR: Unsupported code model for lowering` on Numba 0.62.1 / llvmlite 0.43.0 on Spacemit hardware; closed as duplicate of `#6559` by maintainers with `@esc` noting PyPI has no riscv64 wheels.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/numba/numba/issues/10389#issuecomment-3679303422"
+        ],
+        "reviewers": [
+          "@esc"
+        ],
+        "url": "https://github.com/numba/numba/issues/10389"
+      },
+      {
+        "decision": "On 2026-09-16 following the developers' meeting, `@stuartarchibald` announced that RISC-V will remain a Tier 2 community-supported platform with no project CI or distribution systems for now, while code-level patches to make RISC-V work are welcomed.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/numba/llvmlite/issues/923#issuecomment-5616286776",
+          "https://github.com/numba/llvmlite/issues/923#issuecomment-5695596496"
+        ],
+        "reviewers": [
+          "@stuartarchibald",
+          "@gmarkall",
+          "@seibert"
+        ],
+        "url": "https://github.com/numba/llvmlite/issues/923"
+      },
+      {
+        "decision": "Draft PR by `@luhenry` adding a `linux-riscv64` wheel builder using `ubuntu-24.04-riscv` was rejected and closed unmerged by `@swap357` on 2026-09-22 because RISC-V is Tier 2b and the workflow used unapproved third-party actions and a third-party RISE runner requiring org GitHub App installation.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/numba/llvmlite/pull/1485#pullrequestreview-5173360166",
+          "https://github.com/numba/llvmlite/pull/1485#issuecomment-5695629652",
+          "https://github.com/numba/llvmlite/pull/1485#issuecomment-5778668183"
+        ],
+        "reviewers": [
+          "@swap357",
+          "@stuartarchibald"
+        ],
+        "url": "https://github.com/numba/llvmlite/pull/1485"
+      },
+      {
+        "decision": "Merged in llvmlite 0.38.0 (Nov 2021) to add `abiname` support to `create_target_machine()` for RISC-V hard-float cross-compilation targets.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/numba/llvmlite/pull/775"
+        ],
+        "reviewers": [
+          "@stuartarchibald"
+        ],
+        "url": "https://github.com/numba/llvmlite/pull/775"
+      },
+      {
+        "decision": "Merged in llvmlite 0.38.0 (Nov 2021) to make RISC-V cross-compilation tests optional on non-RISC-V CI.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/numba/llvmlite/pull/797"
+        ],
+        "reviewers": [
+          "@stuartarchibald"
+        ],
+        "url": "https://github.com/numba/llvmlite/pull/797"
+      },
+      {
+        "decision": "Merged on 2026-09-25 to enable `linux-riscv64` builds for `llvmlite` on conda-forge.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/conda-forge/llvmlite-feedstock/pull/128"
+        ],
+        "reviewers": [],
+        "url": "https://github.com/conda-forge/llvmlite-feedstock/pull/128"
+      },
+      {
+        "decision": "Merged on 2026-11-18 by `@esc` (`This looks sane.`) to add `linux-riscv64` builds and patches to the `conda-forge` `numba` feedstock.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/conda-forge/numba-feedstock/pull/212"
+        ],
+        "reviewers": [
+          "@esc"
+        ],
+        "url": "https://github.com/conda-forge/numba-feedstock/pull/212"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Stuart Archibald (`@stuartarchibald`)",
+        "role": "Core maintainer (Anaconda, Inc.); authored `support_tiers.rst`, owns compiler pipeline and Linux/ARM targets, delivered the 2026-09-16 maintainers' meeting decision on RISC-V.",
+        "sources": [
+          "https://github.com/numba/llvmlite/issues/923#issuecomment-5695596496",
+          "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Swapnil Patel (`@swap357`)",
+        "role": "Core maintainer (Anaconda, Inc.); primary owner of GitHub Actions wheel/conda builder workflows and release CI security policy; reviewed and closed `numba/llvmlite#1485`.",
+        "sources": [
+          "https://github.com/numba/llvmlite/pull/1485#pullrequestreview-5173360166",
+          "https://github.com/numba/llvmlite/pull/1485#issuecomment-5778668183",
+          "https://github.com/numba/numba/pull/10809"
+        ]
+      },
+      {
+        "name": "Valentin Haenel (`@esc`)",
+        "role": "Core maintainer; owns build farm, integration testing, workflow/release reviews, and `conda-forge/numba-feedstock` (merged `conda-forge/numba-feedstock#212`).",
+        "sources": [
+          "https://github.com/numba/numba/pull/10732#pullrequestreview-4866153664",
+          "https://github.com/numba/numba/pull/10208#pullrequestreview-3180144396",
+          "https://github.com/conda-forge/numba-feedstock/pull/212"
+        ]
+      },
+      {
+        "name": "Siu Kwan Lam (`@sklam`)",
+        "role": "Core maintainer and creator (Anaconda, Inc.); owns compiler internals (`byteflow.py`, `typeinfer.py`, `interpreter.py`, `codegen.py`, NRT).",
+        "sources": [
+          "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/CODEOWNERS",
+          "https://github.com/numba/numba/pull/10732"
+        ]
+      },
+      {
+        "name": "Graham Markall (`@gmarkall`)",
+        "role": "Member and CUDA target owner; previously prototyped RISC-V OrcJIT/JITLink support on LLVM 14/15 in `#6559` and `numba/llvmlite#923`, now inactive on CPU RISC-V.",
+        "sources": [
+          "https://github.com/numba/llvmlite/issues/923#issuecomment-5492394141",
+          "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/CODEOWNERS"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Numba builds C and C++ Python extension modules (`_devicearray`, `_dynfunc`, `_dispatcher`, `_helperlib`, `_typeconv`, `np.ufunc._internal`, `np.ufunc._num_threads`, and optional OpenMP/TBB/workqueue threading backends) via `setup.py` and `setuptools` (`python -m build --wheel --no-isolation` inside `quay.io/pypa/manylinux_2_28_*` containers for Linux wheels, or `python setup.py build_ext --inplace --werror --wall` for local development).\n\nTests use Python's `unittest` runner via `python -m numba.runtests -m 4 -v` (wrapped with `catchsegv` on Linux wheel builder workflows). Wheel and conda CI runs per platform in dedicated GitHub Actions workflows (`numba_<platform>_wheel_builder.yml` and `numba_<platform>_conda_builder.yml`), with build/test matrices generated by `buildscripts/github/evaluate.py`, alongside Azure Pipelines (`azure-pipelines.yml`) for PR testing.",
+      "build_systems": [
+        "setuptools",
+        "versioneer",
+        "conda-build",
+        "manylinux docker scripts"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `numba` 0.68.1 lists 32 files (1 sdist + 31 wheels for `manylinux_2_27_x86_64.manylinux_2_28_x86_64`, `manylinux_2_27_aarch64.manylinux_2_28_aarch64`, `macosx_12_0_arm64`, `win_amd64`, and `win_arm64` across CPython 3.10 to 3.15 including 3.14t); zero `riscv64` wheels. Project metadata lists only `Homepage: https://numba.pydata.org` with no GitHub repository URL.",
+          "kind": "pypi",
+          "name": "numba",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/numba/"
+        },
+        {
+          "evidence": "`.github/workflows/upload_packages.yml` and `buildscripts/github/workflow_groups.json` publish conda packages and wheels for `linux-64`, `linux-aarch64`, `osx-arm64`, `win-64`, and `win-arm64` only; no `linux-riscv64` builder exists.",
+          "kind": "other",
+          "name": "Anaconda.org numba channel",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/numba/numba"
+        },
+        {
+          "evidence": "`conda-forge/numba-feedstock#212` (`MNT: add riscv64`) was merged by `@esc` on 2026-11-18 after `conda-forge/llvmlite-feedstock#128` (`MNT: add riscv64`) merged on 2026-09-25, enabling external community-maintained `linux-riscv64` conda-forge builds.",
+          "kind": "other",
+          "name": "conda-forge numba",
+          "riscv64": "published",
+          "url": "https://github.com/conda-forge/numba-feedstock"
+        },
+        {
+          "evidence": "GitHub Releases (`0.68.1`, `0.68.0`, `0.67.0`) publish source archives and release notes only, not binary wheels.",
+          "kind": "github_release",
+          "name": "numba/numba GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/numba/numba/releases"
+        },
+        {
+          "evidence": "Project-graph records `python3-numba` `0.64.0+dfsg-1ubuntu1` for `debian/resolute/riscv64`, and Debian buildd builds `numba` for `riscv64` as a Tier 2a external Linux distribution package.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu python3-numba",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/search?keywords=numba&suite=resolute&searchon=names&section=all"
+        }
+      ],
+      "riscv64_toolchain": "Numba's C/C++ extensions require a standard C11/C++11 compiler (`gcc`/`g++` with OpenMP and optional TBB headers), which are mature on `linux/riscv64` (GCC 13/14 on Ubuntu 24.04, GCC devtoolset in `quay.io/pypa/manylinux_2_39_riscv64`). However, Numba's core runtime JIT depends on `llvmlite` and LLVM 22 (`llvmlite 0.50.x` for Numba 0.68.x, `0.51.0dev0` on `main`). While LLVM 20/22 supports `riscv64-unknown-linux-gnu` and community porters (`@mr-c`, `@felixonmars`, `@CodersAcademy006`) have demonstrated `llvmlite` and `numba` running on native `riscv64` with patches, neither `llvmlite` nor `numba` publishes `riscv64` wheels on public PyPI, `pypi.anaconda.org/numba/label/dev/simple`, or `https://pypi.riseproject.dev/simple` (which does publish `numpy` riscv64 wheels up to `2.4.3`)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `numba/numba` parked for official CI and PyPI wheel enablement until upstream promotes RISC-V beyond Tier 2b and `llvmlite` riscv64 wheels are available.",
+        "Optionally refresh with `admission_class=architecture_correctness` if the owner wishes to upstream small code-level RISC-V fixes (e.g., `numba/core/config.py` or clean patches from `#6559`), which `@stuartarchibald` confirmed are welcome under Tier 2b.",
+        "Monitor `conda-forge/numba-feedstock` (where `linux-riscv64` merged in `conda-forge/numba-feedstock#212`) and `numba/llvmlite#923` for any change in upstream runner or tier policy."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No changes proposed (parked). Future Tier 1.5/Tier 1 enablement would require a new `.github/workflows/numba_linux-riscv64_wheel_builder.yml` (following `numba_linux-aarch64_wheel_builder.yml`), updating `buildscripts/github/evaluate.py` (`PLATFORMS`), and verifying `buildscripts/github/build_wheel_linux.sh` and `repair_wheel_linux.sh` inside `quay.io/pypa/manylinux_2_39_riscv64`, all gated on `llvmlite` riscv64 wheels and maintainer tier promotion.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No changes proposed (parked). Wheel tests (`python -m numba.runtests -m 4 -v` under `catchsegv`) run in the per-platform wheel builder workflow (`numba_linux-aarch64_wheel_builder.yml`) and would require `llvmlite` riscv64 wheels and a GitHub-hosted riscv64 runner accepted by maintainers.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No changes proposed (parked). Release artifact collection and PyPI/Anaconda publishing are driven by `.github/workflows/upload_packages.yml` and `buildscripts/github/workflow_groups.json`, which would only include `numba_linux-riscv64_wheel_builder.yml` after upstream approves Tier 1.5/Tier 1 status.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes proposed (parked). `setup.py` defines C/C++ extensions with standard flags (`-std=c++11`, `-lm`; `ppc64le` adds `-pthread`) and requires `llvmlite` and `numpy`; `conda-forge/numba-feedstock#212` already handles external conda-forge riscv64 packaging.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes proposed (parked). `docs/source/reference/support_tiers.rst` already documents RISC-V as Tier 2b and `docs/source/user/installing.rst` lists only Tier 1/1.5 platforms; promotion requires a GitHub issue proposal and maintainer approval.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes proposed (parked). Numba's C/C++ extensions build on riscv64 (confirmed by Debian/Ubuntu and conda-forge builds), while Python-side target logic (`numba/core/config.py` `_os_supports_avx()`, `numba/core/codegen.py`, and riscv64 test/codegen patches discussed in `#6559`) could be scoped as a separate `architecture_correctness` refresh if directed by an authorized human.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `numba/numba` is required by both an explicit upstream maintainer decision and a hard dependency blocker:\n\n- **Explicit upstream refusal of RISC-V CI and releases:** Following the 2026-09-15 Numba developers' meeting, `@stuartarchibald` announced in `numba/llvmlite#923#issuecomment-5695596496` (cross-referenced in `#6559#issuecomment-5695614540`) that RISC-V will remain a Tier 2b community-supported platform under `docs/source/reference/support_tiers.rst`. Under Tier 2b, CI/CD and package distribution are external to the Numba project. On 2026-09-22, `@swap357` closed `@luhenry`'s PR `numba/llvmlite#1485` (`Add wheel builder for linux-riscv64`) unmerged for the same Tier 2b reason and because `ubuntu-24.04-riscv` requires installing a third-party GitHub App (`numba/llvmlite#1485#pullrequestreview-5173360166`).\n- **Hard dependency blocker (`llvmlite`):** Numba's `setup.py` and `buildscripts/github/build_wheel_linux.sh` require `llvmlite` at both build time and test/runtime (`llvmlite<0.51,>=0.50.0dev0` on `0.68.1`; `>=0.51.0dev0,<0.52` on `main`). Neither public PyPI (`llvmlite 0.50.0`), Anaconda's `numba/label/dev` wheel index, nor `https://pypi.riseproject.dev/simple` publishes `riscv64` wheels for `llvmlite`. While `numpy` riscv64 wheels exist on the RISE index up to `2.4.3`, Numba wheels cannot be built or tested in CI without `llvmlite` wheels.\n- **Release coverage and topology:** PyPI `numba 0.68.1` ships 31 wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_12_0_arm64`, `win_amd64`, and `win_arm64` plus 1 sdist (no `riscv64` wheels; PyPI metadata lists only `Homepage: https://numba.pydata.org` with no GitHub URL, so `close` is not applicable). The nearest precedent is `.github/workflows/numba_linux-aarch64_wheel_builder.yml` (one native-runner workflow per platform on GitHub-hosted `ubuntu-26.04-arm`, building in `quay.io/pypa/manylinux_2_28_aarch64` and publishing via `.github/workflows/upload_packages.yml` + `buildscripts/github/workflow_groups.json`). There are no `github.repository` fork guards in the wheel builders, but matching the native-runner topology would require a GitHub-hosted riscv64 runner (not yet available on GitHub Actions free tier, a Tier 1 condition).\n- **External distribution and future path:** Maintainers explicitly welcomed low-burden code-level patches for RISC-V so external distributors can build and ship packages (`numba/llvmlite#923#issuecomment-5695596496`). External conda-forge support has already landed via `conda-forge/llvmlite-feedstock#128` (2026-09-25) and `conda-forge/numba-feedstock#212` (merged by `@esc` on 2026-11-18). If an authorized human wants to pursue narrow `architecture_correctness` source patches in `numba/numba` (for example fixing `_os_supports_avx()` in `numba/core/config.py` or upstreaming clean test/codegen fixes from `#6559`), or revisit wheel CI once GitHub-hosted riscv64 runners and `llvmlite` riscv64 wheels exist and upstream approves Tier 1.5/Tier 1 promotion, this contribution can be refreshed.",
+      "required_changes": [
+        "Upstream `llvmlite` must publish `linux/riscv64` wheels (or be built in a maintainer-approved CI pipeline) before `numba` wheel CI can run.",
+        "GitHub Actions free-tier riscv64 runners (or explicit maintainer approval for a runner/QEMU strategy) and a Tier 1.5/Tier 1 promotion proposal on GitHub are required before adding `numba_linux-riscv64_wheel_builder.yml`."
+      ],
+      "why": [
+        "Upstream maintainers formally decided on 2026-09-16 (`numba/llvmlite#923`) that RISC-V remains Tier 2b community support, excluding it from project CI and distribution.",
+        "`numba` has a hard build and runtime dependency on `llvmlite`, whose riscv64 wheel builder PR (`numba/llvmlite#1485`) was closed unmerged and which has no riscv64 wheels on PyPI or the RISE index.",
+        "Numba's wheel CI uses one workflow per platform on GitHub-hosted native runners (`ubuntu-26.04-arm`), and maintainers rejected the third-party `ubuntu-24.04-riscv` runner app."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked https://numba.pydata.org/ and searched web for any official Numba blog or Anaconda blog posts covering Numba RISC-V support."
+        },
+        "findings": "Numba does not maintain a standalone project blog; project announcements are published on Discourse (`https://numba.discourse.group/c/announcements/`) and GitHub Releases.",
+        "justification": "Verified on https://numba.pydata.org/, docs/source/developer/contributing.rst, and web search that Numba has no official project blog; announcements are posted on Discourse and GitHub Releases, which were searched in full.",
+        "queries": [
+          "pi-web-access web_search 'site:anaconda.com/blog numba OR site:numba.pydata.org blog'",
+          "pi-web-access web_search 'numba mailing list OR blog riscv64 OR \"support tiers\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Numba website has no blog section; announcements and meeting notices are posted on Discourse (`numba.discourse.group/c/announcements/`) and GitHub wiki meeting minutes.",
+            "url": "https://numba.pydata.org/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in .github/workflows/, buildscripts/github/evaluate.py, build_wheel_linux.sh, workflow_groups.json, and git history of workflow changes on main @ 89d7314aa5ba1598b404d801870bfd3cd86830a8."
+        },
+        "findings": "Numba uses a one-workflow-per-platform native-runner topology (`numba_<platform>_wheel_builder.yml` and `numba_<platform>_conda_builder.yml`) with all actions SHA-pinned and maintained via Renovate. The nearest architecture precedent is `.github/workflows/numba_linux-aarch64_wheel_builder.yml`, which runs on GitHub-hosted `ubuntu-26.04-arm` and builds wheels inside `quay.io/pypa/manylinux_2_28_aarch64:2026.08.08-1`. Wheel workflows have no `github.repository` fork guards, but rely on `llvmlite` wheels from `numba/llvmlite` or `pypi.anaconda.org/numba/label/dev/simple`. Release publishing is driven by `.github/workflows/upload_packages.yml` reading `buildscripts/github/workflow_groups.json`.",
+        "queries": [
+          "Inspect all 14 workflows in fork/.github/workflows/ and fork/buildscripts/github/",
+          "git -C fork log --no-merges -n 15 -- .github/workflows/",
+          "grep -rn github.repository fork/.github/workflows/"
+        ],
+        "sources": [
+          {
+            "finding": "Dedicated per-platform wheel builder running on native GitHub-hosted `ubuntu-26.04-arm`, building inside `quay.io/pypa/manylinux_2_28_aarch64:2026.08.08-1` against `llvmlite` wheels from `numba/llvmlite` artifacts or `https://pypi.anaconda.org/numba/label/dev/simple`, and testing on the native runner under `catchsegv`.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/workflows/numba_linux-aarch64_wheel_builder.yml"
+          },
+          {
+            "finding": "Manual `workflow_dispatch` release workflow that discovers tagged runs via `buildscripts/github/workflow_groups.json`, downloads wheel and conda artifacts, and publishes via OIDC to TestPyPI/PyPI (`pypa/gh-action-pypi-publish`) and to Anaconda.org.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/.github/workflows/upload_packages.yml"
+          },
+          {
+            "finding": "Central matrix evaluator defining `PLATFORMS` (`linux-64`, `linux-aarch64`, `osx-arm64`, `win-64`), CPython 3.10 to 3.15 (including `3.14t` and `3.15t`), and pinned NumPy build/test versions.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/buildscripts/github/evaluate.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read support tiers policy, installation documentation, dependency list, contributing guide, CODEOWNERS, and pull request template in full from base checkout."
+        },
+        "findings": "Numba's formal support policy (`docs/source/reference/support_tiers.rst`) explicitly places RISC-V in Tier 2b (general community support) and specifies that Tier 1 requires both a conda-based Python distribution and GitHub Actions free-tier support. Tier transitions require a GitHub issue proposal, community discussion, and maintainer approval. The installation docs list Linux `x86_64` and `aarch64` as officially supported and do not list `riscv64`.",
+        "highlights": [
+          "`docs/source/reference/support_tiers.rst` classifies RISC-V as Tier 2b, where CI/CD and distribution are external to the Numba project.",
+          "Tier 1 requires both a conda-based Python distribution and GitHub Actions free-tier support, plus maintainer approval via a GitHub issue proposal.",
+          "Code-level patches for Tier 2b targets are accepted provided they do not add significant maintenance burden or large untestable code."
+        ],
+        "queries": [
+          "Read fork/docs/source/reference/support_tiers.rst",
+          "Read fork/docs/source/user/installing.rst",
+          "Read fork/CONTRIBUTING.md and fork/docs/source/developer/contributing.rst",
+          "Read fork/.github/CODEOWNERS and fork/.github/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Formal Support Policy classifying RISC-V as Tier 2b (community support): CI/CD and distribution are external to the Numba project, while code/build patches are accepted if they do not add significant maintenance burden. Tier 1 requires conda support and GitHub Actions free-tier support.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/docs/source/reference/support_tiers.rst"
+          },
+          {
+            "finding": "Lists officially supported platforms (Linux x86_64/aarch64, Windows 64-bit, macOS arm64, NVIDIA GPUs) and version support matrix (`numba 0.68.1` requires Python 3.10-3.15, NumPy 1.22-2.5, `llvmlite 0.50.x`, LLVM 22.x); RISC-V is not listed.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/docs/source/user/installing.rst"
+          },
+          {
+            "finding": "Documents Discourse (`numba.discourse.group`), public weekly developer meetings with minutes on the GitHub wiki, `setup.py build_ext --inplace --werror --wall`, `python -m numba.runtests`, and towncrier release notes in `docs/upcoming_changes`.",
+            "url": "https://github.com/numba/numba/blob/89d7314aa5ba1598b404d801870bfd3cd86830a8/docs/source/developer/contributing.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full project-reports/numba.md (revision 83cf1a4c7a2b569a5e737daefe614521d45ff749, dated 2026-09-30), verified its entry in projects.yml, and cross-checked its claims against live upstream GitHub and conda-forge sources."
+        },
+        "findings": "A comprehensive RISE ecosystem report exists at `project-reports/numba.md` (commit `83cf1a4c7a2b569a5e737daefe614521d45ff749`, dated 2026-09-30). Its core governance and blocker findings are corroborated by live upstream evidence: RISC-V is Tier 2b, `numba/llvmlite#1485` was rejected on policy/security grounds, and neither `numba` nor `llvmlite` has riscv64 PyPI wheels. However, live checks supersede or contradict three specific details in the report: (1) `#6559` does not have zero comments (it has 32 comments including passing `numba 0.67` + `llvmlite 0.49` riscv64 test runs with patches from `@mr-c` and `@felixonmars`); (2) `conda-forge/numba-feedstock#212` is no longer an open draft (it was merged by `@esc` on 2026-11-18); and (3) `llvmlite 0.47+` on LLVM 20/22 has been reported passing 392/392 unit tests on native riscv64 (`numba/llvmlite#923#issuecomment-4980921894`), so the older 2023/2025 `CodeModel::Large` crash on LLVM 14/15 is no longer an absolute blocker on current LLVM 22 builds.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports and projects.yml",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/numba.md",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem path=project-reports/numba.md"
+        ],
+        "sources": [
+          {
+            "finding": "Rates `numba` red (readiness as of 2026-09-30), documenting Tier 2b status, Anaconda sponsorship, `numba/llvmlite#1485` rejection, and dependencies (`llvmlite`, `NumPy`, optional `SciPy`/`oneTBB`/`SVML`/`cffi`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/numba.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched Numba's official Discourse forum (numba.discourse.group, which replaced older mailing lists per CONTRIBUTING.md) and web search for mailing list archives regarding RISC-V and support tiers."
+        },
+        "findings": "Numba uses Discourse (`https://numba.discourse.group/`) rather than a traditional mailing list for community and roadmap discussions. Searching Discourse for RISC-V and support tiers found no conflicting decisions or active proposals to elevate RISC-V above Tier 2b; all substantive RISC-V policy decisions are recorded on GitHub (`#6559`, `numba/llvmlite#923`, `numba/llvmlite#1485`).",
+        "queries": [
+          "pi-web-access web_search 'site:numba.discourse.group riscv'",
+          "pi-web-access web_search 'site:numba.discourse.group \"support tiers\" OR \"Tier 2\"'",
+          "pi-web-access web_search '\"numba\" mailing list OR google groups'"
+        ],
+        "sources": [
+          {
+            "finding": "Numba's official community forum (`CONTRIBUTING.md` and `contributing.rst` direct all questions and roadmap discussions here instead of a traditional mailing list); search returned no active RISC-V CI or wheel-release threads.",
+            "url": "https://numba.discourse.group/"
+          },
+          {
+            "finding": "Discourse threads on non-Tier-1 targets focus on cross-compiling LLVM IR for embedded hardware rather than native Linux riscv64 CI or PyPI wheels.",
+            "url": "https://numba.discourse.group/t/using-numba-to-compile-a-python-algorithm-into-target-assembly/2000"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual review threads and maintainer comments on numba/llvmlite#1485, numba/llvmlite#923, numba/numba#6559, and recent Numba workflow PRs (#10809, #10732, #10208)."
+        },
+        "findings": "Maintainer reviews across `numba/numba` and `numba/llvmlite` show strict enforcement of CI security and support-tier boundaries. `@swap357` (CI/wheel infrastructure maintainer) rejects unapproved third-party actions and third-party self-hosted runners (such as RISE's `ubuntu-24.04-riscv` app) on release/wheel workflows. `@stuartarchibald` and `@sklam` enforce `docs/source/reference/support_tiers.rst`, keeping RISC-V at Tier 2b until GitHub-hosted free-tier runners and wider ecosystem support exist, while welcoming low-burden code fixes. `@esc` reviews workflow and feedstock changes (`conda-forge/numba-feedstock#212`) for matrix consistency and alignment with `support_tiers.rst`.",
+        "highlights": [
+          "`@swap357` enforces no unapproved third-party actions or third-party self-hosted runners (`ubuntu-24.04-riscv`) on `numba`/`llvmlite` CI (`numba/llvmlite#1485`).",
+          "`@stuartarchibald` confirmed after the 2026-09-15 developers' meeting that RISC-V stays Tier 2b without project CI, while code-level patches are welcome (`numba/llvmlite#923`).",
+          "`@esc` reviews wheel-builder scripts, matrix changes, and `support_tiers.rst` alignment, and merged `conda-forge/numba-feedstock#212` for external riscv64 conda packages."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews numba/llvmlite#1485",
+          "github-authenticated pull_request_read get_reviews numba/numba#10809, #10732, #10208",
+          "github-authenticated issue_read get_comments numba/llvmlite#923 and numba/numba#6559"
+        ],
+        "sources": [
+          {
+            "finding": "`@swap357` stated three binding constraints: third-party GitHub Actions require explicit maintainer approval, `ubuntu-24.04-riscv` is a third-party RISE runner requiring org GitHub App installation, and RISC-V is Tier 2b where CI/CD is not maintained by Numba maintainers.",
+            "url": "https://github.com/numba/llvmlite/pull/1485#pullrequestreview-5173360166"
+          },
+          {
+            "finding": "`@stuartarchibald` delivered the maintainers' meeting decision keeping RISC-V in Tier 2 for CI/distribution while explicitly welcoming code-level patches.",
+            "url": "https://github.com/numba/llvmlite/issues/923#issuecomment-5695596496"
+          },
+          {
+            "finding": "`@esc` reviews release/matrix PRs carefully for version guard consistency and alignment with `docs/source/reference/support_tiers.rst`.",
+            "url": "https://github.com/numba/numba/pull/10732#pullrequestreview-4866153664"
+          },
+          {
+            "finding": "`@esc` reviews Linux wheel-builder scripts (`buildscripts/github/build_wheel_linux.sh`) for clean scoping and full CI completion before merge.",
+            "url": "https://github.com/numba/numba/pull/10208#pullrequestreview-3180144396"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI JSON for numba 0.68.1, llvmlite 0.50.0, and numpy 2.5.2, RISE simple index for numba, llvmlite, and numpy, GitHub Releases, and conda-forge feedstocks for both numba and llvmlite."
+        },
+        "findings": "Official PyPI releases for both `numba` (0.68.1) and its hard dependency `llvmlite` (0.50.0) ship wheels for `linux_x86_64`, `linux_aarch64`, `macosx_arm64`, `win_amd64`, and `win_arm64`, with zero `riscv64` wheels. Neither `numba` nor `llvmlite` is hosted on `https://pypi.riseproject.dev/simple` (both return 404), whereas `numpy` has `riscv64` wheels on the RISE index up to `2.4.3` (cp311-cp314t; public PyPI `numpy 2.5.2` has no `riscv64` wheels). Outside PyPI, external community distribution has advanced: both `conda-forge/llvmlite-feedstock#128` and `conda-forge/numba-feedstock#212` have merged `linux-riscv64` support, and Debian/Ubuntu package `python3-numba` on `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/numba/0.68.1/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/llvmlite/0.50.0/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/numpy/2.5.2/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/numba/, llvmlite/, numpy/",
+          "github-authenticated pull_request_read conda-forge/numba-feedstock#212 and search_pull_requests conda-forge/llvmlite-feedstock"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `numba` 0.68.1 publishes 31 binary wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_12_0_arm64`, `win_amd64`, `win_arm64` for Python 3.10-3.15 + 3.14t) and 1 sdist; zero `riscv64` wheels. Requires `llvmlite<0.51,>=0.50.0dev0` and `numpy<2.6,>=1.22`. PyPI metadata has no GitHub URL.",
+            "url": "https://pypi.org/pypi/numba/0.68.1/json"
+          },
+          {
+            "finding": "Hard dependency `llvmlite` 0.50.0 publishes 35 binary wheels for the same five platforms (Python 3.10-3.15 + 3.14t/3.15t) and 1 sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/llvmlite/0.50.0/json"
+          },
+          {
+            "finding": "RISE index returns 404 for `numba` and `llvmlite`, but publishes `numpy` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels up to `2.4.3` (cp311-cp314t).",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "External conda-forge feedstock PR adding `linux-riscv64` merged on 2026-11-18 by `@esc`, following `conda-forge/llvmlite-feedstock#128` (merged 2026-09-25).",
+            "url": "https://github.com/conda-forge/numba-feedstock/pull/212"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete history.json (2 conversation items, 0 prior plans, 0 timeline entries), and verified 0 comments on issue #677."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#677` is a fresh generation-0 planning request by `@luhenry` with no comments and no prior plans or worker attempts. The owner explicitly flagged the upstream maintainers' 2026-09-16 Tier 2 decision in `numba/llvmlite#923`, the closure of `numba/llvmlite#1485`, the one-workflow-per-platform topology (`numba_linux-aarch64_wheel_builder.yml` on `ubuntu-26.04-arm`), the absence of `numba` on the RISE index, and the likelihood of a park decision.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#677"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) filed the tracking issue for `numba/numba` (Rank 51, `numba 0.68.1`), noting it is likely a park because `@stuartarchibald` decided on 2026-09-16 in `numba/llvmlite#923` that RISC-V stays Tier 2 community support and `@swap357` closed `numba/llvmlite#1485` on 2026-09-22.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/677"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in numba/numba for riscv64/riscv/rv64 (3 total results, all read) and read full comment threads of numba/numba#6559 (32 comments), numba/numba#10389 (3 comments), and numba/llvmlite#923 (23 comments)."
+        },
+        "findings": "Upstream issue history is unambiguous and current through September 2026:\n\n- `#6559` is the open master issue for RISC-V support in `numba/numba` (32 comments). In September 2026, Debian and Arch Linux porters (`@mr-c` and `@felixonmars`) tested `numba 0.67.0` with `llvmlite 0.49.0` on riscv64 and got the full test suite passing with patches to `llvmlite` and `numba`.\n- `#10389` reported an older `LLVM ERROR: Unsupported code model for lowering` crash on `numba 0.62.1` / `llvmlite 0.43.0` and was closed as a duplicate of `#6559`.\n- In `numba/llvmlite#923#issuecomment-5695596496` (2026-09-16, cross-referenced in `#6559#issuecomment-5695614540`), `@stuartarchibald` stated the formal outcome of the developers' meeting: RISC-V remains Tier 2 and will not be added to project CI or distribution systems until Tier 1.5/Tier 1 conditions are met, though code-level patches remain welcome.",
+        "queries": [
+          "github-authenticated search_issues owner=numba repo=numba query='riscv64 riscv rv64'",
+          "github-authenticated issue_read get + get_comments numba/numba#6559",
+          "github-authenticated issue_read get + get_comments numba/numba#10389",
+          "github-authenticated issue_read get + get_comments numba/llvmlite#923"
+        ],
+        "sources": [
+          {
+            "finding": "Open master RISC-V support issue (32 comments, 2020 to 2026). `@mr-c` and `@felixonmars` reported test failures and working patches for `numba 0.67.0` + `llvmlite 0.49.0` on riscv64; `@stuartarchibald` confirmed RISC-V is Tier 2b and cross-referenced the 2026-09-16 maintainers meeting decision in `numba/llvmlite#923`.",
+            "url": "https://github.com/numba/numba/issues/6559"
+          },
+          {
+            "finding": "Closed as duplicate of `#6559` (2025-12-22). User on Spacemit riscv64 hit `LLVM ERROR: Unsupported code model for lowering` on Numba 0.62.1 / llvmlite 0.43.0; `@esc` noted no RISC-V wheels exist on PyPI.",
+            "url": "https://github.com/numba/numba/issues/10389"
+          },
+          {
+            "finding": "On 2026-09-16, `@stuartarchibald` reported the maintainers meeting outcome: RISC-V stays Tier 2 community support because wider ecosystem support is insufficient for project CI or distribution, while code-level patches to make RISC-V work are welcomed.",
+            "url": "https://github.com/numba/llvmlite/issues/923#issuecomment-5695596496"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in numba/numba (1 riscv match, 3 aarch64 wheel builder matches, 19 win-arm64/support_tiers matches) and numba/llvmlite (7 riscv matches), and read full comments and reviews on numba/llvmlite#1485."
+        },
+        "findings": "No RISC-V implementation or CI pull request has ever been submitted to `numba/numba` (the single search match `#10848` is a Renovate dependency update). In `numba/llvmlite`, two 2021 PRs (`numba/llvmlite#775` and `numba/llvmlite#797`) added cross-compilation ABI support (`abiname`), while `@luhenry`'s 2026 wheel-builder PR (`numba/llvmlite#1485`) was closed unmerged by `@swap357` on 2026-09-22 because RISC-V is Tier 2b and cannot use unapproved third-party runners or actions.",
+        "queries": [
+          "github-authenticated search_pull_requests owner=numba repo=numba query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner=numba repo=numba query='aarch64 wheel builder'",
+          "github-authenticated search_pull_requests owner=numba repo=numba query='win-arm64 OR support_tiers'",
+          "github-authenticated search_pull_requests owner=numba repo=llvmlite query='riscv OR riscv64'",
+          "github-authenticated pull_request_read get + get_comments + get_reviews numba/llvmlite#1485"
+        ],
+        "sources": [
+          {
+            "finding": "Authored by `@luhenry` to add a `linux-riscv64` wheel builder on `ubuntu-24.04-riscv`. Reviewed by `@swap357` (flagging unapproved third-party actions, third-party RISE runner app installation, and Tier 2b policy) and closed unmerged on 2026-09-22.",
+            "url": "https://github.com/numba/llvmlite/pull/1485"
+          },
+          {
+            "finding": "Only PR matching `riscv` in `numba/numba`: a Renovate bump of `conda-incubator/setup-miniconda` to v4.1.0 (which incidentally added riscv64 support in its own changelog), adding no riscv64 workflow to Numba.",
+            "url": "https://github.com/numba/numba/pull/10848"
+          },
+          {
+            "finding": "Precedent for adding a new platform (`win-arm64` Tier 1.5): required separate platform wheel and conda builder workflows, `buildscripts/github/workflow_groups.json` updates (`#10722`), and `docs/source/reference/support_tiers.rst` promotion (`#10569`).",
+            "url": "https://github.com/numba/numba/pull/10644"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://numba.pydata.org/ homepage and searched numba.pydata.org for riscv, riscv64, and platform support pages."
+        },
+        "findings": "The official website (`https://numba.pydata.org/`) describes Numba's supported CPU and GPU targets (x86, POWER, ARM, NVIDIA GPUs) and links to Read the Docs and Discourse; it contains no RISC-V support claims or announcements.",
+        "queries": [
+          "pi-web-access fetch_content https://numba.pydata.org/",
+          "pi-web-access web_search 'site:numba.pydata.org riscv OR riscv64 OR platforms'"
+        ],
+        "sources": [
+          {
+            "finding": "Numba homepage describes portable compilation for x86, POWER8/9, ARM (including Apple Silicon), and NVIDIA GPUs with conda and PyPI binaries; makes no mention of RISC-V.",
+            "url": "https://numba.pydata.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Numba (`numba/numba`) is an LLVM-based just-in-time compiler for Python and NumPy, written in Python, C, and C++ and built with `setuptools` and `versioneer`. Its latest PyPI release (`0.68.1`) ships binary wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_12_0_arm64`, `win_amd64`, and `win_arm64`, plus a source distribution; neither `numba` nor its hard dependency `llvmlite` (`0.50.0` on PyPI, `>=0.51.0dev0,<0.52` on `main`) publishes `riscv64` wheels on public PyPI, Anaconda.org (`numba/label/dev`), or `https://pypi.riseproject.dev/simple`.\n\nFollowing a core developers meeting, `@stuartarchibald` announced on 2026-09-16 in `numba/llvmlite#923` (cross-referenced in `#6559`) that RISC-V remains a Tier 2b community-supported platform under `docs/source/reference/support_tiers.rst`, stating there is not yet enough wider ecosystem support to accommodate RISC-V in the project's CI or distribution systems. Six days later, `@swap357` closed `numba/llvmlite#1485` (authored by `@luhenry` to add a `linux-riscv64` wheel builder on `ubuntu-24.04-riscv`) unmerged on Tier 2b and third-party runner/action policy grounds. At the same time, maintainers explicitly welcomed code-level patches so external distributors can build and ship Numba; `conda-forge/llvmlite-feedstock#128` and `conda-forge/numba-feedstock#212` (merged by `@esc` on 2026-11-18) now provide `linux-riscv64` conda-forge packages, and Debian/Arch porters (`@mr-c`, `@felixonmars`) have demonstrated passing test runs on `numba 0.67` + `llvmlite 0.49` with patches.\n\nBecause upstream explicitly declines RISC-V CI and release workflows under Tier 2b, forbids unapproved third-party runners (`ubuntu-24.04-riscv`), and lacks `llvmlite` `riscv64` wheels on PyPI/Anaconda dev indexes, this contribution is parked. Work can resume if an authorized human requests narrow `architecture_correctness` code patches (which maintainers welcome under Tier 2b) or if upstream promotes RISC-V to Tier 1.5/Tier 1 once GitHub-hosted riscv64 runners and `llvmlite` wheels are available.",
+    "tracking_issue_description_digest": "7a45799faf46b95d240ee6a9399725a23e5215d54292828f107339be80b12fb1"
+  },
+  "digests": {
+    "artifact": "sha256:e4e21da6eb1db1973bdff30c043c7762603fb55b6d11bd3d8644b4c1cf6ad2f6"
+  },
+  "evidence_id": "plan-numba--numba--677-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked: Numba maintainers formally decided on 2026-09-16 (numba/llvmlite#923, cross-referenced in numba/numba#6559) that RISC-V remains a Tier 2b community-supported platform excluded from project CI and distribution systems, and closed numba/llvmlite#1485 (ubuntu-24.04-riscv wheel builder) unmerged on 2026-09-22 over Tier 2b and third-party runner policies. Additionally, numba has a hard build and runtime dependency on llvmlite, which has no riscv64 wheels on public PyPI, Anaconda dev, or the RISE index. External conda-forge riscv64 support has merged (conda-forge/numba-feedstock#212), and maintainers still welcome low-burden code-level patches."
+}

@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "artifact": {
+      "artifact_id": 17583987604,
+      "run_id": "51141538364"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "61255085aaa7c76532593e1e5446a73db5cbe407",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "61255085aaa7c76532593e1e5446a73db5cbe407"
+      },
+      "series": {
+        "bytes": 1317,
+        "sha256": "a9b2989a3b7965dc73002ff80b07d469b56bd6f0b1a09f0b2066182044fca712",
+        "text": "From 4ced63f31d815b778bad6b6a48ed5f9fa716d97f Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 15:48:47 +0000\nSubject: [PATCH] CI: build wheels for Linux riscv64\n\nAdd the ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1] to the\nwheel-building matrix in .github/workflows/publish-twine.yaml so releases\nbuild and publish Linux riscv64 wheels alongside x86_64 and aarch64,\nfollowing the ubuntu-24.04-arm precedent.\n\nTested via GitHub Actions on the fork with ubuntu-24.04-riscv, where\ncibuildwheel built standard and limited-API riscv64 wheels cleanly.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/publish-twine.yaml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/publish-twine.yaml b/.github/workflows/publish-twine.yaml\nindex ad33035..308f8d5 100644\n--- a/.github/workflows/publish-twine.yaml\n+++ b/.github/workflows/publish-twine.yaml\n@@ -11,7 +11,7 @@ jobs:\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, macos-latest]\n \n     steps:\n       - uses: actions/checkout@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6, cherry-picked c1637cd35120815adf17ee3272daf4092e2fe194 (omitting the three {debug} commits), amended the commit message to include rationale and fork test summary while keeping the CI: prefix and RISC-V GitHub Runners [1] reference, and drafted PR title/body covering motivation, GitHub App setup, QEMU alternative, build time, and fork-only CI adjustments.",
+          "evidence": "rewrite tree e49c8be6f42c9847bb21efdecfe399619e5bf47a matches c1637cd35120815adf17ee3272daf4092e2fe194 tree exactly; series_digest=a9b2989a3b7965dc73002ff80b07d469b56bd6f0b1a09f0b2066182044fca712; text_digest=c573df12608784aee05cc87f6fe7ad6de000614125d9357c555d772b089af97f; fork CI runs 51100724595, 51100724605, 51100724602 inspected.",
+          "lesson": "Inspecting GitHub Actions job timestamps directly via actions_list(list_workflow_jobs) provides accurate per-runner build durations and confirms continue-on-error steps succeeded.",
+          "outcome": "adopted",
+          "title": "Cherry-pick approved non-debug commit onto rewrite branch and write maintainer-facing PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commit on branch rewrite from base_sha fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6 and draft upstream PR text",
+          "why": "Deliver a clean single-commit upstream submission matching sebastinas/cwcwidth commit conventions and upstream-engagement guidance with an identical tree to the approved non-debug commit."
+        }
+      ],
+      "contribution_id": "sebastinas--cwcwidth/145",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "f4d49984c588f799f4c512a92f09efe12790592385201a129faf3e936f4aa4fd",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "PR body says 'All build and test dependencies (`Cython`, `setuptools`, `cibuildwheel`)' without listing `build` and `pytest`, even though `cibuildwheel` is a wheel-building tool rather than a test dependency.",
+            "resolution": "Deferred as an optional P2 wording note; all listed packages are accurate and no P0/P1 issues were raised.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor imprecision in build/test dependency list in PR body"
+          }
+        ],
+        "round_digests": [
+          "a9b2989a3b7965dc73002ff80b07d469b56bd6f0b1a09f0b2066182044fca712"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering commit conventions/tree integrity, PR description/upstream-engagement standards, and history/scope/factual alignment. Two reviewers returned OK with no issues and one returned OK with notes (one optional P2 wording note on the dependency parenthetical). No P0 or P1 findings.",
+        "text_digest": "c573df12608784aee05cc87f6fe7ad6de000614125d9357c555d772b089af97f"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for sebastinas/cwcwidth from approved head 61255085aaa7c76532593e1e5446a73db5cbe407: cherry-picked the single non-debug commit onto base_sha fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6 on branch rewrite, dropped all three {debug} commits, refined the commit message to follow repository conventions, wrote the upstream PR title and body, and passed a 3-reviewer independent review round.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite HEAD and approved non-debug commit c1637cd",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == c1637cd35120815adf17ee3272daf4092e2fe194^{tree} == e49c8be6f42c9847bb21efdecfe399619e5bf47a",
+          "result": "passed"
+        },
+        {
+          "check": "PR template and CONTRIBUTING doc check in ./fork",
+          "evidence": "Verified root, .github/, and docs/ contain no PR template or CONTRIBUTING* document, matching plan.json.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI job durations and step conclusions for publish-twine.yaml run 51100724595",
+          "evidence": "ubuntu-24.04-riscv: ~21m06s (Build wheels and Build wheels with limited API both succeeded); ubuntu-latest: ~3m08s; ubuntu-24.04-arm: ~3m21s; windows-latest: ~9m23s.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1: 2 OK, 1 OK with notes (1 optional P2 note); 0 P0, 0 P1.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "sebastinas--cwcwidth/145@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141538364"
+    }
+  },
+  "digests": {
+    "report": "ffa8419d18449c83aed0ef31ffbd3465a968a039f8293c1278a0c0731dbcee92"
+  },
+  "evidence_id": "report-sebastinas--cwcwidth--145-r6-51141538364",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for sebastinas/cwcwidth from approved head 61255085aaa7c76532593e1e5446a73db5cbe407: cherry-picked the single non-debug commit onto base_sha fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6 on branch rewrite, dropped all three {debug} commits, refined the commit message to follow repository conventions, wrote the upstream PR title and body, and passed a 3-reviewer independent review round."
+}

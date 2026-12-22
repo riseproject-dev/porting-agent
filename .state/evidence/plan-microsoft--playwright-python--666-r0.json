@@ -1,0 +1,828 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "microsoft--playwright-python/666",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/setup-node",
+              "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "version": "v7.2.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "actions/setup-node"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "microsoft/playwright/.github/actions/ci-env",
+              "sha": "281804a9e8a46930aba663f5b26624b8df5e615f",
+              "version": "main"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/setup-node",
+              "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "version": "v7.2.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pr-tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-xlarge"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-large"
+            },
+            {
+              "custom": true,
+              "label": "playwright-x64-ubuntu24-64-core"
+            },
+            {
+              "custom": true,
+              "label": "playwright-x64-server2025-64-core"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "actions/setup-node"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/setup-node",
+              "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+              "version": "v7.2.0"
+            },
+            {
+              "name": "aquasecurity/trivy-action",
+              "sha": "ed142fd0673e97e23eac54620cfb913e5ce36c25",
+              "version": "v0.36.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pr-tests-docker.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "playwright-x64-ubuntu24-64-core"
+            },
+            {
+              "custom": true,
+              "label": "playwright-arm64-ubuntu24-64-core"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "actions/setup-node"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "feat(build): publish a source distribution without Node.js (#3295)",
+          "devops: publish to PyPI from GitHub Actions with trusted publishing (#3252)",
+          "devops(ci): use 6 pytest workers on 12-core macos-15-large runner (#3429)",
+          "devops(docker): retry arm64 image builds under QEMU (#3202)",
+          "devops(driver): assemble driver from npm package and Node.js builds (#3122)"
+        ],
+        "observations": "All 100 sampled commits are squash-merged PRs with `(#N)` appended to the subject line. Imperative mood is used consistently after a conventional prefix (`type:` or `type(scope):`), with 99 of 100 non-Revert titles starting lowercase after the colon and 0 ending with a period. Bodies are optional (50/100 have a body) and `Signed-off-by:` is not required (15/100, mostly automated/bot commits).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "chore:",
+            "devops(ci):",
+            "devops(docker):",
+            "devops:",
+            "feat(build):",
+            "fix(tests):",
+            "fix(docker):",
+            "build(deps):",
+            "docs(contributing):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "c363ce9d84..8c29501ba6 (100 most recent non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the 100 most recent non-merge commits (`c363ce9d84..8c29501ba6`): 99% use Conventional Commit style prefixes (`chore:`, `devops(ci):`, `fix(...):`, `feat(...):`, `build(deps):`, `docs(...):`) with lowercase first word after the prefix, no trailing period, and squash-merged with `(#PR)` appended.",
+            "url": "https://github.com/microsoft/playwright-python/commits/8c29501ba6a16364189f8e0148eeef1e7aa443d8"
+          }
+        ],
+        "title_lengths": {
+          "max": 106,
+          "median": 62,
+          "p90": 79
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Enforces an issue-first contribution workflow: contributors must open or choose a triaged issue, wait for maintainer approval or assignment, and avoid unsolicited PRs.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Open or select a corresponding GitHub issue before submitting a pull request (except minor documentation fixes).",
+          "Wait for maintainers to triage and approve or assign the issue before submitting a PR; unsolicited PRs are closed.",
+          "Follow Microsoft's CLA process when prompted on external PRs."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "SUPPORT.md"
+        ],
+        "sources": [
+          {
+            "finding": "States Playwright requires a corresponding issue for every contribution (except minor doc fixes), that maintainers triage and approve issues before PRs, and that unsolicited PRs without a linked issue or prior approval will be closed.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "microsoft/.github/.github/"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `ISSUE_TEMPLATE/`, `dependabot.yml`, and `workflows/`; no PR template exists in the repository root, `.github/`, or `docs/`.",
+            "url": "https://github.com/microsoft/playwright-python/tree/8c29501ba6a16364189f8e0148eeef1e7aa443d8/.github"
+          },
+          {
+            "finding": "Organization `.github` repository contains only `dependabot.yml` and `workflows/`; no org-wide PR template exists.",
+            "url": "https://github.com/microsoft/.github/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; core Playwright maintainers (`@pavelfeldman`, `@dgozman`, `@yury-s`) review all build, driver, and CI changes.",
+          "Packaging changes must be verified end-to-end including wheel installation and real browser launches.",
+          "Platform wheels are added only once upstream `microsoft/playwright` provides driver and browser builds for that platform (`#976`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Expects packaging changes to include end-to-end installation and browser-launch tests (`tests/test_installation.py`) and clear error messages.",
+                "login": "pavelfeldman",
+                "review_urls": [
+                  "https://github.com/microsoft/playwright-python/pull/3295#pullrequestreview-5687612977"
+                ],
+                "role": "Core Playwright maintainer"
+              },
+              {
+                "expectations": "Expects wheel targets in `setup.py` to stay strictly in sync with `scripts/build_driver.py` and upstream `microsoft/playwright` support.",
+                "login": "dgozman",
+                "review_urls": [
+                  "https://github.com/microsoft/playwright-python/pull/2800#pullrequestreview-2799378775",
+                  "https://github.com/microsoft/playwright-python/pull/3285#pullrequestreview-5616462161"
+                ],
+                "role": "Core Playwright maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Carefully evaluates release-pipeline changes for reliability and rollback safety.",
+                "login": "yury-s",
+                "review_urls": [
+                  "https://github.com/microsoft/playwright-python/pull/3252#pullrequestreview-5511264839"
+                ],
+                "role": "Core Playwright maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PR reviews on setup.py, scripts/build_driver.py, .github/workflows/publish.yml, .github/workflows/pr-tests.yml, .github/workflows/pr-tests-docker.yml"
+        ],
+        "sources": [
+          {
+            "finding": "`@pavelfeldman` reviewed and approved `setup.py` and `scripts/build_driver.py` changes.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3295#pullrequestreview-5687612977"
+          },
+          {
+            "finding": "`@yury-s` and `@pavelfeldman` reviewed `.github/workflows/publish.yml`.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3252#pullrequestreview-5511264839"
+          },
+          {
+            "finding": "`@dgozman` reviewed `scripts/build_driver.py` and `setup.py`.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3285#pullrequestreview-5616462161"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "microsoft--playwright-python/666",
+    "dependency_graph": {
+      "assessment": "`playwright` 1.66.1 has a single direct Python runtime dependency (`greenlet`, which already ships `manylinux_2_39_riscv64` wheels on PyPI) and 117 reverse PyPI dependents; the real blockers are non-Python bundled and downloaded binaries omitted from the PyPI graph.\n\nComparison with the checkout (`pyproject.toml`, `requirements.txt`, `scripts/build_driver.py`) confirms:\n\n- **Direct runtime dependency**: `greenlet>=3.1.1,<4.0.0` (pinned `3.5.6` in `requirements.txt`), matching PackageGraph exactly. PackageGraph also records `greenlet`'s optional docs/test extras (`sphinx`, `setuptools`, `psutil`, `furo`, `objgraph`) as transitive edges, which are not runtime requirements of `playwright`.\n- **Build dependencies** (not modeled in PyPI wheel edges): `setuptools==84.2.1`, `setuptools-scm==10.3.4`, `wheel==0.48.0`, `auditwheel==6.7.0` (all pure Python), plus Node.js 24/npm to build `.upstream/` (`microsoft/playwright`).\n- **Non-PyPI binary dependencies** (outside PackageGraph): official Node.js `v26.15.1` (`nodejs.org/dist`), `microsoft/playwright` `playwright-core`, and browser binaries (Chromium/Chrome for Testing, Firefox, WebKit, FFMPEG), none of which support `linux/riscv64`.\n- **Reverse dependents**: 117 PyPI packages depend directly on `playwright` (including `pytest-playwright`, `crawl4ai`, `seleniumbase`, `apache-superset`, `open-webui`, `shiny`, `hvplot`, `mteb`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/playwright",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?rel ?target ?detail WHERE {\n  {\n    BIND(\"direct_dependency\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/playwright/1.66.1> core:directlyDependsOn ?target .\n    OPTIONAL { ?target core:packageName ?detail }\n  } UNION {\n    BIND(\"transitive_dependency\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/playwright/1.66.1> core:directlyDependsOn ?mid .\n    ?midVer core:isVersionOf ?mid ;\n            core:directlyDependsOn ?target .\n    OPTIONAL { ?target core:packageName ?detail }\n  } UNION {\n    BIND(\"release_file\" AS ?rel)\n    ?target core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/playwright> ;\n            core:hasVersion <https://packagegraph.github.io/d/ver/pypi/index/playwright/1.66.1> ;\n            rdfs:label ?detail .\n  } UNION {\n    SELECT (\"reverse_dependency_count\" AS ?rel) (<https://packagegraph.github.io/d/pkg/pypi/index/any/playwright> AS ?target) (STR(COUNT(DISTINCT ?rev)) AS ?detail) WHERE {\n      ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/playwright> .\n    }\n  }\n}"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/greenlet"
+        ],
+        "release_files_1_66_1": [
+          "playwright-1.66.1-py3-none-manylinux1_x86_64.whl",
+          "playwright-1.66.1-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "playwright-1.66.1-py3-none-macosx_10_13_x86_64.whl",
+          "playwright-1.66.1-py3-none-macosx_11_0_arm64.whl",
+          "playwright-1.66.1-py3-none-macosx_11_0_universal2.whl",
+          "playwright-1.66.1-py3-none-win32.whl",
+          "playwright-1.66.1-py3-none-win_amd64.whl",
+          "playwright-1.66.1-py3-none-win_arm64.whl",
+          "playwright-1.66.1.tar.gz"
+        ],
+        "reverse_dependency_count": 117,
+        "transitive_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/sphinx",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/psutil",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/furo",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/objgraph"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`microsoft/playwright-python` ships Python bindings for Playwright, bundling the Node.js `playwright-core` driver and downloading browser binaries.",
+      "PyPI `playwright` 1.66.1 ships `manylinux1_x86_64` and `manylinux_2_17_aarch64` wheels plus a Node-free sdist, with no `riscv64` wheel or RISE index build.",
+      "Decision: park because official Node.js 26.15.1, `microsoft/playwright` `hostPlatform.ts`, and all browser builds lack `linux/riscv64`.",
+      "Python dependencies (`greenlet`, `setuptools`, `wheel`, `auditwheel`) already support `riscv64` on PyPI; the blockers are entirely upstream.",
+      "Revisit once `microsoft/playwright` adds `riscv64` platform detection and browser downloads, and official Node.js provides `linux-riscv64` binaries."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Pavel Feldman (`@pavelfeldman`)",
+        "role": "Core Playwright maintainer and frequent reviewer/author of CI, release, and packaging changes in `microsoft/playwright-python`.",
+        "sources": [
+          "https://github.com/microsoft/playwright-python/pull/3295#pullrequestreview-5687612977",
+          "https://github.com/microsoft/playwright-python/pull/3252#pullrequestreview-5511285221",
+          "https://github.com/microsoft/playwright-python/pull/3429#pullrequestreview-6398882330"
+        ]
+      },
+      {
+        "name": "Dmitry Gozman (`@dgozman`)",
+        "role": "Core Playwright maintainer; authored the Node-free sdist (`#3295`) and reviews driver, wheel, and Docker pipeline changes.",
+        "sources": [
+          "https://github.com/microsoft/playwright-python/pull/3295",
+          "https://github.com/microsoft/playwright-python/pull/3285#pullrequestreview-5616462161",
+          "https://github.com/microsoft/playwright-python/pull/2800#pullrequestreview-2799378775"
+        ]
+      },
+      {
+        "name": "Yury Semikhatsky (`@yury-s`)",
+        "role": "Core Playwright maintainer; reviews release workflows, Azure Pipelines Docker publishing, and arm64 CI changes.",
+        "sources": [
+          "https://github.com/microsoft/playwright-python/pull/3252#pullrequestreview-5511264839",
+          "https://github.com/microsoft/playwright-python/pull/2837#pullrequestreview-2810037142",
+          "https://github.com/microsoft/playwright-python/pull/3200"
+        ]
+      },
+      {
+        "name": "Max Schmitt (`@mxschmitt`)",
+        "role": "Playwright maintainer who implemented earlier arm64 wheel and Docker support and stated the browser-first policy in `#976`.",
+        "sources": [
+          "https://github.com/microsoft/playwright-python/issues/976#issuecomment-960312862",
+          "https://github.com/microsoft/playwright-python/pull/2800",
+          "https://github.com/microsoft/playwright-python/pull/2837"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and the sdist are built with `python -m build --wheel` (selecting the target via `PLAYWRIGHT_TARGET_WHEEL`) and `python -m build --sdist` driven by `setup.py` and `scripts/build_driver.py`. Building a wheel checks out `microsoft/playwright` at `DRIVER_VERSION` (`python scripts/upstream.py checkout`), runs `npm ci` and `npm run build` plus `npm pack` on `packages/playwright-core`, downloads the Node.js binary of `NODE_VERSION` from `https://nodejs.org/dist`, and packs `playwright/driver/` into a `py3-none-<platform>` wheel.\n\nTests run in `.github/workflows/pr-tests.yml` (jobs `infra`, `build`, `test-stable`, `sdist`, `test_examples`) using `pytest` across `tests/common`, `tests/test_reference_count_async.py`, `tests/test_installation.py`, `tests/sync`, and `tests/async` with `playwright install --with-deps <browser>` on organization 64-core Linux (`playwright-x64-ubuntu24-64-core`) and Windows (`playwright-x64-server2025-64-core`) runners and hosted macOS runners. Docker images (Ubuntu `jammy`, `noble`, `resolute` for `amd64` and `arm64`) are tested in `.github/workflows/pr-tests-docker.yml` and published via `.azure-pipelines/publish-docker.yml`.",
+      "build_systems": [
+        "setuptools",
+        "npm"
+      ],
+      "languages": [
+        "Python",
+        "JavaScript",
+        "TypeScript"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Playwright 1.66.1 on PyPI publishes 8 platform wheels (`macosx_10_13_x86_64`, `macosx_11_0_arm64`, `macosx_11_0_universal2`, `manylinux1_x86_64`, `manylinux_2_17_aarch64.manylinux2014_aarch64`, `win32`, `win_amd64`, `win_arm64`) and 1 Node-free sdist (`playwright-1.66.1.tar.gz`). No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "playwright",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/playwright/"
+        },
+        {
+          "evidence": "`.azure-pipelines/publish-docker.yml` and `utils/docker/publish_docker.sh` build and publish multi-arch Docker manifests for `amd64` and `arm64` only (`jammy`, `noble`, `resolute`).",
+          "kind": "container_image",
+          "name": "mcr.microsoft.com/playwright/python",
+          "riscv64": "absent",
+          "url": "https://mcr.microsoft.com/en-us/product/playwright/python/about"
+        },
+        {
+          "evidence": "GitHub releases (latest `v1.66.1`, published 2026-12-18) serve as release notes and trigger `.github/workflows/publish.yml` to upload wheels and sdist to PyPI; no binary assets are attached directly to GitHub Releases.",
+          "kind": "github_release",
+          "name": "microsoft/playwright-python releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/microsoft/playwright-python/releases"
+        }
+      ],
+      "riscv64_toolchain": "Python 3.10 to 3.14 and the Python runtime dependency `greenlet` (`manylinux_2_39_riscv64` wheels on public PyPI) plus pure-Python build tools (`setuptools`, `setuptools-scm`, `wheel`, `auditwheel`) are available on `linux/riscv64`. However, the project's bundled runtime is official Node.js `v26.15.1` from `https://nodejs.org/dist`, which has no `linux-riscv64` release (`unofficial-builds.nodejs.org` ships only `node-v26.15.1-linux-riscv64-pointer-compression.tar.gz`). More fundamentally, the bundled `playwright-core` driver rejects `os.arch() === 'riscv64'` as `<unknown>` and has no `linux-riscv64` builds of Chromium, Firefox, WebKit, or FFMPEG."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Track upstream `linux-riscv64` support in `microsoft/playwright` (`packages/utils/hostPlatform.ts` and `packages/playwright-core/src/server/registry/index.ts`), Google Chrome for Testing, and official Node.js (`nodejs.org/dist`).",
+        "Once `microsoft/playwright` ships `linux-riscv64` browser builds and official Node.js provides `linux-riscv64` tarballs, open a triaged issue in `microsoft/playwright-python` per `CONTRIBUTING.md` before refreshing this contribution."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`setup.py` (`base_wheel_bundles`) and `scripts/build_driver.py` (`PLATFORMS`) enumerate the wheel platform tags and `nodejs.org/dist` archive suffixes. Adding `manylinux_2_39_riscv64` would require both files to be updated, but is blocked because `nodejs.org/dist` publishes no `linux-riscv64` build for `NODE_VERSION` (`26.15.1`).",
+          "paths": [
+            "setup.py",
+            "scripts/build_driver.py"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "PR tests run `python -m playwright install --with-deps <browser>` on organization-private 64-core runners (`playwright-x64-ubuntu24-64-core`, `playwright-arm64-ubuntu24-64-core`). Adding `riscv64` tests is blocked by the absence of `linux-riscv64` browser binaries and runner availability.",
+          "paths": [
+            ".github/workflows/pr-tests.yml",
+            ".github/workflows/pr-tests-docker.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/publish.yml` iterates `python setup.py --list-wheels` on `ubuntu-latest` and would automatically build and upload a new wheel once added to `setup.py`. Docker image publishing in `.azure-pipelines/publish-docker.yml` and `utils/docker/` hardcodes `amd64` and `arm64` and is blocked by upstream browser availability.",
+          "paths": [
+            ".github/workflows/publish.yml",
+            ".azure-pipelines/publish-docker.yml",
+            "utils/docker/build.sh",
+            "utils/docker/publish_docker.sh"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` has no architecture-specific settings; its sole runtime dependency `greenlet>=3.1.1,<4.0.0` already publishes `manylinux_2_39_riscv64` wheels on public PyPI, and all build dependencies are pure Python.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "Platform system requirements are maintained in the external `playwright.dev` documentation repository rather than in `microsoft/playwright-python`; no documentation files in this repo require changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`microsoft/playwright-python` contains pure Python bindings and zero compiled C/C++/Rust/assembly sources; all native binaries (Node.js, Chromium, Firefox, WebKit, FFMPEG) come from external upstream projects (`nodejs.org`, `microsoft/playwright`, Chrome for Testing).",
+          "paths": []
+        }
+      ],
+      "rationale": "A `linux/riscv64` wheel or CI port cannot be delivered from `microsoft/playwright-python` alone because every non-Python binary Playwright depends on at runtime lacks `linux/riscv64` support upstream:\n\n- **Node.js driver runtime**: `scripts/build_driver.py` downloads official Node.js `v26.15.1` from `https://nodejs.org/dist/v26.15.1/`, which has no `linux-riscv64` build (verified in `SHASUMS256.txt`; even `unofficial-builds.nodejs.org` ships only an unofficial `linux-riscv64-pointer-compression` tarball).\n- **Playwright core platform detection**: At the pinned `DRIVER_VERSION` (`f0397b37331bf334d64c4e27ddeb90c580768c9b`), `microsoft/playwright`'s `packages/utils/hostPlatform.ts` explicitly rejects every Linux architecture outside `['x64', 'arm64']`, returning `hostPlatform: '<unknown>'` and `isOfficiallySupportedPlatform: false`.\n- **Browser and tool binaries**: `packages/playwright-core/src/server/registry/index.ts` defines `DOWNLOAD_PATHS` for Chromium, Chromium Headless Shell, Firefox, WebKit, and FFMPEG only for `x64` and `arm64` Linux. Google Chrome for Testing (`last-known-good-versions-with-downloads.json`) publishes only `linux64` and `linux-arm64` on Linux, and Playwright's CDN has no `riscv64` Firefox, WebKit, or FFMPEG builds.\n- **Sdist fallback already exists**: PR `#3295` already added `playwright-1.66.1.tar.gz` (a Node-free sdist building as `py3-none-any` using `PLAYWRIGHT_NODEJS_PATH`), and `greenlet` already ships `manylinux_2_39_riscv64` wheels on public PyPI. However, installing the sdist on `riscv64` still cannot run `playwright install` or launch Playwright-managed browsers.\n- **Upstream policy**: Maintainers previously declined ARM64 packaging until ARM64 Linux browsers existed (`#976`), and `CONTRIBUTING.md` closes unsolicited PRs without a triaged and approved issue.\n\nTherefore, this contribution must be parked rather than developed or closed. Reopen only after `microsoft/playwright` adds `linux-riscv64` platform and browser support and official Node.js provides `linux-riscv64` builds.",
+      "why": [
+        "Official Node.js `v26.15.1` (`nodejs.org/dist`) publishes no `linux-riscv64` binary for `scripts/build_driver.py` to bundle.",
+        "Upstream `microsoft/playwright` (`packages/utils/hostPlatform.ts`) rejects `os.arch() === 'riscv64'` as `<unknown>`.",
+        "No `linux-riscv64` browser binaries exist: Chrome for Testing ships only `linux64` and `linux-arm64`, and Playwright's CDN has no `riscv64` Firefox, WebKit, or FFMPEG builds.",
+        "Upstream precedent (`#976`) declines platform wheel packaging before browser builds exist, and `CONTRIBUTING.md` prohibits unsolicited PRs."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Playwright blog index at dev.to/playwright and searched playwright.dev release notes and announcements."
+        },
+        "findings": "Neither the official Playwright blog (`dev.to/playwright`) nor the Playwright Python release notes (`playwright.dev/python/docs/release-notes`) announce any `riscv64` plans or support.",
+        "queries": [
+          "pi-web-access web_search 'site:playwright.dev blog OR announcements OR release notes'",
+          "pi-web-access fetch_content https://dev.to/playwright"
+        ],
+        "sources": [
+          {
+            "finding": "Official Playwright blog on dev.to covers testing features, release highlights, and debugging; contains no RISC-V or riscv64 posts.",
+            "url": "https://dev.to/playwright"
+          },
+          {
+            "finding": "Release notes for v1.65 and v1.66 document Node.js 26 bundling and Linux arm64 Google Chrome installation; no riscv64 announcements.",
+            "url": "https://playwright.dev/python/docs/release-notes"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all release, test, and Docker workflows in the checkout, git history of build and CI files, and the 15 most recent GitHub Actions workflow runs on microsoft/playwright-python."
+        },
+        "findings": "Wheel building in `.github/workflows/publish.yml` uses a single `ubuntu-latest` host that packages every platform's wheel by downloading each platform's Node.js archive and combining it with the platform-independent `playwright-core` JS bundle. Functional tests in `.github/workflows/pr-tests.yml` and `.github/workflows/pr-tests-docker.yml` require organization-private 64-core runners (`playwright-x64-ubuntu24-64-core`, `playwright-arm64-ubuntu24-64-core`) that are unavailable on forks, and they invoke `python -m playwright install --with-deps <browser>`, which fails on `riscv64` because no browser binaries exist.",
+        "queries": [
+          "git log -n 15 --oneline -- setup.py scripts/build_driver.py .github/workflows/publish.yml .github/workflows/pr-tests-docker.yml utils/docker/build.sh",
+          "github-authenticated actions_list list_workflow_runs microsoft/playwright-python perPage:15",
+          "Inspect .github/workflows/publish.yml, pr-tests.yml, pr-tests-docker.yml, .azure-pipelines/publish-docker.yml"
+        ],
+        "sources": [
+          {
+            "finding": "PyPI release workflow builds all 8 platform wheels and the sdist on a single `ubuntu-latest` host using `setup.py --list-wheels`, `scripts/build_driver.py`, and PyPI OIDC trusted publishing (`environment: pypi`). No `github.repository` fork guard in `build`, but `publish` requires the `pypi` environment.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "PR test workflow runs browser test suites on organization-hosted 64-core runners (`playwright-x64-ubuntu24-64-core`, `playwright-x64-server2025-64-core`) and `macos-15-xlarge`/`macos-15-large`. Only `infra`, `sdist`, and `test_examples` use standard GitHub-hosted Ubuntu runners.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/.github/workflows/pr-tests.yml"
+          },
+          {
+            "finding": "Docker test workflow runs on `playwright-x64-ubuntu24-64-core` and `playwright-arm64-ubuntu24-64-core` across Ubuntu `jammy`, `noble`, and `resolute`.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/.github/workflows/pr-tests-docker.yml"
+          },
+          {
+            "finding": "Docker image publishing runs on Azure Pipelines (`DevDivPlaywrightAzurePipelinesUbuntu2204`), cross-building `arm64` under QEMU (`tonistiigi/binfmt`) and natively building `amd64`.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/.azure-pipelines/publish-docker.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, CONTRIBUTING, SUPPORT, build scripts, and official Playwright Python installation and Docker documentation pages."
+        },
+        "findings": "Official Playwright for Python documentation explicitly scopes Linux support to Debian 12/13 and Ubuntu 22.04/24.04/26.04 on `x86-64` or `arm64`, with no mention of `riscv64`. `CONTRIBUTING.md` enforces an issue-first policy where unsolicited PRs without prior maintainer approval are closed.",
+        "highlights": [
+          "Official Linux system requirements in `playwright.dev/python/docs/intro` list only `x86-64` and `arm64` (Debian 12/13, Ubuntu 22.04/24.04/26.04).",
+          "`CONTRIBUTING.md` requires a triaged, approved issue before any PR and states unsolicited PRs will be closed.",
+          "Playwright 1.65+ bundles Node.js 26 (currently `26.15.1`), which has no official `linux-riscv64` distribution."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/CONTRIBUTING.md, ./fork/SUPPORT.md, ./fork/pyproject.toml, ./fork/setup.py, ./fork/scripts/build_driver.py",
+          "pi-web-access fetch_content https://playwright.dev/python/docs/intro",
+          "pi-web-access fetch_content https://playwright.dev/python/docs/docker"
+        ],
+        "sources": [
+          {
+            "finding": "System requirements explicitly state: 'Debian 12 / 13, Ubuntu 22.04 / 24.04 / 26.04 (x86-64 or arm64)', Windows 11+, macOS 14+. Also documents that Playwright 1.65+ bundles Node.js 26 requiring `libatomic.so.1` on Linux.",
+            "url": "https://playwright.dev/python/docs/intro"
+          },
+          {
+            "finding": "Requires a corresponding triaged and approved GitHub issue before opening any PR (except minor doc fixes) and states unsolicited PRs without a linked issue or prior approval will be closed.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents official Docker images published to `mcr.microsoft.com/playwright/python` containing Playwright browsers and system dependencies (Ubuntu jammy/noble/resolute, x86-64 and arm64 only).",
+            "url": "https://playwright.dev/python/docs/docker"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all of projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No ecosystem report exists for `microsoft/playwright-python` or `playwright` in `riseproject-dev/sw-ecosystem` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `project-reports/` and searching the full contents of `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no matching report or entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path:projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem perPage:1"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing returned 584 reports; none matched `playwright` or `playwright-python`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` returned 0 lines matching `playwright`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified all official support and community channels listed in SUPPORT.md, README.md, and playwright.dev/community/welcome."
+        },
+        "findings": "Playwright does not operate a mailing list. Official communication channels are GitHub Issues and the Playwright Discord server.",
+        "justification": "Both `SUPPORT.md` and `https://playwright.dev/community/welcome` enumerate the complete set of official Playwright support and community channels (GitHub Issues, Discord, Stack Overflow, LinkedIn, YouTube, dev.to, X) and confirm that no mailing list exists.",
+        "queries": [
+          "Read ./fork/SUPPORT.md and ./fork/README.md",
+          "pi-web-access fetch_content https://playwright.dev/community/welcome"
+        ],
+        "sources": [
+          {
+            "finding": "Enumerates all official channels (GitHub Issues, Discord, LinkedIn, Stack Overflow, YouTube, dev.to blog, X); no mailing list exists.",
+            "url": "https://playwright.dev/community/welcome"
+          },
+          {
+            "finding": "Explicitly states support is limited to GitHub issues, `playwright.dev/python/`, and the Playwright Discord server.",
+            "url": "https://github.com/microsoft/playwright-python/blob/8c29501ba6a16364189f8e0148eeef1e7aa443d8/SUPPORT.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and inline review threads across 9 key build, driver, CI, Docker, and architecture PRs in microsoft/playwright-python."
+        },
+        "findings": "Reviews on build, driver, CI, and architecture PRs are handled by core Playwright maintainers (`@pavelfeldman`, `@dgozman`, `@yury-s`, and historically `@mxschmitt`). They require end-to-end installation and browser-launch tests for packaging changes (as in `#3295` and `#2837`), keep the release pipeline tightly aligned with official `microsoft/playwright` driver and browser builds, and do not publish platform wheels ahead of upstream browser availability (`#976`).",
+        "highlights": [
+          "Core maintainers (`@pavelfeldman`, `@dgozman`, `@yury-s`) require end-to-end installation and browser-launch tests for packaging changes (`#3295`, `#2837`).",
+          "Upstream precedent (`#976`) declines platform wheel/packaging support until Playwright's browser binaries are available for that architecture.",
+          "Build and release changes are tightly coupled to official `microsoft/playwright` and `nodejs.org/dist` artifacts (`#3122`, `#3285`, `#3252`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews and get_review_comments on microsoft/playwright-python PRs #3295, #3285, #3252, #3200, #3122, #3300, #3429, #2800, #2837"
+        ],
+        "sources": [
+          {
+            "finding": "`@pavelfeldman` approved `@dgozman`'s PR adding the Node-free sdist (`playwright-<ver>.tar.gz`) with `PLAYWRIGHT_NODEJS_PATH` fallback and dedicated `test_install_sdist` coverage.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3295#pullrequestreview-5687612977"
+          },
+          {
+            "finding": "`@yury-s` and `@pavelfeldman` reviewed the migration of PyPI publishing to GitHub Actions trusted publishing, scrutinizing release-pipeline risk and rollback cost.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3252#discussion_r4265145887"
+          },
+          {
+            "finding": "`@dgozman` reviewed and approved `@mxschmitt`'s `win32-arm64` wheel addition after upstream driver and browser support were ready.",
+            "url": "https://github.com/microsoft/playwright-python/pull/2800#pullrequestreview-2799378775"
+          },
+          {
+            "finding": "`@yury-s` approved `@mxschmitt`'s addition of `linux-arm64` Docker tests on organization-hosted runners.",
+            "url": "https://github.com/microsoft/playwright-python/pull/2837#pullrequestreview-2810037142"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI playwright 1.66.1, RISE PyPI index, official and unofficial Node.js v26.15.1 distributions, Google Chrome for Testing downloads JSON, and pinned microsoft/playwright hostPlatform.ts, browsers.json, and registry/index.ts."
+        },
+        "findings": "Every binary artifact required by `playwright-python` at runtime on Linux is absent for `riscv64`: official Node.js `v26.15.1` (`nodejs.org/dist`) has no `linux-riscv64` tarball; `microsoft/playwright` rejects `riscv64` as `<unknown>` in `hostPlatform.ts`; Google Chrome for Testing has no `linux-riscv64` Chrome or Headless Shell binaries; and Playwright's CDN has no `linux-riscv64` Firefox, WebKit, or FFMPEG builds. On the Python side, `greenlet` already publishes `manylinux_2_39_riscv64` wheels on public PyPI and all build tools (`setuptools`, `setuptools-scm`, `wheel`, `auditwheel`) are pure Python, so Python dependencies are not a blocker.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/playwright/1.66.1/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/playwright/ and /simple/greenlet/",
+          "pi-web-access fetch_content https://nodejs.org/dist/v26.15.1/SHASUMS256.txt and https://unofficial-builds.nodejs.org/download/release/v26.15.1/SHASUMS256.txt",
+          "pi-web-access fetch_content https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json",
+          "github-authenticated get_file_contents microsoft/playwright packages/utils/hostPlatform.ts, packages/playwright-core/browsers.json, packages/playwright-core/src/server/registry/index.ts at f0397b37331bf334d64c4e27ddeb90c580768c9b"
+        ],
+        "sources": [
+          {
+            "finding": "Playwright 1.66.1 publishes 8 platform wheels (`manylinux1_x86_64`, `manylinux_2_17_aarch64.manylinux2014_aarch64`, 3 macOS, 3 Windows) and `playwright-1.66.1.tar.gz` sdist; requires `greenlet<4.0.0,>=3.1.1`. No `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/playwright/1.66.1/json"
+          },
+          {
+            "finding": "Returned 404 Not Found: neither `playwright` nor `greenlet` is hosted on the RISE PyPI index (public PyPI already hosts `greenlet` `manylinux_2_39_riscv64` wheels).",
+            "url": "https://pypi.riseproject.dev/simple/playwright/"
+          },
+          {
+            "finding": "Official Node.js v26.15.1 publishes `linux-x64`, `linux-arm64`, `linux-ppc64le`, `linux-s390x`, `linux-x64-musl`, macOS, Windows, and AIX builds, with NO `linux-riscv64` build.",
+            "url": "https://nodejs.org/dist/v26.15.1/SHASUMS256.txt"
+          },
+          {
+            "finding": "Unofficial Node.js builds publish only `node-v26.15.1-linux-riscv64-pointer-compression.tar.gz` (unofficial pointer-compression build, not official `nodejs.org/dist`).",
+            "url": "https://unofficial-builds.nodejs.org/download/release/v26.15.1/SHASUMS256.txt"
+          },
+          {
+            "finding": "`calculatePlatform()` checks `if (!['x64', 'arm64'].includes(os.arch())) return { hostPlatform: '<unknown>', isOfficiallySupportedPlatform: false }` and `HostPlatform` has no `riscv64` entries.",
+            "url": "https://github.com/microsoft/playwright/blob/f0397b37331bf334d64c4e27ddeb90c580768c9b/packages/utils/hostPlatform.ts"
+          },
+          {
+            "finding": "`DOWNLOAD_PATHS` for `chromium`, `chromium-headless-shell`, `firefox`, `webkit`, and `ffmpeg` contain only `x64` and `arm64` Linux entries and map `'<unknown>'` to `undefined`.",
+            "url": "https://github.com/microsoft/playwright/blob/f0397b37331bf334d64c4e27ddeb90c580768c9b/packages/playwright-core/src/server/registry/index.ts"
+          },
+          {
+            "finding": "Chrome for Testing across Stable, Beta (161.0.8219.4), Dev, and Canary publishes binaries only for `linux64`, `linux-arm64`, `mac-x64`, `mac-arm64`, `win32`, and `win64`; no `linux-riscv64`.",
+            "url": "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, full history.json (2 conversation items, 0 plans, 0 timeline entries), and all comments on riseproject-dev/porting-agent#666 (0 comments)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#666` has no follow-up comments and no prior plans or worker attempts in `history.json`. Its author (`@luhenry`, command authority) explicitly directed auditing Node.js for `linux-riscv64` and the browser binaries (Chromium, Firefox, WebKit) before anything else, suspecting the blocker lies upstream in `microsoft/playwright`. All three audits confirmed hard upstream blockers.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#666"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) noted playwright 1.66.1 ships x86_64 and aarch64 manylinux wheels only, is not on the RISE index, has no recipe in riseproject-dev/python-wheels, and directed auditing every bundled or downloaded binary (Node for linux-riscv64, Chromium, Firefox, WebKit) first because the blocker is likely upstream in `microsoft/playwright`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/666"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in microsoft/playwright-python for riscv/riscv64/rv64 and for arm64/aarch64/architecture precedent, and searched microsoft/playwright for riscv64/risc-v/riscv; read comments on #976 in full."
+        },
+        "findings": "No `riscv64` or RISC-V issues exist in `microsoft/playwright-python` (and semantic search in `microsoft/playwright` returned 0 matching issues). Historical architecture precedent in `#976` and `#907` demonstrates that `microsoft/playwright-python` adds a new platform wheel only after upstream `microsoft/playwright` ships compatible driver and browser binaries for that architecture.",
+        "queries": [
+          "github-authenticated search_issues repo:microsoft/playwright-python query:'riscv riscv64 rv64'",
+          "github-authenticated search_issues repo:microsoft/playwright-python query:'aarch64 arm64 linux wheel architecture platform'",
+          "github-authenticated search_issues repo:microsoft/playwright query:'riscv64 risc-v riscv'",
+          "github-authenticated issue_read get_comments microsoft/playwright-python#976"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue 'ARM64 based driver' (semantic match only; no riscv64 issue exists). Maintainer `@mxschmitt` explicitly declined publishing sdist/wheels before browser binaries existed for ARM64 Linux: 'Playwright itself requires also browsers which need to be ARM64/Linux compatible'.",
+            "url": "https://github.com/microsoft/playwright-python/issues/976"
+          },
+          {
+            "finding": "Closed issue '[Feature]: Wheels for arm64 on PyPI to support M1 installs' showing architecture wheel support is added only after upstream Playwright driver and browser support lands.",
+            "url": "https://github.com/microsoft/playwright-python/issues/907"
+          },
+          {
+            "finding": "Closed issue '[Feature] Provide separate wheels for the different operating systems' establishing the per-platform wheel model.",
+            "url": "https://github.com/microsoft/playwright-python/issues/117"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in microsoft/playwright-python and microsoft/playwright for riscv/riscv64/rv64, searched architecture and packaging PRs in microsoft/playwright-python, and inspected recent closed PRs and details of #3295, #3252, #3122, #2800, #2837, #3200, #3300."
+        },
+        "findings": "There are zero `riscv64` pull requests in either `microsoft/playwright-python` (the 4 hits for `riscv` were Dependabot bumps of `auditwheel` and `greenlet`) or `microsoft/playwright`. Recent packaging PRs (`#3295`, `#3285`, `#3252`, `#3122`) moved wheel building to GitHub Actions trusted publishing on `ubuntu-latest` with `scripts/build_driver.py`, and added a Node-free sdist for unsupported platforms, while Docker image testing and publishing remain limited to `amd64` and `arm64`.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:microsoft/playwright-python query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests repo:microsoft/playwright-python query:'aarch64 OR arm64 OR manylinux OR sdist'",
+          "github-authenticated search_pull_requests repo:microsoft/playwright query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated list_pull_requests repo:microsoft/playwright-python state:closed sort:updated perPage:30"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR 'feat(build): publish a source distribution without Node.js' by `@dgozman` (approved by `@pavelfeldman`). Publishes `playwright-<ver>.tar.gz` containing `playwright-core` without Node.js for platforms without a wheel, delegating to `PLAYWRIGHT_NODEJS_PATH`.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3295"
+          },
+          {
+            "finding": "Merged PR 'devops(driver): assemble driver from npm package and Node.js builds' introducing `scripts/build_driver.py` which fetches official Node.js tarballs from `nodejs.org/dist`.",
+            "url": "https://github.com/microsoft/playwright-python/pull/3122"
+          },
+          {
+            "finding": "Merged PR 'chore: publish win32-arm64 wheel' by `@mxschmitt` (approved by `@dgozman`), showing how a new platform wheel is added once upstream Node.js and Playwright browser support exist.",
+            "url": "https://github.com/microsoft/playwright-python/pull/2800"
+          },
+          {
+            "finding": "Merged PR 'devops: add linux-arm64 Docker tests' by `@mxschmitt` (approved by `@yury-s`), adding `arm64` Docker test matrix rows on organization `playwright-arm64-ubuntu24-64-core` runners.",
+            "url": "https://github.com/microsoft/playwright-python/pull/2837"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched playwright.dev for platform support and architecture documentation and read the Python intro, Docker, release notes snippets, and community welcome pages."
+        },
+        "findings": "The official website (`playwright.dev`) documents Linux support only for `x86-64` and `arm64`, with recent 1.66 announcements highlighting Google Chrome support on Linux `arm64` (`playwright install chrome`) and no mention of `riscv64`.",
+        "queries": [
+          "pi-web-access web_search 'site:playwright.dev/python supported platforms linux architecture'",
+          "pi-web-access fetch_content https://playwright.dev/python/docs/intro",
+          "pi-web-access fetch_content https://playwright.dev/community/welcome"
+        ],
+        "sources": [
+          {
+            "finding": "Confirmed official Linux support is restricted to x86-64 and arm64.",
+            "url": "https://playwright.dev/python/docs/intro"
+          },
+          {
+            "finding": "Lists all official Playwright community and announcement channels: GitHub, Discord (`aka.ms/playwright/discord`), LinkedIn, Stack Overflow, YouTube, dev.to blog (`dev.to/playwright`), and X (`@playwrightweb`).",
+            "url": "https://playwright.dev/community/welcome"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`microsoft/playwright-python` provides the official Python bindings for Playwright (`playwright` on PyPI, latest release `1.66.1`). Its platform wheels are `py3-none-<platform>` archives that bundle the `playwright-core` Node.js driver built from a pinned `microsoft/playwright` commit (`DRIVER_VERSION`, currently `f0397b37331bf334d64c4e27ddeb90c580768c9b`) together with an official Node.js binary (`NODE_VERSION`, currently `26.15.1`) fetched from `https://nodejs.org/dist`. At runtime, `playwright install` downloads Chromium (Chrome for Testing), Firefox, WebKit, and FFMPEG binaries for the host platform.\n\nAlthough the Python dependency `greenlet` already publishes `manylinux_2_39_riscv64` wheels on public PyPI and all Python build dependencies are pure Python, three upstream blockers outside `microsoft/playwright-python` prevent a working `linux/riscv64` port today:\n\n- Official Node.js `v26.15.1` on `https://nodejs.org/dist` publishes no `linux-riscv64` archive (even `unofficial-builds.nodejs.org` offers only an unofficial `linux-riscv64-pointer-compression` tarball).\n- Upstream `microsoft/playwright` (`packages/utils/hostPlatform.ts`) explicitly restricts Linux to `x64` and `arm64`, returning `<unknown>` and `isOfficiallySupportedPlatform: false` on `riscv64`.\n- None of the Playwright browser or tool downloads (`packages/playwright-core/src/server/registry/index.ts`) provide `linux-riscv64` binaries: Google Chrome for Testing publishes only `linux64` and `linux-arm64` for Linux, and Playwright's CDN builds for Firefox, WebKit, and FFMPEG exist only for `x64` and `arm64`.\n\nBecause no bounded change in `microsoft/playwright-python` can produce a functional `linux/riscv64` release without upstream support in `microsoft/playwright`, Chrome for Testing, and Node.js, and because upstream precedent (`#976`) and `CONTRIBUTING.md` decline platform packaging before browser binaries exist and prohibit unsolicited PRs, this contribution is parked.",
+    "tracking_issue_description_digest": "018f9011cb224ea6515b1f2838fdc1447d26d6fb3e6b3520658ff62fafaef54d"
+  },
+  "digests": {
+    "artifact": "sha256:a493c6f70d877441e33cf8510bc5c93650bdf4973ef70d0e5df354c284206bab"
+  },
+  "evidence_id": "plan-microsoft--playwright-python--666-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking microsoft/playwright-python: Python dependencies (greenlet, setuptools, wheel, auditwheel) already support linux/riscv64 on PyPI, but every non-Python binary Playwright bundles or downloads lacks linux/riscv64 support upstream (no official Node.js v26.15.1 linux-riscv64 build on nodejs.org/dist, microsoft/playwright hostPlatform.ts rejects riscv64 as <unknown>, and Chrome for Testing plus Playwright's CDN publish no linux-riscv64 Chromium, Firefox, WebKit, or FFMPEG builds)."
+}

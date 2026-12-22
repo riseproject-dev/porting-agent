@@ -1,0 +1,961 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "protocolbuffers--protobuf/647",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "protocolbuffers/protobuf-ci/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "protocolbuffers/protobuf-ci/bazel-docker",
+              "version": "v7"
+            },
+            {
+              "name": "protocolbuffers/protobuf-ci/bazel",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6.2.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+              "version": "v6.0.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "37930b1c2abaa49bbe596cd826c3c89aef350131",
+              "version": "v7.0.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test_upb.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-22-4core"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "protocolbuffers/protobuf-ci/bazel-docker@v7",
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "protocolbuffers/protobuf-ci/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "protocolbuffers/protobuf-ci/bazel-docker",
+              "version": "v7"
+            },
+            {
+              "name": "protocolbuffers/protobuf-ci/bazel",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6.2.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test_python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "protocolbuffers/protobuf-ci/bazel-docker@v7",
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions-ecosystem/action-remove-labels",
+              "sha": "2ce5d41b4b6aa8503e285553f75ed56e0a40bae0",
+              "version": "v1.3.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test_runner.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            }
+          ],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [],
+          "origin": "hand_written",
+          "path": ".github/workflows/forked_pr_workflow_check.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "upb/python: Add PyUpb_AccessGuard and guard descriptor container iterators.",
+          "Improve Python (upb) submessage and repeated field performance, especially under free threading.",
+          "Accept two arguments in upb Python METH_NOARGS methods.",
+          "Simplify descriptor flat allocation planning with UInteger."
+        ],
+        "observations": "Over 95% of commits on `main` are imported from Google's internal `google3` repository via Copybara (`PiperOrigin-RevId:` trailer). Titles are imperative sentences, often ending with a period (82/100) and frequently prefixed with a subsystem tag like `[ObjC]` or `upb/python:` when scoped. `Signed-off-by:` is not used (0/100); Google CLA is enforced by `google-cla[bot]` instead. External PRs are imported/squashed through Copybara or merged with PR references.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[ObjC]",
+            "upb/python:",
+            "python:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "8287bf6d810279535f2a8b10068fbbada2838e03..c42023b844e3dc6439408857cc1bbefd25d9eb63"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits on `main` (`8287bf6d81..c42023b844`); 95/100 are Copybara-synced Google internal CLs with `PiperOrigin-RevId:` trailers, 0/100 have `Signed-off-by:`.",
+            "url": "https://github.com/protocolbuffers/protobuf/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 215,
+          "median": 69,
+          "p90": 106
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains accepted change types, mandatory Google individual/corporate CLA, Google Coding Style, targeting `main` (never release branches directly), small single-concern PRs, clean commit history, and local test execution.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": ".github/workflows/README.md",
+            "summary": "Explains `test_runner.yml`, protected resources (`pull_request_target` requiring `:a: safe for tests`), staleness checks, and the explicit ban on forked PRs modifying `.github/workflows/`.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/README.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Google Individual or Corporate Contributor License Agreement (CLA) before a PR can be reviewed.",
+          "Follow Google's Coding Style Guides and avoid unrelated formatting or style changes.",
+          "Target `main` for all PRs; never submit external PRs directly to release branches.",
+          "Keep PRs small and narrowly focused on a single concern, with unit tests for bug fixes or features.",
+          "Open an issue and obtain maintainer agreement before submitting speculative features or platform additions.",
+          "Do not modify `.github/workflows/` in a PR from a forked repository (`forked_pr_workflow_check.yml`).",
+          "Send documentation changes to `protocolbuffers/protocolbuffers.github.io`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing.md"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide defining Google CLA, Google Coding Style, PR scope rules, and Google-internal-first workflow.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Workflow README forbidding forked PRs from modifying `.github/workflows/`.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "protocolbuffers/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains `BUILD.bazel`, `CODEOWNERS`, `ISSUE_TEMPLATE/`, `dependabot.yml`, `scripts/`, and `workflows/`, with no pull request template.",
+            "url": "https://github.com/protocolbuffers/protobuf/tree/main/.github"
+          },
+          {
+            "finding": "Organization `.github` repository contains only `profile/` and provides no default pull request template.",
+            "url": "https://github.com/protocolbuffers/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All official Python wheels must be built through Bazel (`//python/dist`), not `cibuildwheel` (`#28768`).",
+          "External PRs cannot modify `.github/workflows/` (`forked_pr_workflow_check.yml`, `#28768`).",
+          "New binary wheel architectures require Google-side release container updates and staffing; external PRs for new wheel platforms are declined (`#12244`, `#22990`, `#28768`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@protocolbuffers/protobuf-python"
+            ],
+            "path": "python/dist/BUILD.bazel",
+            "reviewers": [
+              {
+                "expectations": "Requires all Python wheels to be built via Bazel `//python/dist` rather than `cibuildwheel`, rejects external `.github/workflows/` PRs, and requires internal Google staffing before adding a new binary wheel architecture.",
+                "login": "zhangskz",
+                "review_urls": [
+                  "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786562015",
+                  "https://github.com/protocolbuffers/protobuf/pull/12244#issuecomment-1979623329"
+                ],
+                "role": "Protobuf team member (Python packaging and CI)"
+              },
+              {
+                "expectations": "Will not accept external contributions for new binary wheel platforms unless Google decides to fund ongoing CI and release maintenance; directs unsupported platforms to the pure-Python wheel.",
+                "login": "esrauchg",
+                "review_urls": [
+                  "https://github.com/protocolbuffers/protobuf/issues/22990#issuecomment-3156010015"
+                ],
+                "role": "Protobuf team member (Python runtime/packaging)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "toolchain/BUILD.bazel",
+            "reviewers": [
+              {
+                "expectations": "Requires PRs to target `main` (never release branches), will not commit to CI testing or releasing riscv64 binaries, and only considers small, low-maintenance changes on `main`.",
+                "login": "googleberg",
+                "review_urls": [
+                  "https://github.com/protocolbuffers/protobuf/pull/23206#issuecomment-3229685910",
+                  "https://github.com/protocolbuffers/protobuf/issues/17798#issuecomment-2341604299"
+                ],
+                "role": "Protobuf team member (build and release policy)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "PR #12244, #23206, #28768 reviews",
+          "Issue #12266, #17798, #22990 comments"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `/python/` and `/src/google/protobuf/compiler/python/` to `@protocolbuffers/protobuf-python`; `toolchain/` and `.github/workflows/` have no CODEOWNERS entry.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@zhangskz` reviews Python wheel and CI PRs, requiring Bazel `//python/dist` and rejecting external `.github/workflows/` edits.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786562015"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "protocolbuffers--protobuf/647",
+    "dependency_graph": {
+      "assessment": "PyPI `protobuf` has zero runtime Python dependencies and 599 direct PyPI reverse dependents in the graph, making it a high-impact leaf package whose build blocker is upstream release infrastructure rather than Python dependencies. Comparing the graph against the checkout (`python/dist/setup.py` `install_requires=[]`, PyPI 7.37.1 `requires_dist: null`) confirms zero runtime dependencies. For testing (`python/requirements.txt`), upstream uses `absl-py==2.1.0` (pure Python), `setuptools==78.1.1` (pure Python), and `numpy==2.2.6`/`2.5.3` (no public PyPI riscv64 wheel; available from `https://pypi.riseproject.dev/simple`). At the C++/Bazel build layer (not modeled as PyPI edges in the graph), `protobuf` depends on vendored `upb` and `utf8_range` for the Python extension, plus Abseil (`abseil-cpp`), `zlib`, and `bazel` for `protoc` and C++ builds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/protobuf",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT\n  (COUNT(DISTINCT ?ver) AS ?versionCount)\n  (COUNT(DISTINCT ?dep) AS ?directDepCount)\n  (COUNT(DISTINCT ?rev) AS ?reverseDepCount)\nWHERE {\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/protobuf> AS ?pkg)\n  OPTIONAL { ?ver core:isVersionOf ?pkg . }\n  OPTIONAL { ?ver2 core:isVersionOf ?pkg . ?ver2 core:directlyDependsOn ?dep . }\n  OPTIONAL { ?rev core:directlyDependsOn ?pkg . }\n}"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "versionCount",
+            "directDepCount",
+            "reverseDepCount"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "directDepCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "0"
+              },
+              "reverseDepCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "599"
+              },
+              "versionCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "3213"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://pypi.org/pypi/protobuf/7.37.1/json",
+        "https://pypi.riseproject.dev/simple/protobuf/",
+        "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786384093",
+        "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786562015",
+        "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/forked_pr_workflow_check.yml",
+        "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/test_upb.yml"
+      ],
+      "revision": "8e3304af8a1768953f26a857eab393e31de86327",
+      "riscv64_status": "Readiness is orange: Protocol Buffers builds and works on riscv64 via portable scalar fallbacks, but has no upstream riscv64 CI, no official PyPI/GitHub/Maven release binaries, and consistent upstream declines on staffing grounds. Current upstream inspection at `v37.1` (`main` `c42023b844e3dc6439408857cc1bbefd25d9eb63`) confirms the report's core assessment and adds new corroboration from `@zhangskz`'s August 2026 review on `#28768`, which explicitly blocks external `.github/workflows/` changes and `cibuildwheel` wheel builds.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/8e3304af8a1768953f26a857eab393e31de86327/project-reports/protocol-buffers.md",
+      "used_findings": {
+        "dependencies": "Used the C++/build dependency breakdown (Abseil `-latomic` issue `abseil/abseil-cpp#1702`, vendored `utf8_range`, `zlib`, `Bazel`, `CMake`) to complement the PyPI `project_graph_query` result showing zero Python runtime dependencies.",
+        "prior_work_and_blockers": "Used the full timeline of `#4425`, `#12244`, `#12266`, `#13114`, `#14549`, `#17798`, `#23205`, and `#23206` plus the private `us-docker.pkg.dev/protobuf-build/` container registry analysis; updated with newer upstream release `v37.1` / PyPI `7.37.1`, RISE `pypi.riseproject.dev` wheels up to `7.36.2`, and `#28768`.",
+        "support_status": "Confirmed that `protocolbuffers/protobuf` is Google-governed with no `PLATFORMS.md`, zero riscv64 CI jobs, and only a single incidental `@platforms//cpu:riscv64` mention in `upb/BUILD` (line 76). Confirmed all performance paths (`upb` fasttable, `PROTOBUF_MUSTTAIL`, `utf8_range` SIMD) fall back cleanly to portable scalar code on riscv64."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Protocol Buffers (`protocolbuffers/protobuf`) ships PyPI `protobuf` 7.37.1 wheels for `x86_64`, `aarch64`, and `s390x` plus a pure-Python wheel.",
+      "No official `riscv64` wheel or `protoc` binary exists; RISE serves community `cp311-abi3` `manylinux_2_39_riscv64` wheels up to 7.36.2.",
+      "Decision: park, because wheels are cross-compiled inside Google's private `release-containers/linux/apple` image and published internally.",
+      "Forked PRs cannot edit `.github/workflows/**`, and maintainers declined external PRs for new wheel platforms (`#12244`, `#17798`, `#22990`, `#28768`).",
+      "Next step: keep building riscv64 wheels in `riseproject-dev/python-wheels` until Google staffs internal riscv64 release support."
+    ],
+    "history": [
+      {
+        "decision": "Cross-compilation failure on v3.5.1 due to missing legacy atomic stubs; closed in April 2018 by `@acozzette` without adding RISC-V support.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/issues/4425"
+        ],
+        "reviewers": [
+          "@acozzette"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/issues/4425"
+      },
+      {
+        "decision": "Draft PR `feat: support riscv64` opened by `@ernado` in March 2023; closed 2024-03-05 by `@zhangskz` because adding riscv64 requires updating Google's internal release process and images, which they could not staff. Follow-up comment by `@luhenry` (2025-10-30) noting `pypa/manylinux#1743` received no maintainer reply.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/pull/12244#issuecomment-1979623329"
+        ],
+        "reviewers": [
+          "@zhangskz"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/pull/12244"
+      },
+      {
+        "decision": "Tracking issue for `#12244` closed 2024-03-05 by `@zhangskz` with the same staffing/internal-release rationale. Follow-up request to reconsider by `@nickolaev` (2026-05-18) received no reply.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/issues/12266#issuecomment-1979623665"
+        ],
+        "reviewers": [
+          "@zhangskz"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/issues/12266"
+      },
+      {
+        "decision": "User asked about cross-compiling `libprotobuf` for RISC-V; `@fowles` agreed adding a toolchain to `toolchain/BUILD.bazel` looked right, but no PR followed and the issue was auto-closed as inactive in November 2023.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/issues/13114#issuecomment-1601295633"
+        ],
+        "reviewers": [
+          "@fowles"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/issues/13114"
+      },
+      {
+        "decision": "CMake build failure on RISC-V (`undefined reference to __atomic_exchange_1` in Abseil) closed 2023-11-02 by `@hlopko` as an Abseil issue. Community member `@apcameron` posted a working `CMakeLists.txt` `-latomic` patch on 2023-11-09, but the issue was never reopened or fixed.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/issues/14549#issuecomment-1790636622"
+        ],
+        "reviewers": [
+          "@hlopko"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/issues/14549"
+      },
+      {
+        "decision": "Request for Maven Central riscv64 `protoc` prebuilts closed 2024-09-09 by `@googleberg`, stating riscv64 is unsupported and the project will not expand the release process unless demand changes.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/issues/17798#issuecomment-2337029548",
+          "https://github.com/protocolbuffers/protobuf/issues/17798#issuecomment-2341604299"
+        ],
+        "reviewers": [
+          "@googleberg"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/issues/17798"
+      },
+      {
+        "decision": "PR for building `protoc` on RISC-V by `@zhanchangbao-sanechips` closed the same day (2025-08-21) by the author after the Google CLA bot notice, before maintainer review.",
+        "outcome": "closed_unmerged",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/protocolbuffers/protobuf/pull/23205"
+      },
+      {
+        "decision": "Refiled duplicate of `#23205` targeting release branch `3.20.x`; closed 2025-08-25 by `@googleberg` because external changes to release branches are not accepted. On 2025-08-27 `@googleberg` clarified RISC-V is not on the roadmap and will not be tested, though small changes on `main` would be reviewed.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/protocolbuffers/protobuf/pull/23206#issuecomment-3221979254",
+          "https://github.com/protocolbuffers/protobuf/pull/23206#issuecomment-3229685910"
+        ],
+        "reviewers": [
+          "@googleberg"
+        ],
+        "url": "https://github.com/protocolbuffers/protobuf/pull/23206"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Shukai Zhang (`@zhangskz`)",
+        "role": "Protobuf team member (Google); reviews Python packaging/wheels and CI policy; closed `#12244`/`#12266` and reviewed `#28768`.",
+        "sources": [
+          "https://github.com/protocolbuffers/protobuf/pull/12244#issuecomment-1979623329",
+          "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786384093",
+          "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786562015"
+        ]
+      },
+      {
+        "name": "Googleberg (`@googleberg`)",
+        "role": "Protobuf team member (Google); handles platform-support and release-branch policy (`#17798`, `#23206`).",
+        "sources": [
+          "https://github.com/protocolbuffers/protobuf/issues/17798#issuecomment-2341604299",
+          "https://github.com/protocolbuffers/protobuf/pull/23206#issuecomment-3229685910"
+        ]
+      },
+      {
+        "name": "Esrauchg (`@esrauchg`)",
+        "role": "Protobuf team member (Google); handles Python wheel platform-support decisions (`#22990`).",
+        "sources": [
+          "https://github.com/protocolbuffers/protobuf/issues/22990#issuecomment-3156010015"
+        ]
+      },
+      {
+        "name": "Mike Kruskal (`@mkruskal-google`)",
+        "role": "Protobuf team member (Google); publishes official GitHub releases such as `v37.1`.",
+        "sources": [
+          "https://github.com/protocolbuffers/protobuf/releases/tag/v37.1"
+        ]
+      },
+      {
+        "name": "Adam Cozzette (`@acozzette`)",
+        "role": "Protobuf team member (Google); core maintainer and release cherry-pick committer.",
+        "sources": [
+          "https://github.com/protocolbuffers/protobuf/issues/4425",
+          "https://github.com/protocolbuffers/protobuf/pull/22594"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Primary CI and release builds use Bazel (`bazel test //python/...`, `bazel test //upb/...`, `bazel build --config=cross_config //python/dist //python/dist:test_wheel //python/dist:source_wheel`) via reusable workflows under `.github/workflows/` (`test_runner.yml`, `test_python.yml`, `test_upb.yml`, `test_cpp.yml`, `test_bazel.yml`) running inside Google's private `us-docker.pkg.dev/protobuf-build/` container images. C++ library builds also support CMake (`cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build && ctest --test-dir build`). The Python `setup.py` (`python/dist/setup.py`) only builds from a Bazel-assembled sdist (`//python/dist:source_wheel`), not from a git checkout; it compiles the bundled `upb` and `utf8_range` C sources into `google._upb._message` with no external runtime dependencies.",
+      "build_systems": [
+        "bazel",
+        "cmake",
+        "setuptools"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "Java",
+        "Rust",
+        "Ruby",
+        "PHP",
+        "C#",
+        "Objective-C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `https://pypi.org/pypi/protobuf/7.37.1/json` ships 8 files: `cp310-abi3` wheels for `manylinux2014_x86_64`, `manylinux2014_aarch64`, `manylinux2014_s390x`, `macosx_10_9_universal2`, `win32`, `win_amd64`, plus `py3-none-any` pure-Python wheel and `protobuf-7.37.1.tar.gz` sdist. No riscv64 binary wheel exists; PyPI `project_urls` links only `https://developers.google.com/protocol-buffers/`, not GitHub.",
+          "kind": "pypi",
+          "name": "protobuf",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/protobuf/"
+        },
+        {
+          "evidence": "Release `v37.1` (2026-12-18) and `toolchain/platforms.bzl` (`PROTOBUF_PLATFORMS`) publish prebuilt `protoc` zips only for `linux-aarch_64`, `linux-ppcle_64`, `linux-s390_64`, `linux-x86_32`, `linux-x86_64`, `osx-aarch_64`, `osx-x86_64`, `win32`, and `win64`; no `linux-riscv_64` asset exists.",
+          "kind": "github_release",
+          "name": "protocolbuffers/protobuf GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/protocolbuffers/protobuf/releases/tag/v37.1"
+        },
+        {
+          "evidence": "Confirmed in `#17798` and `sw-ecosystem` report: no `protoc-*-linux-riscv64.exe` artifact is published to Maven Central.",
+          "kind": "maven",
+          "name": "com.google.protobuf:protoc / protobuf-java",
+          "riscv64": "absent",
+          "url": "https://repo1.maven.org/maven2/com/google/protobuf/protoc/"
+        },
+        {
+          "evidence": "Debian sid and Ubuntu 24.04/26.04 ship `protobuf-compiler`, `libprotobuf-dev`, and `python3-protobuf` for `riscv64`, pinned to older 3.21.12 releases.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu protobuf-compiler and python3-protobuf",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/resolute/protobuf-compiler"
+        },
+        {
+          "evidence": "RISE index serves community-built `cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `protobuf` 7.35.1, 7.36.0, 7.36.1, and 7.36.2 built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python wheel index (protobuf)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/protobuf/"
+        }
+      ],
+      "riscv64_toolchain": "The Python `upb` C extension (`google._upb._message`) and vendored `utf8_range` are portable C that compile cleanly on `linux/riscv64` with standard GCC/Clang inside `quay.io/pypa/manylinux_2_39_riscv64` (as demonstrated by `riseproject-dev/python-wheels` building and passing the full `protobuftests` suite on `ubuntu-24.04-riscv`). On riscv64, `upb` fasttable (`UPB_FASTTABLE_SUPPORTED`), `PROTOBUF_MUSTTAIL`, and `utf8_range` SIMD fall back to portable scalar C/C++. For C++ CMake builds with GCC 11-12 on riscv64, sub-word atomics in Abseil require explicit `-latomic` linkage (`#14549`). Bazel publishes no official riscv64 release binary, and `protocolbuffers/protobuf` defines no riscv64 cross-compilation toolchain in `toolchain/BUILD.bazel` or `toolchain/platforms.bzl`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `protocolbuffers/protobuf` parked until Google adds a `manylinux_2_39_riscv64` sysroot to its private release container and approves riscv64 wheel publishing.",
+        "Continue building and publishing `protobuf` riscv64 wheels (including 7.37.1) downstream in `riseproject-dev/python-wheels`.",
+        "Escalate upstream riscv64 wheel and `protoc` release support through RISE Premier Member engagement with Google LLC."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Cross-compilation of `protoc` and Python wheels is defined across these six Bazel files (nearest precedent: `linux-s390_64` and `linux-aarch_64`), which reference `/opt/manylinux/2014/<arch>` sysroots inside Google's private `release-containers/linux/apple` image. None of these can be enabled for riscv64 from outside without Google first adding a `manylinux_2_39_riscv64` sysroot to that private image.",
+          "paths": [
+            "build_defs/platforms.bzl",
+            "toolchain/BUILD.bazel",
+            "toolchain/platforms.bzl",
+            "toolchain/toolchains.bazelrc",
+            "python/dist/dist.bzl",
+            "python/dist/BUILD.bazel"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`test_upb.yml` builds `//python/dist` in Google's private container and tests binary/source wheels on x64/arm64/Windows; `test_python.yml` tests `aarch64` via a private `emulation:8.7.0-aarch64` container. Forked PRs are blocked from modifying `.github/workflows/**` by `forked_pr_workflow_check.yml` and `test_runner.yml` cannot run on forks.",
+          "paths": [
+            ".github/workflows/test_upb.yml",
+            ".github/workflows/test_python.yml",
+            ".github/workflows/test_runner.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No workflow or script in this repository publishes Python wheels to PyPI or `protoc` binaries to GitHub Releases or Maven Central; publishing is performed by Google's internal release infrastructure outside this repository.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "Wheel metadata and `limited_api_platforms` (`manylinux2014_{x86_64,aarch64,s390x}`) live in `python/dist/BUILD.bazel`. `python/dist/setup.py` is already architecture-independent for sdist builds (used by `riseproject-dev/python-wheels` to build working riscv64 wheels).",
+          "paths": [
+            "python/dist/BUILD.bazel",
+            "python/dist/setup.py"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "No `PLATFORMS.md` or CPU support table exists in this repository; user-facing documentation lives in `protocolbuffers/protocolbuffers.github.io` (`CONTRIBUTING.md`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The `upb` C extension and `utf8_range` compile and pass tests on riscv64 via portable scalar fallbacks with no source changes required (`riseproject-dev/python-wheels`). C++ CMake builds on riscv64 with GCC 11-12 still lack automatic `-latomic` linkage in `CMakeLists.txt:235` (`#14549`), which is unrelated to Python wheel builds.",
+          "paths": [
+            "CMakeLists.txt"
+          ]
+        }
+      ],
+      "rationale": "We recommend parking this contribution because no bounded external pull request can add official `riscv64` Python wheels (or riscv64 CI) to `protocolbuffers/protobuf`.\n\n1. **Private release container and internal publishing:** PyPI `protobuf` 7.37.1 wheels (`cp310-abi3` for `manylinux2014_{x86_64,aarch64,s390x}`, macOS, and Windows) are not published by any GitHub Actions workflow in this repository. They are cross-compiled by Bazel (`//python/dist`, `python/dist/BUILD.bazel`, `python/dist/dist.bzl`, `toolchain/BUILD.bazel`) using `/opt/manylinux/2014/<arch>` sysroots inside Google's private container `us-docker.pkg.dev/protobuf-build/release-containers/linux/apple:9.0.0-...` (requiring `secrets.GAR_SERVICE_ACCOUNT`, see `.github/workflows/test_upb.yml`), and published by an internal Google release process. No `manylinux2014` sysroot exists for `riscv64` (manylinux added riscv64 at `manylinux_2_39_riscv64`), and adding `linux-riscv_64` to `python/dist/BUILD.bazel` (`limited_api_platforms`) without Google first adding a `manylinux_2_39_riscv64` sysroot to its private container would immediately break `build_wheels` in `test_upb.yml`.\n2. **Workflow edits banned from forks and CI cannot run on forks:** `.github/workflows/forked_pr_workflow_check.yml` explicitly fails any PR from a forked repository that touches `.github/workflows/**`, and `.github/workflows/test_runner.yml` restricts all jobs to `github.repository_owner == 'protocolbuffers'` with Google Artifact Registry secrets. Thus neither a native `ubuntu-24.04-riscv` job nor a QEMU riscv64 job can be added or tested via an external PR.\n3. **Explicit, recent maintainer refusal for external wheel-platform PRs:** Beyond the 2024-2025 riscv64 declines (`#12244`, `#12266`, `#17798`, `#23206`), `@esrauchg` stated on `#22990` (August 2025) that expanding the binary wheel matrix cannot be externalized, and `@zhangskz` confirmed on `#28768` (August 2026) that external workflow PRs and `cibuildwheel` are rejected, all wheels must use Bazel `//python/dist`, and unsupported wheel platforms will not be accepted without Google staffing.\n4. **Why not `close`:** PyPI 7.37.1 does not ship a `riscv64` binary wheel (it ships compiled wheels for `x86_64`/`aarch64`/`s390x` plus a slow pure-Python `py3-none-any` fallback), and PyPI metadata does not link back to `protocolbuffers/protobuf`.\n\n**Options if an authorized human wants to revisit later:**\n- Engage Google LLC through RISE Premier Member channels to request adding a `manylinux_2_39_riscv64` sysroot to Google's private `release-containers/linux/apple` image and enabling `linux-riscv_64` in `//python/dist`.\n- Continue publishing `cp311-abi3` `manylinux_2_39_riscv64` wheels downstream via `riseproject-dev/python-wheels` (currently up to 7.36.2, ready to bump to 7.37.1).\n- Optionally pursue a separate, non-wheel C++ source fix for CMake `-latomic` linkage on riscv64 (`#14549`, `CMakeLists.txt`), which falls under `@googleberg`'s standing offer on `#23206` to review small changes on `main` without CI/release commitments.",
+      "required_changes": [
+        "Google-side: add a `manylinux_2_39_riscv64` sysroot to the private `us-docker.pkg.dev/protobuf-build/release-containers/linux/apple` image and update Google's internal PyPI/GitHub/Maven release pipeline.",
+        "Upstream repository (only after Google-side image support exists): add `linux-riscv_64` to `build_defs/platforms.bzl`, `toolchain/BUILD.bazel`, `toolchain/platforms.bzl`, `toolchain/toolchains.bazelrc`, `python/dist/dist.bzl`, and `python/dist/BUILD.bazel`."
+      ],
+      "why": [
+        "Official Python wheels are cross-compiled inside Google's private `us-docker.pkg.dev/protobuf-build/release-containers/linux/apple` image and published internally, so no external PR can add riscv64 wheels.",
+        "`.github/workflows/forked_pr_workflow_check.yml` blocks forked PRs from modifying workflows, and `test_runner.yml` cannot run on a fork (`github.repository_owner == 'protocolbuffers'`).",
+        "Maintainers repeatedly declined external PRs for new binary wheel platforms (`#12244`, `#12266`, `#17798`, `#22990`, `#28768`) and rejected `cibuildwheel` in favor of Bazel `//python/dist`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the project's official news feed (`protobuf.dev/news/`) and searched the web for external blog posts and announcements about Protocol Buffers on riscv64."
+        },
+        "findings": "Protocol Buffers uses `protobuf.dev/news/` rather than a separate engineering blog; no official post mentions riscv64. External RISC-V community sites corroborate that no official riscv64 binaries exist.",
+        "queries": [
+          "pi-web-access fetch_content https://protobuf.dev/news/",
+          "pi-web-access web_search \"protocol buffers\" OR \"protobuf\" \"riscv64\" blog OR announcement"
+        ],
+        "sources": [
+          {
+            "finding": "Official Protobuf news feed has no blog posts or announcements regarding RISC-V support.",
+            "url": "https://protobuf.dev/news/"
+          },
+          {
+            "finding": "Community packaging site confirms no official riscv64 binary exists for `protoc` and publishes third-party natively built tarballs (e.g., protobuf 26.1).",
+            "url": "https://cloud-v-10xe.github.io/RISC-V-software/protobuf/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in `.github/workflows/`, `.github/workflows/README.md`, `protocolbuffers/protobuf-ci`, and recent `test_runner.yml` runs on `main` (including passing run 51132699787 on `c42023b844e3dc6439408857cc1bbefd25d9eb63`)."
+        },
+        "findings": "All upstream CI runs through Google's private `us-docker.pkg.dev/protobuf-build/` container registry and `protocolbuffers/protobuf-ci` actions with `secrets.GAR_SERVICE_ACCOUNT`. No workflow builds or publishes PyPI wheels externally; `test_upb.yml` cross-compiles `//python/dist` only for testing inside the private `release-containers/linux/apple` image, and `test_runner.yml` + `forked_pr_workflow_check.yml` prevent forks from running CI or submitting workflow changes.",
+        "queries": [
+          "Inspect all 28 files under fork/.github/workflows/ including README.md, test_runner.yml, test_python.yml, test_upb.yml, forked_pr_workflow_check.yml",
+          "github-authenticated actions_list list_workflow_runs test_runner.yml branch:main",
+          "github-authenticated get_file_contents protocolbuffers/protobuf-ci README.md and root directory"
+        ],
+        "sources": [
+          {
+            "finding": "`build_wheels` runs `bazel build --config=cross_config --symlink_prefix=/ -c dbg //python/dist //python/dist:test_wheel //python/dist:source_wheel` inside private image `us-docker.pkg.dev/protobuf-build/release-containers/linux/apple:9.0.0-9fc33a0c378b5affd3c85d3f5ae4f330993048f7` using `secrets.GAR_SERVICE_ACCOUNT`, and only on non-`pull_request_target` events.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/test_upb.yml"
+          },
+          {
+            "finding": "Tests Pure and C++ Python 3.11-3.14 on `ubuntu-24.04` using private `us-docker.pkg.dev/protobuf-build/containers/test/linux/python` images and an `aarch64` emulation image (`emulation:8.7.0-aarch64-...`); no riscv64 row or image exists.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/test_python.yml"
+          },
+          {
+            "finding": "Top-level orchestrator guards all jobs with `github.repository_owner == 'protocolbuffers'` and requires the `:a: safe for tests` label on forked `pull_request_target` runs; CI cannot run on a contributor fork.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/test_runner.yml"
+          },
+          {
+            "finding": "Explicitly fails any PR from a forked repository that modifies `.github/workflows/**`.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/forked_pr_workflow_check.yml"
+          },
+          {
+            "finding": "Scheduled `test_runner.yml` run on base SHA `c42023b844e3dc6439408857cc1bbefd25d9eb63` passed all 14 called test workflows.",
+            "url": "https://github.com/protocolbuffers/protobuf/actions/runs/51132699787"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contributing, Python packaging, CI architecture, ownership, and support-policy documents in the repository and on `protobuf.dev`."
+        },
+        "findings": "Documentation confirms Google-internal-first governance, mandatory Google CLA, Bazel-based Python wheel generation (`//python/dist`), and an explicit ban on forked PRs modifying `.github/workflows/`. No `PLATFORMS.md` or CPU support matrix exists in the repository.",
+        "highlights": [
+          "Google CLA (individual or corporate) is mandatory for all external PRs (`CONTRIBUTING.md`).",
+          "`.github/workflows/README.md` explicitly bans forked PRs from modifying `.github/workflows/`.",
+          "`python/README.md` confirms `setup.py` cannot build from a git checkout and requires a Bazel-built sdist (`//python/dist:source_wheel`)."
+        ],
+        "queries": [
+          "Read fork/CONTRIBUTING.md, fork/python/README.md, fork/.github/workflows/README.md, fork/.github/CODEOWNERS",
+          "Check fork/docs/ and fork/README.md for platform support policy",
+          "pi-web-access fetch_content https://protobuf.dev/support/version-support/"
+        ],
+        "sources": [
+          {
+            "finding": "Requires Google CLA (individual or corporate), Google Coding Style, small narrowly focused PRs to `main`, and notes Google-internal-first development (`google3`).",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents the `pull_request_target` protected-resources design and explicitly states that PRs from forked repositories are banned from touching `.github/workflows/`.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/.github/workflows/README.md"
+          },
+          {
+            "finding": "Documents that `setup.py` only builds from a Bazel-assembled source package (`bazel build //python/dist:source_wheel`), and describes the `upb`, `cpp`, and pure-`python` backends.",
+            "url": "https://github.com/protocolbuffers/protobuf/blob/main/python/README.md"
+          },
+          {
+            "finding": "Defines quarterly release cadence and per-language version support windows (Python 7.37.x active, 6.33.x maintenance), with no CPU architecture tier policy.",
+            "url": "https://protobuf.dev/support/version-support/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Located and read the full 60 KB `project-reports/protocol-buffers.md` report at commit `8e3304af8a1768953f26a857eab393e31de86327` (2026-10-02) and cross-checked its claims against current upstream `v37.1` / `main` (`c42023b844e3dc6439408857cc1bbefd25d9eb63`)."
+        },
+        "findings": "The `sw-ecosystem` report (`project-reports/protocol-buffers.md`, dated 2026-10-01, last updated 2026-10-02) is closely corroborated by current upstream evidence. Updates since that report: upstream released `v37.1` / PyPI `7.37.1` (still without riscv64), `riseproject-dev/python-wheels` now publishes `cp311-abi3` riscv64 wheels up to 7.36.2 on `pypi.riseproject.dev` (superseding the older GitLab 7.35.1 note), and `@zhangskz`'s August 2026 review on `#28768` provides direct confirmation that external CI/cibuildwheel PRs for new wheel architectures are rejected.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/protocol-buffers.md",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem path:project-reports/protocol-buffers.md",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Rates Protocol Buffers readiness orange: functional on riscv64 via portable scalar fallbacks, zero riscv64 CI or official prebuilts, unmerged CMake `-latomic` fix (`#14549`), and consistent upstream declines on staffing grounds.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/8e3304af8a1768953f26a857eab393e31de86327/project-reports/protocol-buffers.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the official `protobuf@googlegroups.com` Google Group (`groups.google.com/g/protobuf`), linked from `protobuf.dev/news/` and `python/dist/BUILD.bazel`, for RISC-V and riscv64 discussions."
+        },
+        "findings": "Searching the official `protobuf@googlegroups.com` mailing list returned no RISC-V or riscv64 support proposals, roadmap announcements, or maintainer decisions.",
+        "queries": [
+          "pi-web-access web_search site:groups.google.com/g/protobuf riscv OR riscv64 OR \"RISC-V\""
+        ],
+        "sources": [
+          {
+            "finding": "Google Group archives show historical ARM/aarch64 cross-compilation threads (e.g., Bazel `py_proto_library` cross-compilation) and no RISC-V/riscv64 platform-support threads or decisions.",
+            "url": "https://groups.google.com/g/protobuf/c/fS0De56ETW8"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all maintainer reviews, inline review threads, and closure decisions across every RISC-V PR/issue and the 2025-2026 Windows ARM64 Python wheel PR/issue (`#22990`, `#28768`)."
+        },
+        "findings": "Maintainer reviews across 2024-2026 establish a clear, consistent policy: Google staff will not accept external PRs that modify `.github/workflows/`, will not accept `cibuildwheel`-based wheel builds, and will not add new binary wheel architectures to the official release matrix without internal Google staffing and demand. Only small, low-maintenance source/build fixes on `main` without CI or release commitments are open to review.",
+        "highlights": [
+          "`@zhangskz` (`#28768`, Aug 2026) rejected external `.github/workflows/` PRs and `cibuildwheel`, requiring Bazel `//python/dist` and internal staffing for any new binary wheel platform.",
+          "`@esrauchg` (`#22990`, Aug 2025) stated that adding new Python binary wheel architectures cannot be externalized and pointed users to the pure-Python wheel.",
+          "`@googleberg` (`#17798`, `#23206`) confirmed RISC-V is not on the roadmap and will not be tested or released, though small non-release changes on `main` may be reviewed."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews + get_review_comments #12244 #23206 #28768",
+          "github-authenticated issue_read get_comments #12244 #12266 #14549 #17798 #22990 #23206"
+        ],
+        "sources": [
+          {
+            "finding": "`@zhangskz` (2026-08-14): 'Unfortunately we generally can't accept PR's changing our CI workflows anyways without landing these in a separate PR on our side.'",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786384093"
+          },
+          {
+            "finding": "`@zhangskz` (2026-08-14): rejects `cibuildwheel` in favor of Bazel `python/dist/BUILD.bazel`, notes unsupported platforms are unlikely to be accepted as external contributions, and points users to the pure-Python wheel.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/28768#discussion_r3786562015"
+          },
+          {
+            "finding": "`@esrauchg` (2025-08-05): explains expanding the binary wheel matrix cannot be externalized because ongoing release/CI maintenance falls on the Google team, and points Python users to the pure-Python release.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/22990#issuecomment-3156010015"
+          },
+          {
+            "finding": "`@googleberg` (2025-08-27): 'RISC-V isn't on our roadmap... As an unsupported platform, we wouldn't be testing RISC-V or guaranteeing that it stays unbroken. But if the changes to support aren't too extensive... we'll review and allow your changes.'",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/23206#issuecomment-3229685910"
+          },
+          {
+            "finding": "`@zhangskz` (2024-03-05): declined riscv64 PR because it requires updating Google's internal release process and images, which the team could not staff.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/12244#issuecomment-1979623329"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 14 repositories in `org:protocolbuffers`, checked GitHub release `v37.1`, inspected the complete PyPI 7.37.1 JSON metadata and file list, and inspected the RISE PyPI simple index for `protobuf`."
+        },
+        "findings": "No separate public release repository exists for `protobuf` Python wheels. PyPI `protobuf` 7.37.1 ships compiled wheels for `x86_64`, `aarch64`, and `s390x` Linux plus a pure-Python `py3-none-any` wheel and sdist, with no `riscv64` wheel. Publishing occurs via Google's internal release infrastructure.",
+        "queries": [
+          "github-authenticated search_repositories org:protocolbuffers",
+          "github-authenticated get_release_by_tag protocolbuffers/protobuf v37.1",
+          "pi-web-access fetch_content https://pypi.org/pypi/protobuf/7.37.1/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/protobuf/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release 7.37.1 publishes 8 files: `protobuf-7.37.1-cp310-abi3-manylinux2014_{x86_64,aarch64,s390x}.whl`, `macosx_10_9_universal2`, `win32`, `win_amd64`, `protobuf-7.37.1-py3-none-any.whl`, and `protobuf-7.37.1.tar.gz`. `requires_dist` is null, `requires_python` is `>=3.10`, and `project_urls` does not link GitHub.",
+            "url": "https://pypi.org/pypi/protobuf/7.37.1/json"
+          },
+          {
+            "finding": "Publishes `cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for 7.35.1, 7.36.0, 7.36.1, and 7.36.2.",
+            "url": "https://pypi.riseproject.dev/simple/protobuf/"
+          },
+          {
+            "finding": "Official GitHub release `v37.1` published 2026-12-18 by `@mkruskal-google`; no riscv64 `protoc` binary is published (platform list governed by `toolchain/platforms.bzl`).",
+            "url": "https://github.com/protocolbuffers/protobuf/releases/tag/v37.1"
+          },
+          {
+            "finding": "Only auxiliary CI repository in `org:protocolbuffers`; provides reusable actions (`bazel-docker`, `cross-compile-protoc`) and has no public wheel release workflow.",
+            "url": "https://github.com/protocolbuffers/protobuf-ci"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, verified zero comments on riseproject-dev/porting-agent#647, inspected all 4 items in history.json (generation 0, revision 0), and read the full downstream wheel recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#647` has no additional comments beyond the initial description by `@luhenry`. It explicitly directs planning to determine whether any part of `protocolbuffers/protobuf`'s internal Google release process can be modified externally before scoping work. The downstream recipe in `riseproject-dev/python-wheels` confirms that the `upb` C extension compiles and passes the full `protobuftests` suite on `linux/riscv64` when built from the Bazel-generated sdist inside `quay.io/pypa/manylinux_2_39_riscv64`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#647",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-protobuf.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue by `@luhenry` (authority) requests investigating whether any part of Google's internal Bazel-based Python wheel release process (`python/dist/dist.bzl`, `toolchain/BUILD.bazel`) can be changed from outside before scoping anything.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/647"
+          },
+          {
+            "finding": "Downstream recipe builds `//python/dist:source_wheel` and `//python/dist:test_wheel` with Bazel 8.7.0 on `ubuntu-latest` x86_64, then builds and tests `cp311-abi3` `manylinux_2_39_riscv64` wheels with `cibuildwheel` on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-protobuf.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the full issue corpus for riscv64 (15 results, incomplete_results: false), listed the 100 most recently updated open issues (0 open riscv64 issues), and read every riscv64 issue thread plus the Windows ARM64 wheel policy issue `#22990` in full."
+        },
+        "findings": "All five upstream RISC-V issues (`#4425`, `#12266`, `#13114`, `#14549`, `#17798`) are closed without landing riscv64 release or CI support, and no open riscv64 issue exists. The most recent architectural policy statements (`#17798`, `#22990`) consistently hold that expanding the official binary release matrix is gated on Google staffing and demand rather than external PRs.",
+        "queries": [
+          "github-authenticated search_issues repo:protocolbuffers/protobuf query:riscv64",
+          "github-authenticated list_issues repo:protocolbuffers/protobuf state:OPEN orderBy:UPDATED_AT perPage:100",
+          "github-authenticated issue_read get+get_comments #4425 #12266 #13114 #14549 #17798 #22990"
+        ],
+        "sources": [
+          {
+            "finding": "Main riscv64 tracking issue closed 2024-03-05 by `@zhangskz` citing internal release-process and image staffing plus lack of manylinux support at the time; `@nickolaev` asked on 2026-05-18 to reconsider after `pypa/manylinux#1743`, with no maintainer response.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/12266"
+          },
+          {
+            "finding": "Request for Maven Central riscv64 `protoc` prebuilts closed 2024-09-09 by `@googleberg`, stating riscv64 is unsupported and the team will not expand the release process unless demand changes.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/17798"
+          },
+          {
+            "finding": "CMake riscv64 build failure (`undefined reference to __atomic_exchange_1` from Abseil) closed 2023-11-02 by `@hlopko`; community `-latomic` patch for `CMakeLists.txt` posted by `@apcameron` was never merged.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/14549"
+          },
+          {
+            "finding": "Question about cross-compiling `libprotobuf` for RISC-V; `@fowles` agreed adding a toolchain to `toolchain/BUILD.bazel` was reasonable, but the issue went inactive and was auto-closed.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/13114"
+          },
+          {
+            "finding": "2018 cross-compilation issue on v3.5.1 regarding legacy atomic stubs; closed by `@acozzette` without riscv64 support.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/4425"
+          },
+          {
+            "finding": "Windows ARM64 Python wheel request closed 2025-08-05 by `@esrauchg`, explaining that adding binary wheel architectures cannot be accepted as an external contribution due to ongoing CI/release burden, and pointing users to the pure-Python wheel.",
+            "url": "https://github.com/protocolbuffers/protobuf/issues/22990"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs across four queries (incomplete_results: false for all riscv queries) and read the full conversation and review threads of `#12244`, `#23205`, `#23206`, `#28600`, and `#28768`."
+        },
+        "findings": "No RISC-V PR has ever been merged into `protocolbuffers/protobuf`. Recent external PRs attempting to add new Python wheel platforms (`#28600`, `#28768`) demonstrate the exact operational barriers: external PRs cannot modify `.github/workflows/`, `cibuildwheel` is rejected in favor of Bazel `//python/dist`, and adding a new binary wheel architecture is declined without upstream staffing.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:protocolbuffers/protobuf query:riscv",
+          "github-authenticated search_pull_requests repo:protocolbuffers/protobuf query:riscv64",
+          "github-authenticated search_pull_requests repo:protocolbuffers/protobuf query:rv64 OR \"RISC-V\"",
+          "github-authenticated search_pull_requests repo:protocolbuffers/protobuf query:s390x OR manylinux OR aarch64 wheel",
+          "github-authenticated pull_request_read + issue_read #12244 #23205 #23206 #28600 #28768"
+        ],
+        "sources": [
+          {
+            "finding": "Draft PR `feat: support riscv64` by `@ernado` closed 2024-03-05 by `@zhangskz` due to internal release process/image staffing; `@luhenry` commented 2025-10-30 noting `pypa/manylinux#1743` landed, with no reply.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/12244"
+          },
+          {
+            "finding": "PR for building `protoc` on RISC-V by `@zhanchangbao-sanechips` closed same day (2025-08-21) after Google CLA check without maintainer review.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/23205"
+          },
+          {
+            "finding": "Refiled PR targeting `3.20.x` closed 2025-08-25 by `@googleberg` (no external PRs to release branches); on 2025-08-27 `@googleberg` noted RISC-V is not on the roadmap and would not be tested, though small source/build changes on `main` would be reviewed.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/23206"
+          },
+          {
+            "finding": "Microsoft PR adding GitHub Actions CI for Windows ARM64 Python wheels (`cibuildwheel`); `@zhangskz` reviewed on 2026-08-14 rejecting external `.github/workflows/` edits, rejecting `cibuildwheel` (all wheels must use Bazel `//python/dist`), and reiterating that unsupported wheel platforms are unlikely to be accepted.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/28768"
+          },
+          {
+            "finding": "External PR attempting to add `win_arm64` Python wheel via cross-compile from Linux; failed Google CLA and was auto-closed for inactivity in November 2026.",
+            "url": "https://github.com/protocolbuffers/protobuf/pull/28600"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `protobuf.dev` for RISC-V and supported-platform pages and read both `protobuf.dev/support/version-support/` and `protobuf.dev/news/` directly."
+        },
+        "findings": "The official website `protobuf.dev` contains no RISC-V documentation, support tier entry, or roadmap announcement.",
+        "queries": [
+          "pi-web-access web_search site:protobuf.dev riscv OR riscv64 OR \"RISC-V\" OR \"supported platforms\"",
+          "pi-web-access fetch_content https://protobuf.dev/support/version-support/",
+          "pi-web-access fetch_content https://protobuf.dev/news/"
+        ],
+        "sources": [
+          {
+            "finding": "Lists active release versions (`protoc` 37.x, Python 7.37.x) and quarterly release cadence; contains no mention of riscv64 or CPU architectures.",
+            "url": "https://protobuf.dev/support/version-support/"
+          },
+          {
+            "finding": "Chronological announcements through October 2026 (including prebuilt `protoc` for Bazel on 2026-01-16); zero announcements mention riscv64 or adding new Linux CPU architectures.",
+            "url": "https://protobuf.dev/news/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Protocol Buffers (`protocolbuffers/protobuf`) is a Google-governed monorepo implementing `protoc`, the C++ runtime (`libprotobuf`), the C `upb` runtime, and language bindings including the `protobuf` Python package on PyPI (latest release 7.37.1, corresponding to tag `v37.1`). Today PyPI publishes compiled `cp310-abi3` wheels for Linux `x86_64`, `aarch64`, and `s390x` (`manylinux2014_*`), macOS `universal2`, and Windows `win32`/`win_amd64`, plus a pure-Python `py3-none-any` wheel and an sdist (`protobuf-7.37.1.tar.gz`), with no `riscv64` binary wheel.\n\nDirect inspection of the repository, CI workflows, and maintainer reviews establishes that no part of the official Python wheel release pipeline can be changed from outside:\n\n- Python wheels are cross-compiled with Bazel (`//python/dist`, `python/dist/BUILD.bazel`, `python/dist/dist.bzl`, `toolchain/BUILD.bazel`) inside a private Google Artifact Registry container (`us-docker.pkg.dev/protobuf-build/release-containers/linux/apple:9.0.0-...`, authenticated with `secrets.GAR_SERVICE_ACCOUNT`) that bundles `/opt/manylinux/2014/<arch>` sysroots. No `manylinux2014` sysroot exists for `riscv64` (manylinux added riscv64 only at `manylinux_2_39_riscv64`), and external contributors cannot update that private image or Google's internal PyPI/GitHub/Maven publishing pipeline.\n- All GitHub Actions CI jobs in `.github/workflows/test_runner.yml` are gated to `github.repository_owner == 'protocolbuffers'`, require `secrets.GAR_SERVICE_ACCOUNT`, and `.github/workflows/forked_pr_workflow_check.yml` explicitly fails any forked PR that touches `.github/workflows/**`.\n- Maintainers have consistently declined external contributions for new binary wheel platforms: `@zhangskz` closed `#12244` and `#12266` (March 2024), `@googleberg` declined riscv64 releases in `#17798` (September 2024) and stated riscv64 is not on the roadmap in `#23206` (August 2025), `@esrauchg` stated on `#22990` (August 2025) that adding a new binary wheel architecture cannot be externalized, and `@zhangskz` rejected `cibuildwheel`, external CI edits, and new wheel architectures on `#28768` (August 2026).\n\nBecause no bounded external patch can advance official riscv64 Python wheels or CI coverage, this contribution is parked.",
+    "tracking_issue_description_digest": "be9efa28b557b66a80ad3cd1c4929116937b06b9b72783a5efdfc7d2011a38fc"
+  },
+  "digests": {
+    "artifact": "sha256:63f474c8a6f84141817150dd1da34ceaeba08f4ba6e7ecb3fbeae022d53d1bbb"
+  },
+  "evidence_id": "plan-protocolbuffers--protobuf--647-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parking protocolbuffers/protobuf: official Python wheels (PyPI protobuf 7.37.1) are cross-compiled with Bazel inside Google's private us-docker.pkg.dev/protobuf-build/release-containers/linux/apple container (which holds /opt/manylinux/2014/<arch> sysroots) and published by an internal Google release process. Forked PRs are explicitly blocked from modifying .github/workflows/** (forked_pr_workflow_check.yml), CI cannot run on forks (test_runner.yml requires protocolbuffers ownership and GAR_SERVICE_ACCOUNT), and maintainers have consistently declined external PRs for new binary wheel platforms (#12244, #12266, #17798, #22990, #28768) and rejected cibuildwheel in favor of Bazel //python/dist."
+}

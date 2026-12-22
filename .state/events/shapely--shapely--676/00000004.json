@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "from_state": "planning.agent_running",
+    "pipeline_failure": {
+      "free_count": null,
+      "job": "agent",
+      "release": "changed",
+      "run_id": "51141820613",
+      "step": "Execute Pi CLI: the model provider answered no request",
+      "version": "8f97b8c8e6814b14ea40bcaa51667dc44b5ce1ab0d32278612ea3e63e21b5df2"
+    },
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "planning.agent_running",
+    "verb": "reallocate_after_pipeline_failure",
+    "work": "shapely--shapely/676@g0.r0:planning",
+    "worker_run": "51141820613"
+  },
+  "from": {
+    "revision": 0
+  },
+  "kind": "reallocate_after_pipeline_failure",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "revision": 1
+  }
+}

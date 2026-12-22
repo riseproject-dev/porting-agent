@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "psycopg--psycopg2/681@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/psycopg/psycopg2\n\n### Packages\n\npsycopg2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 56 (psycopg2 2.9.13). By design, `psycopg2` publishes no Linux wheels; the binary wheel is `psycopg2-binary`.\n\n- `psycopg2-binary` 2.9.13 already ships riscv64 manylinux and musllinux wheels, added by `psycopg/psycopg2#1813` (merged; `@dvarrazzo`: \"riscv64 packages released\"). `CIBW_ARCHS_LINUX` in `.github/workflows/packages.yml` lists riscv64.\n- Confirm there is nothing left to do for `psycopg2` itself before choosing anything other than park.\n",
-      "description_digest": "7c666370475630449c409f2ab7f6dfd6c4fcf57da633086d9f46edd12c9d73b6",
-      "id": 7192974933,
-      "number": 681,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/681"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "`psycopg2` publishes no Linux wheels for any architecture by design; `psycopg2-binary` 2.9.13 already publishes all 12 `riscv64` Linux wheels (`cp310`-`cp315`, manylinux and musllinux).",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17585395117
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "psycopg--psycopg2",
@@ -103,7 +87,7 @@
     "number": 681,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/681"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7d0375492ec3707b82b89f632c9654b400466d86",

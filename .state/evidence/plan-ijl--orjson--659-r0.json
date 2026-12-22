@@ -1,0 +1,691 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "ijl--orjson/659",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "version": "master"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "./.github/actions/manylinux"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/artifact.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "xcode-27"
+            },
+            {
+              "custom": true,
+              "label": "windows-2025-vs2026"
+            },
+            {
+              "custom": true,
+              "label": "windows-11-vs2026-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "rustup-init",
+            "dtolnay/rust-toolchain@master",
+            "uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/lint.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "rustup"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/unusual.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "rustup"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "3.13.0",
+          "frozendict",
+          "build update",
+          "MSRV 1.95, remove compiler feature detection",
+          "aarch64-pc-windows-msvc CI",
+          "manylinux aarch64 native, more 3.13 cross artifact jobs"
+        ],
+        "observations": "Commits are short, terse summaries written almost exclusively by `@ijl` (119 of 120 commits), often naming only the version (`3.13.0`), component (`writer::uuid`, `ffi::numpy`), or maintenance action (`build update`). Conventional prefixes are not required (only 6 of 120 had a colon), capitalization is mixed (49 upper, 43 lower, 28 version digits), titles never end with a period, bodies are rare (3 of 120), and `Signed-off-by:` trailers are never used.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 60,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "7f212b857d..bd00937c5c (2024-06-10 to 2026-10-07, non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits (`7f212b857d..bd00937c5c`, 2024-06-10 to 2026-10-07): median title length 20 chars, p90 51 chars, max 59 chars; no required prefix; 0 trailing periods; 3 commits with bodies; 0 `Signed-off-by` trailers.",
+            "url": "https://github.com/ijl/orjson/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 59,
+          "median": 20,
+          "p90": 51
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Upstream does not accept external pull requests or issues on GitHub or Codeberg (`README.md`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING` or `DEVELOPMENT` document exists; `README.md` explicitly states 'There is no open issue tracker or pull requests due to signal-to-noise ratio'.",
+            "url": "https://github.com/ijl/orjson/blob/master/README.md"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "ijl/.github repository"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `actions/` and `workflows/`; no pull request template exists in root, `.github/`, `docs/`, or an `ijl/.github` repository (`404 Not Found`).",
+            "url": "https://github.com/ijl/orjson/tree/master/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [],
+        "paths": [],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "github.com/ijl/orjson/pulls",
+          "codeberg.org/ijl/orjson/pulls"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in the repository, and pull requests are disabled on both GitHub and Codeberg so no PR review history is available.",
+            "url": "https://github.com/ijl/orjson/tree/master/.github"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ijl--orjson/659",
+    "dependency_graph": {
+      "assessment": "`orjson` 3.13.0 has zero Python runtime dependencies in `project-graph` and 224 direct reverse dependents.\n\n- **Runtime dependencies**: `project-graph` records zero `directlyDependsOn` edges for `orjson` and `orjson/3.13.0`, matching `pyproject.toml` (no `dependencies` field) and `README.md` (\"no runtime dependencies other than libc\").\n- **Build dependencies** (not modeled as Python runtime edges in `project-graph`): `pyproject.toml` requires `maturin>=1,<2` (which ships `maturin-1.17.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI); `Cargo.toml` depends on pure-Rust crates (`associative-cache`, `bytecount`, `itoap`, `jiff-core`, `once_cell`, `pyo3-ffi`, `simdutf8`, `unwinding`, `xxhash-rust`, `zmij`) plus `cc` and `pyo3-build-config` and vendored `include/yyjson/yyjson.c`; CI also installs `auditwheel` (`py3-none-any` on public PyPI).\n- **Test dependencies**: `test/requirements.txt` gates `numpy`, `pendulum`, and `psutil` to `x86_64` (and `aarch64` for `numpy`), leaving only pure-Python packages (`faker`, `pytest`, `python-dateutil`, `pytz`) on `riscv64`; `integration/requirements.txt` (`flask`, `gunicorn`, `httpx`) is also pure Python. No RISE extra index (`PIP_EXTRA_INDEX_URL`) would be needed to build or test `orjson` on `riscv64`.\n- **Reverse dependents**: 224 packages in `project-graph` directly depend on `orjson` (including `apache-beam`, `dash`, `shiny`, `skypilot`, `confluent-kafka`, `megatron-core`, `discord-py`), making downstream availability via the RISE index important even while upstreaming is parked.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/orjson",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?depName WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/orjson/3.13.0> core:directlyDependsOn ?dep .\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/orjson> core:directlyDependsOn ?dep .\n  }\n  OPTIONAL { ?dep <http://www.w3.org/2000/01/rdf-schema#label> ?depName }\n} LIMIT 100",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/orjson> .\n}",
+        "reverse_dependencies_sample": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rev WHERE {\n  ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/orjson> .\n} ORDER BY ?rev LIMIT 25"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "produced_binaries_3_13_0_count": 58,
+        "produced_binaries_3_13_0_has_riscv64": false,
+        "reverse_dependencies_count": 224,
+        "reverse_dependencies_sample": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/adguardhome/1.0.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/agent-framework-lab/1.0.0b261022",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ai-mock/0.3.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ai-parrot-visualizations/3.1.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ai-parrot/3.1.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aider-chat/0.86.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aigie/0.12.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aioauth-fastapi/0.1.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohasupervisor/0.11.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohomekit/4.0.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohomematic/2026.12.11",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aioprometheus/23.12.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiounifi/105",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/aiperf/0.15.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/airbyte/0.71.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/anki-release/26.5",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/anki/26.11",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/apache-beam/2.78.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/apischema/0.19.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/argdantic/1.3.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/arize-phoenix/23.2.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/asknews/0.17.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/async-retriever/0.19.3",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/asyncdb/2.16.5",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/autogluon-timeseries/1.6.4"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`orjson` is a Rust/C Python JSON library built with `maturin` and published on PyPI (`3.13.0`, 58 wheels, no `riscv64` wheels).",
+      "RISE already publishes `orjson` `3.13.0` `manylinux_2_39_riscv64` wheels (`cp312`-`cp314`) on `pypi.riseproject.dev` without patches.",
+      "Both `github.com/ijl/orjson` and `codeberg.org/ijl/orjson` have issues and pull requests disabled by sole maintainer `@ijl`.",
+      "Decision: `park`, because no upstream contribution channel exists to submit or review a riscv64 pull request.",
+      "Next: continue serving riscv64 wheels via `riseproject-dev/python-wheels` and revisit only if upstream opens a contribution channel."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "ijl (`@ijl`)",
+        "role": "Sole author, maintainer, and PyPI release owner of `ijl/orjson` (`ijl@mailbox.org`, authored 119 of the last 120 commits on `master`).",
+        "sources": [
+          "https://github.com/ijl/orjson/blob/master/Cargo.toml",
+          "https://github.com/ijl/orjson/blob/master/README.md",
+          "https://github.com/ijl/orjson/releases/tag/3.13.0"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Builds use `maturin` (`requires = [\"maturin>=1,<2\"]` in `pyproject.toml`) with Cargo (`edition = \"2024\"`, `rust-version = \"1.95\"` in `Cargo.toml`) and a C compiler invoked by `build.rs` via `cc` to compile vendored `include/yyjson/yyjson.c`.\n\n- **Linux manylinux (x86_64, aarch64)**: `.github/workflows/artifact.yaml` (`manylinux_fedora`) runs inside `fedora:rawhide` on native `ubuntu-26.04` / `ubuntu-26.04-arm` runners, calling `.github/actions/manylinux/action.yaml` and `script/install-fedora` (`rustup-init`, `uv venv`, `maturin build --release --strip`), then runs `pytest -vv test` (`PYTHONMALLOC=debug`) and `./integration/run thread|http|init`.\n- **Linux manylinux (i686, armv7) and musllinux (x86_64, aarch64)**: `.github/workflows/artifact.yaml` (`manylinux_pypa`, `musllinux`) runs `podman run` with `quay.io/pypa/manylinux_*` or `quay.io/pypa/musllinux_1_2_*` images executing `ci/manylinux.sh` (`rustup`, `maturin build`, `auditwheel repair`, and `pytest -vv test` for non-`manylinux_2_39` tags).\n- **Sdist and release verification**: `sdist` vendors crates with `cargo vendor include/cargo --versioned-dirs` and tests offline install; `pypi` downloads `orjson_*` artifacts, validates the exact expected wheel set with `./script/check-pypi dist`, and publishes on tag pushes via `pypa/gh-action-pypi-publish@release/v1`.\n- **Lint and MSRV**: `.github/workflows/lint.yaml` runs `cargo fmt` and `./script/lint`; `.github/workflows/unusual.yaml` tests stable Rust `1.95` on Python `3.10` and `3.15`.",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 3.13.0 (2026-10-07) publishes 58 binary wheels (manylinux x86_64/aarch64/i686/armv7l, musllinux x86_64/aarch64, macOS universal2/arm64, Windows amd64/arm64 for CPython 3.10-3.15) plus 1 sdist, with no riscv64 wheels.",
+          "kind": "pypi",
+          "name": "orjson",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/orjson/"
+        },
+        {
+          "evidence": "GitHub Releases host release tags and changelog notes only (latest tag 3.13.0 on 2026-10-07); wheel artifacts are published exclusively to PyPI.",
+          "kind": "github_release",
+          "name": "ijl/orjson",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ijl/orjson/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 33 riscv64 wheels for orjson, including orjson-3.13.0-cp312-cp312-manylinux_2_39_riscv64.whl, orjson-3.13.0-cp313-cp313-manylinux_2_39_riscv64.whl, and orjson-3.13.0-cp314-cp314-manylinux_2_39_riscv64.whl built without patches.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (orjson)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/orjson/"
+        }
+      ],
+      "riscv64_toolchain": "Rust supports `riscv64gc-unknown-linux-gnu` as Tier 2 with host tools and `riscv64gc-unknown-linux-musl` with host tools on stable (from Rust 1.99.0) and current nightly (`nightly-2026-10-01` as pinned in `artifact.yaml`).\n\n- **Build tools**: `maturin` `1.17.0` publishes `maturin-1.17.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI, and `auditwheel` `6.8.2` is a pure-Python wheel (`py3-none-any`).\n- **Container images**: `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` are available and verified downstream (`riseproject-dev/python-wheels` builds `orjson` `3.13.0` cleanly using `quay.io/pypa/manylinux_2_39_riscv64` and upstream's unmodified `ci/manylinux.sh` on `ubuntu-24.04-riscv`).\n- **Native code**: `build.rs` and `src/` already compile cleanly on `riscv64` using the non-x86_64/non-aarch64 scalar fallback paths (`src/ffi/utf8.rs`, `src/serialize/writer/half.rs`, `src/serialize/writer/str/scalar.rs`), with `yyjson.c` compiled by the target C compiler."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Park `ijl--orjson/659` with no upstream PR or fork changes.",
+        "Continue building and publishing `orjson` `riscv64` wheels via `riseproject-dev/python-wheels` on `https://pypi.riseproject.dev/simple/orjson/`.",
+        "Re-evaluate only if `@ijl` reopens pull requests or establishes a public contribution channel."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If upstream reopened contributions, `.github/workflows/artifact.yaml` would add `riscv64` platform rows on `ubuntu-24.04-riscv` to `manylinux_pypa` (`quay.io/pypa/manylinux_2_39_riscv64`, `target: riscv64gc-unknown-linux-gnu`) and `musllinux` (`quay.io/pypa/musllinux_1_2_riscv64`, `target: riscv64gc-unknown-linux-musl`). `ci/manylinux.sh` already works unmodified for `manylinux_2_39_riscv64`, though `ci/manylinux.sh` currently skips `pytest` when `ORJSON_TAG` contains `manylinux_2_39` and would need review if riscv64 manylinux tests are desired.",
+          "paths": [
+            ".github/workflows/artifact.yaml",
+            "ci/manylinux.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`test/requirements.txt` already gates `numpy`, `pendulum`, and `psutil` to `x86_64` (and `aarch64` for `numpy`), so `riscv64` installs only pure-Python test dependencies (`faker`, `pytest`, `python-dateutil`, `pytz`) without changes.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `pypi` publish job in `.github/workflows/artifact.yaml` runs `./script/check-pypi dist`, which asserts exact equality against hardcoded expected wheel filenames; any upstream riscv64 wheel addition would require adding `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to `script/check-pypi`.",
+          "paths": [
+            "script/check-pypi"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` and `Cargo.toml` have no architecture allowlists or platform-specific restrictions that block `riscv64`; `maturin` and `cargo` build `riscv64` wheels without manifest changes.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` lists supported Linux wheel architectures, but per project conventions and contributor guidelines no documentation change is required unless upstream requests it.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`build.rs`, `src/`, and vendored `include/yyjson/yyjson.c` already build and pass on `riscv64` using the existing non-x86_64/non-aarch64 scalar fallback paths (`src/ffi/utf8.rs`, `src/serialize/writer/half.rs`, `src/serialize/writer/str/scalar.rs`), as proven by the unpatched `riseproject-dev/python-wheels` build.",
+          "paths": []
+        }
+      ],
+      "rationale": "`orjson` (`ijl/orjson`) cannot be upstreamed right now because there is no open contribution channel.\n\n- **No upstream PR or issue channel**: Both `https://github.com/ijl/orjson` (issues empty/disabled; `/pulls` returns `404 Not Found`) and the alternative mirror `https://codeberg.org/ijl/orjson` (`/issues` and `/pulls` both return `404 Page not found`) have issues and pull requests disabled. `README.md` (updated in `d5816873`, 2026-01-29) explicitly states: \"There is no open issue tracker or pull requests due to signal-to-noise ratio.\" Late-2026 disclosure reports also document that direct email outreach to `ijl@mailbox.org` went largely unanswered while `3.12.0` and `3.13.0` were released.\n- **Release coverage**: PyPI `3.13.0` ships 58 wheels (`x86_64`, `aarch64`, `i686`, `armv7l` on Linux; `arm64`/`universal2` on macOS; `amd64`/`arm64` on Windows) plus an sdist, with no `riscv64` wheels, so `close` is not applicable. Upstream also narrowed its Linux wheel matrix in `3.12.0` by removing `ppc64le` and `s390x`.\n- **Technical readiness & downstream coverage**: Technically, `orjson` builds and passes on `riscv64` with zero source patches, zero Python runtime dependencies, public-PyPI `maturin` and `auditwheel` wheels, and pure-Python riscv64 test dependencies. `riseproject-dev/python-wheels` already publishes `orjson` `3.13.0` `manylinux_2_39_riscv64` wheels (`cp312`-`cp314`) on `https://pypi.riseproject.dev/simple/orjson/`.\n- **Scope if upstream ever reopens**: `.github/workflows/artifact.yaml` uses a native-runner topology (`ubuntu-26.04` and `ubuntu-26.04-arm`, no QEMU rows) and would take `ubuntu-24.04-riscv` rows in `manylinux_pypa` (`quay.io/pypa/manylinux_2_39_riscv64`, targeting `manylinux_2_39`) and `musllinux` (`quay.io/pypa/musllinux_1_2_riscv64`), alongside matching `script/check-pypi` entries (and optionally `README.md`). Note that installing the RISE RISC-V Runners GitHub App on a personal account (`@ijl`) would also require `Administration: read and write` permission, which would be an additional barrier even if PRs were open.",
+      "required_changes": [
+        "None while parked; if upstream ever reopens pull requests, add `riscv64` rows on `ubuntu-24.04-riscv` to `.github/workflows/artifact.yaml` (`manylinux_pypa` and `musllinux`) and register the expected riscv64 wheel tags in `script/check-pypi`."
+      ],
+      "why": [
+        "Upstream disabled issues and pull requests on both `github.com/ijl/orjson` and `codeberg.org/ijl/orjson` due to signal-to-noise ratio.",
+        "Sole maintainer `@ijl` recently dropped `ppc64le`, `s390x`, and Windows `i686` wheels and has not responded to external email outreach.",
+        "RISE already publishes unpatched `orjson` `3.13.0` `manylinux_2_39_riscv64` wheels (`cp312`-`cp314`) on `pypi.riseproject.dev`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, pyproject.toml, and web search for any official project blog, and read the external Trail of Bits blog post relevant to maintainer contactability."
+        },
+        "findings": "`orjson` has no official project blog or announcement channel beyond `CHANGELOG.md` and GitHub Releases. The external Trail of Bits blog post (2026-12-10) provides relevant evidence that even direct email outreach to `ijl@mailbox.org` is not a reliable contribution or engagement route.",
+        "justification": "The project has no official blog or announcement site; `CHANGELOG.md` and GitHub Releases are the only release notes channels, and web search surfaced only third-party security blog coverage.",
+        "queries": [
+          "pi-web-access web_search(query='\"ijl/orjson\" issues disabled OR codeberg OR pull requests')",
+          "pi-web-access fetch_content(url='https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "External Trail of Bits blog post (2026-12-10) documents that repeated email outreach to `@ijl` by Trail of Bits, OpenAI, CERT, and PSF's Seth Larson went unacknowledged (only a single reply to Seth Larson) while `3.12.0` and `3.13.0` were released.",
+            "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 4 active GitHub Actions workflows, inspected recent 15 workflow runs, read all 3 repo workflow files, composite action, CI scripts, and git history of artifact.yaml."
+        },
+        "findings": "Upstream CI consists of three hand-written workflows (`artifact.yaml`, `lint.yaml`, `unusual.yaml`) plus `.github/actions/manylinux/action.yaml`, all triggered on `push` with no `github.repository` fork guards.\n\n- **Topology**: One native runner per Linux architecture family (`ubuntu-26.04` for x86_64/i686, `ubuntu-26.04-arm` for aarch64/armv7), with zero QEMU emulation rows.\n- **Architecture trend**: Upstream moved away from emulated/cross Linux arches in `3.12.0` (`97bf170`, 2026-08-14) by dropping `ppc64le` and `s390x`, and dropped Windows `i686` in `3.13.0` (`f110dbe`, 2026-10-07).\n- **Release gate**: The `pypi` job runs `./script/check-pypi dist`, which hardcodes the exact expected wheel filenames for every platform and ABI before publishing on tags.",
+        "queries": [
+          "github-authenticated actions_list(method='list_workflows', owner=ijl, repo=orjson)",
+          "github-authenticated actions_list(method='list_workflow_runs', owner=ijl, repo=orjson, perPage=15)",
+          "git log --follow -n 25 -- .github/workflows/artifact.yaml in ./fork",
+          "git show 97bf170 --stat in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "Native-runner topology: `manylinux_fedora` runs `fedora:rawhide` on `ubuntu-26.04` (x86_64) and `ubuntu-26.04-arm` (aarch64); `manylinux_pypa` runs `podman` containers for `i686` on `ubuntu-26.04` and `armv7` on `ubuntu-26.04-arm`; `musllinux` runs `podman` `musllinux_1_2_*` on `ubuntu-26.04` and `ubuntu-26.04-arm`. No fork guards (`github.repository` checks); `pypi` publish step is gated only by `startsWith(github.ref, 'refs/tags/')`.",
+            "url": "https://github.com/ijl/orjson/blob/master/.github/workflows/artifact.yaml"
+          },
+          {
+            "finding": "Release verification script enforces an exact wheel filename set (58 wheels across `ABIS` cp310-cp315 plus sdist) before `pypa/gh-action-pypi-publish@release/v1` runs.",
+            "url": "https://github.com/ijl/orjson/blob/master/script/check-pypi"
+          },
+          {
+            "finding": "Release `3.12.0` (2026-08-14) moved `artifact.yaml` to native runners + `ci/manylinux.sh`, introduced `manylinux_2_39` for Python 3.15, and dropped `ppc64le` and `s390x` PyPI wheels.",
+            "url": "https://github.com/ijl/orjson/commit/97bf170d9726e91c891f35eae4892801520b9dce"
+          },
+          {
+            "finding": "Recent green `artifact` run triggered by `@ijl` pushing to branch `try`, confirming all 3 workflows (`artifact`, `lint`, `unusual`) run on `on: push`.",
+            "url": "https://github.com/ijl/orjson/actions/runs/34845644784"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full README.md, top 100 lines of CHANGELOG.md, full pyproject.toml, and full Cargo.toml in ./fork."
+        },
+        "findings": "`README.md` is the project's complete documentation (no `docs/` directory; `doc/` contains only two benchmark PNG images).\n\n- Explicitly closes external contribution channels: \"There is no open issue tracker or pull requests due to signal-to-noise ratio.\"\n- Lists PyPI wheel architectures as `amd64/x86_64/x64`, `i686/x86`, `aarch64/arm64/armv8`, and `armv7` on Linux, with native hardware testing for `amd64` and `aarch64`.\n- `CHANGELOG.md` confirms intentional narrowing of wheel architectures (`ppc64le` and `s390x` removed in `3.12.0`; Windows `i686` removed in `3.13.0`).",
+        "highlights": [
+          "`README.md` explicitly states there is no open issue tracker or pull requests due to signal-to-noise ratio.",
+          "`CHANGELOG.md` records `3.12.0` dropping `ppc64le`/`s390x` wheels and targeting `manylinux_2_39` for Python 3.15+.",
+          "Packaging docs confirm `orjson` needs only Rust 1.95+, a C compiler, and `maturin` with no runtime dependencies."
+        ],
+        "queries": [
+          "read fork/README.md",
+          "read fork/CHANGELOG.md",
+          "read fork/pyproject.toml",
+          "read fork/Cargo.toml"
+        ],
+        "sources": [
+          {
+            "finding": "States: 'There is no open issue tracker or pull requests due to signal-to-noise ratio', lists supported Linux wheels as amd64/x86_64, i686, aarch64, and armv7, and documents Packaging requirements (Rust 1.95+, C compiler, maturin) and optional test dependencies.",
+            "url": "https://github.com/ijl/orjson/blob/master/README.md"
+          },
+          {
+            "finding": "Documents `3.12.0` dropping `ppc64le` and `s390x` wheels and targeting `manylinux_2_39` for Python 3.15+, and `3.13.0` dropping Windows `x86`/`i686` wheels.",
+            "url": "https://github.com/ijl/orjson/blob/master/CHANGELOG.md"
+          },
+          {
+            "finding": "Lists sole author `ijl <ijl@mailbox.org>`, Rust edition 2024, MSRV 1.95, and zero external C libraries beyond vendored `yyjson`.",
+            "url": "https://github.com/ijl/orjson/blob/master/Cargo.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem project-reports/ and checked projects.yml for orjson."
+        },
+        "findings": "`orjson` is registered in `riseproject-dev/sw-ecosystem/blob/main/projects.yml`, but no report exists in `project-reports/` (verified across all 584 directory entries).",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/tree/main/project-reports` that no report exists for `orjson`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='project-reports')",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path='projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 files contains no report matching `orjson`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "`projects.yml` registers `name: orjson`, `repo: https://github.com/ijl/orjson`, `home: https://github.com/ijl/orjson`, without a corresponding report file.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, pyproject.toml, and web search for any project mailing list or forum, and inspected the external oss-security thread mentioning orjson."
+        },
+        "findings": "`orjson` operates no project mailing list, forum, or chat channel. The only mailing list reference found in web search is an external `oss-security` thread discussing Trail of Bits's December 2026 disclosure.",
+        "justification": "Project documentation and metadata list no mailing list, forum, or chat channel, and web search confirmed only external security-list discussion with no project-maintained mailing list.",
+        "queries": [
+          "pi-web-access web_search(query='\"ijl/orjson\" issues disabled OR codeberg OR pull requests')",
+          "pi-web-access fetch_content(url='https://openwall.com/lists/oss-security/2026/12/11/3', mode='readable')",
+          "read fork/README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Lists no mailing list, forum, or chat channel and explicitly notes there is no open issue tracker or pull requests.",
+            "url": "https://github.com/ijl/orjson/blob/master/README.md"
+          },
+          {
+            "finding": "External `oss-security` mailing list thread (2026-12-10) discusses unpatched vulnerabilities in `orjson` and notes maintainer non-responsiveness rather than any project-run mailing list.",
+            "url": "https://openwall.com/lists/oss-security/2026/12/11/3"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified PR reviews are inaccessible (PRs disabled on GitHub and Codeberg), analyzed commit authorship over last 120 non-merge commits, and reviewed maintainer policy commits and external outreach evidence."
+        },
+        "findings": "No pull request review threads exist to read because pull requests are disabled on both GitHub and Codeberg.\n\n- `@ijl` (`ijl@mailbox.org`) is the sole maintainer and PyPI release owner, authoring 119 of the last 120 non-merge commits on `master`.\n- `@ijl` intentionally closed the issue tracker and pull requests in January 2026 (`d5816873`) due to signal-to-noise ratio, and narrowed wheel architectures in `3.12.0` (`ppc64le`, `s390x` dropped) and `3.13.0` (Windows `i686` dropped).\n- External outreach evidence from late 2026 indicates that direct email to `ijl@mailbox.org` is also not an active patch-acceptance channel.",
+        "highlights": [
+          "No PR reviews exist because `@ijl` disabled issues and pull requests on both GitHub and Codeberg.",
+          "`@ijl` is the sole maintainer (119 of the last 120 commits) and recently dropped `ppc64le`, `s390x`, and Windows `i686` wheels.",
+          "Late-2026 external outreach reports confirm direct email (`ijl@mailbox.org`) is not a viable patch submission route."
+        ],
+        "queries": [
+          "github-authenticated list_pull_requests(owner=ijl, repo=orjson, state='all')",
+          "git log --no-merges -n 120 --format='%an' in ./fork",
+          "git show d5816873 -- README.md in ./fork",
+          "pi-web-access fetch_content(url='https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Sole maintainer `@ijl` closed external contribution paths in `README.md` due to signal-to-noise ratio.",
+            "url": "https://github.com/ijl/orjson/commit/d58168733189f82b3fd0c058dff73e05d09202e6"
+          },
+          {
+            "finding": "`@ijl` removed `ppc64le` and `s390x` wheels in `3.12.0` and consolidated Linux CI onto native `ubuntu-26.04` and `ubuntu-26.04-arm` runners.",
+            "url": "https://github.com/ijl/orjson/commit/97bf170d9726e91c891f35eae4892801520b9dce"
+          },
+          {
+            "finding": "Documents that repeated direct outreach to `@ijl` between August and December 2026 did not result in engagement or patches.",
+            "url": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Releases, PyPI 3.13.0 artifacts via project-graph and check-pypi, Codeberg mirror, RISE python-wheels recipe and PEP 503 index, and Linux distro riscv64 packages."
+        },
+        "findings": "Upstream publishes releases exclusively from `github.com/ijl/orjson` to PyPI via `.github/workflows/artifact.yaml` (`codeberg.org/ijl/orjson` is a read-only git mirror at the same `3.13.0` commit `bd00937c5c`).\n\n- PyPI `3.13.0` ships 58 wheels + 1 sdist with no `riscv64` wheels.\n- `riseproject-dev/python-wheels` already publishes unpatched `manylinux_2_39_riscv64` wheels for `3.13.0` (`cp312`-`cp314`) to `https://pypi.riseproject.dev/simple/orjson/`.\n- Linux distributions (Alpine v3.24 on musl, AOSC OS on glibc) also build `orjson` for `riscv64`.",
+        "queries": [
+          "github-authenticated list_releases(owner=ijl, repo=orjson, perPage=10)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path='.github/workflows/build-orjson.yml')",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/orjson/', mode='raw')",
+          "pi-web-access fetch_content(url='https://codeberg.org/ijl/orjson', mode='readable')",
+          "project_graph_query for orjson 3.13.0 producedBinary files"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `3.13.0` (2026-10-07) has 58 binary wheels (`cp310`-`cp315` across Linux x86_64/aarch64/i686/armv7l, macOS, Windows) plus 1 sdist; zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/orjson/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `orjson` on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64` running upstream `ci/manylinux.sh` with `ORJSON_FEATURES=nightly` and zero source patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-orjson.yml"
+          },
+          {
+            "finding": "Hosts 33 `riscv64` wheels including `3.13.0` (`cp312`, `cp313`, `cp314` `manylinux_2_39_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/orjson/"
+          },
+          {
+            "finding": "Alpine Linux v3.24 community repository packages `py3-orjson` (`3.11.9-r0`) for `riscv64` (musl), confirming musl riscv64 compatibility.",
+            "url": "https://pkgs.alpinelinux.org/package/v3.24/community/riscv64/py3-orjson"
+          },
+          {
+            "finding": "AOSC OS ships `orjson` `3.12.0` for `riscv64` (glibc).",
+            "url": "https://packages.aosc.io/files/riscv64/stable/orjson/3.12.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue description, complete comment list (0 comments), and complete work history (2 conversation items, 0 prior plans, 0 prior timeline entries) for riseproject-dev/porting-agent#659."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#659` was opened by `@luhenry` (`authority: true`) with no follow-up comments and no prior planning or development generations in `history.json`.\n\n- Notes that `orjson` `3.13.0` is Rank 19 and already has `riscv64` wheels on the RISE index built by `riseproject-dev/python-wheels/blob/main/.github/workflows/build-orjson.yml` without patches.\n- Notes that GitHub issues and pull requests are disabled and `README.md` points to `https://codeberg.org/ijl/orjson`, explicitly observing that lack of an upstream PR channel points to `park` unless another contact route exists.\n- Summarizes `.github/workflows/artifact.yaml` native-runner topology (`ubuntu-26.04`, `ubuntu-26.04-arm`, no QEMU rows) where `riscv64` would follow `aarch64` on a native runner with `manylinux_2_39` and `musllinux_1_2`.",
+        "queries": [
+          "github-authenticated issue_read(method=get, owner=riseproject-dev, repo=porting-agent, issue_number=659)",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=659)",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` (`authority: true`) noted Rank 19 (`orjson` `3.13.0`), RISE index already has `3.13.0` riscv64 wheels via `riseproject-dev/python-wheels` with no patches, and GitHub issues/PRs are disabled with README citing `codeberg.org/ijl/orjson`, pointing to `park` unless another contact route exists.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/659"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub issues API (0 issues, issues disabled), GitHub issue search API (0 items, complete), Codeberg issues endpoint (404 Page not found), and web search for external riscv64 tracking discussions."
+        },
+        "findings": "Upstream issue trackers are disabled on both GitHub (`https://github.com/ijl/orjson`) and Codeberg (`https://codeberg.org/ijl/orjson/issues`).\n\n- GitHub `list_issues` returns 0 issues and `search_issues` returns `total_count: 0` with `incomplete_results: false`.\n- Codeberg `/issues` returns HTTP 404 (`Page not found`).\n- Commit `d5816873` (2026-01-29) updated `README.md` to remove the statement that patches may be submitted on GitHub and added: \"There is no open issue tracker or pull requests due to signal-to-noise ratio.\"\n- External community effort `gounthar/riscv64-python-wheels#15` independently reached the same conclusion that upstream cannot be contributed to.",
+        "queries": [
+          "github-authenticated list_issues(owner=ijl, repo=orjson, perPage=30)",
+          "github-authenticated search_issues(owner=ijl, repo=orjson, query='riscv64', perPage=30)",
+          "pi-web-access fetch_content(url='https://codeberg.org/ijl/orjson/issues', mode='raw')",
+          "pi-web-access web_search(query='\"orjson\" riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub issues are disabled (`list_issues` returns 0 items; `search_issues` for `riscv64` returns `total_count: 0`, `incomplete_results: false`).",
+            "url": "https://github.com/ijl/orjson"
+          },
+          {
+            "finding": "Codeberg alternative repository returns `Page not found - ijl/orjson - Codeberg.org`, confirming issues are disabled there as well.",
+            "url": "https://codeberg.org/ijl/orjson/issues"
+          },
+          {
+            "finding": "External community tracking issue `gounthar/riscv64-python-wheels#15` records `orjson (ijl/orjson) - issues & PRs disabled, cannot contribute`.",
+            "url": "https://github.com/gounthar/riscv64-python-wheels/issues/15"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub PR list API (404 Not Found), GitHub PR search API (0 items, complete), Codeberg pulls endpoint (404 Page not found), and git history of master."
+        },
+        "findings": "Upstream pull requests are disabled on both GitHub (`404 Not Found` from `/repos/ijl/orjson/pulls`) and Codeberg (`Page not found` at `/pulls`).\n\n- No open, closed, or merged riscv64 pull requests are accessible via GitHub or Codeberg APIs.\n- Git history on `master` confirms sole-author development (`@ijl` authored 119 of the last 120 non-merge commits between 2024-06-10 and 2026-10-07).",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=ijl, repo=orjson, state='all', perPage=30)",
+          "github-authenticated search_pull_requests(owner=ijl, repo=orjson, query='riscv64', perPage=30)",
+          "pi-web-access fetch_content(url='https://codeberg.org/ijl/orjson/pulls', mode='raw')",
+          "git log --no-merges -n 120 in ./fork"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub pull requests are disabled (`GET /repos/ijl/orjson/pulls` returns `404 Not Found`; `search_pull_requests` for `riscv64` returns `total_count: 0`, `incomplete_results: false`).",
+            "url": "https://github.com/ijl/orjson/pulls"
+          },
+          {
+            "finding": "Codeberg alternative repository returns `Page not found - ijl/orjson - Codeberg.org`, confirming pull requests are disabled there too.",
+            "url": "https://codeberg.org/ijl/orjson/pulls"
+          },
+          {
+            "finding": "Commit `d5816873` (2026-01-29) explicitly removed GitHub patch submission guidance from `README.md` and documented that there are no open pull requests.",
+            "url": "https://github.com/ijl/orjson/commit/d58168733189f82b3fd0c058dff73e05d09202e6"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs, Cargo.toml repository field, README.md, and sw-ecosystem/projects.yml for any separate project website."
+        },
+        "findings": "No separate project website exists; `pyproject.toml`, `README.md`, and `sw-ecosystem/projects.yml` all point to `https://github.com/ijl/orjson` (with `https://codeberg.org/ijl/orjson` as the alternative git mirror).",
+        "justification": "All authoritative project metadata (`pyproject.toml`, `Cargo.toml`, `README.md`, `sw-ecosystem/projects.yml`) list the GitHub repository itself as the project homepage and documentation; there is no standalone website.",
+        "queries": [
+          "read fork/pyproject.toml [project.urls]",
+          "read riseproject-dev/sw-ecosystem projects.yml entry for orjson"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` sets `source`, `documentation`, and `changelog` all to `https://github.com/ijl/orjson`, with no separate website.",
+            "url": "https://github.com/ijl/orjson/blob/master/pyproject.toml"
+          },
+          {
+            "finding": "`projects.yml` lists both `repo` and `home` for `orjson` as `https://github.com/ijl/orjson`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`orjson` (`ijl/orjson`) is a fast Python JSON serialization and deserialization library written in Rust with vendored C (`yyjson`), built via `maturin` and published to PyPI. Its latest PyPI release (`3.13.0`, published 2026-10-07) ships 58 binary wheels across Linux (`x86_64`, `aarch64`, `i686`, `armv7l` for manylinux; `x86_64` and `aarch64` for musllinux), macOS, and Windows, plus an sdist, with no `riscv64` wheels. Downstream, `riseproject-dev/python-wheels` already builds and publishes unpatched `manylinux_2_39_riscv64` wheels for `orjson` `3.13.0` (`cp312`, `cp313`, `cp314`) to `https://pypi.riseproject.dev/simple/orjson/` using `ci/manylinux.sh` on `ubuntu-24.04-riscv`.\n\nBoth the primary GitHub repository (`https://github.com/ijl/orjson`) and the alternative Codeberg repository (`https://codeberg.org/ijl/orjson`) have issues and pull requests disabled; `README.md` explicitly states that there is no open issue tracker or pull requests due to signal-to-noise ratio. Sole maintainer `@ijl` (`ijl@mailbox.org`) authored 119 of the last 120 commits on `master`, recently dropped `ppc64le` and `s390x` wheels in `3.12.0` and Windows `i686` wheels in `3.13.0`, and did not engage with external outreach attempts documented in late 2026. Because there is no upstream channel to submit a riscv64 pull request, this contribution is recommended to `park`.",
+    "tracking_issue_description_digest": "8e85ced48d5596840e295e1398bf24c47fd2ba6e217edd8e6cc53a374ff5ea2b"
+  },
+  "digests": {
+    "artifact": "sha256:f5acd6ab5ed7a2f89621eae65a009658a0357f8cdc406f9e23bb338aca51a571"
+  },
+  "evidence_id": "plan-ijl--orjson--659-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommended decision: park. Both github.com/ijl/orjson and codeberg.org/ijl/orjson have issues and pull requests disabled by sole maintainer `@ijl` due to signal-to-noise ratio, leaving no upstream contribution channel. PyPI 3.13.0 has no riscv64 wheels, while riseproject-dev/python-wheels already publishes unpatched orjson 3.13.0 manylinux_2_39_riscv64 wheels (cp312-cp314) on pypi.riseproject.dev."
+}

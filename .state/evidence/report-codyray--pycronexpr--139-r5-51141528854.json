@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "artifact": {
+      "artifact_id": 17583953339,
+      "run_id": "51141528854"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb"
+      },
+      "series": {
+        "bytes": 1650,
+        "sha256": "360b0d759b5621b8fa3017f88a47496f30c267418c46f36d46dfded11da163c3",
+        "text": "From e34886826713b5c4232d7df0ab8c6b24658aa9b1 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 15:50:21 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd `ubuntu-24.04-riscv` (RISC-V GitHub Runners [1]) to the\n`build_wheels` runner matrix in `.github/workflows/deploy.yaml`,\nupgrade `pypa/cibuildwheel` from `v2.20.0` to `v4.3.5` for Linux\n`riscv64` wheel support (compatible with Ubuntu 24.04 system pip 24.0\non `ubuntu-24.04-riscv`), and set `CMAKE_POLICY_VERSION_MINIMUM=3.5`\nand `CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON` via `CIBW_ENVIRONMENT` for\nCMake 4+ and Windows free-threaded Python compatibility.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/deploy.yaml | 6 ++++--\n 1 file changed, 4 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/deploy.yaml b/.github/workflows/deploy.yaml\nindex 86d5b27..373dae2 100644\n--- a/.github/workflows/deploy.yaml\n+++ b/.github/workflows/deploy.yaml\n@@ -18,13 +18,15 @@ jobs:\n       fail-fast: false\n       matrix:\n         # macos-13 is an intel runner, macos-14 is apple silicon\n-        os: [ubuntu-latest, windows-latest, macos-13, macos-14]\n+        os: [ubuntu-latest, ubuntu-24.04-riscv, windows-latest, macos-13, macos-14]\n \n     steps:\n       - uses: actions/checkout@v4\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v2.20.0\n+        uses: pypa/cibuildwheel@v4.3.5\n+        env:\n+          CIBW_ENVIRONMENT: \"CMAKE_POLICY_VERSION_MINIMUM=3.5 CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON\"\n \n       - uses: actions/upload-artifact@v4\n         with:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 58640656edd4 onto base_sha on branch rewrite (commit e34886826713, tree c635c4634ee6), kept the commit message compliant with commit_rules (max_commits=1, uppercase imperative title, no period, RISC-V GitHub Runners [1] footer), and drafted PR text verified over 2 review rounds.",
+          "evidence": "git rev-parse rewrite^{tree} == 58640656edd4^{tree} == c635c4634ee6a47c77c4593f802786bccb18bd4f; git diff rewrite 58640656edd4 empty; Round 2 returned OK / OK / OK with notes (0 P0/P1).",
+          "lesson": "Explicitly stating personal-account Administration: read and write runner app permissions and the exact cibuildwheel v2.20.0 -> v4.3.5 wheel-matrix delta avoids misleading the maintainer.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick on base_sha with maintainer-focused PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Created branch rewrite on base_sha (e39f8f550e3f8f130d6f62a3cc2a46609f160b1d) by cherry-picking approved non-debug commit 58640656edd4321dce672be4bf52c2b4a0078ecd and leaving branch riscv64 checked out.",
+          "why": "Produces the clean upstream 1-commit series without the fork-only {debug} commit (e437ea8b444e) while keeping the exact tree of the approved non-debug commit."
+        },
+        {
+          "what": "Drafted upstream PR title and body in /tmp/gh-aw/agent/review-loop/text.md and refined it after Round 1 review findings.",
+          "why": "Repository has no PR template or CONTRIBUTING file; the description follows upstream-engagement.md and github-ci.md to give the maintainer full motivation, personal-repo runner app permissions, QEMU alternative, verified CI build times, and fork debug disclosure."
+        }
+      ],
+      "contribution_id": "codyray--pycronexpr/139",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "6bca0e12659ecd40d553d491109655cf50da139590579bd3d5cf8cd1f9a1759b",
+      "open_items": [
+        "macos-14 could not execute on the fork (unsupported_runner) and will be exercised by upstream CI once the PR is opened."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated Actions read/metadata and runner registration permissions instead of noting ubuntu-24.04-riscv is not GitHub-hosted, personal repos require Administration: read and write (vs Self-hosted runners: read and write for orgs), and queued jobs cancel after 24 hours.",
+            "resolution": "Updated text.md to match github-ci.md exactly and used inline Markdown links for ci.riseproject.dev; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Misstated RISE RISC-V Runners GitHub App permissions for personal repository"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated CPython 3.13 was newly added (it already shipped in 0.30.0) and omitted dropped EOL CPython 3.8/3.9 and 32-bit Linux i686 defaults.",
+            "resolution": "Corrected text.md to state adding CPython 3.14 and free-threaded builds, and dropping EOL CPython 3.8/3.9, 32-bit Linux i686, PyPy, and manylinux2014 defaults; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate cibuildwheel v2.20.0 to v4.3.5 default wheel-target delta"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer could not verify ~30m/~4m/~10m job durations from history.json alone without job URLs.",
+            "resolution": "Linked each exact GitHub Actions job URL from run 51101061869 (157796045897, 157796046510, 157796046589) in text.md; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Per-job CI durations lacked job-level links for independent verification"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "macos-14 was cancelled as unsupported_runner on the fork, so cibuildwheel v4.3.5 with CIBW_ENVIRONMENT could not be runtime-verified on macos-14 before upstream PR submission.",
+            "resolution": "Transparently disclosed in PR description; upstream CI will exercise macos-14 when opened.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macos-14 runner not executable on fork"
+          }
+        ],
+        "round_digests": [
+          "360b0d759b5621b8fa3017f88a47496f30c267418c46f36d46dfded11da163c3",
+          "360b0d759b5621b8fa3017f88a47496f30c267418c46f36d46dfded11da163c3"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 fresh parallel read-only reviewers on series.mbox (sha256 360b0d759b5621b8fa3017f88a47496f30c267418c46f36d46dfded11da163c3) and text.md. Round 1 approved series.mbox cleanly (0 findings) and raised P1 text accuracy findings on runner app permissions, cibuildwheel target-matrix delta, and job-duration links, plus a P2 note on fork macOS runner availability. All P1 findings were fixed in text.md and confirmed resolved in Round 2 (OK, OK, OK with notes; text_digest 25b17fd168a547cac7dde47cbb8032cde78afa6f8e4f0477d1d3734f100e1ffc).",
+        "text_digest": "25b17fd168a547cac7dde47cbb8032cde78afa6f8e4f0477d1d3734f100e1ffc"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for CodyRay/pycronexpr by cherry-picking the single approved non-debug commit (58640656edd4) onto base_sha (e39f8f550e3f) on branch rewrite, dropping the fork-only {debug} commit (e437ea8b444e), and writing the upstream PR title and description per upstream-engagement and github-ci guidelines. Passed 2 rounds of 3-reviewer independent review with no open P0 or P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite branch and approved non-debug commit 58640656edd4",
+          "evidence": "git -C fork rev-parse rewrite^{tree} 58640656edd4321dce672be4bf52c2b4a0078ecd^{tree} both returned c635c4634ee6a47c77c4593f802786bccb18bd4f; git diff was empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and convention compliance on rewrite branch",
+          "evidence": "1 commit (max_commits=1), 30-char uppercase imperative title 'Add Linux riscv64 wheel builds', no prefix, no trailing period, no {debug} commits, honest attribution, RISC-V GitHub Runners [1] reference.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream repository check for PR templates, CONTRIBUTING docs, and recent PRs/issues",
+          "evidence": "github-authenticated list_pull_requests (0 PRs), list_issues (0 issues), list_commits (HEAD e39f8f550e3f), and local checkout confirmed no PR template or CONTRIBUTING file.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI job timings for run 51101061869",
+          "evidence": "github-authenticated actions_list list_workflow_jobs confirmed ubuntu-24.04-riscv ~30m (job 157796045897), ubuntu-latest ~4m (job 157796046510), windows-latest ~10m (job 157796046589).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (2 rounds)",
+          "evidence": "Round 1 raised 2 P1 findings in text.md and 1 P2 note; both P1s fixed in text.md and confirmed resolved in Round 2 (OK, OK, OK with notes).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "codyray--pycronexpr/139@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141528854"
+    }
+  },
+  "digests": {
+    "report": "a2ef0bef8dcdcfc6b991005afef9b5843bb10886758fa4d75e518ae58188d93f"
+  },
+  "evidence_id": "report-codyray--pycronexpr--139-r5-51141528854",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for CodyRay/pycronexpr by cherry-picking the single approved non-debug commit (58640656edd4) onto base_sha (e39f8f550e3f) on branch rewrite, dropping the fork-only {debug} commit (e437ea8b444e), and writing the upstream PR title and description per upstream-engagement and github-ci guidelines. Passed 2 rounds of 3-reviewer independent review with no open P0 or P1 findings."
+}

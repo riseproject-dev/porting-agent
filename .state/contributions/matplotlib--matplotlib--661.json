@@ -1,15 +1,17 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "matplotlib--matplotlib/661@g0.r0:planning",
+    "deadline_at": "2026-12-23T13:10:08.792721+00:00",
+    "dedupe_key": "matplotlib--matplotlib/661@g0.r1:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
+    "launched_at": null,
+    "reason_ids": [
+      "plan-matplotlib--matplotlib--661-r0"
+    ],
+    "requested_at": "2026-12-22T19:10:08.792721+00:00",
+    "revision": 1,
+    "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/matplotlib/matplotlib\n\n### Packages\n\nmatplotlib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 21 (matplotlib 3.11.2). The RISE index has riscv64 wheels up to 3.11.1.\n\n- Topology in `.github/workflows/cibuildwheel.yml`: native runners per arch, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with `CIBW_ARCHS` from the matrix; no QEMU rows, and no publish job in the workflow (wheels are uploaded as artifacts). `pyproject.toml` pins `manylinux-x86_64-image = \"manylinux2014\"`; riscv64 would follow the aarch64 row on a native runner with `manylinux_2_39`.\n- riscv64 test fixes already merged: `#32446` by `@hrw` (longer CI timeouts in `test_determinism.py` and `test_sphinxext.py`, NaN handling in `ticker.py`), merged 2026-11-11, backported to v3.11.x in `#32618` by `@QuLogic`.\n- Open issue `#25123` (2023): bundled FreeType failed to build on riscv64. `@tacaswell` (MEMBER) suggested defaulting to system FreeType where the pinned one does not build; no fix recorded. Check whether the pinned FreeType now builds in `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-matplotlib.yml (patches raise the `test_fontcache_thread_safe` subprocess timeout from 10 to 20 s and, for 3.11.0, pin pytest; no test skips).\n",
       "description_digest": "006ce2f42b68e1a5acb767067dfebdf2c3705380207add9361d1c740cba1fe7a",
@@ -19,10 +21,10 @@
     }
   },
   "activity": "agent_running",
-  "admission_class": null,
+  "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -76,22 +78,27 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-matplotlib--matplotlib--661-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17582159638
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "matplotlib--matplotlib",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/cibuildwheel.yml",
+    "pyproject.toml"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -103,7 +110,7 @@
     "number": 661,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/661"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",

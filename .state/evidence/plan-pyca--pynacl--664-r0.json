@@ -1,0 +1,866 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pyca--pynacl/664",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheel-builder.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "Preinstalled /opt/python/* inside ghcr.io/pyca/cryptography-* containers (manylinux job)",
+            "astral-sh/setup-uv (sdist, macos, windows jobs)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "v1.3.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "dawidd6/action-download-artifact",
+              "sha": "a92c7ae74cf1df8810783758581e485ac3aaa309",
+              "version": "v28"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi-publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build abi3t wheels for free-threaded CPython 3.15+ (#989)",
+          "Use uv-managed Python for macOS wheel builds (#988)",
+          "Drop Python 3.8, 32-bit Windows and Intel macOS support and update PyPy (#986)",
+          "Test Python 3.15 and build free-threaded wheels (#975)",
+          "drop support for win arm64 due to the unreliability of github's runners (#944)",
+          "Switch to PyPI trusted publishing (#925)"
+        ],
+        "observations": "Pull requests are typically squash-merged onto `main` with GitHub appending `(#N)` to the commit title. Titles use imperative mood (70% sentence-case, 30% lowercase, e.g., `@reaperhulk` often uses lowercase), never end with a period, and do not use conventional-commit prefixes (only 1 of 100 had `CI:`). `Signed-off-by:` is not required (present on 38/100, mostly Dependabot and select contributors). Substantive changes include a short explanatory body; CI-only changes often have concise 1-line or 1-paragraph bodies.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "38f84cc217d5..8477ca10fa47 (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `main` (`38f84cc217d5..8477ca10fa47`): squash-merged PRs with `(#N)` suffixes, median title length 51 chars, p90 62 chars, max 150 chars, 0 trailing periods, no conventional-commit prefix requirement, 70% capitalized first word, 38% `Signed-off-by` (not required).",
+            "url": "https://github.com/pyca/pynacl/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 150,
+          "median": 51,
+          "p90": 62
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md",
+          "DEVELOPMENT.md",
+          "DEVELOPMENT.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Checked root, `.github/`, and `docs/` listings in `pyca/pynacl`: no `CONTRIBUTING`, `DEVELOPMENT`, or contributing documentation file exists.",
+            "url": "https://github.com/pyca/pynacl/tree/main"
+          },
+          {
+            "finding": "Developer checks are defined in `noxfile.py` (`tests` with 100% coverage enforced by `ci.yml`, `docs`, `meta` with `ruff` + `check-manifest`, and `mypy`).",
+            "url": "https://github.com/pyca/pynacl/blob/main/noxfile.py"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pyca/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `dependabot.yml`, `actions/`, `bin/`, and `workflows/`; no pull request template exists in root, `.github/`, or `docs/`, and `pyca/.github` returns HTTP 404.",
+            "url": "https://github.com/pyca/pynacl/tree/main/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep `wheel-builder.yml` aligned with `pyca/cryptography` and `pyca/infra` container images rather than introducing divergent wheel-build pipelines.",
+          "Meet PyCA's architecture CI criteria (>=3 concurrent jobs, <10 min test runtime, stateless ephemeral GitHub-integrated runners, >=99% availability, free of charge) before proposing a new wheel architecture.",
+          "Ensure all `ci.yml` jobs (including 100% combined test coverage in `all-green`) and `wheel-builder.yml` jobs pass on the PR."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheel-builder.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects `wheel-builder.yml` to stay aligned with `pyca/cryptography` and `pyca/infra` containers, requires green Wheel Builder CI on the PR, and enforces PyCA's FAQ performance/reliability bar for any new architecture runner.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/pynacl/pull/986#pullrequestreview-6342312054",
+                  "https://github.com/pyca/pynacl/pull/989#pullrequestreview-6343751486",
+                  "https://github.com/pyca/pynacl/pull/944#pullrequestreview-4176085943",
+                  "https://github.com/pyca/pynacl/pull/975#pullrequestreview-5621253144"
+                ],
+                "role": "PyCA core maintainer and primary reviewer"
+              },
+              {
+                "expectations": "Expects wheels to be built inside `pyca/infra` images on reliable, free, ephemeral GitHub-integrated runners with zero self-managed infrastructure, and drops architectures whose runners prove unreliable (`#944`).",
+                "login": "reaperhulk",
+                "review_urls": [
+                  "https://github.com/pyca/pynacl/pull/925#pullrequestreview-3621965028",
+                  "https://github.com/pyca/pynacl/pull/898#pullrequestreview-3302029687"
+                ],
+                "role": "PyCA core maintainer and primary reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews on .github/workflows/wheel-builder.yml (#989, #988, #986, #975, #944, #925, #908, #898)"
+        ],
+        "sources": [
+          {
+            "finding": "`@alex` reviewed and approved `wheel-builder.yml` and `ci.yml` changes in `#986`.",
+            "url": "https://github.com/pyca/pynacl/pull/986#pullrequestreview-6342312054"
+          },
+          {
+            "finding": "`@alex` approved `wheel-builder.yml` changes in `#989`.",
+            "url": "https://github.com/pyca/pynacl/pull/989#pullrequestreview-6343751486"
+          },
+          {
+            "finding": "`@reaperhulk` approved `wheel-builder.yml` and `pypi-publish.yml` changes in `#925`.",
+            "url": "https://github.com/pyca/pynacl/pull/925#pullrequestreview-3621965028"
+          },
+          {
+            "finding": "`@alex` and `@reaperhulk` require fast (<10 min), free, ephemeral, high-availability (>=99%, >=3 concurrent) GitHub Actions runners before adding a new architecture.",
+            "url": "https://github.com/pyca/cryptography/issues/14460#issuecomment-4045972271"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pyca--pynacl/664",
+    "dependency_graph": {
+      "assessment": "PyNaCl has a minimal dependency graph (only `cffi` at build/runtime, `pycparser` transitively, and pure-Python test/docs extras), with 49 direct reverse dependencies in the graph including `paramiko`, `azure-cli`, and `discord-py`.\n\n- **Comparison with `pyproject.toml`:** The graph's 7 direct dependencies for `pynacl/1.6.2` match `pyproject.toml` exactly, though the graph does not separate runtime from optional extras or record PEP 517 build-system requires (`setuptools>=61.0.0,!=74.0.0`, `wheel`, `cffi>=2.0.0`). In `pyproject.toml`, `cffi>=2.0.0; platform_python_implementation != 'PyPy'` is the sole runtime dependency; `pytest`, `pytest-cov`, `pytest-xdist`, and `hypothesis` are `[project.optional-dependencies].tests`; and `sphinx<7` and `sphinx_rtd_theme` are `[project.optional-dependencies].docs`. The bundled C library `libsodium` 1.0.20-stable is vendored in `src/libsodium/` and therefore not represented as a PyPI edge.\n- **`riscv64` availability:** `pycparser`, `pytest`, `pytest-cov`, `pytest-xdist`, and `hypothesis` all publish pure-Python (`py3-none-any`) wheels on public PyPI. By contrast, `cffi>=2.0.0` has **no** `riscv64` wheels on public PyPI (`https://pypi.org/simple/cffi/`), while `https://pypi.riseproject.dev/simple/cffi/` publishes `cffi` 2.0.0, 2.1.0, and 2.1.1 wheels for `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across `cp311`-`cp315`, `cp314t`, and `cp315t`. Any future `riscv64` wheel-builder row would either need `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in the venv `pip install` and `python -m build` steps, or `libffi-devel`/`libffi-dev` in the container to compile `cffi` from source.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pynacl",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pynacl/1.6.2> core:hasDependency ?dep . ?dep core:dependencyTarget ?target . ?target core:identityName ?depName . } ORDER BY ?depName",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?directRevDeps) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pynacl> core:isDirectDependencyOf ?rev . }",
+        "transitive_cffi_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?verStr ?depName WHERE { ?pkg core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cffi> ; core:hasVersion ?ver ; core:directlyDependsOn ?target . ?ver core:versionString ?verStr . ?target core:identityName ?depName . } LIMIT 30"
+      },
+      "result": {
+        "direct_dependencies": [
+          "cffi",
+          "hypothesis",
+          "pytest",
+          "pytest-cov",
+          "pytest-xdist",
+          "sphinx",
+          "sphinx-rtd-theme"
+        ],
+        "direct_reverse_dependencies_count": 49,
+        "direct_reverse_dependencies_sample": [
+          "paramiko/5.1.0",
+          "discord-py/2.7.1",
+          "azure-cli/2.94.1",
+          "pymysql/1.2.4",
+          "aiohttp-session/2.12.1",
+          "nkeys/0.2.1",
+          "bip-utils/2.14.1",
+          "securetar/2026.10.0"
+        ],
+        "package_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/pynacl",
+        "transitive_runtime_dependencies": {
+          "cffi (2.1.1)": [
+            "pycparser"
+          ]
+        },
+        "version": "1.6.2"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pyca/pynacl` provides Python CFFI bindings to bundled `libsodium` 1.0.20 and publishes wheels to PyPI for x86_64, aarch64, macOS, and Windows.",
+      "Public PyPI `PyNaCl` 1.6.2 has no `riscv64` wheels; the RISE index already publishes `1.6.2` `manylinux_2_39_riscv64` wheels with no patches.",
+      "Decision: `park` because `wheel-builder.yml` depends on `pyca/infra` Docker images that lack `riscv64` and PyCA maintainers declined RISC-V on current runners.",
+      "Next: stay parked until `pyca/infra` publishes `riscv64` builder images and PyCA maintainers accept RISC-V CI runners."
+    ],
+    "history": [
+      {
+        "decision": "Closed unmerged on 2018-12-24 by `@lmctv` as a duplicate of merged `#481`. The PR relaxed Hypothesis's `HealthCheck.too_slow` on `test_crypto_kx_seed_keypair_seed_too_large` to fix Debian builds on slow architectures including `riscv64`; it did not add CI or wheel builds.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/pyca/pynacl/pull/495#issuecomment-436234102",
+          "https://github.com/pyca/pynacl/pull/495#issuecomment-449716239"
+        ],
+        "reviewers": [
+          "reaperhulk",
+          "lmctv"
+        ],
+        "url": "https://github.com/pyca/pynacl/pull/495"
+      },
+      {
+        "decision": "Closed on 2026-06-06 by `@alex` after both `@alex` and `@reaperhulk` declined `riscv64` wheel builds on RISE runners because current RISC-V hardware does not meet PyCA's FAQ criteria (>=3 concurrent jobs, <10 min tests, stateless ephemeral, >=99% availability, free). Applies to the PyCA ecosystem sharing `pyca/infra` and the same maintainers.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4045972271",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4048440395",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4362033929",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/cryptography/issues/14460"
+      },
+      {
+        "decision": "Open issue by `@gounthar` requesting `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` Docker images in `pyca/infra` to unblock `cryptography`, `bcrypt`, and `pynacl`.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/pyca/infra/issues/748"
+      },
+      {
+        "decision": "Open since 2026-03-18 (`@gounthar`): proposes adding `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64`. Blocked by `pyca/infra#754` (static Node.js build time) and `@alex`'s 2026-12-18 comment stating official RISC-V support is very unlikely given present performance.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/749#issuecomment-4374952715",
+          "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+        ],
+        "reviewers": [
+          "alex"
+        ],
+        "url": "https://github.com/pyca/infra/pull/749"
+      },
+      {
+        "decision": "Open since 2026-04-15 (`@gounthar`): prerequisite for `pyca/infra#749` to build `static-nodejs-riscv64` on `ubuntu-24.04-riscv`. Timed out at 8 hours in CI (13h 10m on a SpacemiT K1); remains unmerged.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/754#issuecomment-4255880311",
+          "https://github.com/pyca/infra/pull/754#issuecomment-4261260813"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/infra/pull/754"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Alex Gaynor (`@alex`)",
+        "role": "PyCA core maintainer, reviewer, and release owner across `pyca/pynacl`, `pyca/cryptography`, and `pyca/infra`; reviews and merges `wheel-builder.yml` and packaging PRs and enforces PyCA's CI/architecture criteria.",
+        "sources": [
+          "https://github.com/pyca/pynacl/pull/986#pullrequestreview-6342312054",
+          "https://github.com/pyca/pynacl/pull/989#pullrequestreview-6343751486",
+          "https://github.com/pyca/pynacl/pull/944#pullrequestreview-4176085943",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659",
+          "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+        ]
+      },
+      {
+        "name": "Paul Kehrer (`@reaperhulk`)",
+        "role": "PyCA core maintainer, reviewer, and release owner across `pyca/pynacl`, `pyca/cryptography`, and `pyca/infra`; authors most `wheel-builder.yml` and CI updates and enforces runner reliability and zero self-managed CI criteria.",
+        "sources": [
+          "https://github.com/pyca/pynacl/pull/986",
+          "https://github.com/pyca/pynacl/pull/989",
+          "https://github.com/pyca/pynacl/pull/944",
+          "https://github.com/pyca/pynacl/pull/925#pullrequestreview-3621965028",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4048440395"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "PyNaCl builds via `setuptools.build_meta` (`pyproject.toml` and `setup.py`) with `cffi>=2.0.0` (on CPython; PyPy uses its built-in `cffi`). Unless `SODIUM_INSTALL=system` is set, `setup.py`'s custom `build_clib` runs `src/libsodium/configure --disable-shared --enable-static --disable-debug --disable-dependency-tracking --with-pic`, `make`, `make check`, and `make install` (respecting `LIBSODIUM_MAKE_ARGS`), then compiles the CFFI extension `nacl._sodium` via `src/bindings/build.py:ffi`.\n\n- **CI tests (`.github/workflows/ci.yml`):** Runs `nox -s tests` (which executes `pytest -n auto --dist=worksteal --cov=nacl --cov=tests --cov-context=test tests/`), plus `docs`, `meta` (`ruff`, `check-manifest`), and `mypy` sessions on `ubuntu-latest` (`x86_64`), `macos-latest`, and `windows-latest` (`x64`), followed by `all-green` enforcing 100% combined test coverage.\n- **Wheel builds (`.github/workflows/wheel-builder.yml`):** Builds the sdist on `ubuntu-latest`, Linux wheels natively inside `ghcr.io/pyca/cryptography-*` containers (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) using `python -m build --wheel` + `auditwheel repair`, macOS arm64 wheels on `macos-15`, and Windows x64 wheels on `windows-latest`. Each wheel job runs an install-and-sign/verify smoke check (`nacl.signing.SigningKey.generate()`).",
+      "build_systems": [
+        "setuptools",
+        "cffi",
+        "autotools (bundled libsodium)"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Checked `https://pypi.org/simple/pynacl/`: latest release `1.6.2` (2026-01-01) publishes `pynacl-1.6.2.tar.gz` and 24 wheels (`cp38-abi3` and `cp314-cp314t` for `manylinux2014`, `manylinux_2_28`, `manylinux_2_34`, `musllinux_1_2` on `x86_64` and `aarch64`, `macosx_10_10_universal2`, `win32`, `win_amd64`, `win_arm64`), with 0 `riscv64` wheels across all releases.",
+          "kind": "pypi",
+          "name": "PyNaCl",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/PyNaCl/"
+        },
+        {
+          "evidence": "Checked `https://pypi.riseproject.dev/simple/pynacl/`: publishes 10 `riscv64` wheels including `pynacl-1.6.2-cp38-cp38-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `pynacl-1.6.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` built via `riseproject-dev/python-wheels` with no patches.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pynacl/"
+        },
+        {
+          "evidence": "Alpine Linux `edge/community` publishes `py3-pynacl` `1.6.2-r1` natively built for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-pynacl",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-pynacl"
+        }
+      ],
+      "riscv64_toolchain": "Both Python and C toolchains on `linux/riscv64` are mature for PyNaCl:\n\n- **C / `libsodium`:** Bundled `libsodium` 1.0.20-stable (`src/libsodium/build-aux/config.sub` and `config.guess`) recognizes `riscv64-unknown-linux-gnu` and compiles cleanly with GCC on both glibc (`manylinux_2_39_riscv64`) and musl (`musllinux_1_2_riscv64`) with no architecture-specific patches, as verified by `riseproject-dev/python-wheels` and Alpine `py3-pynacl` 1.6.2-r1.\n- **Python / `cffi`:** Standard CPython 3.11-3.15 and free-threaded 3.14t/3.15t are available in `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`. However, `cffi>=2.0.0` (required at build and runtime on CPython) has no `riscv64` wheels on public PyPI (`https://pypi.org/simple/cffi/`); `https://pypi.riseproject.dev/simple/cffi/` provides `cffi` 2.0.0, 2.1.0, and 2.1.1 wheels for `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across `cp311`-`cp315` and `cp314t`/`cp315t` (otherwise `cffi` compiles from sdist against `libffi-devel`/`libffi-dev`).\n- **Missing PyCA builder images:** `pyca/pynacl` does not use stock `quay.io/pypa/*` images directly; it requires `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` and `ghcr.io/pyca/cryptography-musllinux_1_2:riscv64` (including `/staticnode/24`) from `pyca/infra`, which do not exist yet."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `riseproject-dev/porting-agent#664` parked while downstream users continue installing `PyNaCl` 1.6.2 `riscv64` wheels from `https://pypi.riseproject.dev/simple/pynacl/`.",
+        "Revisit via `/upstreaming refresh` once `pyca/infra` publishes `riscv64` builder images and PyCA maintainers accept `riscv64` CI runners."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "If unblocked in the future, `.github/workflows/wheel-builder.yml` is the only build workflow requiring changes: adding `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` entries to `MANYLINUX` on `ubuntu-24.04-riscv` (following the `aarch64` precedent, omitting `manylinux2014`/`2_28`/`2_34` and PyPy) once `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` and `cryptography-musllinux_1_2:riscv64` exist, and handling `cffi` resolution (RISE index or `libffi` source build).",
+          "paths": [
+            ".github/workflows/wheel-builder.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` runs Linux tests on `ubuntu-latest` (`x86_64`) only and has no `aarch64` test job; following the `aarch64` precedent, `riscv64` would use the install-and-sign/verify smoke check inside `wheel-builder.yml` unless PyCA maintainers explicitly request a `ci.yml` test row (which would require fast `<10 min` runners under their FAQ policy).",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/pypi-publish.yml` automatically downloads all artifacts from successful `Wheel Builder` tag-push runs (`find tmpdist/ -type f -iname 'PyNaCl*'`) and uploads them to PyPI via trusted publishing; no changes to `pypi-publish.yml` or `release.py` would be needed.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, `setup.cfg`, and `src/bindings/build.py` are architecture-neutral and already produce valid `riscv64` `abi3` and free-threaded wheels without patches, as verified by `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `INSTALL.rst` do not list a per-architecture wheel matrix (and `docs/doing-a-release.rst` is architecture-neutral), so no documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Bundled `src/libsodium` (1.0.20-stable) already recognizes `riscv64` in `build-aux/config.sub` and `config.guess` and compiles and passes `make check` on `linux/riscv64` without patches (verified by `riseproject-dev/python-wheels` and Alpine Linux `py3-pynacl` 1.6.2-r1).",
+          "paths": []
+        }
+      ],
+      "rationale": "We recommend **`park`** rather than `develop` or `close`.\n\n- **Why not `close`:** Latest `PyNaCl` `1.6.2` on public PyPI (`https://pypi.org/simple/pynacl/`) publishes 24 wheels (`x86_64`, `aarch64`, macOS, Windows) and 0 `riscv64` wheels. Downstream RISE wheels on `https://pypi.riseproject.dev/simple/pynacl/` do not satisfy the PyPI close gate.\n- **Blocker 1 -- Missing `pyca/infra` builder images:** In `.github/workflows/wheel-builder.yml`, every Linux wheel row runs natively (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) inside a `ghcr.io/pyca/cryptography-*` container image (`manylinux2014`, `manylinux_2_28`, `manylinux_2_34`, `musllinux_1_2`) and mounts `/staticnodehost/24:/__e/node24:ro,rshared` from `/staticnode/24` baked into those images. Following the `aarch64` precedent for `riscv64` requires `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` and `ghcr.io/pyca/cryptography-musllinux_1_2:riscv64` on `ubuntu-24.04-riscv` (no `manylinux2014`/`2_28`/`2_34` image exists for `riscv64`). Neither image exists in `pyca/infra`: upstream `pyca/infra#749` is blocked by `pyca/infra#754` (static Node.js v24.14.1 timed out at 8h on `ubuntu-24.04-riscv`, taking 13h 10m on a SpacemiT K1), and the RISE porting-agent effort for `pyca/infra` (`riseproject-dev/porting-agent#630`) is parked. Bypassing `pyca/infra` images with raw `quay.io/pypa/*` containers or `cibuildwheel` would deviate from `wheel-builder.yml`'s topology and would not be accepted upstream.\n- **Blocker 2 -- Explicit PyCA maintainer refusal on current RISC-V runners:** `pyca/pynacl` is maintained and reviewed exclusively by Alex Gaynor (`@alex`) and Paul Kehrer (`@reaperhulk`), who enforce the PyCA FAQ architecture policy (`https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture`). In `pyca/cryptography#14460`, they specified >=3 concurrent jobs, <10 min test runtime, stateless ephemeral runners, >=99% availability, free of charge, and no self-managed infrastructure, and closed `#14460` on 2026-06-06 declining RISE RISC-V runners. On 2026-12-18 in `pyca/infra#749#issuecomment-7854340443`, `@alex` reaffirmed: \"Given present performance, I think it's very unlikely for us to officially add support for RISC-V in cryptography.\" In `pyca/pynacl#944`, they also dropped Windows arm64 over runner unreliability. Opening a `pyca/pynacl` PR before `pyca/infra` and maintainer consensus are resolved would be rejected.\n- **Secondary dependency note:** Once unblocked, `cffi>=2.0.0` lacks `riscv64` wheels on public PyPI (`https://pypi.org/simple/cffi/`), though `https://pypi.riseproject.dev/simple/cffi/` provides `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311`-`cp315`/`cp314t`/`cp315t` (otherwise `cffi` builds from sdist using `libffi-devel`/`libffi-dev`).",
+      "required_changes": [
+        "Publish `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` and `ghcr.io/pyca/cryptography-musllinux_1_2:riscv64` (with working Node 24 for GHA) in `pyca/infra` (`pyca/infra#749` / `riseproject-dev/porting-agent#630`).",
+        "Obtain maintainer agreement from `@alex` and `@reaperhulk` once faster ephemeral `riscv64` runners satisfy PyCA's FAQ criteria (`pyca/cryptography#14460`).",
+        "When both prerequisites are met, add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` rows on `ubuntu-24.04-riscv` to `.github/workflows/wheel-builder.yml` (and verify `cffi` wheel or `libffi` availability inside those images)."
+      ],
+      "why": [
+        "`wheel-builder.yml` builds Linux wheels inside `ghcr.io/pyca/cryptography-*` images from `pyca/infra`, which has no `riscv64` images (`pyca/infra#749` is blocked and `riseproject-dev/porting-agent#630` is parked).",
+        "PyCA maintainers (`@alex` and `@reaperhulk`) declined RISC-V wheels on RISE runners in `pyca/cryptography#14460` and reaffirmed in `pyca/infra#749` (2026-12-18) that official RISC-V support is unlikely at current runner performance.",
+        "Public PyPI `PyNaCl` 1.6.2 has no `riscv64` wheels, so `close` does not apply; downstream RISE wheels already cover 1.6.2 with no patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository metadata (`README.rst`, `pyproject.toml`, `pynacl.readthedocs.io`) for any official PyNaCl or PyCA blog or release announcement channel."
+        },
+        "findings": "Neither `pyca/pynacl` nor PyCA operates an official project blog. Release notes are published in `CHANGELOG.rst` and on Read the Docs.",
+        "justification": "Verified from `pyproject.toml`, `README.rst`, `pynacl.readthedocs.io`, and web search that `pyca/pynacl` has no official project blog; release notes live in `CHANGELOG.rst`.",
+        "queries": [
+          "pi-web-access web_search('pyca pynacl blog OR announcement')",
+          "pi-web-access web_search('pynacl riscv64 OR risc-v wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "Project URLs list only GitHub (`pyca/pynacl`), Bug Tracker, and Read the Docs (`pynacl.readthedocs.io`); no official blog exists.",
+            "url": "https://github.com/pyca/pynacl/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Web search found only a 2012 personal blog post by Brian Warner; no official PyNaCl or PyCA project blog exists.",
+            "url": "https://blog.mozilla.org/warner/2012/01/19/improving-the-pynacl-build-process/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all 4 workflow files in `pyca/pynacl`, inspected git history for `wheel-builder.yml` (25 recent commits) and `ci.yml` (15 recent commits), checked recent Actions runs on `main` and PRs, and verified `pyca/infra`'s `build-docker-images.yml` matrix."
+        },
+        "findings": "The release graph is `wheel-builder.yml` (triggered on tag push `*.*.*` or `workflow_dispatch`, and on PRs touching packaging files) -> `pypi-publish.yml` (triggered via `workflow_run` on completed `Wheel Builder` push runs). Neither `ci.yml` nor `wheel-builder.yml` has fork guards. The Linux wheel topology is native per-architecture runners (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) running inside `ghcr.io/pyca/cryptography-*` containers with `/staticnode/24` mounted into `/__e/node24`. `ci.yml` tests Linux only on `ubuntu-latest` (`x86_64`); `aarch64` is tested only via the sign/verify smoke check in `wheel-builder.yml`. Adding `riscv64` to follow the `aarch64` precedent would add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` rows on `ubuntu-24.04-riscv` (no `manylinux2014`/`2_28`/`2_34` exists for `riscv64`), but neither `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` nor `ghcr.io/pyca/cryptography-musllinux_1_2:riscv64` exists in `pyca/infra`.",
+        "queries": [
+          "Read fork/.github/workflows/wheel-builder.yml, ci.yml, pypi-publish.yml, lock.yml",
+          "git -C fork log --oneline on .github/workflows/wheel-builder.yml and .github/workflows/ci.yml",
+          "github-authenticated actions_list(pyca/pynacl, list_workflows and list_workflow_runs for wheel-builder.yml and ci.yml)",
+          "github-authenticated get_file_contents(pyca/infra, .github/workflows/build-docker-images.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Native per-architecture container topology: `manylinux` job runs `x86_64` on `ubuntu-latest` and `aarch64` on `ubuntu-24.04-arm` inside `ghcr.io/pyca/cryptography-manylinux{2014,_2_28,_2_34}` and `cryptography-musllinux_1_2` images, mounting `/staticnodehost/24:/__e/node24:ro,rshared`. No fork guards (`github.repository ==`). Triggers on `workflow_dispatch`, tag push `*.*.*`, and `pull_request` touching packaging/workflow paths.",
+            "url": "https://github.com/pyca/pynacl/blob/main/.github/workflows/wheel-builder.yml"
+          },
+          {
+            "finding": "Runs `nox -s tests` on `ubuntu-latest` (`x86_64` only -- no `aarch64` test job), `macos-latest`, and `windows-latest` (`x64`) using `astral-sh/setup-uv@v10.4.2`, followed by `all-green` requiring 100% combined coverage. No fork guards.",
+            "url": "https://github.com/pyca/pynacl/blob/main/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Triggered by `workflow_run` on successful `Wheel Builder` tag pushes (or `workflow_dispatch`); downloads all artifacts matching `PyNaCl*` and publishes via `pypa/gh-action-pypi-publish` with PyPI trusted publishing and attestations.",
+            "url": "https://github.com/pyca/pynacl/blob/main/.github/workflows/pypi-publish.yml"
+          },
+          {
+            "finding": "Latest `Wheel Builder` run on PR `#989` (2026-12-15) succeeded across all `x86_64`, `aarch64`, macOS, and Windows jobs.",
+            "url": "https://github.com/pyca/pynacl/actions/runs/49451253300"
+          },
+          {
+            "finding": "Builds `ghcr.io/pyca/cryptography-*` images for `x86_64`, `aarch64`, and `ppc64le`; contains no `riscv64` image entries.",
+            "url": "https://github.com/pyca/infra/blob/main/.github/workflows/build-docker-images.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level and `docs/` packaging/installation/release documents in `pyca/pynacl`, verified absence of `CONTRIBUTING`/`CODEOWNERS`/`PULL_REQUEST_TEMPLATE` files in both `pyca/pynacl` and `pyca/.github`, and read the shared PyCA architecture policy in `cryptography.io`'s FAQ."
+        },
+        "findings": "`pyca/pynacl` has no `CONTRIBUTING` guide, no `CODEOWNERS`, and no pull request template (and the `pyca` organization has no `.github` repository). `INSTALL.rst` documents wheel installs and source builds with bundled `libsodium` or `SODIUM_INSTALL=system`, without enumerating a per-architecture wheel matrix (it still mentions legacy `manylinux1`). `docs/doing-a-release.rst` and `release.py` confirm releases are driven by pushing a signed git tag. The governing PyCA policy for non-x86/non-ARM64 wheel architectures is published in `cryptography.io`'s FAQ and cited directly by `@alex` in `pyca/cryptography#14460`.",
+        "highlights": [
+          "`pyca/pynacl` has no `CONTRIBUTING`, `CODEOWNERS`, or PR template in the repository or in `pyca/.github` (which does not exist).",
+          "PyCA's architecture FAQ (`cryptography.io/en/latest/faq/`) requires fast, high-capacity GitHub Actions CI on every commit before shipping non-x86/non-ARM64 wheels.",
+          "`INSTALL.rst` does not maintain a per-architecture wheel table, so adding `riscv64` would not require documentation changes unless requested."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/INSTALL.rst, fork/docs/doing-a-release.rst, fork/pyproject.toml, fork/noxfile.py",
+          "Check root, .github/, and docs/ for CONTRIBUTING, DEVELOPMENT, CODEOWNERS, PULL_REQUEST_TEMPLATE",
+          "Fetch https://cryptography.io/en/latest/faq/ non-x86 non-ARM64 architecture section"
+        ],
+        "sources": [
+          {
+            "finding": "Documents binary wheel installation (still referencing legacy `manylinux1` text) and Linux source builds using bundled `libsodium` or `SODIUM_INSTALL=system` with `LIBSODIUM_MAKE_ARGS` and `MAKE`.",
+            "url": "https://github.com/pyca/pynacl/blob/main/INSTALL.rst"
+          },
+          {
+            "finding": "Release process updates `src/nacl/__init__.py` and changelog, merges PR, and runs `python release.py release {version}` to push a signed git tag that triggers `wheel-builder.yml` and `pypi-publish.yml`.",
+            "url": "https://github.com/pyca/pynacl/blob/main/docs/doing-a-release.rst"
+          },
+          {
+            "finding": "PyCA policy requires CI tests on every commit with a provider that integrates into GitHub Actions, has sufficient capacity, and performs well enough not to regress contributor experience.",
+            "url": "https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports/` and inspected the `PyNaCl` entry in `riseproject-dev/sw-ecosystem/projects.yml` (line 4862)."
+        },
+        "findings": "No ecosystem report exists for `PyNaCl` in `riseproject-dev/sw-ecosystem`: `projects.yml` has a catalog entry for `PyNaCl` without a `report:` link, and `project-reports/` (584 files) has no matching report.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports/` and reading the `PyNaCl` entry in `projects.yml` (line 4862, no `report:` key).",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Listed all 584 files in `project-reports/`; no file matches `pynacl`, `nacl`, `libsodium`, or `pyca`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "`projects.yml` lists `- name: PyNaCl` (`repo: https://github.com/pyca/pynacl`, `home: https://pynacl.readthedocs.io/`) at line 4862 with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified the project's declared mailing list `cryptography-dev@python.org` (from `pyproject.toml`) on `mail.python.org` and searched both the Mailman 2 pipermail and Mailman 3 archives for PyNaCl and RISC-V discussions."
+        },
+        "findings": "`pyproject.toml` lists `cryptography-dev@python.org` as the PyNaCl developers' mailing list. Searching both the pipermail and Mailman 3 archives of `cryptography-dev@python.org` shows historical PyNaCl release announcements and general PyCA development discussion, with no `riscv64` threads for PyNaCl; modern architecture decisions take place on GitHub issues and PRs.",
+        "queries": [
+          "pi-web-access fetch_content(https://mail.python.org/mailman3/lists/cryptography-dev.python.org/)",
+          "pi-web-access web_search('site:mail.python.org/pipermail/cryptography-dev pynacl OR riscv OR riscv64')",
+          "pi-web-access web_search('site:mail.python.org/archives/list/cryptography-dev@python.org pynacl OR riscv')"
+        ],
+        "sources": [
+          {
+            "finding": "Active PyCA development mailing list (`cryptography-dev@python.org`) listed as the author email in `pyproject.toml`.",
+            "url": "https://mail.python.org/mailman3/lists/cryptography-dev.python.org/"
+          },
+          {
+            "finding": "Historical PyNaCl release announcement thread on `cryptography-dev`; archive searches returned no RISC-V or `riscv64` discussions for PyNaCl.",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/thread/OWYO2KKI46OYYGEG3PZCIWMUQYGS77AN/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual PR reviews across recent `wheel-builder.yml` and packaging PRs in `pyca/pynacl` (`#898`, `#908`, `#925`, `#944`, `#975`, `#986`, `#988`, `#989`), plus the complete review/comment threads on `pyca/cryptography#14460`, `pyca/infra#749`, and `pyca/infra#754`."
+        },
+        "findings": "Alex Gaynor (`@alex`) and Paul Kehrer (`@reaperhulk`) are the sole active maintainers, reviewers, and release owners across `pyca/pynacl`, `pyca/cryptography`, and `pyca/infra`, reviewing each other's PRs and approving external contributions (such as `#975`). Their stated and enforced policy is strict on runner performance and reliability: they dropped Windows arm64 from `pyca/pynacl` in `#944` over runner unreliability, explicitly declined RISE RISC-V runners in `pyca/cryptography#14460`, and reaffirmed on 2026-12-18 in `pyca/infra#749` that official RISC-V support is unlikely under current hardware performance.",
+        "highlights": [
+          "`@alex` and `@reaperhulk` are the active maintainers and reviewers of `pyca/pynacl`, `pyca/cryptography`, and `pyca/infra`.",
+          "They dropped Windows arm64 from `pyca/pynacl` in `#944` over runner unreliability and declined RISE RISC-V runners in `pyca/cryptography#14460`.",
+          "On 2026-12-18 in `pyca/infra#749`, `@alex` reaffirmed that official RISC-V support is very unlikely given present runner performance."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(pyca/pynacl#989, #988, #986, #975, #944, #925, #908, #898, get_reviews)",
+          "github-authenticated issue_read(pyca/cryptography#14460, get_comments)",
+          "github-authenticated pull_request_read(pyca/infra#749, #754, get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@alex` reviewed and approved `@reaperhulk`'s PR `#986` modernizing `ci.yml` and `wheel-builder.yml`.",
+            "url": "https://github.com/pyca/pynacl/pull/986#pullrequestreview-6342312054"
+          },
+          {
+            "finding": "`@alex` approved `@reaperhulk`'s PR `#989` adding `cp315-abi3.abi3t` wheels aligned with `pyca/cryptography#15496`.",
+            "url": "https://github.com/pyca/pynacl/pull/989#pullrequestreview-6343751486"
+          },
+          {
+            "finding": "`@alex` approved and merged `@reaperhulk`'s PR `#944` dropping Windows arm64 due to runner unreliability.",
+            "url": "https://github.com/pyca/pynacl/pull/944#pullrequestreview-4176085943"
+          },
+          {
+            "finding": "`@reaperhulk` approved `@alex`'s PR `#925` switching PyNaCl to PyPI trusted publishing.",
+            "url": "https://github.com/pyca/pynacl/pull/925#pullrequestreview-3621965028"
+          },
+          {
+            "finding": "`@alex` specified minimum CI criteria for a new architecture: >=3 concurrent jobs, <10 min test runtime, stateless ephemeral runners, >=99% availability, and free of charge.",
+            "url": "https://github.com/pyca/cryptography/issues/14460#issuecomment-4045972271"
+          },
+          {
+            "finding": "`@reaperhulk` added that PyCA will not manage infrastructure or secondary CI systems and requires an external operator providing free ephemeral GitHub-integrated runners.",
+            "url": "https://github.com/pyca/cryptography/issues/14460#issuecomment-4048440395"
+          },
+          {
+            "finding": "`@alex` closed `pyca/cryptography#14460` on 2026-06-06 declining RISC-V wheels until higher-performing RISC-V builders exist (noting infra deps could not build in under 8 hours).",
+            "url": "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659"
+          },
+          {
+            "finding": "On 2026-12-18, `@alex` responded to `@luhenry` that 'Given present performance, I think it's very unlikely for us to officially add support for RISC-V in cryptography.'",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI (`PyNaCl` 1.6.2 and `cffi` 2.x), RISE Python Wheels index (`pynacl` and `cffi`), GitHub releases/tags on `pyca/pynacl`, `pyca/infra` Docker image builder, and downstream Alpine/Chimera/RISE wheel recipes."
+        },
+        "findings": "Upstream `pyca/pynacl` releases exclusively to PyPI via git tags (`wheel-builder.yml` -> `pypi-publish.yml`), using container images published by `pyca/infra` to GHCR. Public PyPI `PyNaCl` 1.6.2 has no `riscv64` wheels (and `cffi` has no `riscv64` wheels on public PyPI). Downstream, `riseproject-dev/python-wheels` already publishes `PyNaCl` 1.6.2 and `cffi` 2.0.0/2.1.0/2.1.1 `riscv64` wheels to `https://pypi.riseproject.dev/simple/`, and Linux distributions such as Alpine (`py3-pynacl` 1.6.2-r1) package it natively for `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/simple/pynacl/) + get_search_content for 1.6.2 and riscv",
+          "pi-web-access fetch_content(https://pypi.org/simple/cffi/) + get_search_content for riscv and cffi-2.1.1",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/pynacl/) and /simple/cffi/",
+          "github-authenticated list_releases and list_tags on pyca/pynacl",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-pynacl.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `PyNaCl` 1.6.2 ships `pynacl-1.6.2.tar.gz` and 24 binary wheels (`cp38-abi3` and `cp314-cp314t` across `manylinux2014`, `manylinux_2_28`, `manylinux_2_34`, `musllinux_1_2` for `x86_64` and `aarch64`, plus macOS universal2 and Windows); 0 `riscv64` wheels.",
+            "url": "https://pypi.org/simple/pynacl/"
+          },
+          {
+            "finding": "Public PyPI has 0 `riscv64` wheels for `cffi` (build and runtime dependency `cffi>=2.0.0`).",
+            "url": "https://pypi.org/simple/cffi/"
+          },
+          {
+            "finding": "RISE index publishes 10 `riscv64` wheels for PyNaCl including `pynacl-1.6.2-cp38-cp38-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `pynacl-1.6.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/pynacl/"
+          },
+          {
+            "finding": "RISE index publishes `cffi` 2.0.0, 2.1.0, and 2.1.1 wheels for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` across `cp311`-`cp315`, `cp314t`, and `cp315t`.",
+            "url": "https://pypi.riseproject.dev/simple/cffi/"
+          },
+          {
+            "finding": "`pyca/pynacl` publishes no GitHub Releases (empty releases list); git tags (`1.6.2`, `1.6.1`, `1.6.0`, etc.) trigger `wheel-builder.yml` -> `pypi-publish.yml` to publish directly to PyPI.",
+            "url": "https://github.com/pyca/pynacl/tags"
+          },
+          {
+            "finding": "Separate PyCA infrastructure repository that builds and publishes the `ghcr.io/pyca/cryptography-*` container images consumed by `pyca/pynacl`'s `wheel-builder.yml`; no `riscv64` images are published.",
+            "url": "https://github.com/pyca/infra"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable description of `riseproject-dev/porting-agent#664`, the complete task history (`history.json`, 2 conversation items, 0 earlier plans or attempts), confirmed 0 comments on `#664`, and read the referenced parked `pyca/infra` tracking issue `riseproject-dev/porting-agent#630` and its comments."
+        },
+        "findings": "The tracking issue (`riseproject-dev/porting-agent#664`) has no follow-up comments and no prior plans or attempts in `history.json`. Its owner (`@luhenry`, `authority: true`) highlighted two potential blockers to verify before proposing a patch: (1) `wheel-builder.yml` depends on `ghcr.io/pyca/cryptography-*` images from `pyca/infra`, whose port (`riseproject-dev/porting-agent#630`) is parked; and (2) `pyca/pynacl` shares maintainers with `pyca/cryptography`, where `@alex` and `@reaperhulk` declined `riscv64` wheels in `pyca/cryptography#14460`. Both blockers are confirmed by upstream evidence.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#664, get_comments)",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#630, get and get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) notes PyNaCl 1.6.2 is Rank 28, RISE index has 1.6.2 `riscv64` wheels, `wheel-builder.yml` uses `ghcr.io/pyca/cryptography-*` images from parked `pyca/infra` (`riseproject-dev/porting-agent#630`), and explicitly asks to check whether `@alex` and `@reaperhulk`'s `pyca/cryptography#14460` policy applies here before proposing anything.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/664"
+          },
+          {
+            "finding": "`pyca/infra` porting-agent issue was parked on 2026-12-21 by `@luhenry` with reason 'the changed workflow cannot run safely on the fork' (`build-docker-images.yml` disabled on fork).",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
+          },
+          {
+            "finding": "Downstream RISE recipe builds PyNaCl 1.6.2 `riscv64` wheels via `cibuildwheel` with no source patches, using `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=1` for `cffi` plus `libffi-devel`/`libffi-dev` fallback, and runs `pytest` + `hypothesis`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pynacl.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Paginated and scanned the entire `pyca/pynacl` issue corpus (all 53 open issues and all 275 closed issues, 328 total) for `riscv`, `riscv64`, `rv64`, `rvv`, and all architecture/wheel/runner topics, plus read key PyCA cross-repository issues (`pyca/cryptography#14460` and `pyca/infra#748`)."
+        },
+        "findings": "There are no `riscv64` issues in `pyca/pynacl` across its entire 328-issue history. Architecture and wheel requests in `pyca/pynacl` (`#601` for aarch64, `#775` for Windows arm64, `#946` for pyodide) show that PyNaCl follows the exact same PyCA CI-first policy as `pyca/cryptography`: `@reaperhulk` emphasized in `#775` that shipping wheels without reliable native GitHub Actions CI is unacceptable. In the sibling PyCA repositories (`pyca/cryptography#14460` and `pyca/infra#748`), RISC-V wheel support was explicitly requested for the PyCA ecosystem and declined by `@alex` and `@reaperhulk` on current RISE runner performance.",
+        "queries": [
+          "github-authenticated list_issues(pyca/pynacl, state=OPEN, perPage=100) [all 53 open issues]",
+          "github-authenticated list_issues(pyca/pynacl, state=CLOSED, perPage=100, paginated) [all 275 closed issues]",
+          "github-authenticated issue_read(pyca/pynacl#946, #775, #601, #466, #963)",
+          "github-authenticated issue_read(pyca/cryptography#14460, get and get_comments)",
+          "github-authenticated issue_read(pyca/infra#748, get)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete scan of all 328 issues (53 open, 275 closed) in `pyca/pynacl` found 0 issues mentioning `riscv`, `riscv64`, `rv64`, or `rvv`.",
+            "url": "https://github.com/pyca/pynacl/issues"
+          },
+          {
+            "finding": "In Windows-on-Arm64 issue `#775`, `@reaperhulk` stated lack of native GHA CI makes shipping wheels worrisome and warned that adding secondary CI services degrades CI reliability.",
+            "url": "https://github.com/pyca/pynacl/issues/775"
+          },
+          {
+            "finding": "Open issue `#946` tracks `pyemscripten/pyodide` wheel builds (linked to open PR `#947`); no maintainer comments yet.",
+            "url": "https://github.com/pyca/pynacl/issues/946"
+          },
+          {
+            "finding": "Closed by `@alex` on 2026-06-06: both `@alex` and `@reaperhulk` declined `riscv64` wheels on RISE runners because they do not meet PyCA's FAQ criteria (>=3 concurrent jobs, <10 min test runtime, stateless ephemeral, >=99% availability, free, no self-managed infra).",
+            "url": "https://github.com/pyca/cryptography/issues/14460"
+          },
+          {
+            "finding": "Open issue by `@gounthar` requesting `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` to unblock `cryptography`, `bcrypt`, and `pynacl`; linked to blocked PR `pyca/infra#749`.",
+            "url": "https://github.com/pyca/infra/issues/748"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all `pyca/pynacl` pull requests (open, closed, merged) for RISC-V, other architectures, and `wheel-builder`, inspected the 50 most recently updated PRs, read the only RISC-V-mentioning PR (`#495`) and its duplicate (`#481`), plus cross-checked the prerequisite `pyca/infra#749` and `pyca/infra#754` PRs."
+        },
+        "findings": "No PR has ever proposed `riscv64` CI or wheel builds in `pyca/pynacl`; `#495` (2018, closed as duplicate of `#481`) only relaxed a Hypothesis health check for slow architectures. Recent `wheel-builder.yml` PRs (`#944`, `#986`, `#988`, `#989`) show `pyca/pynacl` closely mirrors `pyca/cryptography`'s wheel infrastructure and actively removes architectures whose runners are unreliable (`#944` dropped Windows arm64). Meanwhile, the prerequisite `pyca/infra#749` and `pyca/infra#754` PRs remain open and stalled.",
+        "queries": [
+          "github-authenticated search_pull_requests(pyca/pynacl, 'riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(pyca/pynacl, 'aarch64 OR arm64 OR ppc64le OR s390x OR loong64 OR manylinux')",
+          "github-authenticated search_pull_requests(pyca/pynacl, 'wheel-builder')",
+          "github-authenticated list_pull_requests(pyca/pynacl, state=all, perPage=50)",
+          "github-authenticated pull_request_read(pyca/pynacl#495, #481, #944, #947, #975, #986, #988, #989)",
+          "github-authenticated pull_request_read(pyca/infra#749, #754)"
+        ],
+        "sources": [
+          {
+            "finding": "Only PR in `pyca/pynacl` mentioning `riscv64`: a 2018 Debian fix by `@kitterma` suppressing Hypothesis `HealthCheck.too_slow` on slow architectures (`mips`, `sparc64`, `riscv64`); closed unmerged as a duplicate of merged `#481`.",
+            "url": "https://github.com/pyca/pynacl/pull/495"
+          },
+          {
+            "finding": "Merged 2018-12-24: suppressed `HealthCheck.too_slow` on `test_crypto_kx_seed_keypair_seed_too_large` for slow architectures (motivated by slow aarch64 Nixpkgs build).",
+            "url": "https://github.com/pyca/pynacl/pull/481"
+          },
+          {
+            "finding": "Merged 2026-04-25 (`@reaperhulk`, approved by `@alex`): dropped Windows arm64 CI and wheel builds due to runner unreliability.",
+            "url": "https://github.com/pyca/pynacl/pull/944"
+          },
+          {
+            "finding": "Merged 2026-12-15 (`@reaperhulk`, approved by `@alex`): dropped Python 3.8, 32-bit Windows, and Intel macOS; switched hosted CI to `astral-sh/setup-uv`; updated `wheel-builder.yml` to `cp39-abi3` and PyPy 3.12.",
+            "url": "https://github.com/pyca/pynacl/pull/986"
+          },
+          {
+            "finding": "Merged 2026-12-15 (`@reaperhulk`, approved by `@alex`): added `cp315-abi3.abi3t` wheel builds in `wheel-builder.yml` following `pyca/cryptography#15496`.",
+            "url": "https://github.com/pyca/pynacl/pull/989"
+          },
+          {
+            "finding": "Open since 2026-03-18 (`@gounthar`): proposes `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64`; blocked by `pyca/infra#754` and `@alex`'s 2026-12-18 comment stating official RISC-V support is very unlikely given present performance.",
+            "url": "https://github.com/pyca/infra/pull/749"
+          },
+          {
+            "finding": "Open since 2026-04-15 (`@gounthar`): attempts to build `static-nodejs-riscv64` on `ubuntu-24.04-riscv`; timed out at 8 hours (13h 10m on SpacemiT K1).",
+            "url": "https://github.com/pyca/infra/pull/754"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official project documentation website (`https://pynacl.readthedocs.io/en/latest/`) linked from `pyproject.toml` and `sw-ecosystem/projects.yml`, and the PyCA FAQ on `https://cryptography.io/en/latest/faq/`."
+        },
+        "findings": "The project's website (`https://pynacl.readthedocs.io/en/latest/`) is built directly from `docs/` via `.readthedocs.yml` and contains no separate architecture support matrix or RISC-V discussion. PyCA's overarching wheel architecture policy is hosted on `https://cryptography.io/en/latest/faq/`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pynacl.readthedocs.io/en/latest/)",
+          "pi-web-access fetch_content(https://cryptography.io/en/latest/faq/)"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs site mirrors the repository's `docs/` tree (Python 3.9+ and latest PyPy 3, changelog, API reference) and has no separate platform or RISC-V policy page.",
+            "url": "https://pynacl.readthedocs.io/en/latest/"
+          },
+          {
+            "finding": "Hosts the PyCA non-x86/non-ARM64 wheel policy cited by `@alex` for PyCA repositories.",
+            "url": "https://cryptography.io/en/latest/faq/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "PyNaCl (`pyca/pynacl`) is a Python CFFI binding to the `libsodium` C library (bundling `libsodium` 1.0.20-stable) maintained by the Python Cryptographic Authority (PyCA). Public PyPI (`PyNaCl` 1.6.2, released 2026-01-01) ships 24 binary wheels covering Linux `x86_64` and `aarch64` (`manylinux2014`, `manylinux_2_28`, `manylinux_2_34`, `musllinux_1_2`), macOS, and Windows, plus the sdist, with no `riscv64` wheels. Downstream builds on `riscv64` already work without patches: `riseproject-dev/python-wheels` publishes `PyNaCl` 1.6.2 `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels on `https://pypi.riseproject.dev/simple/pynacl/`, and Alpine Linux (`py3-pynacl` 1.6.2-r1) and Chimera Linux package it natively for `riscv64`.\n\nThis plan recommends **`park`** due to two compounding upstream blockers verified from primary sources:\n\n- **Missing `pyca/infra` builder images:** Every Linux job in `.github/workflows/wheel-builder.yml` runs inside `ghcr.io/pyca/cryptography-*` images built by `pyca/infra` and mounts `/staticnode/24` into `/__e/node24` for GitHub Actions JavaScript actions. Neither `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` nor `ghcr.io/pyca/cryptography-musllinux_1_2:riscv64` exists. Upstream `pyca/infra#749` is open and blocked by `pyca/infra#754` (static Node.js v24.14.1 on `ubuntu-24.04-riscv` timed out at 8 hours and took 13h 10m on a SpacemiT K1), and the RISE porting-agent effort for `pyca/infra` (`riseproject-dev/porting-agent#630`) is parked.\n- **Maintainer refusal on current RISC-V runner performance:** `pyca/pynacl` is maintained and reviewed by Alex Gaynor (`@alex`) and Paul Kehrer (`@reaperhulk`), the same maintainers as `pyca/cryptography` and `pyca/infra`. Under PyCA's architecture policy (`https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture`), they require free, ephemeral CI runners able to run PR tests in under 10 minutes with >=3 concurrent jobs and >=99% availability. They closed `pyca/cryptography#14460` on 2026-06-06 declining RISC-V wheels on RISE runners, and `@alex` reaffirmed on 2026-12-18 in `pyca/infra#749` that official RISC-V support is very unlikely given present runner performance.",
+    "tracking_issue_description_digest": "291cd9b3ffe66e173b1dae937f47cb50d00915f26e8389408fefd4ad4e37dd36"
+  },
+  "digests": {
+    "artifact": "sha256:e0bed1414db2306021b10ac43a020a5b8130f9550dba9e2c9f36cf9d6a263100"
+  },
+  "evidence_id": "plan-pyca--pynacl--664-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking pyca/pynacl (riseproject-dev/porting-agent#664). Public PyPI PyNaCl 1.6.2 has no riscv64 wheels (so close does not apply), and while PyNaCl and bundled libsodium 1.0.20 build cleanly on riscv64 with no patches (already served on pypi.riseproject.dev), upstream wheel-builder.yml depends on ghcr.io/pyca/cryptography-* images from pyca/infra that do not yet exist for riscv64 (pyca/infra#749 blocked by static Node.js build time in pyca/infra#754; riseproject-dev/porting-agent#630 parked), and PyNaCl's sole active maintainers (`@alex` and `@reaperhulk`) declined RISE RISC-V runners in pyca/cryptography#14460 and reaffirmed on 2026-12-18 in pyca/infra#749 that official RISC-V support is very unlikely at current runner performance."
+}

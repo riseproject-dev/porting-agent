@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gmp/119",
+  "data": {
+    "approved_head": "235d8dac4f33bf748e464984ce4cb92b400f2f61",
+    "artifact": {
+      "artifact_id": 17584146802,
+      "expires_at": "2027-01-21T19:05:20Z",
+      "run_id": "51141506547"
+    },
+    "base_sha": "6003331dbe9d90b0f54af4bd46a7755138e02868",
+    "body": "Add `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` matrices in `.github/workflows/release.yml` and pin `CIBW_MANYLINUX_RISCV64_IMAGE` to `quay.io/pypa/manylinux_2_39_riscv64`, so releases build, test, and publish `manylinux_2_39_riscv64` wheels for `cmeel-gmp` alongside `x86_64` and `aarch64`. All build, runtime, and test dependencies (`cmeel[build]`, `cmake`, `wheel`, `simple503`) are already available on PyPI for `linux/riscv64`, so no extra package index is required.\n\n### Why\n\nPython now officially supports `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without a prebuilt wheel, installing `cmeel-gmp` on `riscv64` falls back to building GNU GMP from source, which requires a compiler toolchain and slows down installation. `cmeel-gmp` is tracked on the [RISE RISC-V Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and is a base dependency of other `cmeel` packages (`cmeel-mpfr`, `cmeel-mpc`, `cmeel-libgfortran`).\n\nThis PR is part of the RISE ecosystem enablement effort to provide `linux/riscv64` wheels proactively rather than in response to a specific user request; I am not aware of a specific end-user issue requesting `cmeel-gmp` on `riscv64`.\n\n### Runner setup, build time, and alternative\n\n- **Runner app:** `ubuntu-24.04-riscv` is provided by [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) (free for open-source projects). Using it requires installing the RISE RISC-V Runners GitHub App on the repository or organization with self-hosted runner registration permission (see the installation steps at https://ci.riseproject.dev/). Until the app is installed, the `ubuntu-24.04-riscv` jobs will stay queued.\n- **Build time:** In fork CI ([run 51073223595](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-gmp/actions/runs/51073223595)), `Build cp313 ubuntu-24.04-riscv` took 11m 11s (compared to 2m 06s on `ubuntu-24.04` and 2m 15s on `ubuntu-24.04-arm`), and `Test cp313 ubuntu-24.04-riscv` took 1m 04s (compared to 22s on `ubuntu-24.04` and 9s on `ubuntu-24.04-arm`).\n- **Alternative (QEMU):** If you prefer not to install a third-party GitHub App in the release workflow, `cibuildwheel` can instead build `riscv64` wheels under QEMU on a GitHub-hosted `ubuntu-24.04` runner (using `docker/setup-qemu-action`). That avoids the runner app, at the cost of much slower builds (roughly 10 to 15x slower) and no native `riscv64` wheel test job. Happy to switch to QEMU if you prefer.\n\n### Validation\n\n- Fork CI ([run 51073223595](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-gmp/actions/runs/51073223595)) passed `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv`, all other Linux wheel and sdist jobs, and `check-macos-linux`.\n- **Temporary fork adjustment:** During fork CI validation, the `macos-15-intel` and `macos-15` matrix entries were temporarily disabled in a fork-only commit because GitHub did not provision hosted macOS runners for the fork. That fork-only commit is not included in this PR; the macOS matrix entries are unchanged.",
+    "candidate_tree": "c185cfeadc94b33e6d695b9d0a4979f107c00cd5",
+    "clean_tree": "7c2646214a58dd7c8c19e45fd2d803fa90bd449e",
+    "commits": [
+      {
+        "message": "ci: add riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel build and test matrices using\nRISC-V GitHub Runners [1], and pin CIBW_MANYLINUX_RISCV64_IMAGE to\nquay.io/pypa/manylinux_2_39_riscv64.\n\nTested in fork CI (Build cp313 ubuntu-24.04-riscv and\nTest cp313 ubuntu-24.04-riscv).\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "7c2646214a58dd7c8c19e45fd2d803fa90bd449e"
+      }
+    ],
+    "head": "69c18f277b97e4e6bde48a3f3be98092e24eed6a",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "12b1d9e046bbb3885b2f53655c5eaf586409098043e5daa4f9a0c44094137040",
+    "text_digest": "c78eb0e703c596aeda0a04939e59d5c1da7fac626ac3875db29cbc4990ebfd20",
+    "title": "ci: add riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "12b1d9e046bbb3885b2f53655c5eaf586409098043e5daa4f9a0c44094137040"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-gmp--119-r5-51141506547",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

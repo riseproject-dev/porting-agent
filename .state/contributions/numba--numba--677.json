@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "numba--numba/677@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/numba/numba\n\n### Packages\n\nnumba\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 51 (numba 0.68.1). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- Already decided: `@stuartarchibald` (2026-09-16, after a developers' meeting, in `numba/llvmlite#923`) said RISC-V stays a Tier 2 \"community support\" platform, with not enough ecosystem support \"to accommodate it the project's CI or distribution systems\", while code-level patches are welcome. `@esc` and `@gmarkall` (MEMBER) took part in the long thread `#6559` (open), where `@mr-c` and `@felixonmars` report the riscv64 test failures and fixes. Likely park.\n- numba needs llvmlite; its riscv64 wheel builder `numba/llvmlite#1485` (`@luhenry`) was closed by `@swap357` on 2026-09-22 for the same Tier 2 reason.\n- Topology: one workflow per platform (`numba_linux-aarch64_wheel_builder.yml` on `ubuntu-26.04-arm`), building in manylinux_2_28 against llvmlite from conda.\n- PyPI metadata has no GitHub URL (homepage https://numba.pydata.org only).\n",
-      "description_digest": "7a45799faf46b95d240ee6a9399725a23e5215d54292828f107339be80b12fb1",
-      "id": 7192968944,
-      "number": 677,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/677"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream maintainers formally decided on 2026-09-16 (`numba/llvmlite#923`) that RISC-V remains Tier 2b community support, excluding it from project CI and distribution.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584855302
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "numba--numba",
@@ -103,7 +87,7 @@
     "number": 677,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/677"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "89d7314aa5ba1598b404d801870bfd3cd86830a8",

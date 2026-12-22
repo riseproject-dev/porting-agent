@@ -1,0 +1,840 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "python--mypy/301",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "11d5960a326750d5838078e36cf38b85af677262",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a26af69be951a213d495a4c3e4e4022e16d87065",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "11d5960a326750d5838078e36cf38b85af677262",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a26af69be951a213d495a4c3e4e4022e16d87065",
+              "version": "v5"
+            },
+            {
+              "name": "gabrielfalcao/pyenv-action",
+              "sha": "a1fc55906be92612782934c70e3985b940bd0165",
+              "version": "v18"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5",
+            "gabrielfalcao/pyenv-action@v18"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[mypyc] Fix DeprecationWarning when throwing (#22673)",
+          "[CI] Use Python 3.11.11 in 32-bit test job (#22301)",
+          "Drop support for running with Python 3.10 (#22658)",
+          "Use faster best_matches (#22676)",
+          "riscv64: increase worker start timeout (#21988)"
+        ],
+        "observations": "All PRs are squash-merged with the GitHub PR number appended as `(#NNNNN)`. Bracketed component prefixes (` [mypyc]`, `[CI]`) are common when touching mypyc or workflows but not mandatory. Imperative mood and capitalized first word are followed consistently (144/150). No `Signed-off-by:` or CLA is used. Issue references go in the body (`Fixes #NNN`).",
+        "rules": {
+          "body_line_max_length": 80,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 80,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[mypyc]",
+            "[CI]"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "1107984c0311..1d182d47b9c9 (master, --no-merges)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 150 non-merge commits (`1107984c0311..1d182d47b9c9`) on `master`: median title length 62, p90 81, max 111; 0 `Signed-off-by:` trailers; 0 trailing periods; 144/150 capitalized after optional bracketed prefix (`[mypyc]` 103, `[CI]` 1); 145/150 include a body.",
+            "url": "https://github.com/python/mypy/commits/master"
+          },
+          {
+            "finding": "Core developer guidelines specify squash-and-merge, <80-char maximum line length including subject, capitalized imperative subject with no trailing dot, and issue references (`Fixes #xxx.`) in the commit body.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/CONTRIBUTING.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 111,
+          "median": 62,
+          "p90": 81
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires Python >= 3.11 and `dev-requirements.txt` for local dev, tests via `python runtests.py` or `tox`, Black + Ruff formatting/linting, no CLA/DCO required, recommends opening an issue before substantial changes, prohibits squashing/force-pushing after review starts, and documents squash-and-merge commit formatting (<80-char lines, capitalized imperative subject without trailing period).",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Follow the Python Community Code of Conduct.",
+          "Use Python 3.11 or higher and install `dev-requirements.txt` and `pip install -e .` for local development.",
+          "Run targeted tests (`python runtests.py` or `tox run -e py`) and linters (`python runtests.py lint` or `tox run -e lint`).",
+          "Open an issue first before starting a significant amount of work to check for maintainer agreement.",
+          "Do not squash or force-push commits after a pull request has been reviewed; maintainers squash-and-merge.",
+          "Format final commit messages with lines under 80 characters, capitalized imperative subject with no trailing period, and `Fixes #xxx.` in the body."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md"
+        ],
+        "sources": [
+          {
+            "finding": "Full contributing guide covering Python 3.11+ setup, `dev-requirements.txt`, `runtests.py`, `tox`, opening an issue before large work, not squashing during review, and core developer squash-and-merge commit style.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template found at `.github/PULL_REQUEST_TEMPLATE.md` asking for `Fixes #NNN` when applicable, an explanation of the change, and a commented checklist.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Read the Contributing Guidelines (CONTRIBUTING.md)",
+              "Add tests for all changed behaviour",
+              "If you can't add a test, please explain why and how you verified your changes work",
+              "Make sure CI passes",
+              "Please do not force push to the PR once it has been reviewed"
+            ],
+            "content": "<!-- If this pull request fixes an issue, add \"Fixes #NNN\" with the issue number. -->\n\n(Explain how this PR changes mypy.)\n\n<!--\nChecklist:\n- Read the [Contributing Guidelines](https://github.com/python/mypy/blob/master/CONTRIBUTING.md)\n- Add tests for all changed behaviour.\n- If you can't add a test, please explain why and how you verified your changes work.\n- Make sure CI passes.\n- Please do not force push to the PR once it has been reviewed.\n-->\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [],
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists in `python/mypy`; workflow changes are reviewed by `@JukkaL`, `@ilevkivskyi`, and `@hauntsaninja`.",
+          "Do not propose adding a new architecture CI job to `python/mypy/.github/workflows/test.yml` without prior maintainer agreement or evidence of recurring `riscv64`-specific regressions.",
+          "Keep requirements, `pyproject.toml`, and documentation consistent when changing Python versions or dependencies."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/*",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal CI overhead, consistency across docs and requirements files, and clear justification (such as recurring platform-specific regressions) before adding new architecture CI builds.",
+                "login": "JukkaL",
+                "review_urls": [
+                  "https://github.com/python/mypy/pull/18733#pullrequestreview-2641663336",
+                  "https://github.com/python/mypy/pull/22658#pullrequestreview-6396205252",
+                  "https://github.com/python/mypy/pull/21988#issuecomment-5680995059"
+                ],
+                "role": "Core collaborator and mypy creator"
+              },
+              {
+                "expectations": "Expects focused, minimal fixes with green CI; checks with `@JukkaL` before accepting new CI builds or significant policy changes.",
+                "login": "ilevkivskyi",
+                "review_urls": [
+                  "https://github.com/python/mypy/pull/21988#pullrequestreview-5209952322",
+                  "https://github.com/python/mypy/pull/21999#issuecomment-6001309679"
+                ],
+                "role": "Core maintainer (MEMBER)"
+              },
+              {
+                "expectations": "Reviews CI workflow maintenance PRs for clean, minimal diffs and green test runs.",
+                "login": "hauntsaninja",
+                "review_urls": [
+                  "https://github.com/python/mypy/pull/22301#pullrequestreview-5655189235"
+                ],
+                "role": "Core collaborator"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/ in python/mypy (#18733, #22301, #22658, #21988)"
+        ],
+        "sources": [
+          {
+            "finding": "`@ilevkivskyi` reviewed and merged `#21988` and deferred CI runner additions to `@JukkaL`.",
+            "url": "https://github.com/python/mypy/pull/21988#pullrequestreview-5209952322"
+          },
+          {
+            "finding": "`@JukkaL` reviewed and approved `.github/workflows/test.yml` runner changes.",
+            "url": "https://github.com/python/mypy/pull/18733#pullrequestreview-2641663336"
+          },
+          {
+            "finding": "`@hauntsaninja` reviewed and approved `.github/workflows/test.yml` CI changes.",
+            "url": "https://github.com/python/mypy/pull/22301#pullrequestreview-5655189235"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "python--mypy/301",
+    "dependency_graph": {
+      "assessment": "All build and runtime dependencies of `mypy` already have `riscv64` or pure-Python wheels on public PyPI, while `psutil` (test/optional) is sdist-only on PyPI and available as a wheel on the RISE index.\n\nComparison between `project_graph_query` (PyPI `mypy/2.5.0`) and the `python/mypy` `master` checkout (`pyproject.toml`, `build-requirements.txt`, `test-requirements.txt`):\n\n- **Runtime dependencies (`pyproject.toml`):** `typing_extensions>=4.6.0` (`>=4.14.0` on 3.15+), `mypy_extensions>=1.2.0`, `pathspec>=1.0.0`, `librt>=0.17.0` (non-PyPy), and `ast-serialize>=0.13.1,<1.0.0`. The graph also includes `tomli` from `mypy==2.5.0` because `master` just dropped Python 3.10 in `#22658` (2026-12-18). All runtime dependencies have pure-Python or `riscv64` wheels on public PyPI (`librt==0.17.0`: 16 riscv64 wheels; `ast-serialize==0.13.1`: 6 riscv64 abi3/free-threaded wheels).\n- **Build dependencies (`pyproject.toml` `[build-system].requires`):** Runtime dependencies plus `setuptools>=77.0.3`, `types-psutil`, and `types-setuptools` (all pure-Python wheels on PyPI).\n- **Optional dependencies (captured in the graph for 2.5.0):** `psutil` (`dmypy`), `setuptools` (`mypyc`), `lxml` (`reports`, 18 riscv64 wheels on PyPI), `pip` (`install-types`), and `meteorjson` (`faster-cache`, 0 riscv64 wheels on PyPI).\n- **Test dependencies (`test-requirements.txt`):** Adds `pytest==9.1.1`, `pytest-xdist==3.8.0`, `pytest-cov==7.1.0`, `coverage==7.15.4` (16 riscv64 wheels on PyPI), `lxml==6.1.2` (18 riscv64 wheels on PyPI), `attrs==26.1.0`, `filelock==3.32.3`, and `psutil==7.2.2` (0 riscv64 wheels on PyPI, sdist compiles cleanly from C; RISE index has `psutil==7.2.2` riscv64 wheels for `cp311-abi3` and `cp314t`).\n- **Reverse dependencies:** `project_graph_query` records 4,750 direct reverse references to PyPI `mypy`, underscoring its ecosystem reach.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/mypy",
+      "query": {
+        "direct_and_transitive_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?pkg ?dep ?depName ?spec ?transDep ?transName WHERE {\n  ?pkg core:packageName \"mypy\" .\n  ?pkg core:directlyDependsOn ?dep .\n  OPTIONAL { ?dep core:packageName ?depName }\n  OPTIONAL {\n    ?dep core:directlyDependsOn ?transDep .\n    OPTIONAL { ?transDep core:packageName ?transName }\n  }\n} LIMIT 100",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?src) AS ?revDepCount) WHERE {\n  ?src ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/mypy> .\n}"
+      },
+      "result": {
+        "debian_resolute_1_19_1_direct_dependencies": [
+          "python3-mypy",
+          "python3",
+          "python3-typeshed",
+          "mypy-doc"
+        ],
+        "pypi_2_5_0_direct_dependencies": [
+          "mypy-extensions",
+          "tomli",
+          "librt",
+          "setuptools",
+          "ast-serialize",
+          "pip",
+          "typing-extensions",
+          "pathspec",
+          "psutil",
+          "meteorjson",
+          "lxml"
+        ],
+        "reverse_dependency_count": 4750,
+        "reverse_dependency_samples": [
+          "certbot",
+          "py7zr",
+          "aiodocker",
+          "posthoganalytics",
+          "antsibull-changelog",
+          "proxy-protocol",
+          "winloop",
+          "awesomeversion"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`python/mypy` is a static type checker for Python compiled with mypyc into C extensions for PyPI binary wheels.",
+      "PyPI `mypy` 2.5.0 ships compiled wheels for x86_64, aarch64, macOS, Windows, and Pyodide plus a slow `py3-none-any` fallback, with no riscv64 compiled wheels.",
+      "Release wheels are built in `mypyc/mypy_mypyc-wheels`, not in `python/mypy`; both repos already declined riscv64 CI or wheel builds.",
+      "Decision: park `python--mypy/301` because `python/mypy` cannot ship release wheels and maintainers declined riscv64 CI in `#21988`.",
+      "Next step: track `mypyc/mypy_mypyc-wheels` separately if maintainers agree to release-only native `ubuntu-24.04-riscv` wheel builds with reduced tests."
+    ],
+    "history": [
+      {
+        "decision": "Issue by `@mr-c` reporting parallel worker startup timeout failures (`OSError: Cannot connect to build worker(s)`) during `mypy_self_check.ini` on Debian sid `riscv64`. Diagnosed with `@ilevkivskyi` and resolved by `#21988`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/python/mypy/issues/21969#issuecomment-5647584741",
+          "https://github.com/python/mypy/issues/21969#issuecomment-5647633367"
+        ],
+        "reviewers": [
+          "ilevkivskyi"
+        ],
+        "url": "https://github.com/python/mypy/issues/21969"
+      },
+      {
+        "decision": "Merged PR by `@mr-c` adding `platform.machine() == 'riscv64'` to `slow_fs` in `mypy/defaults.py` to raise `WORKER_START_TIMEOUT` on `riscv64`. In the same thread, `@mr-c` offered a `ubuntu-24.04-riscv` CI job in `.github/workflows/test.yml`, which `@JukkaL` declined as not important yet and `@ilevkivskyi` questioned because mypy does not test all PEP 11 Tier 3 platforms.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/python/mypy/pull/21988#pullrequestreview-5209952322",
+          "https://github.com/python/mypy/pull/21988#issuecomment-5680995059"
+        ],
+        "reviewers": [
+          "ilevkivskyi",
+          "JukkaL"
+        ],
+        "url": "https://github.com/python/mypy/pull/21988"
+      },
+      {
+        "decision": "Merged PR by `@mr-c` splitting `pre-commit` out of `test-requirements.txt` into `dev-requirements.txt` to avoid building `pyyaml` from source during test environment setup on `riscv64` and lighten CI installs.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/python/mypy/pull/21999#issuecomment-5982804771",
+          "https://github.com/python/mypy/pull/21999#issuecomment-6001309679"
+        ],
+        "reviewers": [
+          "ilevkivskyi"
+        ],
+        "url": "https://github.com/python/mypy/pull/21999"
+      },
+      {
+        "decision": "PR by `@mr-c` adding `riscv64` wheel builds to `mypyc/mypy_mypyc-wheels` via QEMU on `ubuntu-24.04-arm`. `@cdce8p` declined citing pypinfo download volume (482 Linux riscv64 glibc + 152 unattributed downloads out of 53.5M in 28 days) vs CI load; `@mr-c` noted release-only wheels would suffice and later closed the PR on 2026-08-29 after finding RISE's third-party `riscv64` wheels.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/123#issuecomment-5441790410",
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/123#issuecomment-5442058201"
+        ],
+        "reviewers": [
+          "cdce8p"
+        ],
+        "url": "https://github.com/mypyc/mypy_mypyc-wheels/pull/123"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Jukka Lehtosalo (`@JukkaL`)",
+        "role": "Mypy creator and core collaborator (`python/mypy` and `mypyc/mypy_mypyc-wheels`); reviews CI/platform changes and explicitly declined adding a `riscv64` CI build in `#21988`.",
+        "sources": [
+          "https://github.com/python/mypy/pull/21988#issuecomment-5680995059",
+          "https://github.com/python/mypy/pull/18733#pullrequestreview-2641663336",
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/126"
+        ]
+      },
+      {
+        "name": "Ivan Levkivskyi (`@ilevkivskyi`)",
+        "role": "Core maintainer (MEMBER in `python/mypy`); reviewed and merged `#21988` and `#21999`, and maintains `mypyc/mypy_mypyc-wheels`.",
+        "sources": [
+          "https://github.com/python/mypy/pull/21988#pullrequestreview-5209952322",
+          "https://github.com/python/mypy/pull/21999#issuecomment-6001309679",
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/116"
+        ]
+      },
+      {
+        "name": "Shantanu Jain (`@hauntsaninja`)",
+        "role": "Core collaborator in `python/mypy` and `mypyc/mypy_mypyc-wheels`; reviews CI workflows and release tooling.",
+        "sources": [
+          "https://github.com/python/mypy/pull/22301#pullrequestreview-5655189235",
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/128"
+        ]
+      },
+      {
+        "name": "Marc Mueller (`@cdce8p`)",
+        "role": "Primary CI and wheel-build maintainer in `mypyc/mypy_mypyc-wheels` and contributor to `python/mypy` CI; declined `mypyc/mypy_mypyc-wheels#123` on CI-load vs download-count grounds.",
+        "sources": [
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/123#issuecomment-5441790410",
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/125",
+          "https://github.com/python/mypy/pull/18733"
+        ]
+      },
+      {
+        "name": "Emma Smith (`@emmatyping`)",
+        "role": "Collaborator and reviewer in `mypyc/mypy_mypyc-wheels` who approves `cibuildwheel` upgrades and new platform rows.",
+        "sources": [
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/125#pullrequestreview-5723836649",
+          "https://github.com/mypyc/mypy_mypyc-wheels/pull/106#pullrequestreview-3378815359"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`python/mypy` builds with `setuptools.build_meta` (`pyproject.toml` and `setup.py`). Passing `MYPY_USE_MYPYC=1` or `--use-mypyc` compiles ~230 `mypy` and `mypyc` modules to C extensions via `mypycify` (`MYPYC_OPT_LEVEL=3`, `MYPYC_DEBUG_LEVEL=0` for releases; `MYPYC_OPT_LEVEL=0` in `test.yml`).\n\n- **CI in `python/mypy`:** `.github/workflows/test.yml` runs `tox run -e py` (pytest with `-n 4`), `tox run -e type` (self-check), and `tox run -e lint` (Black + Ruff) across `ubuntu-24.04-arm`, `ubuntu-latest`, `macos-latest`, and `windows-latest`.\n- **Release wheels in `mypyc/mypy_mypyc-wheels`:** `.github/workflows/build.yml` runs `pypa/cibuildwheel@v4.3.5` with `cibuildwheel.toml` (`CC=clang` via `yum install llvm-toolset` on manylinux) and tests installed wheels with `pytest $MYPY_TEST_DIR $MYPYC_TEST_DIR -k 'not test_external'` on Linux manylinux (and reduced `testcheck.py` + minimal `mypyc` tests on macOS and musllinux).",
+      "build_systems": [
+        "setuptools",
+        "mypyc",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `mypy==2.5.0` publishes 50 compiled wheels for x86_64, aarch64, macOS arm64, Windows amd64/arm64, and Pyodide wasm32, plus 1 fallback `py3-none-any` wheel and 1 sdist; 0 `riscv64` compiled wheels.",
+          "kind": "pypi",
+          "name": "mypy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/mypy/"
+        },
+        {
+          "evidence": "Automated wheel releases built by `.github/workflows/build.yml` do not include `riscv64`.",
+          "kind": "github_release",
+          "name": "mypyc/mypy_mypyc-wheels",
+          "riscv64": "absent",
+          "url": "https://github.com/mypyc/mypy_mypyc-wheels/releases"
+        },
+        {
+          "evidence": "Publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` compiled wheels for `mypy` 2.3.1, 2.4.0, and 2.4.1 (`cp312`, `cp313`, `cp314`, `cp314t`); 2.5.0 not yet built.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (mypy)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/mypy/"
+        },
+        {
+          "evidence": "Ships `linux-riscv64/mypy-2.5.0-py315h739b87a_0.conda` and `py314` packages.",
+          "kind": "distribution_package",
+          "name": "conda-forge mypy",
+          "riscv64": "published",
+          "url": "https://anaconda.org/conda-forge/mypy/files"
+        },
+        {
+          "evidence": "Distro package `python3-mypy` (and `mypy` 1.19.1 in Ubuntu resolute) is available on `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu python3-mypy",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/resolute/python3-mypy"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11 through 3.15 (including free-threaded `3.14t` and `3.15t`) is an official PEP 11 Tier 3 platform on `linux/riscv64`. `cibuildwheel` 4.3.5 supports `riscv64` natively using `quay.io/pypa/manylinux_2_39_riscv64` (RHEL-family with `dnf`/`yum` and `llvm-toolset`) and `quay.io/pypa/musllinux_1_2_riscv64`. In `mypyc/lib-rt`, `int_ops.c` handles 64-bit `riscv64` via `__SIZEOF_POINTER__ == 8`, and `base64/config.h` falls back to portable scalar C without x86/ARM SIMD macros. `mypy/defaults.py` already includes `platform.machine() == 'riscv64'` for `WORKER_START_TIMEOUT`. Downstream `riseproject-dev/python-wheels` builds `mypy` 2.4.1 with zero patches on `ubuntu-24.04-riscv`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `python--mypy/301` parked; do not open a CI PR against `python/mypy` after `@JukkaL`'s refusal in `#21988`.",
+        "Update `riseproject-dev/python-wheels` to build and publish `mypy` 2.5.0 `riscv64` wheels on `pypi.riseproject.dev`.",
+        "If upstreaming wheels is pursued, open a new tracking issue targeting `mypyc/mypy_mypyc-wheels` after checking whether maintainers accept release-only `ubuntu-24.04-riscv` builds with the reduced macOS/musllinux test command."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Inspected `setup.py`, `pyproject.toml`, `build-requirements.txt`, and `.github/workflows/build_wheels.yml`. `setup.py` builds cleanly with `MYPY_USE_MYPYC=1` on `riscv64` (verified by `riseproject-dev/python-wheels`), and wheel builds occur in `mypyc/mypy_mypyc-wheels/.github/workflows/build.yml` rather than `python/mypy`. Parked with no paths admitted.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "Inspected `.github/workflows/test.yml`, `tox.ini`, `test-requirements.in`, `test-requirements.txt`, and `mypy/defaults.py`. `riscv64` worker timeout (`#21988`) and `pre-commit` split (`#21999`) are already merged, and `@JukkaL` declined adding a `riscv64` job to `test.yml` in `#21988`. Parked with no paths admitted.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Inspected `.github/workflows/build_wheels.yml` and `misc/trigger_wheel_build.sh`. `python/mypy` only pushes a commit tag to `mypyc/mypy_mypyc-wheels` (fork-guarded by `if: github.repository == 'python/mypy'`); release artifact building and uploading happen solely in `mypyc/mypy_mypyc-wheels`. Parked with no paths admitted.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "Inspected `pyproject.toml`, `setup.py`, `MANIFEST.in`, and `mypy-requirements.txt`. Packaging metadata has no architecture restrictions and all build/runtime dependencies already have `riscv64` or pure-Python wheels on PyPI. Wheel packaging config (`cibuildwheel.toml`) lives in `mypyc/mypy_mypyc-wheels`. Parked with no paths admitted.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Inspected `README.md`, `CONTRIBUTING.md`, `docs/source/getting_started.rst`, and `mypyc/doc/`. None maintain an architecture support table requiring updates for `riscv64`. Parked with no paths admitted.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected `mypy/defaults.py`, `mypyc/lib-rt/int_ops.c`, and `mypyc/lib-rt/base64/config.h`. `mypy/defaults.py` already handles `platform.machine() == 'riscv64'`, `int_ops.c` detects 64-bit platforms via `__SIZEOF_POINTER__ == 8`, and `base64/config.h` uses portable scalar fallback on `riscv64`. No native source changes are needed.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `python--mypy/301` is the only sound outcome for the `python/mypy` repository:\n\n- **Release coverage and wrong repository:** PyPI `mypy==2.5.0` ships 50 compiled mypyc wheels (x86_64, aarch64, macOS arm64, Windows amd64/arm64, Pyodide wasm32) plus 1 slow pure-Python `py3-none-any` fallback wheel and 1 sdist, with 0 `riscv64` compiled wheels. Therefore `close` does not apply. However, `python/mypy` does not build or publish wheels: `.github/workflows/build_wheels.yml` (fork-guarded with `if: github.repository == 'python/mypy'`) runs `misc/trigger_wheel_build.sh`, which pushes a tag to `https://github.com/mypyc/mypy_mypyc-wheels`. All wheel building and GitHub Release creation happen in `mypyc/mypy_mypyc-wheels/.github/workflows/build.yml` and `cibuildwheel.toml`. This contribution's fork (`riseproject-upstreaming/python--mypy`) cannot edit `mypyc/mypy_mypyc-wheels`.\n- **Explicit maintainer refusal on `python/mypy` CI:** The known `riscv64` fixes in `python/mypy` are already merged (`#21988` for `WORKER_START_TIMEOUT` in `mypy/defaults.py` and `#21999` removing `pre-commit` from `test-requirements.txt`). When `@mr-c` offered to add `ubuntu-24.04-riscv` to `.github/workflows/test.yml` on `#21988`, `@JukkaL` explicitly declined (\"I don't think having a riscv build is important yet\") and `@ilevkivskyi` noted mypy does not test all PEP 11 Tier 3 platforms.\n- **Upstream precedent, dependencies, and build-time constraint in `mypyc/mypy_mypyc-wheels`:**\n  - Topology: `mypyc/mypy_mypyc-wheels/.github/workflows/build.yml` uses one native runner per architecture (`ubuntu-24.04-arm` for aarch64, `windows-11-arm` for Windows ARM64, no QEMU) with `pypa/cibuildwheel@v4.3.5`. A `riscv64` row would follow the aarch64 precedent using `ubuntu-24.04-riscv` (defaulting to `manylinux_2_39_riscv64`, skipping `*-musllinux_riscv64` just as `*-musllinux_aarch64` is skipped in `cibuildwheel.toml`).\n  - Dependencies: All build and runtime dependencies (`librt==0.17.0`, `ast-serialize==0.13.1`, `setuptools`, `typing_extensions`, `mypy_extensions`, `pathspec`, `types-*`) and `lxml==6.1.2`/`coverage==7.15.4` already have `riscv64` or pure-Python wheels on public PyPI; only `psutil==7.2.2` (test-only) is sdist-only on PyPI (compiles quickly from C, and RISE index also has `psutil==7.2.2` wheels). No `pypi.riseproject.dev` index is required.\n  - Blocker and risk: `@cdce8p` already declined `mypyc/mypy_mypyc-wheels#123` (QEMU-based) citing low download volume vs CI load. Furthermore, `riseproject-dev/python-wheels` shows that compiling ~230 mypyc modules at `-O3` plus running the full test suite takes 11 to 12 hours per wheel on `ubuntu-24.04-riscv`. A viable future PR to `mypyc/mypy_mypyc-wheels` would require maintainer agreement up front on: (1) installing the RISE RISC-V Runners GitHub App on the `mypyc` organization, (2) running `riscv64` wheel builds only on release tags (not every `master` dev commit), and (3) scoping `*-manylinux_riscv64` to the reduced `testcheck.py` + minimal `mypyc` test command already used for macOS and musllinux (`mypyc/mypy_mypyc-wheels#126`).\n- **Recommendation:** Keep `python--mypy/301` parked. Continue publishing `mypy` 2.5.0 `riscv64` wheels on `pypi.riseproject.dev` via `riseproject-dev/python-wheels`, and open a separate tracking issue targeting `mypyc/mypy_mypyc-wheels` only after confirming with `@JukkaL`, `@ilevkivskyi`, `@cdce8p`, and `@emmatyping` whether release-only native `ubuntu-24.04-riscv` wheel builds with reduced tests are acceptable.",
+      "required_changes": [
+        "No changes are required in `python/mypy`; known `riscv64` fixes (`#21988`, `#21999`) are already merged.",
+        "In `mypyc/mypy_mypyc-wheels` (separate repository), adding `riscv64` wheels would require adding a `riscv64` / `ubuntu-24.04-riscv` branch in `.github/workflows/build.yml` (ideally gated to release tags) and adding a `*-manylinux_riscv64` override in `cibuildwheel.toml` (skipping `*-musllinux_riscv64` and using the reduced test command)."
+      ],
+      "why": [
+        "Release wheels are built in `mypyc/mypy_mypyc-wheels`, not `python/mypy`, so a patch in this repo cannot ship `riscv64` wheels.",
+        "In `#21988`, `@JukkaL` explicitly declined adding a `riscv64` CI job to `python/mypy/.github/workflows/test.yml`.",
+        "In `mypyc/mypy_mypyc-wheels#123`, `@cdce8p` declined `riscv64` wheel builds due to CI load, and native `riscv64` full-test builds take 11 to 12 hours per wheel."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched The Mypy Blog (mypy-lang.blogspot.com) across recent 2026 release announcements (Mypy 2.2, 2.3, 2.4, 2.5) for riscv/riscv64 mentions."
+        },
+        "findings": "The official Mypy Blog (`https://mypy-lang.blogspot.com/`) publishes release notes for each minor release (through Mypy 2.5 on 2026-12-16). Direct HTTP fetch of `blogspot.com` returned HTTP 429, so posts were reviewed via indexed excerpts from `web_search`; none announce `riscv64` CI or wheel support.",
+        "queries": [
+          "pi-web-access web_search('site:mypy-lang.blogspot.com')",
+          "pi-web-access web_search('mypy-lang.org blog riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Mypy Blog publishing release announcements (Mypy 2.5 on 2026-12-16 by Piotr Sawicki, Mypy 2.4 on 2026-10-01 by Kevin Kannammalil, Mypy 2.3 by Jukka Lehtosalo, Mypy 2.2 by Ethan Sarp); no riscv64 announcements.",
+            "url": "https://mypy-lang.blogspot.com/"
+          },
+          {
+            "finding": "Mypy 2.4 release post highlighting parallel checking (the feature involved in `#21969`/`#21988`) and general release notes, with no mention of riscv64 wheels.",
+            "url": "https://mypy-lang.blogspot.com/2026/10/mypy-24-released.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflow files in python/mypy, recent workflow commit history, recent master CI runs on python/mypy (test.yml), and the complete build.yml, cibuildwheel.toml, and recent runs of mypyc/mypy_mypyc-wheels."
+        },
+        "findings": "CI and release wheel builds are split across two repositories:\n\n- In `python/mypy`, `.github/workflows/test.yml` uses a native-runner-per-architecture topology with `ubuntu-24.04-arm` for most Linux Python jobs (3.11 through 3.16-alpha, interpreted and mypyc-compiled at `MYPYC_OPT_LEVEL=0`), `ubuntu-latest` for x86_64 mypyc runtime/type/lint/32-bit tests, `macos-latest`, and `windows-latest`. `.github/workflows/build_wheels.yml` has a fork guard (`if: github.repository == 'python/mypy'`) and only pushes a commit tag to `mypyc/mypy_mypyc-wheels` using `secrets.WHEELS_PUSH_TOKEN`.\n- In `mypyc/mypy_mypyc-wheels`, `.github/workflows/build.yml` also uses one native runner per architecture (`ubuntu-24.04-arm` for aarch64, `windows-11-arm` for Windows ARM64, no QEMU) and `pypa/cibuildwheel@v4.3.5`. Because `cibuildwheel.toml` only overrides `manylinux-x86_64-image` and `manylinux-aarch64-image`, leaving `manylinux-riscv64-image` unset automatically selects `manylinux_2_39_riscv64`. However, `build.yml` triggers on every push to `master` and every dev tag pushed by `python/mypy`, and Linux manylinux runs the full test suite, which takes 11 to 12 hours per wheel on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "Inspect ./fork/.github/workflows/build_wheels.yml, ./fork/.github/workflows/test.yml, and ./fork/misc/trigger_wheel_build.sh",
+          "git -C ./fork log --no-merges -n 15 --oneline -- .github/workflows/",
+          "github-authenticated get_file_contents(mypyc/mypy_mypyc-wheels, .github/workflows/build.yml and cibuildwheel.toml)",
+          "github-authenticated actions_list(list_workflow_runs) for python/mypy test.yml and mypyc/mypy_mypyc-wheels build.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Trigger-only workflow gated by `if: github.repository == 'python/mypy'` and `secrets.WHEELS_PUSH_TOKEN`; runs `./misc/trigger_wheel_build.sh` on pushes to `main`, `master`, `release*`, and tags.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/.github/workflows/build_wheels.yml"
+          },
+          {
+            "finding": "Runs pytest/tox matrix primarily on native `ubuntu-24.04-arm` (Python 3.11 to 3.16-alpha, including mypyc-compiled and free-threaded `3.14t`/`3.15t`), plus `ubuntu-latest`, `windows-latest`, and `macos-latest` using `actions/setup-python@v5` (SHA-pinned) and `tox==4.53.1` with 60-minute timeout.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Dynamic matrix generated via `cibuildwheel --print-build-identifiers` per architecture, one native runner per architecture (`ubuntu-latest` for x86_64/pyodide, `ubuntu-24.04-arm` for aarch64, `macos-latest` for arm64, `windows-latest` for AMD64, `windows-11-arm` for ARM64), no QEMU, `pypa/cibuildwheel@v4.3.5`, uploading `dist-*` artifacts to a GitHub Release.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/blob/master/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Pins `manylinux_2_28` for x86_64/aarch64 and `musllinux_1_2` for x86_64 (skips `*-musllinux_aarch64`), installs `llvm-toolset` via `yum` on manylinux (`CC=clang`, `MYPYC_OPT_LEVEL=3`), and runs full pytest on Linux manylinux vs reduced `testcheck.py` + minimal `mypyc` tests on macOS and musllinux.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/blob/master/cibuildwheel.toml"
+          },
+          {
+            "finding": "Latest `Tests` workflow run on `master` (`1d182d47b9c9fce41c7e87b10db022dccc7550ea`, 2026-12-22) succeeded in ~46 minutes.",
+            "url": "https://github.com/python/mypy/actions/runs/51112602286"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected README.md, CONTRIBUTING.md, docs/source/ (40 files), mypyc/doc/, and mypyc/mypy_mypyc-wheels/README.md."
+        },
+        "findings": "Neither `python/mypy`'s `README.md` nor `docs/source/getting_started.rst` maintains an architecture support matrix; they document Python version requirements (`>=3.11` on `master`) and `pip install mypy`. `CONTRIBUTING.md` specifies `dev-requirements.txt` for development, `runtests.py` and `tox` for testing, squash-and-merge with <80-character capitalized imperative commit subjects without trailing periods, and advises discussing significant changes in an issue first. `mypyc/mypy_mypyc-wheels/README.md` documents the wheel build pipeline and directs general issues back to `python/mypy`.",
+        "highlights": [
+          "`python/mypy` docs do not maintain a supported-architecture table; no documentation edits are required for `riscv64`.",
+          "`CONTRIBUTING.md` enforces squash-and-merge, <80-char capitalized imperative commit titles with no trailing period, and recommends discussing large changes first."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/CONTRIBUTING.md, ./fork/docs/source/getting_started.rst",
+          "grep -rn -iE 'aarch64|arm64|riscv|wheel|platform' ./fork/docs/source/getting_started.rst ./fork/docs/source/faq.rst ./fork/mypyc/doc/",
+          "github-authenticated get_file_contents(mypyc/mypy_mypyc-wheels, README.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents setup (`dev-requirements.txt`, Python >= 3.11), testing (`runtests.py`, `tox`), squash-and-merge policy, commit style (<80-char lines, capitalized imperative subject, no trailing dot), and recommendation to open an issue before significant work.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/CONTRIBUTING.md"
+          },
+          {
+            "finding": "States `Mypy requires Python 3.11 or later to run` and `python3 -m pip install mypy` without maintaining a per-architecture supported-platform table.",
+            "url": "https://github.com/python/mypy/blob/1d182d47b9c9fce41c7e87b10db022dccc7550ea/docs/source/getting_started.rst"
+          },
+          {
+            "finding": "Explains that `mypy_mypyc-wheels` automates building and storing mypyc-compiled mypy binaries, directs bug reports to `python/mypy`, and documents local `cibuildwheel` builds.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/blob/master/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire project-reports directory and searched the entire projects.yml file in riseproject-dev/sw-ecosystem for mypy or python/mypy."
+        },
+        "findings": "Verified that `riseproject-dev/sw-ecosystem` has no entry in `projects.yml` and no report in `project-reports/` for `mypy` or `python/mypy`.",
+        "justification": "Both `riseproject-dev/sw-ecosystem/project-reports/` and `projects.yml` were inspected in full and contain no matching report or entry for `mypy`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `project-reports/` contains no report matching `mypy` or `python/mypy`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` returned zero matches for `mypy`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified mypy's community channels from README.md (discuss.python.org/c/typing/32, archived typing-sig@python.org, github.com/python/typing/discussions, gitter.im/python/typing) and searched discuss.python.org and mail.python.org for mypy + riscv/riscv64."
+        },
+        "findings": "Mypy has no dedicated mailing list; `README.md` directs typing discussions to `discuss.python.org/c/typing/32` (which replaced the archived `typing-sig@python.org` list in September 2023), `python/typing` Discussions, and `gitter.im/python/typing`. Searching `discuss.python.org` and `mail.python.org` turned up no mypy-specific `riscv64` threads, only broader Python packaging discussions on `riscv64` wheels and the PEP 11 Tier 3 CPython announcement that `@ilevkivskyi` referenced in `#21988`.",
+        "queries": [
+          "pi-web-access web_search('python mypy mailing list OR forum OR discussion')",
+          "pi-web-access web_search('site:discuss.python.org mypy riscv OR riscv64')",
+          "pi-web-access web_search('site:mail.python.org mypy riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Confirms the `typing-sig` mailing list became read-only in September 2023 and migrated to the Typing category on `discuss.python.org`.",
+            "url": "https://mail.python.org/archives/list/typing-sig@python.org/thread/BENDBBUDRCRMTTK2B5HJ7RCKENFD6DW2/"
+          },
+          {
+            "finding": "General Python Packaging discussion on `discuss.python.org` mentioning Linux `riscv64` wheel tags; no mypy-specific riscv64 thread exists on `discuss.python.org` or `mail.python.org`.",
+            "url": "https://discuss.python.org/t/what-platforms-should-wheels-be-provided-for-by-default/105822"
+          },
+          {
+            "finding": "Python Steering Council summary documenting the PEP 11 amendment adding `riscv64` as a Tier 3 platform for CPython (cited by `@ilevkivskyi` in `#21988`).",
+            "url": "https://discuss.python.org/t/2026-08-13-python-steering-council-meeting-summary/108915"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full reviews and conversation threads on all riscv64 PRs (#21988, #21999, mypyc/mypy_mypyc-wheels#123) and recent CI/wheel PRs (#18733, #22301, #22658, mypyc/mypy_mypyc-wheels#106, #125, #126)."
+        },
+        "findings": "Maintainer positions are explicit and recently stated in both repositories:\n\n- In `python/mypy`, `@JukkaL` and `@ilevkivskyi` welcome small, targeted `riscv64` correctness/packaging fixes (`#21988`, `#21999`), but `@JukkaL` explicitly rejected adding a `riscv64` CI build in `test.yml` unless multiple `riscv64`-specific regressions emerge.\n- In `mypyc/mypy_mypyc-wheels`, `@cdce8p` handles most `cibuildwheel` and runner maintenance (with `@emmatyping`, `@JukkaL`, `@ilevkivskyi`, and `@hauntsaninja` reviewing/merging). `@cdce8p` rejected `mypyc/mypy_mypyc-wheels#123` on CI-load vs download-count grounds, and `@JukkaL` recently trimmed macOS and musllinux test commands in `mypyc/mypy_mypyc-wheels#126` specifically to reduce wheel build time.",
+        "highlights": [
+          "`@JukkaL` explicitly declined adding a `riscv64` CI job to `python/mypy` in `#21988` (\"I don't think having a riscv build is important yet\").",
+          "`@cdce8p` declined `riscv64` wheel builds in `mypyc/mypy_mypyc-wheels#123` citing low pypinfo downloads (482/53.5M) vs CI load.",
+          "Targeted `riscv64` fixes without CI overhead (`#21988`, `#21999`) were accepted and merged promptly by `@ilevkivskyi`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) python/mypy#21988, #21999, #18733, #22301, #22658",
+          "github-authenticated pull_request_read(get_reviews, get_comments) mypyc/mypy_mypyc-wheels#123, #125, #126, #106"
+        ],
+        "sources": [
+          {
+            "finding": "`@JukkaL` (COLLABORATOR) stated: \"I don't think having a riscv build is important yet, but let's pay close attention in case there are multiple riscv-specific regressions/issues in the future.\"",
+            "url": "https://github.com/python/mypy/pull/21988#issuecomment-5680995059"
+          },
+          {
+            "finding": "`@ilevkivskyi` (MEMBER) approved the `WORKER_START_TIMEOUT` fix and noted that while `riscv64` is a PEP 11 Tier 3 platform for Python, mypy does not test on all Tier 3 platforms.",
+            "url": "https://github.com/python/mypy/pull/21988#pullrequestreview-5209952322"
+          },
+          {
+            "finding": "`@cdce8p` (active contributor/maintainer of `mypy_mypyc-wheels`) declined building `riscv64` wheels citing pypinfo data (482 Linux riscv64 glibc downloads vs 53.5M total) and additional CI load, recommending users build with `MYPY_USE_MYPYC=1 pip install --no-binary mypy mypy`.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/pull/123#issuecomment-5441790410"
+          },
+          {
+            "finding": "`@JukkaL` reviewed CI/Python-version changes thoroughly, checking doc references, requirements consistency, and minimizing third-party dependencies.",
+            "url": "https://github.com/python/mypy/pull/22658#pullrequestreview-6396205252"
+          },
+          {
+            "finding": "`@emmatyping` (COLLABORATOR) reviews and approves `cibuildwheel` and platform additions (such as Windows ARM64 in `mypyc/mypy_mypyc-wheels#106`) in `mypyc/mypy_mypyc-wheels`.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/pull/125#pullrequestreview-5723836649"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI mypy 2.5.0 (all 52 files), RISE index mypy and psutil wheels, mypyc/mypy_mypyc-wheels releases, conda-forge mypy files, and PyPI riscv64 wheel availability for all build, runtime, and test dependencies."
+        },
+        "findings": "Release artifacts for `mypy` are produced in `mypyc/mypy_mypyc-wheels` and published to PyPI:\n\n- **PyPI (`mypy==2.5.0`):** 50 compiled platform wheels + 1 `py3-none-any` fallback wheel + 1 sdist; **0 `riscv64` compiled wheels**. Because compiled wheels are shipped for other architectures, `py3-none-any` is only a slow interpreted fallback and does not qualify for `close`.\n- **RISE index (`pypi.riseproject.dev`):** Ships `riscv64` compiled wheels for `mypy` 2.3.1, 2.4.0, and 2.4.1 (`cp312`, `cp313`, `cp314`, `cp314t`), lagging behind 2.5.0.\n- **conda-forge:** Already ships `linux-riscv64` builds for `mypy` 2.5.0.\n- **Dependency wheel audit on public PyPI:** All build and runtime dependencies (`setuptools`, `typing-extensions`, `mypy-extensions==1.2.0`, `pathspec==1.1.1`, `librt==0.17.0` with 16 riscv64 wheels, `ast-serialize==0.13.1` with 6 riscv64 abi3/free-threaded wheels, `types-psutil`, `types-setuptools`) and nearly all test dependencies (`lxml==6.1.2` with 18 riscv64 wheels, `coverage==7.15.4` with 16 riscv64 wheels, `pytest`, `pytest-xdist`, `pytest-cov`, `filelock`, `attrs`) have `riscv64` or pure-Python wheels on public PyPI. Only `psutil==7.2.2` (test/optional `dmypy` dependency) lacks a public PyPI `riscv64` wheel (sdist compiles quickly from C, and RISE index has `psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` and `cp314t`).",
+        "queries": [
+          "Inspect https://pypi.org/pypi/mypy/json (version 2.5.0) and all build/runtime/test dependencies on pypi.org",
+          "Inspect https://pypi.riseproject.dev/simple/mypy/ and https://pypi.riseproject.dev/simple/psutil/",
+          "github-authenticated list_releases(owner=mypyc, repo=mypy_mypyc-wheels, perPage=5)",
+          "pi-web-access web_search('mypy riscv64 wheels')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `mypy==2.5.0` has 52 files: 50 compiled wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_2_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`, `pyemscripten_wasm32` across cp310-cp315 + cp314t/cp315t), 1 pure-Python `mypy-2.5.0-py3-none-any.whl`, and 1 sdist; 0 `riscv64` compiled wheels. `project_urls.Repository` is `https://github.com/python/mypy`.",
+            "url": "https://pypi.org/pypi/mypy/json"
+          },
+          {
+            "finding": "Publishes automated GitHub Releases for every `python/mypy` master/release tag built by `.github/workflows/build.yml`; release artifacts are uploaded from here to PyPI.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/releases"
+          },
+          {
+            "finding": "Publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` compiled wheels for `mypy` 2.3.1, 2.4.0, and 2.4.1 (`cp312`, `cp313`, `cp314`, `cp314t`); 2.5.0 is not yet published there.",
+            "url": "https://pypi.riseproject.dev/simple/mypy/"
+          },
+          {
+            "finding": "Publishes `linux-riscv64` conda packages for `mypy` 2.5.0 (e.g., `linux-riscv64/mypy-2.5.0-py315h739b87a_0.conda` and `py314`).",
+            "url": "https://anaconda.org/conda-forge/mypy/files"
+          },
+          {
+            "finding": "Publishes `psutil==7.2.2` `riscv64` wheels (`cp311-abi3` manylinux/musllinux and `cp314t` manylinux) whereas public PyPI has 0 `riscv64` wheels for `psutil==7.2.2` (sdist only).",
+            "url": "https://pypi.riseproject.dev/simple/psutil/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete work history (4 conversation items, 0 prior plans, 0 prior timeline attempts), and all tracking issue comments (0 comments) on riseproject-dev/porting-agent#301."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#301` was opened by `@luhenry` (`authority: true`) for `python/mypy` (`mypy`) with no prior plans, attempts, or comments. The description explicitly identifies that release wheels are not built in `python/mypy`, points to `mypyc/mypy_mypyc-wheels`, summarizes the prior declines in `mypyc/mypy_mypyc-wheels#123` and `#21988`, and links the downstream `riseproject-dev/python-wheels` build workflow. Inspection of that downstream workflow confirms `mypy` compiles and passes its test suite on `riscv64` with zero patches, but takes 11 to 12 hours per wheel on `ubuntu-24.04-riscv` when running the full test suite.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#301",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#301"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue filed by `@luhenry` (command authority) for `python/mypy` (`mypy`, rank 22, 2.5.0). Notes that release wheels are built in `mypyc/mypy_mypyc-wheels` (not `python/mypy`), cites `mypyc/mypy_mypyc-wheels#123`, `#21988`, `#21969`, and the downstream `riseproject-dev/python-wheels` recipe, and has 0 follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/301"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `mypy` compiled wheels on `ubuntu-24.04-riscv` with `MYPY_USE_MYPYC=1`, `MYPYC_OPT_LEVEL=3`, `MYPYC_DEBUG_LEVEL=0`, no source patches, and `timeout-minutes: 1080` because cp312/cp313/cp314 take 11 to 12 hours each with the full test suite.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-mypy.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in python/mypy for riscv/riscv64/rv64 (1 match: #21969, read with all comments) and listed all 14 issues (complete single page, hasNextPage=false) in mypyc/mypy_mypyc-wheels."
+        },
+        "findings": "Searching `python/mypy` issues for `riscv`, `riscv64`, and `rv64` returned a single issue, `#21969` (closed), which reported parallel worker startup timeouts on Debian `riscv64` and was resolved by `#21988`. There are no open `riscv64` bug reports or feature requests in `python/mypy`. Listing all 14 issues in `mypyc/mypy_mypyc-wheels` (`hasNextPage: false`) shows no open or closed `riscv64` issues there; prior architecture requests (`mypyc/mypy_mypyc-wheels#12` for aarch64, `mypyc/mypy_mypyc-wheels#34` for musllinux) were handled in that wheel repository.",
+        "queries": [
+          "github-authenticated search_issues(owner=python, repo=mypy, query='riscv riscv64 rv64')",
+          "github-authenticated issue_read(get, get_comments) python/mypy#21969",
+          "github-authenticated list_issues(owner=mypyc, repo=mypy_mypyc-wheels, perPage=50)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue by `@mr-c` reporting `OSError: Cannot connect to build worker(s)` during `mypy_self_check.ini` on Debian sid riscv64; diagnosed by `@ilevkivskyi` and `@mr-c` as slow worker startup on riscv64 and fixed by `#21988`.",
+            "url": "https://github.com/python/mypy/issues/21969"
+          },
+          {
+            "finding": "Historical issue tracking aarch64 manylinux wheel support in `mypyc/mypy_mypyc-wheels`, confirming architecture wheel requests are tracked in that repository when building wheels.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/issues/12"
+          },
+          {
+            "finding": "Historical issue tracking musllinux wheels in `mypyc/mypy_mypyc-wheels`; complete listing of all 14 issues shows no open riscv64 issue in `mypyc/mypy_mypyc-wheels`.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/issues/34"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "All riscv/riscv64/rv64 PRs in python/mypy (4 hits, 2 directly riscv64-related: #21988, #21999) and mypyc/mypy_mypyc-wheels (1 hit: #123), plus 50 most recent PRs in mypyc/mypy_mypyc-wheels and 10 aarch64/arm runner PRs in python/mypy."
+        },
+        "findings": "Both `python/mypy` and `mypyc/mypy_mypyc-wheels` have recent `riscv64` PR history from `@mr-c`:\n\n- In `python/mypy`, `#21988` (merged 2026-09-15) fixed parallel worker startup timeouts on `riscv64` in `mypy/defaults.py`, and `#21999` (merged 2026-10-05) split `pre-commit` out of `test-requirements.txt` to lighten CI installs on `riscv64`. However, `@JukkaL` explicitly declined adding a `riscv64` CI job to `test.yml` in `#21988`.\n- In `mypyc/mypy_mypyc-wheels`, `mypyc/mypy_mypyc-wheels#123` (2026-08-27) proposed building `riscv64` wheels with `docker/setup-qemu-action` on `ubuntu-24.04-arm`. `@cdce8p` declined based on pypinfo download counts and CI load, and `@mr-c` closed the PR on 2026-08-29. Recent PRs `mypyc/mypy_mypyc-wheels#126` and `mypyc/mypy_mypyc-wheels#127` show maintainers remain focused on reducing CI time and avoiding duplicate builds.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=python, repo=mypy, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=python, repo=mypy, query='ubuntu-24.04-arm OR aarch64')",
+          "github-authenticated search_pull_requests(owner=mypyc, repo=mypy_mypyc-wheels, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated list_pull_requests(owner=mypyc, repo=mypy_mypyc-wheels, state=all, perPage=50)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@mr-c` (`riscv64: increase worker start timeout`, merged by `@ilevkivskyi` on 2026-09-15). Added `platform.machine() == 'riscv64'` to `slow_fs` in `mypy/defaults.py`. `@mr-c` offered a `ubuntu-24.04-riscv` job in `test.yml`, which `@JukkaL` declined as not important yet.",
+            "url": "https://github.com/python/mypy/pull/21988"
+          },
+          {
+            "finding": "Merged PR by `@mr-c` (`split out pre-commit from test-requirements to lighten CI load`, merged by `@ilevkivskyi` on 2026-10-05) motivated by avoiding `pyyaml` source builds on `riscv64` during test installs.",
+            "url": "https://github.com/python/mypy/pull/21999"
+          },
+          {
+            "finding": "Closed unmerged PR by `@mr-c` (`build riscv wheels as well`, 2026-08-27 to 2026-08-29) adding `riscv64` under QEMU on `ubuntu-24.04-arm`. `@cdce8p` declined citing pypinfo download volume (482 glibc + 152 None vs 53.5M total) and CI load; `@mr-c` closed the PR after noting RISE wheels.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/pull/123"
+          },
+          {
+            "finding": "Merged PR by `@cdce8p` (`[ci] Switch back to ubuntu-24.04-arm runners`, approved by `@JukkaL`), establishing the native `ubuntu-24.04-arm` CI precedent in `python/mypy`.",
+            "url": "https://github.com/python/mypy/pull/18733"
+          },
+          {
+            "finding": "Merged PR by `@JukkaL` (`Run fewer tests in macOS and musllinux builds`, 2026-12-16) showing maintainers actively cut wheel CI test runtime by running only `testcheck.py` and minimal `mypyc` run tests on slower/secondary platforms.",
+            "url": "https://github.com/mypyc/mypy_mypyc-wheels/pull/126"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://www.mypy-lang.org/ and searched mypy-lang.org news and pages for riscv/riscv64 platform announcements."
+        },
+        "findings": "The official website `https://www.mypy-lang.org/` provides a project overview, links to Read the Docs, and a news feed mirroring release blog posts through Mypy 2.5 (16 Dec 2026). It contains no platform support matrix or `riscv64` policy.",
+        "queries": [
+          "pi-web-access fetch_content(https://www.mypy-lang.org/)",
+          "pi-web-access web_search('mypy-lang.org blog riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Official mypy website listing recent releases (Mypy 2.5 on 2026-12-16, 2.4 on 2026-10-01, 2.3 on 2026-07-13, 2.2 on 2026-07-07) and linking to the Mypy Blog; no architecture-specific policy or riscv64 statement.",
+            "url": "https://www.mypy-lang.org/"
+          },
+          {
+            "finding": "News index mirroring Mypy Blog release announcements; no riscv64-specific announcements.",
+            "url": "https://www.mypy-lang.org/news.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`python/mypy` is the reference static type checker for Python, compiled with `mypyc` into CPython C extensions for performance. On PyPI (`mypy` 2.5.0, released 2026-12-16), upstream publishes 50 compiled wheels across `manylinux_2_28` (x86_64, aarch64), `musllinux_1_2` (x86_64), `macosx_11_0_arm64`, `win_amd64`, `win_arm64`, and `pyemscripten_wasm32` (CPython 3.10 to 3.15, including free-threaded `cp314t` and `cp315t`), plus a pure-Python `py3-none-any` wheel and sdist, with no `riscv64` compiled wheels. The RISE index (`pypi.riseproject.dev`) publishes `riscv64` compiled wheels up to 2.4.1, and `conda-forge` publishes `linux-riscv64` packages for 2.5.0.\n\nThis contribution (`python--mypy/301`) is parked for three converging reasons:\n\n- **Wrong repository for release wheels:** `python/mypy` does not build or publish wheels. Its `.github/workflows/build_wheels.yml` runs `misc/trigger_wheel_build.sh`, which pushes a tag updating `mypy_commit` to the separate repository `mypyc/mypy_mypyc-wheels`, where `.github/workflows/build.yml` and `cibuildwheel.toml` build and release all wheels. A patch in `python/mypy` cannot add `riscv64` release wheels.\n- **Maintainer refusal on `python/mypy` CI:** Known `riscv64` fixes are already merged (`#21988` raising `WORKER_START_TIMEOUT` on `riscv64` in `mypy/defaults.py`, and `#21999` removing `pre-commit` from `test-requirements.txt`). When `@mr-c` offered a `ubuntu-24.04-riscv` job in `.github/workflows/test.yml` on `#21988`, `@JukkaL` declined (\"I don't think having a riscv build is important yet\") and `@ilevkivskyi` noted that mypy does not test all PEP 11 Tier 3 platforms.\n- **Prior refusal and build-time cost in `mypyc/mypy_mypyc-wheels`:** In `mypyc/mypy_mypyc-wheels#123`, `@cdce8p` declined adding `riscv64` wheels citing low download counts (482 glibc and 152 unattributed downloads out of 53.5M over 28 days) relative to CI load, and `@mr-c` closed the PR on 2026-08-29. Downstream builds in `riseproject-dev/python-wheels` show each `riscv64` mypyc `-O3` wheel plus full test suite takes 11 to 12 hours on `ubuntu-24.04-riscv`, requiring both a separate tracking issue against `mypyc/mypy_mypyc-wheels` and maintainer agreement on release-only triggering, RISE runner installation, and a reduced test command like macOS and musllinux use.",
+    "tracking_issue_description_digest": "1ee77b767c2dd474a07cc8e9184b62669e2b3d2d6d8dc5eaf231f76ca1f59b24"
+  },
+  "digests": {
+    "artifact": "sha256:d0d89f5fccb50c2139b686564a912b912ba5b3e8d5e25528af8af7c5ac66ebee"
+  },
+  "evidence_id": "plan-python--mypy--301-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked python--mypy/301. PyPI mypy 2.5.0 ships compiled mypyc wheels without riscv64 (only a slow py3-none-any fallback), so close does not apply. Release wheels are built in the separate repository mypyc/mypy_mypyc-wheels rather than python/mypy, and maintainers explicitly declined riscv64 CI in python/mypy#21988 and riscv64 wheels in mypyc/mypy_mypyc-wheels#123. Known riscv64 fixes (#21988, #21999) are already merged and all build/runtime dependencies have riscv64 or pure-Python wheels on PyPI; future wheel upstreaming requires a separate tracking issue against mypyc/mypy_mypyc-wheels and maintainer agreement on release-only ubuntu-24.04-riscv builds with reduced tests."
+}

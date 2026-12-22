@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141679351",
+    "type": "result"
+  },
+  "contribution_id": "python-pillow--pillow/649",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-python-pillow--pillow--649-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Upstream maintainers declined official riscv64 wheels in `#9462` and `#9463` (2026-09-16) due to multi-hour build times and unclear demand, pointing users to the RISE index.",
+    "phase": "parked"
+  }
+}

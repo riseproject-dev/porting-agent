@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:10:08.792721+00:00",
+  "cause": {
+    "id": "51141851172",
+    "type": "result"
+  },
+  "contribution_id": "psycopg--psycopg2/681",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-psycopg--psycopg2--681-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51145020973
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "`psycopg2` publishes no Linux wheels for any architecture by design; `psycopg2-binary` 2.9.13 already publishes all 12 `riscv64` Linux wheels (`cp310`-`cp315`, manylinux and musllinux).",
+    "phase": "parked"
+  }
+}

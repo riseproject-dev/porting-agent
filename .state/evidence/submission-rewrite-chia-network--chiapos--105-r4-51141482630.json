@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "approved_head": "1fbfc2467fa19e63fffa67fb0e8ce8e510e1ff15",
+    "artifact": {
+      "artifact_id": 17584535857,
+      "expires_at": "2027-01-21T19:12:00Z",
+      "run_id": "51141482630"
+    },
+    "base_sha": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
+    "body": "## Summary\n\nAdd native Linux `riscv64` (`manylinux_2_39`) wheel builds for Python 3.11-3.14 to `.github/workflows/build-wheels.yml`, following the existing `ubuntu-24.04-arm` native runner topology and `cibuildwheel==4.3.1`:\n\n- **`.github/workflows/build-wheels.yml`**:\n  - Add `riscv64: ubuntu-24.04-riscv` and the `RISC-V` architecture row to the `build-wheels` matrix (excluding Windows and macOS).\n  - Skip `Chia-Network/actions/setjobenv@main` on `riscv64` (matching ARM64) and install Python on `riscv64` with `actions/setup-python@v7.1.0` using the `riseproject-dev/python-versions` mirror (since `Chia-Network/actions/setup-python@main` invokes `actions/setup-python@v7` without `riscv64` builds).\n  - Set `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39`.\n  - The existing `upload` job already downloads `packages-*` and publishes to PyPI on `release: [published]`, so `riscv64` wheels are included automatically with no changes to the release job.\n- **`pyproject.toml`**:\n  - Guard `.github/actions/fetch_bladebit_harvester.sh` in `[tool.cibuildwheel.linux]` `before-all` to `x86_64` and `aarch64` only, preserving existing `CP_USE_GREEN_REAPER=1` and Bladebit harvester bundling on `x86_64`, `aarch64`, macOS, and Windows.\n  - Add a `[[tool.cibuildwheel.overrides]]` entry for `*-manylinux_riscv64` with `before-all = \"\"` and `CP_USE_GREEN_REAPER=0` (Bladebit `v3.1.0` does not ship a `riscv64` binary, matching the earlier `build-test-riscv64.yml` setting, and `manylinux_2_39_riscv64` uses `dash` for `/bin/sh`).\n- **`README.md`**:\n  - Mention `riscv64` in the wheel build summary.\n\n## Motivation\n\nPython now officially supports `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without `riscv64` wheels on PyPI, installing `chiapos` (or downstream `chia-blockchain`) on `riscv64` falls back to a source build that requires a C++17 compiler and CMake. The previous QEMU-based `.github/workflows/build-test-riscv64.yml` workflow was disabled in November 2025 and only uploaded non-manylinux wheels to S3 rather than PyPI.\n\n`chiapos` is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and all of its Python build and test dependencies are already pure-Python wheels on PyPI (no extra package index is required). To be upfront about demand: this PR comes from the RISE Python ecosystem upstreaming effort to provide official `riscv64` wheels on PyPI, and we are not aware of a specific end-user issue filed on `chiapos` requesting `riscv64` wheels.\n\n## Runner Requirements, Build Time, and Alternative\n\n- **RISC-V GitHub App**: `ubuntu-24.04-riscv` is a third-party runner on real RISC-V hardware provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/) (RISE Project), not a GitHub-hosted runner. Running these jobs on `Chia-Network/chiapos` requires installing the RISE RISC-V Runners GitHub App on the `Chia-Network` organization (or repository), which requests only the `Self-hosted runners: read and write` permission (see install instructions at [ci.riseproject.dev](https://ci.riseproject.dev/)). Until the app is installed, `ubuntu-24.04-riscv` jobs remain queued and are cancelled after 24 hours.\n- **Alternative (QEMU on GitHub-hosted runners)**: If you prefer not to install a third-party GitHub App in the release workflow, we can switch `riscv64` to build under QEMU (`docker/setup-qemu-action`) on GitHub-hosted `ubuntu-latest` instead. The trade-off is slower emulated builds compared to native x86_64/ARM runners and non-native test execution (upstream's earlier QEMU workflow used a 60-minute timeout and skipped the `k_21` test).\n- **Build time**: On `ubuntu-24.04-riscv`, each of the four Python 3.11-3.14 wheel jobs (building the `manylinux_2_39_riscv64` wheel and running `pytest -v tests`) took 19-20 minutes (1147s to 1204s in fork CI), running in parallel. For comparison, the native `macos-15` ARM jobs in upstream `build-wheels.yml` take ~2-3 minutes.\n\n## Validation\n\n- Fork CI run `https://github.com/riseproject-upstreaming/Chia-Network--chiapos/actions/runs/51067801504` built and passed `pytest -v tests` for all four `riscv64` wheel jobs (`Wheel - Ubuntu 3.11-3.14 RISC-V`) and uploaded `packages-Ubuntu-3.1{1,2,3,4}-RISC-V`.\n- Note on temporary fork-only adjustments used during fork CI (not included in this PR):\n  - Disabled all 8 `macos-*` matrix rows in `.github/workflows/build-wheels.yml` (4 `macos-15` ARM + 4 `macos-15-intel` Intel) and the macOS row in `.github/workflows/rust.yml` because GitHub did not provision `macos-15` runners on the fork (`no_runner`).\n  - Disabled the remaining 12 non-`riscv64` wheel rows (Ubuntu ARM, Ubuntu Intel, Windows Intel) in `.github/workflows/build-wheels.yml`; together with the 4 macOS Intel rows above, all 16 were already failing identically on upstream `main` (`https://github.com/Chia-Network/chiapos/actions/runs/50841435739`).\n  - Disabled the `Windows Latest` job in `.github/workflows/build-test-cplusplus.yml` because it was already hitting the 6-hour timeout on upstream `main` (`https://github.com/Chia-Network/chiapos/actions/runs/50841435680`).",
+    "candidate_tree": "c73e5fc2c7e5300ee842b76577cc58e3c91314f0",
+    "clean_tree": "ecc90010cca0147b9fd6ae656a786548eda575a7",
+    "commits": [
+      {
+        "message": "ci: add riscv64 wheel builds\n\nAdd Linux riscv64 (manylinux_2_39) wheel builds for Python 3.11-3.14\nusing the native ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1].\n\nOn riscv64:\n- Install Python with actions/setup-python@v7.1.0 using the\n  riseproject-dev/python-versions mirror, since Chia-Network/actions/setup-python\n  calls actions/setup-python@v7 without riscv64 builds.\n- Skip setjobenv on riscv64 (matching ARM64) as build-wheels does not use it.\n- Set CIBW_MANYLINUX_RISCV64_IMAGE to manylinux_2_39.\n- Guard fetch_bladebit_harvester.sh in pyproject.toml to x86_64 and aarch64\n  only, and add a *-manylinux_riscv64 cibuildwheel override with\n  before-all = \"\" and CP_USE_GREEN_REAPER=0 (Bladebit v3.1.0 has no\n  riscv64 binary, and manylinux_2_39_riscv64 uses dash for /bin/sh).\n- Mention riscv64 in the README wheel build summary.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "ecc90010cca0147b9fd6ae656a786548eda575a7"
+      }
+    ],
+    "head": "9f3011f7bbd880bad85d7cc004c6e87d57d708a4",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "62d6e63d8bdfad1421a0628823fe5b2236aa18610dde61938c4800cafbac2525",
+    "text_digest": "a958fa4c0ab859ac3332c1195dfbb9db69a35d51b25dc80ac69db92abd0fc3f4",
+    "title": "ci: add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "62d6e63d8bdfad1421a0628823fe5b2236aa18610dde61938c4800cafbac2525"
+  },
+  "evidence_id": "submission-rewrite-chia-network--chiapos--105-r4-51141482630",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

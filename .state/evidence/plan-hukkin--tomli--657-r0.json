@@ -1,0 +1,663 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "hukkin--tomli/657",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+              "version": "v6.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6.2.0"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "e79a6962e0d4c0c17b229090214935d2e33f8354",
+              "version": "v6.0.1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "adba99c781d3746d38b3a09b1cf797965bcb7fe6",
+              "version": "v4.3.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+              "version": "v1.14.2"
+            }
+          ],
+          "matrix_change_lines": 4,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest]",
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yaml",
+          "proposed_change": "@@ -90,17 +90,27 @@ jobs:\n   binary-wheels:\n-    name: Binary wheels for ${{ startsWith(matrix.os, 'macos-') && 'macOS' || startsWith(matrix.os, 'windows-11-arm') && 'Windows (arm64)' || startsWith(matrix.os, 'windows-') && 'Windows' || endsWith(matrix.os, '-arm') && 'Linux (arm64)' || 'Linux' }}\n+    name: Binary wheels for ${{ matrix.arch == 'riscv64' && 'Linux (riscv64)' || startsWith(matrix.os, 'macos-') && 'macOS' || startsWith(matrix.os, 'windows-11-arm') && 'Windows (arm64)' || startsWith(matrix.os, 'windows-') && 'Windows' || endsWith(matrix.os, '-arm') && 'Linux (arm64)' || 'Linux' }}\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest]\n+        arch: ['']\n+        include:\n+        - os: ubuntu-latest\n+          arch: riscv64\n \n     steps:\n     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n       with:\n         persist-credentials: false\n \n+    - name: Set up QEMU\n+      if: matrix.arch == 'riscv64'\n+      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0\n+      with:\n+        platforms: riscv64\n+\n     - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0\n@@ -114,11 +124,12 @@ jobs:\n       uses: pypa/cibuildwheel@adba99c781d3746d38b3a09b1cf797965bcb7fe6 # v4.3.0\n       env:\n         CIBW_ARCHS_MACOS: x86_64 arm64\n+        CIBW_ARCHS_LINUX: ${{ matrix.arch == 'riscv64' && 'riscv64' || 'auto' }}\n         TOMLI_USE_MYPYC: '1'\n \n     - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1\n       with:\n-        name: artifact-binary-${{ matrix.os }}\n+        name: artifact-binary-${{ matrix.os }}${{ matrix.arch && format('-{0}', matrix.arch) || '' }}\n         path: wheelhouse/*.whl\n         if-no-files-found: error",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build ARM wheels on ARM hardware (#276)",
+          "Build Windows arm64 wheels (#272)",
+          "Bump cibuildwheel for Python 3.15 wheels (#317)",
+          "Add zizmor security scanner to pre-commit (#301)",
+          "Use Trusted Publishing"
+        ],
+        "observations": "91 of 100 commits begin with a capitalized imperative verb (e.g. `Bump`, `Add`, `Build`, `Update`, `Use`), 0 end with a period, 22 include a commit body, and 0 include `Signed-off-by:`. Conventional-commit prefixes are not used (only 3 of 100 had any colon prefix). GitHub squash-merges external PRs with `(#N)` appended to the subject.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 78,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "5701c0b..43a86ad (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 100 non-merge commits on `master` (`5701c0b..43a86ad`): concise imperative titles capitalized at the start, no conventional-commit prefix required, no trailing period, no `Signed-off-by:` trailer required.",
+            "url": "https://github.com/hukkin/tomli/commits/43a86ade8b795c6ef9b4ec53372a607cd1ed426f"
+          }
+        ],
+        "title_lengths": {
+          "max": 78,
+          "median": 34,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [
+          "Pin every GitHub Action in `.github/workflows/tests.yaml` to a full 40-character commit SHA with a `# vX.Y.Z` version comment so `zizmor` passes.",
+          "Ensure `pre-commit run --all-files` (`check-yaml`, `zizmor`) passes with zero warnings or errors.",
+          "Keep PRs tightly scoped without unrelated edits or changelog updates (`CHANGELOG.md` is updated by `@hukkin` at release time)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "hukkin/.github"
+        ],
+        "sources": [
+          {
+            "finding": "No `CONTRIBUTING` or `DEVELOPMENT` document exists; automated contribution standards are enforced via `.pre-commit-config.yaml` (`zizmor`, `check-yaml`, `black`, `isort`, `flake8`, `mypy`, `mdformat`).",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/.pre-commit-config.yaml"
+          },
+          {
+            "finding": "CI enforces `pre-commit run --all-files`, 100% branch coverage on `src/tomli`, and SHA-pinned GitHub Actions.",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/.github/workflows/tests.yaml"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "hukkin/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `workflows/tests.yaml`; no PR template exists at root, `.github/`, `docs/`, or `hukkin/.github` (404).",
+            "url": "https://github.com/hukkin/tomli/tree/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Extend the existing `binary-wheels` matrix in `.github/workflows/tests.yaml` rather than adding a separate job.",
+          "Pin all GitHub Actions by full commit SHA with `# vX.Y.Z` comments so `zizmor` in `linters` passes.",
+          "Verify that the built `riscv64` wheels pass `CIBW_TEST_COMMAND` (`python -m unittest discover --start-directory {project}`).",
+          "Keep the diff tightly scoped to `riscv64` wheel building with no unrelated changes."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/tests.yaml",
+            "reviewers": [
+              {
+                "expectations": "Extend the existing `binary-wheels` matrix rather than adding a duplicate job, keep changes minimal and tightly scoped, pin all actions by commit SHA so `zizmor` passes, and show that the built wheels pass `cibuildwheel`'s `unittest` test command.",
+                "login": "hukkin",
+                "review_urls": [
+                  "https://github.com/hukkin/tomli/pull/276#issuecomment-3684277384",
+                  "https://github.com/hukkin/tomli/pull/272#pullrequestreview-3601641515"
+                ],
+                "role": "Repository owner and sole maintainer/merger"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow -- .github/workflows/tests.yaml",
+          "PRs #242, #272, #276, #301, #317"
+        ],
+        "sources": [
+          {
+            "finding": "`@hukkin` reviewed and merged `.github/workflows/tests.yaml` changes, requesting consolidation into the existing `binary-wheels` matrix and removal of unrelated edits.",
+            "url": "https://github.com/hukkin/tomli/pull/276#issuecomment-3684277384"
+          },
+          {
+            "finding": "`@hukkin` reviewed and merged Windows arm64 wheel support in `.github/workflows/tests.yaml`, asking for confirmation that built wheels work.",
+            "url": "https://github.com/hukkin/tomli/pull/272#pullrequestreview-3601641515"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "hukkin--tomli/657",
+    "dependency_graph": {
+      "assessment": "Tomli 2.5.0 has zero runtime dependencies and 378 direct reverse dependents on PyPI in the project graph, and every binary-wheel build dependency is available as a wheel on public PyPI for `linux/riscv64`.\n\nThe project graph matches `pyproject.toml` (`requires-python >= 3.8`, zero `dependencies`). Build-time dependencies are omitted from PyPI runtime metadata and were audited directly from the checkout: the default backend `flit_core>=3.12,<5` (`flit_core-4.2.0-py3-none-any.whl`) is pure Python; the binary-wheel helper `tomli-w` (`tomli_w-1.2.0-py3-none-any.whl`) and swapped backend `setuptools>=77.0.3` (`setuptools-84.2.1-py3-none-any.whl`) and `mypy[mypyc]>=1.15` (`mypy-2.5.0-py3-none-any.whl`) are pure-Python wheels on public PyPI; `mypy`'s transitive dependencies `typing_extensions` (4.16.0), `mypy_extensions` (1.2.0), and `pathspec` (1.1.1) are pure-Python wheels on public PyPI, while its compiled dependencies `librt` (0.17.0: 16 `riscv64` wheels for `cp310`..`cp315`/`cp314t`/`cp315t` on `manylinux_2_34`/`2_39` and `musllinux_1_2`) and `ast-serialize` (0.13.1: 6 `riscv64` wheels for `cp39-abi3`, `cp314t`, `cp315-abi3/abi3t` on `manylinux_2_31` and `musllinux_1_2`) ship `riscv64` wheels directly on public PyPI. Tests use stdlib `unittest` only. Therefore, no `https://pypi.riseproject.dev/simple` extra index is required.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/tomli",
+      "query": {
+        "direct_deps": "SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/tomli/2.5.0> ?p ?o . FILTER(CONTAINS(LCASE(STR(?p)), \"depend\")) } LIMIT 100",
+        "resolve": "SELECT ?s ?p ?o WHERE { { ?s ?p \"tomli\" . } UNION { ?s ?p \"https://github.com/hukkin/tomli\" . } UNION { ?s ?p \"hukkin/tomli\" . } } LIMIT 50",
+        "reverse_deps_count": "SELECT ?p (COUNT(DISTINCT ?s) AS ?cnt) WHERE { ?s ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/tomli> . } GROUP BY ?p"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "direct_reverse_dependents_count": 378,
+        "distro_packages": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/python3-tomli/2.4.0-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/python3-tomli/2.4.0-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-tomli/2.4.0-1build1"
+        ],
+        "pypi_package_2_5_0": "https://packagegraph.github.io/d/pkg/pypi/index/any/tomli/2.5.0",
+        "repository": "https://packagegraph.github.io/d/repo/github.com%2Fhukkin%2Ftomli",
+        "sample_reverse_dependents": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pre-commit-hooks/6.0.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/datasets/5.2.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/wandb/0.32.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/confluent-kafka/2.16.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/extension-helpers/1.5.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tach/0.35.3"
+        ],
+        "upstream_project": "https://packagegraph.github.io/d/upstream/https%3A%2F%2Fgithub.com%2Fhukkin%2Ftomli"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Tomli 2.5.0 is a zero-dependency Python TOML parser publishing 63 mypyc binary wheels and 1 `py3-none-any` wheel on PyPI.",
+      "PyPI ships `manylinux` and `musllinux` wheels for `x86_64` and `aarch64` but none for `riscv64`; `pypi.riseproject.dev` already builds `tomli` 2.5.0.",
+      "All binary wheel build and test dependencies resolve as wheels from public PyPI on `linux/riscv64`, so no extra package index is needed.",
+      "Open upstream PR `#284` by `@gounthar` adds a QEMU `riscv64` row in `.github/workflows/tests.yaml` and its `riscv64` wheel job passed in 67.5 minutes.",
+      "Decision: `develop` (`configuration_integration`) scoped to `.github/workflows/tests.yaml`, coordinating with `#284` rather than duplicating it."
+    ],
+    "history": [
+      {
+        "decision": "Open PR by `@gounthar` (created 2026-03-18, rebased 2026-11-10 onto current `master` `43a86ade` after a rebase request from `@threexc`). Adds a QEMU `riscv64` matrix entry on `ubuntu-latest` to `binary-wheels` in `.github/workflows/tests.yaml` using SHA-pinned `docker/setup-qemu-action` v4.4.0 and `CIBW_ARCHS_LINUX`. No maintainer review yet; its `Binary wheels for Linux (riscv64)` job succeeded in 67m 32s (run `42903320413`) and `linters` (`zizmor`) passed.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/hukkin/tomli/pull/284"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Taneli Hukkinen (`@hukkin`)",
+        "role": "Sole repository owner, primary author, reviewer, and PyPI release maintainer of `hukkin/tomli`.",
+        "sources": [
+          "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/pyproject.toml",
+          "https://github.com/hukkin/tomli/pull/276#issuecomment-3684277384",
+          "https://github.com/hukkin/tomli/pull/272#pullrequestreview-3601641515"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Tomli uses `flit_core` (`python -m build`) for its sdist and pure-Python `py3-none-any` wheel, and `scripts/use_setuptools.py` to swap `pyproject.toml` to `setuptools>=77.0.3` + `mypy[mypyc]>=1.15` before running `pypa/cibuildwheel@v4.3.0` with `TOMLI_USE_MYPYC=1` in `.github/workflows/tests.yaml` (`binary-wheels` job).\n\nTests run via stdlib `unittest`: `python -m unittest` in the `tests` job across Python 3.8..3.15-dev and PyPy 3.11, and `CIBW_TEST_COMMAND: python -m unittest discover --start-directory {project}` inside every built wheel container. `linters` runs `pre-commit run --all-files` (including `zizmor`, `check-yaml`, `black`, `isort`, `flake8`, `mypy`), and `coverage` enforces 100% branch coverage on `src/tomli`.",
+      "build_systems": [
+        "flit_core",
+        "setuptools",
+        "mypyc",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `tomli` 2.5.0 publishes 63 compiled mypyc binary wheels (Linux `x86_64`/`aarch64` manylinux and musllinux, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`/`win_arm64`) plus `tomli-2.5.0-py3-none-any.whl` and `tomli-2.5.0.tar.gz`, with zero `riscv64` binary wheels.",
+          "kind": "pypi",
+          "name": "tomli",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/tomli/"
+        }
+      ],
+      "riscv64_toolchain": "`pypa/cibuildwheel` v4.3.0 (already pinned in `.github/workflows/tests.yaml`) natively supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, providing CPython 3.11 through 3.15 plus free-threaded `cp314t` and `cp315t` (matching `CIBW_SKIP: cp39-* cp310-*`). Both `gcc` inside those containers and `mypy[mypyc]` + `librt` + `ast-serialize` from public PyPI work out of the box on `linux/riscv64`, as already verified by PR `#284` (QEMU) and `riseproject-dev/python-wheels` (native `ubuntu-24.04-riscv`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/tests.yaml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Develop and validate the `.github/workflows/tests.yaml` change on `riseproject-upstreaming/hukkin--tomli` (`riscv64-dev`).",
+        "Before upstream submission, coordinate with `@gounthar` on open PR `#284` to avoid opening a duplicate upstream PR, and offer `ubuntu-24.04-riscv` as the faster native runner option if `@hukkin` prefers it over QEMU."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`binary-wheels` in `.github/workflows/tests.yaml` is the sole place defining the `cibuildwheel` matrix, runner selection, QEMU setup, and `CIBW_ARCHS_LINUX`; `scripts/use_setuptools.py` and `setup.py` are architecture-independent.",
+          "paths": [
+            ".github/workflows/tests.yaml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel testing runs automatically inside `cibuildwheel` via `CIBW_TEST_COMMAND: python -m unittest discover --start-directory {project}` in `.github/workflows/tests.yaml`; no separate `riscv64` unit test job is needed because `aarch64` does not have one.",
+          "paths": [
+            ".github/workflows/tests.yaml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`pypi-publish` in `.github/workflows/tests.yaml` downloads `pattern: artifact-*` from `allgood` (which depends on `binary-wheels`), so ensuring the `riscv64` row uploads a unique `artifact-binary-*` name wires it into PyPI Trusted Publishing automatically.",
+          "paths": [
+            ".github/workflows/tests.yaml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `setup.py`, and `scripts/use_setuptools.py` contain no architecture lists or platform-specific configuration; `cibuildwheel` v4.3.0 automatically targets `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` describes mypyc binary wheels generically without a platform table, and `CHANGELOG.md` is updated by `@hukkin` at release time rather than in contributor PRs (confirmed by `#272` and `#276`).",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/tomli/` contains pure Python code compiled to C extensions by `mypyc` at wheel-build time; there are no hand-written C, assembly, or architecture-specific source files.",
+          "paths": []
+        }
+      ],
+      "rationale": "We recommend `develop` (`configuration_integration`) scoped to `.github/workflows/tests.yaml`.\n\n- **Release coverage:** PyPI `tomli` 2.5.0 ships 63 mypyc-compiled binary wheels (`cp311`..`cp315`, `cp314t`, `cp315t` for Linux `x86_64`/`aarch64` manylinux and musllinux, macOS `x86_64`/`arm64`, Windows `win32`/`win_amd64`/`win_arm64`) alongside `tomli-2.5.0-py3-none-any.whl` and sdist, with no `riscv64` binary wheels. Because compiled binary wheels are published for other architectures, `close` does not apply.\n- **Dependencies:** Zero runtime dependencies; every build dependency (`setuptools`, `tomli-w`, `mypy`, `typing_extensions`, `mypy_extensions`, `pathspec`, `librt`, `ast-serialize`) resolves as a pure-Python or `riscv64` wheel directly from public PyPI, and tests use stdlib `unittest`. No `pypi.riseproject.dev` extra index is needed.\n- **Release graph and fork guards:** `.github/workflows/tests.yaml` runs `binary-wheels` on every PR and push (no fork guard), uploads `artifact-binary-*`, gates on `allgood`, and publishes all `artifact-*` files to PyPI via Trusted Publishing on tag pushes (`refs/tags`). Any new `binary-wheels` row with a unique `artifact-binary-*` name is automatically included in releases.\n- **Topology, runner trade-off, and PR `#284`:** `binary-wheels` currently uses native GitHub-hosted runners per architecture (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`). While adding `ubuntu-24.04-riscv` directly to `matrix.os` matches that native-runner topology (~2 lines, ~10-15 min build), `hukkin/tomli` is under a personal GitHub account (`@hukkin`) where installing the RISE RISC-V Runners GitHub App requires `Administration: read and write`, and `.github/workflows/tests.yaml` is the `zizmor`-hardened PyPI Trusted Publishing release workflow (`#301`). Meanwhile, open upstream PR `#284` by `@gounthar` (rebased 2026-11-10 onto current `master` `43a86ade`) already proves the GitHub-hosted QEMU path on `ubuntu-latest` (`docker/setup-qemu-action@v4.4.0` SHA-pinned + `CIBW_ARCHS_LINUX`) builds and tests all 14 `riscv64` wheels cleanly in 67m 32s while passing `zizmor`. Development on the fork should validate this clean QEMU change (matching `#284` and avoiding third-party runners in the release path) and offer `ubuntu-24.04-riscv` as the faster native alternative in the PR description, while coordinating with `@gounthar` on `#284` rather than opening a duplicate upstream PR.\n- **Risks and pre-existing CI breakage:** Since `ubuntu-latest` moved to Ubuntu 26.04, `tests (3.8, ubuntu-latest)` and `tests (3.9, ubuntu-latest)` fail deterministically in `Set up Python` on all recent upstream PRs (including `#284`). Per repository principles, do not mix that pre-existing upstream fix into the `riscv64` commit; keep the `riscv64` series strictly focused on `binary-wheels` and note the pre-existing failure clearly.",
+      "required_changes": [
+        "Extend the `binary-wheels` matrix in `.github/workflows/tests.yaml` with a `riscv64` row (QEMU on `ubuntu-latest` with SHA-pinned `docker/setup-qemu-action` v4.4.0 and `CIBW_ARCHS_LINUX`, matching PR `#284`).",
+        "Ensure the `riscv64` job name and `artifact-binary-*` upload name are unique so `actions/upload-artifact` v7 and `pypi-publish`'s `pattern: artifact-*` collect all wheels cleanly.",
+        "Verify `linters` (`zizmor`, `check-yaml`) and `Binary wheels for Linux (riscv64)` pass on fork CI."
+      ],
+      "why": [
+        "PyPI `tomli` 2.5.0 publishes 63 mypyc binary wheels for `x86_64`/`aarch64` but zero for `riscv64`, so `riscv64` users only get the slower `py3-none-any` fallback.",
+        "A bounded change to `.github/workflows/tests.yaml` adds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` binary wheels with all build dependencies already on public PyPI.",
+        "Open PR `#284` already proved QEMU on `ubuntu-latest` passes in 67.5m with zero third-party runners in the Trusted Publishing workflow; coordinate with `@gounthar` rather than duplicating it."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web sources and repository metadata for any official project blog or maintainer blog posts discussing tomli architecture support."
+        },
+        "findings": "No official project blog exists for `hukkin/tomli`, and no maintainer blog posts discuss `tomli` RISC-V support.",
+        "justification": "Verified via repository metadata and web search that `hukkin/tomli` has no official blog; release announcements are recorded in `CHANGELOG.md`.",
+        "queries": [
+          "pi-web-access web_search('\"hukkin/tomli\" \"mailing list\" OR forum OR discourse OR blog')",
+          "pi-web-access web_search('tomli riscv64 OR risc-v wheel')"
+        ],
+        "sources": [
+          {
+            "finding": "No official project blog or release announcement blog exists; release notes live in `CHANGELOG.md`.",
+            "url": "https://github.com/hukkin/tomli/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the sole workflow file (.github/workflows/tests.yaml), its full git history (30 commits), master push runs, PR #284 run 42903320413, and recent failing PR run 50383567447."
+        },
+        "findings": "`.github/workflows/tests.yaml` is the only Actions workflow in `hukkin/tomli` and combines PR testing, wheel building, and PyPI Trusted Publishing. Every action is pinned to a 40-character commit SHA with a `# vX.Y.Z` comment, enforced by `zizmor` in the `linters` job. `binary-wheels` originally used a separate QEMU `binary-wheels-arm` job (PR `#242`), then consolidated onto native GitHub-hosted runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`) in PRs `#276` and `#272`. It runs `scripts/use_setuptools.py` to swap `pyproject.toml`'s build backend from `flit_core` to `setuptools>=77.0.3` + `mypy[mypyc]>=1.15`, invokes `pypa/cibuildwheel@v4.3.0` with `TOMLI_USE_MYPYC=1`, `CIBW_SKIP: cp39-* cp310-*`, and `CIBW_TEST_COMMAND: python -m unittest discover --start-directory {project}`, and uploads `artifact-binary-*` which `pypi-publish` collects via `pattern: artifact-*`. There are no fork guards on `binary-wheels`. Since November 2026, `tests (3.8, ubuntu-latest)` and `tests (3.9, ubuntu-latest)` fail deterministically on `ubuntu-latest` (Ubuntu 26.04).",
+        "queries": [
+          "git -C fork log --follow --oneline -n 30 -- .github/workflows/tests.yaml",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on hukkin/tomli tests.yaml",
+          "Inspect fork/.github/workflows/tests.yaml, fork/.pre-commit-config.yaml, fork/zizmor.yaml, fork/scripts/use_setuptools.py"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow handling `linters`, `tests`, `coverage`, `binary-wheels`, `pure-python-wheel-and-sdist`, `allgood`, and tag-triggered `pypi-publish` via Trusted Publishing. No fork guard blocks `binary-wheels`; `pypi-publish` runs only on tag pushes (`refs/tags`).",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/.github/workflows/tests.yaml"
+          },
+          {
+            "finding": "Latest `master` run on `43a86ade` (2026-10-07) succeeded across all jobs: Linux x86_64 wheels took 332 s, Linux arm64 340 s, macOS 449 s, Windows arm64 384 s, Windows x86_64/x86 713 s.",
+            "url": "https://github.com/hukkin/tomli/actions/runs/37666120131"
+          },
+          {
+            "finding": "PR `#284` QEMU `Binary wheels for Linux (riscv64)` job succeeded in 4052 s (67m 32s) on `ubuntu-latest` with `pypa/cibuildwheel` v4.3.0.",
+            "url": "https://github.com/hukkin/tomli/actions/runs/42903320413/job/130134746571"
+          },
+          {
+            "finding": "Recent PR run (2026-12-18) confirms pre-existing upstream CI breakage: `tests (3.8, ubuntu-latest)` and `tests (3.9, ubuntu-latest)` fail in `Set up Python` after `ubuntu-latest` moved to Ubuntu 26.04, while all `binary-wheels` jobs pass.",
+            "url": "https://github.com/hukkin/tomli/actions/runs/50383567447"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in the repository root and verified no docs/ directory, CONTRIBUTING guide, PR template, or CODEOWNERS file exists."
+        },
+        "findings": "Documentation consists of `README.md`, `CHANGELOG.md`, and `tomllib.md` (CPython sync notes). `README.md` does not list individual CPU architectures for binary wheels, so adding `riscv64` wheels requires no README change. `CHANGELOG.md` entries are written by `@hukkin` at release time, not in contributor PRs. No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists.",
+        "highlights": [
+          "`README.md` describes mypyc binary wheels generically without a per-architecture table, so no README edit is needed.",
+          "`CHANGELOG.md` is updated by `@hukkin` at release time; prior wheel PRs (`#272`, `#276`) did not touch `CHANGELOG.md`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template exists; `.pre-commit-config.yaml` (including `zizmor`) defines automated checks."
+        ],
+        "queries": [
+          "Inspect fork/README.md, fork/CHANGELOG.md, fork/tomllib.md, fork/pyproject.toml, fork/LICENSE",
+          "find fork/ -maxdepth 3 for CONTRIBUTING, PULL_REQUEST_TEMPLATE, CODEOWNERS, DEVELOPMENT, docs"
+        ],
+        "sources": [
+          {
+            "finding": "Describes mypyc binary wheels generically ('for most of the widely used platforms') without enumerating a platform table; notes pure-Python wheels are available on any platform.",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/README.md"
+          },
+          {
+            "finding": "Maintained by `@hukkin` in release commits (`Add 2.5.0 changelog`, `Bump version`); architecture PRs (`#272`, `#276`) did not edit `CHANGELOG.md`.",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/CHANGELOG.md"
+          },
+          {
+            "finding": "Declares `flit_core>=3.12,<5`, `requires-python = '>=3.8'`, zero runtime dependencies, `Operating System :: POSIX :: Linux`, and only GitHub Homepage and Changelog URLs.",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked riseproject-dev/sw-ecosystem projects.yml and full project-reports/ directory listing at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `hukkin/tomli` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting both `projects.yml` and the `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `hukkin/tomli`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated list_commits(riseproject-dev/sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "No entry matching `tomli` or `hukkin/tomli` appears in `projects.yml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing contains no report matching `tomli`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, metadata, and web search for any mailing list, Discourse category, or chat channel operated by hukkin/tomli."
+        },
+        "findings": "Tomli does not operate a mailing list, forum, or chat channel; all discussion happens on GitHub issues and pull requests.",
+        "justification": "Verified via `README.md`, `pyproject.toml`, and web search that `hukkin/tomli` has no project mailing list, forum, or chat channel.",
+        "queries": [
+          "Inspect fork/README.md and fork/pyproject.toml for mailing list, forum, or chat links",
+          "pi-web-access web_search('\"hukkin/tomli\" \"mailing list\" OR forum OR discourse OR blog')"
+        ],
+        "sources": [
+          {
+            "finding": "Repository README and metadata point exclusively to GitHub issues and pull requests; no mailing list, forum, or chat channel exists.",
+            "url": "https://github.com/hukkin/tomli/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review verdicts, inline comments, and PR conversation comments from @hukkin across all recent CI, wheel, and architecture PRs (#242, #272, #276, #286, #299, #301) plus PR #284."
+        },
+        "findings": "Taneli Hukkinen (`@hukkin`) is the sole owner, reviewer, and release maintainer of `hukkin/tomli`. His reviews consistently require: (1) keeping a single consolidated `binary-wheels` matrix job rather than duplicating jobs (`#276`), (2) tight PR scope with no unrelated edits (`#276`), (3) evidence that built wheels work and pass tests (`#272`), (4) released standard tooling rather than pre-release workarounds (`#262`), and (5) strict GitHub Actions supply-chain hygiene (`zizmor` + SHA-pinned actions + Trusted Publishing, `#301`).",
+        "highlights": [
+          "`@hukkin` is the sole owner and reviewer; he prefers a single consolidated `binary-wheels` matrix over separate per-arch jobs (`#276`).",
+          "He requires tight PR scope, verified working wheels (`#272`), and released tooling rather than workarounds (`#262`).",
+          "He hardened `.github/workflows/tests.yaml` with `zizmor`, SHA-pinned actions, and PyPI Trusted Publishing (`#301`), making third-party runners in the release workflow a sensitive trade-off."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments, get_review_comments) on PRs #276, #272, #301, #242, #286, #299, #284",
+          "github-authenticated issue_read(get, get_comments) on issues #253 and #262"
+        ],
+        "sources": [
+          {
+            "finding": "`@hukkin` asked to remove the separate `binary-wheels-arm` job and consolidate into the single `binary-wheels` matrix, keep EOL Python 3.8/3.9 support while GHA supports them, and keep PRs tightly scoped without unrelated changes.",
+            "url": "https://github.com/hukkin/tomli/pull/276#issuecomment-3684277384"
+          },
+          {
+            "finding": "`@hukkin` requested verification that experimental `windows-arm64` wheels actually built and worked before merging.",
+            "url": "https://github.com/hukkin/tomli/pull/272#pullrequestreview-3601641515"
+          },
+          {
+            "finding": "`@hukkin` adopted `zizmor` and PyPI Trusted Publishing to harden GitHub Actions supply-chain security for this high-download package.",
+            "url": "https://github.com/hukkin/tomli/pull/301"
+          },
+          {
+            "finding": "`@hukkin` prefers official released tooling over in-development workarounds.",
+            "url": "https://github.com/hukkin/tomli/issues/262#issuecomment-3282227224"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI release 2.5.0 (all 65 artifacts), RISE index tomli wheels (38 files), riseproject-dev/python-wheels build recipe, and hukkin/tomli tags and GitHub Releases."
+        },
+        "findings": "Tomli publishes exclusively to PyPI via tag-triggered Trusted Publishing in `.github/workflows/tests.yaml`, with no separate release repository and no GitHub Releases. PyPI `tomli` 2.5.0 has 63 compiled binary wheels (covering `x86_64` and `aarch64` on Linux manylinux/musllinux, macOS, and Windows including `win_arm64`) plus `tomli-2.5.0-py3-none-any.whl` and sdist, but no `riscv64` binary wheels. The RISE index (`pypi.riseproject.dev/simple/tomli/`) already builds `tomli` 2.5.0 `riscv64` wheels with zero patches via `riseproject-dev/python-wheels`.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/tomli/json and enumerate all 65 files of tomli 2.5.0",
+          "Fetch https://pypi.riseproject.dev/simple/tomli/ via pi-web-access",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-tomli.yml)",
+          "github-authenticated list_releases and list_tags on hukkin/tomli"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `2.5.0` ships 65 files: 63 compiled binary wheels (`cp311`..`cp315`, `cp314t`, `cp315t` for `manylinux2014/2_17/2_28` `x86_64`/`aarch64`, `musllinux_1_2` `x86_64`/`aarch64`, `macosx` `x86_64`/`arm64`, `win32`/`win_amd64`/`win_arm64`), 1 `tomli-2.5.0-py3-none-any.whl`, and 1 `tomli-2.5.0.tar.gz`. Zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/tomli/json"
+          },
+          {
+            "finding": "RISE index publishes 38 `riscv64` wheels for `tomli` including `2.5.0` and `2.3.2` (`cp311`..`cp315`, `cp314t`, `cp315t` for `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/tomli/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `tomli` cleanly with zero patches using upstream's own `scripts/use_setuptools.py`, `TOMLI_USE_MYPYC=1`, `pypa/cibuildwheel` v4.2.0, and `quay.io/pypa/manylinux_2_39_riscv64` on `ubuntu-24.04-riscv`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-tomli.yml"
+          },
+          {
+            "finding": "Upstream pushes git tags (`2.5.0`, `2.4.1`, `2.3.2`, etc.) to trigger `pypi-publish` in `.github/workflows/tests.yaml`; no GitHub Releases objects are created.",
+            "url": "https://github.com/hukkin/tomli/tags"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (2 authority conversation items, 0 prior plans, 0 prior worker reports), and verified 0 comments on riseproject-dev/porting-agent#657."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#657` has no follow-up comments and no prior plans or worker attempts in `history.json`. `@luhenry` specifically highlighted that `tomli` publishes a `py3-none-any` wheel alongside mypyc binary wheels (so `riscv64` binary wheels are a speed improvement), that `binary-wheels` currently uses native runners only (`ubuntu-latest` and `ubuntu-24.04-arm`), and that open PR `#284` by `@gounthar` should be revived or replaced rather than duplicated.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#657",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=657)"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue by `@luhenry` noting `tomli` 2.5.0 (Rank 16), existing RISE index wheels, pure-Python fallback, native-runner topology in `.github/workflows/tests.yaml`, open upstream PR `#284` by `@gounthar` (rebased after `@threexc` comment), and downstream recipe `riseproject-dev/python-wheels/blob/main/.github/workflows/build-tomli.yml`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/657"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all 59 upstream issues across both pagination pages (open and closed) for RISC-V, architecture support, binary wheels, mypyc, and CI runner discussions."
+        },
+        "findings": "No upstream issue mentions RISC-V or `riscv64` (0 matches out of 59 total issues). Architecture wheel issues `#253` (Linux `arm64` native runner), `#271` (Windows `arm64`), and `#262` (free-threaded wheels) show that `@hukkin` welcomes additional binary wheel targets once supported by released `mypy`/`cibuildwheel` versions and when CI stays clean and low-maintenance.",
+        "queries": [
+          "github-authenticated search_issues(owner=hukkin, repo=tomli, query='riscv riscv64 rv64 rvv')",
+          "github-authenticated search_issues(owner=hukkin, repo=tomli, query='wheels aarch64 arm64 mypyc musllinux runner')",
+          "github-authenticated list_issues(owner=hukkin, repo=tomli, orderBy=UPDATED_AT, direction=DESC, perPage=50) pages 1 and 2 (all 59 issues)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@hukkin` to switch Linux ARM binary wheel builds from QEMU to GitHub's hosted `ubuntu-24.04-arm` runner; closed by PR `#276`.",
+            "url": "https://github.com/hukkin/tomli/issues/253"
+          },
+          {
+            "finding": "Request by `@finnagin` to add Windows `arm64` wheels; closed by PR `#272`.",
+            "url": "https://github.com/hukkin/tomli/issues/271"
+          },
+          {
+            "finding": "Request by `@ngoldbaum` for free-threaded wheels; `@hukkin` stated preference to wait for an official mypyc release rather than pre-release tooling, then closed once mypy + cibuildwheel shipped support.",
+            "url": "https://github.com/hukkin/tomli/issues/262"
+          },
+          {
+            "finding": "Request by `@lmmx` to switch to PyPI Trusted Publishing, completed in October 2026 alongside `zizmor` adoption.",
+            "url": "https://github.com/hukkin/tomli/issues/291"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests for RISC-V and wheel/architecture history, and read the full metadata, diff, commit, comments, reviews, and CI check runs of PR #284 and precedent PRs #242, #272, #276, #301, and #317."
+        },
+        "findings": "PR `#284` is the only RISC-V pull request in `hukkin/tomli`. It was opened by `@gounthar` on 2026-03-18 and rebased on 2026-11-10 onto current `master` (`43a86ade`) with SHA-pinned `docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0`. In run `42903320413`, `Binary wheels for Linux (riscv64)` succeeded in 67m 32s (4052 s), and `linters` (`zizmor`, `check-yaml`), `coverage`, `pure-python-wheel-and-sdist`, and all 5 other `binary-wheels` jobs succeeded; only `tests (3.9, ubuntu-latest)` failed due to `ubuntu-latest` moving to Ubuntu 26.04. `@hukkin` has not merged any PRs in the repository since 2026-10-07.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=hukkin, repo=tomli, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=hukkin, repo=tomli, query='wheel OR wheels OR cibuildwheel OR mypyc OR arm OR aarch64')",
+          "github-authenticated list_pull_requests(owner=hukkin, repo=tomli, state=all, sort=updated, direction=desc, perPage=30)",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_review_comments, get_files, get_commits, get_check_runs) on #284"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@gounthar` (created 2026-03-18, rebased 2026-11-10 to commit `554403ee` on current `master` `43a86ade`) adding a QEMU `riscv64` row in `.github/workflows/tests.yaml` (`+13/-2`). No maintainer review yet; `@threexc` requested a rebase on 2026-11-10. `Binary wheels for Linux (riscv64)` passed in 67m 32s and `linters` (`zizmor`) passed.",
+            "url": "https://github.com/hukkin/tomli/pull/284"
+          },
+          {
+            "finding": "Merged PR by `@hugovk` moving Linux `arm64` wheels from a separate QEMU `binary-wheels-arm` job into the single `binary-wheels` matrix on `ubuntu-24.04-arm`.",
+            "url": "https://github.com/hukkin/tomli/pull/276"
+          },
+          {
+            "finding": "Merged PR by `@finnagin` adding `windows-11-arm` to `binary-wheels` (`+2/-2` in `.github/workflows/tests.yaml`).",
+            "url": "https://github.com/hukkin/tomli/pull/272"
+          },
+          {
+            "finding": "Merged PR by `@hugovk` adding `zizmor` pre-commit scanning and SHA-pinning all GitHub Actions in `.github/workflows/tests.yaml`.",
+            "url": "https://github.com/hukkin/tomli/pull/301"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml URLs, PyPI project_urls, README.md, and web search results for any standalone project website or docs site."
+        },
+        "findings": "Tomli has no standalone website or external documentation portal; its GitHub repository and PyPI page are its only official web presence.",
+        "justification": "Verified via `pyproject.toml`, PyPI metadata, `README.md`, and web search that `hukkin/tomli` has no standalone website outside GitHub and PyPI.",
+        "queries": [
+          "Inspect fork/pyproject.toml [project.urls] and PyPI metadata https://pypi.org/pypi/tomli/json",
+          "pi-web-access web_search('\"hukkin/tomli\" website OR docs OR documentation')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `Homepage = 'https://github.com/hukkin/tomli'` and `Changelog = 'https://github.com/hukkin/tomli/blob/master/CHANGELOG.md'`.",
+            "url": "https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page links only to the GitHub repository and `CHANGELOG.md`, with no external website or Read the Docs site.",
+            "url": "https://pypi.org/project/tomli/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Tomli (`hukkin/tomli`) is a minimal, zero-dependency Python TOML v1.1.0 parser (and upstream of CPython's `tomllib`) that uses `flit_core` for its sdist and `py3-none-any` wheel, and switches to `setuptools` + `mypy[mypyc]` inside `.github/workflows/tests.yaml` to publish compiled binary wheels via `pypa/cibuildwheel` v4.3.0 and PyPI Trusted Publishing. Release 2.5.0 publishes 63 binary wheels across Linux (`x86_64`, `aarch64` for both `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), and Windows (`win32`, `win_amd64`, `win_arm64`), plus one `py3-none-any` fallback wheel and one sdist, with no `riscv64` binary wheels on PyPI.\n\nEvery direct and transitive build dependency (`setuptools`, `tomli-w`, `mypy`, `typing_extensions`, `mypy_extensions`, `pathspec`, `librt`, `ast-serialize`) is available on public PyPI as pure-Python or `riscv64` wheels, and the test suite uses only stdlib `unittest`. Open upstream PR `#284` by `@gounthar` (rebased 2026-11-10 onto current `master` `43a86ade`) already adds a GitHub-hosted QEMU `riscv64` leg to `binary-wheels` in `.github/workflows/tests.yaml` and passed both `Binary wheels for Linux (riscv64)` (67m 32s) and `linters` (`zizmor`, `check-yaml`). We recommend `develop` (`configuration_integration`) scoped solely to `.github/workflows/tests.yaml`, preserving the GitHub-hosted QEMU path (avoiding a personal-account GitHub App with `Administration: read and write` in the Trusted Publishing release workflow) while offering `ubuntu-24.04-riscv` as the faster native alternative, and coordinating with `@gounthar` on `#284` before opening any upstream PR.",
+    "tracking_issue_description_digest": "120f6b54b5a90a618e0517892729750a9e7f22a80710993e882bcc52c49574c0"
+  },
+  "digests": {
+    "artifact": "sha256:3317035334b9bda701204665d3220a8257f5a84b1f40b90b2dd99e727d6dd9c6"
+  },
+  "evidence_id": "plan-hukkin--tomli--657-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream research for hukkin/tomli (v2.5.0). PyPI ships 63 mypyc binary wheels (x86_64/aarch64/Windows/macOS) plus a py3-none-any fallback wheel, with zero riscv64 binary wheels. All build and test dependencies resolve as wheels from public PyPI on linux/riscv64 without needing pypi.riseproject.dev. Open PR #284 by @gounthar already demonstrates that a QEMU riscv64 row in .github/workflows/tests.yaml builds and tests all riscv64 wheels in 67.5 minutes while passing zizmor and avoiding a personal-account third-party GitHub App in the PyPI Trusted Publishing workflow. Recommended develop (configuration_integration) scoped to .github/workflows/tests.yaml, with coordination on #284 prior to upstream submission."
+}

@@ -1,0 +1,767 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "k9securityio--cedar-py/699",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "sha": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+              "version": "v1.51.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
+              "version": "v6.2.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+              "version": "v8.0.1"
+            },
+            {
+              "name": "actions/attest-build-provenance",
+              "sha": "a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32",
+              "version": "v4.1.0"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "        platform:\n          - runner: ubuntu-22.04\n            target: x86_64\n            container: quay.io/pypa/manylinux2014_x86_64:2026.12.08-1@sha256:d9425b1e220438b3cb3b79499c0500945e0c0964b49f005494f6719a8f83bc3c\n          - runner: ubuntu-22.04-arm\n            target: aarch64\n            container: quay.io/pypa/manylinux2014_aarch64:2026.12.08-1@sha256:400d22edcc9d5d35458ad55e37e25ec8a81943923b4b94ff6021d51a61d641a9",
+          "origin": "hand_written",
+          "path": ".github/workflows/CI.yml",
+          "proposed_change": "--- a/.github/workflows/CI.yml\n+++ b/.github/workflows/CI.yml\n@@ -53,6 +53,10 @@ jobs:\n           - runner: ubuntu-22.04-arm\n             target: aarch64\n             container: quay.io/pypa/manylinux2014_aarch64:2026.12.08-1@sha256:400d22edcc9d5d35458ad55e37e25ec8a81943923b4b94ff6021d51a61d641a9\n+          - runner: ubuntu-24.04-riscv\n+            target: riscv64\n+            container: quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1@sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200\n     steps:\n@@ -69,7 +73,7 @@ jobs:\n           args: >-\n             --release --locked --out dist\n-            -i ${{ env.WHEEL_PYTHONS }} pypy3.11\n+            -i ${{ env.WHEEL_PYTHONS }}${{ matrix.platform.target != 'riscv64' && ' pypy3.11' || '' }}\n           manylinux: auto\n@@ -79,7 +83,8 @@ jobs:\n-      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0\n+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0\n         with:\n+          mirror: ${{ matrix.platform.runner == 'ubuntu-24.04-riscv' && 'https://raw.githubusercontent.com/riseproject-dev/python-versions/main' || '' }}\n           python-version: |",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "PyO3/maturin-action",
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build and test Linux aarch64 on a native runner",
+          "ci: pin the wheel build's tools",
+          "ci: build the same named Pythons on every platform, test 3.14t",
+          "ci: check Rust dependencies with cargo-deny",
+          "docs: say that the Linux packages are for glibc"
+        ],
+        "observations": "116 of 120 sampled non-merge commits use Conventional Commits prefixes (`docs:` 40, `ci:` 13, `feat:` 11, `test:` 11, `fix:` 10, `chore:` 7, plus scoped forms such as `docs(release):` and `chore(deps):`). 115 of 120 start the description lowercase in imperative mood, 0 of 120 end with a period, and 116 of 120 include a detailed wrapped body (p90 line length 73, max 82). Only 1 of 120 has a `Signed-off-by:` trailer (no DCO/CLA required). External PRs are typically squashed or merged with clean single-concern commits; issue references appear in bodies or parenthesized titles like `(#62)`.",
+        "rules": {
+          "body_line_max_length": 80,
+          "body_required": true,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 75,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "docs:",
+            "feat:",
+            "fix:",
+            "chore:",
+            "test:",
+            "release:",
+            "bench:",
+            "refactor:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "155f2b02d8..bcd994554f (latest 120 non-merge commits on main, plus 15 commits on .github/workflows/CI.yml)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the latest 120 non-merge commits (`155f2b02d8..bcd994554f`) and the last 15 commits touching `.github/workflows/CI.yml`.",
+            "url": "https://github.com/k9securityio/cedar-py/commits/2206c9adad64947770d948f3bee2b3ef471d5254"
+          }
+        ],
+        "title_lengths": {
+          "max": 73,
+          "median": 58,
+          "p90": 69
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Explains local development setup (`make venv-dev`, `make quick`, `make integration-tests`), supported platforms, and community channels (GitHub issues and `#cedar-py` on Cedar Policy Slack).",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/README.md"
+          },
+          {
+            "path": "CLAUDE.md",
+            "summary": "Documents repository conventions: conventional branch and commit prefixes without Jira keys, 7-day minor / 14-day major cooldowns, SHA-pinned actions checked by `zizmor`, Actions allowlist, digest-pinned manylinux images, and terse declarative prose.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/CLAUDE.md"
+          },
+          {
+            "path": "docs/release-process.md",
+            "summary": "Documents the tag-driven OIDC PyPI release workflow, SLSA provenance verification, and release checklist.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/docs/release-process.md"
+          }
+        ],
+        "instructions": [
+          "Pin every `uses:` action reference in `.github/workflows/CI.yml` to a 40-character commit SHA with the version tag in a trailing comment (enforced by `zizmor==1.25.2`).",
+          "Follow the version-selection cooldown policy: pick releases published at least 7 days ago (14 days for semver-major).",
+          "Do not add new third-party GitHub Actions (the repository restricts Actions to GitHub-owned plus an explicit maintainer-managed allowlist).",
+          "Do not regenerate `.github/workflows/CI.yml` with `maturin generate-ci` and do not re-add `sccache` to wheel build jobs.",
+          "Keep `actions/setup-python` after `Build wheels` and `Upload wheels` in the `linux` job, and keep the explicit `name: linux (ubuntu-22.04, ${{ matrix.platform.target }})` so branch-protection check names stay unchanged.",
+          "Use conventional commit prefixes (`ci:`, `docs:`, `feat:`, `fix:`, `chore:`) with lowercase descriptions, no trailing period, and no internal Jira keys.",
+          "Verify unit tests (`pytest`) and Cedar integration tests (`make integration-tests`) against the built wheel."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "CLAUDE.md",
+          "docs/release-process.md"
+        ],
+        "sources": [
+          {
+            "finding": "Provides contributor instructions, local build/test commands (`make venv-dev`, `make quick`, `make integration-tests`), and links to GitHub issues and Cedar Policy Slack `#cedar-py`.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/README.md"
+          },
+          {
+            "finding": "Details CI SHA-pinning (`zizmor`), 7-day/14-day version cooldowns, Actions allowlist, digest-pinned manylinux images, conventional commit/branch naming, and documentation copy standards.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/CLAUDE.md"
+          },
+          {
+            "finding": "Notes that contributors are expected to update `CHANGELOG.md` `[Unreleased]` for user-facing changes, though CI-only PRs like `#137` and `#141` omit it.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/docs/release-process.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "k9securityio/.github (org repository, 404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `CODEOWNERS`, `dependabot.yml`, and `workflows/`; no pull request template exists in the repository or in a `k9securityio/.github` repo.",
+            "url": "https://github.com/k9securityio/cedar-py/tree/2206c9adad64947770d948f3bee2b3ef471d5254/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pass `lint-workflows` (`zizmor==1.25.2`) with 40-char SHA pins and trailing version comments on every `uses:` ref.",
+          "Pin the `manylinux_2_39_riscv64` container by `@sha256` digest to the same `2026.12.08-1` dated release as `x86_64` and `aarch64`.",
+          "Keep `actions/setup-python` after `Upload wheels`, use only allowlisted actions, and keep `x86_64`/`aarch64` check names unchanged.",
+          "Run both unit tests (`pytest`) and Cedar integration tests (`make integration-tests`) across CPython 3.10, 3.13, 3.14t, and 3.15 against the built wheels.",
+          "Explain real riscv64 demand, disclose the RISE GitHub Runners App requirement for `ubuntu-24.04-riscv`, and offer a GitHub-hosted QEMU/cross alternative in the PR description."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@skuenzli"
+            ],
+            "path": ".github/workflows/CI.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires SHA-pinned actions passing `zizmor`, digest-pinned manylinux containers, cooldown-eligible versions, no new unallowlisted third-party actions, preserved branch-protection check names, and clear justification of user demand and runner reliability.",
+                "login": "skuenzli",
+                "review_urls": [
+                  "https://github.com/k9securityio/cedar-py/pull/130#issuecomment-7759869650",
+                  "https://github.com/k9securityio/cedar-py/pull/141#issuecomment-7776941107"
+                ],
+                "role": "Primary maintainer and CODEOWNERS owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects concise, declarative platform documentation matching the actual published wheels.",
+                "login": "skuenzli",
+                "review_urls": [
+                  "https://github.com/k9securityio/cedar-py/pull/145"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/release-process.md",
+            "reviewers": [
+              {
+                "expectations": "Expects release verification steps to accurately list all expected PyPI wheel platforms.",
+                "login": "skuenzli",
+                "review_urls": [
+                  "https://github.com/k9securityio/cedar-py/pull/142"
+                ],
+                "role": "Primary maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "recent merged and open PRs touching .github/workflows/CI.yml (#100, #124, #130, #136, #137, #140, #141)",
+          "recent merged PRs touching README.md and docs/release-process.md (#142, #145)"
+        ],
+        "sources": [
+          {
+            "finding": "`@skuenzli` is the sole code owner for `/.github/workflows/`.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@skuenzli` reviewed Windows ARM64 PR `#130` and emphasized real user demand, runner reliability, and minimal maintenance burden.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/130#issuecomment-7759869650"
+          },
+          {
+            "finding": "`@skuenzli` reviewed musllinux PR `#141` and checked alignment with `CI.yml`'s build/pinning structure.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/141#issuecomment-7776941107"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "k9securityio--cedar-py/699",
+    "dependency_graph": {
+      "assessment": "`cedarpy` has zero Python runtime dependencies, five optional `dev` dependencies (`maturin`, `parameterized`, `pip-tools`, `pytest`, `pytest-benchmark`), and six direct PyPI reverse dependencies in the graph.\n\nComparison with the checkout (`pyproject.toml` and `requirements.dev.txt`) confirms that the five direct dependencies recorded in `project_graph_query` for `cedarpy` 4.12.2 are all `[project.optional-dependencies] dev` entries (the graph does not attach `pypi:extra` labels to those blank nodes, so they appear as generic `core:dependsOn` edges). `requirements.txt` is empty, confirming zero runtime Python dependencies. The graph's newest indexed release is `4.12.2` (lagging `4.12.3`, released 2026-12-21), and it does not index Rust crate dependencies (`Cargo.toml` / `Cargo.lock`: `pyo3`, `anyhow`, `cedar-policy`, `cedar-policy-formatter`, `serde`, `serde_json`, `stacker`), all of which are pure Rust crates that compile cleanly on `riscv64gc-unknown-linux-gnu`. All 14 direct and transitive packages in `requirements.dev.txt` resolve as public PyPI wheels on `linux/riscv64` (`maturin` ships `py3-none-manylinux_2_31_riscv64` wheels; the other 13 are `py3-none-any`/`py2.py3-none-any`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cedarpy",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#> SELECT DISTINCT ?dep ?depName ?spec ?extra WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cedarpy/4.12.2> core:hasDependency ?b . ?b core:dependencyTarget ?dep . OPTIONAL { ?dep core:identityName ?depName } OPTIONAL { ?b core:versionConstraint ?spec } OPTIONAL { ?b pypi:extra ?extra } }",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cedarpy> core:isDirectDependencyOf ?rev . } LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "maturin",
+          "parameterized",
+          "pip-tools",
+          "pytest",
+          "pytest-benchmark"
+        ],
+        "latest_version_in_graph": "4.12.2",
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/agent-governance-toolkit/4.1.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/localstack-ext/2026.3.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/agent-governance-toolkit-integrations/5.0.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/agentspecs/0.5.37",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/strands-agents/1.70.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/datalayer-agent-shield/0.2.37"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`cedarpy` is a Rust/PyO3 Python binding for the Cedar Policy engine built with `maturin` and published on PyPI.",
+      "PyPI `cedarpy` 4.12.3 ships 42 wheels for Linux x86_64/aarch64, macOS, and Windows x64, with no riscv64 wheels.",
+      "Decision: `develop` (`configuration_integration`) by adding a native `ubuntu-24.04-riscv` row to `.github/workflows/CI.yml`.",
+      "Requires bumping `actions/setup-python` to `v7.1.0` for the RISE Python 3.10 mirror and pinning `manylinux_2_39_riscv64:2026.12.08-1` by digest.",
+      "All 14 dev/test dependencies resolve as wheels from public PyPI on riscv64, so no extra Python index is needed."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Stephen Kuenzli (`@skuenzli`)",
+        "role": "Primary maintainer, release owner, and sole CODEOWNERS owner of `.github/workflows/`, `.github/dependabot.yml`, `.k9security/`, and `.github/CODEOWNERS` (66 of 110 PRs authored).",
+        "sources": [
+          "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/.github/CODEOWNERS",
+          "https://github.com/k9securityio/cedar-py/pull/137",
+          "https://github.com/k9securityio/cedar-py/pull/130"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development uses `make venv-dev` and `make quick` (`maturin develop` then `pytest`), `make integration-tests` (initializes `third_party/cedar-integration-tests` submodule and runs `pytest tests/integration/test_cedar_integration_tests.py`), `make corpus-tests` (manual release gate, not run in CI), and `make cargo-deny`.\n\nIn `.github/workflows/CI.yml`, the `linux` job builds wheels with `PyO3/maturin-action` (`MATURIN_VERSION: v1.16.0`, `RUST_TOOLCHAIN: 1.100.1`, `--release --locked --out dist -i ${{ env.WHEEL_PYTHONS }} pypy3.11`, `manylinux: auto`) inside digest-pinned manylinux containers (`2026.12.08-1`), uploads `wheels-linux-${{ matrix.platform.target }}`, then installs CPython 3.10, 3.13, 3.14t, and 3.15 via `actions/setup-python` and runs `pytest` and `make integration-tests` in a fresh venv per interpreter against the built wheel (`pip install cedarpy --no-index --find-links dist --force-reinstall` and `pip install -r requirements.txt -r requirements.dev.txt`). Sibling jobs build Windows (`windows-latest`), macOS (`macos-15`, `macos-15-intel`), and `sdist`, plus `cargo-deny` and `lint-workflows` (`zizmor==1.25.2`).",
+      "build_systems": [
+        "maturin",
+        "cargo"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release 4.12.3 (verified via https://pypi.org/simple/cedarpy/) publishes 43 files: 42 wheels (manylinux2014 x86_64/aarch64 for cp310-cp315, cp314t, cp315t, pp311; macosx x86_64/arm64; win_amd64) plus cedarpy-4.12.3.tar.gz, and zero riscv64 wheels. Published via PyPI Trusted Publishing (OIDC) by the `release` job in `.github/workflows/CI.yml` on `v*` tags.",
+          "kind": "pypi",
+          "name": "cedarpy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cedarpy/"
+        },
+        {
+          "evidence": "GitHub Releases (up to `v4.12.3`, published 2026-12-21) publish release notes only; binary wheels and sdists are published to PyPI with GitHub SLSA build-provenance attestations.",
+          "kind": "github_release",
+          "name": "k9securityio/cedar-py GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/k9securityio/cedar-py/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts 20 `manylinux_2_39_riscv64` wheels for versions 4.8.7, 4.12.0, 4.12.1, and 4.12.2 (cp311-cp314 and cp314t), built without patches by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python wheel index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cedarpy/"
+        }
+      ],
+      "riscv64_toolchain": "Rust `riscv64gc-unknown-linux-gnu` is Tier 2 with host tools and is supported by `RUST_TOOLCHAIN: 1.100.1` and `PyO3/maturin-action@v1.51.0` (which maps `target: riscv64` to `riscv64gc-unknown-linux-gnu`). `quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1@sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200` provides the riscv64 manylinux build environment matching the exact `2026.12.08-1` tag used by x86_64 and aarch64. `maturin` 1.10.2 and 1.16.0 both ship `py3-none-manylinux_2_31_riscv64` wheels on public PyPI. On `ubuntu-24.04-riscv`, `/opt/hostedtoolcache` preinstalls CPython 3.11-3.15 and free-threaded 3.13t-3.15t, while CPython 3.10 is available from `riseproject-dev/python-versions` via `actions/setup-python@v7.1.0` `mirror`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/CI.yml",
+        "README.md",
+        "docs/release-process.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Develop the two-commit series on the `riscv64-dev` branch of `riseproject-upstreaming/k9securityio--cedar-py`.",
+        "Verify all `CI.yml` jobs pass on the fork, including `linux (ubuntu-22.04, riscv64)` and `lint-workflows` (`zizmor`), and measure build duration on `ubuntu-24.04-riscv`.",
+        "Prepare an upstream PR description that cites RISC-V GitHub Runners (`https://ci.riseproject.dev/`), explains the RISE GitHub App installation requirement, and offers a GitHub-hosted cross-compile/QEMU alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/CI.yml` defines the `linux` wheel-build matrix (`PyO3/maturin-action@v1.51.0` with digest-pinned `2026.12.08-1` manylinux containers). Adding the `riscv64` row (`ubuntu-24.04-riscv`, `quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1@sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200`, omitting `pypy3.11`) enables riscv64 wheel builds. No sibling build workflows or local actions exist.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/CI.yml` runs `actions/setup-python` (3.10, 3.13, 3.14t, 3.15) followed by `pytest` and `make integration-tests` inside the same `linux` job. Upgrading `actions/setup-python` to `v7.1.0` (SHA-pinned) and setting `mirror` on `ubuntu-24.04-riscv` provides CPython 3.10 alongside the preinstalled 3.13/3.14t/3.15 toolcache builds. `tests/unit/test_gil_release.py` already skips `test_default_holds_the_gil` on free-threaded builds.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `release` job in `.github/workflows/CI.yml` depends on `needs: [linux, windows, macos, sdist]`, downloads all artifacts, attests `wheels-*/*` via `actions/attest-build-provenance`, and publishes `wheels-*/*` to PyPI via `maturin upload`. Because the `linux` job uploads `wheels-linux-${{ matrix.platform.target }}`, `wheels-linux-riscv64` is automatically attested and published with no release-job edits required.",
+          "paths": [
+            ".github/workflows/CI.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `Cargo.toml`, `requirements.txt`, and `requirements.dev.txt` contain no architecture lists, platform filters, or riscv64-incompatible constraints. `cedarpy` has zero runtime Python dependencies, and all 14 `requirements.dev.txt` packages already ship compatible public PyPI wheels for `linux/riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` (platform table: `Linux (glibc) | x86_64, aarch64`) and `docs/release-process.md` (verify step: `linux x86_64/aarch64`) enumerate supported Linux architectures. Keep them in scope if the PR updates docs alongside CI, though per `principles.md` and `#137`/`#141` leaving them for release time is also reasonable if preferred.",
+          "paths": [
+            "README.md",
+            "docs/release-process.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/lib.rs` is pure Rust wrapping `cedar-policy`, `cedar-policy-formatter`, `pyo3`, and `stacker`, with zero `cfg(target_arch)`, assembly, or architecture-specific code. Downstream `riseproject-dev/python-wheels` already builds and tests `cedarpy` on `ubuntu-24.04-riscv` with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "`k9securityio/cedar-py` is a pure-Rust PyO3/maturin extension (`src/lib.rs` has no `cfg(target_arch)` or architecture-specific code) that already builds and passes its unit and integration test suites without patches on `ubuntu-24.04-riscv` in `riseproject-dev/python-wheels`. Public PyPI (`cedarpy` 4.12.3) publishes 42 wheels across Linux `x86_64`/`aarch64`, macOS `x86_64`/`arm64`, and Windows `amd64`, plus sdist, but zero `riscv64` wheels.\n\nFollowing the project's existing native-runner Linux precedent established in `#137` (`ubuntu-22.04` for `x86_64` and `ubuntu-22.04-arm` for `aarch64`, each using `PyO3/maturin-action@v1.51.0` inside a digest-pinned `2026.12.08-1` manylinux container and running native tests on CPython 3.10, 3.13, 3.14t, and 3.15), a bounded two-commit `configuration_integration` series adds official riscv64 wheel building, testing, and PyPI publishing:\n\n- **Commit 1 (`ci: bump actions/setup-python to v7.1.0`)**: Bump `actions/setup-python` from `v6.2.0` (`a309ff8b426b58ec0e2a45f0f869d46889d02405`) to `v7.1.0` (`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`, published 2026-10-22, satisfying the 14-day major cooldown). This is required because `ubuntu-24.04-riscv`'s toolcache includes CPython 3.11-3.15 and 3.13t-3.15t, but not 3.10; `actions/setup-python@v7.1.0` adds the `mirror` input so 3.10 resolves from `riseproject-dev/python-versions`.\n- **Commit 2 (`ci: build and test Linux riscv64 wheels on a native runner`)**: Add a `riscv64` entry to `jobs.linux.strategy.matrix.platform` in `.github/workflows/CI.yml` with `runner: ubuntu-24.04-riscv`, `target: riscv64`, and `container: quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1@sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200`. Omit `pypy3.11` on `riscv64` (PyPy has no riscv64 port), pass the RISE `mirror` URL to `actions/setup-python` only on `ubuntu-24.04-riscv` (pinning the mirror URL to a commit SHA if appropriate for the release workflow), and keep `name: linux (ubuntu-22.04, ${{ matrix.platform.target }})` unchanged so branch protection on `main` continues to match `x86_64` and `aarch64`. The uploaded artifact `wheels-linux-riscv64` automatically flows into the `release` job's `wheels-*/*` attestation and `maturin upload` steps.\n\n**Risks and maintainer considerations:**\n- `ubuntu-24.04-riscv` is a RISE third-party runner (`https://ci.riseproject.dev/`) requiring the `k9securityio` org owner to install the RISE RISC-V GitHub Runners App (`Self-hosted runners: read and write`). Given `@skuenzli`'s supply-chain focus (`#100`, `#136`) and platform-demand questions (`#130`, `#141`), the upstream PR description must disclose the app requirement, build-time cost, and downstream demand, and offer a GitHub-hosted `ubuntu-22.04` cross-compile (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` via `maturin-action`) or QEMU alternative up front.\n- Verify during development whether the venv `pip` inside CPython 3.10/3.13/3.14t/3.15 on `ubuntu-24.04-riscv` recognizes `manylinux_2_39_riscv64` wheel tags (pip >= 24.1); only add a pip upgrade step if a venv ships an older pip.\n- Check whether a `timeout-minutes` adjustment is needed on `ubuntu-24.04-riscv` since building 8 CPython wheels sequentially in release mode on RISC-V hardware will take longer than on `ubuntu-22.04-arm`.",
+      "required_changes": [
+        "Commit 1: Bump `actions/setup-python` in `.github/workflows/CI.yml` from `v6.2.0` to `v7.1.0` (`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`, SHA-pinned with `# v7.1.0` comment).",
+        "Commit 2: Add the `ubuntu-24.04-riscv` / `riscv64` row with digest-pinned `quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1@sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200` to `jobs.linux.strategy.matrix.platform` in `.github/workflows/CI.yml`.",
+        "Omit `pypy3.11` from the maturin `-i` list on `riscv64` while keeping `x86_64` and `aarch64` identical.",
+        "Pass the RISE Python versions `mirror` to `actions/setup-python` only on `ubuntu-24.04-riscv` so CPython 3.10 resolves cleanly.",
+        "Verify `lint-workflows` (`zizmor==1.25.2`), wheel builds for all 8 CPython targets (`cp310`-`cp315`, `cp314t`, `cp315t`), and native unit + integration tests on `ubuntu-24.04-riscv`."
+      ],
+      "why": [
+        "`cedarpy` 4.12.3 on PyPI has no riscv64 wheels, while the RISE downstream recipe already builds and tests it on `ubuntu-24.04-riscv` with zero source patches.",
+        "`.github/workflows/CI.yml` already uses a native-runner-per-architecture Linux topology (`ubuntu-22.04` and `ubuntu-22.04-arm`), so riscv64 fits cleanly as a `ubuntu-24.04-riscv` row.",
+        "All 14 dev/test dependencies resolve as wheels from public PyPI on riscv64, and `quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1` matches the exact pinned date of x86_64/aarch64."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `k9security.io/posts/` and the broader web for blog posts by Stephen Kuenzli or k9 Security mentioning `cedar-py`, `cedarpy`, or architecture support."
+        },
+        "findings": "k9 Security publishes engineering posts on `k9security.io/posts/`, authored by Stephen Kuenzli, focused on AWS IAM and cloud security. No blog posts discuss `cedar-py` architecture policies, third-party runners, or riscv64.",
+        "queries": [
+          "pi-web-access web_search: site:k9security.io \"cedar-py\" OR \"cedarpy\"",
+          "pi-web-access web_search: \"cedar-py\" \"k9security\" blog OR announcement"
+        ],
+        "sources": [
+          {
+            "finding": "k9 Security maintains a technical blog authored by Stephen Kuenzli, but no posts discuss `cedar-py` platform or riscv64 support.",
+            "url": "https://www.k9security.io/posts/2024/09/test-python-app-uses-http-proxy-to-connect-to-aws/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected `.github/workflows/CI.yml` and `.github/workflows/dependency-triage.yml` in full, reviewed the last 15 commits on `CI.yml`, checked the last 10 `CI.yml` workflow runs on upstream, verified `PyO3/maturin-action@v1.51.0` container/target handling, verified `quay.io/pypa/manylinux_2_39_riscv64` tags, and checked `riseproject-dev/riscv-runner` toolcache."
+        },
+        "findings": "Upstream `CI.yml` is completely green on `main` (10 consecutive passing runs, latest run 50922111978) and has no fork guards (`github.repository == ...`) on build/test jobs; only `release` is gated on `refs/tags/` or `workflow_dispatch` and the `pypi-release` environment. Linux aarch64 migrated from cross-compile+QEMU to native `ubuntu-22.04-arm` in `#137` (commit `64e039f`). Every action is SHA-pinned (`zizmor==1.25.2`), the repository uses a GitHub Actions allowlist (no new third-party actions allowed without maintainer allowlist updates), and `sccache` is intentionally omitted to avoid `zizmor` cache-poisoning findings. The `ubuntu-24.04-riscv` runner requires installing the RISE RISC-V GitHub Runners App on `k9securityio`.",
+        "queries": [
+          "git -C fork log --follow -n 15 -- .github/workflows/CI.yml",
+          "github-authenticated actions_list(list_workflows, list_workflow_runs) k9securityio/cedar-py",
+          "github-authenticated get_file_contents PyO3/maturin-action/src/index.ts@v1.51.0",
+          "github-authenticated get_file_contents riseproject-dev/riscv-runner/runner/images/Dockerfile.ubuntu",
+          "pi-web-access fetch_content https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?limit=15&onlyActiveTags=true"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-maintained workflow with SHA-pinned actions, `zizmor==1.25.2` linting, `cargo-deny`, native Linux runners (`ubuntu-22.04` and `ubuntu-22.04-arm`), digest-pinned `2026.12.08-1` manylinux2014 containers, and tag-gated OIDC PyPI `release` job.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/.github/workflows/CI.yml"
+          },
+          {
+            "finding": "Latest `CI.yml` run on `main` (`2206c9adad64947770d948f3bee2b3ef471d5254`, 2026-12-21) succeeded across all jobs; last 10 `CI.yml` runs are all green.",
+            "url": "https://github.com/k9securityio/cedar-py/actions/runs/50922111978"
+          },
+          {
+            "finding": "`maturin-action@v1.51.0` maps `target: riscv64` to `riscv64gc-unknown-linux-gnu`; when `container` is non-empty and `manylinux: auto`, it runs Docker with that exact container without passing an incompatible `--manylinux` flag.",
+            "url": "https://github.com/PyO3/maturin-action/blob/v1.51.0/src/index.ts"
+          },
+          {
+            "finding": "`quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1` exists with digest `sha256:d92d14f73722d1866e0cb5753f8dea168a2508b5efeab9f3e9b74f5e5448d200` (published 2026-12-08, matching x86_64/aarch64 and past the 7-day cooldown).",
+            "url": "https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?limit=15&onlyActiveTags=true"
+          },
+          {
+            "finding": "`ubuntu-24.04-riscv` toolcache preinstalls CPython 3.11-3.15 and 3.13t-3.15t, but not 3.10; `actions/setup-python@v7.1.0` (`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`, published 2026-10-22) with RISE `mirror` is needed for 3.10.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/runner/images/Dockerfile.ubuntu"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `README.md`, `docs/release-process.md`, `CLAUDE.md`, `CHANGELOG.md`, `Makefile`, `pyproject.toml`, and `Cargo.toml` in the upstream checkout at `2206c9adad64947770d948f3bee2b3ef471d5254`."
+        },
+        "findings": "Project documentation is thorough and up to date. `README.md` lists supported platforms (`Linux (glibc): x86_64, aarch64`), `docs/release-process.md` lists the expected PyPI wheels (`linux x86_64/aarch64, macos x86_64/aarch64, windows x64`), and `CLAUDE.md` codifies the CI supply-chain rules: SHA-pinned actions, 7-day/14-day release cooldowns, digest-pinned `2026.12.08-1` manylinux images, `--locked` Cargo builds, no `sccache` in wheel jobs, and keeping `actions/setup-python` after `Upload wheels`. There is no separate `CONTRIBUTING.md`; contributing guidance lives in `README.md` and `CLAUDE.md`.",
+        "highlights": [
+          "All `CI.yml` actions must be SHA-pinned (`zizmor==1.25.2`), with a 7-day minor / 14-day major cooldown and an org Actions allowlist.",
+          "Linux wheel builds must pin `manylinux` containers by `@sha256` digest, use `--locked`, and keep `actions/setup-python` after wheel upload.",
+          "`README.md` and `docs/release-process.md` both list supported Linux architectures (`x86_64, aarch64`)."
+        ],
+        "queries": [
+          "read fork/README.md",
+          "read fork/docs/release-process.md",
+          "read fork/CLAUDE.md",
+          "read fork/CHANGELOG.md",
+          "read fork/Makefile"
+        ],
+        "sources": [
+          {
+            "finding": "Documents supported platforms (`Linux (glibc): x86_64, aarch64`), development setup (`make venv-dev`, `make quick`, `make integration-tests`), and points contributors to GitHub issues and `#cedar-py` on the Cedar Policy Slack.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/README.md"
+          },
+          {
+            "finding": "Documents tag-driven PyPI Trusted Publishing (OIDC), SLSA build-provenance attestation over `wheels-*/*`, manual `pypi-release` environment approval, and expected wheels verification checklist.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/docs/release-process.md"
+          },
+          {
+            "finding": "Documents the 7-day minor / 14-day major version cooldown policy, SHA-pinning + `zizmor` enforcement, Actions allowlist restriction, pinned tool/container policy, and keeping `setup-python` after wheel upload.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/CLAUDE.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire `project-reports/` directory and checked `projects.yml` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1` for `cedar`, `cedarpy`, `cedar-py`, and `k9securityio`."
+        },
+        "findings": "No matching project report or `projects.yml` entry exists for `k9securityio/cedar-py` or `cedarpy` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by inspecting the full `project-reports/` listing and `projects.yml` of `riseproject-dev/sw-ecosystem` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no report exists for `cedar-py` or `cedarpy`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem/project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem/projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem (HEAD 87dbb7c2da5f7416d9332c687c028270e06ae3d1)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `project-reports/` contains no file matching `cedar`, `cedarpy`, or `cedar-py`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full text search of `projects.yml` for `cedar` returned zero matching lines.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `README.md` and web search results for any project mailing list, Google Group, or forum."
+        },
+        "findings": "No mailing list or public web forum exists for `k9securityio/cedar-py`; community discussion takes place on GitHub Issues/PRs and the `#cedar-py` channel of the Cedar Policy Slack workspace.",
+        "justification": "Verified via `README.md` Contributing section and web search that `k9securityio/cedar-py` operates no mailing list or forum, using GitHub issues/PRs and Cedar Policy Slack (`#cedar-py`) instead.",
+        "queries": [
+          "read fork/README.md (Contributing section)",
+          "pi-web-access web_search: \"k9securityio\" \"cedar-py\" mailing list OR blog OR forum"
+        ],
+        "sources": [
+          {
+            "finding": "The Contributing section names only GitHub issues and the `#cedar-py` channel in the Cedar Policy Slack workspace; no mailing list exists.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/README.md#contributing"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `.github/CODEOWNERS` and review threads/comments across recent external contributor PRs (`#103`, `#108`, `#121`, `#130`, `#141`)."
+        },
+        "findings": "Stephen Kuenzli (`@skuenzli`) is the sole maintainer and `CODEOWNERS` owner of `.github/workflows/`. In platform PRs (`#130`, `#141`), `@skuenzli` asks for clear evidence of real user demand, runner reliability, and strict adherence to the existing `CI.yml` design (SHA pinning, tool/container pinning, cooldowns, no unnecessary complexity). The PR description must therefore clearly explain RISE's riscv64 ecosystem demand (including downstream PyPI reverse dependencies), disclose that `ubuntu-24.04-riscv` requires installing the RISE RISC-V GitHub Runners App on `k9securityio`, and offer QEMU/cross-compilation on a GitHub-hosted runner as an alternative if a third-party runner in the release workflow is unacceptable.",
+        "highlights": [
+          "`@skuenzli` is the sole maintainer and `CODEOWNERS` owner for `/.github/workflows/`.",
+          "On platform PRs (`#130`, `#141`), `@skuenzli` evaluates real user demand, runner reliability, and alignment with `CI.yml` pinning.",
+          "Disclose the RISE GitHub App requirement for `ubuntu-24.04-riscv` up front and offer QEMU/cross on GitHub-hosted runners as an alternative."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments, get_reviews, get_review_comments) on #141, #130, #121, #108, #103",
+          "read fork/.github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "`@skuenzli` is the sole code owner for `/.github/workflows/`, `/.github/dependabot.yml`, `/.k9security/`, and `/.github/CODEOWNERS`.",
+            "url": "https://github.com/k9securityio/cedar-py/blob/2206c9adad64947770d948f3bee2b3ef471d5254/.github/CODEOWNERS"
+          },
+          {
+            "finding": "On Windows ARM64 PR `#130`, `@skuenzli` asked whether the contributor used it in production, evaluated demand and runner reliability, and held off on adding a new release platform without demonstrated demand.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/130#issuecomment-7759869650"
+          },
+          {
+            "finding": "On musllinux PR `#141`, `@skuenzli` praised alignment with the existing `CI.yml` implementation and asked about real-world operational usage and reliability.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/141#issuecomment-7776941107"
+          },
+          {
+            "finding": "On `#121`, `@skuenzli` verified unit tests, Cedar integration tests, and `cargo clippy`, and squashed on merge once CI passed.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/121#issuecomment-6133966133"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited `cedarpy` 4.12.3 on public PyPI and `cedarpy` on the RISE index, verified GitHub Releases, and audited every build and test dependency in `pyproject.toml` and `requirements.dev.txt` against public PyPI."
+        },
+        "findings": "There is no separate upstream release repository: `.github/workflows/CI.yml` builds all wheels and the sdist and publishes them directly to PyPI (`cedarpy`) via OIDC Trusted Publishing on `v*` tags. Latest PyPI release 4.12.3 has zero riscv64 wheels. Every package needed to build and test `cedarpy` on `linux/riscv64` is already available as a compatible wheel on public PyPI (`maturin` 1.10.2 and 1.16.0 ship `manylinux_2_31_riscv64` wheels, and all 13 other `requirements.dev.txt` packages are pure Python `py3-none-any`/`py2.py3-none-any`), so `PIP_EXTRA_INDEX_URL` is not needed.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/simple/cedarpy/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/cedarpy/",
+          "pi-web-access fetch_content https://pypi.org/pypi/maturin/1.10.2/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/maturin/1.16.0/json",
+          "pi-web-access fetch_content https://pypi.org/pypi/<pkg>/<ver>/json for all 13 other packages in requirements.dev.txt",
+          "github-authenticated list_releases k9securityio/cedar-py"
+        ],
+        "sources": [
+          {
+            "finding": "Public PyPI `cedarpy` 4.12.3 ships 42 wheels (manylinux2014 x86_64/aarch64 for cp310-cp315, cp314t, cp315t, pp311; macOS x86_64/arm64; Windows amd64) plus `cedarpy-4.12.3.tar.gz`, and no riscv64 wheels.",
+            "url": "https://pypi.org/simple/cedarpy/"
+          },
+          {
+            "finding": "RISE index publishes 20 `manylinux_2_39_riscv64` wheels for `cedarpy` 4.8.7 through 4.12.2 (cp311-cp314, cp314t).",
+            "url": "https://pypi.riseproject.dev/simple/cedarpy/"
+          },
+          {
+            "finding": "`maturin==1.10.2` (pinned in `requirements.dev.txt`) ships `maturin-1.10.2-py3-none-manylinux_2_31_riscv64.whl` on public PyPI; `maturin==1.16.0` ships `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/maturin/1.10.2/json"
+          },
+          {
+            "finding": "All 13 remaining packages in `requirements.dev.txt` (`build`, `click`, `iniconfig`, `packaging`, `parameterized`, `pip-tools`, `pluggy`, `py-cpuinfo`, `pygments`, `pyproject-hooks`, `pytest`, `pytest-benchmark`, `wheel`) publish pure-Python `py3-none-any` or `py2.py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/pypi/pytest/9.0.3/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all comments (0 comments), the full task history file (`/tmp/gh-aw/agent/history.json`, 2 conversation items, 0 earlier plans, 0 earlier attempts), and the linked downstream wheel workflow."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#699` has no comments and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`. The owner (`@luhenry`) notes that `CI.yml` uses `PyO3/maturin-action` on native runners (`ubuntu-22.04` and `ubuntu-22.04-arm`) with digest-pinned `manylinux2014` containers and pinned Linux job names for branch protection, and points to the patch-free downstream recipe in `riseproject-dev/python-wheels`. Note that the downstream recipe deselected `test_default_holds_the_gil` on `cp314t` for `v4.12.2`, whereas upstream `main` already fixed that in `#140` with `@unittest.skipUnless(GIL_ENABLED, ...)`.",
+        "queries": [
+          "github-authenticated issue_read(get) riseproject-dev/porting-agent#699",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#699",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels/.github/workflows/build-cedarpy.yml",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Authority description by `@luhenry` requests upstreaming riscv64 support for `k9securityio/cedar-py` (`cedarpy`, rank 84, latest 4.12.3), noting native runner topology in `CI.yml`, pinned Linux job name for branch protection, and no prior riscv64 issues or PRs.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/699"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `cedarpy` wheels on `ubuntu-24.04-riscv` using `PyO3/maturin-action@v1.51.0` (`target: riscv64gc-unknown-linux-gnu`, `manylinux: '2_39'`) with zero patches, drops `pp311` (no PyPy on riscv64), and runs unit and integration tests.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cedarpy.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 36 issues in `k9securityio/cedar-py` across both open and closed states (`hasNextPage: false`), and read platform-related issue `#20` (`arm64 build`) in full."
+        },
+        "findings": "Across the entire 36-issue corpus of `k9securityio/cedar-py`, there are no issues requesting, discussing, or rejecting RISC-V / riscv64 support. Platform and CI issues (`#20`, `#31`, `#62`, `#110`) show active maintenance of multi-architecture wheels and strict CI supply-chain hardening.",
+        "queries": [
+          "github-authenticated list_issues(owner=k9securityio, repo=cedar-py, perPage=100) [all 36 issues, hasNextPage=false]",
+          "github-authenticated issue_read(get, get_comments) k9securityio/cedar-py#20"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 36 issues (2 open: `#133`, `#134`; 34 closed) contains zero issues mentioning RISC-V, riscv64, rv64, or RVV.",
+            "url": "https://github.com/k9securityio/cedar-py/issues"
+          },
+          {
+            "finding": "Issue `#20` (`arm64 build`) asked about macOS arm64 wheels; `@skuenzli` confirmed arm64 wheels are published on PyPI and closed the issue.",
+            "url": "https://github.com/k9securityio/cedar-py/issues/20"
+          },
+          {
+            "finding": "Issue `#62` (`ci: consolidate GitHub Actions updates and pin to commit SHAs`) established the SHA-pinning and CI hardening requirement enforced by `zizmor`.",
+            "url": "https://github.com/k9securityio/cedar-py/issues/62"
+          },
+          {
+            "finding": "Issue `#110` tracked free-threaded Python 3.13+/3.14t support, resolved by `#140` which tests `3.14t` on Linux.",
+            "url": "https://github.com/k9securityio/cedar-py/issues/110"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 110 pull requests (page 1: 100, page 2: 10) across open, closed, and merged states, ran targeted `riscv`/`riscv64` searches, and read full details, comments, and reviews for all recent CI and architecture PRs (`#100`, `#124`, `#130`, `#136`, `#137`, `#140`, `#141`)."
+        },
+        "findings": "All 110 pull requests in `k9securityio/cedar-py` were checked; zero PRs have proposed or discussed riscv64 support. Recent CI PRs (`#100`, `#124`, `#136`, `#137`, `#140`) establish a clear precedent: Linux wheels are built and tested natively per architecture in the `linux` job using digest-pinned `2026.12.08-1` manylinux images, SHA-pinned actions audited by `zizmor`, and `--locked` cargo builds. In `#130` and `#141`, `@skuenzli` evaluates new platform additions based on real user demand, runner reliability, and alignment with the project's CI pinning and security model.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=k9securityio, repo=cedar-py, state=all, perPage=100, page=1..2) [all 110 PRs]",
+          "github-authenticated search_pull_requests(owner=k9securityio, repo=cedar-py, query=riscv)",
+          "github-authenticated search_pull_requests(owner=k9securityio, repo=cedar-py, query=riscv64)",
+          "github-authenticated pull_request_read(get, get_comments, get_reviews, get_review_comments, get_files) on #141, #137, #136, #130, #140, #124, #100"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#137` by `@skuenzli` moved Linux `aarch64` from cross-compile+QEMU to native `ubuntu-22.04-arm` with digest-pinned `manylinux2014_aarch64:2026.12.08-1` and kept check names unchanged for branch protection.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/137"
+          },
+          {
+            "finding": "Merged PR `#136` by `@skuenzli` pinned `MATURIN_VERSION`, `RUST_TOOLCHAIN`, manylinux container digests, and `--locked`, and introduced the explicit `name: linux (ubuntu-22.04, ${{ matrix.platform.target }})`.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/136"
+          },
+          {
+            "finding": "Merged PR `#140` by `@skuenzli` standardized `WHEEL_PYTHONS` (`3.10`-`3.15`, `3.14t`, `3.15t`) across Linux/Windows/macOS (plus `pypy3.11` on Linux) and enabled native `3.14t` testing.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/140"
+          },
+          {
+            "finding": "Closed unmerged PR `#130` by `@patrickballard` proposed Windows ARM64 wheels; `@skuenzli` adopted the x64 wheel improvements in `#140` and held off on Windows ARM64 pending real user demand and runner reliability.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/130"
+          },
+          {
+            "finding": "Open PR `#141` by `@acastro2` proposes `musllinux_1_2` wheels for `x86_64` and `aarch64`; `@skuenzli` asked about real-world Alpine usage and stack-guard behavior (GHSA-rjvf-pcc6-8wmr) and noted the implementation aligns well with recent CI.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/141"
+          },
+          {
+            "finding": "Only PR matching `riscv64` in search is Dependabot PR `#58` bumping `serde_json` (whose upstream changelog mentions riscv64); no riscv64 porting PR has ever been opened.",
+            "url": "https://github.com/k9securityio/cedar-py/pull/58"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched k9 Security's website (`k9security.io`) and the open web for `cedar-py` / `cedarpy` pages and any riscv64 platform announcements."
+        },
+        "findings": "k9 Security (`https://www.k9security.io/`) does not host a dedicated website for `cedar-py`; project documentation and announcements live on GitHub (`k9securityio/cedar-py`) and PyPI (`cedarpy`). Web searches found no riscv64 statements or blockers for `cedar-py`.",
+        "queries": [
+          "pi-web-access web_search: site:k9security.io cedar-py OR cedarpy",
+          "pi-web-access web_search: \"cedarpy\" OR \"cedar-py\" riscv64 OR risc-v"
+        ],
+        "sources": [
+          {
+            "finding": "k9 Security's main website focuses on AWS IAM security products and links to k9 Security's GitHub repositories; no separate `cedar-py` documentation site or riscv64 statement exists.",
+            "url": "https://www.k9security.io/"
+          },
+          {
+            "finding": "PyPI project page renders `README.md` directly and has no external project URLs configured in metadata.",
+            "url": "https://pypi.org/project/cedarpy/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`k9securityio/cedar-py` builds the `cedarpy` Python package, a PyO3/maturin Rust extension wrapping `cedar-policy` and `cedar-policy-formatter` with zero Python runtime dependencies and no architecture-specific Rust source code. Public PyPI (`cedarpy` 4.12.3) ships manylinux2014 wheels for Linux `x86_64` and `aarch64`, macOS `x86_64` and `arm64`, and Windows `amd64`, plus an sdist, but no `linux/riscv64` wheels; the RISE downstream index currently serves `manylinux_2_39_riscv64` wheels up to 4.12.2 built without patches.\n\nIn `.github/workflows/CI.yml`, Linux already uses a one-native-runner-per-architecture topology (`ubuntu-22.04` for `x86_64` and `ubuntu-22.04-arm` for `aarch64`), each running `PyO3/maturin-action` inside a digest-pinned `2026.12.08-1` manylinux container and then running unit and integration tests natively across CPython 3.10, 3.13, 3.14t, and 3.15. Adding a native `ubuntu-24.04-riscv` row with digest-pinned `quay.io/pypa/manylinux_2_39_riscv64:2026.12.08-1` (omitting `pypy3.11` on riscv64), preceded by a commit bumping `actions/setup-python` from `v6.2.0` to `v7.1.0` (published 2026-10-22, satisfying the project's 14-day major cooldown) to enable the RISE Python mirror for 3.10, puts riscv64 on the same build, test, and PyPI release path as aarch64 while respecting SHA pinning (`zizmor`), the repository's Actions allowlist, and branch-protection check names.",
+    "tracking_issue_description_digest": "bc1cb07b6db678d931cd3415b2624638d53373929acb7bdce9bb715e2a787e5f"
+  },
+  "digests": {
+    "artifact": "sha256:9dcaa2cbfdfa6e9bbd05a4cef342fd1dcb22bdce6e1417bc8a7242a54b03714e"
+  },
+  "evidence_id": "plan-k9securityio--cedar-py--699-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `k9securityio/cedar-py` (`cedarpy`). PyPI 4.12.3 ships no riscv64 wheels; upstream `.github/workflows/CI.yml` already uses native runners per Linux architecture (`ubuntu-22.04` and `ubuntu-22.04-arm`) with digest-pinned `2026.12.08-1` manylinux containers. Adding a native `ubuntu-24.04-riscv` row with digest-pinned `manylinux_2_39_riscv64:2026.12.08-1` (omitting `pypy3.11`), preceded by bumping SHA-pinned `actions/setup-python` to `v7.1.0` for the RISE Python 3.10 mirror, enables official riscv64 builds, tests, and PyPI releases with zero source patches and no extra PyPI index."
+}

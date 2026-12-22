@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "googlefonts--compreffor/131",
+  "data": {
+    "approved_head": "9dbaa74f00fa00874ef335bb58180f5a690ae1e5",
+    "artifact": {
+      "artifact_id": 17583242585,
+      "expires_at": "2027-01-21T19:08:26Z",
+      "run_id": "51141525024"
+    },
+    "base_sha": "99360c054e0c44225891f65399bfc7ee4db68fbf",
+    "body": "### Summary\n\nAdds a native `ubuntu-24.04-riscv` matrix entry to `build_wheels` in `.github/workflows/ci.yml` to build and test `manylinux_2_39` wheels for CPython 3.10 through 3.14 via `cibuildwheel`, mirroring the existing `ubuntu-24.04-arm` entry.\n\nAll build, runtime (`fonttools`), and test (`pytest`) dependencies are available as pure-Python wheels on PyPI, so no extra package index or source changes are needed.\n\n### Why riscv64\n\nPython and the packaging ecosystem now officially support `linux/riscv64` ([RISE background post](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt `manylinux_2_39_riscv64` wheels on PyPI, users installing `compreffor` on `riscv64` fall back to a source build requiring a C++ compiler and Cython.\n\n`compreffor` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and is a dependency of `ufo2ft`. We are not aware of a specific end-user request for `compreffor` on `riscv64`; this is part of a broader ecosystem effort to provide prebuilt wheels for widely used Python packages.\n\n### Runner setup, build time, and alternative\n\n- **GitHub App requirement:** `ubuntu-24.04-riscv` is a third-party self-hosted runner on real RISC-V hardware (not GitHub-hosted), provided by the [RISE RISC-V Runners](https://github.com/apps/rise-risc-v-runners) GitHub App (setup instructions at [ci.riseproject.dev](https://ci.riseproject.dev/)). For the `googlefonts` organization, the App asks only for the `Self-hosted runners: read and write` organization permission (scoped to this repository or all repositories). Until the App is installed, the `ubuntu-24.04-riscv` job will remain queued and be cancelled after 24 hours.\n- **Build time:** In fork CI ([run 51101086679](https://github.com/riseproject-upstreaming/googlefonts--compreffor/actions/runs/51101086679)), the `manylinux_2_39 riscv64 on ubuntu-24.04-riscv` job built and tested all five CPython 3.10-3.14 wheels in ~12 minutes (compared to ~2.5 minutes on `ubuntu-24.04-arm` and ~5.5 minutes on `windows-latest`).\n- **Alternative (QEMU on GitHub-hosted runners):** If you prefer not to install a third-party GitHub App, we can switch this to QEMU emulation on a GitHub-hosted `ubuntu-latest` runner instead. That avoids any external runner setup, at the cost of significantly slower builds (roughly 10-15x slower) and emulated rather than native test execution.\n\n### Validation\n\n- Verified in fork CI ([run 51101086679](https://github.com/riseproject-upstreaming/googlefonts--compreffor/actions/runs/51101086679)): `manylinux_2_39 riscv64 on ubuntu-24.04-riscv` built all five CPython 3.10-3.14 wheels and passed `pytest --pyargs compreffor` (22 tests).\n- Temporary fork-only commits used during development CI are **not** included in this PR:\n  1. Disabling `macos-15-intel` and `macos-latest` matrix entries because the development fork had no available macOS runners.\n  2. Disabling the pre-existing failing `manylinux2014` `ubuntu-latest` entry (which already fails upstream on `main` at the `Build Wheels` step in [run 44354438648](https://github.com/googlefonts/compreffor/actions/runs/44354438648), and failed at the same step in fork CI due to `pp311-pypy311_pp80` in the pinned `manylinux2014` image).",
+    "candidate_tree": "01c6c3a92c0cf3e78b0ddc9fe37500a0d08c03c1",
+    "clean_tree": "3c972b7a0d6497a6c0c87132fbc135e2c1131495",
+    "commits": [
+      {
+        "message": "ci: build riscv64 manylinux_2_39 wheels\n\nAdd a native ubuntu-24.04-riscv matrix entry to build_wheels using\nRISC-V GitHub Runners [1] to build and test manylinux_2_39 wheels for\nCPython 3.10 through 3.14 via cibuildwheel.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "3c972b7a0d6497a6c0c87132fbc135e2c1131495"
+      }
+    ],
+    "head": "e54414e69b90d3cc2bc4b988a7a38f9b6aa1d2f7",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "54e13f816b70a278c276aa3b512f67a5b8ce5aa4dd7fbe13c399d5f859fbb38b",
+    "text_digest": "9008f419c87fbb0807d594778893863543499ac0c56df42d02e6708c7074e716",
+    "title": "ci: build riscv64 manylinux_2_39 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "54e13f816b70a278c276aa3b512f67a5b8ce5aa4dd7fbe13c399d5f859fbb38b"
+  },
+  "evidence_id": "submission-rewrite-googlefonts--compreffor--131-r5-51141525024",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

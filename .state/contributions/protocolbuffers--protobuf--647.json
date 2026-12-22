@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "protocolbuffers--protobuf/647@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/protocolbuffers/protobuf\n\n### Packages\n\nprotobuf\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 5 (protobuf 7.37.1, Linux wheels for x86_64, aarch64 and s390x only, `cp310-abi3` plus a `py3` pure wheel). The RISE index has riscv64 wheels up to 7.36.2.\n\n- Release wheels are not built by GitHub Actions in this repo: no workflow under `.github/workflows/` builds or uploads Python wheels, and PyPI does not link back to GitHub. The wheels are cross-compiled with Bazel (`python/dist/dist.bzl`, `toolchain/BUILD.bazel` with manylinux2014 sysroots per CPU under `/opt/manylinux/2014/<arch>`) by an internal Google release process. Find out whether any part of it can be changed from outside before scoping anything.\n- Prior requests were declined by members: `#12244` and `#12266` closed by `@zhangskz` (2024-03-05), because adding riscv64 means changing the internal release process and images, which they could not staff. `@googleberg` on `#17798` (2024-09-10): no riscv64 release for now, \"If the demand for this changes ... we will reconsider and accept PRs\". On `#23206` (2025-08-27) `@googleberg` said RISC-V is not on the roadmap and would not be tested, but small changes would be reviewed. `@nickolaev` asked on `#12266` (2026-05-18) to reconsider now that manylinux supports riscv64, with no answer.\n- Adding riscv64 would mean a new `toolchain/BUILD.bazel` config plus a CPU mapping in `python/dist/dist.bzl`, next to the s390x entries. No riscv64 manylinux2014 sysroot exists, so it would need a `manylinux_2_39` one.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-protobuf.yml (one patch per version, `0001-python-pass-PyObject-to-Py_TYPE-and-refcount-macros.patch`, a C API fix, not riscv64-specific).\n",
-      "description_digest": "be9efa28b557b66a80ad3cd1c4929116937b06b9b72783a5efdfc7d2011a38fc",
-      "id": 7192926037,
-      "number": 647,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/647"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Official Python wheels are cross-compiled inside Google's private `us-docker.pkg.dev/protobuf-build/release-containers/linux/apple` image and published internally, so no external PR can add riscv64 wheels.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583754358
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "protocolbuffers--protobuf",
@@ -103,7 +87,7 @@
     "number": 647,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/647"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "c42023b844e3dc6439408857cc1bbefd25d9eb63",

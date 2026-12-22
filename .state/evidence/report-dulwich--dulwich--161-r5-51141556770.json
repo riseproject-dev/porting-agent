@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "artifact": {
+      "artifact_id": 17581644175,
+      "run_id": "51141556770"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "419cffaae1df5a548f7f340d5694702a8d53ceb2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "419cffaae1df5a548f7f340d5694702a8d53ceb2"
+      },
+      "series": {
+        "bytes": 1211,
+        "sha256": "d40e86881d292b17ec70099b8f40377c8db533c562e662b97524953d9f0356db",
+        "text": "From 0079c8f1211e21574cfd5a8927249d37693b59b1 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 15:54:05 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\nAdd riscv64 to [tool.cibuildwheel.linux].archs in pyproject.toml so\ncibuildwheel builds manylinux_2_39_riscv64 wheels using the existing\nubuntu-latest QEMU workflow, bringing Linux riscv64 in line with\nLinux aarch64.\n\nTested via the Build Python distributions workflow, building\ncp315t-manylinux_riscv64 on ubuntu-latest under QEMU.\n---\n pyproject.toml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 0192384..21c3d4e 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -173,7 +173,7 @@ before-build = \"pip install -U setuptools-rust && curl https://sh.rustup.rs -sSf\n \n [tool.cibuildwheel.linux]\n skip = \"*-musllinux_*\"\n-archs = [\"auto\", \"aarch64\"]\n+archs = [\"auto\", \"aarch64\", \"riscv64\"]\n before-build = \"pip install -U setuptools-rust && yum -y install libatomic && curl https://sh.rustup.rs -sSf | sh -s -- --profile=minimal -y && rustup show\"\n \n [tool.cibuildwheel.android]\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 0db0a7c4c7135487094a63fd6aa59c164e66737f onto base_sha on branch rewrite, refined the commit body within 72-char lines to note testing and parity with aarch64, kept the approved tree identical, and wrote a concise PR description covering motivation, RISE links, QEMU build times, the #2550 PR-filter alternative, and fork-only CI workarounds.",
+          "evidence": "rewrite^{tree} == 0db0a7c4c7135487094a63fd6aa59c164e66737f^{tree} (9890d2ce27b8bc9a62b4d3e303f9d8d7370a1cb9); series_digest=d40e86881d292b17ec70099b8f40377c8db533c562e662b97524953d9f0356db; text_digest=0ee7a597c90760b168582168348c44a6bcbc315a9aca50868410fc352a3e333b; Round 1 reviewers returned OK, OK with notes (1 P2), OK.",
+          "lesson": "Confirming owner authority overrides (comment 5017392986) while transparently offering the #2550 PR-filter option in the PR description satisfies both owner intent and maintainer expectations.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick on rewrite branch with human-oriented PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit 0db0a7c4c7135487094a63fd6aa59c164e66737f onto base_sha 5e1c4f77c934e23538899d36331453b9f1a0ea2f on branch rewrite, dropping both {debug} commits, and authored the upstream PR title and description.",
+          "why": "Prepare a clean, convention-compliant single-commit upstream submission with zero code changes."
+        }
+      ],
+      "contribution_id": "dulwich--dulwich/161",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "908ec4ecac3067d776ba54f1aeb76cdb5af97eda8c6df8132f48cf8c0c7f0c99",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that wrapping the fork CI run URL in inline code backticks in text.md line 12 prevents GitHub auto-linking.",
+            "resolution": "Deferred as an optional P2 formatting note so the delivered text matches the reviewed text_digest exactly.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork CI run URL wrapped in backticks in PR description"
+          }
+        ],
+        "round_digests": [
+          "d40e86881d292b17ec70099b8f40377c8db533c562e662b97524953d9f0356db"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (commit conventions, PR text/contributing guidelines, series integrity/tree equivalence) on series d40e86881d29 and text 0ee7a597c907. Two returned OK with no findings and one returned OK with notes (1 P2 formatting note on a backticked URL, deferred).",
+        "text_digest": "0ee7a597c90760b168582168348c44a6bcbc315a9aca50868410fc352a3e333b"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for jelmer/dulwich from approved head 419cffaae1df5a548f7f340d5694702a8d53ceb2 on base_sha 5e1c4f77c934e23538899d36331453b9f1a0ea2f. Dropped the two fork-only {debug} commits, kept the single non-debug commit touching pyproject.toml with an exact tree match and convention-compliant message, drafted the upstream PR title and description, and passed independent review.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite branch and approved non-debug commit 0db0a7c4c7135487094a63fd6aa59c164e66737f",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == 9890d2ce27b8bc9a62b4d3e303f9d8d7370a1cb9 == approved non-debug commit tree.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and conventions check",
+          "evidence": "1 commit (<=1), 30-char imperative title (<=72, no trailing period), all body lines <=68 chars (<=72), no unauthorized trailers, no AI mentions, no U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template absence and CONTRIBUTING.rst check",
+          "evidence": "Verified no PR template in root, .github/, or docs/; PR text matches CONTRIBUTING.rst and upstream-engagement.md.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (Round 1, 3 parallel read-only reviewers)",
+          "evidence": "3/3 reviewers completed on series d40e86881d29 and text 0ee7a597c907: 2 OK, 1 OK with notes (1 P2 deferred).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51141556770"
+    }
+  },
+  "digests": {
+    "report": "84f8f4a7a036dbf683a5b10df4929bd371bacc7b5d5d321b5f72b182bb5ee518"
+  },
+  "evidence_id": "report-dulwich--dulwich--161-r5-51141556770",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for jelmer/dulwich from approved head 419cffaae1df5a548f7f340d5694702a8d53ceb2 on base_sha 5e1c4f77c934e23538899d36331453b9f1a0ea2f. Dropped the two fork-only {debug} commits, kept the single non-debug commit touching pyproject.toml with an exact tree match and convention-compliant message, drafted the upstream PR title and description, and passed independent review."
+}

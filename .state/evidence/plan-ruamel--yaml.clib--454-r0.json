@@ -1,0 +1,625 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "ruamel--yaml.clib/454",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v3.3.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "generator": "pypa/cibuildwheel documentation template",
+          "matrix_change_lines": 0,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        # macos-15-intel is an Intel runner, macos-14 is Apple silicon\n        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-14]",
+          "origin": "looks_generated",
+          "path": ".github/workflows/build_wheels.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v3.3.0 (manylinux/musllinux containers)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "add i686",
+          "github CI 01",
+          "adjust readme",
+          "fix for #38",
+          "updated for 3.13"
+        ],
+        "observations": "All 72 commits are authored solely by Anthon van der Neut and mirrored from Mercurial (including automatic `Added tag X.Y.Z for changeset ...` commits). Titles are short and informal (51 lowercase, 20 uppercase, 1 non-alpha; 1 trailing period; only 3 commits have a body; 0 `Signed-off-by:` trailers). No conventional-commit prefixes or external PR squash policy exist because GitHub PRs are not accepted.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 72,
+          "range": "64a2587..a567312 (all 72 non-merge commits on main, 2019-07-25 to 2025-11-16)"
+        },
+        "sources": [
+          {
+            "finding": "Measured all 72 non-merge commits in the repository (`64a2587` to `a567312`, 2019-07-25 to 2025-11-16), all authored by Anthon van der Neut and converted from Mercurial.",
+            "url": "https://github.com/ruamel/yaml.clib/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 63,
+          "median": 24,
+          "p90": 43
+        }
+      },
+      "contributing": {
+        "documents": [],
+        "instructions": [],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "https://yaml.dev/doc/ruamel.yaml.clib/",
+          "https://sourceforge.net/projects/ruamel-yaml-clib/support"
+        ],
+        "sources": [
+          {
+            "finding": "No contributing guide exists in the repository; the GitHub repository description ('Read-only repository, PR etc will be ignored and automatically deleted') and `@AvdN`'s comment on `#7` explicitly prohibit GitHub pull requests.",
+            "url": "https://github.com/ruamel/yaml.clib/pull/7#issuecomment-2230904673"
+          },
+          {
+            "finding": "SourceForge Support page directs all contributions and bug reports exclusively to SourceForge Tickets (`https://sourceforge.net/p/ruamel-yaml-clib/tickets`).",
+            "url": "https://sourceforge.net/projects/ruamel-yaml-clib/support"
+          }
+        ],
+        "status": "none_found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "org:ruamel (.github repository)"
+        ],
+        "sources": [
+          {
+            "finding": "Repository root and `.github/` contain only `.github/workflows/build_wheels.yaml`; no PR template exists, and `org:ruamel` has no `.github` repository.",
+            "url": "https://github.com/ruamel/yaml.clib"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "GitHub PRs are not accepted on `ruamel/yaml.clib`; any upstream change must be discussed on SourceForge Tickets (`https://sourceforge.net/p/ruamel-yaml-clib/tickets/`)."
+        ],
+        "paths": [],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "github.com/ruamel/yaml.clib pull requests (#6, #7)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists and no GitHub PRs have ever been reviewed or merged; `@AvdN` is the sole author and explicitly rejects GitHub PRs.",
+            "url": "https://github.com/ruamel/yaml.clib/pull/7#issuecomment-2230904673"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "ruamel--yaml.clib/454",
+    "dependency_graph": {
+      "assessment": "`ruamel-yaml-clib` 0.2.15 has zero runtime dependencies and 6 direct reverse dependencies in the project graph, matching checkout and PyPI metadata.\n\n- **Runtime dependencies:** None in `project_graph_query`, matching PyPI (`requires_dist: null`) and `setup.py`/`__init__.py`.\n- **Build dependencies (not modeled as runtime edges in the graph):** `pyproject.toml` declares `requires = [\"setuptools\", \"wheel\"]`; both are pure-Python `py3-none-any` wheels on public PyPI (`setuptools` 84.2.1, `wheel` 0.48.0).\n- **Test dependencies (downstream):** The upstream repo has no test suite; downstream validation uses `ruamel.yaml` (pure-Python `py3-none-any` wheel 0.19.1 on public PyPI).\n- **Reverse dependencies:** The graph records 6 direct reverse dependents (`ruamel-yaml` 0.19.1, `esphome` 2026.12.2, `spsdk` 3.15.0, `nitpick` 0.38.1, `powertrain-build` 1.20.0, and `genie-libs-sdk` 26.11). Note that `ruamel-yaml` 0.19.1 lists `ruamel.yaml.clib` only under the `oldlibyaml` extra while moving its primary `libyaml` extra to `ruamel.yaml.clibz>=0.3.7`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/ruamel-yaml-clib",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?relation ?target ?targetName ?spec WHERE {\n  {\n    BIND(\"direct_dep\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ruamel-yaml-clib/0.2.15> core:directlyDependsOn ?target .\n    OPTIONAL { ?target core:identityName ?targetName }\n  }\n  UNION\n  {\n    BIND(\"dep_spec\" AS ?relation)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ruamel-yaml-clib/0.2.15> core:hasDependency ?d .\n    ?d core:dependencyTarget ?target .\n    OPTIONAL { ?d core:versionSpec ?spec }\n    OPTIONAL { ?target core:identityName ?targetName }\n  }\n  UNION\n  {\n    BIND(\"reverse_dep\" AS ?relation)\n    ?target core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/ruamel-yaml-clib> .\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/spsdk/3.15.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/nitpick/0.38.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/powertrain-build/1.20.0",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/ruamel-yaml/0.19.1",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/esphome/2026.12.2",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/genie-libs-sdk/26.11"
+        ],
+        "transitive_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ruamel.yaml.clib` is a C and Cython extension providing the libyaml-based reader, scanner, and emitter for `ruamel.yaml`.",
+      "PyPI 0.2.15 has no `riscv64` wheels; `pypi.riseproject.dev` serves `cp312`-`cp314` `manylinux_2_39_riscv64` wheels and Ubuntu/Alpine ship packages.",
+      "Decision: park, because `ruamel/yaml.clib` is a read-only mirror that ignores PRs and upstream replaced `ruamel.yaml.clib` with `ruamel.yaml.clibz`.",
+      "No development PR will be opened; any upstream riscv64 work must go through SourceForge Mercurial and should target `ruamel.yaml.clibz` if maintained."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Anthon van der Neut (`@AvdN`)",
+        "role": "Sole author, maintainer, and PyPI release owner of `ruamel.yaml.clib` (handle `anthon` on SourceForge).",
+        "sources": [
+          "https://github.com/ruamel/yaml.clib/pull/7#issuecomment-2230904673",
+          "https://sourceforge.net/projects/ruamel-yaml-clib/",
+          "https://pypi.org/project/ruamel.yaml.clib/"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`ruamel.yaml.clib` uses `setuptools` (`setuptools.build_meta` in `pyproject.toml`, with `requires = [\"setuptools\", \"wheel\"]`) and a custom `setup.py` to compile the single C extension `_ruamel_yaml` from `_ruamel_yaml.c` (pre-generated by Cython from `_ruamel_yaml.pyx` and `_ruamel_yaml.pxd`) and bundled libyaml sources (`api.c`, `writer.c`, `dumper.c`, `loader.c`, `reader.c`, `scanner.c`, `parser.c`, `emitter.c`).\n\n- CI wheel builds in `.github/workflows/build_wheels.yaml` run `pypa/cibuildwheel@v3.3.0` on `push` across `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-15-intel`, and `macos-14`, uploading wheel artifacts only with no automated PyPI publish job.\n- `pyproject.toml` currently sets `[tool.cibuildwheel.linux] archs = \"x86_64 i686\"`, which does not even include `aarch64`.\n- The repository ships no unit test suite; `tox.ini` only builds a wheel and runs `flake8` linting. Downstream validation in `riseproject-dev/python-wheels` installs pure-Python `ruamel.yaml` and exercises `CParser` and `CEmitter` via `ruamel.yaml.YAML(typ='safe', pure=False)`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "tox"
+      ],
+      "languages": [
+        "C",
+        "Cython",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 0.2.15 (2025-11-16) publishes 60 binary wheels for cp39-cp314 (manylinux/musllinux x86_64, i686, aarch64; macOS x86_64, arm64; Windows win32, win_amd64) and 1 sdist (ruamel_yaml_clib-0.2.15.tar.gz), with zero riscv64 wheels. Project URLs point to SourceForge, not GitHub.",
+          "kind": "pypi",
+          "name": "ruamel.yaml.clib",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ruamel.yaml.clib/"
+        },
+        {
+          "evidence": "Publishes 3 manylinux_2_31_riscv64.manylinux_2_39_riscv64 wheels for 0.2.15 (cp312, cp313, cp314), built via riseproject-dev/python-wheels .github/workflows/build-ruamel-yaml-clib.yml.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (pypi.riseproject.dev)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ruamel-yaml-clib/"
+        },
+        {
+          "evidence": "Publishes architecture-independent tagged source tarballs for downstream packagers; no architecture-specific binaries.",
+          "kind": "other",
+          "name": "SourceForge tagged source tarballs (ruamel-dl-tagged-releases)",
+          "riscv64": "not_applicable",
+          "url": "https://sourceforge.net/projects/ruamel-dl-tagged-releases/files/"
+        },
+        {
+          "evidence": "Ubuntu Noble (24.04) and Resolute (26.04) ship native riscv64 binary packages for python3-ruamel.yaml.clib (0.2.15 in Resolute).",
+          "kind": "distribution_package",
+          "name": "Ubuntu python3-ruamel.yaml.clib",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/resolute/riscv64/python3-ruamel.yaml.clib"
+        },
+        {
+          "evidence": "Alpine edge community repository ships native riscv64 package py3-ruamel.yaml.clib 0.2.15-r3.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-ruamel.yaml.clib",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-ruamel.yaml.clib"
+        }
+      ],
+      "riscv64_toolchain": "Portable ANSI C and Cython-generated C code (`_ruamel_yaml.c` and bundled libyaml sources) compiles cleanly on `linux/riscv64` with standard GCC or Clang and CPython 3.9 to 3.14 headers; there is no hand-written assembly, intrinsics, or architecture-specific `#if` dispatch in the C sources. `pypa/cibuildwheel` 3.3.0 supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`.\n\nAll build and test dependencies resolve from public PyPI as pure-Python `py3-none-any` wheels (`setuptools` 84.2.1, `wheel` 0.48.0, and `ruamel.yaml` 0.19.1), so no extra index (`pypi.riseproject.dev`) is required to build or test `ruamel.yaml.clib` on `riscv64`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep serving `ruamel-yaml-clib` 0.2.15 `riscv64` wheels from `https://pypi.riseproject.dev/simple/ruamel-yaml-clib/` via `riseproject-dev/python-wheels`.",
+        "Do not open a GitHub PR against the read-only mirror `ruamel/yaml.clib`.",
+        "If upstream RISC-V wheel coverage is desired for the `ruamel.yaml` ecosystem, evaluate `ruamel.yaml.clibz` on SourceForge (`https://sourceforge.net/p/ruamel-yaml-clibz/`) instead, or engage Anthon van der Neut directly via SourceForge Tickets."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No paths are admitted because the contribution is parked. Technically, adding riscv64 to the mirror's native-runner CI would require adding `ubuntu-24.04-riscv` to `.github/workflows/build_wheels.yaml` and updating `[tool.cibuildwheel.linux] archs` in `pyproject.toml` (currently `\"x86_64 i686\"`, which excludes both `aarch64` and `riscv64`).",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No test paths exist in the repository (`tox.ini` only builds a wheel and runs `flake8`, and `.github/workflows/build_wheels.yaml` runs no wheel tests on any architecture, including `aarch64`).",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No automated release or publish workflow exists in the repository; `.github/workflows/build_wheels.yaml` only uploads artifacts, and the maintainer manually downloads and uploads wheels to PyPI.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No packaging paths are admitted because the contribution is parked. `pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in` already build valid `riscv64` wheels unchanged (aside from `[tool.cibuildwheel.linux] archs` in `pyproject.toml`).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No architecture support table or platform documentation exists in `README.md` or `_doc/README.ryd` that would require a riscv64 update.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed: `_ruamel_yaml.pyx`, `_ruamel_yaml.c`, and the bundled libyaml C files (`api.c`, `dumper.c`, `emitter.c`, `loader.c`, `parser.c`, `reader.c`, `scanner.c`, `writer.c`) contain no architecture-specific assembly or `#if` dispatch and already build and pass on `riscv64` in `riseproject-dev/python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "This contribution must be parked rather than developed or closed:\n\n- **Why not `develop`:** A GitHub pull request against `ruamel/yaml.clib` cannot land upstream. The GitHub repository's description explicitly states \"Read-only repository, PR etc will be ignored and automatically deleted\", GitHub Issues are disabled, and sole maintainer Anthon van der Neut (`@AvdN`) closed PR `#7` with \"Please read the project description, this is a read-only repository, needed because of the restrictions of appveyor.\" The GitHub mirror also already lags the canonical SourceForge Mercurial repository (`81b5c0712db2` on SourceForge vs. `a567312d54aa` on GitHub). Even if a contribution were submitted manually on SourceForge, Anthon stated on 2026-01-03 in SourceForge ticket #44 that he replaced `ruamel.yaml.clib` with `ruamel.yaml.clibz` and will not build further wheels for `ruamel.yaml.clib` (corroborated by `ruamel.yaml` 0.19.1 switching its `libyaml` extra to `ruamel.yaml.clibz>=0.3.7`). Furthermore, `.github/workflows/build_wheels.yaml` has no automated PyPI publish step and `pyproject.toml` (`archs = \"x86_64 i686\"`) is out of sync with PyPI's `aarch64` wheels.\n- **Why not `close`:** PyPI `ruamel.yaml.clib` 0.2.15 publishes 60 binary wheels (including `manylinux2014_aarch64` and `musllinux_1_2_aarch64`) and an sdist, with zero `riscv64` wheels, and PyPI metadata links SourceForge rather than GitHub.\n- **Technical scope if ever resumed manually on SourceForge:** In `.github/workflows/build_wheels.yaml`, the existing native-runner topology (`ubuntu-latest`, `ubuntu-24.04-arm`) would take an `ubuntu-24.04-riscv` entry alongside `pypa/cibuildwheel@v3.3.0`, and `pyproject.toml` would need `[tool.cibuildwheel.linux] archs` updated from `\"x86_64 i686\"` so `aarch64` and `riscv64` are not skipped. All build (`setuptools`, `wheel`) and test (`ruamel.yaml`) dependencies are pure-Python `py3-none-any` wheels on PyPI, and the C/Cython sources compile cleanly on `riscv64` as already proven by `riseproject-dev/python-wheels`.",
+      "required_changes": [],
+      "why": [
+        "`github.com/ruamel/yaml.clib` is a read-only mirror where PRs are ignored and closed (`#7`) and issues are disabled; canonical upstream is SourceForge Mercurial.",
+        "Maintainer Anthon van der Neut (`@AvdN`) stated on 2026-01-03 (SourceForge ticket #44) that he replaced `ruamel.yaml.clib` with `ruamel.yaml.clibz` and will not build new wheels for `ruamel.yaml.clib`.",
+        "PyPI 0.2.15 has no `riscv64` wheels, so `close` is invalid; meanwhile `pypi.riseproject.dev` already serves `cp312`-`cp314` `riscv64` wheels for 0.2.15."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked yaml.dev documentation pages, README, SourceForge project page, and web search results for any official project blog or announcement feed."
+        },
+        "findings": "No official project blog or news channel exists for `ruamel.yaml.clib` on `yaml.dev` or SourceForge.",
+        "justification": "Inspection of `yaml.dev`, `README.md`, SourceForge project tabs, and web search confirms there is no project blog or announcement channel for `ruamel.yaml.clib`.",
+        "queries": [
+          "pi-web-access web_search '\"ruamel.yaml.clib\" mailing list OR blog OR forum OR stackoverflow'",
+          "pi-web-access web_search '\"ruamel.yaml\" \"yaml.dev\" blog OR news OR changelog'",
+          "pi-web-access fetch_content https://yaml.dev/doc/ruamel.yaml.clib/"
+        ],
+        "sources": [
+          {
+            "finding": "Contains no blog, news feed, or announcement section.",
+            "url": "https://yaml.dev/doc/ruamel.yaml.clib/"
+          },
+          {
+            "finding": "SourceForge project has no news or blog tool enabled.",
+            "url": "https://sourceforge.net/projects/ruamel-yaml-clib/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all workflows, Actions runs, git history of .github/workflows/build_wheels.yaml and pyproject.toml, and legacy AppVeyor and tox configs in the checkout."
+        },
+        "findings": "`.github/workflows/build_wheels.yaml` was added in November 2025 (`f0d0646` through `a567312`) when AppVeyor was dropped by `cibuildwheel` (SourceForge ticket #51). It uses a native-runner-per-architecture topology (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-15-intel`, `macos-14`) with `pypa/cibuildwheel@v3.3.0` and `actions/upload-artifact@v4`. No workflow runs are currently visible on GitHub (`total_count: 0`), there is no automated publish step (Anthon downloads artifacts and uploads to PyPI manually), and there are no fork guards.\n\nNotably, commit `a567312` added `[tool.cibuildwheel.linux] archs = \"x86_64 i686\"` to `pyproject.toml`, which conflicts with the `ubuntu-24.04-arm` runner and would also suppress `riscv64` unless `aarch64` and `riscv64` (or `auto`) were configured. Because the GitHub mirror is read-only and already lags SourceForge (`81b5c0712db2`), CI changes submitted as a GitHub PR cannot land.",
+        "queries": [
+          "github-authenticated actions_list list_workflows ruamel/yaml.clib",
+          "github-authenticated actions_list list_workflow_runs ruamel/yaml.clib perPage=30",
+          "git log --follow -p .github/workflows/build_wheels.yaml",
+          "git log --follow -p pyproject.toml",
+          "read fork/.github/workflows/build_wheels.yaml, fork/pyproject.toml, fork/.appveyor.yaml, fork/tox.ini"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow running `pypa/cibuildwheel@v3.3.0` on `push` across native runners `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `macos-15-intel`, and `macos-14`. Uploads wheel artifacts only; no publish step and no fork guards.",
+            "url": "https://github.com/ruamel/yaml.clib/blob/main/.github/workflows/build_wheels.yaml"
+          },
+          {
+            "finding": "Latest commit on GitHub mirror (`add i686`, 2025-11-16) adds `[tool.cibuildwheel.linux] archs = \"x86_64 i686\"` to `pyproject.toml` and comments out tag-only triggers in `build_wheels.yaml`. Setting `archs = \"x86_64 i686\"` prevents `cibuildwheel` from building `aarch64` or `riscv64` on native ARM/RISC-V runners.",
+            "url": "https://github.com/ruamel/yaml.clib/commit/a567312d54aae66b9e67d9c4e32e3f03840bf4b1"
+          },
+          {
+            "finding": "Canonical SourceForge Mercurial repository is ahead of the GitHub mirror by one commit (`81b5c0712db2`, `using Cython 3.2.2`, 2025-12-23), confirming GitHub is not kept continuously synced and is not the development branch.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/code/ci/default/log/"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, metadata, license, official documentation at yaml.dev, and SourceForge project and support pages."
+        },
+        "findings": "Documentation in `README.md` and `https://yaml.dev/doc/ruamel.yaml.clib/` is minimal and explicitly identifies SourceForge (`https://sourceforge.net/projects/ruamel-yaml-clib/`) as the canonical repository and ticket tracker. There is no `CONTRIBUTING.md`, governance document, architecture support matrix, or packaging policy document in the repository or on `yaml.dev`.",
+        "highlights": [
+          "Official docs and `README.md` name SourceForge (`https://sourceforge.net/projects/ruamel-yaml-clib/`) as the canonical repository and ticket tracker.",
+          "No `CONTRIBUTING.md`, PR template, or supported-architecture documentation exists in the repository or on `yaml.dev`."
+        ],
+        "queries": [
+          "read fork/README.md, fork/__init__.py, fork/LICENSE, fork/MANIFEST.in",
+          "pi-web-access fetch_content https://yaml.dev/doc/ruamel.yaml.clib/",
+          "pi-web-access fetch_content https://yaml.dev/doc/ruamel.yaml/install/",
+          "pi-web-access fetch_content https://sourceforge.net/projects/ruamel-yaml-clib/support"
+        ],
+        "sources": [
+          {
+            "finding": "Points documentation to `https://yaml.dev/doc/ruamel.yaml.clib`, repository to `https://sourceforge.net/projects/ruamel-yaml-clib/`, PyPI to `https://pypi.org/project/ruamel.yaml.clib/`, and source tarballs to `https://yaml.dev/ruamel-dl-tagged-releases`. Contains no contribution guide or platform matrix.",
+            "url": "https://github.com/ruamel/yaml.clib/blob/main/README.md"
+          },
+          {
+            "finding": "Renders the same overview text as `README.md` with no separate architecture support table or contribution instructions.",
+            "url": "https://yaml.dev/doc/ruamel.yaml.clib/"
+          },
+          {
+            "finding": "States that the only support and contribution channel is the SourceForge ticket tracker (`https://sourceforge.net/p/ruamel-yaml-clib/tickets`).",
+            "url": "https://sourceforge.net/projects/ruamel-yaml-clib/support"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all files in riseproject-dev/sw-ecosystem/project-reports and searched the entire 6572-line projects.yml for ruamel or yaml entries."
+        },
+        "findings": "No report or project entry for `ruamel.yaml.clib` exists in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `projects.yml` for `ruamel` and `yaml`; no matching report exists.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (searched 6572 lines for ruamel|yaml)"
+        ],
+        "sources": [
+          {
+            "finding": "Full directory listing contains no report for `ruamel.yaml.clib`, `ruamel-yaml-clib`, or `ruamel.yaml`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searching all 6572 lines for `ruamel` or `yaml` matched only `libyaml`, `PyYAML`, `rapidyaml`, `yaml-cpp`, and `yamlfmt` (no `ruamel` entry).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified SourceForge project tabs and support page and ran web searches for any ruamel.yaml.clib mailing lists or forums."
+        },
+        "findings": "No mailing list or discussion forum exists for `ruamel.yaml.clib`. The SourceForge project does not enable SourceForge Mailing Lists or Forums, and its Support page directs all inquiries to the ticket tracker.",
+        "justification": "Discovery via the canonical SourceForge project and support pages and web search confirms that `ruamel.yaml.clib` does not operate a mailing list or forum; all discussion takes place on SourceForge Tickets.",
+        "queries": [
+          "pi-web-access fetch_content https://sourceforge.net/projects/ruamel-yaml-clib/support",
+          "pi-web-access web_search '\"ruamel.yaml.clib\" mailing list OR blog OR forum OR stackoverflow'"
+        ],
+        "sources": [
+          {
+            "finding": "SourceForge project enables only Summary, Reviews, Support, Code, and Tickets; no Mailing Lists or Discussion forums are enabled, and Support directs users exclusively to Tickets.",
+            "url": "https://sourceforge.net/projects/ruamel-yaml-clib/support"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all comments on all GitHub PRs (#6, #7) and maintainer responses across SourceForge tickets covering GitHub mirroring, wheel building, aarch64/musllinux support, and project deprecation."
+        },
+        "findings": "Anthon van der Neut (`@AvdN` on GitHub, `anthon` on SourceForge) is the sole author, maintainer, and PyPI release owner. His stated constraints are unambiguous:\n- GitHub (`ruamel/yaml.clib`) is a read-only mirror; PRs opened there are ignored and closed (`#7`).\n- He does not upload third-party built binaries to PyPI (SourceForge ticket #41).\n- As of 2026-01-03 (SourceForge ticket #44), he considers `ruamel.yaml.clib` replaced by `ruamel.yaml.clibz` and has declined further wheel-building work on `ruamel.yaml.clib`.",
+        "highlights": [
+          "Sole maintainer Anthon van der Neut (`@AvdN`) explicitly rejects GitHub PRs on `ruamel/yaml.clib` because it is a read-only mirror.",
+          "On 2026-01-03 (SourceForge ticket #44), he stated he replaced `ruamel.yaml.clib` with `ruamel.yaml.clibz` and will not build new wheels for `ruamel.yaml.clib`.",
+          "He will not upload externally built binaries to PyPI (SourceForge ticket #41)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments ruamel/yaml.clib #6 and #7",
+          "pi-web-access fetch_content SourceForge tickets #4, #16, #17, #41, #44, #48, #51, #53"
+        ],
+        "sources": [
+          {
+            "finding": "Maintainer `@AvdN` explicitly rejected a GitHub PR: 'Please read the project description, this is a read-only repository, needed because of the restrictions of appveyor.'",
+            "url": "https://github.com/ruamel/yaml.clib/pull/7#issuecomment-2230904673"
+          },
+          {
+            "finding": "Anthon van der Neut closed free-threading support as `wont-fix` on 2026-01-03, stating he replaced `ruamel.yaml.clib` with `ruamel.yaml.clibz` and will not invest further effort in generating and uploading `ruamel.yaml.clib` wheels.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/44/"
+          },
+          {
+            "finding": "Anthon van der Neut stated: 'I am not going to upload binaries to PyPI that I haven't build myself' and personally built musllinux wheels after verifying locally.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/41/"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected PyPI release metadata and full file list for ruamel.yaml.clib 0.2.15, ruamel.yaml.clibz 0.3.7, build/test deps on PyPI, RISE index simple page and downstream workflow, GitHub Releases (none), SourceForge tagged tarballs, and Linux distro packages."
+        },
+        "findings": "Official releases are published manually by Anthon van der Neut to PyPI (`ruamel.yaml.clib`, latest `0.2.15`) and as tagged source tarballs on SourceForge (`ruamel-dl-tagged-releases`); GitHub Releases are unused. PyPI 0.2.15 has no `riscv64` wheels. The RISE index (`pypi.riseproject.dev`) already publishes `cp312`, `cp313`, and `cp314` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `0.2.15`, and Ubuntu and Alpine also ship native `riscv64` distro packages.\n\nMeanwhile, `ruamel.yaml` 0.19.1 has already migrated its `libyaml` extra to the successor package `ruamel.yaml.clibz>=0.3.7` (keeping `ruamel.yaml.clib` only under `oldlibyaml`).",
+        "queries": [
+          "curl https://pypi.org/pypi/ruamel.yaml.clib/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/ruamel-yaml-clib/",
+          "github-authenticated list_releases ruamel/yaml.clib",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-ruamel-yaml-clib.yml",
+          "pi-web-access fetch_content https://pypi.org/pypi/ruamel.yaml.clibz/json",
+          "pi-web-access fetch_content https://sourceforge.net/projects/ruamel-dl-tagged-releases/files/"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release is 0.2.15 (2025-11-16) with 60 wheels (cp39-cp314 for manylinux/musllinux x86_64/i686/aarch64, macOS, Windows) and 1 sdist; zero riscv64 wheels. Metadata links SourceForge, not GitHub.",
+            "url": "https://pypi.org/project/ruamel.yaml.clib/"
+          },
+          {
+            "finding": "Hosts 3 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for 0.2.15 (`cp312`, `cp313`, `cp314`).",
+            "url": "https://pypi.riseproject.dev/simple/ruamel-yaml-clib/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds 0.2.15 on riscv64 via `cibuildwheel` with a single non-functional patch (shipping libyaml's LICENSE alongside the package LICENSE) and tests with pure-Python `ruamel.yaml`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ruamel-yaml-clib.yml"
+          },
+          {
+            "finding": "Successor package `ruamel.yaml.clibz` 0.3.7 currently publishes only an sdist (`ruamel_yaml_clibz-0.3.7.tar.gz`) on PyPI; `ruamel.yaml` 0.19.1 now uses `ruamel.yaml.clibz>=0.3.7` for its `libyaml` extra.",
+            "url": "https://pypi.org/project/ruamel.yaml.clibz/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue description, all comments (0 comments), and complete work history record (4 conversation items, 0 earlier plans, 0 earlier attempts) for tracking issue riseproject-dev/porting-agent#454."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#454` (authored by `@luhenry`, command authority, with 0 comments and no prior plans or attempts in `history.json`) requests planning for `ruamel/yaml.clib` (`ruamel-yaml-clib`). It already highlights the key structural blocker: the canonical upstream is SourceForge Mercurial (`https://sourceforge.net/p/ruamel-yaml-clib/`), while `github.com/ruamel/yaml.clib` is a read-only mirror that ignores PRs and has issues disabled.",
+        "queries": [
+          "github-authenticated issue_read get riseproject-dev/porting-agent#454",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#454",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (authority) for `ruamel/yaml.clib` (`ruamel-yaml-clib`, Rank 54, version 0.2.15). Notes that the real upstream is SourceForge Mercurial, `github.com/ruamel/yaml.clib` is a read-only mirror that ignores PRs with issues disabled, RISE already publishes 0.2.15 riscv64 wheels, and all build/test dependencies are available on pypi.org.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/454"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified GitHub Issues are disabled on ruamel/yaml.clib (0 issues) and inspected all 55 tickets (complete corpus, open and closed) on the canonical SourceForge tracker, including targeted riscv/riscv64/wheel searches and full reading of relevant architecture, wheel, and maintenance tickets."
+        },
+        "findings": "GitHub Issues are disabled on `ruamel/yaml.clib`. On the canonical SourceForge ticket tracker (`https://sourceforge.net/p/ruamel-yaml-clib/tickets/`), all 55 tickets (open and closed) were reviewed and searched: there are zero prior RISC-V or `riscv64` tickets.\n\nTwo critical non-RISC-V findings govern this contribution:\n- In SourceForge ticket #44 (2026-01-03), Anthon van der Neut declared `ruamel.yaml.clib` replaced by `ruamel.yaml.clibz` and refused further wheel-building work on `ruamel.yaml.clib`.\n- Subsequent tickets #55 (2026-06-09, asking about deprecation and `clibz`) and #56 (2026-10-29, requesting Python 3.15 builds) remain open without maintainer response.",
+        "queries": [
+          "github-authenticated list_issues ruamel/yaml.clib (perPage=100)",
+          "github-authenticated search_issues ruamel/yaml.clib query='riscv64 riscv architecture wheel'",
+          "pi-web-access fetch_content https://sourceforge.net/rest/p/ruamel-yaml-clib/tickets/?limit=100",
+          "pi-web-access fetch_content https://sourceforge.net/rest/p/ruamel-yaml-clib/tickets/search?q=riscv",
+          "pi-web-access fetch_content https://sourceforge.net/p/ruamel-yaml-clib/tickets/ (tickets #4, #16, #17, #34, #41, #42, #44, #48, #51, #53, #55, #56)"
+        ],
+        "sources": [
+          {
+            "finding": "GitHub Issues and Discussions are disabled (`has_issues: false`, `has_discussions: false`); `list_issues` and `search_issues` return 0 items.",
+            "url": "https://github.com/ruamel/yaml.clib"
+          },
+          {
+            "finding": "Canonical issue tracker holds 55 total tickets (8 open, 47 closed/resolved/wont-fix). Searching for `riscv` returns 0 tickets, and none of the 55 ticket titles mention RISC-V or riscv64.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/"
+          },
+          {
+            "finding": "Ticket #44 ('Free-threaded Python support') closed as `wont-fix` by Anthon van der Neut on 2026-01-03: 'I am not going to fix this in ruamel.yaml.clib. I replaced this package with ruamel.yaml.clibz and tested that to compile and work with free threading (on 3.13 and 3.14). To install the new package dependency use pip install ruamel.yaml[libyaml]'.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/44/"
+          },
+          {
+            "finding": "Open ticket #55 ('Plans for this project and clibz', 2026-06-09) from a Fedora packager asking whether `ruamel.yaml.clib` is deprecated in favor of `ruamel.yaml.clibz` and what will happen for Python 3.15 wheels; unanswered.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/55/"
+          },
+          {
+            "finding": "Ticket #51 ('Missing Python 3.14 prebuilt distributions', closed 2025-11-16): Anthon notes he switched from AppVeyor to GitHub Actions (`cibuildwheel`) for 0.2.15 wheels, and mentions difficulty getting i686 wheels generated on GitHub.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/51/"
+          },
+          {
+            "finding": "Ticket #4 ('Wheel support for linux aarch64'): shows historical precedent where Anthon closed an external merge request and built aarch64 wheels himself using dockcross/Docker rather than accepting external CI/PR changes directly.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/4/"
+          },
+          {
+            "finding": "Ticket #17 ('move VCS to github or organize mirror'): Anthon declined moving VCS to GitHub and instead pointed packagers to SourceForge tagged release tarballs.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/tickets/17/"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 2 pull requests ever opened on github.com/ruamel/yaml.clib (#6 and #7) including all comments, searched GitHub PRs for architecture/wheel terms, and checked SourceForge Code Merge Requests."
+        },
+        "findings": "Only two pull requests have ever been opened on `github.com/ruamel/yaml.clib` (`#6` and `#7`, both unrelated compiler warning fixes). Neither was merged, and on `#7` the maintainer explicitly rejected GitHub PRs because the GitHub repository is a read-only mirror. No `riscv64` pull requests or SourceForge merge requests exist.",
+        "queries": [
+          "github-authenticated list_pull_requests ruamel/yaml.clib state=all perPage=100",
+          "github-authenticated search_pull_requests ruamel/yaml.clib query='riscv OR riscv64 OR rv64 OR arm64 OR aarch64 OR wheel'",
+          "github-authenticated pull_request_read get_comments ruamel/yaml.clib #6 and #7",
+          "pi-web-access fetch_content https://sourceforge.net/p/ruamel-yaml-clib/code/merge-requests/"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#7` ('Fix unused variable warning in scanner.c') was closed unmerged on 2025-11-17. Maintainer `@AvdN` commented: 'Please read the project description, this is a read-only repository, needed because of the restrictions of appveyor.'",
+            "url": "https://github.com/ruamel/yaml.clib/pull/7"
+          },
+          {
+            "finding": "PR `#6` ('Remove an unused variable from scanner.c') was closed unmerged on 2024-07-15.",
+            "url": "https://github.com/ruamel/yaml.clib/pull/6"
+          },
+          {
+            "finding": "SourceForge Mercurial repository shows no open riscv64 merge requests.",
+            "url": "https://sourceforge.net/p/ruamel-yaml-clib/code/merge-requests/"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the project website at yaml.dev/doc/ruamel.yaml.clib/, related ruamel.yaml installation docs at yaml.dev, and the SourceForge project home page."
+        },
+        "findings": "The project website at `https://yaml.dev/doc/ruamel.yaml.clib/` and the SourceForge project page at `https://sourceforge.net/projects/ruamel-yaml-clib/` provide brief project metadata and links to PyPI, SourceForge Mercurial, and tagged source tarballs, with no mention of RISC-V.",
+        "queries": [
+          "pi-web-access fetch_content https://yaml.dev/doc/ruamel.yaml.clib/",
+          "pi-web-access fetch_content https://sourceforge.net/projects/ruamel-yaml-clib/",
+          "pi-web-access fetch_content https://yaml.dev/doc/ruamel.yaml/install/"
+        ],
+        "sources": [
+          {
+            "finding": "Project web page hosted at `yaml.dev` mirrors `README.md` and links to SourceForge and PyPI; no RISC-V discussion or platform table.",
+            "url": "https://yaml.dev/doc/ruamel.yaml.clib/"
+          },
+          {
+            "finding": "Canonical SourceForge project page owned by `anthon` (registered 2020-01-23), providing Summary, Reviews, Support, Code (Mercurial), and Tickets.",
+            "url": "https://sourceforge.net/projects/ruamel-yaml-clib/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ruamel.yaml.clib` is a C and Cython extension module derived from libyaml that provides the C parser and emitter for `ruamel.yaml`. Its canonical upstream is a Mercurial repository on SourceForge (`https://sourceforge.net/p/ruamel-yaml-clib/`), while `https://github.com/ruamel/yaml.clib` is an explicitly read-only mirror whose description states \"PR etc will be ignored and automatically deleted\", with GitHub Issues disabled and all past GitHub PRs closed unmerged.\n\nPyPI release `0.2.15` (2025-11-16) ships 60 wheels across Linux (`x86_64`, `i686`, `aarch64` manylinux and musllinux), macOS, and Windows for CPython 3.9 to 3.14 plus an sdist, with no `riscv64` wheels. The RISE downstream index (`https://pypi.riseproject.dev/simple/ruamel-yaml-clib/`) already builds and publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`, `cp313`, and `cp314` from `0.2.15` with no code changes required, and all build (`setuptools`, `wheel`) and test (`ruamel.yaml`) dependencies are pure-Python `py3-none-any` wheels on PyPI.\n\nIn addition to the read-only GitHub mirror blocking a GitHub PR workflow, sole maintainer Anthon van der Neut (`@AvdN`) stated on 2026-01-03 in SourceForge ticket #44 that he replaced `ruamel.yaml.clib` with `ruamel.yaml.clibz` and will not produce further wheel updates for `ruamel.yaml.clib` (confirmed by `ruamel.yaml` 0.19.1 switching its `libyaml` extra to `ruamel.yaml.clibz>=0.3.7`). The contribution should therefore be parked.",
+    "tracking_issue_description_digest": "47acb6ac4f7fb2c72fdc2e4e63f57d34ee58d050f63d89bff0d3f2ce5c01a429"
+  },
+  "digests": {
+    "artifact": "sha256:2816baa05f28f444eb16cb510674cf3a9dfcf928cba240a292f3c849cbe06477"
+  },
+  "evidence_id": "plan-ruamel--yaml.clib--454-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking ruamel/yaml.clib (ruamel-yaml-clib 0.2.15): github.com/ruamel/yaml.clib is a read-only mirror that ignores and closes PRs with issues disabled (canonical upstream is SourceForge Mercurial), and sole maintainer Anthon van der Neut stated on 2026-01-03 (SourceForge ticket #44) that he replaced ruamel.yaml.clib with ruamel.yaml.clibz and will not build further wheels for ruamel.yaml.clib. PyPI 0.2.15 has no riscv64 wheels (so close is invalid), while pypi.riseproject.dev already publishes cp312-cp314 riscv64 wheels."
+}

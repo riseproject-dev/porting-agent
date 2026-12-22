@@ -1,0 +1,971 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pyca--cryptography/643",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "./.github/actions/wheel-smoketest"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheel-builder.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-ppc64le-p10"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv (sdist, macOS, Windows)",
+            "ghcr.io/pyca/cryptography-manylinux* container (/opt/python, rustup, static OpenSSL)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "dtolnay/rust-toolchain",
+              "sha": "d915a31d3cb64096b97269d1c7dd6373c82e7d31"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "sha": "b5b5b37504aa4183270bd3d855c52a67f212be35",
+              "version": "v1.3.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "./.github/actions/cache"
+            },
+            {
+              "name": "./.github/actions/fetch-vectors"
+            },
+            {
+              "name": "./.github/actions/upload-coverage"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-ppc64le-p10"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv (linux, macos, windows, linux-downstream)",
+            "ghcr.io/pyca/cryptography-runner-* container (/venv/bin/python, rustup)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+              "version": "v10.4.2"
+            },
+            {
+              "name": "dawidd6/action-download-artifact",
+              "sha": "a92c7ae74cf1df8810783758581e485ac3aaa309",
+              "version": "v28"
+            },
+            {
+              "name": "astral-sh/attest-action",
+              "sha": "feb3cb0c981e24ce823147a4d0027be06c8276d5",
+              "version": "v0.0.8"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/pypi-publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "upgrading ppc64le runner (#16030)",
+          "Test free-threaded Python on Windows arm64 in CI (#16098)",
+          "Build version-specific PyPy 3.12 wheels; drop abi3-py312 wheels (#16088)",
+          "Enforce 100% public type annotation coverage in CI (#16212)",
+          "bump ci requirements that dependabot isn't (#16252)"
+        ],
+        "observations": "All PRs are squash-merged to `main` with GitHub appending `(#N)` to the commit title. Human commits typically use concise imperative sentence-case titles without conventional-commit prefixes (e.g., `upgrading ppc64le runner (#16030)`, `Test free-threaded Python on Windows arm64 in CI (#16098)`), whereas dependabot uses `chore(deps):`. Trailing periods are never used (0/150). `Signed-off-by:` is not required (present only on dependabot commits and opt-in contributors). No CLA is required; dual Apache-2.0/BSD license permission is stated in `docs/development/submitting-patches.rst`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 80,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0~150..f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0 (non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 150 non-merge commits on `main` (`HEAD~150..HEAD`): all 150 are squash-merged PRs ending with `(#N)`; median title length 54, p90 70, max 80; 0 trailing periods; 58/150 have `Signed-off-by:` (mostly dependabot/bot commits, not required for human contributors); non-bot commits do not require a prefix.",
+            "url": "https://github.com/pyca/cryptography/commits/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0"
+          }
+        ],
+        "title_lengths": {
+          "max": 80,
+          "median": 54,
+          "p90": 70
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Short entry point welcoming code, docs, bug reports, and reviews, linking to `docs/development/index.rst` and security reporting.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/CONTRIBUTING.rst"
+          },
+          {
+            "path": "docs/development/submitting-patches.rst",
+            "summary": "Full contributor guide covering branching, small PRs, mailing list discussion for large changes, dual Apache-2.0/BSD licensing, PEP 8 / `ruff` / `nox -e flake`, 100% combined test coverage, Sphinx docs, and changelog entries.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/development/submitting-patches.rst"
+          },
+          {
+            "path": "docs/development/reviewing-patches.rst",
+            "summary": "Review checklist and strict merge policy: no direct pushes to `main`, second-party merge only, 100% coverage required.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/development/reviewing-patches.rst"
+          }
+        ],
+        "instructions": [
+          "Always make a new branch and keep pull requests small and focused.",
+          "Discuss larger changes on the `cryptography-dev@python.org` mailing list before submission.",
+          "Every code file must be dual-licensed under Apache-2.0 and BSD-3-Clause with the standard boilerplate header.",
+          "Run `nox -e local` (or `nox -e flake`, `nox -e tests`, `nox -e rust`, `nox -e docs`) using `uv` as the venv backend.",
+          "All code changes must maintain 100% combined Python and Rust test coverage enforced by CI `all-green`.",
+          "Document user-visible features and significant bug fixes in `CHANGELOG.rst` under the unreleased section.",
+          "Write comments as complete sentences; follow PEP 8 / `ruff` (79-char line length)."
+        ],
+        "searched": [
+          "CONTRIBUTING.rst",
+          "CONTRIBUTING.md",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "AGENTS.md",
+          "docs/contributing*",
+          "docs/development/index.rst",
+          "docs/development/submitting-patches.rst",
+          "docs/development/reviewing-patches.rst",
+          "docs/development/getting-started.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Points contributors to `docs/development/index.rst` and security reporting guidelines.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Documents PR size, mailing list discussion for large changes, Apache-2.0/BSD dual licensing, ruff/flake checks, 100% test coverage, and docs/changelog expectations.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/development/submitting-patches.rst"
+          },
+          {
+            "finding": "Documents strict merge policy: all changes via PR, second-party merge required, 100% coverage enforced, green `main` required.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/development/reviewing-patches.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pyca/.github (organization default repository)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains `ISSUE_TEMPLATE/`, `ISSUE_TEMPLATE.rst`, `actions/`, `bin/`, `dependabot.yml`, `downstream.d/`, `requirements/`, and `workflows/`; no pull request template exists in the repository, and `pyca/.github` returns 404.",
+            "url": "https://github.com/pyca/cryptography/tree/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Integrate new architectures into existing `ci.yml` (`distros`) and `wheel-builder.yml` (`manylinux`) using `pyca/infra` container images on native runners; no standalone scripts, QEMU, or cross-compilation.",
+          "Keep per-PR CI runs under 10 minutes (target ~2-4 minutes end-to-end) within `timeout-minutes: 15`.",
+          "Include only Python/ABI rows that actually exist for the target platform (exclude PyPy and unsupported abi3 floors)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheel-builder.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires new wheel architectures to be tested in `ci.yml` on native runners with `pyca/infra` images, without cross-compilation or added maintenance burden.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/cryptography/pull/16030#pullrequestreview-5955993328",
+                  "https://github.com/pyca/cryptography/pull/16088#pullrequestreview-6122061848"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Requires only justified ABI/Python rows (no wheels for Python versions unavailable on the platform) and native runners that complete CI end-to-end in ~2-4 minutes.",
+                "login": "reaperhulk",
+                "review_urls": [
+                  "https://github.com/pyca/cryptography/pull/15833#issuecomment-6195565059",
+                  "https://github.com/pyca/cryptography/pull/16079#pullrequestreview-6104552020"
+                ],
+                "role": "Core maintainer and PyPI owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires per-PR test jobs to run fast (<10m, ideally ~2-4m, within `timeout-minutes: 15`) inside `pyca/infra` runner images without regressing contributor experience.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/cryptography/pull/16030#pullrequestreview-5955993328",
+                  "https://github.com/pyca/cryptography/pull/16098#pullrequestreview-6140062506"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/installation.rst",
+            "reviewers": [
+              {
+                "expectations": "Supported platforms list in `docs/installation.rst` must accurately reflect the platforms actually tested on every commit in `ci.yml`.",
+                "login": "alex",
+                "review_urls": [
+                  "https://github.com/pyca/cryptography/pull/16030#pullrequestreview-5955993328"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews on #16030, #16079, #16088, #16098, #15833, #15073"
+        ],
+        "sources": [
+          {
+            "finding": "`@alex` approved migrating `ppc64le` runner to `ubuntu-24.04-ppc64le-p10` across `ci.yml` and `wheel-builder.yml`.",
+            "url": "https://github.com/pyca/cryptography/pull/16030"
+          },
+          {
+            "finding": "`@alex` approved `@reaperhulk`'s `wheel-builder.yml` matrix update.",
+            "url": "https://github.com/pyca/cryptography/pull/16088"
+          },
+          {
+            "finding": "`@reaperhulk` reviewed `wheel-builder.yml` and rejected adding an ABI wheel for Python versions that never existed on the target platform.",
+            "url": "https://github.com/pyca/cryptography/pull/15833"
+          },
+          {
+            "finding": "`@alex` rejected standalone s390x wheel scripts and required full integration into existing `ci.yml` and `wheel-builder.yml`.",
+            "url": "https://github.com/pyca/cryptography/pull/15073"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pyca--cryptography/643",
+    "dependency_graph": {
+      "assessment": "`cryptography` 51.0.1 has 625 direct PyPI reverse dependents and only three Python runtime/optional dependencies (`cffi`, `typing-extensions`, optional `bcrypt`), while its native C/Rust build dependencies (`maturin`, `setuptools`, OpenSSL, Cargo crates) are omitted by the PyPI-only graph.\n\nComparison with `./fork/pyproject.toml` and `./fork/Cargo.toml`:\n\n- **Runtime dependencies (match):** `cffi>=2.0.0` (`>=2.1.1` on Python 3.15, non-PyPy), `typing-extensions>=4.13.2` (`python_version < '3.11'`). Transitive runtime dependency `pycparser` (via `cffi`) is pure Python.\n- **Optional dependency (match):** `bcrypt>=3.1.5` (`ssh` extra). `project-graph` also surfaces `bcrypt`'s dev extras (`mypy`, `pytest`) as transitive edges.\n- **Build and test dependencies (omitted from PyPI runtime graph):** `pyproject.toml` `[build-system].requires` adds `maturin>=1.14.1,<2` (has `riscv64` wheel on PyPI) and `setuptools` (pure Python); `Cargo.toml` adds Rust crates (`pyo3 0.30`, `openssl 0.10.80`, `openssl-sys 0.9.116`, `asn1 0.25.0`, `cc`, `base64`, `pem`); `[dependency-groups]` adds `cryptography_vectors`, `pytest`, `pytest-benchmark`, `pytest-cov`, `pytest-xdist`, `pretend`, `certifi`, `nox[uv]`.\n- **PyPI vs RISE index gaps:** Neither `cffi` nor `bcrypt` publishes `riscv64` wheels on public PyPI; both have `riscv64` wheels on `https://pypi.riseproject.dev/simple/`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/cryptography",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?ver ?p ?dep WHERE { ?ver core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/cryptography> . FILTER(CONTAINS(STR(?ver), \"/pkg/pypi/index/any/cryptography/5\")) ?ver ?p ?dep . FILTER(CONTAINS(STR(?p), \"Depend\") || CONTAINS(STR(?p), \"depend\") || CONTAINS(STR(?p), \"Requires\") || CONTAINS(STR(?p), \"requires\")) } LIMIT 100",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?directRevDeps) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cryptography> core:isDirectDependencyOf ?rev . }",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?mid ?leaf WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/cryptography/51.0.1> core:directlyDependsOn ?mid . ?midVer core:isVersionOf ?mid ; core:directlyDependsOn ?leaf . } LIMIT 100"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cffi",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/typing-extensions",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt"
+        ],
+        "direct_reverse_dependencies_count": 625,
+        "latest_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/cryptography/51.0.1",
+        "requires_python": "!=3.9.0,!=3.9.1,>=3.9",
+        "reverse_dependencies_sample": [
+          "acme/5.12.1",
+          "aioquic/1.10.0",
+          "apache-superset/6.1.0",
+          "azure-cli-core/2.94.1",
+          "azure-storage-blob/12.31.1",
+          "certbot/5.12.1",
+          "google-cloud-spanner/3.72.3",
+          "msal/1.40.0",
+          "paramiko/5.1.0",
+          "python-jose/3.5.0"
+        ],
+        "transitive_dependencies": [
+          {
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycparser",
+            "via": "https://packagegraph.github.io/d/pkg/pypi/index/any/cffi"
+          },
+          {
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/mypy",
+            "via": "https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt"
+          },
+          {
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+            "via": "https://packagegraph.github.io/d/pkg/pypi/index/any/bcrypt"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pyca/cryptography` is a hybrid Python, Rust (PyO3), and C (CFFI/OpenSSL) library ranked #1 in Python reverse dependencies (625 direct dependents).",
+      "PyPI 51.0.1 ships no `riscv64` wheels; the RISE index serves downstream `riscv64` wheels up to 50.0.2.",
+      "Decision: `park` -- `pyca/infra` lacks `riscv64` images (`riseproject-dev/porting-agent#630` parked) and `ubuntu-24.04-riscv` fails maintainer speed bars.",
+      "Measured `ubuntu-24.04-riscv` time is 22m26s build + 14m20s test (36m46s total), vs 2m58s on `ppc64le` and `@alex`/`@reaperhulk`'s <10m (~4m) PR bar.",
+      "Unpark when faster RISC-V runners cut end-to-end build+test under 10 minutes and `pyca/infra` publishes `riscv64` manylinux and Ubuntu rolling images."
+    ],
+    "history": [
+      {
+        "decision": "Closed by `@alex` on 2026-06-06 (and locked). `@alex` and `@reaperhulk` stated the requirements for adding `riscv64` wheels (free, ephemeral managed GitHub runners, >=3 concurrent jobs, <10 min PR test jobs, >=99% availability) and closed the request because current RISC-V builders are too slow (citing 8h+ infra dependency builds in `pyca/infra#754`). Invited reopening if/when high-performing RISC-V runners become available.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4045972271",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4048440395",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4362033929",
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/cryptography/issues/14460"
+      },
+      {
+        "decision": "Open prerequisite PR proposing `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` on `ubuntu-24.04-riscv`. `@alex` rejected a ~10m build-only time for `cryptography` and rejected cross-compilation; `@reaperhulk` stated ~2-4m end-to-end is required for `cryptography`. RISE runners were enabled on the `pyca` org for `bcrypt` on 2026-04-10, but the PR failed on missing `ghcr.io/pyca/static-nodejs-riscv64`. On 2026-12-18, `@alex` stated official RISC-V support in `cryptography` is very unlikely at current performance.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/749#issuecomment-4151196327",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154146158",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154770545",
+          "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+        ],
+        "reviewers": [
+          "alex",
+          "reaperhulk"
+        ],
+        "url": "https://github.com/pyca/infra/pull/749"
+      },
+      {
+        "decision": "Open prerequisite PR attempting to build `static-nodejs-riscv64` from source in Alpine on `ubuntu-24.04-riscv`. The CI job was cancelled after 8 hours without finishing (compared to 1h40m on arm64, 1h48m on x86_64, 2h42m on ppc64le; local SpacemiT K1 took 13h10m). `@alex` noted this performance issue is representative of their concerns.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pyca/infra/pull/749#issuecomment-4374952715"
+        ],
+        "reviewers": [
+          "alex"
+        ],
+        "url": "https://github.com/pyca/infra/pull/754"
+      },
+      {
+        "decision": "Closed after no reporter follow-up; user hit OOM compiling `cryptography` 40.0.1 from source in an Ubuntu 22.04 `riscv64` container.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/pyca/cryptography/issues/8640"
+        ],
+        "reviewers": [
+          "alex"
+        ],
+        "url": "https://github.com/pyca/cryptography/issues/8640"
+      },
+      {
+        "decision": "Closed and locked by `@alex` in 2021; Gentoo packaging issue noting Rust requirement affected non-Tier-1 architectures (including `riscv64` at that time). Maintainers reaffirmed the Rust requirement.",
+        "outcome": "rejected",
+        "review_urls": [
+          "https://github.com/pyca/cryptography/issues/5771"
+        ],
+        "reviewers": [
+          "alex"
+        ],
+        "url": "https://github.com/pyca/cryptography/issues/5771"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Alex Gaynor (`@alex`)",
+        "role": "Core maintainer and primary reviewer/merger for `pyca/cryptography` and `pyca/infra`; sets architecture CI performance and maintenance-burden policies.",
+        "sources": [
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4640210659",
+          "https://github.com/pyca/infra/pull/749#issuecomment-7854340443",
+          "https://github.com/pyca/cryptography/pull/16030#pullrequestreview-5955993328"
+        ]
+      },
+      {
+        "name": "Paul Kehrer (`@reaperhulk`)",
+        "role": "Core maintainer, PyPI owner, and release manager for `pyca/cryptography` and `pyca/infra`; owns wheel-builder matrix and CI runner performance standards.",
+        "sources": [
+          "https://github.com/pyca/cryptography/issues/14460#issuecomment-4048440395",
+          "https://github.com/pyca/infra/pull/749#issuecomment-4154770545",
+          "https://pypi.org/pypi/cryptography/51.0.1/json"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`pyca/cryptography` uses `maturin` (`pyproject.toml`, `[build-system] build-backend = \"maturin\"`) to compile its Rust workspace (`src/rust/Cargo.toml`, MSRV 1.85.0, PyO3 0.30 with `abi3` and `abi3t`) and CFFI bindings (`src/_cffi_src/`) linked against OpenSSL 3.0+/4.x, LibreSSL, BoringSSL, or AWS-LC.\n\n- **Local and CI tests:** Orchestrated via `nox` (`noxfile.py`, `default_venv_backend = \"uv\"`): `nox -e tests`, `nox -e rust`, `nox -e flake`, `nox -e docs`, `nox -e local`. Every PR runs `.github/workflows/ci.yml` (`linux`, `distros`, `alpine`, `macos`, `windows`, `linux-downstream`, and `all-green` enforcing 100% combined Python+Rust coverage) with `timeout-minutes: 15`.\n- **Wheel builds:** `.github/workflows/wheel-builder.yml` runs on tag pushes (`*.*`, `*.*.*`), `workflow_dispatch`, and PRs touching wheel-builder paths. Linux wheels build inside `ghcr.io/pyca/cryptography-manylinux*` containers on native per-architecture runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `ubuntu-24.04-ppc64le-p10`), linking static OpenSSL from `/opt/pyca/cryptography/openssl`, repairing with `auditwheel`, checking `GNU_STACK`, and running `./.github/actions/wheel-smoketest`.\n- **Publishing:** `.github/workflows/pypi-publish.yml` triggers via `workflow_run` on successful `Wheel Builder` tag runs (guarded by `github.repository_owner == 'pyca'`), downloads all `cryptography*` artifacts, attests via `astral-sh/attest-action`, and publishes to PyPI with `uv publish --trusted-publishing=always`.",
+      "build_systems": [
+        "maturin",
+        "cargo",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "Rust",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 51.0.1 (uploaded 2026-12-04, inspected via https://pypi.org/pypi/cryptography/51.0.1/json) publishes 60+ wheels for x86_64, aarch64, armv7l, ppc64le (manylinux/musllinux), macos arm64, win_amd64, and win_arm64, plus sdist; zero riscv64 wheels.",
+          "kind": "pypi",
+          "name": "cryptography",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/cryptography/"
+        },
+        {
+          "evidence": "Downstream riscv64 wheels built by riseproject-dev/python-wheels (.github/workflows/build-cryptography.yml) are published from 39.0.2 through 50.0.2 (manylinux_2_38/2_39_riscv64 and musllinux_1_2_riscv64); 51.0.1 is not yet published there.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (cryptography)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/cryptography/"
+        },
+        {
+          "evidence": "conda-forge lists linux-riscv64 among supported platforms for cryptography as of Dec 2026.",
+          "kind": "distribution_package",
+          "name": "conda-forge (cryptography)",
+          "riscv64": "published",
+          "url": "https://anaconda.org/conda-forge/cryptography"
+        },
+        {
+          "evidence": "Pure-Python test-vector package built from vectors/ (py3-none-any wheel) published alongside cryptography.",
+          "kind": "pypi",
+          "name": "cryptography-vectors",
+          "riscv64": "not_applicable",
+          "url": "https://pypi.org/project/cryptography-vectors/"
+        }
+      ],
+      "riscv64_toolchain": "Rust target `riscv64gc-unknown-linux-gnu` is Tier 2 with host tools and supports `pyca/cryptography`'s MSRV 1.85.0 and PyO3 0.30. OpenSSL 3.x/4.x and `cryptography`'s Rust/C code compile and pass the full test suite natively on `linux/riscv64` (verified by `riseproject-dev/python-wheels` runs on `ubuntu-24.04-riscv` using `quay.io/pypa/manylinux_2_39_riscv64`, Rocky Linux 10 / glibc 2.39, CPython 3.11-3.15t).\n\nDependency audit on `linux/riscv64`:\n\n- `maturin>=1.14.1,<2`: public PyPI publishes `py3-none-manylinux_2_31_riscv64` wheels.\n- `setuptools`, `typing-extensions`, `pycparser`, `cryptography-vectors`: pure-Python (`py3-none-any`) on public PyPI.\n- `cffi>=2.0.0` (and `>=2.1.1` on Python 3.15): **no `riscv64` wheel on public PyPI** (verified against `https://pypi.org/pypi/cffi/json` and `cffi/2.0.0/json`). `https://pypi.riseproject.dev/simple/cffi/` provides `cffi-2.1.1` `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp312`-`cp314t`. Note that `pyca/cryptography` uses `--require-hashes` with `.github/requirements/build-requirements.txt`, so any future upstream CI integration would either need `cffi` riscv64 wheels on public PyPI or building `cffi` from sdist (fast C extension with `libffi-devel` already in the container).\n- `bcrypt>=3.1.5` (optional `ssh` extra): **no `riscv64` wheel on public PyPI** (verified against `https://pypi.org/pypi/bcrypt/json`); `https://pypi.riseproject.dev/simple/bcrypt/` has `bcrypt-5.0.0-cp314-cp314t` `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep `pyca/cryptography` parked until faster RISC-V CI hardware (RVA23-class) is deployed on RISE runners and verified to run `cryptography` build+test in under 10 minutes (target ~4 minutes).",
+        "Unblock and land `pyca/infra` `riscv64` images (`riseproject-dev/porting-agent#630` / `pyca/infra#749`) before re-evaluating `pyca/cryptography`.",
+        "Continue publishing `cryptography` 51.0.x `riscv64` wheels downstream via `riseproject-dev/python-wheels` to `https://pypi.riseproject.dev/simple/cryptography/` in the interim."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheel-builder.yml` builds all Linux wheels in the `manylinux` matrix job using `ghcr.io/pyca/cryptography-manylinux*` images on native per-architecture runners. When unparked, `manylinux_2_39_riscv64` would be added here mirroring `ppc64le` (and excluding PyPy). No changes are needed in `pyproject.toml` or `Cargo.toml` for the build backend.",
+          "paths": [
+            ".github/workflows/wheel-builder.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/ci.yml` runs per-architecture Linux distro tests in the `distros` job (`ubuntu-rolling:aarch64`, `ubuntu-rolling:armv7l`, `ubuntu-rolling:ppc64le`). When unparked, `ubuntu-rolling:riscv64` would be added here mirroring `ppc64le`. `./.github/actions/wheel-smoketest` is architecture-agnostic.",
+          "paths": [
+            ".github/workflows/ci.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/pypi-publish.yml` automatically downloads all artifacts named `cryptography*` from the triggering `Wheel Builder` run, attests them, and publishes them to PyPI via `uv publish`; no release workflow changes are needed when adding a new `MANYLINUX` matrix row.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `Cargo.toml`, and `.github/requirements/build-requirements.in` are architecture-independent. Note that `.github/requirements/build-requirements.txt` pins hashes for `cffi`, which currently has no `riscv64` wheel on public PyPI (only sdist, whose hash is already present).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installation.rst` lists tested Linux architectures (`ARM64, ARMv7l, and ppc64le Ubuntu rolling`) and would add `riscv64` alongside `ppc64le` once upstream CI and wheels are added.",
+          "paths": [
+            "docs/installation.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Searched `src/` for `target_arch`, `ppc64`, `aarch64`, `armv7`, and `riscv` (zero matches). `cryptography` delegates architecture-specific assembly to OpenSSL/LibreSSL/BoringSSL/AWS-LC and builds/passes cleanly on `linux/riscv64` with no source patches (verified by `riseproject-dev/python-wheels`).",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `pyca/cryptography` is required because both a hard upstream infrastructure prerequisite and the maintainers' explicit CI performance gate are unmet today.\n\n### 1. Evaluation of RISE `ubuntu-24.04-riscv` runners against `#14460` criteria\n\nIn `#14460` and `pyca/infra#749`, `@alex` and `@reaperhulk` set concrete criteria for adding a new architecture. Checking each against verified `riseproject-dev/riscv-runner` docs and live GitHub Actions runs:\n\n- **Free, operated by someone else as a GitHub integration:** **Met.** RISE RISC-V Runners (`rise-risc-v-runners` GitHub App) is free for OSS, managed by RISE, and was already enabled on the `pyca` organization on 2026-04-10 (`pyca/infra#749`).\n- **Ephemeral & isolated:** **Met.** Each job runs in a fresh Kubernetes pod with exclusive physical node access (`riseproject.com/runner: 1` device plugin) and is deleted on completion (`riseproject-dev/riscv-runner` FAQ & Kubernetes docs).\n- **Concurrency (>=3 concurrent jobs):** **Met.** Per-entity default cap is `DefaultMaxWorkers = 20` across all pools (`riseproject-dev/riscv-runner` scheduler docs), exceeding the 3-job minimum (subject to physical cluster capacity).\n- **High availability (>=99% / 2 9s):** **Unverified SLA.** Managed Kubernetes cluster on Scaleway with automatic pod reconciliation, but no published uptime SLA.\n- **Performance (<10 min tests on every PR in `#14460`; ~2-4 min end-to-end in `pyca/infra#749`; `ci.yml` `timeout-minutes: 15`):** **NOT MET.** Measured on `ubuntu-24.04-riscv` in `riseproject-dev/python-wheels` run `50959068043` (2026-12-22): `Build cryptography 45.0.4 cp311-abi3-manylinux_riscv64` took **22m26s** (1346s) and `Test cryptography 45.0.4 cp311-abi3-manylinux_riscv64` took **14m20s** (860s) -- **36m46s combined**, with the test step alone exceeding 10 minutes. By contrast, `pyca/cryptography` `ci.yml` run `51070320002` (2026-12-22) completes `ubuntu-rolling:ppc64le` (`ubuntu-24.04-ppc64le-p10`) in **2m58s** (178s), `ubuntu-rolling:aarch64` (`ubuntu-24.04-arm`) in **1m31s** (91s), and `ubuntu-rolling:armv7l` in **2m31s** (151s); `wheel-builder.yml` run `49546783357` builds `cp311-cp311` for `manylinux_2_34_ppc64le` in **1m53s-2m18s** (113s-138s). On 2026-12-18 (`pyca/infra#749`), `@alex` reiterated: \"Given present performance, I think it's very unlikely for us to officially add support for RISC-V in cryptography.\"\n\n### 2. Missing `pyca/infra` builder images\n\nBoth `.github/workflows/wheel-builder.yml` (native per-architecture runner topology, following `ppc64le` with `manylinux_2_39_riscv64`) and `.github/workflows/ci.yml` (`distros` job, following `ubuntu-rolling:ppc64le`) run inside `ghcr.io/pyca/cryptography-manylinux*` and `ghcr.io/pyca/cryptography-runner-ubuntu-rolling:*` images published by `pyca/infra`. Neither `riscv64` image exists on GHCR: `pyca/infra#749` is blocked on `static-nodejs-riscv64` (`pyca/infra#754` timed out at 8h), and `riseproject-dev/porting-agent#630` (`pyca/infra`) was parked on 2026-12-21.\n\n### 3. Rejected alternatives and dependency/fork notes\n\n- **No QEMU or cross-compilation:** Rejected by `@reaperhulk` (mailing list 2022-03-18) and `@alex` (`pyca/infra#749#issuecomment-4154146158`).\n- **No untested wheels or standalone scripts:** Rejected in `#15073` and `docs/faq.rst`.\n- **Fork guards:** `ci.yml` and `wheel-builder.yml` have no fork guards; `pypi-publish.yml` is guarded by `github.repository_owner == 'pyca'`.\n- **Dependencies:** `maturin` has `riscv64` wheels on public PyPI, while `cffi` (`>=2.0.0`, `>=2.1.1` on 3.15) and optional `bcrypt` do not (both are on `https://pypi.riseproject.dev/simple/`; `pyca/cryptography` uses `--require-hashes` with `.github/requirements/build-requirements.txt`, so `cffi` would either need public PyPI `riscv64` wheels or source builds inside the container).\n\n### 4. Unparking criteria\n\nUnpark and refresh this plan once: (1) higher-performance RISC-V CI runners (e.g., RVA23 hardware) bring end-to-end `cryptography` build+test time under 10 minutes (ideally ~4 minutes); and (2) `pyca/infra` publishes `ghcr.io/pyca/cryptography-manylinux_2_39:riscv64` and `ghcr.io/pyca/cryptography-runner-ubuntu-rolling:riscv64`. Meanwhile, downstream `riseproject-dev/python-wheels` should continue publishing `riscv64` wheels (including 51.0.x) to the RISE index.",
+      "required_changes": [
+        "First land `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64` in `pyca/infra` (`riseproject-dev/porting-agent#630` / `pyca/infra#749`).",
+        "Once faster RISC-V runners meet the <10m PR budget, add `ubuntu-rolling:riscv64` on `ubuntu-24.04-riscv` (or newer RVA23 label) to `.github/workflows/ci.yml` (`distros` matrix, mirroring `ppc64le`).",
+        "Add `manylinux_2_39_riscv64` on `ubuntu-24.04-riscv` (excluding `pp312-pypy312_pp80` and `abi3-py39` if Python 3.9/3.10 are absent in `manylinux_2_39`) to `.github/workflows/wheel-builder.yml` (`manylinux` matrix, mirroring `ppc64le`).",
+        "Add `riscv64` alongside `ppc64le` in `docs/installation.rst` (`Supported platforms`)."
+      ],
+      "why": [
+        "Required `pyca/infra` `riscv64` Docker images (`cryptography-manylinux_2_39:riscv64`, `cryptography-runner-ubuntu-rolling:riscv64`) do not exist and `riseproject-dev/porting-agent#630` is parked.",
+        "Current `ubuntu-24.04-riscv` runners fail `@alex`/`@reaperhulk`'s CI speed bar: 22m26s build + 14m20s test (36m46s) vs <10m PR limit (~4m target; `ppc64le` takes 2m58s).",
+        "Maintainers explicitly rejected cross-compilation, QEMU, and untested wheels, and `@alex` stated on 2026-12-18 that official RISC-V support is unlikely at current hardware speed."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched public blog posts and announcements referencing pyca/cryptography architectures/Rust and RISE RISC-V Runners."
+        },
+        "findings": "No PyCA blog announces `riscv64` support; RISE blog posts document the architecture and operational model of `ubuntu-24.04-riscv` runners.",
+        "queries": [
+          "pi-web-access web_search '\"pyca/cryptography\" riscv OR riscv64 blog OR announcement'",
+          "pi-web-access web_search 'riseproject.dev/2026' riscv runners"
+        ],
+        "sources": [
+          {
+            "finding": "RISE announcement describing free, ephemeral JIT GitHub Actions runners on dedicated RISC-V Kubernetes nodes with Docker-in-Docker.",
+            "url": "https://riseproject.dev/2026/03/24/announcing-the-rise-risc-v-runners-free-native-risc-v-ci-on-github/"
+          },
+          {
+            "finding": "RISE operational update describing separation of `ghfe` webhook handler and `scheduler` over PostgreSQL and unified runner container image.",
+            "url": "https://riseproject.dev/2026/05/12/rise-risc-v-runners-six-weeks-in/"
+          },
+          {
+            "finding": "Community post analyzing `pyca/cryptography`'s Rust transition and platform support tiers.",
+            "url": "https://blog.yossarian.net/2021/02/28/Weird-architectures-werent-supported-to-begin-with"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full inspection of all 12 workflows and 9 local actions in ./fork/.github/, git history of architecture changes, and measured job durations from live GitHub Actions runs on both pyca/cryptography and riseproject-dev/python-wheels."
+        },
+        "findings": "Both `ci.yml` (`distros` job) and `wheel-builder.yml` (`manylinux` job) use a native per-architecture runner topology with `ghcr.io/pyca/*` containers. Neither `ci.yml` nor `wheel-builder.yml` has fork guards; `pypi-publish.yml` and bot workflows are guarded with `if: github.repository_owner == 'pyca'`. Measured timings show `ubuntu-24.04-riscv` is 7x-12x slower than `ubuntu-24.04-ppc64le-p10` and `ubuntu-24.04-arm`: 22m26s build + 14m20s test (36m46s combined) vs 2m58s end-to-end on `ppc64le` in `ci.yml`.",
+        "queries": [
+          "Inspected ./fork/.github/workflows/wheel-builder.yml, ci.yml, pypi-publish.yml, and .github/actions/*",
+          "git log --oneline on .github/workflows/wheel-builder.yml and ci.yml; grep for github.repository fork guards",
+          "github-authenticated actions_list(list_workflow_runs, list_workflow_jobs) on pyca/cryptography ci.yml (run 51070320002) and wheel-builder.yml (run 49546783357)",
+          "github-authenticated actions_list(list_workflow_runs, list_workflow_jobs) on riseproject-dev/python-wheels build-cryptography.yml (run 50959068043)"
+        ],
+        "sources": [
+          {
+            "finding": "Recent `main` CI run (2026-12-22, 67 jobs, `timeout-minutes: 15`): `ubuntu-rolling:aarch64` finished in 91s (1m31s), `ubuntu-rolling` x86_64 in 93s (1m33s), `ubuntu-rolling:armv7l` in 151s (2m31s), `ubuntu-rolling:ppc64le` on `ubuntu-24.04-ppc64le-p10` in 178s (2m58s), `alpine:aarch64` in 148s (2m28s).",
+            "url": "https://github.com/pyca/cryptography/actions/runs/51070320002"
+          },
+          {
+            "finding": "Recent `Wheel Builder` run (2026-12-16, 62 jobs): `cp311-cp311` for `manylinux_2_34_ppc64le` took 113s-138s (1m53s-2m18s), `manylinux_2_28_ppc64le` took 122s-170s, and `manylinux_2_34_aarch64` took 89s.",
+            "url": "https://github.com/pyca/cryptography/actions/runs/49546783357"
+          },
+          {
+            "finding": "Recent `Build cryptography wheels (riscv64)` run on `ubuntu-24.04-riscv` (2026-12-22): `Build cryptography 45.0.4 cp311-abi3-manylinux_riscv64` took 1346s (22m26s), `Test cryptography 45.0.4 cp311-abi3-manylinux_riscv64` took 860s (14m20s), `Build ... musllinux_riscv64` took 3656s (60m56s), and `Test ... musllinux_riscv64` took 813s (13m33s).",
+            "url": "https://github.com/riseproject-dev/python-wheels/actions/runs/50959068043"
+          },
+          {
+            "finding": "Native per-architecture runner topology: `ubuntu-latest` (x86_64), `ubuntu-24.04-arm` (aarch64, armv7l), `ubuntu-24.04-ppc64le-p10` (ppc64le). Mounts `/staticnodehost/24:/__e/node24:ro,rshared` and runs `cp -R /staticnode/* /staticnodecontainer/` inside `ghcr.io/pyca/cryptography-manylinux*`.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/.github/workflows/wheel-builder.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contribution, governance, FAQ, installation, release, and developer documentation files in ./fork/."
+        },
+        "findings": "Official documentation explicitly codifies the architecture admission policy in `docs/faq.rst` (per-commit CI testing, adequate capacity, no regression to contributor experience) and enumerates supported CI platforms in `docs/installation.rst` (where `ppc64le` Ubuntu rolling is listed and `riscv64` would be added once supported). `docs/doing-a-release.rst` and `release.py` confirm releases are triggered by pushing signed git tags, which run `wheel-builder.yml` and then `pypi-publish.yml`.",
+        "highlights": [
+          "`docs/faq.rst` requires per-commit CI testing on fast, reliable, high-capacity runners before shipping wheels for any non-x86/non-ARM64 architecture.",
+          "`docs/installation.rst` lists `ARM64, ARMv7l, and ppc64le Ubuntu rolling` as tested platforms and documents Rust MSRV 1.85.0.",
+          "`docs/development/submitting-patches.rst` requires 100% combined test coverage, small focused PRs, and dual Apache-2.0/BSD licensing."
+        ],
+        "queries": [
+          "Read ./fork/CONTRIBUTING.rst, ./fork/AGENTS.md, ./fork/docs/faq.rst, ./fork/docs/installation.rst, ./fork/docs/community.rst, ./fork/docs/doing-a-release.rst, ./fork/docs/development/submitting-patches.rst, ./fork/docs/development/reviewing-patches.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Section 'Will you upload wheels for my non-x86 non-ARM64 CPU architecture?' states that PyCA requires per-commit CI testing on a provider with workflow integration, sufficient capacity, and performance that does not regress contributor experience.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/faq.rst"
+          },
+          {
+            "finding": "Lists officially tested platforms including 'ARM64, ARMv7l, and `ppc64le` Ubuntu rolling'; states Rust MSRV 1.85.0 and documents building from source on Linux.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/installation.rst"
+          },
+          {
+            "finding": "Requires small PRs, Apache-2.0/BSD dual license header on code files, 100% combined test coverage, `ruff`/`nox -e flake`, and changelog entries for user-visible changes.",
+            "url": "https://github.com/pyca/cryptography/blob/f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0/docs/development/submitting-patches.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in riseproject-dev/sw-ecosystem/project-reports and inspected the cryptography entry in riseproject-dev/sw-ecosystem/projects.yml."
+        },
+        "findings": "`riseproject-dev/sw-ecosystem` lists `cryptography` in `projects.yml` without a `report:` path, and `project-reports/` contains no report for `pyca/cryptography`.",
+        "justification": "Verified both `riseproject-dev/sw-ecosystem/projects.yml` (which has a `cryptography` entry with no `report:` field) and the complete 584-file listing of `project-reports/` (no matching report exists).",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `- name: cryptography` (`repo: https://github.com/pyca/cryptography`, `home: https://cryptography.io/`) with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing of 584 reports contains no `cryptography.md` (only unrelated `fscrypt.md`, `golang-org-x-crypto.md`, `libgcrypt.md`, `linux-crypto.md`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched mail.python.org archives for cryptography-dev@python.org (the official mailing list linked from docs/community.rst) across architecture, wheel, QEMU, and release threads."
+        },
+        "findings": "The `cryptography-dev@python.org` mailing list archives show consistent, multi-year policy from Alex Gaynor and Paul Kehrer: no wheels without per-commit CI testing, no QEMU in CI due to the <10-minute cycle-time goal, and no `riscv64` mailing list threads.",
+        "queries": [
+          "pi-web-access web_search site:mail.python.org 'cryptography-dev' riscv OR riscv64 OR wheels architecture"
+        ],
+        "sources": [
+          {
+            "finding": "Alex Gaynor (2021-01-12): 'The primary constraint on our ability to add new wheel platforms is our ability to have reliable, performant, CI for them. We will not distribute wheels for any platform we can't test against.'",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/message/7GQ2UF6ISZFJECCBCRGGLC2ONXTUHD6U/"
+          },
+          {
+            "finding": "Paul Kehrer (2022-03-18): 'Compilation/testing under qemu is, unfortunately, too slow to be practical within our CI (which we've spent years getting to under 10 minutes cycle time).'",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/message/RNFYRI53CZZUL6JZAC5EFYU3IY6YQI6N/"
+          },
+          {
+            "finding": "Paul Kehrer (2026-09-30): Release announcement for cryptography 50.0.2 confirming active use of the mailing list for release announcements.",
+            "url": "https://mail.python.org/archives/list/cryptography-dev@python.org/message/ZANNEWB5W4USKJ6PPCUDOP7IBCE2UA5L/"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer reviews and comments across recent wheel-builder, CI, and architecture PRs and issues in pyca/cryptography and pyca/infra."
+        },
+        "findings": "`@alex` and `@reaperhulk` are the primary reviewers and decision makers for `pyca/cryptography` and `pyca/infra`. Their reviews are concise, direct, and consistent: every architecture must integrate cleanly into existing `ci.yml` and `wheel-builder.yml` using `pyca/infra` images on native runners, avoid cross-compilation or QEMU workarounds, avoid unnecessary ABI rows (e.g., no `abi3-py39` where Python/manylinux starts later), and keep end-to-end PR CI around 2-4 minutes (strictly under 10 minutes).",
+        "highlights": [
+          "`@alex` stated on 2026-12-18 (`pyca/infra#749`) that official RISC-V support in `cryptography` is very unlikely at current hardware speed.",
+          "`@reaperhulk` set the end-to-end CI bar at ~4 minutes worst case (`pyca/infra#749`, matching 1.5m-3m observed for x86_64/arm64/ppc64le) and `@alex` rejected cross-compilation.",
+          "New platforms must integrate into existing `ci.yml` and `wheel-builder.yml` with `pyca/infra` images (`#15073`); standalone wheel scripts or untested wheels are rejected."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on pyca/cryptography #15073, #16030, #16079, #16088, #15833, #16098",
+          "github-authenticated issue_read(get_comments) on pyca/cryptography#14460 and pyca/infra#749"
+        ],
+        "sources": [
+          {
+            "finding": "`@alex` (2026-12-18): 'Given present performance, I think it's very unlikely for us to officially add support for RISC-V in cryptography.'",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-7854340443"
+          },
+          {
+            "finding": "`@reaperhulk` (2026-03-30): 'our runners typically take 2-4 min (that's total runtime, including setup, build, and test)... So, the performance requirement is that it must be approximately 4 minutes end to end at worst from a performance perspective.'",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4154770545"
+          },
+          {
+            "finding": "`@alex` (2026-03-30): 'We really do not want cross-compilation, it introduces additional mainenance burden, failure modes, and generally makes other platforms more difficult for us to manage.'",
+            "url": "https://github.com/pyca/infra/pull/749#issuecomment-4154146158"
+          },
+          {
+            "finding": "`@alex` (2026-06-20): 'Before we'll consider adding any additional wheel platform, our minimum requirements are: We must run tests for this; This must be integrated into our existing testing and wheel building infra -- without adding maintenance burden; It must meet our bars for performance and reliability.'",
+            "url": "https://github.com/pyca/cryptography/pull/15073#issuecomment-4757580094"
+          },
+          {
+            "finding": "`@reaperhulk` (2026-10-15) scrutinized adding an unnecessary `abi3-py39` wheel on `win_arm64` because Python did not ship Windows ARM64 until 3.11; PR was closed.",
+            "url": "https://github.com/pyca/cryptography/pull/15833#issuecomment-6195565059"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI 51.0.1 release artifacts, RISE simple index, pyca/cryptography git tags and GitHub Releases (none used), pyca/infra container repository, and riseproject-dev/python-wheels downstream recipe."
+        },
+        "findings": "Official releases are published to PyPI via `.github/workflows/wheel-builder.yml` and `.github/workflows/pypi-publish.yml` on signed git tags (no GitHub Releases are created). PyPI 51.0.1 has no `riscv64` wheels. Builder images come from the separate `pyca/infra` repository, which has no `riscv64` images yet. Downstream `riseproject-dev/python-wheels` publishes `riscv64` wheels up to 50.0.2 to the RISE index.",
+        "queries": [
+          "pi-web-access fetch_content on https://pypi.org/pypi/cryptography/51.0.1/json and https://pypi.riseproject.dev/simple/cryptography/",
+          "pi-web-access fetch_content on https://pypi.org/pypi/cffi/json, https://pypi.org/pypi/maturin/json, https://pypi.org/pypi/bcrypt/json, and https://pypi.riseproject.dev/simple/{cffi,bcrypt,maturin}/",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-cryptography.yml and patches/cryptography",
+          "github-authenticated get_latest_release and list_tags on pyca/cryptography"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is 51.0.1 (2026-12-04); publishes 60+ wheels for x86_64, aarch64, armv7l, ppc64le, macos arm64, win64, win_arm64, and sdist; zero riscv64 wheels.",
+            "url": "https://pypi.org/pypi/cryptography/51.0.1/json"
+          },
+          {
+            "finding": "Publishes downstream `riscv64` wheels (`manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) from 39.0.2 up to 50.0.2.",
+            "url": "https://pypi.riseproject.dev/simple/cryptography/"
+          },
+          {
+            "finding": "Downstream recipe builds `riscv64` wheels with `podman run` inside `quay.io/pypa/manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` using dynamic system OpenSSL because `ghcr.io/pyca/cryptography-manylinux*` images do not exist for `riscv64` and upstream PyPA images lack Node for GHA container jobs.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptography.yml"
+          },
+          {
+            "finding": "Separate infrastructure repository that builds and publishes `ghcr.io/pyca/cryptography-manylinux*` and `ghcr.io/pyca/cryptography-runner-*` images; currently lacks `riscv64` images.",
+            "url": "https://github.com/pyca/infra"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue #643 description, all comments (0), history.json (4 conversation items, 0 prior plans/attempts), plus referenced dependency issue riseproject-dev/porting-agent#630 and all 8 of its comments."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#643` has no follow-up comments and no prior plans or attempts in `history.json`. Owner `@luhenry` explicitly highlighted three facts to verify: (1) whether RISE `ubuntu-24.04-riscv` runners meet each criterion from `#14460` with numbers; (2) the native per-architecture runner topology in `.github/workflows/wheel-builder.yml` following `ppc64le` (`manylinux_2_39`); and (3) the hard dependency on `pyca/infra` images whose own porting issue `riseproject-dev/porting-agent#630` was parked on 2026-12-21.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#643",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#643",
+          "github-authenticated issue_read(get, get_comments) on riseproject-dev/porting-agent#630 (referenced pyca/infra dependency)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority: true) requests evaluating `pyca/cryptography` (rank 1, 51.0.1), checking whether RISE `ubuntu-24.04-riscv` runners meet each criterion set in `#14460` with numbers, noting native per-architecture topology following `ppc64le` (`manylinux_2_39`), and noting that `pyca/infra` images (`riseproject-dev/porting-agent#630`, parked) are needed first.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/643"
+          },
+          {
+            "finding": "The `pyca/infra` porting task to add `cryptography-manylinux_2_39:riscv64` and `cryptography-runner-ubuntu-rolling:riscv64` was parked by `@luhenry` on 2026-12-21 with reason 'the changed workflow cannot run safely on the fork'.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/630"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full thread of #14460 (11 comments) plus earlier riscv64-related issues #8640 and #5771; note GitHub semantic issue search endpoint returned 403 rate-limit, so discovery was supplemented via web search and verified via authenticated issue_read."
+        },
+        "findings": "Upstream issue `#14460` is the definitive record of `pyca/cryptography`'s position on `riscv64` wheels. Maintainers `@alex` and `@reaperhulk` are open to `riscv64` in principle once hardware performance catches up, but closed `#14460` because current RISC-V CI builders fail their performance requirements (both for `pyca/infra` image dependencies and for per-PR test jobs). Earlier issues `#8640` (OOM building from source) and `#5771` (Rust platform support) are historical.",
+        "queries": [
+          "github-authenticated issue_read(get, get_comments) on pyca/cryptography#14460",
+          "github-authenticated issue_read(get) on pyca/cryptography#8640 and #5771",
+          "pi-web-access web_search for pyca/cryptography riscv / riscv64 issues cross-checked via github-authenticated issue_read"
+        ],
+        "sources": [
+          {
+            "finding": "Closed by `@alex` on 2026-06-06 (locked). `@alex` and `@reaperhulk` stated exact criteria for a new architecture: free, ephemeral runners operated by someone else as a GitHub integration (like IBM's `actionspz` for `ppc64le`), >=3 concurrent jobs, <10 min test jobs on every PR, >=99% availability. `@reaperhulk` noted awareness of RISE runners (`pyca/infra#754`) and stated hardware performance does not meet requirements. `@alex` closed with: reopen 'if/when high performing RISCV is available'.",
+            "url": "https://github.com/pyca/cryptography/issues/14460"
+          },
+          {
+            "finding": "User report of OOM during from-source build of cryptography 40.0.1 on Ubuntu 22.04 riscv64 container; closed after no follow-up.",
+            "url": "https://github.com/pyca/cryptography/issues/8640"
+          },
+          {
+            "finding": "2021 discussion on Rust dependency affecting non-Tier-1 architectures (including riscv64 at the time); closed by `@alex`, reaffirming Rust requirement.",
+            "url": "https://github.com/pyca/cryptography/issues/5771"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in pyca/cryptography for riscv, ppc64le, loong64, s390x, and arm64 wheel/CI changes, and read full threads of pyca/infra#749 and #754."
+        },
+        "findings": "No PR has ever been opened in `pyca/cryptography` for `riscv64` (search for `riscv` returned only dependabot `uv` bumps whose release notes mentioned riscv). Architecture PRs (`#15073`, `#16030`, `#16088`, `#16262`) confirm that `pyca/cryptography` strictly integrates new Linux architectures into existing `ci.yml` (`distros` job) and `wheel-builder.yml` (`manylinux` job) using `pyca/infra` containers on native runners. The upstream prerequisite PRs `pyca/infra#749` and `pyca/infra#754` remain open and blocked.",
+        "queries": [
+          "github-authenticated search_pull_requests(pyca/cryptography, query='riscv')",
+          "github-authenticated search_pull_requests(pyca/cryptography, query='ppc64le')",
+          "github-authenticated search_pull_requests(pyca/cryptography, query='loong64 OR s390x')",
+          "github-authenticated pull_request_read on #15073, #16030, #16079, #16088, #15833, #16098, #16262",
+          "github-authenticated issue_read on pyca/infra#749 (24 comments) and pyca/infra#754"
+        ],
+        "sources": [
+          {
+            "finding": "Closed unmerged by `@alex` (2026-06-28). Proposed standalone s390x wheel build scripts and experimental CI; `@alex` rejected standalone/untested wheel scripts, reiterating that new platforms must run tests integrated into existing CI without added maintenance burden and meet performance/reliability bars.",
+            "url": "https://github.com/pyca/cryptography/pull/15073"
+          },
+          {
+            "finding": "Merged (approved by `@alex`, 2026-11-18). Migrated `ppc64le` CI and wheel-builder runners from `p9` to `ubuntu-24.04-ppc64le-p10`.",
+            "url": "https://github.com/pyca/cryptography/pull/16030"
+          },
+          {
+            "finding": "Open PR by `@reaperhulk` (2026-12-22) moving `armv7l` CI to run under pinned QEMU only on Neoverse V3 runners that dropped AArch32, noting build+install is 6m16s-6m22s and tests 2m14s under QEMU vs 1m21s-1m32s and 42s native.",
+            "url": "https://github.com/pyca/cryptography/pull/16262"
+          },
+          {
+            "finding": "Open PR by `@gounthar` to add `cryptography-runner-ubuntu-rolling:riscv64` and `cryptography-manylinux_2_39:riscv64`. `@alex` rejected 10m build time and cross-compilation; `@reaperhulk` stated ~2-4m end-to-end target for `cryptography`; `@alex` enabled RISE runners for `bcrypt` on 2026-04-10, then on 2026-12-18 commented: 'Given present performance, I think it's very unlikely for us to officially add support for RISC-V in cryptography.'",
+            "url": "https://github.com/pyca/infra/pull/749"
+          },
+          {
+            "finding": "Open PR by `@gounthar` to build `static-nodejs-riscv64` on `ubuntu-24.04-riscv`; job was cancelled after 8 hours without completing (SpacemiT K1 completed in 13h10m).",
+            "url": "https://github.com/pyca/infra/pull/754"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked cryptography.io documentation pages (installation, faq, changelog) and RISE RISC-V Runners official documentation (configure, faq, scheduler, kubernetes, cluster-provisioning)."
+        },
+        "findings": "`cryptography.io` mirrors the repository's Sphinx docs (`docs/faq.rst`, `docs/installation.rst`, `docs/changelog.rst`). RISE RISC-V Runners docs confirm the service satisfies PyCA's free/managed GitHub App, ephemeral pod isolation, and concurrency (`DefaultMaxWorkers = 20`) requirements, but runs on current Scaleway `EM-RV1` / RVA20-class physical RISC-V nodes (waiting on RVA23 hardware for higher performance and Ubuntu 26.04).",
+        "queries": [
+          "pi-web-access web_search site:cryptography.io riscv OR 'non-x86' OR 'ppc64le'",
+          "pi-web-access fetch_content on https://riscv-runners.riseproject.dev/docs/getting-started/configure",
+          "github-authenticated get_file_contents on riseproject-dev/riscv-runner website/docs/faq.md, architecture/scheduler.md, architecture/kubernetes.md, operations/cluster-provisioning.md"
+        ],
+        "sources": [
+          {
+            "finding": "Published FAQ matches `docs/faq.rst` in `main`, stating the per-commit CI and performance prerequisites for new CPU architectures.",
+            "url": "https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture"
+          },
+          {
+            "finding": "Documents `ubuntu-24.04-riscv` GA label and GitHub App installation for organizations (`rise-risc-v-runners`).",
+            "url": "https://riscv-runners.riseproject.dev/docs/getting-started/configure"
+          },
+          {
+            "finding": "Confirms runners are free for OSS, ephemeral Kubernetes pods (no state persists between jobs), exclusive 1 pod per physical RISC-V node, Docker pre-installed, and `ubuntu-26.04-riscv` awaits RVA23 hardware.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/website/docs/faq.md"
+          },
+          {
+            "finding": "Documents per-entity concurrency limit `DefaultMaxWorkers = 20` across all pools, exceeding `@alex`'s >=3 concurrent jobs minimum.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/website/docs/architecture/scheduler.md"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pyca/cryptography` is a hybrid Python, Rust (PyO3/maturin), and C (CFFI/OpenSSL) cryptographic library and the #1 Python ecosystem dependency by reach (625 direct PyPI dependents in `project-graph`). PyPI release 51.0.1 publishes wheels for `x86_64`, `aarch64`, `armv7l`, and `ppc64le` on Linux, `arm64` on macOS, and `win_amd64`/`win_arm64` on Windows, with no `riscv64` wheels. Downstream `riseproject-dev/python-wheels` builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for the RISE index (`https://pypi.riseproject.dev/simple/cryptography/`) up to 50.0.2.\n\nThis plan recommends `park` for two hard, independently blocking reasons confirmed by upstream evidence and live measurements:\n\n- **Missing `pyca/infra` builder images:** Both `.github/workflows/wheel-builder.yml` and `.github/workflows/ci.yml` run Linux architecture jobs inside `ghcr.io/pyca/cryptography-manylinux*` and `ghcr.io/pyca/cryptography-runner-ubuntu-rolling:*` images built by `pyca/infra`. Neither `cryptography-manylinux_2_39:riscv64` nor `cryptography-runner-ubuntu-rolling:riscv64` exists on GHCR: `pyca/infra#749` remains open and blocked on `static-nodejs-riscv64` (`pyca/infra#754` timed out at 8h), and the RISE porting task `riseproject-dev/porting-agent#630` for `pyca/infra` was parked on 2026-12-21.\n- **Current `ubuntu-24.04-riscv` runner speed fails maintainer CI requirements:** Maintainers `@alex` and `@reaperhulk` closed `#14460` on 2026-06-06 requiring free, ephemeral, managed GitHub runners with >=3 concurrent jobs, >=99% availability, and PR test runs under 10 minutes (further specified on `pyca/infra#749` as ~2-4 minutes end-to-end; `ci.yml` enforces `timeout-minutes: 15`). On 2026-12-18 (`pyca/infra#749`), `@alex` reiterated that official RISC-V support in `cryptography` is very unlikely at current hardware speed. While RISE `ubuntu-24.04-riscv` meets the free/managed GitHub App, ephemeral Kubernetes pod isolation, and concurrency (`DefaultMaxWorkers = 20 >= 3`) criteria, measured `ubuntu-24.04-riscv` runs in `riseproject-dev/python-wheels` take **22m26s** to build and **14m20s** to test (**36m46s** combined) compared to **2m58s** end-to-end on `ubuntu-24.04-ppc64le-p10` and **1m31s** on `ubuntu-24.04-arm` in `pyca/cryptography` `ci.yml`.\n\nMaintainers have also explicitly rejected QEMU emulation, cross-compilation, and untested wheel publishing. Reopen planning when faster RISC-V hardware meets the <10m PR budget and `pyca/infra` publishes `riscv64` images.",
+    "tracking_issue_description_digest": "eb207fddec0add6de4ffcf022cc74b1fcc8b6627803ce02a9ae72f5ce0cd15e1"
+  },
+  "digests": {
+    "artifact": "sha256:7672681dfa6dc3a56cc44177d6ab5297f19767502306099d1a7c64ebb9552085"
+  },
+  "evidence_id": "plan-pyca--cryptography--643-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned pyca/cryptography (rank 1, PyPI 51.0.1 has no riscv64 wheels; RISE index has up to 50.0.2). Decision: park. Two hard blockers: (1) required pyca/infra riscv64 Docker images (cryptography-manylinux_2_39:riscv64 and cryptography-runner-ubuntu-rolling:riscv64) do not exist on GHCR and riseproject-dev/porting-agent#630 is parked; (2) RISE ubuntu-24.04-riscv runners meet the free/managed GitHub App, ephemeral pod isolation, and concurrency (DefaultMaxWorkers=20 >= 3) criteria from pyca/cryptography#14460, but fail the <10m PR test (~4m end-to-end) performance bar by 7x-12x (measured 22m26s build + 14m20s test = 36m46s vs 2m58s on ppc64le), and @alex reiterated on 2026-12-18 (pyca/infra#749) that official RISC-V support in cryptography is very unlikely at current hardware speed."
+}

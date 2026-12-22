@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "approved_head": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b",
+    "artifact": {
+      "artifact_id": 17582922888,
+      "expires_at": "2027-01-21T19:05:48Z",
+      "run_id": "51141477992"
+    },
+    "base_sha": "8078fc98b7f43c369b5917e4652be9aef1404d8a",
+    "body": "## Background\n\nPython and its packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without official `riscv64` wheels on PyPI, users installing `cchardet` on `riscv64` fall back to building from source, which requires a C++ toolchain and Cython.\n\n`cchardet` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and has zero runtime dependencies, with downstream consumers such as `beautifulsoup4`. Building on #185 (which confirmed `cp315-manylinux_riscv64` builds and passes `tools/wheel_smoke.py` and the full 31-test pytest suite under QEMU on `ubuntu-26.04`), this PR promotes `manylinux_riscv64` to official published release wheels alongside `x86_64` and `aarch64`.\n\n## Summary of changes\n\n- **`.github/workflows/build.yaml`**:\n  - Add seven `matrix.include` entries (`riscv64-cp311`, `riscv64-cp312`, `riscv64-cp313`, `riscv64-cp314`, `riscv64-cp314t`, `riscv64-cp315`, `riscv64-cp315t`) to `build-wheels`, each running on a GitHub-hosted `ubuntu-26.04` runner with `docker/setup-qemu-action` (`platforms: riscv64`, pinned to v4.4.0 SHA) and `pypa/cibuildwheel` (v4.4.0, `only: <cp>-manylinux_riscv64`).\n  - Use `runs-on: ${{ matrix.runner || matrix.os }}` so the five existing `Wheels / <os>` job names (`ubuntu-26.04`, `ubuntu-26.04-arm`, `windows-2025`, `windows-11-arm`, `macos-26`) remain unchanged for the `Protect master` required checks.\n  - Each row uploads `wheels-riscv64-cp*`, which the existing `publish` job (`download-artifact` with `pattern: \"*\"`) automatically publishes to PyPI on `v*` tags.\n  - Every `manylinux_riscv64` wheel runs both `tools/wheel_smoke.py` and the full 31-test pytest suite via the existing `[[tool.cibuildwheel.overrides]]` entry for `*-manylinux_riscv64` in `pyproject.toml`.\n- **`.github/workflows/riscv64.yml`**: Remove the test-only single-version (`cp315`) workflow now that `build.yaml` builds and tests all seven `manylinux_riscv64` wheels.\n- **`README.md`**: Add `riscv64` to `Linux x86_64, aarch64` under `## Support Platforms`.\n\n## Cost and alternatives\n\n- **No third-party runner App**: All `riscv64` jobs run on standard GitHub-hosted `ubuntu-26.04` runners under QEMU, matching #185 and requiring no repository permissions or external infrastructure.\n- **Build time**: Splitting by CPython version keeps each `Wheels / riscv64-*` job between 4m28s and 8m00s (cp311: 4m59s, cp312: 4m28s, cp313: 4m48s, cp314: 5m09s, cp314t: 4m53s, cp315: 8m00s, cp315t: 4m57s), finishing well before `Wheels / windows-2025` (15m53s) and adding no wall-clock time to the workflow.\n- **Optional PR compute reduction**: If running all seven emulated `riscv64` jobs on every pull request uses more CI compute than desired, these `riscv64-*` entries can be gated to `v*` tags, `master` pushes, and `workflow_dispatch` (while keeping `.github/workflows/riscv64.yml` for lightweight PR smoke testing).\n\n## Testing\n\nVerified on the development fork with all seven `manylinux_riscv64` wheels building and passing `tools/wheel_smoke.py` and the full 31-test pytest suite:\n\n- Build wheels workflow: https://github.com/riseproject-upstreaming/PyYoshi--cChardet/actions/runs/51104318029 (all 11 executed jobs passed, including all 7 `Wheels / riscv64-*` jobs)\n- Test workflow: https://github.com/riseproject-upstreaming/PyYoshi--cChardet/actions/runs/51104318036 (all 38 executed jobs passed)\n\n**Temporary fork-only adjustments**: On the development fork only (not included in this PR), `macos-26` was temporarily removed from the `build.yaml` and `test.yml` matrices because GitHub Actions cancelled `macos-26` jobs on the fork with no available runner (`no_runner`). Those fork-only debug commits were dropped for this PR, so `macos-26` is unchanged here.\n",
+    "candidate_tree": "f356ba8ce85ae6d98bdf08c49df44ba36326e9c3",
+    "clean_tree": "5417b459bcc90ec35df9fa822ef50ab4661c21ff",
+    "commits": [
+      {
+        "message": "feat: build and publish Linux riscv64 wheels\n\nAdd manylinux_riscv64 wheel entries (cp311 through cp315t) to the\nbuild-wheels matrix in .github/workflows/build.yaml via matrix.include,\nrunning on GitHub-hosted ubuntu-26.04 with QEMU emulation. Each matrix\nrow builds and tests one CPython version in parallel using\npypa/cibuildwheel and uploads its wheel artifact so the existing publish\njob picks it up automatically on v* tags, while keeping the five\nexisting Wheels / <os> job names unchanged.\n\nRetire the test-only .github/workflows/riscv64.yml workflow now that\nbuild.yaml builds and runs both tools/wheel_smoke.py and the full pytest\nsuite on all seven manylinux_riscv64 wheels via the existing\npyproject.toml override, and list riscv64 under Support Platforms in\nREADME.md.",
+        "tree": "5417b459bcc90ec35df9fa822ef50ab4661c21ff"
+      }
+    ],
+    "head": "bd58a90be8e0edb00b77646c3f5ec9c2e38ced8a",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc",
+    "text_digest": "bda1206beabaa103ba2225d3148973f8722800cc98dc0cc88ddff999084bf297",
+    "title": "feat: build and publish Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "f845673a1a36c30a66f7bd3e5c38e15a12ebf1f713b0e02212783bc0f43dc7fc"
+  },
+  "evidence_id": "submission-rewrite-pyyoshi--cchardet--101-r6-51141477992",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

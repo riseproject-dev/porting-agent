@@ -1,0 +1,664 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "mysql--mysql-connector-python/302",
+  "data": {
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "BUG#40010859: Correct parameter serialization for selected character sets",
+          "WL#17362: Upgrade and align 3rd party libraries",
+          "Updated Connector/Python version to v26.10.0",
+          "Fix mysqld version parsing for multi-digit components"
+        ],
+        "observations": "Commits on `trunk` are exported from Oracle's internal Gerrit repository and are never merged directly from GitHub PRs. Oracle engineers prefix bug fixes with `BUG#<id>:` (28%) and worklogs with `WL#<id>:` (20%), use sentence-case titles starting with an uppercase letter (99%), omit `Signed-off-by:` trailers (0%), and typically include Gerrit `Change-Id:` lines in commit bodies (85%). External contributions accepted via OCA are re-committed internally by Oracle engineers.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "BUG#",
+            "WL#"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "da48d02..a983f17 (last 100 non-merge commits on trunk)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `trunk` (`da48d02..a983f17`): median title length 47, p90 98, max 134; 99/100 start uppercase, 6/100 end with a period, 28/100 use `BUG#<id>:`, 20/100 use `WL#<id>:`, 0/100 have `Signed-off-by:`, 85/100 have bodies (mostly Oracle internal Gerrit `Change-Id:` trailers).",
+            "url": "https://github.com/mysql/mysql-connector-python/commits/trunk"
+          }
+        ],
+        "title_lengths": {
+          "max": 134,
+          "median": 47,
+          "p90": 98
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Mandates signing the Oracle Contributor Agreement (OCA) linked to a `bugs.mysql.com` user account before any code contribution can be accepted, validating changes with unit tests via `unittests.py`, and submitting via GitHub PR or the Contributions tab on `bugs.mysql.com`.",
+            "url": "https://github.com/mysql/mysql-connector-python/blob/a983f1721701f1b122368bf0501a4228e8357170/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Create a user account at `https://bugs.mysql.com` and reference it when submitting the Oracle Contributor Agreement (OCA).",
+          "Sign the Oracle Contributor Agreement (OCA) at `https://oca.opensource.oracle.com` and confirm submission under OCA terms when prompted by `@mysql-oca-bot`.",
+          "Include unit tests covering the contributed functionality and verify the full test suite passes via `python unittests.py`.",
+          "Submit code via a GitHub pull request or upload a patch to a `bugs.mysql.com` bug record using the Contributions tab."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Full contributing guide requiring a `bugs.mysql.com` account, signed Oracle Contributor Agreement (OCA), test validation via `unittests.py`, and submission via GitHub PR or `bugs.mysql.com` Contributions tab.",
+            "url": "https://github.com/mysql/mysql-connector-python/blob/a983f1721701f1b122368bf0501a4228e8357170/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Points contributors to `CONTRIBUTING.md` and `https://bugs.mysql.com`.",
+            "url": "https://github.com/mysql/mysql-connector-python/blob/a983f1721701f1b122368bf0501a4228e8357170/README.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "mysql/.github (organization default repository)"
+        ],
+        "sources": [
+          {
+            "finding": "Root directory listing and `find` search across the checkout confirm no `.github/` directory and no `PULL_REQUEST_TEMPLATE` file anywhere in the repository.",
+            "url": "https://github.com/mysql/mysql-connector-python/tree/a983f1721701f1b122368bf0501a4228e8357170"
+          },
+          {
+            "finding": "GitHub API returned 404 Not Found; no organization-level default PR template repository exists under `mysql`.",
+            "url": "https://github.com/mysql/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All external contributions must pass OCA verification via `@mysql-oca-bot` before entering Oracle's internal review queue.",
+          "Code reviews happen internally at Oracle rather than on GitHub pull requests."
+        ],
+        "paths": [],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "github-authenticated: pull_request_read(get_reviews, mysql/mysql-connector-python, recent PRs)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists in the repository root, `.github/`, or `docs/`.",
+            "url": "https://github.com/mysql/mysql-connector-python/tree/a983f1721701f1b122368bf0501a4228e8357170"
+          },
+          {
+            "finding": "GitHub PRs receive zero public GitHub code reviews (`get_reviews` returns `[]`); `@mysql-oca-bot` exports OCA-verified PRs to Oracle's internal review queue and `bugs.mysql.com`.",
+            "url": "https://github.com/mysql/mysql-connector-python/pull/120"
+          }
+        ],
+        "status": "none_found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "mysql--mysql-connector-python/302",
+    "dependency_graph": {
+      "assessment": "`mysql-connector-python` 26.10.0 has zero mandatory runtime dependencies, six optional extras, two pure-Python build dependencies (`setuptools`, `wheel`), and 17 direct reverse dependencies in `project-graph`.\n\nComparison with the checkout (`mysql-connector-python/pyproject.toml`, `mysql-connector-python/setup.py`, `mysql-connector-python/tests/requirements.txt`):\n- **Optional runtime extras (reported as `directlyDependsOn` in `project-graph`)**: `dnspython==2.8.0` (`dns-srv`, pure-Python wheel on PyPI), `gssapi==1.12.0` (`gssapi`, sdist-only on Linux with no wheels on PyPI or RISE index), `fido2==1.1.2` (`webauthn`), and `opentelemetry-api==1.33.1`, `opentelemetry-sdk==1.33.1`, `opentelemetry-exporter-otlp-proto-http==1.33.1` (`telemetry`).\n- **Build dependencies (omitted by `project-graph`)**: `setuptools` and `wheel` (both pure-Python `py3-none-any` wheels on PyPI).\n- **Native C dependency (omitted by `project-graph` and PyPI metadata)**: compiling `_mysql_connector` requires `libmysqlclient` (MySQL C API >= 8.0, plus transitive `libzstd`, OpenSSL, and `zlib`). Oracle publishes no `riscv64` MySQL C API build; downstream `riseproject-dev/python-wheels` links Rocky 10's `mysql8.4-devel`.\n- **Reverse dependencies**: 17 packages in `project-graph` directly depend on `mysql-connector-python`, notably `SQLAlchemy`, `apache-airflow-providers-mysql`, `dbt-mysql`, and `opentelemetry-instrumentation-mysql`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/mysql-connector-python",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?pkg ?rel ?target ?targetName WHERE {\n  VALUES ?pkg {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/mysql-connector-python>\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/mysql-connector-python/26.10.0>\n  }\n  {\n    ?pkg core:directlyDependsOn ?target .\n    BIND(\"directlyDependsOn\" AS ?rel)\n    OPTIONAL { ?target core:packageName ?targetName }\n  }\n  UNION\n  {\n    ?target core:directlyDependsOn ?pkg .\n    BIND(\"reverseDependency\" AS ?rel)\n    OPTIONAL { ?target core:packageName ?targetName }\n  }\n} ORDER BY ?rel ?target LIMIT 100"
+      },
+      "result": {
+        "directlyDependsOn": [
+          "dnspython",
+          "fido2",
+          "gssapi",
+          "opentelemetry-api",
+          "opentelemetry-exporter-otlp-proto-http",
+          "opentelemetry-sdk"
+        ],
+        "reverseDependencies": [
+          "aiosql",
+          "apache-airflow-providers-mysql",
+          "bitcoinlib",
+          "cloud-volume",
+          "collate-data-diff",
+          "datacontract-cli",
+          "dbt-mysql",
+          "dbt-starrocks",
+          "embedchain",
+          "genomepy",
+          "gget",
+          "mysql-mimic",
+          "nsj-sql-utils-lib",
+          "opentelemetry-instrumentation-mysql",
+          "praisonaiwp",
+          "python3-openid",
+          "SQLAlchemy"
+        ],
+        "reverseDependencyCount": 17
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`mysql-connector-python` is Oracle's official MySQL driver for Python with a pure-Python implementation and an optional C extension (`_mysql_connector`).",
+      "PyPI 26.10.0 ships compiled wheels for `x86_64`, `aarch64`, macOS `arm64`, and `win_amd64` plus a `py2.py3-none-any` fallback, with no `riscv64` wheel.",
+      "Decision: `park` because `mysql/mysql-connector-python` is a mirror with no GitHub Actions CI or release workflows and no Oracle `riscv64` `libmysqlclient`.",
+      "Next: continue downstream `manylinux_2_39_riscv64` builds in `riseproject-dev/python-wheels` and request `riscv64` C API and wheel builds via `bugs.mysql.com`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Filipe Silva (`@fjssilva`)",
+        "role": "Oracle maintainer and release committer (22 of the last 50 commits on `trunk`, including version bumps, README/SECURITY updates, and GPL license book updates).",
+        "sources": [
+          "https://github.com/mysql/mysql-connector-python/commit/81bec0cb7545a6e134fd1482124b9d5eb311bdd4",
+          "https://github.com/mysql/mysql-connector-python/commit/748d6d057e7421f94907eac460ac8c1a362b0014"
+        ]
+      },
+      {
+        "name": "Jose Ramirez (`@Ch3M4x`)",
+        "role": "Oracle maintainer (`MEMBER` of `mysql` org) who commits bug fixes/releases and responds to GitHub issues on behalf of the MySQL Team.",
+        "sources": [
+          "https://github.com/mysql/mysql-connector-python/issues/107#issuecomment-6127077230",
+          "https://github.com/mysql/mysql-connector-python/commit/a983f1721701f1b122368bf0501a4228e8357170"
+        ]
+      },
+      {
+        "name": "Souma Kanti Ghosh (`@SubCoder1`)",
+        "role": "Oracle maintainer and highest-volume committer across the last 100 commits on `trunk` (30 commits).",
+        "sources": [
+          "https://github.com/mysql/mysql-connector-python/commit/ba84a25ac31248623ed67f3af9cb61b09eadea29"
+        ]
+      },
+      {
+        "name": "Gregory Howe (`@GregorySHowe`)",
+        "role": "Oracle maintainer and committer on `trunk`.",
+        "sources": [
+          "https://github.com/mysql/mysql-connector-python/commit/9038fa40acb95817e862a888c43f2282588cc168"
+        ]
+      },
+      {
+        "name": "MySQL OCA Bot (`@mysql-oca-bot`)",
+        "role": "Automated Oracle intake gatekeeper on all GitHub PRs; enforces OCA signing, routes confirmed PRs to internal queues and `bugs.mysql.com`, and closes all GitHub PRs unmerged.",
+        "sources": [
+          "https://github.com/mysql/mysql-connector-python/pull/120#issuecomment-7789570330",
+          "https://github.com/mysql/mysql-connector-python/pull/113#issuecomment-6345047366"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Built with PEP 517 `setuptools.build_meta` (`requires = ['setuptools', 'wheel']` in `mysql-connector-python/pyproject.toml` and `mysql-connector-python/setup.py`) using custom commands in `mysql-connector-python/cpydist/`. Building the `_mysql_connector` C extension requires setting `MYSQL_CAPI` to a MySQL C API installation (`libmysqlclient` headers and libraries); without `MYSQL_CAPI`, `setup.py` silently builds a pure-Python wheel. Tests run via `python unittests.py` inside `mysql-connector-python/`, either bootstrapping a local `mysqld` binary or connecting to an external server (`--use-external-server`). No GitHub Actions CI or release workflows exist in the repository.",
+      "build_systems": [
+        "setuptools",
+        "wheel"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 26.10.0 publishes 20 compiled C-extension wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, `win_amd64` for CPython 3.10-3.14), one pure-Python fallback wheel (`mysql_connector_python-26.10.0-py2.py3-none-any.whl`), and one sdist (`mysql_connector_python-26.10.0.tar.gz`). No `riscv64` C-extension wheel is published.",
+          "kind": "pypi",
+          "name": "mysql-connector-python",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/mysql-connector-python/"
+        },
+        {
+          "evidence": "Oracle distributes official RPMs, Windows/macOS installers, and source archives via dev.mysql.com. Supported Linux platforms in Oracle's Supported Platforms table are x86_64 and arm64 only; no riscv64 binaries or RPMs are published.",
+          "kind": "other",
+          "name": "MySQL Official Downloads (dev.mysql.com)",
+          "riscv64": "absent",
+          "url": "https://dev.mysql.com/downloads/connector/python/"
+        },
+        {
+          "evidence": "RISE downstream index publishes `manylinux_2_39_riscv64` C-extension wheels for 26.7.0 (`cp312`, `cp313`, `cp314`) built via `riseproject-dev/python-wheels` linking Rocky 10 `mysql8.4-devel`; 26.10.0 is configured in `docs/packages/mysql-connector-python.yaml` but not yet released there.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/mysql-connector-python/"
+        },
+        {
+          "evidence": "Linux distributions package `python3-mysql.connector` for `riscv64` (Debian sid 26.10.0-1, Ubuntu tenacious 26.7.0-1, openSUSE Tumbleweed Ports 9.7.0-1.2).",
+          "kind": "distribution_package",
+          "name": "Debian / Ubuntu / openSUSE Ports (riscv64)",
+          "riscv64": "published",
+          "url": "https://packages.debian.org/sid/riscv64/python3-mysql.connector"
+        },
+        {
+          "evidence": "The GitHub repository publishes git tags (`26.10.0`, `26.7.0`, `9.7.0`, ...) but zero GitHub Releases (`list_releases` returned `[]`).",
+          "kind": "github_release",
+          "name": "mysql/mysql-connector-python GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/mysql/mysql-connector-python/releases"
+        }
+      ],
+      "riscv64_toolchain": "Standard GCC/G++ and CPython 3.10-3.14 on `linux/riscv64` (including `quay.io/pypa/manylinux_2_39_riscv64` and Ubuntu 24.04 `riscv64`) fully support building the portable C/C++ `_mysql_connector` extension. The sole native toolchain/library gap upstream is that Oracle does not publish a `linux/riscv64` MySQL C API (`libmysqlclient`) build; downstream `riseproject-dev/python-wheels` resolves this by installing Rocky 10's `mysql8.4-devel` inside `manylinux_2_39_riscv64` and letting `auditwheel` vendor `libmysqlclient.so` and `libzstd.so.1`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Keep this contribution parked because no GitHub PR can add `riscv64` CI or official PyPI wheel builds to Oracle's internal release pipeline.",
+        "Continue building and publishing `manylinux_2_39_riscv64` wheels for 26.10.0 and future releases in `riseproject-dev/python-wheels`.",
+        "Engage Oracle via `https://bugs.mysql.com` (under OCA if submitting patches) to request `linux/riscv64` MySQL C API and Connector/Python wheel support, and optionally report the missing `LICENSE.zstd` notice."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No GitHub Actions workflows or CI build scripts exist in `mysql/mysql-connector-python`. `mysql-connector-python/setup.py` and `mysql-connector-python/cpydist/` already compile `_mysql_connector` on `linux/riscv64` when `MYSQL_CAPI`, `SKIP_VENDOR=1`, and `EXTRA_LINK_ARGS` are set, as demonstrated by `riseproject-dev/python-wheels`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No upstream CI test workflows exist. `mysql-connector-python/unittests.py` runs on `linux/riscv64` when a `mysqld` binary is available; downstream patch `0001` (`--user=root`) is specific to running as uid 0 inside manylinux containers and is marked `Upstream-Status: Inappropriate`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Official PyPI wheels and RPMs are built and published outside GitHub by Oracle's internal release infrastructure; no release workflow exists in this repository to modify.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`mysql-connector-python/pyproject.toml`, `mysql-connector-python/setup.py`, and `mysql-connector-python/cpydist/bdist_wheel.py` require no `riscv64`-specific packaging changes. (Downstream patch `0002` adds `LICENSE.zstd` for bundled `libzstd.so.1`, which is a general license-notice issue for `bugs.mysql.com`, not a `riscv64` port.)",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Supported platform tables live on Oracle's external website (`www.mysql.com/support/supportedplatforms/database.html`) and Developer Guide (`dev.mysql.com`), not in this repository.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "All five C/C++ source files under `mysql-connector-python/src/` (`exceptions.c`, `mysql_capi.c`, `mysql_capi_conversion.c`, `mysql_connector.c`, `force_cpp_linkage.cc`) are portable C/C++ with no architecture-specific assembly, intrinsics, or `#if` architecture dispatch.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `mysql/mysql-connector-python` is required because no bounded pull request to this GitHub repository can advance official `riscv64` CI, wheel builds, or PyPI releases, while `close` is not permitted because PyPI 26.10.0 ships compiled C-extension wheels for `x86_64` and `aarch64` Linux and ships no `riscv64` wheel.\n\nKey verified blockers:\n- **No GitHub CI or release pipeline**: `mysql/mysql-connector-python` has no `.github/workflows/` directory (only dynamic Dependabot updates) and has never contained CI workflows in its git history. Official PyPI wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, `win_amd64` for CPython 3.10-3.14) and RPMs are built and published inside Oracle's private infrastructure.\n- **Read-only GitHub mirror and OCA gate**: All 112 GitHub pull requests in the repository's history have `merged: false`. Contributions require a signed Oracle Contributor Agreement (OCA) tied to a `bugs.mysql.com` account and are transferred by `@mysql-oca-bot` to an internal queue and a `bugs.mysql.com` record before closing the GitHub PR unmerged.\n- **Missing Oracle `riscv64` `libmysqlclient`**: Official wheels statically bundle Oracle's `libmysqlclient` from Oracle's MySQL C API builds, but Oracle's Supported Platforms matrix covers only `x86_64` and `arm64`, with no `riscv64` MySQL Server or C API release.\n- **No source-level `riscv64` porting gap**: The C extension (`mysql-connector-python/src/*.c`, `force_cpp_linkage.cc`) contains no architecture-specific code and already compiles and passes tests on `linux/riscv64` in `riseproject-dev/python-wheels` against Rocky 10's `mysql8.4-devel` (`MYSQL_CAPI=/usr SKIP_VENDOR=1 EXTRA_LINK_ARGS=-L/usr/lib64/mysql`).\n\nConsequently, advancing official `riscv64` support requires Oracle-side release engineering (starting with `riscv64` MySQL C API / wheel builds requested through `bugs.mysql.com`), while immediate `riscv64` Python users should continue to be served via `riseproject-dev/python-wheels` (building 26.10.0 to follow the published 26.7.0 `manylinux_2_39_riscv64` wheels).",
+      "required_changes": [
+        "No repository patch is proposed; adding official `riscv64` wheels requires Oracle to add `linux/riscv64` `libmysqlclient` and wheel builds to its internal release infrastructure."
+      ],
+      "why": [
+        "The GitHub repository is a mirror with zero `.github/workflows/` files and zero merged PRs; Oracle builds and publishes PyPI wheels internally.",
+        "Oracle's Supported Platforms matrix covers only `x86_64` and `arm64`, and Oracle publishes no `riscv64` `libmysqlclient` for its wheel builder.",
+        "PyPI 26.10.0 ships compiled `x86_64` and `aarch64` wheels plus a `py2.py3-none-any` fallback, so `close` does not apply and no source fix is needed for `riscv64`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Attempted official Oracle MySQL blog (`blogs.oracle.com/mysql/`, blocked by HTTP 403) and read the MySQL community blog aggregator `https://planet.mysql.com/`."
+        },
+        "findings": "No `riscv64` announcements or Connector/Python architecture plans appear on Planet MySQL; `blogs.oracle.com/mysql/` returned HTTP 403 to automated HTTP fetch.",
+        "queries": [
+          "pi-web-access: fetch_content(https://blogs.oracle.com/mysql/) [HTTP 403]",
+          "pi-web-access: fetch_content(https://planet.mysql.com/)"
+        ],
+        "sources": [
+          {
+            "finding": "MySQL community blog aggregator shows recent MySQL HeatWave, MySQL Shell, and Percona driver benchmark posts; no posts on Connector/Python `riscv64` support.",
+            "url": "https://planet.mysql.com/"
+          },
+          {
+            "finding": "Official MySQL blog listed in `setup.py` `project_urls` returned HTTP 403 to direct automated fetch.",
+            "url": "https://blogs.oracle.com/mysql/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Actions workflows API, checked the full checkout directory tree, and searched the entire git history of `mysql/mysql-connector-python` for any CI workflow or pipeline configuration files."
+        },
+        "findings": "There is no public CI, wheel-building, or release workflow anywhere in `mysql/mysql-connector-python` (nor has one ever existed in git history). Only GitHub's dynamic Dependabot workflow is active. All official build, test, and wheel/RPM release automation runs inside Oracle's private infrastructure, so there is no upstream workflow matrix, runner topology, or fork guard to extend.",
+        "queries": [
+          "github-authenticated: actions_list(list_workflows, mysql/mysql-connector-python)",
+          "bash: find fork -maxdepth 3 (checking .github and workflow files)",
+          "bash: git -C fork log --all --stat -- '.github*' '*travis*' '*azure*' '*jenkins*' '*gitlab*' '*circleci*'"
+        ],
+        "sources": [
+          {
+            "finding": "`list_workflows` returns only 1 dynamic workflow (`dynamic/dependabot/dependabot-updates`); zero repository-defined GitHub Actions workflows exist.",
+            "url": "https://github.com/mysql/mysql-connector-python/actions"
+          },
+          {
+            "finding": "Repository root contains no `.github/` directory and no CI configuration files (`git log --all` confirms none have ever been committed). `automation/` contains only `generate_tls_ciphers_file.py` and `headerfy.py`.",
+            "url": "https://github.com/mysql/mysql-connector-python/tree/a983f1721701f1b122368bf0501a4228e8357170"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository root `CONTRIBUTING.md`, `README.rst`, `pyproject.toml`, `mysql-connector-python/setup.py`, `mysql-connector-python/pyproject.toml`, and official MySQL Connector/Python Developer Guide chapters 3 and 4."
+        },
+        "findings": "Repository and official Developer Guide documentation confirms that Connector/Python supports Python 3.10-3.14, ships both a pure-Python implementation and an optional C extension (`_mysql_connector`) built against `MYSQL_CAPI`, and accepts external contributions only from OCA-signed contributors via GitHub PRs or `bugs.mysql.com`.",
+        "highlights": [
+          "`CONTRIBUTING.md` mandates a signed Oracle Contributor Agreement (OCA) linked to a `bugs.mysql.com` account before any code contribution can be considered.",
+          "Official docs specify building the C extension with `MYSQL_CAPI=<path>` against MySQL Server C client headers and `libmysqlclient`.",
+          "Connector/Python 26.10.0 supports Python 3.10-3.14 with both pure-Python and C-extension implementations."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.md",
+          "read fork/README.rst",
+          "read fork/pyproject.toml",
+          "read fork/mysql-connector-python/setup.py",
+          "pi-web-access: fetch_content(https://dev.mysql.com/doc/connector-python/en/connector-python-installation.html, connector-python-installation-source.html, connector-python-versions.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Requires a `bugs.mysql.com` account and signed Oracle Contributor Agreement (OCA) before any code contribution can be accepted via GitHub PR or `bugs.mysql.com` Contributions tab; requires running `unittests.py`.",
+            "url": "https://github.com/mysql/mysql-connector-python/blob/a983f1721701f1b122368bf0501a4228e8357170/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents binary distribution as RPM and Wheel packages via `pip` and points to official MySQL documentation for building from source.",
+            "url": "https://github.com/mysql/mysql-connector-python/blob/a983f1721701f1b122368bf0501a4228e8357170/README.rst"
+          },
+          {
+            "finding": "Documents building the C extension from sdist using `export MYSQL_CAPI=<path to server binaries>` and `pip install ./mysql_connector_python-x.y.z.tar.gz`, noting MySQL Server C client libraries and headers are required.",
+            "url": "https://dev.mysql.com/doc/connector-python/en/connector-python-installation-source.html"
+          },
+          {
+            "finding": "Lists Python 3.10-3.14 as supported for 9.5.0+ and explains the two implementations: pure Python (stdlib only) and C Extension (dependent on MySQL C client library).",
+            "url": "https://dev.mysql.com/doc/connector-python/en/connector-python-versions.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports/`, searched all 6572 lines of `projects.yml` for `mysql`, and checked `project-reports/mysql.md` for any Connector/Python section."
+        },
+        "findings": "No matching project report exists in `riseproject-dev/sw-ecosystem` for `mysql/mysql-connector-python` (`projects.yml` has no entry and `project-reports/` has no report; `project-reports/mysql.md` covers `mysql/mysql-server` only).",
+        "justification": "Verified by inspecting the full 584-file listing of `riseproject-dev/sw-ecosystem/project-reports/` and searching all 6572 lines of `projects.yml`: neither lists `mysql/mysql-connector-python` or any synonym, and `project-reports/mysql.md` covers `mysql/mysql-server` only.",
+        "queries": [
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)",
+          "github-authenticated: get_file_contents(riseproject-dev/sw-ecosystem, project-reports/mysql.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains `mysql.md`, `go-sql-driver-mysql.md`, `mysqld_exporter.md`, `oracle-mysql-op.md`, and `percona-mysql-op.md`, but no report for `mysql-connector-python`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Contains entries for `MySQL` (`mysql/mysql-server`), `MySQL Shell` (`mysql/mysql-shell`), `mysqlclient` (`PyMySQL/mysqlclient`), and `Oracle MySQL-op`, but no entry for `mysql/mysql-connector-python`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Covers `mysql/mysql-server` only and contains zero references to `connector-python`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/mysql.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked `https://lists.mysql.com/` (retired/redirected to MySQL Forums) and read the official Connector/Python forum (`https://forums.mysql.com/list.php?50`) listed in `setup.py` `project_urls`."
+        },
+        "findings": "MySQL's legacy mailing lists (`lists.mysql.com`) redirect to MySQL Forums. The official Connector/Python forum (`forums.mysql.com/list.php?50`) contains release announcements and user troubleshooting threads, with no `riscv64` platform discussions.",
+        "queries": [
+          "pi-web-access: fetch_content(https://lists.mysql.com/) [redirects to https://forums.mysql.com/]",
+          "pi-web-access: fetch_content(https://forums.mysql.com/list.php?50)"
+        ],
+        "sources": [
+          {
+            "finding": "Legacy MySQL mailing lists host redirects directly to `https://forums.mysql.com/`; no active mailing list archive exists for Connector/Python.",
+            "url": "https://lists.mysql.com/"
+          },
+          {
+            "finding": "Official Connector/Python forum shows user support threads and Oracle release announcements (including November 2026 releases), with no `riscv64` or RISC-V architecture discussions.",
+            "url": "https://forums.mysql.com/list.php?50"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected the last 100 non-merge commits on `trunk`, 50 GitHub commit records with author handles, review/comment threads on 10 representative PRs, and issue comments from Oracle maintainers."
+        },
+        "findings": "All development, code review, and release work occurs inside Oracle's internal Gerrit/Git system (commits carry `Change-Id:` trailers and `BUG#`/`WL#` prefixes). On GitHub, zero PRs receive code reviews or merges: `@mysql-oca-bot` gates intake on OCA signing and exports accepted patches to `bugs.mysql.com`. Active Oracle maintainers visible in git history and issues are Filipe Silva (`@fjssilva`), Jose Ramirez (`@Ch3M4x`), Souma Kanti Ghosh (`@SubCoder1`), Oscar Pacheco, and Gregory Howe (`@GregorySHowe`).",
+        "highlights": [
+          "Zero GitHub PRs receive public code reviews or merges; `@mysql-oca-bot` exports OCA-confirmed PRs to Oracle's internal queue and `bugs.mysql.com`.",
+          "Active Oracle maintainers (`@fjssilva`, `@Ch3M4x`, `@SubCoder1`, `@GregorySHowe`, Oscar Pacheco) develop and release internally with `BUG#`/`WL#` commits.",
+          "Wheel platform additions are managed inside Oracle's release engineering pipeline, as confirmed by `@Ch3M4x` in `#107`."
+        ],
+        "queries": [
+          "github-authenticated: list_commits(mysql/mysql-connector-python, perPage=50)",
+          "github-authenticated: pull_request_read(get_reviews/get_comments, mysql/mysql-connector-python, 35/47/77/95/108/110/113/116/119/120)",
+          "github-authenticated: issue_read(get_comments, mysql/mysql-connector-python, 107)"
+        ],
+        "sources": [
+          {
+            "finding": "Oracle maintainer Jose Ramirez (`@Ch3M4x`, `MEMBER`) responded on behalf of the MySQL Team regarding versioning and wheel support, confirming wheels are planned and released internally.",
+            "url": "https://github.com/mysql/mysql-connector-python/issues/107#issuecomment-6127077230"
+          },
+          {
+            "finding": "`@mysql-oca-bot` handles PR intake exclusively: verifies OCA, creates an internal queue item and `bugs.mysql.com` bug, and closes the GitHub PR; zero GitHub code reviews occur on PRs.",
+            "url": "https://github.com/mysql/mysql-connector-python/pull/120#issuecomment-7789570330"
+          },
+          {
+            "finding": "Filipe Silva (`@fjssilva`, Oracle) is a primary committer and release manager (22 of the last 50 commits, including version bumps and GPL license book updates).",
+            "url": "https://github.com/mysql/mysql-connector-python/commit/81bec0cb7545a6e134fd1482124b9d5eb311bdd4"
+          },
+          {
+            "finding": "Souma Kanti Ghosh (`@SubCoder1`, Oracle) is a top committer (30 of the last 100 commits on `trunk`).",
+            "url": "https://github.com/mysql/mysql-connector-python/commit/ba84a25ac31248623ed67f3af9cb61b09eadea29"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 26.10.0 release files and metadata, RISE Python Wheels index for `mysql-connector-python` and optional `gssapi`, GitHub releases/tags, and downstream `riseproject-dev/python-wheels` manifests."
+        },
+        "findings": "PyPI `mysql-connector-python` 26.10.0 links `https://github.com/mysql/mysql-connector-python` and publishes 20 C-extension wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, `win_amd64` for `cp310`-`cp314`) alongside a pure-Python `py2.py3-none-any` wheel and sdist, with no `riscv64` wheel. Build dependencies (`setuptools`, `wheel`) are pure-Python on PyPI, core runtime dependencies are empty, and RISE already publishes `manylinux_2_39_riscv64` C-extension wheels for 26.7.0 on `https://pypi.riseproject.dev/simple/mysql-connector-python/`.",
+        "queries": [
+          "pi-web-access: fetch_content(https://pypi.org/pypi/mysql-connector-python/26.10.0/json, mode=raw)",
+          "pi-web-access: fetch_content(https://pypi.riseproject.dev/simple/mysql-connector-python/, mode=raw)",
+          "github-authenticated: list_releases(mysql/mysql-connector-python)",
+          "github-authenticated: list_tags(mysql/mysql-connector-python)",
+          "pi-web-access: fetch_content(https://pypi.org/pypi/dnspython/2.8.0/json, https://pypi.org/pypi/gssapi/1.12.0/json, https://pypi.riseproject.dev/simple/gssapi/, mode=raw)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 26.10.0 (`requires_python >=3.10`, `Source Code: https://github.com/mysql/mysql-connector-python`) ships 20 compiled platform wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, `win_amd64` across `cp310`-`cp314`), 1 pure-Python fallback wheel (`py2.py3-none-any`), and 1 sdist (`tar.gz`). Zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/mysql-connector-python/26.10.0/json"
+          },
+          {
+            "finding": "Hosts 3 `manylinux_2_39_riscv64` C-extension wheels for 26.7.0 (`cp312`, `cp313`, `cp314`); 26.10.0 is not yet published there.",
+            "url": "https://pypi.riseproject.dev/simple/mysql-connector-python/"
+          },
+          {
+            "finding": "Tags match PyPI releases (`26.10.0` at `a983f1721701f1b122368bf0501a4228e8357170`, `26.7.0` at `79f3435138368bbb1f86926c376952caa8411099`); no GitHub Releases are published.",
+            "url": "https://github.com/mysql/mysql-connector-python/tags"
+          },
+          {
+            "finding": "Optional extra `gssapi==1.12.0` ships macOS and Windows wheels plus sdist only (no Linux wheels on PyPI and 404 on RISE index); core build/runtime/test without GSSAPI needs only pure-Python `setuptools`, `wheel`, and `dnspython`.",
+            "url": "https://pypi.org/pypi/gssapi/1.12.0/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, all comments (0 comments), the pinned work history JSON (4 conversation items, 0 prior plans, 0 prior timeline entries), and the linked downstream `riseproject-dev/python-wheels` workflow, package manifest, and both 26.10.0 patches."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#302` (`@luhenry`, `authority: true`) has no comments and no prior plans or attempts. Every structural fact noted in the issue description was independently verified against upstream and `riseproject-dev/python-wheels`: no `.github/workflows` exist upstream, PRs are routed to `bugs.mysql.com` under OCA rather than merged on GitHub, Oracle publishes no riscv64 `libmysqlclient`, and the downstream `python-wheels` recipe builds cleanly against Rocky 10 `mysql8.4-devel` with only two non-architecture patches (`0001` root-container test harness, `0002` Zstandard license notice).",
+        "queries": [
+          "github-authenticated: issue_read(get, riseproject-dev/porting-agent, 302)",
+          "github-authenticated: issue_read(get_comments, riseproject-dev/porting-agent, 302)",
+          "read /tmp/gh-aw/agent/history.json",
+          "github-authenticated: get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-mysql-connector-python.yml, docs/packages/mysql-connector-python.yaml, patches/mysql-connector-python/26.10.0/*)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (`authority: true`) noting Rank 99 (`mysql-connector-python` 26.10.0), absence of `.github/workflows`, Oracle's external release process and OCA requirement, absence of Oracle riscv64 MySQL C API builds, and downstream recipe details. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/302"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `manylinux_2_39_riscv64` wheels using `cibuildwheel` with `dnf -y install mysql8.4-devel` and `MYSQL_CAPI=/usr SKIP_VENDOR=1 EXTRA_LINK_ARGS=-L/usr/lib64/mysql`, then runs `unittests.py`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-mysql-connector-python.yml"
+          },
+          {
+            "finding": "Lists published `manylinux_2_39_riscv64` wheels for 26.7.0 (`cp312`, `cp313`, `cp314`) and pending 26.10.0 targets (`cp311`-`cp314`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mysql-connector-python.yaml"
+          },
+          {
+            "finding": "Patch `0001` passes `--user=root` / `user = root` to bootstrapped `mysqld` in `tests/mysqld.py` and `unittests.py` because manylinux containers run as uid 0; explicitly marked `Upstream-Status: Inappropriate [test harness only]`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/mysql-connector-python/26.10.0/0001-tests-let-the-bootstrapped-MySQL-server-run-as-root.patch"
+          },
+          {
+            "finding": "Patch `0002` adds `mysql-connector-python/LICENSE.zstd` because `libmysqlclient` pulls in `libzstd.so.1`; explicitly notes `github.com/mysql/mysql-connector-python is a read-only export of Oracle's internal tree and takes no pull requests; to be reported on bugs.mysql.com`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/mysql-connector-python/26.10.0/0002-add-the-Zstandard-licence-to-the-wheel.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 8 GitHub issues in `mysql/mysql-connector-python` (`#106` through `#117`, `hasNextPage: false`), read comments on `#107`, `#109`, and `#111`, and searched the web for `mysql-connector-python` `riscv64` references (`bugs.mysql.com` search endpoint returned HTTP 403 to automated HTTP fetch)."
+        },
+        "findings": "Zero GitHub issues in `mysql/mysql-connector-python` discuss `riscv64` or RISC-V support (the entire GitHub issue corpus consists of 8 issues, `#106` to `#117`, all from 2026). Oracle's primary bug tracker is `https://bugs.mysql.com`, whose search endpoint blocks automated HTTP fetching (HTTP 403), and web searches found no public `bugs.mysql.com` records for `mysql-connector-python` on `riscv64`.",
+        "queries": [
+          "github-authenticated: list_issues(mysql/mysql-connector-python, perPage=30) [entire corpus: 8 issues total]",
+          "github-authenticated: issue_read(get_comments, mysql/mysql-connector-python, 107/109/111)",
+          "pi-web-access: fetch_content(https://bugs.mysql.com/search.php?cmd=display&status=All&search_for=riscv&bug_type=Connector+%2F+Python) [HTTP 403]",
+          "pi-web-access: web_search(\"mysql-connector-python\" \"riscv64\" OR \"riscv\")"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has only 8 GitHub issues total (`#106`, `#107`, `#109`, `#111`, `#112`, `#114`, `#115`, `#117`), none of which mention `riscv`, `riscv64`, `rv64`, or Linux architecture wheel support.",
+            "url": "https://github.com/mysql/mysql-connector-python/issues"
+          },
+          {
+            "finding": "Oracle maintainer `@Ch3M4x` explained the calendar versioning move from 9.7.0 to 26.7.0 (YY.Month.Patch) and stated that the MySQL Team handles wheel additions internally with no public timeline.",
+            "url": "https://github.com/mysql/mysql-connector-python/issues/107"
+          },
+          {
+            "finding": "Open issue requesting Python 3.15 support and wheels; no maintainer commitment or GitHub workflow reference.",
+            "url": "https://github.com/mysql/mysql-connector-python/issues/109"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 112 pull requests ever opened in `mysql/mysql-connector-python` (100 on page 1, 12 on page 2; 0 merged, 1 open `#119`, 111 closed unmerged), ran keyword searches for RISC-V and architecture/wheel terms, and read comments/reviews on representative build and recent PRs."
+        },
+        "findings": "No `riscv64` pull requests have ever been opened in `mysql/mysql-connector-python`. Across the entire history of 112 pull requests, zero have been merged on GitHub: `@mysql-oca-bot` either closes PRs after ~30 days if the author has not signed and confirmed the Oracle Contributor Agreement (OCA), or transfers OCA-confirmed PRs into Oracle's internal queue and a `bugs.mysql.com` bug record before closing the GitHub PR unmerged.",
+        "queries": [
+          "github-authenticated: search_pull_requests(mysql/mysql-connector-python, \"riscv OR riscv64 OR rv64\")",
+          "github-authenticated: search_pull_requests(mysql/mysql-connector-python, \"aarch64 OR arm64 OR wheel OR manylinux\")",
+          "github-authenticated: list_pull_requests(mysql/mysql-connector-python, state=all, perPage=100, page=1..2) [entire corpus: 112 PRs]",
+          "github-authenticated: pull_request_read(get_comments/get_reviews, mysql/mysql-connector-python, 35/47/77/95/108/110/113/116/119/120)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete PR corpus is 112 PRs total: 0 merged on GitHub, 1 open (`#119`), 111 closed unmerged. Zero PRs mention `riscv`, `riscv64`, or `rv64`.",
+            "url": "https://github.com/mysql/mysql-connector-python/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Recent PR (Dec 2026) demonstrates the exact intake flow: `@mysql-oca-bot` requests OCA signature/confirmation, assigns accepted contributions to an internal queue linked to `http://bugs.mysql.com/bug.php?id=122284`, and closes the GitHub PR unmerged.",
+            "url": "https://github.com/mysql/mysql-connector-python/pull/120"
+          },
+          {
+            "finding": "OCA-confirmed PR by `@dveeden` was moved by `@mysql-oca-bot` to internal queue / `http://bugs.mysql.com/bug.php?id=121483` and closed unmerged without any GitHub code review.",
+            "url": "https://github.com/mysql/mysql-connector-python/pull/113"
+          },
+          {
+            "finding": "Historical PR 'Support for building wheels on Linux' (2017) was closed unmerged by `@mysql-oca-bot` after 30 days without OCA response.",
+            "url": "https://github.com/mysql/mysql-connector-python/pull/35"
+          },
+          {
+            "finding": "Historical build PR 'Use mysql_config for --with-mysql-capi= when using --static' (2019) was routed to `http://bugs.mysql.com/bug.php?id=93846` by `@mysql-oca-bot` and closed unmerged.",
+            "url": "https://github.com/mysql/mysql-connector-python/pull/47"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched Oracle's official MySQL Supported Platforms page, Connector/Python Downloads page, and Connector/Python 26.10.0 Release Notes (`connectors.html` returned HTTP 404)."
+        },
+        "findings": "Oracle's official MySQL website and Supported Platforms matrix confirm that Oracle supports only `x86_64` and `arm64` across its MySQL Server and client binaries, with no `riscv64` platform support or release notes mentioning RISC-V.",
+        "queries": [
+          "pi-web-access: fetch_content(https://www.mysql.com/support/supportedplatforms/database.html)",
+          "pi-web-access: fetch_content(https://dev.mysql.com/downloads/connector/python/)",
+          "pi-web-access: fetch_content(https://dev.mysql.com/doc/relnotes/connector-python/en/news-26-10-0.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official MySQL Supported Platforms table lists Linux (`Oracle Linux`/`RHEL`/`Rocky` 8-10 on `x86_64`, `arm64`; Ubuntu/SLES/Debian on `x86_64`), Windows (`x86_64`), and macOS (`arm64`); `riscv64` is absent.",
+            "url": "https://www.mysql.com/support/supportedplatforms/database.html"
+          },
+          {
+            "finding": "Official downloads page points to RPM/wheel/source distributions and `https://bugs.mysql.com` for bug reports.",
+            "url": "https://dev.mysql.com/downloads/connector/python/"
+          },
+          {
+            "finding": "Connector/Python 26.10.0 (2026-10-21) release notes list dependency alignments (`dnspython 2.8.0`, `gssapi 1.12.0`, `python-zstandard 0.25.0`) and Bug #40010859; no mention of `riscv64`.",
+            "url": "https://dev.mysql.com/doc/relnotes/connector-python/en/news-26-10-0.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "MySQL Connector/Python (`mysql/mysql-connector-python`, PyPI distribution `mysql-connector-python` 26.10.0) provides both a pure-Python MySQL protocol driver and a compiled C extension (`_mysql_connector`) linked against `libmysqlclient`. On PyPI, release 26.10.0 publishes 20 platform-specific C-extension wheels (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `macosx_14_0_arm64`, and `win_amd64` for CPython 3.10 through 3.14), one pure-Python fallback wheel (`py2.py3-none-any`), and one sdist, with no `riscv64` wheel.\n\nThis contribution must be parked rather than developed or closed:\n- `close` does not apply because PyPI 26.10.0 ships compiled C-extension wheels for `x86_64` and `aarch64` Linux rather than pure-Python wheels only, and ships no `riscv64` wheel.\n- `develop` cannot advance official `riscv64` wheel builds or CI because `mysql/mysql-connector-python` is a read-only export of Oracle's internal repository with zero `.github/workflows/` files and zero merged GitHub PRs out of 112 submitted. External PRs require a signed Oracle Contributor Agreement (OCA) and are exported by `@mysql-oca-bot` to an internal queue and `bugs.mysql.com` before being closed unmerged.\n- Oracle's official Supported Platforms matrix covers only `x86_64` and `arm64`, and Oracle publishes no `riscv64` MySQL Server or `libmysqlclient` binaries for its internal wheel builder to bundle.\n- The C extension source itself is portable C/C++ with no architecture-specific code; downstream `riseproject-dev/python-wheels` already builds and tests `manylinux_2_39_riscv64` wheels against Rocky 10's `mysql8.4-devel` and publishes 26.7.0 on `https://pypi.riseproject.dev/simple/mysql-connector-python/`.",
+    "tracking_issue_description_digest": "2a54f4bd916fa7e96f7ad027b017b24bf7e6772b860f9d0bb8c563414fad4a2e"
+  },
+  "digests": {
+    "artifact": "sha256:513c18b364796a76946b247b8cfd7a75ac0d08826a34203b14835de31ce7d681"
+  },
+  "evidence_id": "plan-mysql--mysql-connector-python--302-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend park for mysql/mysql-connector-python (26.10.0). PyPI publishes 20 compiled C-extension wheels (manylinux_2_28 x86_64/aarch64, macosx_14_0_arm64, win_amd64 for CPython 3.10-3.14) plus a py2.py3-none-any pure-Python fallback and sdist, with no riscv64 wheel (so close does not apply). No bounded GitHub PR can advance official riscv64 CI or releases because mysql/mysql-connector-python is a mirror with zero .github/workflows/ files, zero merged GitHub PRs (all OCA-verified PRs are routed by @mysql-oca-bot to bugs.mysql.com and closed unmerged), and Oracle publishes no riscv64 libmysqlclient. The C extension source is portable and already builds cleanly on riscv64 in riseproject-dev/python-wheels against Rocky 10 mysql8.4-devel."
+}

@@ -1,15 +1,17 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "hukkin--tomli/657@g0.r0:planning",
+    "deadline_at": "2026-12-23T13:10:08.792721+00:00",
+    "dedupe_key": "hukkin--tomli/657@g0.r1:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
+    "launched_at": null,
+    "reason_ids": [
+      "plan-hukkin--tomli--657-r0"
+    ],
+    "requested_at": "2026-12-22T19:10:08.792721+00:00",
+    "revision": 1,
+    "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/hukkin/tomli\n\n### Packages\n\ntomli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 16 (tomli 2.5.0). The RISE index has riscv64 wheels for 2.5.0.\n\n- The binary wheels are mypyc-compiled (`TOMLI_USE_MYPYC: '1'`); a `py3-none-any` wheel is also published, so riscv64 users already get a working pure-Python install. The gain is speed only.\n- Topology in `.github/workflows/tests.yaml` (`binary-wheels` job): native runners only, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with default Linux archs. No QEMU row exists, so riscv64 would be the first emulated or the first third-party native row; riscv64 needs `manylinux_2_39` or `musllinux_1_2`.\n- Open PR `#284` by `@gounthar` (2026-03-18) adds a QEMU riscv64 row on `ubuntu-latest`. No maintainer review; the only human comment is a rebase request from `@threexc` (2026-11-10). Decide whether to revive it or replace it rather than open a duplicate.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-tomli.yml (no patches).\n",
       "description_digest": "120f6b54b5a90a618e0517892729750a9e7f22a80710993e882bcc52c49574c0",
@@ -19,10 +21,10 @@
     }
   },
   "activity": "agent_running",
-  "admission_class": null,
+  "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -76,22 +78,26 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-hukkin--tomli--657-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584776243
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "hukkin--tomli",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/tests.yaml"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -103,7 +109,7 @@
     "number": 657,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/657"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",

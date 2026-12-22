@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "python-pillow--pillow/649@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/python-pillow/Pillow\n\n### Packages\n\npillow\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 7 (pillow 13.0.0). The RISE index has riscv64 wheels for 13.0.0.\n\n- Maintainers declined riscv64 wheels: `#9462` was closed by `@radarhere` (MEMBER, 2026-09-16), citing excessive build time and unclear demand, the same reasons they gave for declining ppc64le in `#9107`; the QEMU PR `#9463` (by `@gounthar`, green at 3h29m to 3h51m per run) was closed with it. `@hugovk` pointed at the RISE index as the place to get the wheels. `@aclark4life` (MEMBER, 2026-09-17): support is possible only \"if volunteers can remove the obstacles for us\", namely build time. Likely park unless build time can be cut substantially.\n- Topology in `.github/workflows/wheels.yml`: Linux builds run natively per architecture (`ubuntu-latest` for x86_64, `ubuntu-24.04-arm` for aarch64). Pillow ships no ppc64le or s390x wheels. A native riscv64 run on a RISE runner took 2h6m in a fork (reported on `#9463`).\n- Build obstacles from `#9463`: libaom (via libavif) fails with GCC 14 in `highbd_convolve_rvv.c` (implicit declarations), worked around with `-DAOM_TARGET_CPU=generic`; the libjpeg-turbo `-DWITH_SIMD=FALSE` workaround was dropped after libjpeg-turbo 3.2.0 (`#9840`). The riscv64 AVIF test tolerance was fixed in `#9606`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pillow.yml. Patches for 13.0.0: force the generic aom target and disable LTO in libavif, fix the libavif cache libdir, use `uv pip` in CI, and skip `test_grabclipboard_wl_clipboard` (a test skip, a finding to diagnose).\n",
-      "description_digest": "c16ccfd6b1bdd5919a7547e946eacc560fc0a049d1e9ee2297fe40b5779de508",
-      "id": 7192928831,
-      "number": 649,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/649"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream maintainers declined official riscv64 wheels in `#9462` and `#9463` (2026-09-16) due to multi-hour build times and unclear demand, pointing users to the RISE index.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584685452
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "python-pillow--pillow",
@@ -103,7 +87,7 @@
     "number": 649,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/649"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "72a758ca5a3dcc17157390d630a52ac3af83c68e",

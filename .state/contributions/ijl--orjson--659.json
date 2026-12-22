@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "ijl--orjson/659@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/ijl/orjson\n\n### Packages\n\norjson\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 19 (orjson 3.13.0). The RISE index has riscv64 wheels for 3.13.0.\n\n- The GitHub repo has issues and pull requests disabled; the README says \"There is no open issue tracker or pull requests due to signal-to-noise ratio\" and names https://codeberg.org/ijl/orjson as the alternative repository. There is no upstream channel for a riscv64 PR here, which points to park unless another contact route exists.\n- Topology in `.github/workflows/artifact.yaml`: native runners per arch, x86_64 on `ubuntu-26.04` and aarch64 and armv7 on `ubuntu-26.04-arm`, in `fedora:rawhide` (manylinux) or `quay.io/pypa/musllinux_1_2_*` containers; i686 runs in a container on x86_64. No QEMU rows. riscv64 would follow the aarch64 rows on a native runner, with `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-orjson.yml (no patches).\n",
-      "description_digest": "8e85ced48d5596840e295e1398bf24c47fd2ba6e217edd8e6cc53a374ff5ea2b",
-      "id": 7192942929,
-      "number": 659,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/659"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream disabled issues and pull requests on both `github.com/ijl/orjson` and `codeberg.org/ijl/orjson` due to signal-to-noise ratio.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584321341
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "ijl--orjson",
@@ -103,7 +87,7 @@
     "number": 659,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/659"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:10:08.792721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "bd00937c5c46ab20eb5d7fe1cfc034b906c4578f",

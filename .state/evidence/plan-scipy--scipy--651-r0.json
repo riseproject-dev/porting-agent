@@ -1,0 +1,1041 @@
+{
+  "collected_at": "2026-12-22T19:10:08.792721+00:00",
+  "contribution_id": "scipy--scipy/651",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "5fda3b95a4ea91299a34e894583c3862153e4b97",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "c18668ad3cf93ea998bef934396af7bb5c839dc7",
+              "version": "v10.2.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "b9e566a2b284570af229f6c2a33673410d0389a3",
+              "version": "v4.3.4"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+              "version": "v7.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "astral-sh/setup-uv"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "5fda3b95a4ea91299a34e894583c3862153e4b97",
+              "version": "v7.0.0"
+            },
+            {
+              "name": "prefix-dev/setup-pixi",
+              "sha": "d3f436a425481402e6a95a1d1fc10331c708cd9e",
+              "version": "v0.10.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/linux.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "prefix-dev/setup-pixi"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI: wheels: bring in line with scipy-release (#26129)",
+          "BLD: drop Python 3.12 and NumPy 2.0 (#27280)",
+          "CI: bump cibuildwheel to v4.3.4",
+          "CI: bump jobs with system OpenBLAS to ubuntu-24.04, capture CPU details (#26293)",
+          "TST:linalg: adjust tolerance in TestEigh:test_overwrite_f_contiguous (#27344)"
+        ],
+        "observations": "SciPy strongly enforces capitalized acronym prefixes (117/120 commits), optionally followed by a submodule scope (e.g. `BUG: ndimage:` or `CI: wheels:`) and a lowercase imperative summary with no trailing period (0/120). GitHub squash-merge appends `(#NNNN)` to PR titles on `main` (which pushes p90 title length to 81 chars even though the documented target is 72 chars). No DCO `Signed-off-by:` trailer is required (0/120); `Co-authored-by:` appears on 27/120 commits. Issue references use `gh-NNNN` in commit/PR bodies. Workflow commits may include `[skip circle]` or `[skip azp]` markers when appropriate.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "BUG:",
+            "ENH:",
+            "MAINT:",
+            "DOC:",
+            "TST:",
+            "BLD:",
+            "CI:",
+            "DEV:",
+            "DEP:",
+            "REL:",
+            "STY:",
+            "BENCH:",
+            "API:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "Last 120 non-merge commits ending at 371676668f0dcb2869f1bea9bad88151b4df39bc on main"
+        },
+        "sources": [
+          {
+            "finding": "Documents standard capitalized prefixes, optional submodule scope, 72-character line length, and `gh-NNNN` issue references.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/contributor/development_workflow.rst"
+          },
+          {
+            "finding": "Measured 120 recent non-merge commits on `main`: 117/120 use capitalized prefixes, 0/120 end with a period, 0/120 use Signed-off-by, 106/117 lowercase first word after prefix, median title length 62.5 (63) chars, p90 81 chars.",
+            "url": "https://github.com/scipy/scipy/commits/371676668f0dcb2869f1bea9bad88151b4df39bc"
+          }
+        ],
+        "title_lengths": {
+          "max": 108,
+          "median": 63,
+          "p90": 81
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Entry-point PR guidelines requiring unit tests, documentation, code style compliance, BSD-3-Clause license compatibility, and compliance with SciPy's AI policy.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/CONTRIBUTING.rst"
+          },
+          {
+            "path": "doc/source/dev/contributor/development_workflow.rst",
+            "summary": "Detailed git workflow, commit message formatting (`BUG:`, `CI:`, `BLD:`, `TST:`, `MAINT:`), 72-char wrap guidance, and pre-submission PR checklist.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/contributor/development_workflow.rst"
+          },
+          {
+            "path": "doc/source/dev/conduct/ai_policy.rst",
+            "summary": "Requires human verification, disclosure of any AI assistance in the PR description, and prohibits autonomous agent-submitted PRs.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/conduct/ai_policy.rst"
+          }
+        ],
+        "instructions": [
+          "All contributed code must be compatible with SciPy's BSD-3-Clause license (`LICENSE.txt`).",
+          "Follow commit message prefixes (`API:`, `BENCH:`, `BLD:`, `BUG:`, `CI:`, `DEP:`, `DEV:`, `DOC:`, `ENH:`, `MAINT:`, `REV:`, `STY:`, `TST:`, `REL:`) and wrap lines at 72 characters.",
+          "Put issue numbers (`Closes gh-NNNN` / `See gh-NNNN`) in the PR or commit body, not in the PR title.",
+          "Enclose code names containing underscores in backticks in PR titles and descriptions.",
+          "Run unit tests (`spin test`) and lint checks (`actionlint`, `zizmor`, `ruff`) before submitting.",
+          "Comply with SciPy's AI policy (`doc/source/dev/conduct/ai_policy.rst`): a human must understand, verify, and submit the PR with the required disclosure section."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "doc/source/dev/contributor/development_workflow.rst",
+          "doc/source/dev/conduct/ai_policy.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Links to Code of Conduct, hacking guide, BSD-3-Clause licensing, and SciPy's AI policy requiring disclosure in the PR description.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Defines commit message acronyms, 72-character line wrapping, `Closes gh-NNNN` references, and the PR submission checklist.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/contributor/development_workflow.rst"
+          },
+          {
+            "finding": "Mandates human responsibility and disclosure; explicitly forbids autonomous AI agent pull request submissions.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/conduct/ai_policy.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template with four required section headings and an explicit AI Generation Disclosure section referencing SciPy's AI policy.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Ensure PR satisfies https://scipy.github.io/devdocs/dev/contributor/development_workflow.html#checklist-before-submitting-a-pr",
+              "Name and describe PR following commit message rules; include issue number only in description, not title",
+              "Enclose code names containing underscores in backticks",
+              "Disclose AI usage or state 'No AI tools used' under AI Generation Disclosure"
+            ],
+            "content": "#### Reference issue\n<!--Example: Closes gh-WXYZ.-->\n\n#### What does this implement/fix?\n<!--Please explain your changes.-->\n\n#### Additional information\n<!--Any additional information you think is important.-->\n\n#### AI Generation Disclosure\n<!-- If AI was used in the preparation of this pull request, please disclose\nthe tool(s) used, how they were used, and specify what code or text is AI generated.\nIf no AI tools were used, please write \"No AI tools used\" in this section. Read our\npolicy on AI generated code at\nhttps://scipy.github.io/devdocs/dev/conduct/ai_policy.html -->",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "#### Reference issue",
+              "#### What does this implement/fix?",
+              "#### Additional information",
+              "#### AI Generation Disclosure"
+            ],
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Do not add `riscv64` rows to `.github/workflows/wheels.yml` until `numpy` publishes `riscv64` wheels on PyPI (`numpy/numpy#30216`).",
+          "Keep `.github/workflows/wheels.yml` aligned with `scipy/scipy-release/.github/workflows/wheels.yml` and pin all GitHub Actions by full commit SHA.",
+          "Ensure `actionlint` and `zizmor` lint jobs pass on any workflow change.",
+          "Add any new Linux architecture CI job inside `.github/workflows/linux.yml` rather than creating a new workflow file."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "larsoner",
+              "andyfaff"
+            ],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires upstream `numpy` and `scipy-openblas32` wheels on PyPI before adding wheel rows, keeping `wheels.yml` synchronized with `scipy/scipy-release`, and treating `musllinux` separately from `manylinux`.",
+                "login": "rgommers",
+                "review_urls": [
+                  "https://github.com/scipy/scipy/pull/23122#pullrequestreview-2908147921",
+                  "https://github.com/scipy/scipy/pull/27048#issuecomment-7479361399"
+                ],
+                "role": "Steering Council / packaging lead"
+              },
+              {
+                "expectations": "Enforces clean `actionlint` and `zizmor` checks, pinned action SHAs, and synchronization between `scipy/scipy` and `scipy/scipy-release`.",
+                "login": "lucascolley",
+                "review_urls": [
+                  "https://github.com/scipy/scipy/pull/26129#pullrequestreview-5147312230"
+                ],
+                "role": "CI and release workflow maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [
+              "larsoner",
+              "andyfaff"
+            ],
+            "path": ".github/workflows/linux.yml",
+            "reviewers": [
+              {
+                "expectations": "Prefers adding new architecture CI jobs inside the existing OS workflow rather than creating separate workflow files, keeping job count minimal and refactoring repeated setup.",
+                "login": "rgommers",
+                "review_urls": [
+                  "https://github.com/scipy/scipy/pull/23133#pullrequestreview-2910530936"
+                ],
+                "role": "Steering Council / build & CI lead"
+              },
+              {
+                "expectations": "Checks runner image/OpenBLAS behavior and clean Linux test job execution.",
+                "login": "larsoner",
+                "review_urls": [
+                  "https://github.com/scipy/scipy/pull/26293#pullrequestreview-5338700535"
+                ],
+                "role": "CI workflow CODEOWNER"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/wheels.yml, .github/workflows/linux.yml, tools/wheels/, and pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `.github/workflows/` to `@larsoner` and `@andyfaff`, `tools/wheels/` to `@andyfaff` and `@rgommers`, `pyproject.toml` and `meson*` to `@rgommers`, and `*pixi*` to `@lucascolley`.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@rgommers` asks for new architecture jobs to stay inside existing OS workflow files and keep CI concise.",
+            "url": "https://github.com/scipy/scipy/pull/23133#pullrequestreview-2910530936"
+          },
+          {
+            "finding": "`@lucascolley` requires workflow lint checks (`actionlint`, `zizmor`) to pass cleanly.",
+            "url": "https://github.com/scipy/scipy/pull/26129#pullrequestreview-5147312230"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "scipy--scipy/651",
+    "dependency_graph": {
+      "assessment": "SciPy has 1,195 PyPI reverse dependencies and only one mandatory runtime dependency (`numpy`), which currently lacks public PyPI `riscv64` wheels.\n\nComparing `project_graph_query` against the checkout's `pyproject.toml` (`2.1.0.dev0`):\n\n- **Runtime dependency:** `numpy>=2.1.3` is the sole mandatory runtime dependency in `[project].dependencies`.\n- **Optional runtime dependencies:** `pooch`, `threadpoolctl`, and `matplotlib` (under `[project.optional-dependencies].all`).\n- **Build-system dependencies (omitted from the graph's `directlyDependsOn` edges except `cython`, `meson`, `ninja`, `numpy`):** `pyproject.toml` `[build-system].requires` also requires `meson-python>=0.18.0`, `pybind11>=2.13.2`, and `pythran>=0.18.1`, and wheel builds use `[dependency-groups].openblas32` (`scipy-openblas32==0.3.34.237.2`).\n- **Graph vs `main` drift:** The graph indexes `1.18.1` and flattens test/doc/lint extras (including `mypy`, `scikit-umfpack`, `typing-extensions`) into `directlyDependsOn`; on `main`, `typing-extensions` was dropped (`#27328`) and `scikit-umfpack` was replaced by `scikit-sparse>=0.5.0` (`#24101`).\n- **Ecosystem impact:** With 1,195 direct PyPI reverse dependencies, SciPy is a high-leverage scientific Python package, but its sole runtime and build dependency `numpy` must ship PyPI `riscv64` wheels before upstream will enable SciPy `riscv64` wheel builds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/scipy",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkgVer ?dep WHERE {\n  ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/scipy> ;\n          core:directlyDependsOn ?dep .\n} ORDER BY DESC(?pkgVer) LIMIT 50",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?s) AS ?pypi_revdeps) WHERE {\n  ?s core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/scipy> .\n}",
+        "transitive_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?dep ?dep2 WHERE {\n  ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/pypi/index/any/scipy> ;\n          core:directlyDependsOn ?dep .\n  OPTIONAL {\n    ?depVer core:isVersionOf ?dep ;\n            core:directlyDependsOn ?dep2 .\n  }\n} LIMIT 50"
+      },
+      "result": {
+        "debian_resolute_riscv64": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-scipy/1.16.3-4build1",
+        "direct_dependencies_1_18_1": [
+          "numpy",
+          "array-api-strict",
+          "asv",
+          "click",
+          "cython",
+          "cython-lint",
+          "gmpy2",
+          "hypothesis",
+          "intersphinx-registry",
+          "jupyterlite-pyodide-kernel",
+          "jupyterlite-sphinx",
+          "jupytext",
+          "linkify-it-py",
+          "matplotlib",
+          "meson",
+          "mpmath",
+          "mypy",
+          "myst-nb",
+          "ninja",
+          "numpydoc",
+          "pooch",
+          "pycodestyle",
+          "pydata-sphinx-theme",
+          "pyrefly",
+          "pytest",
+          "pytest-cov",
+          "pytest-timeout",
+          "pytest-xdist",
+          "ruff",
+          "scikit-umfpack",
+          "scipy-doctest",
+          "sphinx",
+          "sphinx-copybutton",
+          "sphinx-design",
+          "spin",
+          "tabulate",
+          "threadpoolctl",
+          "types-psutil",
+          "typing-extensions"
+        ],
+        "latest_version_in_graph": "https://packagegraph.github.io/d/pkg/pypi/index/any/scipy/1.18.1",
+        "pypi_reverse_dependency_count": 1195,
+        "transitive_dependencies_sample": {
+          "array-api-strict": [
+            "numpy",
+            "hypothesis",
+            "pytest"
+          ],
+          "gmpy2": [
+            "numpy",
+            "mpmath",
+            "hypothesis",
+            "pytest",
+            "cython",
+            "setuptools"
+          ],
+          "matplotlib": [
+            "numpy",
+            "contourpy",
+            "cycler",
+            "fonttools",
+            "kiwisolver",
+            "packaging",
+            "pillow",
+            "pyparsing",
+            "python-dateutil"
+          ],
+          "pooch": [
+            "paramiko",
+            "platformdirs",
+            "requests",
+            "tqdm",
+            "xxhash"
+          ],
+          "pytest-xdist": [
+            "execnet",
+            "filelock",
+            "pluggy",
+            "psutil",
+            "pytest",
+            "setproctitle"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "SciPy is a Python/C/C++/Cython scientific computing library built with `meson-python` and released on PyPI via `scipy/scipy-release`.",
+      "PyPI `scipy` `1.18.1` ships 61 files including `aarch64` manylinux/musllinux wheels, but zero `riscv64` wheels; RISE and conda-forge ship unofficial builds.",
+      "Decision: `park` - `@rgommers` explicitly blocked `riscv64` wheel PR `#27048` until `numpy` publishes `riscv64` wheels on PyPI (`numpy/numpy#30216`).",
+      "RISE RISC-V runners are not yet enabled on `scipy/scipy` (`#27047` open), and `scipy-openblas32` lacks `musllinux` `riscv64` (`MacPython/openblas-libs#302`).",
+      "Unpark once `numpy` publishes PyPI `riscv64` wheels and `#27047` enables runners, or refresh specifically for native CI or test fixes (`#22753`, `#22839`)."
+    ],
+    "history": [
+      {
+        "decision": "Open PR by `@eshattow` adding `ubuntu-24.04-riscv` manylinux and musllinux rows to `.github/workflows/wheels.yml`. `@rgommers` deferred it on 2026-12-07 as \"a bit too early\" until `numpy` publishes `riscv64` wheels (`numpy/numpy#30216`) and declined to trigger CI until RISE runners are installed (`#27047`).",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/scipy/scipy/pull/27048#issuecomment-7479361399",
+          "https://github.com/scipy/scipy/pull/27048#issuecomment-7479530777",
+          "https://github.com/scipy/scipy/pull/27048#issuecomment-7476382315"
+        ],
+        "reviewers": [
+          "rgommers",
+          "lucascolley"
+        ],
+        "url": "https://github.com/scipy/scipy/pull/27048"
+      },
+      {
+        "decision": "Open issue requesting installation of the RISE RISC-V GitHub Runner app on `scipy/scipy`. `@rgommers` noted native RISC-V CI can be added now, while `riscv64` wheels depend on `numpy/numpy#30216` and `musllinux` is a separate decision.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/scipy/scipy/issues/27047#issuecomment-7479451893"
+        ],
+        "reviewers": [
+          "rgommers"
+        ],
+        "url": "https://github.com/scipy/scipy/issues/27047"
+      },
+      {
+        "decision": "Open bug report for `test_nan_inputs[sph_harm]` returning `0j` instead of `nan` on `riscv64` (also reproduced on Debian unstable riscv64). Unresolved upstream; skipped in `riseproject-dev/python-wheels`.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/scipy/scipy/issues/22753#issuecomment-2761902900"
+        ],
+        "reviewers": [
+          "drew-parsons"
+        ],
+        "url": "https://github.com/scipy/scipy/issues/22753"
+      },
+      {
+        "decision": "Open bug report for QEMU multiprocessing/fork test hangs on `riscv64` and later Fedora 1.18.0 tolerance failures (`TestQR::test_smoke_economic[complex64]`, `test_reproduction_NaN_on_input_points`). `@rgommers` explained the Python `fork()` deprecation and `@ev-br` welcomed patches unblocking unsupported platforms.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/scipy/scipy/issues/22839#issuecomment-2808763757",
+          "https://github.com/scipy/scipy/issues/22839#issuecomment-5776097712",
+          "https://github.com/scipy/scipy/issues/22839#issuecomment-5792055898"
+        ],
+        "reviewers": [
+          "rgommers",
+          "ev-br"
+        ],
+        "url": "https://github.com/scipy/scipy/issues/22839"
+      },
+      {
+        "decision": "Closed query asking whether SciPy supports RISC-V. `@lucascolley` confirmed no official binaries exist and `@rgommers` noted SciPy builds from source on RISC-V.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/scipy/scipy/issues/21732#issuecomment-2428935508",
+          "https://github.com/scipy/scipy/issues/21732#issuecomment-2429534369"
+        ],
+        "reviewers": [
+          "lucascolley",
+          "rgommers"
+        ],
+        "url": "https://github.com/scipy/scipy/issues/21732"
+      },
+      {
+        "decision": "Merged PR fixing Debian test failures on `i386`, `s390x`, `ppc64`, and `riscv64`, approved by `@tylerjereddy`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/scipy/scipy/pull/17859#pullrequestreview-1270293698"
+        ],
+        "reviewers": [
+          "tylerjereddy"
+        ],
+        "url": "https://github.com/scipy/scipy/pull/17859"
+      },
+      {
+        "decision": "Closed issue reporting `test_maxiter_worsening[lgmres]` failure on riscv64; resolved for SciPy 1.12.0 by adding `riscv64` to the xfail in `scipy/sparse/linalg/_isolve/tests/test_iterative.py`.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/scipy/scipy/issues/17744"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Ralf Gommers (`@rgommers`)",
+        "role": "SciPy Steering Council member, CODEOWNER for `pyproject.toml`, `meson*`, `tools/wheels/`, and `scipy/scipy-release` maintainer; sets platform tier and wheel-release gating.",
+        "sources": [
+          "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS",
+          "https://github.com/scipy/scipy/issues/27047#issuecomment-7479451893",
+          "https://github.com/scipy/scipy/pull/27048#issuecomment-7479361399"
+        ]
+      },
+      {
+        "name": "Andrew Nelson (`@andyfaff`)",
+        "role": "SciPy maintainer and CODEOWNER for `.github/workflows/` and `tools/wheels/`; maintains `wheels.yml` alignment with `scipy/scipy-release`.",
+        "sources": [
+          "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS",
+          "https://github.com/scipy/scipy/pull/26129",
+          "https://discuss.scientific-python.org/t/scipy-native-wheel-for-windows-on-arm/1448"
+        ]
+      },
+      {
+        "name": "Lucas Colley (`@lucascolley`)",
+        "role": "SciPy maintainer and CODEOWNER for `*pixi*`, `tools/linting/`, and `scipy/scipy-release` workflows; reviews CI and workflow lint compliance.",
+        "sources": [
+          "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS",
+          "https://github.com/scipy/scipy/pull/27048#issuecomment-7476382315",
+          "https://github.com/scipy/scipy/pull/26129#pullrequestreview-5147312230"
+        ]
+      },
+      {
+        "name": "Eric Larson (`@larsoner`)",
+        "role": "SciPy maintainer and CODEOWNER for `.github/workflows/`, `pytest.ini`, and `scipy/linalg/`; reviews Linux CI workflow changes.",
+        "sources": [
+          "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS",
+          "https://github.com/scipy/scipy/pull/26293#pullrequestreview-5338700535"
+        ]
+      },
+      {
+        "name": "Evgeni Burovski (`@ev-br`)",
+        "role": "SciPy maintainer and CODEOWNER for `scipy/interpolate/`; handles test tolerance and unsupported-platform test issues.",
+        "sources": [
+          "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS",
+          "https://github.com/scipy/scipy/issues/22839#issuecomment-5792055898"
+        ]
+      },
+      {
+        "name": "Tyler Reddy (`@tylerjereddy`)",
+        "role": "SciPy Release Manager and CODEOWNER for `tools/release/`; manages releases including `v1.18.1`.",
+        "sources": [
+          "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/CODEOWNERS",
+          "https://github.com/scipy/scipy/releases/tag/v1.18.1"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "SciPy builds via `meson-python` (`build-backend = 'mesonpy'` in `pyproject.toml`), invoking Meson and Ninja to compile C, C++17, Cython, and Pythran extensions (all Fortran source was removed in SciPy 2.0.0, though BLAS/LAPACK retain a Fortran ABI). Developer builds and tests use `spin build` / `spin test` or `pixi run` tasks. Official wheel builds in `.github/workflows/wheels.yml` (mirrored in `scipy/scipy-release/.github/workflows/wheels.yml`) run `pypa/cibuildwheel` with `build-frontend = { name = \"build\", args = [\"--no-isolation\"] }`, `uv lock --exclude-newer \"7 days\"`, `tools/wheels/cibw_before_build.sh` (which runs `uv export --group build --group openblas32 --frozen` and `uv pip install --require-hashes` and writes `.openblas/scipy-openblas.pc`), `tools/wheels/cibw_before_test.sh` (installing `--only-group test-core`), and `tools/wheels/cibw_test_command.sh` (running `scipy.test()`, with `--warnings-as-errors` in `scipy/scipy`). Linux CI in `.github/workflows/linux.yml` runs multiple `ubuntu-24.04`, `ubuntu-26.04`, and `ubuntu-24.04-arm` jobs using `spin`, `pip`, `pytest`, and `pixi`.",
+      "build_systems": [
+        "meson-python",
+        "meson",
+        "ninja",
+        "cibuildwheel",
+        "uv",
+        "pixi"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/scipy/1.18.1/json: 61 release files (manylinux/musllinux x86_64 and aarch64, macOS x86_64 and arm64, Windows AMD64 and ARM64, sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "scipy",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/scipy/"
+        },
+        {
+          "evidence": "GitHub releases publish release notes and source tarballs; official binary wheels are published to PyPI from scipy/scipy-release.",
+          "kind": "github_release",
+          "name": "scipy/scipy releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/scipy/scipy/releases/tag/v1.18.1"
+        },
+        {
+          "evidence": "conda-forge/scipy-feedstock conda-forge.yml enables build_platform linux_riscv64: linux_64 and @lucascolley confirmed riscv64 builds are published on prefix.dev/channels/conda-forge/packages/scipy.",
+          "kind": "distribution_package",
+          "name": "conda-forge scipy",
+          "riscv64": "published",
+          "url": "https://prefix.dev/channels/conda-forge/packages/scipy"
+        },
+        {
+          "evidence": "project_graph_query records Debian resolute riscv64 package python3-scipy 1.16.3-4build1, and Debian CI tracks unstable riscv64 builds.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu python3-scipy",
+          "riscv64": "published",
+          "url": "https://ci.debian.net/packages/s/scipy/unstable/riscv64/"
+        },
+        {
+          "evidence": "Verified 52 wheel links on https://pypi.riseproject.dev/simple/scipy/ including scipy 1.18.1 cp312, cp313, cp314, and cp314t manylinux_2_39_riscv64 wheels built by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/scipy/"
+        }
+      ],
+      "riscv64_toolchain": "SciPy on `main` (`2.1.0.dev0`) requires Python `>=3.13` (3.13, 3.14, 3.15), NumPy `>=2.1.3`, GCC `>=10.3` or LLVM/Clang `>=15.0` with core C++17, Cython `>=3.3.0`, Pythran `>=0.18.1`, pybind11 `>=2.13.2`, meson-python `>=0.18.0`, and Ninja `>=1.8.2`. On `linux/riscv64`, `cibuildwheel` `v4.3.4` (pinned in `wheels.yml`) natively supports `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, and `uv` provides `riscv64gc-unknown-linux-gnu` binaries. On public PyPI, `scipy-openblas32` `0.3.34.237.2` ships `manylinux_2_38_riscv64.manylinux_2_39_riscv64` (no musllinux yet; `MacPython/openblas-libs#302`), `ninja` `1.13.2` ships `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`, and `Cython` `3.3.2`, `meson-python` `0.22.1`, `pythran` `0.19.0`, `pybind11` `3.1.0`, `pytest` `9.2.0`, `pooch` `1.9.0`, `pytest-xdist` `3.9.0`, and `pytest-timeout` `2.4.0` ship `py3-none-any` wheels. The critical gap on public PyPI is `numpy` (`2.5.5` has 66 files and zero `riscv64` wheels), although `https://pypi.riseproject.dev/simple/numpy/` provides `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Track `numpy/numpy#30216` until NumPy promotes `riscv64` to Tier 2 and publishes `riscv64` wheels on public PyPI.",
+        "Track `#27047` for installation of the RISE RISC-V GitHub Runner app on `scipy/scipy` and clarify runner policy for `scipy/scipy-release`.",
+        "Optionally track `MacPython/openblas-libs#302` if `musllinux` `riscv64` wheels are later requested separately from `manylinux`.",
+        "Optionally refresh with scope on `scipy/special/` or `.github/workflows/linux.yml` if an authorized human wants to pursue `#22753` test fixes or native CI ahead of wheel publishing."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No build changes are admitted while parked. When unparked for `manylinux` `riscv64` wheels, `.github/workflows/wheels.yml` (adding `[ubuntu-24.04-riscv, manylinux, riscv64, \"\", \"\"]` following `ubuntu-24.04-arm`) is the primary build workflow; `tools/wheels/cibw_before_build.sh` already runs `uv` on `riscv64` and installs `scipy-openblas32`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "No test changes are admitted while parked. When unparked, `.github/workflows/linux.yml` is the target for native `ubuntu-24.04-riscv` CI (once `#27047` enables runners), and `scipy/special/`, `scipy/linalg/tests/test_decomp.py`, and `scipy/interpolate/tests/test_interpnd.py` are candidates for diagnosing `#22753` and `#22839`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Official PyPI and nightly wheel publishing lives in the separate repository `scipy/scipy-release` (`.github/workflows/wheels.yml`), which mirrors `scipy/scipy/.github/workflows/wheels.yml` and is outside this repository's patch scope; self-hosted runner policy in `scipy/scipy-release` must also be resolved with maintainers.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` `[tool.cibuildwheel]` does not skip `riscv64` (`skip = [\"*_i686\", \"*_ppc64le\", \"*_s390x\", \"*_universal2\"]`), and `cibuildwheel` v4.3.4 automatically selects `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`. `pixi.toml` would only need `linux-riscv64` if a pixi-based CI job is added.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`doc/source/dev/toolchain.rst` lists official wheel build platforms and could be updated after official `riscv64` wheels are published, but no documentation change is needed while parked.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "SciPy compiles cleanly on `linux/riscv64` (verified by `conda-forge`, Debian/Fedora, `riseproject-dev/python-wheels`, and `@eshattow`'s `#27048` build). Only `scipy/special/` (`sph_harm` NaN handling in `#22753`) may require a native source fix if diagnosed as a real bug rather than a platform/compiler issue.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is required because official `riscv64` PyPI wheel publishing for SciPy is blocked by explicit upstream maintainer gating, missing upstream dependencies on PyPI, and unconfigured runner infrastructure:\n\n- **Release coverage:** `scipy` `1.18.1` on PyPI publishes 61 artifacts (including `manylinux` and `musllinux` `aarch64` wheels) and 0 `riscv64` wheels. Downstream `riscv64` `manylinux_2_39_riscv64` wheels exist on `https://pypi.riseproject.dev/simple/scipy/` (cp312-cp314t), and `conda-forge` cross-compiles `linux_riscv64`.\n- **Explicit maintainer gate (`numpy` blocker):** On `#27047` and open PR `#27048` (2026-12-07), Steering Council and packaging lead `@rgommers` stated that `riscv64` wheels depend on NumPy moving `riscv64` from Tier 3 to Tier 2 and publishing `riscv64` wheels on PyPI (`numpy/numpy#30216`, still open), calling `#27048` \"a bit too early, a PR is not useful until there are `numpy` wheels for this platform.\" Public PyPI `numpy` `2.5.5` has 0 `riscv64` wheels. While `https://pypi.riseproject.dev/simple/numpy/` has `riscv64` wheels (used by `riseproject-dev/python-wheels` via `PIP_EXTRA_INDEX_URL` + `PIP_PREFER_BINARY`), upstream `wheels.yml` uses `uv lock --exclude-newer \"7 days\"` and `uv export --frozen --require-hashes` against PyPI and will not rely on a third-party index for official releases. Without PyPI `numpy` wheels, `@eshattow` measured 1h44m to build one SciPy wheel on `ubuntu-24.04-riscv` (21m23s compiling `numpy`).\n- **Dependency audit:** On public PyPI, `scipy-openblas32` `0.3.34.237.2` ships `manylinux_2_38_riscv64.manylinux_2_39_riscv64` (no `musllinux`; `MacPython/openblas-libs#302` is open), `ninja` `1.13.2` ships `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`, and `Cython`, `meson-python`, `pythran`, `pybind11`, `pytest`, `pooch`, `pytest-xdist`, and `pytest-timeout` ship `py3-none-any` wheels. `@rgommers` also noted `musllinux` wheels are a separate decision from `manylinux`.\n- **Release graph and architecture precedent:** Official PyPI wheels are built and published from `scipy/scipy-release/.github/workflows/wheels.yml` (mirrored in `scipy/scipy/.github/workflows/wheels.yml`). Both use a one-native-runner-per-architecture topology (`ubuntu-24.04-arm` for Linux aarch64, `windows-11-arm` for Windows ARM64, no QEMU rows). A `riscv64` wheel entry would follow `[ubuntu-24.04-arm, manylinux, aarch64, \"\", \"\"]` using `ubuntu-24.04-riscv`, matching the Windows ARM64 precedent (`#23133` native CI first, then `#23122` wheels). However, `#27047` (installing the RISE runner app on `scipy/scipy`) is still open, and `@rgommers` noted on `numpy/numpy#30216` that release repos (`numpy-release`, and by analogy `scipy/scipy-release`) do not allow self-hosted runners.\n- **Fork guards & contribution rules:** All jobs in `wheels.yml` and `linux.yml` guard on `github.repository == 'scipy/scipy' || github.repository == ''`. SciPy also enforces `doc/source/dev/conduct/ai_policy.rst` requiring human submission and disclosure.\n- **Unpark / refresh options:** (1) Wait until `numpy/numpy#30216` publishes PyPI `riscv64` wheels and `#27047` resolves runner access, then unpark for `manylinux` `riscv64` wheels (`wheels.yml` and `scipy/scipy-release`). (2) If an authorized human wants incremental upstream progress now, issue a `refresh` scoped either to diagnosing/fixing `#22753` (`test_nan_inputs[sph_harm]` in `scipy/special/`) and `#22839` (`scipy/linalg/`, `scipy/interpolate/`) where `@ev-br` welcomed patches, or to adding a native `ubuntu-24.04-riscv` CI job in `.github/workflows/linux.yml` once `#27047` enables the RISE runner.",
+      "required_changes": [
+        "Upstream prerequisite: `numpy` `riscv64` wheels published on PyPI (`numpy/numpy#30216`).",
+        "Upstream prerequisite: RISE RISC-V runners enabled on `scipy/scipy` (`#27047`) and release-runner strategy agreed for `scipy/scipy-release`.",
+        "Future patch when unparked: add `manylinux` `riscv64` row to `.github/workflows/wheels.yml` (and mirror to `scipy/scipy-release`) and diagnose `#22753` (`test_nan_inputs[sph_harm]`)."
+      ],
+      "why": [
+        "`@rgommers` explicitly blocked `riscv64` wheel publishing (`#27047`, `#27048`) until `numpy` moves `riscv64` to Tier 2 and publishes PyPI wheels (`numpy/numpy#30216`).",
+        "An open PR (`#27048`) already proposes `ubuntu-24.04-riscv` wheel rows, and RISE runners are not yet installed on `scipy/scipy` (`#27047` open).",
+        "Official wheels publish from `scipy/scipy-release` (separate repo), and `scipy-openblas32` lacks `musllinux` `riscv64` wheels (`MacPython/openblas-libs#302`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Scientific Python blog (the shared blog referenced from scipy.org/news/) and RISE project blog posts for SciPy RISC-V coverage."
+        },
+        "findings": "SciPy publishes news via `scipy.org/news/` and community posts on `blog.scientific-python.org`; neither contains a SciPy RISC-V wheel announcement. The RISE blog (`riseproject.dev`) documents the downstream riscv64 wheel index that currently serves SciPy wheels.",
+        "queries": [
+          "pi-web-access web_search 'scipy' 'riscv64' OR 'RISC-V' blog OR release notes",
+          "pi-web-access fetch_content https://blog.scientific-python.org/"
+        ],
+        "sources": [
+          {
+            "finding": "Scientific Python community blog (linked from `scipy.org/news/`); contains no SciPy RISC-V porting posts.",
+            "url": "https://blog.scientific-python.org/"
+          },
+          {
+            "finding": "RISE blog post by Mark Ryan explaining the RISE riscv64 Python wheel builder index that provides downstream SciPy wheels.",
+            "url": "https://riseproject.dev/2025/05/14/easy-installation-of-binary-python-packages-on-riscv64-devices/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full wheel and Linux CI workflows in scipy/scipy and scipy/scipy-release, helper scripts in tools/wheels/, pyproject.toml cibuildwheel config, pixi.toml platform lists, and recent git history of both workflows."
+        },
+        "findings": "Both `.github/workflows/wheels.yml` and `scipy/scipy-release/.github/workflows/wheels.yml` follow a one-native-runner-per-architecture topology (no QEMU rows): `ubuntu-24.04-arm` builds `manylinux` and `musllinux` aarch64 wheels. `cibuildwheel` v4.3.4 already supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` with `CIBW_ARCHS: riscv64`, and `[tool.cibuildwheel]` does not exclude `riscv64`. However, `cibw_before_build.sh` installs build deps from a `uv.lock` generated against PyPI with `--require-hashes`, so without `numpy` `riscv64` wheels on PyPI it compiles `numpy` from source (~21m overhead, ~1h44m per wheel). Every job in `wheels.yml` and `linux.yml` has a fork guard `github.repository == 'scipy/scipy' || github.repository == ''`. In `linux.yml`, the two `ubuntu-24.04-arm` jobs use `pixi` (`pixi.toml` currently lists `linux-64`, `osx-arm64`, `win-64`, `linux-aarch64`, not `linux-riscv64`).",
+        "queries": [
+          "Inspect ./fork/.github/workflows/wheels.yml, ./fork/.github/workflows/linux.yml, ./fork/pyproject.toml, ./fork/tools/wheels/*",
+          "git -C fork log -n 15 --oneline -- .github/workflows/wheels.yml and github-authenticated list_commits for linux.yml and wheels.yml",
+          "github-authenticated get_file_contents scipy/scipy-release/.github/workflows/wheels.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Uses native runners per architecture (`ubuntu-24.04` for x86_64, `ubuntu-24.04-arm` for aarch64 manylinux/musllinux, `macos-15*`, `windows-2025`, `windows-11-arm`), pins `pypa/cibuildwheel` v4.3.4, `actions/setup-python` v7.0.0, `astral-sh/setup-uv` v10.2.0 (`uv` 0.13.5), and guards execution with `github.repository == 'scipy/scipy' || github.repository == ''`.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Runs Linux tests on `ubuntu-24.04`, `ubuntu-26.04`, `ubuntu-latest`, and two `ubuntu-24.04-arm` jobs (`clang-23-build-only` and `test_aarch64`, both using `prefix-dev/setup-pixi`), all gated by `github.repository == 'scipy/scipy' || github.repository == ''`.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/.github/workflows/linux.yml"
+          },
+          {
+            "finding": "Mirrors `scipy/scipy/.github/workflows/wheels.yml` buildplat matrix and adds `check_lock`, `build_sdist`, `nightly_upload`, `testpypi-publish`, and `pypi-publish` via Trusted Publishing (`pypa/gh-action-pypi-publish@v1.14.3`).",
+            "url": "https://github.com/scipy/scipy-release/blob/main/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Configures `[tool.cibuildwheel]` with `skip = [\"*_i686\", \"*_ppc64le\", \"*_s390x\", \"*_universal2\"]` (does not skip riscv64), `build-frontend = build --no-isolation`, `cibw_before_build.sh`, `cibw_before_test.sh`, and `cibw_test_command.sh`.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contributing, governance, toolchain roadmap, AI policy, and PR workflow documents in the upstream checkout."
+        },
+        "findings": "SciPy's developer documentation is thorough and up to date. `toolchain.rst` confirms minimum compiler versions (GCC 10.3, LLVM 15.0, C++17 core) and notes that SciPy endeavors to remain buildable from source on less common platforms even without official wheels. `development_workflow.rst` and `CONTRIBUTING.rst` require BSD-3-Clause licensing, capitalized commit message prefixes (`CI:`, `BLD:`, `TST:`, `BUG:`, `MAINT:`), 72-character lines, and compliance with `doc/source/dev/conduct/ai_policy.rst`, which requires explicit disclosure in the `#### AI Generation Disclosure` PR section and human review/submission.",
+        "highlights": [
+          "SciPy `main` requires Python `>=3.13`, NumPy `>=2.1.3`, GCC `>=10.3` or LLVM `>=15.0` (C++17 core), with all Fortran source removed in 2.0.0.",
+          "`doc/source/dev/conduct/ai_policy.rst` requires PR disclosure and human submission and forbids autonomous agent PRs.",
+          "`development_workflow.rst` mandates capitalized commit prefixes (`CI:`, `BLD:`, `TST:`), 72-char lines, and `gh-NNNN` references in PR bodies."
+        ],
+        "queries": [
+          "Read ./fork/CONTRIBUTING.rst, ./fork/.github/PULL_REQUEST_TEMPLATE.md, ./fork/doc/source/dev/toolchain.rst, ./fork/doc/source/dev/conduct/ai_policy.rst, ./fork/doc/source/dev/governance.rst, ./fork/doc/source/dev/contributor/development_workflow.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Documents minimum toolchain (Python 3.13+ for 2027, GCC 10.3, LLVM 15.0, C++17 core, Fortran removed in 2.0.0) and lists official wheel platforms (Linux, macOS, Windows); does not list riscv64.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/toolchain.rst"
+          },
+          {
+            "finding": "SciPy's AI policy mandates disclosure in the PR template, requires human understanding and submission, and forbids autonomous AI-submitted pull requests.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/conduct/ai_policy.rst"
+          },
+          {
+            "finding": "Specifies commit message prefixes (`BLD:`, `CI:`, `BUG:`, `TST:`, `MAINT:`, etc.), 72-char line limit, `Closes gh-NNNN` references, and the PR submission checklist.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/contributor/development_workflow.rst"
+          },
+          {
+            "finding": "Defines BDFL (Pauli Virtanen), Steering Council, Core Developers, and Release Manager roles.",
+            "url": "https://github.com/scipy/scipy/blob/371676668f0dcb2869f1bea9bad88151b4df39bc/doc/source/dev/governance.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the complete project-reports/ directory listing, direct lookup of project-reports/scipy.md, and the SciPy entry in projects.yml at commit 85b05b7a998475784afdc5afeb2601e4b05a87cc."
+        },
+        "findings": "Verified that `riseproject-dev/sw-ecosystem` lists SciPy in `projects.yml` (`repo: https://github.com/scipy/scipy`) without a `report:` path, and `project-reports/` contains no SciPy report.",
+        "justification": "No ecosystem report exists for SciPy in `riseproject-dev/sw-ecosystem`: `projects.yml` omits a `report:` field for SciPy and `project-reports/scipy.md` does not exist.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports/scipy.md",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `SciPy` (`repo: https://github.com/scipy/scipy`, `home: https://scipy.org/`) with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/85b05b7a998475784afdc5afeb2601e4b05a87cc/projects.yml"
+          },
+          {
+            "finding": "Directory listing contains no file matching `scipy` (`project-reports/scipy.md` returns 404).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/85b05b7a998475784afdc5afeb2601e4b05a87cc/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched SciPy's official discussion forum (discuss.scientific-python.org, which replaced scipy-dev) for RISC-V and new-architecture wheel precedents."
+        },
+        "findings": "SciPy uses the Scientific Python Discourse (`discuss.scientific-python.org/c/contributor/scipy/`) as its mailing list/forum. No RISC-V wheel proposal thread exists there yet. The Windows on ARM thread (`t/scipy-native-wheel-for-windows-on-arm/1448`) establishes the exact prerequisite chain maintainers enforce before shipping wheels for a new architecture: upstream `numpy` and `scipy-openblas` wheels first, then native CI jobs, then wheel publishing.",
+        "queries": [
+          "pi-web-access web_search site:discuss.scientific-python.org scipy riscv OR riscv64 OR 'RISC-V'",
+          "pi-web-access fetch_content https://discuss.scientific-python.org/t/scipy-native-wheel-for-windows-on-arm/1448"
+        ],
+        "sources": [
+          {
+            "finding": "Demonstrates SciPy's architecture adoption policy: `@andyfaff` cited native CI runner availability as the blocker, and `@rgommers` merged `win_arm64` wheels (`#23122`) only after `numpy` and `scipy-openblas` published `win_arm64` wheels and native CI (`#23133`) was green.",
+            "url": "https://discuss.scientific-python.org/t/scipy-native-wheel-for-windows-on-arm/1448"
+          },
+          {
+            "finding": "Recent 2026-04-02 discussion by `@ilayn` on runtime SIMD dispatch in SciPy; no RISC-V wheel or RVV proposal exists on the forum.",
+            "url": "https://discuss.scientific-python.org/t/use-of-runtime-simd-dispatch-in-scipy/2286"
+          },
+          {
+            "finding": "Release announcement for SciPy 1.18.1 confirming Python 3.15 wheels and GCC 10.3.0 minimum.",
+            "url": "https://discuss.scientific-python.org/t/ann-scipy-1-18-1-release/2554"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read CODEOWNERS and actual review verdicts and comments from SciPy's CI, wheel, and packaging maintainers across riscv64 and architecture-enablement PRs and issues."
+        },
+        "findings": "CODEOWNERS assigns `.github/workflows/` to `@larsoner` and `@andyfaff`, `tools/wheels/` to `@andyfaff` and `@rgommers`, `pyproject.toml` and `meson*` to `@rgommers`, and `*pixi*` to `@lucascolley`. Review history shows `@rgommers` makes platform-tier and wheel-release decisions and enforces the strict dependency order (NumPy + OpenBLAS wheels -> native CI -> wheel publishing in `scipy/scipy` and `scipy/scipy-release`). `@lucascolley` enforces workflow lint cleanliness (`actionlint`, `zizmor`) and maintains `scipy-release` and `pixi` jobs, while `@ev-br` welcomes targeted test fixes for unsupported architectures.",
+        "highlights": [
+          "`@rgommers` explicitly gated SciPy `riscv64` wheels on NumPy publishing PyPI `riscv64` wheels (`numpy/numpy#30216`) and separated `musllinux` as a distinct decision.",
+          "`@rgommers` requires new architecture CI jobs to live inside existing OS workflows (e.g. `linux.yml`) with concise setup, and keeps `wheels.yml` aligned with `scipy/scipy-release`.",
+          "`@ev-br` welcomes targeted test-fix patches that unblock unsupported platforms like `riscv64`, provided they link the tracking issue in comments."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews/get_comments on #27048, #23122, #23133, #26129, #25969, #26293, #17859",
+          "github-authenticated issue_read get_comments on #27047, #22839, #21732, numpy/numpy#30216, MacPython/openblas-libs#302",
+          "Read ./fork/.github/CODEOWNERS"
+        ],
+        "sources": [
+          {
+            "finding": "`@rgommers` (MEMBER, Steering Council) stated native RISC-V CI can be done now, but `riscv64` wheels depend on NumPy moving to Tier 2 and publishing wheels (`numpy/numpy#30216`), and `musllinux` is a separate decision.",
+            "url": "https://github.com/scipy/scipy/issues/27047#issuecomment-7479451893"
+          },
+          {
+            "finding": "`@rgommers` stated `#27048` is \"a bit too early, a PR is not useful until there are `numpy` wheels for this platform\" and declined to run CI without runners installed.",
+            "url": "https://github.com/scipy/scipy/pull/27048#issuecomment-7479361399"
+          },
+          {
+            "finding": "`@rgommers` requested keeping new architecture CI jobs inside existing OS workflow files (not separate workflows), limiting job count, and refactoring verbose setup into composite actions.",
+            "url": "https://github.com/scipy/scipy/pull/23133#pullrequestreview-2910530936"
+          },
+          {
+            "finding": "`@ev-br` (MEMBER) stated SciPy welcomes patches that unblock building/testing on unsupported platforms with issue links in code comments.",
+            "url": "https://github.com/scipy/scipy/issues/22839#issuecomment-5792055898"
+          },
+          {
+            "finding": "`@lucascolley` (MEMBER) reviewed `.github/workflows/wheels.yml` sync with `scipy-release` and enforced clean lint checks (`actionlint`/`zizmor`).",
+            "url": "https://github.com/scipy/scipy/pull/26129#pullrequestreview-5147312230"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited the separate release repository (scipy/scipy-release), public PyPI for scipy and every direct build/test wheel dependency, the RISE PyPI index and python-wheels recipe, MacPython/openblas-libs#302, numpy/numpy#30216, and conda-forge/scipy-feedstock."
+        },
+        "findings": "Official PyPI wheels for SciPy are built and published by the separate `scipy/scipy-release` repository, not directly by `scipy/scipy`. On public PyPI, `scipy` `1.18.1` has no `riscv64` wheels. Auditing every build and test-core dependency on public PyPI for `linux/riscv64` shows:\n\n- `scipy-openblas32` `0.3.34.237.2`: has `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheel; missing `musllinux` (`MacPython/openblas-libs#302` open).\n- `ninja` `1.13.2`: has `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels.\n- `Cython` `3.3.2`, `meson-python` `0.22.1`, `pythran` `0.19.0`, `pybind11` `3.1.0`, `pytest` `9.2.0`, `pooch` `1.9.0`, `pytest-xdist` `3.9.0`, `pytest-timeout` `2.4.0`: all ship `py3-none-any` wheels.\n- `numpy` `2.5.5`: NO `riscv64` wheels on public PyPI (`numpy/numpy#30216` open); `https://pypi.riseproject.dev/simple/numpy/` ships `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.\n\nDownstream, `riseproject-dev/python-wheels` publishes `scipy` `1.18.1` `manylinux_2_39_riscv64` wheels (cp312, cp313, cp314, cp314t) to `https://pypi.riseproject.dev/simple/scipy/` using `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and two test-skip patches (`#22753`, `#22839`).",
+        "queries": [
+          "PyPI JSON audit for scipy 1.18.1, numpy 2.5.5, scipy-openblas32 0.3.34.237.2, scipy-openblas64 0.3.34.237.2, Cython 3.3.2, ninja 1.13.2, meson-python 0.22.1, pythran 0.19.0, pybind11 3.1.0, pytest 9.2.0, pooch 1.9.0, pytest-xdist 3.9.0, pytest-timeout 2.4.0",
+          "RISE index audit for https://pypi.riseproject.dev/simple/scipy/ and https://pypi.riseproject.dev/simple/numpy/",
+          "github-authenticated get_file_contents scipy/scipy-release/.github/workflows/wheels.yml, riseproject-dev/python-wheels/.github/workflows/build-scipy.yml, patches/scipy/1.18.1/*, conda-forge/scipy-feedstock/conda-forge.yml",
+          "github-authenticated pull_request_read MacPython/openblas-libs#302 and issue_read numpy/numpy#30216"
+        ],
+        "sources": [
+          {
+            "finding": "Separate release repository that builds sdist and wheels across 10 `buildplat` entries, uploads nightlies via `scientific-python/upload-nightly-action`, and publishes to TestPyPI/PyPI via Trusted Publishing (`pypa/gh-action-pypi-publish@v1.14.3`).",
+            "url": "https://github.com/scipy/scipy-release/blob/main/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Latest PyPI release (`1.18.1`) has 61 files (manylinux/musllinux x86_64/aarch64, macOS, Windows AMD64/ARM64, sdist) and 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/scipy/1.18.1/json"
+          },
+          {
+            "finding": "Latest PyPI release (`numpy` `2.5.5`) has 66 files and 0 `riscv64` wheels; `numpy/numpy#30216` is still open.",
+            "url": "https://pypi.org/pypi/numpy/json"
+          },
+          {
+            "finding": "Ships `scipy_openblas32-0.3.34.237.2-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` on public PyPI, but no `musllinux` riscv64 wheel (`MacPython/openblas-libs#302` is still open).",
+            "url": "https://pypi.org/pypi/scipy-openblas32/0.3.34.237.2/json"
+          },
+          {
+            "finding": "Open PR by `@eshattow` adding `musllinux_riscv64` builds for `scipy-openblas32`/`64`; `@rgommers` was positive and deferred to `@mattip`.",
+            "url": "https://github.com/MacPython/openblas-libs/pull/302"
+          },
+          {
+            "finding": "Builds `scipy` `1.18.1` `manylinux_2_39_riscv64` wheels for cp312-cp314t using `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and two test-skip patches (`0001-skip-test_nan_inputs-sph_harm.patch`, `0002-skip-some-tests-that-randomly-hang-on-riscv64.patch`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scipy.yml"
+          },
+          {
+            "finding": "Cross-compiles `linux_riscv64` from `linux_64` for conda-forge.",
+            "url": "https://github.com/conda-forge/scipy-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description in task.json and history.json (generation 0, revision 0, 2 conversation items, 0 plans, 0 timeline entries) and confirmed 0 comments via github-authenticated."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#651` has no comments and no prior planning or worker history. The owner's issue description highlights the NumPy Tier 2 / wheel blocker stated by `@rgommers` on `#27047` and `#27048`, the open `MacPython/openblas-libs#302` musllinux OpenBLAS PR, the native-runner topology of `.github/workflows/wheels.yml`, and the two open riscv64 test issues (`#22753`, `#22839`) currently skipped in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "history.json conversation items for riseproject-dev/porting-agent#651",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#651"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` noting SciPy 1.18.1 (Rank 9) has RISE riscv64 wheels, upstream `#27047` and `#27048` are blocked on NumPy wheels (`numpy/numpy#30216`) and `MacPython/openblas-libs#302`, open test issues `#22753` and `#22839`, and downstream recipe in `riseproject-dev/python-wheels`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/651"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all open and closed riscv64-related issues in scipy/scipy across Official binaries and 3rd party binaries label listings, release notes, checkout references, and cross-checked every issue and full comment thread via github-authenticated issue_read."
+        },
+        "findings": "SciPy's upstream issue tracker shows consistent maintainer consensus:\n\n- SciPy builds from source on `riscv64` (`#21732`), and maintainers accept targeted test fixes or xfails for unsupported platforms (`#17744`, `#22839` comment by `@ev-br`).\n- Official `riscv64` wheels are explicitly gated on NumPy publishing `riscv64` wheels (`#27047`, referencing `numpy/numpy#30216`), and `musllinux` wheels are treated as a separate decision due to CI load.\n- Adding the RISE RISC-V GitHub Runner app (`#27047`) is still open and uncompleted; `@rgommers` indicated native RISC-V CI jobs can be added once runners are enabled.\n- Two `riscv64` test issues remain open: `test_nan_inputs[sph_harm]` (`#22753`) and QEMU fork hangs plus Fedora 1.18.0 tolerance failures (`#22839`).",
+        "queries": [
+          "github-authenticated issue_read scipy/scipy #27047, #22753, #22839, #21732, #17744, #17839",
+          "github-authenticated list_issues scipy/scipy labels=['Official binaries'] and labels=['3rd party binaries']",
+          "pi-web-access web_search 'scipy' 'riscv64' OR 'RISC-V' and git grep -i riscv in checkout (note: github-authenticated semantic search_issues hit 403 installation rate limit; all discovered issues were cross-checked directly via issue_read)"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue requesting the RISE RISC-V GitHub Runner add-on; `@rgommers` (MEMBER, 2026-12-07) separated native RISC-V CI (\"can be done now\") from `riscv64` wheels (depends on NumPy moving riscv64 to Tier 2 and publishing wheels in `numpy/numpy#30216`) and `musllinux` wheels (separate decision).",
+            "url": "https://github.com/scipy/scipy/issues/27047"
+          },
+          {
+            "finding": "Open bug report by `@justeph` on `test_nan_inputs[sph_harm]` returning `0j` instead of `nan` on riscv64; `@drew-parsons` confirmed the same failure on Debian unstable riscv64 and s390x.",
+            "url": "https://github.com/scipy/scipy/issues/22753"
+          },
+          {
+            "finding": "Open bug report by `@justeph` on QEMU multiprocessing/fork hangs (`test_quad_vec_pool`, `test_quad_vec_pool_args`, `test_19_parallelization`, `TestDifferentialEvolutionSolver::test_parallel`) and later Fedora 1.18.0 failures (`TestQR::test_smoke_economic[complex64]`, `test_reproduction_NaN_on_input_points`); `@ev-br` (MEMBER, 2026-09-23) welcomed patches unblocking unsupported platforms.",
+            "url": "https://github.com/scipy/scipy/issues/22839"
+          },
+          {
+            "finding": "Closed query (2024-10-22) asking about RISC-V support; `@lucascolley` noted no official binaries exist and `@rgommers` noted SciPy builds from source on RISC-V.",
+            "url": "https://github.com/scipy/scipy/issues/21732"
+          },
+          {
+            "finding": "Closed issue (fixed for 1.12.0) reporting `test_maxiter_worsening[lgmres]` failure on riscv64, resolved by adding `riscv64` to the xfail in `scipy/sparse/linalg/_isolve/tests/test_iterative.py`.",
+            "url": "https://github.com/scipy/scipy/issues/17744"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in scipy/scipy for RISC-V terms (8 total results, incomplete_results=false) and architecture/wheel precedents, reading full PR bodies, files, comments, and reviews."
+        },
+        "findings": "An open pull request `#27048` already proposes adding `[ubuntu-24.04-riscv, manylinux, riscv64, \"\", \"\"]` and `[ubuntu-24.04-riscv, musllinux, riscv64, \"\", \"\"]` to `.github/workflows/wheels.yml`. `@rgommers` explicitly deferred `#27048` until `numpy` publishes `riscv64` wheels on PyPI and RISE runners are enabled. The Windows ARM64 precedent (`#23133` then `#23122`) confirms SciPy's exact sequencing: first NumPy and OpenBLAS publish wheels, then native CI jobs are added and green, and only then are wheel builder rows added and mirrored to `scipy/scipy-release`. Earlier riscv64 PR `#17859` merged cleanly for Debian test fixes.",
+        "queries": [
+          "github-authenticated search_pull_requests scipy/scipy 'riscv64 OR riscv OR risc-v OR rv64'",
+          "github-authenticated search_pull_requests scipy/scipy 'ubuntu-24.04-arm OR musllinux OR aarch64 wheels'",
+          "github-authenticated pull_request_read scipy/scipy #27048, #17859, #23122, #23133, #26129, #25969, #26293"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@eshattow` adding `ubuntu-24.04-riscv` manylinux and musllinux rows to `.github/workflows/wheels.yml`; `@rgommers` commented (2026-12-07) \"This is a bit too early, a PR is not useful until there are `numpy` wheels for this platform\" and declined to trigger CI because runners are not added yet. Author reported 1h44m build time for one wheel including 21m23s building `numpy==2.5.5`.",
+            "url": "https://github.com/scipy/scipy/pull/27048"
+          },
+          {
+            "finding": "Merged PR by `@rgommers` (reviewed/approved by `@tylerjereddy`) fixing Debian test failures across `i386`, `s390x`, `ppc64`, and `riscv64`.",
+            "url": "https://github.com/scipy/scipy/pull/17859"
+          },
+          {
+            "finding": "Merged precedent PR adding Windows Arm64 wheels to `.github/workflows/wheels.yml` after `numpy` and `scipy-openblas32` published `win_arm64` wheels and native CI landed in `#23133`.",
+            "url": "https://github.com/scipy/scipy/pull/23122"
+          },
+          {
+            "finding": "Merged PR by `@andyfaff` (reviewed by `@lucascolley`) bringing `.github/workflows/wheels.yml` in line with `scipy/scipy-release`.",
+            "url": "https://github.com/scipy/scipy/pull/26129"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched scipy.org and docs.scipy.org for RISC-V references and read the install, news, and community pages."
+        },
+        "findings": "The SciPy website (`scipy.org`) and documentation (`docs.scipy.org`) mention RISC-V only in historical release notes (`1.10.1` for `#17859` and `1.12.0` for `#17744`). Neither `scipy.org/install/` nor `scipy.org/news/` announces official RISC-V wheels. `scipy.org/community/` directs contributors to GitHub and the Scientific Python Discourse forum.",
+        "queries": [
+          "pi-web-access web_search site:scipy.org riscv OR riscv64 OR 'RISC-V'",
+          "pi-web-access fetch_content https://scipy.org/install/, https://scipy.org/news/, https://scipy.org/community/"
+        ],
+        "sources": [
+          {
+            "finding": "Recommends `uv`, `pixi`, `pip`, or `conda` installation; does not list RISC-V wheels.",
+            "url": "https://scipy.org/install/"
+          },
+          {
+            "finding": "Announces SciPy 1.18.1 (2026-08-21, Python 3.15 binaries) and earlier 1.16.2 (2025-09-11, first Windows on ARM wheels); no RISC-V wheel announcement.",
+            "url": "https://scipy.org/news/"
+          },
+          {
+            "finding": "Release notes record `#17744` (`test_maxiter_worsening[lgmres]` failed on riscv) and 1.10.1 release notes record `#17859` (Debian riscv64 test fixes).",
+            "url": "https://docs.scipy.org/doc/scipy/release/1.12.0-notes.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "SciPy (`scipy/scipy`) is a core Python scientific computing library with C, C++, and Cython extensions built via `meson-python`, Meson, and Ninja, linking against `scipy-openblas32` in official wheels. Its latest PyPI release (`1.18.1`) publishes 61 artifacts covering x86_64, aarch64, macOS arm64/x86_64, and Windows AMD64/ARM64, with no `riscv64` wheels. Official wheels are built and published from a separate release repository (`scipy/scipy-release`), whose `.github/workflows/wheels.yml` is mirrored in `scipy/scipy/.github/workflows/wheels.yml` using one native runner per architecture (`ubuntu-24.04-arm` for Linux aarch64 manylinux and musllinux).\n\nUpstream `riscv64` wheel publishing is currently blocked by an explicit maintainer decision and upstream prerequisites:\n\n- On `#27047` and open PR `#27048` (2026-12-07), Steering Council member and packaging lead `@rgommers` stated that `riscv64` wheels are \"a bit too early\" and depend on NumPy moving `riscv64` from Tier 3 to Tier 2 and publishing `riscv64` wheels on PyPI (`numpy/numpy#30216`, still open; `numpy` `2.5.5` on PyPI has zero `riscv64` wheels).\n- The RISE RISC-V GitHub Runner app is not yet installed on `scipy/scipy` (`#27047` is still open), and `@rgommers` noted on `#27048` that those jobs cannot run until runners are added. Moreover, `scipy/scipy-release` runs PyPI Trusted Publishing, and on `numpy/numpy#30216` `@rgommers` noted that `numpy-release` does not allow self-hosted runners.\n- `scipy-openblas32` `0.3.34.237.2` on PyPI already ships a `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheel, but lacks `musllinux` (`MacPython/openblas-libs#302` is open), and `@rgommers` treats `musllinux` as a separate decision from `manylinux`.\n- Two open `riscv64` test issues remain (`#22753` for `test_nan_inputs[sph_harm]` and `#22839` for QEMU multiprocessing hangs and Fedora 1.18.0 tolerance failures), which the RISE downstream recipe (`riseproject-dev/python-wheels`) currently skips.\n\nThis plan recommends `park` until `numpy/numpy#30216` delivers PyPI `riscv64` wheels and `#27047` resolves runner access, while documenting the full build/test/release graph and an optional narrower path if an authorized human wishes to refresh for native CI or targeted test fixes.",
+    "tracking_issue_description_digest": "927cb7371015d80cedbf5f257e42a62242cdce612c2f73f950d3f16be0f8c698"
+  },
+  "digests": {
+    "artifact": "sha256:94995e2c450988962fdd60d5ecf4bb6b000e317b2efefcf70ca1614c4a5ecd82"
+  },
+  "evidence_id": "plan-scipy--scipy--651-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking scipy/scipy: latest PyPI release (1.18.1) has no riscv64 wheels, and Steering Council/packaging lead @rgommers explicitly blocked riscv64 wheel publishing on #27047 and open PR #27048 until NumPy moves riscv64 to Tier 2 and publishes PyPI wheels (numpy/numpy#30216; numpy 2.5.5 currently has 0 riscv64 wheels on PyPI). Additionally, RISE RISC-V runners are not yet enabled on scipy/scipy (#27047 open), official PyPI wheels publish from the separate scipy/scipy-release repository, and scipy-openblas32 lacks musllinux riscv64 wheels (MacPython/openblas-libs#302 open). Unpark once numpy publishes PyPI riscv64 wheels and #27047 enables runners, or refresh specifically for native CI or test fixes (#22753, #22839)."
+}
