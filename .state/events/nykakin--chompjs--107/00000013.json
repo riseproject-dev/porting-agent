@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T02:22:44.306093+00:00",
+  "cause": {
+    "id": "ci-1506166949-50934996122-1",
+    "type": "observation"
+  },
+  "contribution_id": "nykakin--chompjs/107",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50952448577
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
