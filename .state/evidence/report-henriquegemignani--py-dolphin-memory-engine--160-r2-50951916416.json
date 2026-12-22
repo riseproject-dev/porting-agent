@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T02:29:44.848874+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "data": {
+    "artifact": {
+      "artifact_id": 17502538929,
+      "run_id": "50951916416"
+    },
+    "changed_files": [
+      ".github/workflows/python.yml"
+    ],
+    "head_after": "082fb019f9a5cc675ec12a0e4afa1b6ef29457b3",
+    "head_before": "04d0b90e7892c9abe3bd3881ded1d7d47028c2dd",
+    "patch": {
+      "base": "04d0b90e7892c9abe3bd3881ded1d7d47028c2dd",
+      "head": "082fb019f9a5cc675ec12a0e4afa1b6ef29457b3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/py-dolphin-memory-engine"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-latest matrix entries from generate-wheels-matrix (build-wheels) and test-wheels in .github/workflows/python.yml in a single {debug} commit (082fb019f9a5cc675ec12a0e4afa1b6ef29457b3) appended on top of 04d0b90e7892c9abe3bd3881ded1d7d47028c2dd.",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/py-dolphin-memory-engine/actions/runs/50920913907 showed Build cp39-macosx_arm64 cancelled with no_runner; yaml.safe_load + bash -n exit 0; Docker riscv64 build+pytest exit 0 (log sha256 be9ea4d40165c3f3bf599f2dbebef60ec64f21f310734c23762e1269b440a482); 3/3 reviewers OK.",
+          "lesson": "Both generate-wheels-matrix and test-wheels must drop macos-* entries together so test-wheels neither requests macos runners nor tries to download unbuilt macos wheel artifacts.",
+          "outcome": "adopted",
+          "title": "Disable macos-* runners on fork via {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed fork CI run 50920913907, reproduced linux/riscv64 wheel build and pytest in the ubuntu-24.04-riscv Docker image, and appended a {debug} commit disabling macos-* runners in .github/workflows/python.yml.",
+          "why": "Build cp39-macosx_arm64 (macos-latest) was cancelled with cause no_runner in run 50920913907, causing test-wheels to be skipped even though Build cp39-manylinux_riscv64 and all other build jobs succeeded."
+        }
+      ],
+      "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "8cdab9622c48a4a4edde065a456360d283ea35dd44d78c6c255222065a65ec49",
+      "open_items": [
+        "Pre-existing upstream failure in Test ubuntu-latest / Python 3.9 (https://github.com/randovania/py-dolphin-memory-engine/actions/runs/49585120392) was not observed on the fork because test-wheels was skipped; if it fails next run, disable it in a separate {debug} commit per Rule 3."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d53b1558a1d933c4ed225a3bbd21fe68cf2a1b8f6c0834d88780bd62ab6d4f40"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, CI/Rule 3 compliance for cancelled jobs, and simplicity/scope/security against series d53b1558a1d933c4ed225a3bbd21fe68cf2a1b8f6c0834d88780bd62ab6d4f40. All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit to .github/workflows/python.yml disabling macos-* runners (macos-latest and macos-15-intel) in generate-wheels-matrix and test-wheels after Build cp39-macosx_arm64 was cancelled with cause no_runner in fork CI run 50920913907 while Build cp39-manylinux_riscv64 passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Docker linux/riscv64 wheel build and pytest",
+          "evidence": "exit 0, uname -m = riscv64, built dolphin_memory_engine-0.1.dev423-cp39-abi3-linux_riscv64.whl, pytest tests/ -v 2 passed in 0.21s, log sha256 be9ea4d40165c3f3bf599f2dbebef60ec64f21f310734c23762e1269b440a482",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and set-matrix bash syntax check",
+          "evidence": "python3 yaml.safe_load and bash -n on generate-wheels-matrix set-matrix script exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness, CI/Rule 3, simplicity/scope/security) returned OK with 0 findings on series digest d53b1558a1d933c4ed225a3bbd21fe68cf2a1b8f6c0834d88780bd62ab6d4f40",
+          "result": "passed"
+        },
+        {
+          "check": "Local gh act workflow execution",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; workflow will run in fork PR GitHub Actions CI after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "henriquegemignani--py-dolphin-memory-engine/160@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T01:56:14.280723+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50951916416"
+    }
+  },
+  "digests": {
+    "report": "76974eeade024233daf8b86844f42fd9999b897fe82bf947576b2cf5481e49e0"
+  },
+  "evidence_id": "report-henriquegemignani--py-dolphin-memory-engine--160-r2-50951916416",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit to .github/workflows/python.yml disabling macos-* runners (macos-latest and macos-15-intel) in generate-wheels-matrix and test-wheels after Build cp39-macosx_arm64 was cancelled with cause no_runner in fork CI run 50920913907 while Build cp39-manylinux_riscv64 passed."
+}

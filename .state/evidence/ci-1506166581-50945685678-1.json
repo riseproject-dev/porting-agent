@@ -1,0 +1,88 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "99360c054e0c44225891f65399bfc7ee4db68fbf",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6eb557de87bc4b1b469b2881eba876bac4d41e96",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157272425311,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157272425726,
+        "name": "manylinux_2_39 riscv64 on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157272425742,
+        "name": "manylinux2014 aarch64 on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157272426026,
+        "name": "auto64 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157272426586,
+        "name": "auto32 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157302716604,
+        "name": "Upload if tagged commit",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/compreffor",
+    "repository_id": 1506166581,
+    "run_attempt": 1,
+    "run_id": 50945685678,
+    "test_merge_sha": null,
+    "workflow_id": 462997531,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T02:29:44.848874+00:00",
+  "contribution_id": "googlefonts--compreffor/131",
+  "debug_present": false,
+  "evidence_id": "ci-1506166581-50945685678-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50945685678 attempt 1: passed"
+}
