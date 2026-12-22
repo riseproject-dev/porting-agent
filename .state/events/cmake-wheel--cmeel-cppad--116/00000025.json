@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "package-comment-7965649916",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "5decce5e785071b8530724e01d59dd2a1f23ceaa",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/116#issuecomment-7965649916",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

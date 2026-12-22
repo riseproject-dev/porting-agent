@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "approved_head": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d",
+    "artifact": {
+      "artifact_id": 17588705624,
+      "expires_at": "2027-01-21T19:57:06Z",
+      "run_id": "51151879407"
+    },
+    "base_sha": "09704ce90df950625b2530a133cc941047d37bb8",
+    "body": "## Motivation\n\nPython and the packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt `riscv64` wheels on PyPI, users installing `cppcheck` on `linux/riscv64` fall back to building Cppcheck and PCRE from source through `vcpkg` and CMake, which is slow and requires a C++ toolchain and system dependencies.\n\n`cppcheck` is tracked on the [RISE Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and its build, runtime, and test dependencies (`scikit-build-core`, `cmake==4.4.4`, `ninja==1.13.2`, `importlib_metadata`, `pytest`) already ship pure-Python or `riscv64` wheels on public PyPI. We are proposing this proactively as part of the RISE RISC-V Python ecosystem effort and are not aware of a specific user issue requesting it yet.\n\n## Summary of changes\n\n- **`cmake/vcpkg/ports/pcre/portfile.cmake`**: disable PCRE 8.45 JIT on `riscv64` (`(loongarch|^s390|riscv64)`) because PCRE 8.45's bundled sljit has no RISC-V backend.\n- **`pyproject.toml`**:\n  - Add `riscv64` to the `VCPKG_FORCE_SYSTEM_BINARIES` `cibuildwheel` override selector.\n  - Add a `dnf` fallback for installing `zip` and `perl-IPC-Cmd` on Fedora-based `manylinux_2_39_riscv64`.\n  - Set `LDFLAGS=\"-Wl,-Ttext-segment=0x200000\"` for `*manylinux_riscv64` so `auditwheel`/`patchelf` keeps the lowest `PT_LOAD` segment of the non-PIE `cppcheck` binary above `vm.mmap_min_addr`.\n- **`.github/workflows/reuseable_cibuildwheel.yml`**: add `riscv64` to `matrix.arch`, `matrix.qemu_arch`, and the `inputs.extra` description in the existing `ubuntu-24.04` QEMU matrix. Since `cd.yml` calls `reuseable_cibuildwheel.yml` with `auto: true, extra: true`, both `manylinux` and `musllinux` `riscv64` wheels are automatically built, checked with `twine`, and published on release.\n\n## CI cost and alternatives\n\n- **Infrastructure**: uses the existing GitHub-hosted `ubuntu-24.04` runner and `docker/setup-qemu-action@v3`; no third-party runners or GitHub Apps are required.\n- **PR CI**: no extra wheel builds run on normal pull requests because `ci.yml` passes `extra: false`, skipping all steps for QEMU architectures (matching the existing `aarch64`, `ppc64le`, `s390x`, and `armv7l` matrix jobs, which complete in a few seconds as no-ops). The two new `riscv64` wheel builds execute only in `cd.yml` (`workflow_dispatch`, weekly schedule, and `release: published`).\n- **Build time**:\n  - Warm `vcpkg` cache (fork CI run https://github.com/riseproject-upstreaming/msclock--cppcheck-wheel/actions/runs/51122794423): ~6.3 min (`manylinux`) and ~4.3 min (`musllinux`), comparable to the existing QEMU jobs in upstream `CD` (`aarch64` ~10.8m / ~3.5m, `s390x` ~11.4m / ~5.0m, `ppc64le` ~5.8m / ~3.8m, `armv7l` ~3.7m / ~4.7m).\n  - Cold `vcpkg` cache (first build after a `vcpkg.json` change, fork CI run https://github.com/riseproject-upstreaming/msclock--cppcheck-wheel/actions/runs/51083039515): ~68 min (`manylinux`) and ~42 min (`musllinux`).\n- **Alternatives**: if the cold-cache QEMU build time is a concern, `riscv64` builds can alternatively run on native `ubuntu-24.04-riscv` runners via the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) app, or `musllinux` can be excluded via `matrix.exclude` to ship `manylinux` only.\n\n## Verification\n\n- Both `cp39-manylinux_riscv64` and `cp39-musllinux_riscv64` wheels built and passed `pytest` in fork CI (https://github.com/riseproject-upstreaming/msclock--cppcheck-wheel/actions/runs/51122794423).\n- Pre-commit checks (`validate-pyproject`, `pretty-format-yaml --offset=2`, and `check-jsonschema` for GitHub workflows) passed on the changed files.\n- Temporary fork-only adjustments used during development CI (none included in this PR):\n  - Enabled `riscv64` when `inputs.extra` is `false` so fork PR CI exercised both `riscv64` wheel builds.\n  - Disabled `pass` (requests `pull-requests: write`) and `pre-commit` (currently failing upstream under Python 3.15 in `cmake-format`, e.g. https://github.com/msclock/cppcheck-wheel/actions/runs/47764092031) in `ci.yml` on the fork.\n  - Removed `macos-15-intel` and `macos-15` matrix rows on the fork because GitHub-hosted macOS runners were unavailable to the fork organization (`no_runner` in https://github.com/riseproject-upstreaming/msclock--cppcheck-wheel/actions/runs/51083039515).",
+    "candidate_tree": "7e2b919e75f424983c635e16b34ca6c49ee35f92",
+    "clean_tree": "97afb621f3ae80a264cf0bdb957ce2ec65a3c2e2",
+    "commits": [
+      {
+        "message": "feat: add riscv64 Linux wheel builds\n\nAdd Linux riscv64 (manylinux and musllinux) wheel support following the\nexisting ubuntu-24.04 QEMU matrix pattern:\n\n- Disable PCRE 8.45 JIT on riscv64 in\n  cmake/vcpkg/ports/pcre/portfile.cmake because PCRE 8.45's bundled\n  sljit has no RISC-V backend.\n- Add riscv64 to the VCPKG_FORCE_SYSTEM_BINARIES cibuildwheel override\n  in pyproject.toml, add dnf fallback for zip and perl-IPC-Cmd on\n  Fedora-based manylinux_2_39_riscv64, and set\n  LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux_riscv64 so\n  auditwheel/patchelf keeps the lowest PT_LOAD segment of non-PIE\n  cppcheck above vm.mmap_min_addr.\n- Add riscv64 to matrix.arch and matrix.qemu_arch in\n  .github/workflows/reuseable_cibuildwheel.yml.\n\nTested via cibuildwheel (cp39-manylinux_riscv64 and\ncp39-musllinux_riscv64 under QEMU on ubuntu-24.04, including pytest) and\nin a linux/riscv64 Ubuntu 24.04 container.",
+        "tree": "97afb621f3ae80a264cf0bdb957ce2ec65a3c2e2"
+      }
+    ],
+    "head": "c0e18f1709ee4dd23a70d31138f1b1a379ebe4f9",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "f0092050a63c1102c22b9583b16d2b9f39a351444534e2f55eb6c32ebb12c1a5",
+    "text_digest": "e1f7537b6ddef6ef76ac29351157ec6abcea2896fd97c9365195e832accb911b",
+    "title": "feat: add riscv64 Linux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "f0092050a63c1102c22b9583b16d2b9f39a351444534e2f55eb6c32ebb12c1a5"
+  },
+  "evidence_id": "submission-rewrite-msclock--cppcheck-wheel--136-r6-51151879407",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588705624,
+      "run_id": "51151879407"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d"
+      },
+      "series": {
+        "bytes": 3931,
+        "sha256": "f0092050a63c1102c22b9583b16d2b9f39a351444534e2f55eb6c32ebb12c1a5",
+        "text": "From 3b80916f9cf22ec6d18d971ae276f2d2a60bfeed Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 00:37:27 +0000\nSubject: [PATCH] feat: add riscv64 Linux wheel builds\n\nAdd Linux riscv64 (manylinux and musllinux) wheel support following the\nexisting ubuntu-24.04 QEMU matrix pattern:\n\n- Disable PCRE 8.45 JIT on riscv64 in\n  cmake/vcpkg/ports/pcre/portfile.cmake because PCRE 8.45's bundled\n  sljit has no RISC-V backend.\n- Add riscv64 to the VCPKG_FORCE_SYSTEM_BINARIES cibuildwheel override\n  in pyproject.toml, add dnf fallback for zip and perl-IPC-Cmd on\n  Fedora-based manylinux_2_39_riscv64, and set\n  LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux_riscv64 so\n  auditwheel/patchelf keeps the lowest PT_LOAD segment of non-PIE\n  cppcheck above vm.mmap_min_addr.\n- Add riscv64 to matrix.arch and matrix.qemu_arch in\n  .github/workflows/reuseable_cibuildwheel.yml.\n\nTested via cibuildwheel (cp39-manylinux_riscv64 and\ncp39-musllinux_riscv64 under QEMU on ubuntu-24.04, including pytest) and\nin a linux/riscv64 Ubuntu 24.04 container.\n---\n .github/workflows/reuseable_cibuildwheel.yml | 6 +++---\n cmake/vcpkg/ports/pcre/portfile.cmake        | 2 +-\n pyproject.toml                               | 8 ++++++--\n 3 files changed, 10 insertions(+), 6 deletions(-)\n\ndiff --git a/.github/workflows/reuseable_cibuildwheel.yml b/.github/workflows/reuseable_cibuildwheel.yml\nindex d65b0e8..a67d1a0 100644\n--- a/.github/workflows/reuseable_cibuildwheel.yml\n+++ b/.github/workflows/reuseable_cibuildwheel.yml\n@@ -8,7 +8,7 @@ on:\n         required: true\n         type: boolean\n       extra:\n-        description: Build wheels for aarch64 armv7l ppc64le & s390x\n+        description: Build wheels for aarch64 armv7l ppc64le riscv64 & s390x\n         required: true\n         type: boolean\n \n@@ -20,9 +20,9 @@ jobs:\n     strategy:\n       matrix:\n         os: [ubuntu-24.04] # renovate: github-runner\n-        arch: [aarch64, ppc64le, s390x, armv7l, x86_64, i686]\n+        arch: [aarch64, ppc64le, s390x, armv7l, riscv64, x86_64, i686]\n         build: [manylinux, musllinux]\n-        qemu_arch: [aarch64 ppc64le s390x armv7l]\n+        qemu_arch: [aarch64 ppc64le s390x armv7l riscv64]\n         include:\n           - {os: windows-latest, arch: AMD64, build: win}\n           - {os: windows-latest, arch: x86, build: win}\ndiff --git a/cmake/vcpkg/ports/pcre/portfile.cmake b/cmake/vcpkg/ports/pcre/portfile.cmake\nindex 2401a55..2d6cd64 100644\n--- a/cmake/vcpkg/ports/pcre/portfile.cmake\n+++ b/cmake/vcpkg/ports/pcre/portfile.cmake\n@@ -22,7 +22,7 @@ vcpkg_from_sourceforge(\n )\n \n set(IS_PCRE_SUPPORT_JIT YES)\n-if(VCPKG_TARGET_ARCHITECTURE MATCHES \"(loongarch|^s390)\")\n+if(VCPKG_TARGET_ARCHITECTURE MATCHES \"(loongarch|^s390|riscv64)\")\n     set(IS_PCRE_SUPPORT_JIT NO)\n endif()\n \ndiff --git a/pyproject.toml b/pyproject.toml\nindex 952091b..ce3ce2b 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -86,7 +86,7 @@ test-skip = [\"*-win_arm64\", \"*-macosx_universal2:arm64\"]\n \n [tool.cibuildwheel.linux]\n before-build = [\n-  'yum install zip perl-IPC-Cmd -y || apk add zip || true',\n+  'yum install zip perl-IPC-Cmd -y || dnf install zip perl-IPC-Cmd -y || apk add zip || true',\n   'apt update && apt install zip pkg-config -y || true',\n   'pip install cmake==4.4.4',\n   'pip install ninja==1.13.2',\n@@ -95,9 +95,13 @@ before-build = [\n ]\n \n [[tool.cibuildwheel.overrides]]\n-select = \"*linux_{i686,x86_64,aarch64,armv7l,ppc64le,s390x}\"\n+select = \"*linux_{i686,x86_64,aarch64,armv7l,ppc64le,s390x,riscv64}\"\n environment = { VCPKG_FORCE_SYSTEM_BINARIES = \"1\" }\n \n+[[tool.cibuildwheel.overrides]]\n+select = \"*manylinux_riscv64\"\n+environment = { VCPKG_FORCE_SYSTEM_BINARIES = \"1\", LDFLAGS = \"-Wl,-Ttext-segment=0x200000\" }\n+\n [tool.pytest.ini_options]\n minversion = \"6.0\"\n addopts = [\"-ra\", \"--showlocals\", \"--strict-markers\", \"--strict-config\"]\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 09704ce90df950625b2530a133cc941047d37bb8, cherry-picked e5bc2ad5b0f28debe7a529d85e5bc1f07bb1043d, wrapped the commit body to 72 chars with testing details, and wrote the PR title/body covering motivation, changes, warm/cold CI timings, alternatives, and fork adjustments.",
+          "evidence": "git rev-parse HEAD^{tree} == e5bc2ad5^{tree} == 97afb621f3ae80a264cf0bdb957ce2ec65a3c2e2; git diff --check exited 0; Round 1 raised 1 P1 on PR CI job wording in text.md; Round 2 passed cleanly with 2 OK verdicts.",
+          "lesson": "Distinguish skipped-step matrix jobs from executed wheel builds when describing reusable workflows with step-level if conditions.",
+          "outcome": "adopted",
+          "title": "Single non-debug commit cherry-pick with reworded body and upstream-ready PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit e5bc2ad5b0f2 onto base_sha 09704ce90df9 on branch rewrite in ./fork and polished its commit body.",
+          "why": "Drop all 4 fork-only {debug} commits while preserving the exact approved tree and following Conventional Commits and project guidelines."
+        },
+        {
+          "what": "Drafted the upstream PR title and description in /tmp/gh-aw/agent/review-loop/text.md and validated both series and text through 2 rounds of independent reviewer subagents.",
+          "why": "Ensure the PR text meets upstream-engagement guidelines, records accurate CI build times and fork adjustments, and satisfies all project conventions."
+        }
+      ],
+      "contribution_id": "msclock--cppcheck-wheel/136",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "836ceb5a953b09991a0b4f0541af942ba82ace0edb83aae15860a358fd4cec82",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated that no extra jobs run on normal PRs, whereas reuseable_cibuildwheel.yml guards individual steps with inputs.extra so GitHub Actions still schedules the two riscv64 matrix jobs as skipped-step no-ops.",
+            "resolution": "Updated text.md to state that no extra wheel builds run on normal PRs and that the two riscv64 matrix jobs skip all steps and finish in a few seconds as no-ops, matching the existing QEMU matrix jobs. Confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR CI description conflated skipped-step matrix jobs with unscheduled jobs"
+          }
+        ],
+        "round_digests": [
+          "f0092050a63c1102c22b9583b16d2b9f39a351444534e2f55eb6c32ebb12c1a5",
+          "f0092050a63c1102c22b9583b16d2b9f39a351444534e2f55eb6c32ebb12c1a5"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh reviewers covering commit conventions/attribution, PR text/upstream engagement, and tree equivalence/scope; 2 returned OK and 1 raised a P1 on PR CI wording in text.md. Fixed text.md and ran Round 2 with 2 fresh reviewers; both returned OK with zero findings.",
+        "text_digest": "e1f7537b6ddef6ef76ac29351157ec6abcea2896fd97c9365195e832accb911b"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for msclock/cppcheck-wheel by cherry-picking the single approved non-debug commit onto base_sha 09704ce90df9, dropping all 4 fork-only {debug} commits, polishing the commit body with testing details, drafting the upstream PR title and description, and passing 2 rounds of independent review cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and approved non-debug commit e5bc2ad5",
+          "evidence": "Both resolve to tree 97afb621f3ae80a264cf0bdb957ce2ec65a3c2e2; git diff --check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution hygiene on patches.mbox",
+          "evidence": "Single commit 'feat: add riscv64 Linux wheel builds', allowed feat: prefix, no trailing period, honest author, no AI mentions or U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop Round 1 (3 reviewers) and Round 2 (2 reviewers)",
+          "evidence": "Round 1 found 1 P1 in text.md (fixed); Round 2 verified the fix and returned 2 OK verdicts with zero findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "msclock--cppcheck-wheel/136@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51151879407"
+    }
+  },
+  "digests": {
+    "report": "9a4106017fd768a0870794f90960ccd6d29c2414fb6d44828c56b60101381fea"
+  },
+  "evidence_id": "report-msclock--cppcheck-wheel--136-r6-51151879407",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for msclock/cppcheck-wheel by cherry-picking the single approved non-debug commit onto base_sha 09704ce90df9, dropping all 4 fork-only {debug} commits, polishing the commit body with testing details, drafting the upstream PR title and description, and passing 2 rounds of independent review cleanly."
+}

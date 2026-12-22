@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "data": {
+    "approved_head": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c",
+    "artifact": {
+      "artifact_id": 17588965043,
+      "expires_at": "2027-01-21T19:53:03Z",
+      "run_id": "51151849463"
+    },
+    "base_sha": "25bd2afdeb3bf28a55c2dec9f30c00a801d29b0b",
+    "body": "## Motivation\n\nPython and the Python packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, `cmeel-glpk` has no `riscv64` wheel on PyPI, so installing it on `linux/riscv64` falls back to building from source, which requires a C toolchain and fails during GNU GLPK 5.0's `./configure` step because its bundled 2012 `config.guess` and `config.sub` do not recognize `riscv64-unknown-linux-gnu`.\n\n`cmeel-glpk` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/). All of its build (`cmeel[build]`) and runtime (`cmeel`) dependencies are already available on PyPI as pure-Python or `riscv64` wheels (including `cmake` for `manylinux_2_31_riscv64`), so `cmeel-glpk` can build and test `riscv64` wheels using public PyPI alone. This PR is part of the RISE ecosystem enablement effort to provide baseline `linux/riscv64` wheels on PyPI, rather than a response to a specific user report.\n\n## Summary of changes\n\n- `CMakeLists.txt`: add a `CMAKE_SYSTEM_PROCESSOR MATCHES \"^riscv64\"`-guarded `PATCH_COMMAND` in `ExternalProject_Add` to copy system `config.guess` and `config.sub` into the GLPK 5.0 source directory before running `./configure`. Other architectures are unaffected.\n- `.github/workflows/release.yml`: add `ubuntu-24.04-riscv` to the `wheel` and `test-wheel` OS matrices (matching the existing `ubuntu-24.04` and `ubuntu-24.04-arm` native-runner topology) and set `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`.\n\n## Runner requirements, alternatives, and CI cost\n\n- **GitHub App requirement**: `ubuntu-24.04-riscv` is provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/). The RISE RISC-V Runners GitHub App needs to be installed on the repository or organization (with permission to register ephemeral self-hosted runners for `ubuntu-24.04-riscv`) for the riscv64 jobs to start; otherwise those jobs will remain queued. Setup instructions are at https://ci.riseproject.dev/.\n- **Alternative without a third-party runner app**: If you prefer not to install a third-party GitHub App in the release workflow, riscv64 wheels can alternatively be built on a GitHub-hosted `ubuntu-24.04` runner using `docker/setup-qemu-action` and `CIBW_ARCHS_LINUX: riscv64`. Emulated builds are roughly 10-15x slower and do not run a native riscv64 `test-wheel` job, but require no external runner app. Happy to switch to QEMU if you prefer.\n- **Build and test time**: In fork CI ([run 51074770796](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-glpk/actions/runs/51074770796)), `Build cp313 ubuntu-24.04-riscv` took ~7m 22s (compared to ~2m on `ubuntu-24.04` and `ubuntu-24.04-arm`), and `Test cp313 ubuntu-24.04-riscv` took ~1m 15s (compared to ~9s on `ubuntu-24.04` and ~16s on `ubuntu-24.04-arm`).\n- **Temporary fork adjustment not included here**: Fork validation used a temporary fork-only commit to disable `macos-15-intel` and `macos-15` because GitHub did not provision hosted macOS runners on the fork (`no_runner`). That commit is excluded from this PR; all upstream Linux and macOS matrix entries are preserved.\n\n## Validation\n\n- Fork CI ([run 51074770796](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-glpk/actions/runs/51074770796)) passed `sdist`, `Test sdist`, `Build cp313` and `Test cp313` on `ubuntu-24.04`, `ubuntu-24.04-arm`, and `ubuntu-24.04-riscv`, plus `check-macos-linux`.\n- Verified `CMakeLists.txt` formatting against `cmake-format` v0.6.13 (per `.pre-commit-config.yaml`) and checked YAML syntax, line endings, and trailing whitespace.\n",
+    "candidate_tree": "390733de7559a1fbb362d91f27a80ed3a4ca7ae0",
+    "clean_tree": "790d4a68d43d9d00867a67f966013210e52200cb",
+    "commits": [
+      {
+        "message": "add linux riscv64 support\n\nRefresh GNU GLPK 5.0's bundled 2012 config.guess and config.sub on\nriscv64 before running ./configure so autotools recognizes\nriscv64-unknown-linux-gnu without affecting other architectures.\n\nAdd the ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1] to the\nwheel and test-wheel matrices in .github/workflows/release.yml, using\nquay.io/pypa/manylinux_2_39_riscv64 for cibuildwheel.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "790d4a68d43d9d00867a67f966013210e52200cb"
+      }
+    ],
+    "head": "e7f943159db71377a1084a0bffc34ccace99fc5b",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "8c5edcc9a4e24160ea3cd2922bedcd53fd04c94249248d5431448a91e83a5388",
+    "text_digest": "01c245de0b8c2c0ccff0cf63f666ff75d984cf90f6d4323f55d6616a315c3140",
+    "title": "add linux riscv64 support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "8c5edcc9a4e24160ea3cd2922bedcd53fd04c94249248d5431448a91e83a5388"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-glpk--118-r5-51151849463",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "data": {
+    "approved_head": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+    "artifact": {
+      "artifact_id": 17588128580,
+      "expires_at": "2027-01-21T19:58:04Z",
+      "run_id": "51151872514"
+    },
+    "base_sha": "1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16",
+    "body": "### Description of change\n\nAdd `linux/riscv64` wheel builds (`cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` for both `musllinux` and `manylinux`) to `jobs.build_wheels` in `.github/workflows/ci.yml`:\n\n- Adds 10 `riscv64` QEMU matrix entries on `ubuntu-latest`, matching the existing `armv7l` QEMU rows and the `Bluetooth-Devices/dbus-fast#620` pattern.\n- Appends a hyphen to `CIBW_BUILD` (`${{ matrix.pyver }}-*`) so `cp314` rows do not also match and rebuild `cp314t` under QEMU (preventing duplicate builds and artifact collisions in `upload_pypi`).\n- Reuses the already-pinned `docker/setup-qemu-action` and `pypa/cibuildwheel` (`v3.2.0`, which supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). `upload_pypi` automatically picks up all `wheels-*` artifacts.\n\n#### Why\n\nPython and its packaging ecosystem now officially support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, installing `convertertools` on `linux/riscv64` falls back to a source build (requiring a C compiler and Cython) or pure Python. `convertertools` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and is used by downstream packages such as `uiprotect`. We are not aware of a specific end-user issue requesting `convertertools` `riscv64` wheels yet; this is proactive ecosystem enablement. Because `convertertools` has zero runtime dependencies and all build dependencies (`Cython`, `poetry-core`, `setuptools`) publish pure-Python wheels on PyPI, `riscv64` wheels build without any extra package index.\n\n#### Cost and runner topology\n\n- Uses QEMU on GitHub-hosted `ubuntu-latest` runners, requiring no third-party runner apps, secrets, or repository configuration.\n- `build_wheels` runs only after a release on `main` (`if: needs.release.outputs.released == 'true'`), so this adds zero time to pull-request CI.\n- At release time, it adds 10 parallel QEMU wheel jobs (one per Python version x `manylinux`/`musllinux`), matching `armv7l`. Because `src/convertertools/impl.py` is a single small Cython module, each QEMU build is bounded. This PR follows the QEMU-on-`ubuntu-latest` topology used across `Bluetooth-Devices`.\n\n#### Verification\n\n- **Local `linux/riscv64` container**: Built `convertertools-1.1.0-cp312-cp312-linux_riscv64.whl` with `REQUIRE_CYTHON=1` in an `ubuntu-24.04-riscv` container, confirmed the wheel packages the compiled Cython extension `convertertools/impl.cpython-312-riscv64-linux-gnu.so`, and ran `pytest` against the installed wheel (9/9 tests passed).\n- **Fork PR CI**: Passed `lint`, `commitlint`, `test` (Linux and Windows across Python 3.11-3.14t with `use_cython` and `skip_cython`), and `release-dry-run`.\n- **Temporary fork-only CI adjustments (not included in this PR)**: During fork validation, `macOS-latest` was temporarily removed from the `test` matrix because GitHub-hosted macOS runners were unavailable on the fork (`no_runner`), `benchmark` was temporarily disabled because `CodSpeedHQ/action` currently fails upstream on `ubuntu-latest` (Ubuntu 26.04) with `Error: Unsupported system`, and `commitlint` was set to `continue-on-error: true` solely to allow the temporary `{debug}` commits on the fork (the non-debug commit passed `commitlint` cleanly before the temporary `{debug}` commits were added). `build_wheels` is post-release only and does not run on pull requests.\n\n### Pull-Request Checklist\n\n- [x] Code is up-to-date with the `main` branch\n- [x] This pull request follows the [contributing guidelines](https://github.com/bluetooth-devices/convertertools/blob/main/CONTRIBUTING.md).\n- [ ] This pull request links relevant issues as `Fixes #0000` - N/A (no open upstream issue)\n- [ ] There are new or updated unit tests validating the change - N/A (CI wheel-build matrix change only; existing unit tests in `tests/test_impl.py` are architecture-independent and pass on `linux/riscv64`)\n- [ ] Documentation has been updated to reflect this change - N/A (documentation does not list supported wheel architectures)\n- [x] The new commits follow conventions outlined in the [conventional commit spec](https://www.conventionalcommits.org/en/v1.0.0/), such as \"fix(api): prevent racing of requests\".\n",
+    "candidate_tree": "58c5c379e3b93b34a7fb093c7f7d990f12b23ef6",
+    "clean_tree": "3f9ee2aed892baeeab4116692af9aeab3a3d3731",
+    "commits": [
+      {
+        "message": "feat: add riscv64 wheels\n\nAdd 10 riscv64 QEMU wheel-build matrix entries (cp311, cp312, cp313,\ncp314, and cp314t for both musllinux and manylinux) to build_wheels in\n.github/workflows/ci.yml, matching the existing armv7l QEMU rows on\nubuntu-latest.\n\nAlso append a hyphen to CIBW_BUILD (${{ matrix.pyver }}-*) so cp314\nrows do not also match and rebuild cp314t under QEMU.\n\nVerified locally in a linux/riscv64 container by building the wheel\nwith REQUIRE_CYTHON=1 (confirming impl.cpython-312-riscv64-linux-gnu.so\nis compiled and packaged) and running pytest (9/9 passed).",
+        "tree": "3f9ee2aed892baeeab4116692af9aeab3a3d3731"
+      }
+    ],
+    "head": "f3a6a84eb473b3bf7e4ae265a546703adf29ab1d",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "0f28e5f9550290fbb7fb84e4bf8026bc5385013ca9186d86028be005060c9363",
+    "text_digest": "5c56caad9d4b2f0e8e7fd37763a41244013709b2006ff292748a5ff8a6ec5db9",
+    "title": "feat: add riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "0f28e5f9550290fbb7fb84e4bf8026bc5385013ca9186d86028be005060c9363"
+  },
+  "evidence_id": "submission-rewrite-bluetooth-devices--convertertools--133-r4-51151872514",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

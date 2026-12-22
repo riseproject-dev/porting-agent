@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "package-comment-7965646543",
+    "type": "tick"
+  },
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "518365a0c9259a6303f89a59adda2a1d964ce712",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/143#issuecomment-7965646543",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

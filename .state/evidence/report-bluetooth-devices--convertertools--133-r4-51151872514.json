@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588128580,
+      "run_id": "51151872514"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "9629c04531b842aa3ee3660fa9695db0786c3e1b"
+      },
+      "series": {
+        "bytes": 2957,
+        "sha256": "0f28e5f9550290fbb7fb84e4bf8026bc5385013ca9186d86028be005060c9363",
+        "text": "From 6e0e4648566e1648fa8919f36252f037b29b1b61 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 17:36:58 +0000\nSubject: [PATCH] feat: add riscv64 wheels\n\nAdd 10 riscv64 QEMU wheel-build matrix entries (cp311, cp312, cp313,\ncp314, and cp314t for both musllinux and manylinux) to build_wheels in\n.github/workflows/ci.yml, matching the existing armv7l QEMU rows on\nubuntu-latest.\n\nAlso append a hyphen to CIBW_BUILD (${{ matrix.pyver }}-*) so cp314\nrows do not also match and rebuild cp314t under QEMU.\n\nVerified locally in a linux/riscv64 container by building the wheel\nwith REQUIRE_CYTHON=1 (confirming impl.cpython-312-riscv64-linux-gnu.so\nis compiled and packaged) and running pytest (9/9 passed).\n---\n .github/workflows/ci.yml | 46 +++++++++++++++++++++++++++++++++++++++-\n 1 file changed, 45 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 6336f56..0132a53 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -236,6 +236,50 @@ jobs:\n             qemu: armv7l\n             musl: \"\"\n             pyver: cp314t\n+          # qemu is slow, make a single\n+          # runner per Python version\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp311\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp312\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp313\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp314\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"musllinux\"\n+            pyver: cp314t\n+          # qemu is slow, make a single\n+          # runner per Python version\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp311\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp312\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp313\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp314\n+          - os: ubuntu-latest\n+            qemu: riscv64\n+            musl: \"\"\n+            pyver: cp314t\n     steps:\n       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v4\n         with:\n@@ -268,7 +312,7 @@ jobs:\n         if: ${{ matrix.pyver }}\n         run: |\n           if [[ -n \"${{ matrix.pyver }}\" ]]; then\n-            echo \"CIBW_BUILD=${{ matrix.pyver }}*\" >> $GITHUB_ENV\n+            echo \"CIBW_BUILD=${{ matrix.pyver }}-*\" >> $GITHUB_ENV\n           fi\n       - name: Build wheels\n         uses: pypa/cibuildwheel@7c619efba910c04005a835b110b057fc28fd6e93 # v3.2.0\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Replayed a953065 onto base_sha on branch rewrite (dropping 3 {debug} commits), refined the commit message body after Round 1, and wrote the PR description filling .github/PULL_REQUEST_TEMPLATE.md with motivation, cost, local and fork CI verification, and fork {debug} disclosure.",
+          "evidence": "Tree SHA 3f9ee2aed892baeeab4116692af9aeab3a3d3731 matches a953065^{tree} exactly; series.mbox sha256 0f28e5f9550290fbb7fb84e4bf8026bc5385013ca9186d86028be005060c9363; text_digest 5c56caad9d4b2f0e8e7fd37763a41244013709b2006ff292748a5ff8a6ec5db9; Round 2 review 3/3 OK.",
+          "lesson": "Keep fork-specific CI details in the PR description rather than the permanent commit message, and attribute PyPI reverse dependencies accurately.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked feat: commit on rewrite branch with template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, .github/PULL_REQUEST_TEMPLATE.md, CONTRIBUTING.md, commitlint.config.mjs, and recent upstream PRs (#18, #81, dbus-fast#620).",
+          "why": "Verify all commit conventions, PR template requirements, reviewer expectations, and upstream main HEAD before shaping the submission."
+        },
+        {
+          "what": "Created branch rewrite from base_sha 1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16, cherry-picked non-debug commit a953065c6a68b002f6e03adbc0356392e573261b, and refined the commit message.",
+          "why": "Drop the 3 fork-only {debug} commits while keeping the final tree identical to the approved non-debug commit and conforming to Conventional Commits."
+        },
+        {
+          "what": "Wrote the upstream PR title and description and ran a 2-round independent review loop with 3 fresh reviewers per round.",
+          "why": "Ensure exact PR template compliance, factual accuracy against history.json and plan.json, and resolution of all review findings."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--convertertools/133",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "716d1ce2699239e663042c1431eca71e7ba67b8321b038666896782628fa084c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 13 described uiprotect as part of the Bluetooth-Devices dependency graph rather than a downstream PyPI reverse dependency.",
+            "resolution": "Reworded to state convertertools is tracked on the RISE riscv64 Python wheels dashboard and is used by downstream packages such as uiprotect; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Imprecise dependency-graph attribution in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "series.mbox included a 'Fork PR CI passed ...' sentence in the commit body that could carry into upstream squash-merge history.",
+            "resolution": "Removed the fork CI sentence from the commit body, keeping fork CI details in the PR description; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Fork-specific CI sentence in permanent commit message body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 19 mentioned RISE native runners despite maintainer preference for QEMU on ubuntu-latest in Bluetooth-Devices/fnv-hash-fast#153.",
+            "resolution": "Trimmed to state this PR follows the QEMU-on-ubuntu-latest topology used across Bluetooth-Devices; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Unnecessary RISE native runner suggestion in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 25 said 'the commit in this PR passed commitlint cleanly' instead of clarifying it was the pre-rewrite non-debug commit before {debug} commits.",
+            "resolution": "Clarified to 'the non-debug commit passed commitlint cleanly before the temporary {debug} commits were added'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Minor wording precision on commitlint run target"
+          }
+        ],
+        "round_digests": [
+          "cd56dc4cf2237aebc26a5e7135c887b61da78a1e2ac5444f2ddfa53e978d97a6",
+          "0f28e5f9550290fbb7fb84e4bf8026bc5385013ca9186d86028be005060c9363"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh read-only reviewers per round (commit messages/series integrity, PR template/upstream engagement, and reviewer expectations/factual accuracy). Round 1 returned 3/3 OK with notes (0 P0, 1 P1 on dependency-graph wording, 3 P2 wording notes). Applied all 4 text/commit-message refinements and re-reviewed in Round 2; all 3 reviewers confirmed every finding resolved and returned OK with no issues found.",
+        "text_digest": "5c56caad9d4b2f0e8e7fd37763a41244013709b2006ff292748a5ff8a6ec5db9"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the single approved non-debug commit (a953065) onto base_sha 1c1227f on branch rewrite, dropping all three fork-only {debug} commits, preserving the exact tree (3f9ee2ae), and wrote the upstream PR title and description following .github/PULL_REQUEST_TEMPLATE.md and CONTRIBUTING.md. Passed a 2-round independent review loop (3/3 OK in Round 2).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Final tree equality between rewrite HEAD and approved non-debug commit a953065",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == a953065^{tree} == 3f9ee2aed892baeeab4116692af9aeab3a3d3731.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream main HEAD check",
+          "evidence": "Bluetooth-Devices/convertertools main HEAD is 1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16 (matches base_sha).",
+          "result": "passed"
+        },
+        {
+          "check": "Schema validation and digest consistency for proposal.json, patches.mbox, and report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; series_digest and text_digest match Round 2 inputs.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "bluetooth-devices--convertertools/133@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51151872514"
+    }
+  },
+  "digests": {
+    "report": "f39e7d47c0c5a5ecdb64012530a29b1b98e58a74df99c18e2c8ba9d96575a007"
+  },
+  "evidence_id": "report-bluetooth-devices--convertertools--133-r4-51151872514",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the single approved non-debug commit (a953065) onto base_sha 1c1227f on branch rewrite, dropping all three fork-only {debug} commits, preserving the exact tree (3f9ee2ae), and wrote the upstream PR title and description following .github/PULL_REQUEST_TEMPLATE.md and CONTRIBUTING.md. Passed a 2-round independent review loop (3/3 OK in Round 2)."
+}

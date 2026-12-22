@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588965043,
+      "run_id": "51151849463"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c"
+      },
+      "series": {
+        "bytes": 3514,
+        "sha256": "8c5edcc9a4e24160ea3cd2922bedcd53fd04c94249248d5431448a91e83a5388",
+        "text": "From 2194bb438a50110003152010475b19846a56651a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:53:11 +0000\nSubject: [PATCH] add linux riscv64 support\n\nRefresh GNU GLPK 5.0's bundled 2012 config.guess and config.sub on\nriscv64 before running ./configure so autotools recognizes\nriscv64-unknown-linux-gnu without affecting other architectures.\n\nAdd the ubuntu-24.04-riscv runner from RISC-V GitHub Runners [1] to the\nwheel and test-wheel matrices in .github/workflows/release.yml, using\nquay.io/pypa/manylinux_2_39_riscv64 for cibuildwheel.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml |  5 +++--\n CMakeLists.txt                | 18 ++++++++++++++++++\n 2 files changed, 21 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex dc8c2d1..426e838 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -22,7 +22,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -35,6 +35,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -48,7 +49,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\ndiff --git a/CMakeLists.txt b/CMakeLists.txt\nindex 7dab1d2..b46a4c4 100644\n--- a/CMakeLists.txt\n+++ b/CMakeLists.txt\n@@ -7,6 +7,23 @@ set(SHA1 3a85b1e4c806b91deebfcf9a845b9308cd785d64)\n \n project(cmeel-${NAME} VERSION ${VERSION})\n \n+# GLPK 5.0 bundles 2012 config.guess/config.sub scripts that do not recognize\n+# riscv64; replace them with the system copies before running ./configure.\n+set(GLPK_PATCH_COMMAND \"\")\n+if(CMAKE_SYSTEM_PROCESSOR MATCHES \"^riscv64\")\n+  file(GLOB CONFIG_GUESS \"/usr/share/automake-*/config.guess\"\n+       \"/usr/share/misc/config.guess\" \"/usr/lib/rpm/redhat/config.guess\")\n+  file(GLOB CONFIG_SUB \"/usr/share/automake-*/config.sub\"\n+       \"/usr/share/misc/config.sub\" \"/usr/lib/rpm/redhat/config.sub\")\n+  if(CONFIG_GUESS AND CONFIG_SUB)\n+    list(GET CONFIG_GUESS 0 CONFIG_GUESS_PATH)\n+    list(GET CONFIG_SUB 0 CONFIG_SUB_PATH)\n+    set(GLPK_PATCH_COMMAND\n+        PATCH_COMMAND \"${CMAKE_COMMAND}\" \"-E\" \"copy\" \"${CONFIG_GUESS_PATH}\"\n+        \"${CONFIG_SUB_PATH}\" \"<SOURCE_DIR>\")\n+  endif()\n+endif()\n+\n include(ExternalProject)\n ExternalProject_Add(\n   ${NAME}\n@@ -14,6 +31,7 @@ ExternalProject_Add(\n   URL_HASH \"SHA1=${SHA1}\"\n   DOWNLOAD_EXTRACT_TIMESTAMP ON\n   BUILD_IN_SOURCE ON\n+  ${GLPK_PATCH_COMMAND}\n   CONFIGURE_COMMAND \"./configure\" \"--prefix=${CMAKE_INSTALL_PREFIX}\"\n   BUILD_COMMAND \"make\"\n   TEST_COMMAND \"make\" \"check\"\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 25bd2afdeb3bf28a55c2dec9f30c00a801d29b0b, cherry-picked 0861ad0fcda0fd1b648d35924bb738c43e00fe79 (omitting {debug} commit c247fe88), wrapped body lines to <=72 chars while preserving subject 'add linux riscv64 support' and RISC-V GitHub Runners [1] reference, and wrote upstream PR text in /tmp/gh-aw/agent/review-loop/text.md.",
+          "evidence": "Tree SHA 790d4a68d43d9d00867a67f966013210e52200cb matches 0861ad0f identically; series_digest=8c5edcc9a4e24160ea3cd2922bedcd53fd04c94249248d5431448a91e83a5388; text_digest=01c245de0b8c2c0ccff0cf63f666ff75d984cf90f6d4323f55d6616a315c3140; round 1 review passed (2 OK, 1 OK with 1 P2 note).",
+          "lesson": "Keeping the approved commit tree byte-for-byte identical while dropping {debug} commits and disclosing fork CI timings and runner-app tradeoffs produces a clean upstream submission.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and wrap commit body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits on base_sha (branch rewrite) and author upstream PR title and description.",
+          "why": "Prepare a clean, policy-compliant upstream submission matching cmake-wheel/cmeel-glpk conventions and RISE upstream engagement guidelines."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-glpk/118",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "6b642c4dbd482c2ec9c3d6f2b89161eac79497d1ac4f8eac44ff4b2f30bc00b3",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that text.md describes the runner app permission generically rather than naming 'Self-hosted runners: read and write' and includes a trailing bare URL duplicating the inline link to https://ci.riseproject.dev/.",
+            "resolution": "Deferred as optional P2 wording polish; existing text already names the app requirement, runner registration permission, queued-job behavior, and setup URL.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Exact GitHub App permission name and bare URL in runner requirement bullet"
+          }
+        ],
+        "round_digests": [
+          "8c5edcc9a4e24160ea3cd2922bedcd53fd04c94249248d5431448a91e83a5388"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (commit conventions/tree equivalence, upstream engagement/accuracy, project guidelines/reviewer expectations) on series_digest 8c5edcc9a4e2 and text_digest 01c245de0b8c. Results: 2 OK, 1 OK with notes (1 optional P2 deferred; 0 P0, 0 P1). Delivered unchanged.",
+        "text_digest": "01c245de0b8c2c0ccff0cf63f666ff75d984cf90f6d4323f55d6616a315c3140"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission for cmake-wheel/cmeel-glpk: cherry-picked the sole non-debug commit (0861ad0f) onto base_sha (25bd2afd) on branch rewrite, dropped the fork-only {debug} macOS commit (c247fe88), wrapped the commit body to 72 columns, and drafted the upstream PR title and description. Passed 3-reviewer independent review with 0 P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equivalence with approved non-debug commit 0861ad0fcda0fd1b648d35924bb738c43e00fe79",
+          "evidence": "git -C fork rev-parse 0861ad0f^{tree} and HEAD^{tree} both equal 790d4a68d43d9d00867a67f966013210e52200cb; git diff 0861ad0f HEAD is empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Project PR template, CONTRIBUTING, and recent upstream PRs check",
+          "evidence": "Inspected ./fork tree and upstream PRs (#2-#21 via github-authenticated); confirmed no PR template or CONTRIBUTING doc exists and commit style matches plan.json.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51074770796 job timings and status",
+          "evidence": "github-authenticated actions_list confirmed Build cp313 ubuntu-24.04-riscv (7m22s), Test cp313 ubuntu-24.04-riscv (1m15s), x86_64/arm64, sdist, Test sdist, and check-macos-linux all succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "3 fresh read-only reviewer children reviewed series.mbox and text.md: 2 OK, 1 OK with notes (1 P2 note, 0 P0, 0 P1).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-glpk/118@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51151849463"
+    }
+  },
+  "digests": {
+    "report": "98f6e02e2e421b015b2e2a15ee34ba3b07a62e471cf21d3bbb00710cd007c672"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-glpk--118-r5-51151849463",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission for cmake-wheel/cmeel-glpk: cherry-picked the sole non-debug commit (0861ad0f) onto base_sha (25bd2afd) on branch rewrite, dropped the fork-only {debug} macOS commit (c247fe88), wrapped the commit body to 72 columns, and drafted the upstream PR title and description. Passed 3-reviewer independent review with 0 P0/P1 findings."
+}

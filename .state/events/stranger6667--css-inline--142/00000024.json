@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "comment-7965450070",
+    "type": "command"
+  },
+  "contribution_id": "stranger6667--css-inline/142",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "handoff.preparing",
+    "verb": "submit_upstream"
+  },
+  "from": {
+    "activity": "awaiting_submission"
+  },
+  "kind": "submit_upstream",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "preparing"
+  }
+}

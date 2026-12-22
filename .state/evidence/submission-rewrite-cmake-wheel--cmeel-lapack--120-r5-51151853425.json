@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "data": {
+    "approved_head": "ee05c4f27215bbe1d3b6a50437075397a8d56905",
+    "artifact": {
+      "artifact_id": 17587971808,
+      "expires_at": "2027-01-21T19:57:57Z",
+      "run_id": "51151853425"
+    },
+    "base_sha": "f08b817fe43b3242ac9d14f5c463fc0f62e04f30",
+    "body": "Add Linux `riscv64` wheel building and installation testing to `.github/workflows/release.yml`, following the existing `ubuntu-24.04-arm` native-runner setup:\n\n- Add `ubuntu-24.04-riscv` to `strategy.matrix.os` in the `wheel` and `test-wheel` jobs.\n- Set `CIBW_MANYLINUX_RISCV64_IMAGE` to `quay.io/pypa/manylinux_2_39_riscv64` alongside the existing `x86_64` and `aarch64` image settings.\n\nNo changes to `pyproject.toml` or the `lapack` submodule are needed. All build and test dependencies (`cmeel`, `cmake`, `packaging`, `wheel`, `git-archive-all`, `simple503`, `cibuildwheel`) are already available on public PyPI for `linux/riscv64`.\n\n### Why\n\n[Python now officially supports Linux RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/), and `cmeel-lapack` is tracked on the [RISE Python riscv64 wheels dashboard](https://pypi.riseproject.dev/dashboard/). Without a prebuilt `manylinux_2_39_riscv64` wheel on PyPI, installing `cmeel-lapack` on `riscv64` falls back to building Reference LAPACK from source, which requires a Fortran/C/C++ toolchain and takes significantly longer. While we are not aware of any current `riscv64` users of `cmeel-lapack` yet, adding `riscv64` here keeps `cmeel-lapack` aligned with the rest of the Linux wheel matrix (`x86_64` and `aarch64`).\n\n### CI requirements, cost, and alternative\n\n- **Runner app:** `ubuntu-24.04-riscv` is a self-hosted runner on real RISC-V boards (not GitHub-hosted) provided by the free [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) service. Running it requires installing the RISE RISC-V Runners GitHub App on the `cmake-wheel` organization (for an organization it asks only for the `Self-hosted runners: read and write` permission; setup instructions are at [ci.riseproject.dev](https://ci.riseproject.dev/)). Until the app is installed, `ubuntu-24.04-riscv` jobs stay queued and are cancelled after 24 hours.\n- **Build time:** In the [fork CI run](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-lapack/actions/runs/51073423075), `Build cp313 ubuntu-24.04-riscv` took ~64 minutes (compared to ~11 minutes on `ubuntu-24.04` and ~6 minutes on `ubuntu-24.04-arm`) and `Test cp313 ubuntu-24.04-riscv` took ~1.5 minutes (compared to ~13 seconds on `ubuntu-24.04` and ~12 seconds on `ubuntu-24.04-arm`), with `check-macos-linux` passing.\n- **Fork-only CI adjustment:** The fork CI run temporarily disabled the `macos-15-intel` and `macos-15` matrix entries in a separate debug commit (not included in this PR) because `Build cp313 macos-15` was cancelled with no runner available on the fork.\n- **Alternative (QEMU):** If you prefer not to install a third-party GitHub App in the release workflow, we can switch this PR to build `riscv64` under QEMU emulation (`docker/setup-qemu-action`) on a standard GitHub-hosted `ubuntu-24.04` runner instead; the trade-off is that QEMU builds are roughly 10-15x slower than native `x86_64` and do not run the native `test-wheel` job on `riscv64`.",
+    "candidate_tree": "5633cb61ad44d7ec422b5d9783230dd6e8e99169",
+    "clean_tree": "5bbfbc701997ae8f16b8b669b5957574af7a632c",
+    "commits": [
+      {
+        "message": "ci: build and test riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel matrices in\n.github/workflows/release.yml using the RISC-V GitHub Runners [1],\nwith quay.io/pypa/manylinux_2_39_riscv64 for cibuildwheel.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "5bbfbc701997ae8f16b8b669b5957574af7a632c"
+      }
+    ],
+    "head": "854c70496e2d67d94e014f0953fd932dee164540",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "bb66648233c6dce58ca8eaa175991f1333e53875220b1420d39e61d9a47b1b6e",
+    "text_digest": "9d5b796c83b11de71c764b9808d3f2ba4c23819657d4302d8f2082683c9cb37a",
+    "title": "ci: build and test riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "bb66648233c6dce58ca8eaa175991f1333e53875220b1420d39e61d9a47b1b6e"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-lapack--120-r5-51151853425",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

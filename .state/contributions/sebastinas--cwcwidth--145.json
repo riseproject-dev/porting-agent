@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 6
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506167238-51100724605-1",
-    "head": "61255085aaa7c76532593e1e5446a73db5cbe407",
+    "command_id": "package-comment-7965668651",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/145#issuecomment-7965668651",
+    "head": "b33434436439f859c6861c0a99053947eb21edbb",
     "revision": 6
   },
   "last_ci_evidence_id": "ci-1506167238-51100724605-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T19:55:45.456914+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-sebastinas--cwcwidth--145-r0",
   "prerequisite_ids": [],
@@ -119,7 +126,7 @@
     "number": 145,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/145"
   },
-  "updated_at": "2026-12-22T19:42:52.547319+00:00",
+  "updated_at": "2026-12-22T19:55:45.456914+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6",

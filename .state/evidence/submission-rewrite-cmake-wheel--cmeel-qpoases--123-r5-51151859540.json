@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "approved_head": "47c51f051fd433bb4b34a05d8f703ae4f08e2565",
+    "artifact": {
+      "artifact_id": 17588237735,
+      "expires_at": "2027-01-21T19:56:04Z",
+      "run_id": "51151859540"
+    },
+    "base_sha": "f2b993975a9a6ec37c84af85e904ca7b2d44bb20",
+    "body": "### Background\n\nPython now officially supports `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without a prebuilt `riscv64` wheel on PyPI, users installing `cmeel-qpoases` on `linux/riscv64` fall back to building from the source distribution, which requires a C++ toolchain and native build time.\n\n`cmeel-qpoases` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) as part of the `cmeel` packaging ecosystem. To be transparent about demand: this PR is part of RISE's proactive ecosystem porting effort for `linux/riscv64` rather than a specific end-user request we are aware of. All build, runtime, and test dependencies (`cmeel`, `cmake`, `cibuildwheel`, `simple503`) are already available on public PyPI for `riscv64`, so no extra package index is needed.\n\n### Summary of changes\n\n- Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`, following the existing native per-architecture runner matrix (`ubuntu-24.04`, `ubuntu-24.04-arm`).\n- No `actions/setup-python` mirror override is required because `ubuntu-24.04-riscv` pre-installs Python 3.14.\n- Because `jobs.release` merges all uploaded wheel artifacts (`merge-multiple: true`), `cmeel_qpoases-*-py3-none-manylinux_2_39_riscv64.whl` will automatically be included in GitHub Releases and PyPI on the next tagged release.\n\n### Runner setup, cost, and alternative\n\n- **GitHub App requirement**: `ubuntu-24.04-riscv` is provided by [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) (self-hosted on RISC-V hardware, not GitHub-hosted). Installing the RISE RISC-V Runners GitHub App on the `cmake-wheel` organization (see the [setup instructions](https://ci.riseproject.dev/)) requires only the \"Self-hosted runners: read and write\" permission. Until the app is installed, `ubuntu-24.04-riscv` jobs will stay queued (and time out after 24 hours).\n- **Alternative (QEMU)**: If you prefer not to install a third-party runner app, `cibuildwheel` can alternatively build the `riscv64` wheel under QEMU (`docker/setup-qemu-action`) on a GitHub-hosted `ubuntu-24.04` runner. The trade-off is that QEMU builds are roughly 10-15x slower and do not run native `test-wheel` checks on RISC-V hardware. Happy to switch this PR to QEMU if you prefer.\n- **Build and test duration**: In fork CI ([run 51075278785](https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-qpoases/actions/runs/51075278785)), `Build cp314 ubuntu-24.04-riscv` took ~5m31s (vs. ~56s on `ubuntu-24.04` and ~57s on `ubuntu-24.04-arm`) and `Test cp314 ubuntu-24.04-riscv` took ~7m11s (vs. ~17s on `ubuntu-24.04` and ~14s on `ubuntu-24.04-arm`). Both jobs run on RISE-hosted runners rather than consuming GitHub-hosted Linux runner minutes.\n\n### Validation note\n\nIn the fork CI run linked above, `macos-15-intel` and `macos-15` were temporarily removed in a fork-only debug commit because GitHub did not provision a hosted macOS runner for the fork (`no_runner`). That temporary commit is excluded from this PR, and the macOS matrix entries remain unchanged.",
+    "candidate_tree": "7d0148c0782a831bce69762965cca98669eca7cd",
+    "clean_tree": "fc5b9639def7ef8314ef01bdb96dd3dd609a09cd",
+    "commits": [
+      {
+        "message": "ci: build and test linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices in\n.github/workflows/release.yml using RISC-V GitHub Runners [1].\n\nVerified by building and installing the py3-none-manylinux_2_39_riscv64\nwheel with cp314 natively on ubuntu-24.04-riscv in fork CI.\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "fc5b9639def7ef8314ef01bdb96dd3dd609a09cd"
+      }
+    ],
+    "head": "643bc3ae61a2d6f1130cdf190c4c7ecb34fdc437",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "b56519ba4978d396d5ff7e059307198c45ba7309d0edea37abac36f2dc037311",
+    "text_digest": "81148a7e4e914ce82281721d43d51cc56964066463201f0a45befc3f9a4b9a84",
+    "title": "ci: build and test linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "b56519ba4978d396d5ff7e059307198c45ba7309d0edea37abac36f2dc037311"
+  },
+  "evidence_id": "submission-rewrite-cmake-wheel--cmeel-qpoases--123-r5-51151859540",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

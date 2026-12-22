@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166340-51101927143-1",
-    "head": "419cffaae1df5a548f7f340d5694702a8d53ceb2",
+    "command_id": "package-comment-7965659965",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/161#issuecomment-7965659965",
+    "head": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1506166340-51101927143-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T19:55:45.456914+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-dulwich--dulwich--161-r0",
   "prerequisite_ids": [],
@@ -119,7 +126,7 @@
     "number": 161,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/161"
   },
-  "updated_at": "2026-12-22T19:42:52.547319+00:00",
+  "updated_at": "2026-12-22T19:55:45.456914+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",

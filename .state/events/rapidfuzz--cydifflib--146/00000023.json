@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "comment-7965476408",
+    "type": "command"
+  },
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "restarted": {
+      "count": 3,
+      "counter": "failed_tasks"
+    },
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 5
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 6
+  }
+}

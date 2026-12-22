@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "package-comment-7965668651",
+    "type": "tick"
+  },
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "b33434436439f859c6861c0a99053947eb21edbb",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/145#issuecomment-7965668651",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

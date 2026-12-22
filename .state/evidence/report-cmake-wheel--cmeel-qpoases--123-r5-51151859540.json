@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588237735,
+      "run_id": "51151859540"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "47c51f051fd433bb4b34a05d8f703ae4f08e2565",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "47c51f051fd433bb4b34a05d8f703ae4f08e2565"
+      },
+      "series": {
+        "bytes": 1546,
+        "sha256": "b56519ba4978d396d5ff7e059307198c45ba7309d0edea37abac36f2dc037311",
+        "text": "From c27b8bbf219c932c1d64d8d460ac7e6880c13218 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:55:35 +0000\nSubject: [PATCH] ci: build and test linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel job matrices in\n.github/workflows/release.yml using RISC-V GitHub Runners [1].\n\nVerified by building and installing the py3-none-manylinux_2_39_riscv64\nwheel with cp314 natively on ubuntu-24.04-riscv in fork CI.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 00868db..e276a8e 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp314\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -47,7 +47,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp314\"]\n     steps:\n       - uses: actions/download-artifact@v8\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha f2b993975a9a6ec37c84af85e904ca7b2d44bb20, cherry-picked b57bd8637be4a5347b48f019b0c12d44ad26b4bc (dropping {debug} commit 47c51f051fd433bb4b34a05d8f703ae4f08e2565), drafted text.md with upstream engagement details and fork CI timings from run 51075278785, and refined commit and PR text after Round 1 review.",
+          "evidence": "Tree hash fc5b9639def7ef8314ef01bdb96dd3dd609a09cd matches b57bd8637be4a5347b48f019b0c12d44ad26b4bc identically; YAML/LF/EOF checks exited 0; Round 2 review loop returned 3x OK with 0 findings on series digest b56519ba4978d396d5ff7e059307198c45ba7309d0edea37abac36f2dc037311 and text digest 81148a7e4e914ce82281721d43d51cc56964066463201f0a45befc3f9a4b9a84.",
+          "lesson": "State the exact RISE GitHub App organization permission ('Self-hosted runners: read and write') and exact py3-none wheel tag in upstream submission text.",
+          "outcome": "adopted",
+          "title": "Cherry-pick non-debug commit onto base_sha and run 2-round review loop"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify project contribution guidelines, PR templates, and recent reviews on cmake-wheel/cmeel-qpoases",
+          "why": "Ensure the reshaped commit series and upstream PR text satisfy every upstream rule and reviewer expectation."
+        },
+        {
+          "what": "Rebuild the approved non-debug series on base_sha in branch rewrite with identical tree and refined commit message",
+          "why": "Drop the fork-only {debug} macOS commit while preserving the exact approved tree and conforming to commit conventions."
+        },
+        {
+          "what": "Write upstream PR title and description and validate both series and text through a 2-round independent review loop",
+          "why": "Ensure the maintainer has full motivation, runner setup details, QEMU alternative, CI timing evidence, and fork debug disclosure."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "2b6ae006c3a8815faa19e5648afbbb95733b462bccf83cab110ed0241112363c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated the RISE RISC-V Runners GitHub App 'requires repository access' and repeated a bare URL instead of naming the exact organization permission ('Self-hosted runners: read and write') and 24-hour queue timeout.",
+            "resolution": "Updated text.md to name the exact 'Self-hosted runners: read and write' permission for the cmake-wheel organization, use an inline setup link, and note the 24-hour queue timeout; confirmed clean in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Vague GitHub App permission wording in PR body"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit body referred to 'the cp314 manylinux_2_39_riscv64 wheel', whereas has-sitelib = false produces a Python-version-independent py3-none-manylinux_2_39_riscv64 wheel built and tested with cp314.",
+            "resolution": "Amended commit message to 'py3-none-manylinux_2_39_riscv64 wheel with cp314' while keeping the tree identical; confirmed clean in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Imprecise wheel tag wording in commit message"
+          }
+        ],
+        "round_digests": [
+          "7cf73a17b89ceddda15b128de795e97bb88211f4210826de82ca158a9b076ebf",
+          "b56519ba4978d396d5ff7e059307198c45ba7309d0edea37abac36f2dc037311"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds with 3 fresh read-only reviewers per round covering tree fidelity/commit conventions, PR text/upstream engagement, and correctness/scope/security. Round 1 raised 1 P1 (GitHub App permission wording in text.md) and 1 P2 (wheel-tag wording in commit body); both were fixed without changing any code, and Round 2 returned 3x OK with 0 findings.",
+        "text_digest": "81148a7e4e914ce82281721d43d51cc56964066463201f0a45befc3f9a4b9a84"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission for cmake-wheel/cmeel-qpoases on branch rewrite from base_sha f2b993975a9a6ec37c84af85e904ca7b2d44bb20 by cherry-picking the approved non-debug commit b57bd8637be4a5347b48f019b0c12d44ad26b4bc (dropping the fork-only {debug} macOS commit 47c51f051fd433bb4b34a05d8f703ae4f08e2565), refining the commit message, and drafting the upstream PR title and description. Two review rounds (3 independent reviewers each) resolved a Round 1 P1 permission-wording finding and a P2 wheel-tag note and closed clean in Round 2.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equality between rewrite HEAD and approved non-debug commit b57bd8637be4a5347b48f019b0c12d44ad26b4bc",
+          "evidence": "git rev-parse HEAD^{tree} == git rev-parse b57bd8637be4a5347b48f019b0c12d44ad26b4bc^{tree} == fc5b9639def7ef8314ef01bdb96dd3dd609a09cd (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, LF line endings, EOF newline, and text hygiene (no @ mentions, no U+2014)",
+          "evidence": "Python PyYAML safe_load and byte/character assertions on fork/.github/workflows/release.yml and text.md exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop (3 fresh reviewers per round)",
+          "evidence": "Round 1 (7cf73a17...) identified 1 P1 and 1 P2; both were fixed; Round 2 (b56519ba... / text_digest 81148a7e...) returned 3x OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-qpoases/123@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51151859540"
+    }
+  },
+  "digests": {
+    "report": "b3df8083b482723f239a670153aa9a9aa34b04ad82229f4b20402cd4dfac5d69"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-qpoases--123-r5-51151859540",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission for cmake-wheel/cmeel-qpoases on branch rewrite from base_sha f2b993975a9a6ec37c84af85e904ca7b2d44bb20 by cherry-picking the approved non-debug commit b57bd8637be4a5347b48f019b0c12d44ad26b4bc (dropping the fork-only {debug} macOS commit 47c51f051fd433bb4b34a05d8f703ae4f08e2565), refining the commit message, and drafting the upstream PR title and description. Two review rounds (3 independent reviewers each) resolved a Round 1 P1 permission-wording finding and a P2 wheel-tag note and closed clean in Round 2."
+}

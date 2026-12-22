@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "51151841448",
+    "type": "result"
+  },
+  "contribution_id": "eerimoq--bitstruct/91",
+  "details": {
+    "branch_head": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+    "previous_head": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+    "report_evidence_id": "report-eerimoq--bitstruct--91-r5-51151841448",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

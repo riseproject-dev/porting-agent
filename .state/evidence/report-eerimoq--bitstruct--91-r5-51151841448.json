@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588565711,
+      "run_id": "51151841448"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+    "head_before": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+    "patch": {
+      "base": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+      "head": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/eerimoq--bitstruct"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 84919c3a239545149ac93862b1de11b7c33fe483 modifying only line 20 of .github/workflows/release.yml from 'architectures: auto armv7l' to 'architectures: auto', keeping native aarch64 wheel builds on ubuntu-24.04-arm and leaving ubuntu-24.04-riscv, all other rows, and all upstream commits untouched.",
+          "evidence": "yaml.safe_load passed; linux/riscv64 container build and 51/51 pytest passed (exit 0, log sha256 f875ee146143d25989eb6fbafe03e17058700dcd524bf9e93e5b55dcc83e943f); 3/3 independent reviewers returned OK with zero findings on series digest bfc263bdd0e07c38215ed31317c928a4c40fbc27c89bd5ea7dad7aa56d2ae1ce.",
+          "lesson": "When a GitHub-hosted runner image regression breaks a non-riscv64 sub-architecture across reruns, an owner-authorized fork-only {debug} commit unblocks fork CI without touching upstream commits.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit dropping armv7l from ubuntu-24.04-arm"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a fork-only {debug} commit changing architectures: auto armv7l to architectures: auto on the ubuntu-24.04-arm row of .github/workflows/release.yml",
+          "why": "Resolve the repeated ubuntu-24.04-arm linux/arm/v7 exec format error in run 51061182077 (attempts 1 and 2) as directed by owner luhenry on riseproject-dev/porting-agent#91 while leaving upstream commits unchanged"
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "600271afc7a154dfd02e1dc2e9dc11da1d601e5d4895fb0c46fb615a41f287fd",
+      "open_items": [
+        "Await fork PR CI run on head 84919c3a239545149ac93862b1de11b7c33fe483 to confirm Build wheels on ubuntu-24.04-arm and all other release.yml and pythonpackage.yml jobs pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bfc263bdd0e07c38215ed31317c928a4c40fbc27c89bd5ea7dad7aa56d2ae1ce"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewer subagents in parallel (correctness/regressions, tests/CI/security, and simplicity/scope/owner alignment) against series digest bfc263bdd0e07c38215ed31317c928a4c40fbc27c89bd5ea7dad7aa56d2ae1ce; all three returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit (84919c3a239545149ac93862b1de11b7c33fe483) on top of ff277d43ec51281c8cdcebe71fa6d67d88b4db79 removing armv7l from the ubuntu-24.04-arm matrix row (keeping auto) in .github/workflows/release.yml, per owner luhenry's instruction on riseproject-dev/porting-agent#91. Verified YAML validity, direct linux/riscv64 build and 51/51 pytest tests, and a clean 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI job inspection for runs 51061182077 (attempt 2) and 51061182134 (attempt 1)",
+          "evidence": "Confirmed Build wheels on ubuntu-24.04-arm (job 157860047059) was the sole failing job; ubuntu-24.04-riscv (job 157860049219) and all 11 pythonpackage.yml jobs passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 Docker build and pytest suite in reproduction image",
+          "evidence": "exit_status=0, uname -m=riscv64, built bitstruct.c, 51 passed, log_sha256=f875ee146143d25989eb6fbafe03e17058700dcd524bf9e93e5b55dcc83e943f",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix structure of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load succeeded; ubuntu-24.04-arm row has architectures='auto' and all 5 non-macOS rows including ubuntu-24.04-riscv are preserved.",
+          "result": "passed"
+        },
+        {
+          "check": "Bundle verification and patches.mbox digest consistency",
+          "evidence": "git bundle verify passed; patches.mbox sha256=bfc263bdd0e07c38215ed31317c928a4c40fbc27c89bd5ea7dad7aa56d2ae1ce matches review_loop.round_digests[0].",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on new head 84919c3a239545149ac93862b1de11b7c33fe483",
+          "evidence": "Executes on GitHub Actions after the trusted push job publishes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r5.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51151841448"
+    }
+  },
+  "digests": {
+    "report": "35095b9ad97bbbb4f9cb11415ccedd0c8f98a7ef8351bdb8e858848e54d64e06"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r5-51151841448",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit (84919c3a239545149ac93862b1de11b7c33fe483) on top of ff277d43ec51281c8cdcebe71fa6d67d88b4db79 removing armv7l from the ubuntu-24.04-arm matrix row (keeping auto) in .github/workflows/release.yml, per owner luhenry's instruction on riseproject-dev/porting-agent#91. Verified YAML validity, direct linux/riscv64 build and 51/51 pytest tests, and a clean 1-round 3-reviewer review loop."
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T19:55:45.456914+00:00",
+  "cause": {
+    "id": "package-comment-7965650939",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-fmt/117",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "0219c0739582099960f79b0c45d42f4aac9f273b",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/117#issuecomment-7965650939",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51154649103
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

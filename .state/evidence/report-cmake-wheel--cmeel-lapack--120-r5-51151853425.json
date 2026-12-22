@@ -1,0 +1,144 @@
+{
+  "collected_at": "2026-12-22T19:55:45.456914+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "data": {
+    "artifact": {
+      "artifact_id": 17587971808,
+      "run_id": "51151853425"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ee05c4f27215bbe1d3b6a50437075397a8d56905",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "ee05c4f27215bbe1d3b6a50437075397a8d56905"
+      },
+      "series": {
+        "bytes": 1905,
+        "sha256": "bb66648233c6dce58ca8eaa175991f1333e53875220b1420d39e61d9a47b1b6e",
+        "text": "From 2329588002287288e185d74c4f8fb7f2a8d566b4 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 13:46:47 +0000\nSubject: [PATCH] ci: build and test riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the wheel and test-wheel matrices in\n.github/workflows/release.yml using the RISC-V GitHub Runners [1],\nwith quay.io/pypa/manylinux_2_39_riscv64 for cibuildwheel.\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/release.yml | 5 +++--\n 1 file changed, 3 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex ab1c63f..5cb8b15 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -21,7 +21,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/checkout@v7\n@@ -38,6 +38,7 @@ jobs:\n           CIBW_SKIP: \"*-musllinux* *i686\"\n           CIBW_MANYLINUX_X86_64_IMAGE: \"quay.io/pypa/manylinux_2_28_x86_64\"\n           CIBW_MANYLINUX_AARCH64_IMAGE: \"quay.io/pypa/manylinux_2_28_aarch64\"\n+          CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"\n           CIBW_REPAIR_WHEEL_COMMAND: \"\"\n           CIBW_ENVIRONMENT: CMEEL_LOG_LEVEL=\"DEBUG\"\n       - uses: actions/upload-artifact@v7\n@@ -51,7 +52,7 @@ jobs:\n     runs-on: \"${{ matrix.os }}\"\n     strategy:\n       matrix:\n-        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"macos-15-intel\", \"macos-15\"]\n+        os: [\"ubuntu-24.04\", \"ubuntu-24.04-arm\", \"ubuntu-24.04-riscv\", \"macos-15-intel\", \"macos-15\"]\n         python: [\"cp313\"]\n     steps:\n       - uses: actions/download-artifact@v8\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha f08b817fe43b3242ac9d14f5c463fc0f62e04f30 and cherry-picked c0ab855df70e8ffce58f755cac8ac10670d4b11a ('ci: build and test riscv64 wheels'), leaving the fork-only {debug} commit ee05c4f27215bbe1d3b6a50437075397a8d56905 out.",
+          "evidence": "Tree hash of rewrite (2329588002287288e185d74c4f8fb7f2a8d566b4) matches c0ab855df70e8ffce58f755cac8ac10670d4b11a identically; series.mbox sha256 bb66648233c6dce58ca8eaa175991f1333e53875220b1420d39e61d9a47b1b6e.",
+          "lesson": "The approved non-debug commit already conformed to all repository commit conventions and needed no rewording or squashing.",
+          "outcome": "adopted",
+          "title": "Direct cherry-pick of single non-debug commit onto rewrite branch"
+        },
+        {
+          "description": "Drafted PR title and body with inline links, honest demand statement, RISE runner app requirements, fork CI job timings from run 51073423075, fork debug commit disclosure, and QEMU alternative; tightened runner permissions, demand wording, and QEMU baseline after Round 1 review.",
+          "evidence": "text_digest 9d5b796c83b11de71c764b9808d3f2ba4c23819657d4302d8f2082683c9cb37a; Round 2 reviewers returned OK with 0 findings.",
+          "lesson": "Explicitly naming the organization GitHub App permission ('Self-hosted runners: read and write'), self-hosted board nature, and 24-hour queue timeout avoids maintainer surprises.",
+          "outcome": "adopted",
+          "title": "Upstream PR description aligned with upstream-engagement.md and github-ci.md"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug series on base_sha (f08b817fe43b3242ac9d14f5c463fc0f62e04f30) on branch rewrite and dropped the fork-only {debug} commit.",
+          "why": "Deliver a single clean commit matching cmake-wheel/cmeel-lapack commit_rules and preserving the exact non-debug tree of expected_head."
+        },
+        {
+          "what": "Authored the upstream PR title and description following upstream-engagement.md and github-ci.md, then refined it after Round 1 review.",
+          "why": "Give the maintainer full motivation, runner app permission details, exact fork CI timings, fork debug disclosure, and the QEMU alternative up front."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-lapack/120",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "54e15568cfbc80289ba234e1d126a09074d604afd83a8222854c6423869ff5ec",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md did not state that ubuntu-24.04-riscv is self-hosted (not GitHub-hosted), that the org app needs 'Self-hosted runners: read and write', or the 24-hour queue cancellation timeout.",
+            "resolution": "Updated Runner app bullet in text.md with those exact details; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR text omitted exact RISE GitHub App permission and self-hosted runner details"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said no downstream user request was filed rather than stating plainly we know of no current riscv64 users of cmeel-lapack yet.",
+            "resolution": "Reworded to state plainly we are not aware of any current riscv64 users of cmeel-lapack yet; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Demand statement hedged to filed issues instead of known users"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md referred to QEMU as cross-building and did not specify 'than native x86_64' for the 10-15x slowdown.",
+            "resolution": "Reworded to 'QEMU emulation' and 'roughly 10-15x slower than native x86_64'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "QEMU alternative said cross-build and omitted baseline for 10-15x slower"
+          }
+        ],
+        "round_digests": [
+          "bb66648233c6dce58ca8eaa175991f1333e53875220b1420d39e61d9a47b1b6e",
+          "bb66648233c6dce58ca8eaa175991f1333e53875220b1420d39e61d9a47b1b6e"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 fresh reviewers) confirmed series.mbox, commit rules, scope, and workflow hygiene were clean, and raised 1 P1 and 2 P2 text clarity findings on text.md. All 3 were fixed in text.md, and Round 2 (2 fresh reviewers) confirmed all resolved with Verdict: OK and no remaining findings.",
+        "text_digest": "9d5b796c83b11de71c764b9808d3f2ba4c23819657d4302d8f2082683c9cb37a"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for cmake-wheel/cmeel-lapack on branch rewrite by cherry-picking the single non-debug commit onto base_sha, dropping the fork-only macOS debug commit, and drafting the upstream PR title and description. Completed 2 rounds of independent review cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit c0ab855df70e8ffce58f755cac8ac10670d4b11a",
+          "evidence": "git rev-parse rewrite^{tree} == c0ab855df70e8ffce58f755cac8ac10670d4b11a^{tree} (exit 0)",
+          "result": "passed"
+        },
+        {
+          "check": "Pre-commit YAML, LF line endings, trailing whitespace, and EOF newline checks on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + whitespace/newline verification exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51073423075 job conclusions and durations on head ee05c4f27215bbe1d3b6a50437075397a8d56905",
+          "evidence": "All 9 executed jobs passed (Build riscv ~64m, Test riscv ~1.5m, check-macos-linux success; release skipped)",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop on series.mbox and PR text",
+          "evidence": "Round 1 (3 reviewers) found 1 P1 and 2 P2 text issues; all 3 fixed and confirmed clean in Round 2 (2 reviewers, Verdict: OK)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-lapack/120@g0.r5:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 5,
+      "task": "submission_rewrite",
+      "worker_run_id": "51151853425"
+    }
+  },
+  "digests": {
+    "report": "5445a6401faa49f5336161a933fe448bf89c2832a8de112d8ca3ef0f8ae29510"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-lapack--120-r5-51151853425",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for cmake-wheel/cmeel-lapack on branch rewrite by cherry-picking the single non-debug commit onto base_sha, dropping the fork-only macOS debug commit, and drafting the upstream PR title and description. Completed 2 rounds of independent review cleanly."
+}
