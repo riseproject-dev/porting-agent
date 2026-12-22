@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T05:30:52.948345+00:00",
+  "cause": {
+    "id": "review-2095839-26-7938424628",
+    "type": "observation"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "evidence_id": "review-2095839-26-7938424628",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 8
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50981400638
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 9
+  }
+}
