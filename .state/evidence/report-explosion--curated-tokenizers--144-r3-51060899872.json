@@ -1,0 +1,133 @@
+{
+  "collected_at": "2026-12-22T14:36:35.107397+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "artifact": {
+      "artifact_id": 17558690911,
+      "run_id": "51060899872"
+    },
+    "changed_files": [
+      ".github/workflows/test.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+    "head_before": "042ed8c6039b58800994e147b17360170ae06c73",
+    "patch": {
+      "base": "042ed8c6039b58800994e147b17360170ae06c73",
+      "head": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/explosion--curated-tokenizers"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Write [build_ext] parallel = $(nproc 2>/dev/null || echo 4) to /tmp/distutils.cfg in before-all and export DIST_EXTRA_CONFIG=/tmp/distutils.cfg in environment under [tool.cibuildwheel.linux] in pyproject.toml.",
+          "evidence": "Verified in linux/riscv64 container: setuptools parsed build_ext.parallel=4 (int), launched _spp/_wordpiece/_bbpe in parallel, built curated_tokenizers-2.0.1-cp312-cp312-linux_riscv64.whl, and passed mypy (0 issues) + pytest (29 passed, 1 skipped), exit 0, log sha256 7dab5590d0239b5f60dae1aeac1c6b27f24b81d3a8422e3da25413ba6e432f37.",
+          "lesson": "setuptools requires an integer string for [build_ext] parallel in DIST_EXTRA_CONFIG (not True), and parallelizes across Extension objects (3 extensions here) rather than individual .cc files within _spp.",
+          "outcome": "adopted",
+          "title": "[tool.cibuildwheel.linux] before-all + DIST_EXTRA_CONFIG for parallel build_ext"
+        },
+        {
+          "description": "Removed ubuntu-latest from strategy.matrix.os in .github/workflows/test.yml in a separate {debug} commit citing fork base run 50893085801 (GCC 15 on Ubuntu 26.04, unrelated to riscv64).",
+          "evidence": "Commit 2d72b016; PyYAML validated test.yml; 3/3 Round 1 reviewers confirmed clean {debug} isolation and exact adherence to @luhenry's Option 1 directive.",
+          "lesson": "Keeping workflow-only fork workarounds in {debug} commits preserves clean upstream series reconstruction while unblocking fork PR CI.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling ubuntu-latest in test.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected setuptools build_ext parallelization, cibuildwheel v4.3.3 options.py, and setup.py extension layout, then configured [tool.cibuildwheel.linux] in pyproject.toml to set DIST_EXTRA_CONFIG=/tmp/distutils.cfg with [build_ext] parallel = $(nproc).",
+          "why": "Follow @luhenry's Option 1 decision to speed up Linux cibuildwheel builds without dropping any riscv64 wheel targets."
+        },
+        {
+          "what": "Removed ubuntu-latest from strategy.matrix.os in .github/workflows/test.yml in a separate fork-only {debug} commit citing base run 50893085801.",
+          "why": "Follow @luhenry's Option 1 decision to unblock fork PR CI from the unrelated Ubuntu 26.04 / GCC 15 failure on vendored sentencepiece v0.1.98."
+        },
+        {
+          "what": "Reproduced TOML parsing, /tmp/distutils.cfg generation, mypy, isolated wheel build with DIST_EXTRA_CONFIG, and pytest --pyargs curated_tokenizers in the linux/riscv64 container image.",
+          "why": "Verify parallel build_ext works cleanly on riscv64 with zero regressions before pushing to fork PR CI."
+        }
+      ],
+      "contribution_id": "explosion--curated-tokenizers/144",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "Initializing git submodule in /tmp/work and upgrading pip to 26.3.1 in /tmp/testvenv resolved both; regex installed as manylinux_2_39_riscv64 wheel and pytest passed (exit 0, log sha256 7dab5590d0239b5f60dae1aeac1c6b27f24b81d3a8422e3da25413ba6e432f37).",
+          "what": "First wheel build attempt in linux/riscv64 container failed because sentencepiece submodule was uninitialized; second attempt built the wheel in 1552s but timed out at 2400s when un-upgraded pip 24.0 in testvenv built regex from sdist."
+        }
+      ],
+      "history_digest": "333fff9a384493eaaa960093ae321a4663071476302fde7cdf72822803f3c412",
+      "open_items": [
+        "Observe fork PR CI for test.yml and cibuildwheel.yml; if Build wheels on ubuntu-24.04-riscv (debug) still exceeds 6 hours because _spp compiles 41 .cc files serially within one Extension, report measured per-wheel times to @luhenry before dropping any target."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "setup.py groups 41 C++ translation units into curated_tokenizers._spp while _wordpiece and _bbpe have 2 each, so [build_ext] parallel bounds wall-clock speedup and the 20-wheel riscv64 cibuildwheel job may still approach 6 hours.",
+            "resolution": "Deferred per @luhenry's explicit Option 1 directive (try parallel build_ext in pyproject.toml first and measure per-wheel CI times before changing targets; setup.py is outside allowed_paths).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "setuptools build_ext.parallel parallelizes across 3 Extensions, not 41 .cc files inside _spp"
+          }
+        ],
+        "round_digests": [
+          "d2c5539d7e5bfead1d05670865ec321a8f7f20072c2c1165d225ead00d017aeb"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions). All 3 returned OK / OK with notes with 0 P0 and 0 P1 findings and 1 deferred P2 note on setuptools per-extension parallelism ceiling."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented owner Option 1 directive: added [tool.cibuildwheel.linux] DIST_EXTRA_CONFIG parallel build_ext settings in pyproject.toml (commit 88afb202) and disabled failing ubuntu-latest rows in .github/workflows/test.yml via a fork-only {debug} commit citing base run 50893085801 (commit 2d72b016), validated in the linux/riscv64 container and cleared by 3 independent reviewers.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container TOML parsing, before-all sh execution, and setuptools build_ext.parallel check",
+          "evidence": "exit 0; uname -m=riscv64, build_ext.parallel=4 (int); log sha256 5c7ae8fd871503737fb0641ef60df562653dee682f8cefbf1e667a3825ecf2d1",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container mypy, parallel wheel build with DIST_EXTRA_CONFIG, and pytest --pyargs curated_tokenizers",
+          "evidence": "exit 0; mypy 0 issues in 9 files; wheel built in 1552s under QEMU; pytest 29 passed, 1 skipped; log sha256 7dab5590d0239b5f60dae1aeac1c6b27f24b81d3a8422e3da25413ba6e432f37",
+          "result": "passed"
+        },
+        {
+          "check": "YAML and TOML syntax validation of modified files",
+          "evidence": "PyYAML parsed .github/workflows/test.yml and .github/workflows/cibuildwheel.yml; tomllib parsed pyproject.toml.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions CI run on ubuntu-24.04-riscv",
+          "evidence": "Will run after trusted push of series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:30:57.790107+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51060899872"
+    }
+  },
+  "digests": {
+    "report": "1bc98e8708bbb259b091abe719d932f46a250da3e1a0309da4286a944e1b7fa0"
+  },
+  "evidence_id": "report-explosion--curated-tokenizers--144-r3-51060899872",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented owner Option 1 directive: added [tool.cibuildwheel.linux] DIST_EXTRA_CONFIG parallel build_ext settings in pyproject.toml (commit 88afb202) and disabled failing ubuntu-latest rows in .github/workflows/test.yml via a fork-only {debug} commit citing base run 50893085801 (commit 2d72b016), validated in the linux/riscv64 container and cleared by 3 independent reviewers."
+}

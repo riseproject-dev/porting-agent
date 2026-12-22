@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-22T14:36:35.107397+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "artifact": {
+      "artifact_id": 17557906587,
+      "run_id": "51079994030"
+    },
+    "changed_files": [],
+    "head_after": "b6e9681ccac37a6672be3d87dbb31e4d7f5fb469",
+    "head_before": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+    "patch": {
+      "base": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+      "head": "b6e9681ccac37a6672be3d87dbb31e4d7f5fb469",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/msclock--cppcheck-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 0a787fa91e8ef3c829cb7261397b6681669dd5c5 ({debug} ci: disable upstream-failing pre-commit job on fork) adding if: false to jobs.pre-commit and removing needs: [pre-commit] from jobs.wheels, jobs.codecov, and jobs.check-docs in .github/workflows/ci.yml.",
+          "evidence": "Upstream run https://github.com/msclock/cppcheck-wheel/actions/runs/47764092031 fails in pre-commit step 4 identically; riscv64 container check exited 0 (uname -m=riscv64, log sha256 d2ec2eab0ada7fe2adba1f13c8d946afe1b23cde64f19b2d4c304d802f7edc7d); check-jsonschema==0.38.2 and pretty-format-yaml==2.14.0 exited 0; 3/3 reviewers returned OK.",
+          "lesson": "When disabling an upstream-failing job with if: false in a {debug} commit under Rule 3, downstream jobs listing it in needs: must also drop that dependency so GitHub Actions does not skip them.",
+          "outcome": "adopted",
+          "title": "Disable upstream-failing pre-commit job and unblock downstream CI jobs via {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose pre-commit failure in fork CI run 51069470944 against upstream msclock/cppcheck-wheel ci.yml runs and disable pre-commit in a fork-only {debug} commit on .github/workflows/ci.yml while removing needs: [pre-commit] from wheels, codecov, and check-docs.",
+          "why": "pre-commit fails upstream at step 'Run pre-commit/action@v3.0.1' (e.g. https://github.com/msclock/cppcheck-wheel/actions/runs/47764092031) because python-version: 3.x resolves to Python 3.15 where cmakelang raises ValueError in re.Scanner on untouched bootstrap CMake files, skipping wheels, codecov, and check-docs."
+        }
+      ],
+      "contribution_id": "msclock--cppcheck-wheel/136",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "349fcd41c08e0aeef73c5608639ff83f784ae9bc4c30d7bf9333281264074a50",
+      "open_items": [
+        "Observe fork PR CI execution of ci.yml (wheels including manylinux_2_39_riscv64 and musllinux_1_2_riscv64, codecov, check-docs) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6df2562628bc43784aaa24725a53002319289289271002f7d46b145c4a04c1b0"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents covering (1) correctness and regressions, (2) tests, validation, and workflow security, and (3) simplicity, scope, commit conventions, and history adherence. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling the upstream-failing pre-commit job in .github/workflows/ci.yml (if: false) and removing needs: [pre-commit] from wheels, codecov, and check-docs so fork PR CI runs the riscv64 wheel builds. Verified in the riscv64 container, with workflow schema/YAML formatters, and via 1 round of 3 independent reviewers (all OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container validation of ci.yml job gating, reuseable_cibuildwheel.yml riscv64 matrix, pyproject.toml overrides, and pcre portfile",
+          "evidence": "docker run --platform linux/riscv64 ubuntu-24.04-riscv exited 0 (uname -m=riscv64, log sha256 d2ec2eab0ada7fe2adba1f13c8d946afe1b23cde64f19b2d4c304d802f7edc7d).",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow schema and YAML formatting: check-jsonschema==0.38.2 (vendor.github-workflows) and pretty-format-yaml==2.14.0 (--offset=2)",
+          "evidence": "Both commands exited 0 on fork/.github/workflows/ci.yml and fork/.github/workflows/reuseable_cibuildwheel.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork PR CI execution of ci.yml and cibuildwheel riscv64 wheel builds",
+          "evidence": "Runs on GitHub Actions after push; Docker-in-Docker is not supported in this sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "msclock--cppcheck-wheel/136@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:52:41.197907+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51079994030"
+    }
+  },
+  "digests": {
+    "report": "f192afed3d062abeccd3ac8ae94f78e85fa97715a2d9c5cffa0e7b63e9559593"
+  },
+  "evidence_id": "report-msclock--cppcheck-wheel--136-r4-51079994030",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling the upstream-failing pre-commit job in .github/workflows/ci.yml (if: false) and removing needs: [pre-commit] from wheels, codecov, and check-docs so fork PR CI runs the riscv64 wheel builds. Verified in the riscv64 container, with workflow schema/YAML formatters, and via 1 round of 3 independent reviewers (all OK)."
+}

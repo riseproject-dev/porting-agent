@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T14:36:35.107397+00:00",
+  "contribution_id": "cmake-wheel--cmeel-m4/122",
+  "data": {
+    "artifact": {
+      "artifact_id": 17558022407,
+      "run_id": "51079982459"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "96022d462123b1c1ebcd8aa75b9ed5e13f92f34f",
+    "head_before": "3db229db93fd83bc89ae5db79f651934f9c902e3",
+    "patch": {
+      "base": "3db229db93fd83bc89ae5db79f651934f9c902e3",
+      "head": "96022d462123b1c1ebcd8aa75b9ed5e13f92f34f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-m4"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt the branch from base_sha ed7460ae902a5661dbeaaa9db4f0e31c7bc487b9 with one non-debug commit (e13c8d8a253881d8deefd31e4d803014f07e7a34) adding ubuntu-24.04-riscv and CIBW_MANYLINUX_RISCV64_IMAGE while keeping actions/setup-python@v6 unchanged, followed by the fork-only {debug} commit (dd06cbbfbec9b58d74004d81dca64113702fae4a) disabling macos-* runners.",
+          "evidence": "Verified /opt/hostedtoolcache/Python/3.13.18/riscv64.complete in ubuntu-24.04-riscv image; actions/setup-python@v6 checks local toolcache first; sibling PR cmake-wheel/cmeel-qhull#28 uses the same 3-line diff without mirror; linux/riscv64 Docker reproduction exit 0 (log sha256 608b37ef7369209a1195bff7ad1802086a331300926c53ac12c1386645b11382); 3/3 reviewers returned OK / OK with notes (0 P0, 0 P1).",
+          "lesson": "On ubuntu-24.04-riscv runners, CPython 3.10-3.15 are pre-cached in /opt/hostedtoolcache/Python, so actions/setup-python@v6 resolves python-version 3.13 locally without upgrading to v7 or setting mirror.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha keeping actions/setup-python@v6 without mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify whether actions/setup-python@v7 and mirror input are required for Python 3.13 on ubuntu-24.04-riscv, and rewrite the series without them",
+          "why": "Owner @luhenry requested changes in review comment 5017720479 asking whether the mirror input on line 62 of .github/workflows/release.yml is necessary, commit_rules.max_commits is 1, and revision 4 failed only at push signing due to a transient GitHub API disconnect."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-m4/122",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "48949be47b49fc029ef7e93a420e935f3830a59b744df5290808b07108f7bb33",
+      "open_items": [
+        "Observe live fork CI execution of Test cp313 ubuntu-24.04-riscv with actions/setup-python@v6 on commit dd06cbbfbec9b58d74004d81dca64113702fae4a."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer noted that run 50922628775 recorded no_runner only for macos-15, while the fork-only {debug} commit removes both macos-15-intel and macos-15.",
+            "resolution": "Deferred: Rule 3 explicitly requires disabling every macos-* entry of a matrix when a GitHub-hosted macos-* runner hits no_runner, and this matches the previously accepted {debug} commit 3db229db93fd83bc89ae5db79f651934f9c902e3.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "{debug} commit disables macos-15-intel alongside macos-15"
+          }
+        ],
+        "round_digests": [
+          "c4756d8b0960e6f880fa1a81e6555fcc3e6384025945a737624dd1cd27dc6691"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series c4756d8b0960e6f880fa1a81e6555fcc3e6384025945a737624dd1cd27dc6691 with 3 parallel read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions): 2 returned OK with no findings and 1 returned OK with 1 deferred P2 note."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-cmake-wheel--cmeel-m4--122-r4-51070388256",
+          "new_evidence": "Prior attempt failed only at infrastructure signing (transient Remote end closed connection on GitHub git/trees API), not on code or checks; independently verified Python 3.13.18 in /opt/hostedtoolcache, re-ran linux/riscv64 Docker reproduction (exit 0), and passed a fresh 3-reviewer review loop."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5017720479 from @luhenry by verifying Python 3.13.18 is pre-cached in /opt/hostedtoolcache on ubuntu-24.04-riscv, removing the unnecessary actions/setup-python@v7 bump and mirror input via a clean rewrite on base_sha (1 non-debug commit + 1 fork-only {debug} commit), validating on linux/riscv64 Docker, and passing a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Pre-cached Python 3.13.18 and linux/riscv64 Docker dependency install and sdist build",
+          "evidence": "docker run --platform linux/riscv64 exit 0; uname -m=riscv64; /opt/hostedtoolcache/Python/3.13.18/riscv64/bin/python (3.13.18); wheel/simple503/build/cmeel[build] installed as PyPI wheels; built cmeel_m4-1.4.20.tar.gz; log sha256 608b37ef7369209a1195bff7ad1802086a331300926c53ac12c1386645b11382.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and .pre-commit-config.yaml hygiene on .github/workflows/release.yml",
+          "evidence": "yaml.safe_load passed; LF line endings, single trailing newline, no trailing whitespace, actions/setup-python@v6 without mirror confirmed.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution of Test cp313 ubuntu-24.04-riscv with actions/setup-python@v6",
+          "evidence": "Runs on the fork development PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-m4/122@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:52:41.197907+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51079982459"
+    }
+  },
+  "digests": {
+    "report": "92eb1395505359eda2b87f4ebf8cc9b2e174164aedd37d6439a477f2fed59422"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-m4--122-r5-51079982459",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5017720479 from @luhenry by verifying Python 3.13.18 is pre-cached in /opt/hostedtoolcache on ubuntu-24.04-riscv, removing the unnecessary actions/setup-python@v7 bump and mirror input via a clean rewrite on base_sha (1 non-debug commit + 1 fork-only {debug} commit), validating on linux/riscv64 Docker, and passing a 3-reviewer review loop."
+}

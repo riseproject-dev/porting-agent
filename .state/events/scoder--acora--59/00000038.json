@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T14:36:35.107397+00:00",
+  "cause": {
+    "id": "comment-7954970875",
+    "type": "command"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 9
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51083803004
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 10
+  }
+}

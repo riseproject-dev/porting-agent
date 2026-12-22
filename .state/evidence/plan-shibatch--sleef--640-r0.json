@@ -1,0 +1,1101 @@
+{
+  "collected_at": "2026-12-22T14:36:35.107397+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4.1.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-test-macos.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-14"
+            }
+          ],
+          "toolchain_setup": [
+            "xcode-select (Xcode_15.4)",
+            "brew (cmake, ninja, gmp, mpfr, openssl@3)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "msys2/setup-msys2",
+              "version": "v2"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v4.1.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-test-msys2.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "msys2/setup-msys2 (clang64)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4.1.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-as-subproject.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "apt gcc-14, cmake, ninja-build"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4.1.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-examples.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "apt g++-14, cmake, ninja-build"
+          ]
+        },
+        {
+          "origin": "hand_written",
+          "path": "Jenkinsfile",
+          "runners": [
+            {
+              "custom": true,
+              "label": "riscv && ubuntu24"
+            }
+          ],
+          "toolchain_setup": [
+            "gcc-14/g++-14 (native riscv64)",
+            "clang-19/clang++-19 (native riscv64)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Use SEH with MSVC while checking for CPU extensions (#704)",
+          "Configure.cmake: improve RVV1 check (#602)",
+          "Fix RVV intrinsic version detection. (#530)",
+          "Clean up RVV register composition. (#521)",
+          "Add riscv settings (#624)"
+        ],
+        "observations": "Commits on `master` are predominantly squash-merged PRs (`(#N)` appended by GitHub) with short imperative capitalized titles (112/120 start uppercase, median 28 chars, p90 56 chars). No conventional-commit prefix is required (only 3/120 use a file prefix like `Configure.cmake:`). Trailing periods are rare (7/120) and `Signed-off-by:` is not required (1/120). PR commits touching `src/arch/helperrvv.h` use concise descriptive titles such as 'Clean up RVV register composition.' or 'Fix RVV intrinsic version detection.'.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "Configure.cmake:",
+            "README:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "6abb7d92cd..7623d6cfa2 (master, 2024-10-24 to 2025-12-25)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits on master (6abb7d92cd..7623d6cfa2, 2024-10-24 to 2025-12-25) plus last 13 commits touching `src/arch/helperrvv.h`.",
+            "url": "https://github.com/shibatch/sleef/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 112,
+          "median": 28,
+          "p90": 56
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Sets out the Corporate Contributor License Agreement (CCLA) for commercial organizations deriving >US$1M/year from products incorporating SLEEF, the Authorized Exemption path, and confirms that individual contributors and organizations below that threshold contribute under BSL-1.0.",
+            "url": "https://github.com/shibatch/sleef/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "path": "SUSTAINABILITY.md",
+            "summary": "Explains the maintainer's FOSS sustainability rationale and funding request for large commercial beneficiaries.",
+            "url": "https://github.com/shibatch/sleef/blob/master/SUSTAINABILITY.md"
+          }
+        ],
+        "instructions": [
+          "Complete the Contribution Status Confirmation checklist in `.github/PULL_REQUEST_TEMPLATE.md` (note: clarify CCLA applicability for the submitting entity before upstreaming).",
+          "Build out-of-source with CMake 3.18+ and Ninja and run the full `ctest` suite (`SLEEF_ENFORCE_RVVM1=ON`, `SLEEF_ENFORCE_RVVM2=ON`, `SLEEF_BUILD_INLINE_HEADERS=ON`, `SLEEF_ENFORCE_TESTER4=ON`).",
+          "Verify with both GCC 14+ and Clang 17+ toolchains.",
+          "Ensure contributions comply with Boost Software License 1.0 (BSL-1.0)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "SUSTAINABILITY.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents corporate CCLA policy for >US$1M commercial revenue organizations and standard BSL-1.0 terms for individual and exempt contributors.",
+            "url": "https://github.com/shibatch/sleef/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Maintainer sustainability statement requesting financial support from commercial organizations deriving >US$1M annual revenue from products embedding SLEEF.",
+            "url": "https://github.com/shibatch/sleef/blob/master/SUSTAINABILITY.md"
+          },
+          {
+            "finding": "Documents build and test commands (`cmake`, `cmake --build`, `ctest`) and BSL-1.0 licensing.",
+            "url": "https://github.com/shibatch/sleef/blob/master/README.adoc"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Found `.github/PULL_REQUEST_TEMPLATE.md` containing the CCLA notice and a mandatory three-option Contribution Status Confirmation checklist.",
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "[Corporate Contributor - CCLA Accepted] I represent an organization that incorporates this project's deliverables into its products or services and derives annual revenue exceeding US $1 million from those products or services. On behalf of my organization, I EXPRESSLY AGREE to the Corporate Contributor License Agreement (CCLA) terms listed above.",
+              "[Authorized Exemption] My organization has established a separate agreement with the Project Maintainer. I confirm that the Project Maintainer has explicitly granted us an exemption from the CCLA for this contribution.",
+              "[Individual / Exempt] I am an individual contributor, or I represent an organization that does NOT meet the revenue threshold mentioned above. I contribute under the standard project license."
+            ],
+            "content": "## NOTICE TO ALL CONTRIBUTORS\n\nPolicy applying strictly to organizations incorporating SLEEF into products/services with annual revenue exceeding US $1 million (CCLA terms: IP assignment, warranties, indemnification and unlimited liability).\n\n### Contribution Status Confirmation\n\n- [ ] **[Corporate Contributor - CCLA Accepted]**\n- [ ] **[Authorized Exemption]**\n- [ ] **[Individual / Exempt]**",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "NOTICE TO ALL CONTRIBUTORS",
+              "Corporate Contributor License Agreement (CCLA) Terms:",
+              "Contribution Status Confirmation"
+            ],
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No CODEOWNERS file exists in the repository; `@shibatch` is the sole active maintainer.",
+          "Test with both GCC 14+ and Clang (17+/19+) on riscv64 with `SLEEF_ENFORCE_RVVM1=ON`, `SLEEF_ENFORCE_RVVM2=ON`, `SLEEF_BUILD_INLINE_HEADERS=ON`, and `SLEEF_ENFORCE_TESTER4=ON` (plus `tester3` if enabled).",
+          "Keep changes minimal, use portable `static INLINE` C helpers, avoid unrelated whitespace edits, and document the dynamic rounding-mode (RNE default) assumption next to `vrint_vf_vf`/`vrint_vi2_vf`.",
+          "Check the appropriate Contribution Status Confirmation box in `.github/PULL_REQUEST_TEMPLATE.md` when submitting upstream."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "src/arch/helperrvv.h",
+            "reviewers": [
+              {
+                "expectations": "Preserve accuracy bounds across all ULP variants, keep `tester4` and inline-header builds passing on native riscv64 `gcc-14` and `clang-19`, and avoid unnecessary complexity.",
+                "login": "shibatch",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/688"
+                ],
+                "role": "Sole active maintainer (BDFL); merged recent `helperrvv.h` cleanups (`#688`, `#691`)."
+              },
+              {
+                "expectations": "Use portable standard-C `static INLINE` functions, write clear precise comments explaining compiler/spec assumptions, and verify both GCC and Clang with inline headers enabled.",
+                "login": "blapie",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/521#discussion_r1509180623",
+                  "https://github.com/shibatch/sleef/pull/527#pullrequestreview-1930484589"
+                ],
+                "role": "Historical co-maintainer who reviewed/merged `#477`, `#503`, `#520`, `#521`, `#522`, `#527`."
+              },
+              {
+                "expectations": "Keep diffs tightly scoped without whitespace-only churn, maintain clean preprocessor formatting, and verify full test suite passes.",
+                "login": "luhenry",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/521#pullrequestreview-1884475977",
+                  "https://github.com/shibatch/sleef/pull/527#discussion_r1519992302"
+                ],
+                "role": "RISC-V reviewer on `#503`, `#520`, `#521`, `#527`."
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "src/libm/sleeflibm_header.h.org.in",
+            "reviewers": [
+              {
+                "expectations": "Ensure public header typedefs match `src/arch/helperrvv.h` and inline-header generation (`SLEEF_BUILD_INLINE_HEADERS=ON`) compiles cleanly without type mismatches.",
+                "login": "shibatch",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/689"
+                ],
+                "role": "Maintainer who owns public header generation (`#689`)."
+              },
+              {
+                "expectations": "Keep public header types consistent with helper types and `tester3`.",
+                "login": "blapie",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/477#issuecomment-1819437506"
+                ],
+                "role": "Reviewed and merged `#477` introducing `Sleef_vfloat32m1_t_2`."
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "src/libm-tester/tester3.c",
+            "reviewers": [
+              {
+                "expectations": "Ensure `tester3` compiles and passes for all RVV vector extensions when pair return types (`vfloat2`/`Sleef_vfloat32m1_t_2`) are used.",
+                "login": "blapie",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/477#discussion_r1395423067"
+                ],
+                "role": "Requested and reviewed RVV `tester3` integration in `#477`."
+              },
+              {
+                "expectations": "Keep tester helpers synchronized with public header typedefs.",
+                "login": "shibatch",
+                "review_urls": [
+                  "https://github.com/shibatch/sleef/pull/689"
+                ],
+                "role": "Maintainer who owns test harness updates (`#689`)."
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- src/arch/helperrvv.h src/libm/sleeflibm_header.h.org.in src/libm-tester/tester3.c",
+          "PR reviews on #477 #503 #520 #521 #522 #527 #530 #602"
+        ],
+        "sources": [
+          {
+            "finding": "Reviewed by `@blapie`, `@GlassOfWhiskey`, and `@ericlove`; touches `src/arch/helperrvv.h`, `src/libm/sleeflibm_header.h.org.in`, and `src/libm-tester/tester3.c`.",
+            "url": "https://github.com/shibatch/sleef/pull/477"
+          },
+          {
+            "finding": "Reviewed by `@luhenry` and `@blapie`; touches `src/arch/helperrvv.h`.",
+            "url": "https://github.com/shibatch/sleef/pull/521"
+          },
+          {
+            "finding": "Authored and merged by `@shibatch`; touches `src/libm/sleeflibm_header.h.org.in` and `src/libm-tester/tester3.c`.",
+            "url": "https://github.com/shibatch/sleef/pull/689"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "shibatch--sleef/640",
+    "dependency_graph": {
+      "assessment": "SLEEF has zero non-libc runtime dependencies on riscv64 (`libsleef3` depends only on `libc6`) and is a direct dependency of `libtorch2.9` on riscv64, amd64, and arm64.\n\nComparing the project graph against `CMakeLists.txt` and `Configure.cmake` in the checkout:\n- Runtime dependencies: `libsleef3` itself depends only on `libc6`; `libsleefquad` (in upstream 3.9.0+) uses TLFloat (vendored submodule/FetchContent, also packaged as `libtlfloat-dev` in Ubuntu 26.04 riscv64); optional DFT uses OpenMP (`libgomp`/`libomp5`).\n- Build dependencies: CMake 3.18+, Ninja, GCC 14+ or Clang 17+ (all available natively on riscv64).\n- Optional test dependencies: MPFR (`libmpfr-dev`), GMP (`libgmp-dev`), OpenSSL (`libssl-dev`), and FFTW3 (`libfftw3-dev`), all packaged in Ubuntu 26.04 main for riscv64.\n- Omission in graph: the project graph indexes Debian/Ubuntu `resolute` binary packages (`3.7-0ubuntu3`) rather than an `UpstreamProject` node for `shibatch/sleef`, so build/test dependencies (CMake, TLFloat, MPFR, OpenSSL, FFTW3) are not represented as graph edges and were verified directly from `CMakeLists.txt` and `Configure.cmake`.",
+      "canonical_project": "pkg:deb/debian/sleef@3.7-0ubuntu3?arch=source",
+      "query": {
+        "reverse_deps": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rev ?revName ?arch WHERE {\n  VALUES ?target {\n    <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libsleef3>\n    <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libsleef-dev>\n    <https://packagegraph.github.io/d/pkg/debian/resolute/amd64/libsleef3>\n    <https://packagegraph.github.io/d/pkg/debian/resolute/amd64/libsleef-dev>\n    <https://packagegraph.github.io/d/pkg/debian/resolute/arm64/libsleef3>\n    <https://packagegraph.github.io/d/pkg/debian/resolute/arm64/libsleef-dev>\n  }\n  ?rev core:directlyDependsOn ?target .\n  OPTIONAL { ?rev core:packageName ?revName }\n  OPTIONAL { ?rev core:targetArchitecture ?arch }\n} LIMIT 100",
+        "source_and_binary_deps": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?pkg ?mid ?dep WHERE {\n  VALUES ?pkg {\n    <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libsleef3/3.7-0ubuntu3>\n    <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libsleef-dev/3.7-0ubuntu3>\n  }\n  ?pkg core:directlyDependsOn ?mid .\n  OPTIONAL { ?midVer core:isVersionOf ?mid . ?midVer core:directlyDependsOn ?dep . }\n} LIMIT 100"
+      },
+      "result": {
+        "binary_packages_riscv64": [
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libsleef3/3.7-0ubuntu3",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/libsleef-dev/3.7-0ubuntu3"
+        ],
+        "direct_runtime_dependencies_riscv64": {
+          "libsleef-dev": [
+            "libsleef3"
+          ],
+          "libsleef3": [
+            "libc6"
+          ]
+        },
+        "reverse_dependencies_amd64_arm64": [
+          "libsleef-dev",
+          "libtorch2.9",
+          "libtorch-test",
+          "libtorch-rocm-2.9",
+          "libtorch-rocm-test",
+          "science-numericalcomputation",
+          "science-mathematics-dev"
+        ],
+        "reverse_dependencies_riscv64": [
+          "libsleef-dev",
+          "libtorch2.9",
+          "libtorch-test"
+        ],
+        "source_package": "https://packagegraph.github.io/d/src/debian/resolute/sleef/3.7-0ubuntu3",
+        "transitive_runtime_dependencies_riscv64": [
+          "libgcc-s1",
+          "libidn2-0",
+          "locales",
+          "debconf",
+          "libnss-nis",
+          "libnss-nisplus",
+          "libc-gconv-modules-extra",
+          "glibc-doc"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/shibatch/sleef/blob/master/Jenkinsfile",
+        "https://github.com/shibatch/sleef/blob/master/CONTRIBUTING.md",
+        "https://github.com/shibatch/sleef/pull/709"
+      ],
+      "revision": "a06c3280bcc5f66d9c93ebad26e4330e86fe4201",
+      "riscv64_status": "Readiness is blue (build=yes, test=yes on native Jenkins, release=distro) with optimization level partial.\n\nSLEEF's RVV 1.0 backend (`src/arch/helperrvv.h`) implements full single- and double-precision transcendentals and quad precision for both `RVVM1` and `RVVM2`, tested natively on private Jenkins (`gcc-14`, `clang-19`). Optimization is classified as partial due to single-tier VLA RVV coverage, no runtime LMUL dispatcher, and remaining kernel efficiency gaps.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/a06c3280bcc5f66d9c93ebad26e4330e86fe4201/project-reports/sleef.md",
+      "used_findings": {
+        "dependencies": "Confirmed all critical and optional build/test dependencies (CMake, Ninja, GCC 14+, Clang 17+, TLFloat, MPFR, GMP, OpenSSL, FFTW3, OpenMP) are available on riscv64 in Ubuntu 26.04, with GCC 14+ a hard floor for RVV intrinsics v0.12.",
+        "prior_work_and_blockers": "Used the full PR timeline (`#448`, `#449`, `#468`, `#477`, `#496`, `#503`, `#520`, `#521`, `#522`, `#527`, `#530`, `#601`, `#602`, `#624`), maintainer map (`@shibatch`, `@blapie`, `@luhenry`, `@ericlove`), and November 2025 CCLA/sustainability policy analysis.",
+        "support_status": "Confirmed upstream RVV 1.0 (`RVVM1`/`RVVM2`) support across libm, quad, and inline headers, active native riscv64 Jenkins CI (`gcc-14` and `clang-19`), README 'Unmaintained' contradiction, and distro packaging in Debian sid (`3.9.0-1`) and Ubuntu 26.04 resolute (`3.7-0ubuntu3`)."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "SLEEF (`shibatch/sleef`) is a C/C++ SIMD math library (BSL-1.0) with full RVV 1.0 libm and quad support.",
+      "RISC-V RVVM1/RVVM2 are tested natively on private Jenkins (`gcc-14`, `clang-19`) and packaged in Debian and Ubuntu.",
+      "Single-precision RVV kernels lag Arm NEON due to static rounding CSR accesses and LMUL-2 pair types in `src/arch/helperrvv.h`.",
+      "Decision: develop an `optimized_backend` patch switching `vrint` to dynamic rounding and RVVM1 pairs to tuple types.",
+      "Next: implement and verify in riscv64 Docker (`gcc-14` and Clang) across VLEN 128/256 with `ctest` and disassembly checks."
+    ],
+    "history": [
+      {
+        "decision": "Proposed extending scalar FMA support to RISC-V; closed unmerged when folded into `#477`.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/448#issuecomment-1779061558"
+        ],
+        "reviewers": [
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/448"
+      },
+      {
+        "decision": "Initial SiFive RVV 1.0 backend (`RVVM1`/`RVVM2`); closed unmerged when updated to intrinsics v0.12 and folded into `#477`.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/449#issuecomment-1751400573"
+        ],
+        "reviewers": [
+          "`@ericlove`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/449"
+      },
+      {
+        "decision": "Duplicate RISC-V FMA build fix; closed unmerged after `#477` landed.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/468#issuecomment-1751652073",
+          "https://github.com/shibatch/sleef/pull/468#issuecomment-1779065996"
+        ],
+        "reviewers": [
+          "`@GlassOfWhiskey`",
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/468"
+      },
+      {
+        "decision": "Integrated full RISC-V RVV 1.0 support (`src/arch/helperrvv.h`, `tester3`, Clang 17 CI) into `master`; merged by `@blapie` after NOFMA and `tester3` additions.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/477#pullrequestreview-1726364697",
+          "https://github.com/shibatch/sleef/pull/477#discussion_r1395423067"
+        ],
+        "reviewers": [
+          "`@blapie`",
+          "`@GlassOfWhiskey`",
+          "`@ericlove`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/477"
+      },
+      {
+        "decision": "Draft PR to enable `libsleefdft` on riscv64; superseded by `#503`.",
+        "outcome": "superseded",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/shibatch/sleef/pull/496"
+      },
+      {
+        "decision": "Reconciled RVV mask types in `src/arch/helperrvv.h` as prerequisite for `#503`; approved by `@luhenry` and merged by `@blapie`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/520#pullrequestreview-1884474346"
+        ],
+        "reviewers": [
+          "`@luhenry`",
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/520"
+      },
+      {
+        "decision": "Cleaned up RVV register composition and `__riscv_vcreate*` fallbacks in `src/arch/helperrvv.h`; reviewers required portable `static INLINE` functions and clear comments.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/521#pullrequestreview-1884475977",
+          "https://github.com/shibatch/sleef/pull/521#discussion_r1509180623"
+        ],
+        "reviewers": [
+          "`@luhenry`",
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/521"
+      },
+      {
+        "decision": "Enabled `libsleefdft` and `libsleefquad` on riscv64; merged by `@blapie` after `@luhenry` review and splitting out `#520`/`#521`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/503#pullrequestreview-1835299792",
+          "https://github.com/shibatch/sleef/pull/503#pullrequestreview-1843422575"
+        ],
+        "reviewers": [
+          "`@luhenry`",
+          "`@blapie`",
+          "`@ericlove`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/503"
+      },
+      {
+        "decision": "Added RVV inline header support (`SLEEF_BUILD_INLINE_HEADERS=ON`) for `RVVM1` and `RVVM2`; merged by `@blapie`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/503#issuecomment-1973443286"
+        ],
+        "reviewers": [
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/522"
+      },
+      {
+        "decision": "Added explanatory comments to `src/arch/helperrvv.h`; `@luhenry` and `@blapie` requested precise wording and no extraneous whitespace edits.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/527#pullrequestreview-1928278705",
+          "https://github.com/shibatch/sleef/pull/527#pullrequestreview-1930484589"
+        ],
+        "reviewers": [
+          "`@luhenry`",
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/527"
+      },
+      {
+        "decision": "Fixed RVV intrinsic version detection in `src/arch/helperrvv.h` for Clang 18+ vs RVV intrinsics 1.0.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/527#discussion_r1521941139"
+        ],
+        "reviewers": [
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/530"
+      },
+      {
+        "decision": "Updated CI GCC version from 13 to 14 so riscv64 tests ran with GCC 14 as well as Clang.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/601#issuecomment-2452231338"
+        ],
+        "reviewers": [
+          "`@blapie`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/601"
+      },
+      {
+        "decision": "Replaced brittle RVV1 compile check in `Configure.cmake` with explicit `__riscv_v >= 1000000` and `__riscv_v_intrinsic >= 12000` checks (fixing `#579`).",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/602#pullrequestreview-2416225963"
+        ],
+        "reviewers": [
+          "`@ericlove`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/602"
+      },
+      {
+        "decision": "Added native riscv64 `gcc-14` and `clang-19` build-and-test stages to `Jenkinsfile`; authored and merged by `@shibatch`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/624"
+        ],
+        "reviewers": [
+          "`@shibatch`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/624"
+      },
+      {
+        "decision": "Open PR proposing GitHub Actions QEMU riscv64 CI and a GCC 14 guard on `__riscv_vcreate*` in `src/arch/helperrvv.h`; `@luhenry` encouraged keeping it open.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/pull/709#issuecomment-4466512918"
+        ],
+        "reviewers": [
+          "`@luhenry`"
+        ],
+        "url": "https://github.com/shibatch/sleef/pull/709"
+      },
+      {
+        "decision": "Open performance issue on using `-mrvv-vector-bits=zvl`; `@luhenry` noted fixed-VLEN should remain an exception for distributed binaries.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/shibatch/sleef/issues/526#issuecomment-1975959541"
+        ],
+        "reviewers": [
+          "`@luhenry`"
+        ],
+        "url": "https://github.com/shibatch/sleef/issues/526"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Naoki Shibata (`@shibatch`)",
+        "role": "Sole project maintainer and BDFL; authored/merged almost all 2025 commits including Jenkins riscv64 CI (`#624`) and CCLA/sustainability policy (`#703`).",
+        "sources": [
+          "https://github.com/shibatch/sleef/pull/624",
+          "https://github.com/shibatch/sleef/pull/703",
+          "https://github.com/shibatch/sleef/issues/579#issuecomment-2367172437"
+        ]
+      },
+      {
+        "name": "Pierre Blanchard (`@blapie`)",
+        "role": "Arm Ltd co-maintainer/reviewer who reviewed and merged the foundational 2023-2024 RISC-V/RVV PRs (`#477`, `#503`, `#520`, `#521`, `#522`, `#527`, `#530`, `#601`).",
+        "sources": [
+          "https://github.com/shibatch/sleef/pull/477#issuecomment-1819511239",
+          "https://github.com/shibatch/sleef/pull/503#issuecomment-1973443286",
+          "https://github.com/shibatch/sleef/pull/601#issuecomment-2452231338"
+        ]
+      },
+      {
+        "name": "Ludovic Henry (`@luhenry`)",
+        "role": "RISC-V contributor and reviewer (Rivos Inc. / Qualcomm) who integrated `#477` and reviewed `#503`, `#520`, `#521`, `#527`, and `#709`.",
+        "sources": [
+          "https://github.com/shibatch/sleef/pull/477",
+          "https://github.com/shibatch/sleef/pull/520#pullrequestreview-1884474346",
+          "https://github.com/shibatch/sleef/pull/709#issuecomment-4466512918"
+        ]
+      },
+      {
+        "name": "Eric Love (`@ericlove`)",
+        "role": "Original SiFive RVV backend author (`#449`) and technical reviewer on `#477`, `#503`, `#579`, and `#602`.",
+        "sources": [
+          "https://github.com/shibatch/sleef/pull/449",
+          "https://github.com/shibatch/sleef/pull/602#pullrequestreview-2416225963"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "SLEEF builds out-of-source with CMake 3.18+ and Ninja (or Make). Standard native Linux configure and test:\n- `cmake -S . -B build -GNinja -DSLEEF_SHOW_CONFIG=1 -DSLEEF_BUILD_QUAD=TRUE -DSLEEF_BUILD_INLINE_HEADERS=TRUE -DSLEEF_ENFORCE_TESTER4=TRUE -DSLEEF_ENFORCE_RVVM1=TRUE -DSLEEF_ENFORCE_RVVM2=TRUE`\n- `cmake --build build -j $(nproc)`\n- `ctest --test-dir build -j $(nproc) --output-on-failure`\n\nCross-compilation uses `-DCMAKE_TOOLCHAIN_FILE=toolchains/riscv64-gcc.cmake` (or `toolchains/riscv64-llvm.cmake`), `-DNATIVE_BUILD_DIR=<host-build>`, and optionally `-DEMULATOR=qemu-riscv64-static`. Upstream Jenkins runs native riscv64 `gcc-14` and `clang-19` builds with `SLEEF_ENFORCE_RVVM1=True`, `SLEEF_ENFORCE_RVVM2=True`, `SLEEF_BUILD_QUAD=TRUE`, `SLEEF_BUILD_INLINE_HEADERS=TRUE`, `SLEEF_ENFORCE_TESTER4=True`, and `SLEEF_BUILD_DFT=False`. GitHub Actions runs four workflows (`build-and-test-macos.yml`, `build-and-test-msys2.yml`, `build-as-subproject.yml`, `build-examples.yml`), none of which test riscv64.",
+      "build_systems": [
+        "cmake",
+        "ninja"
+      ],
+      "languages": [
+        "C",
+        "C++",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release 3.9.0 (2025-03-26) and all prior releases publish auto-generated source archives only (tar.gz/zip) with no architecture-specific binary assets.",
+          "kind": "github_release",
+          "name": "shibatch/sleef GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/shibatch/sleef/releases"
+        },
+        {
+          "evidence": "Debian testing and unstable ship sleef 3.9.0-1 (and stable ships 3.6.1-3) for arch: any including riscv64.",
+          "kind": "distribution_package",
+          "name": "Debian sleef (libsleef3 / libsleef-dev)",
+          "riscv64": "published",
+          "url": "https://tracker.debian.org/pkg/sleef"
+        },
+        {
+          "evidence": "Ubuntu 26.04 (resolute) ships libsleef3 and libsleef-dev 3.7-0ubuntu3 for riscv64 in universe/ports.",
+          "kind": "distribution_package",
+          "name": "Ubuntu sleef (libsleef3 / libsleef-dev)",
+          "riscv64": "published",
+          "url": "https://launchpad.net/ubuntu/+source/sleef"
+        }
+      ],
+      "riscv64_toolchain": "SLEEF's RVV backend (`src/arch/helperrvv.h`) uses pure C RVV v1.0 intrinsics (`<riscv_vector.h>`, no `.S` assembly) and compiles with `-march=rv64gcv_zba_zbb_zbs` (`Configure.cmake`). Configure-time checks enforce `__riscv_v >= 1000000` (RVV 1.0) and `__riscv_v_intrinsic >= 12000` (intrinsics API v0.12+). Minimum supported compilers are GCC 14+ (GCC 13 fails per `#579`/`#602`) and Clang 17+ (upstream Jenkins pins `gcc-14` and `clang-19`). The riscv64 reproduction container (`ubuntu-24.04-riscv`) was verified via Docker to provide native `riscv64` execution with `gcc-14` (14.2.0-4ubuntu2~24.04.1), `cmake` 3.28.3, and `ninja`."
+    },
+    "proposal": {
+      "admission_class": "optimized_backend",
+      "allowed_paths": [
+        "src/arch/helperrvv.h",
+        "src/libm/sleeflibm_header.h.org.in",
+        "src/libm-tester/tester3.c"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Build baseline and patched SLEEF in the `ubuntu-24.04-riscv` reproduction container with both `gcc-14` and Clang (`-DSLEEF_ENFORCE_RVVM1=ON -DSLEEF_ENFORCE_RVVM2=ON -DSLEEF_BUILD_INLINE_HEADERS=ON -DSLEEF_ENFORCE_TESTER4=ON -DSLEEF_BUILD_QUAD=ON`).",
+        "Run SLEEF accuracy tests (`ctest`, including `tester4` and `tester3` / inline header tests) for every affected single-precision function at VLEN 128 and VLEN 256.",
+        "Inspect `objdump -d` disassembly of `Sleef_expfx_u10rvvm1`, `Sleef_logfx_u10rvvm1`, and other single-precision RVVM1 kernels to confirm zero `frrm`/`fsrm` instructions, reduced `vsetvli` count, and no new callee-saved vector register spills.",
+        "Record before/after static instruction counts (and QEMU dynamic instruction counts if available) for GCC and Clang in the worker report."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "No build-system or CI changes are required. `CMakeLists.txt` and `Configure.cmake` already detect RVV 1.0 (`__riscv_v >= 1000000`) and intrinsics >= 0.12 (`__riscv_v_intrinsic >= 12000`) and pass `-march=rv64gcv_zba_zbb_zbs` for `RVVM1` and `RVVM2`. None of the four `.github/workflows/*.yml` files run on riscv64 (public riscv64 GHA CI is tracked separately in open PR `#709`), and `Jenkinsfile` already builds and tests `RVVM1` and `RVVM2` natively with `gcc-14` and `clang-19`.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "`src/libm-tester/tester3.c` lines 119-120 hardcode `vf2getx_vf_vf2(vfloat32m2_t v)` and `vf2gety_vf_vf2(vfloat32m2_t v)` for `ENABLE_RVVM1`. If Change 2 updates `Sleef_vfloat32m1_t_2` from `vfloat32m2_t` to `vfloat32m1x2_t`, `tester3.c` must update those two helpers to use `vfloat32m1x2_t` / `__riscv_vget_v_f32m1x2_f32m1` (matching SVE's `svfloat32x2_t` helpers at lines 90-91). `tester4simd.cpp` and `iutsimd.c` include `helperrvv.h` directly and need no changes.",
+          "paths": [
+            "src/libm-tester/tester3.c"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No release workflow or packaging scripts exist in the repository; upstream publishes source-only GitHub Releases and distributions (Debian/Ubuntu) package from source.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`src/libm/sleeflibm_header.h.org.in` line 142 defines `typedef vfloat32m2_t Sleef_vfloat32m1_t_2;` for the installed public `sleef.h` header. If Change 2 changes `vfloat2` to `vfloat32m1x2_t` in `src/arch/helperrvv.h`, this public typedef must stay consistent (or `vfloat2` must remain distinct from `Sleef_vfloat32m1_t_2` at the public boundary).",
+          "paths": [
+            "src/libm/sleeflibm_header.h.org.in"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "No standalone documentation files need modification. Per the owner's instructions in `riseproject-dev/porting-agent#640`, the dynamic rounding-mode (RNE default) assumption should be documented as an inline code comment directly next to `vrint_vf_vf` and `vrint_vi2_vf` in `src/arch/helperrvv.h`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/arch/helperrvv.h` contains all RVV 1.0 intrinsics helpers for SLEEF, including `vrint_vf_vf` (line 432), `vrint_vi2_vf` (line 441), `SLEEF_RVV_SP_VFCVT_X_F_VF_RM` / `SLEEF_RVV_SP_VFNCVT_X_F_VI` (lines 197-199, 307-309), and the RVVM1 pair types (`vfloat2`, `df2`, `fi_t`, `dfi_t`, lines 146-150, 190-193, 382-417). Shared kernel sources (`src/libm/sleefsimdsp.c`, `src/common/df.h`) and other architecture headers do not change.",
+          "paths": [
+            "src/arch/helperrvv.h"
+          ]
+        }
+      ],
+      "rationale": "SLEEF already has full upstream RVV 1.0 support (`RVVM1` and `RVVM2`) and native riscv64 Jenkins CI, so this contribution is an `optimized_backend` performance improvement requested by the owner in `riseproject-dev/porting-agent#640`.\n\n### Technical design and precedent\n- **Change 1 (Dynamic rounding mode in `vrint_vf_vf` and `vrint_vi2_vf`):** In `src/arch/helperrvv.h` (lines 197-199, 307-309, 432-443), `vrint_vf_vf` and `vrint_vi2_vf` currently call `__riscv_vfcvt_x_f_v_i32m1_rm(..., __RISCV_FRM_RNE, ...)` (and `i32m2_rm`). Because RVV vector instructions lack a static rounding-mode encoding, compilers emit `frrm` + `fsrmi` + `fsrm` (3 serializing CSR accesses) around every conversion. Switching to the un-suffixed dynamic-rounding-mode intrinsic (`__riscv_vfcvt_x_f_v_i32m1` / `i32m2`) relies on the C default round-to-nearest-even `frm` state, matching SLEEF's x86 precedent (`helpersse2.h:284` `_mm_cvtps_epi32` and `helperavx2.h:290` `_mm256_cvtps_epi32`, both of which follow MXCSR dynamic rounding mode). Document this assumption in a comment next to the helpers.\n- **Change 2 (LMUL-1 tuple pair types for RVVM1):** In `src/arch/helperrvv.h` (lines 146-150), RVVM1 currently defines `vfloat2` as `vfloat32m2_t` (and `df2`, `fi_t`, `dfi_t` as LMUL-2/4 vector groups), forcing aligned register pairs and `vsetvli` transitions to LMUL 2 in GCC. Changing RVVM1 pair types to tuple types (`vfloat32m1x2_t` etc., using `__riscv_vget_v_f32m1x2_f32m1` / `__riscv_vset_v_f32m1_f32m1x2` / `__riscv_vcreate_v_f32m1x2`) follows SLEEF's Arm SVE precedent (`helpersve.h:122` `typedef svfloat32x2_t vfloat2;`).\n\n### Critical header/test coupling discovered\nCode inspection revealed that `src/libm/sleeflibm_header.h.org.in:142` defines `typedef vfloat32m2_t Sleef_vfloat32m1_t_2;` (used by public `Sleef_sincosfx_*rvvm1` and `Sleef_modffx_*rvvm1`), and `src/libm-tester/tester3.c:119-120` defines `vf2getx_vf_vf2(vfloat32m2_t v)` and `vf2gety_vf_vf2(vfloat32m2_t v)`. If `vfloat2` itself changes to `vfloat32m1x2_t`, then `src/libm/sleeflibm_header.h.org.in` and `src/libm-tester/tester3.c` must be updated in lockstep (just as SVE uses `svfloat32x2_t` across all three files), or `vfloat2` in `sincosf`/`modff` must convert at the API boundary if ABI compatibility of `Sleef_vfloat32m1_t_2` is to be preserved. Including all three paths in `allowed_paths` ensures the worker is not blocked and can handle both `tester4`, `tester3`, and `SLEEF_BUILD_INLINE_HEADERS=ON` cleanly. Per the owner's suggestion, Change 1 and Change 2 should be structured cleanly (two distinct commits or two PRs in order, with Change 1 first as a standalone commit confined strictly to `src/arch/helperrvv.h`).\n\n### Risks and constraints\n- **CCLA / PR template:** Upstream's `.github/PULL_REQUEST_TEMPLATE.md` requires checking one of three CCLA / Individual-Exempt boxes; the human submitter must confirm the appropriate box before upstream submission.\n- **Rounding-mode assumption:** Upstream (`@shibatch`) has not yet commented on relying on dynamic `frm` (RNE default) for RVV; citing x86 `_mm_cvtps_epi32` precedent and bit-identical accuracy results addresses this.\n- **Public ABI of `Sleef_vfloat32m1_t_2`:** Changing `Sleef_vfloat32m1_t_2` from `vfloat32m2_t` to `vfloat32m1x2_t` changes the C return type of `Sleef_sincosfx_*rvvm1`/`Sleef_modffx_*rvvm1` (though RVVM1 is marked experimental in CMake). Keeping Change 1 as a separate commit ensures it can land independently even if upstream debates the `Sleef_vfloat32m1_t_2` typedef change.\n- **No public GitHub Actions riscv64 CI:** Upstream tests riscv64 only on private Jenkins, so the worker must run full local verification in the `ubuntu-24.04-riscv` container with both `gcc-14` and Clang.",
+      "required_changes": [
+        "Commit 1 (`src/arch/helperrvv.h`): switch `vrint_vf_vf` and `vrint_vi2_vf` from static `__RISCV_FRM_RNE` intrinsics (`__riscv_vfcvt_x_f_v_i32m1_rm` / `i32m2_rm`) to dynamic-rounding-mode intrinsics (`__riscv_vfcvt_x_f_v_i32m1` / `i32m2`) and add a clear comment documenting the RNE default assumption (citing x86 `_mm_cvtps_epi32` precedent).",
+        "Commit 2 (`src/arch/helperrvv.h`, and `src/libm/sleeflibm_header.h.org.in` + `src/libm-tester/tester3.c` if `Sleef_vfloat32m1_t_2` is updated): convert RVVM1 single-precision pair types (`vfloat2`, `df2`, `fi_t`, `dfi_t`) from LMUL-2 register groups to LMUL-1 two-field tuples (`vfloat32m1x2_t` etc.) with portable `static INLINE` accessors and compatibility shims for `__riscv_vcreate_v_*x2` on GCC 14 and Clang."
+      ],
+      "why": [
+        "Authoritative request (`riseproject-dev/porting-agent#640`) specifies two bounded, measured RVV kernel optimizations in `src/arch/helperrvv.h`.",
+        "Switching `vrint_vf_vf`/`vrint_vi2_vf` to dynamic rounding removes 3 serializing `frrm`/`fsrm` CSR ops per call, matching x86 precedent.",
+        "Converting RVVM1 pair types (`vfloat2` etc.) from `vfloat32m2_t` to `vfloat32m1x2_t` tuples matches SVE precedent and cuts GCC `vsetvli` and spills.",
+        "Both changes can be built, accuracy-tested, and disassembled natively in the `ubuntu-24.04-riscv` container (`gcc-14` and Clang)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for RISC-V/RVV SLEEF blog posts and benchmark reports and read both the RISE OpenJDK integration post and Guodong Xu's SpacemiT K1 RVV benchmark report."
+        },
+        "findings": "External technical posts confirm SLEEF's strategic importance on RISC-V and provide relevant rounding-mode context:\n- The RISE OpenJDK blog post (2025-09-24) documents ~2.38x average Vector API speedups using SLEEF on SpacemiT K1 and explicitly notes rounding-mode handling at the JVM/SLEEF boundary.\n- Guodong Xu's RVV benchmark (2025-10-16) measures RVVM1/RVVM2 vs scalar on SpacemiT K1 hardware at SLEEF commit `3993f71`, showing strong vector speedups while highlighting room for single-precision RVVM1 efficiency improvements addressed by this task.",
+        "queries": [
+          "pi-web-access web_search '\"sleef\" riscv OR rvv blog OR benchmark'",
+          "pi-web-access web_search 'site:riseproject.dev sleef'",
+          "pi-web-access fetch_content https://riseproject.dev/2025/09/24/openjdk-supercharging-vectorized-math-with-sleef/",
+          "pi-web-access fetch_content https://docularxu.github.io/sleef/webpages/rvv_benchmark_16Oct2025.html"
+        ],
+        "sources": [
+          {
+            "finding": "RISE blog post by Hamlin Li (Rivos) detailing OpenJDK Vector API integration with SLEEF on RISC-V (average ~2.38x speedup on BananaPi F3) and noting that OpenJDK wraps SLEEF calls to ensure RNE rounding mode compliance.",
+            "url": "https://riseproject.dev/2025/09/24/openjdk-supercharging-vectorized-math-with-sleef/"
+          },
+          {
+            "finding": "Benchmark report by Guodong Xu on SpacemiT K1 (RVV 1.0) at commit `3993f71` showing up to 8.85x single-precision and 4.74x double-precision speedups with RVVM2 over scalar.",
+            "url": "https://docularxu.github.io/sleef/webpages/rvv_benchmark_16Oct2025.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 active GitHub Actions workflows, recent workflow runs, root Jenkinsfile riscv stages, and git history of CI changes."
+        },
+        "findings": "Upstream CI is split between public GitHub Actions and private Jenkins:\n- All four GitHub Actions workflows (`build-and-test-macos.yml`, `build-and-test-msys2.yml`, `build-as-subproject.yml`, `build-examples.yml`) have zero riscv64 jobs and no fork guards. External PR runs require maintainer approval (`action_required`). The original Linux cross-compile workflow added in `#477` was removed when upstream migrated Linux CI to Jenkins.\n- `Jenkinsfile` runs two native riscv64 hardware stages (`riscv linux gcc-14` and `riscv linux clang-19`, added by `@shibatch` in `#624`), building and running `ctest` with `SLEEF_ENFORCE_RVVM1=True`, `SLEEF_ENFORCE_RVVM2=True`, `SLEEF_BUILD_QUAD=TRUE`, `SLEEF_BUILD_INLINE_HEADERS=TRUE`, `SLEEF_ENFORCE_TESTER4=True`, and `SLEEF_BUILD_DFT=False`. Because Jenkins is private, fork PRs cannot observe Jenkins results directly, making thorough local verification in the riscv64 reproduction container essential.",
+        "queries": [
+          "github-authenticated actions_list list_workflows and list_workflow_runs on shibatch/sleef",
+          "Read all four workflow files in fork/.github/workflows/ and riscv stages in fork/Jenkinsfile",
+          "git log -n 10 -- .github/workflows/ Jenkinsfile"
+        ],
+        "sources": [
+          {
+            "finding": "Defines two native riscv64 hardware CI stages (`riscv linux gcc-14` and `riscv linux clang-19`) on agent `riscv && ubuntu24` running CMake/Ninja, `ctest`, and `ninja install` with RVVM1, RVVM2, quad, inline headers, and tester4 enforced (DFT disabled).",
+            "url": "https://github.com/shibatch/sleef/blob/master/Jenkinsfile"
+          },
+          {
+            "finding": "GitHub Actions workflow testing macOS 14 aarch64 only; no fork guard (`if: github.repository == ...`), runs on `push` and `pull_request`.",
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/workflows/build-and-test-macos.yml"
+          },
+          {
+            "finding": "GitHub Actions workflow testing Windows MSYS2 clang64 (x86_64) only; no fork guard.",
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/workflows/build-and-test-msys2.yml"
+          },
+          {
+            "finding": "GitHub Actions workflow testing x86_64 Linux (`ubuntu-24.04`, GCC 14) nested/submodule builds; no riscv64 coverage and no fork guard.",
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/workflows/build-as-subproject.yml"
+          },
+          {
+            "finding": "GitHub Actions workflow building and running x86_64 Linux examples on `ubuntu-24.04` with GCC 14; no riscv64 coverage and no fork guard.",
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/workflows/build-examples.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root documentation, contribution and sustainability policies, PR template, and verified docs/ contents."
+        },
+        "findings": "Root documentation (`README.adoc`) provides standard CMake/Ninja/CTest build instructions and notes that TLFloat is fetched automatically if absent while MPFR, OpenSSL, and FFTW3 are optional test dependencies. Although `README.adoc` labels RISC-V `RVVM1` and `RVVM2` as 'Unmaintained', `Jenkinsfile` actively builds and tests both natively on riscv64 hardware.\n\nGovernance and contribution documents (`CONTRIBUTING.md`, `SUSTAINABILITY.md`, `.github/PULL_REQUEST_TEMPLATE.md`) added in late 2025 impose a strict CCLA (IP assignment, warranties, unlimited liability) on commercial organizations deriving >US$1M annual revenue from products embedding SLEEF, while explicitly exempting individuals and organizations that do not meet that commercial threshold. Every PR must complete the PR template's Contribution Status Confirmation checklist.",
+        "highlights": [
+          "`README.adoc` marks RVVM1/RVVM2 'Unmaintained', contradicted by active native riscv64 `Jenkinsfile` CI.",
+          "`CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md` require checking a CCLA or Individual/Exempt box on every PR.",
+          "Standard build/test uses CMake + Ninja + `ctest` with `SLEEF_ENFORCE_RVVM1=ON` and `SLEEF_ENFORCE_TESTER4=ON`."
+        ],
+        "queries": [
+          "Read fork/README.adoc, fork/CONTRIBUTING.md, fork/SUSTAINABILITY.md, fork/.github/PULL_REQUEST_TEMPLATE.md",
+          "Inspect fork/docs/ directory listing and fork/src/arch/helperrvv.h comments"
+        ],
+        "sources": [
+          {
+            "finding": "Lists RISC-V RVVM1 and RVVM2 as 'Unmaintained' despite active native Jenkins CI; documents CMake build/test/install steps and BSL-1.0 license.",
+            "url": "https://github.com/shibatch/sleef/blob/master/README.adoc"
+          },
+          {
+            "finding": "Establishes a Corporate Contributor License Agreement (CCLA) for organizations with >US$1M annual revenue from products incorporating SLEEF; exempts individuals and small/non-commercial organizations.",
+            "url": "https://github.com/shibatch/sleef/blob/master/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Maintainer sustainability statement requesting financial support from commercial beneficiaries above US$1M annual revenue.",
+            "url": "https://github.com/shibatch/sleef/blob/master/SUSTAINABILITY.md"
+          },
+          {
+            "finding": "Requires every PR author to check one of three Contribution Status Confirmation boxes (Corporate CCLA Accepted, Authorized Exemption, or Individual/Exempt).",
+            "url": "https://github.com/shibatch/sleef/blob/master/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed project-reports/ (584 files), verified projects.yml, and read the entire 61 KB project-reports/sleef.md at commit a06c3280bcc5f66d9c93ebad26e4330e86fe4201."
+        },
+        "findings": "A comprehensive report exists at `riseproject-dev/sw-ecosystem/project-reports/sleef.md` (commit `a06c3280bcc5f66d9c93ebad26e4330e86fe4201`, dated 2026-09-30). Live upstream checks corroborate its findings on RVV 1.0 status, Jenkinsfile native riscv64 CI (`gcc-14`, `clang-19`), README 'Unmaintained' contradiction, CCLA/sustainability policy, and dependency availability. One detail is superseded by newer upstream activity: the report stated no open PR proposed restoring GitHub Actions riscv64 CI, whereas `#709` (`[RISC-V]init RISC-V ci`, opened May 2026) is now open.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports/sleef.md and projects.yml",
+          "github-authenticated list_commits riseproject-dev/sw-ecosystem path=project-reports/sleef.md"
+        ],
+        "sources": [
+          {
+            "finding": "Full RISE ecosystem readiness report (dated 2026-09-30, readiness: blue, optimization level: partial) documenting SLEEF's RVV port history, native Jenkins CI, dependencies, CCLA policy, and gaps.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/a06c3280bcc5f66d9c93ebad26e4330e86fe4201/project-reports/sleef.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official website, README, and web search for any SLEEF mailing list, Google Group, Discourse, or Zulip."
+        },
+        "findings": "SLEEF has no project mailing list, Google Group, Discourse, or Zulip. All official project discussions take place in GitHub Issues and GitHub Discussions (`shibatch/sleef/discussions`), where `@shibatch` recently posted sustainability and roadmap updates (e.g. Discussion `#705`).",
+        "justification": "Verified from `https://sleef.org/`, `README.adoc`, and web search that SLEEF does not operate any mailing list; GitHub Issues and GitHub Discussions are its sole community channels.",
+        "queries": [
+          "pi-web-access web_search '\"sleef\" mailing list OR google group OR discourse OR zulip'",
+          "Inspected https://sleef.org/ and fork/README.adoc for official communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Official website lists only GitHub repository, GitHub Discussions, and GitHub Wiki; no mailing list exists.",
+            "url": "https://sleef.org/"
+          },
+          {
+            "finding": "GitHub Discussions is the project's active forum (including maintainer announcements such as Discussion #705 on sustainability/maintenance).",
+            "url": "https://github.com/shibatch/sleef/discussions"
+          },
+          {
+            "finding": "External historical 2016 LLVM Dev List RFC by Naoki Shibata proposing SLEEF for LLVM; not a SLEEF project mailing list.",
+            "url": "https://discourse.llvm.org/t/rfc-simd-math-function-library/41756"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review verdicts, inline review threads, and merge activity across all major RVV PRs and the 20 most recently merged PRs on master."
+        },
+        "findings": "Naoki Shibata (`@shibatch`) is the sole BDFL maintainer and has authored/merged almost all 2025 commits including `#624` (Jenkins riscv64 CI) and `#688` (NOFMA removal). Pierre Blanchard (`@blapie`, Arm Ltd) reviewed and merged the 2023-2024 RVV port PRs (`#477`, `#503`, `#520`, `#521`, `#522`, `#527`, `#530`), with technical RVV reviews from Ludovic Henry (`@luhenry`), Eric Love (`@ericlove`), and `@GlassOfWhiskey`.\n\nRecurring reviewer expectations in `src/arch/helperrvv.h`:\n- Test with both GCC (14+) and Clang (17+), including inline header generation (`SLEEF_BUILD_INLINE_HEADERS=ON`) and accuracy tests (`tester4`/`tester3`).\n- Keep changes focused and minimal without unrelated whitespace churn; prefer standard C `static INLINE` functions over compiler-specific macro hacks.\n- Document non-obvious assumptions (such as dynamic rounding mode / RNE default) clearly next to the helpers.",
+        "highlights": [
+          "`@shibatch` is the sole active BDFL maintainer; `@blapie` and `@luhenry` historically reviewed/merged RVV PRs.",
+          "Reviewers expect both GCC 14+ and Clang testing, inline-header builds, and clean `static INLINE` C helpers.",
+          "Reviewers ask for explicit comments documenting compiler or rounding-mode assumptions and zero unrelated churn."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews+get_review_comments on #477 #503 #520 #521 #527 #602",
+          "github-authenticated search_pull_requests is:merged sort=updated on shibatch/sleef"
+        ],
+        "sources": [
+          {
+            "finding": "`@blapie` asked for passing CI links and both GCC and Clang toolchain testing where supported.",
+            "url": "https://github.com/shibatch/sleef/pull/477#issuecomment-1794550548"
+          },
+          {
+            "finding": "`@blapie` requested clear explanatory comments on compiler-specific RVV workarounds and preferred portable `static INLINE` functions over non-standard compiler extensions.",
+            "url": "https://github.com/shibatch/sleef/pull/521#discussion_r1509180623"
+          },
+          {
+            "finding": "`@luhenry` flagged unrelated whitespace-only edits in `src/arch/helperrvv.h`; `@blapie` asked for precise version/behavior comments.",
+            "url": "https://github.com/shibatch/sleef/pull/527#discussion_r1519992302"
+          },
+          {
+            "finding": "`@ericlove` reviewed and approved RVV CMake detection improvements; `@shibatch` merged recent PRs (`#624`, `#688`..`#704`).",
+            "url": "https://github.com/shibatch/sleef/pull/602#pullrequestreview-2416225963"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Releases through 3.9.0 and verified Debian and Ubuntu riscv64 distribution package status."
+        },
+        "findings": "SLEEF has no separate release repository, no PyPI/crates.io/npm package, and no prebuilt upstream binaries. Upstream releases are GitHub tags/source tarballs (latest `3.9.0`), while downstream Linux distributions (Debian sid `3.9.0-1`, Ubuntu 26.04 resolute `3.7-0ubuntu3`) build and publish native riscv64 binary packages.",
+        "queries": [
+          "github-authenticated list_releases and get_latest_release on shibatch/sleef",
+          "pi-web-access web_search 'sleef debian tracker OR ubuntu packages riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Latest upstream release (3.9.0, 2025-03-26) ships source tarballs only; no prebuilt binaries for any architecture and no separate release repository.",
+            "url": "https://github.com/shibatch/sleef/releases/tag/3.9.0"
+          },
+          {
+            "finding": "Debian testing/unstable ship 3.9.0-1 and stable ships 3.6.1-3 for `arch: any` including riscv64.",
+            "url": "https://tracker.debian.org/pkg/sleef"
+          },
+          {
+            "finding": "Ubuntu 26.04 (resolute) ships `libsleef3` and `libsleef-dev` 3.7-0ubuntu3 for riscv64.",
+            "url": "https://launchpad.net/ubuntu/+source/sleef"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), and verified 0 live comments on riseproject-dev/porting-agent#640."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#640` is an authoritative request (`authority: true`) from `@christian-herber-qcom` with zero prior plans or worker attempts and zero subsequent comments. It motivates the work from WDLBench's SLEEF benchmark in DCPerf, where GCC 15 RVV runs `expf` at 0.37x and `logf` at 0.48x of Arm NEON speed on gem5.\n\nRequested changes:\n- Change 1: Use dynamic rounding mode instead of static `__RISCV_FRM_RNE` in `vrint_vf_vf` and `vrint_vi2_vf`, eliminating 3 serializing `frrm`/`fsrm` CSR accesses per call, and document the RNE default assumption.\n- Change 2: Change RVVM1 single-precision pair types (`vfloat2` and related pair types) from LMUL-2 register groups (`vfloat32m2_t`) to two-field tuples (`vfloat32m1x2_t`), reducing GCC `logf` static instructions from 164 to 144 and `vsetvli` from 5 to 1.\n\nRequired checks: before/after instruction counts, SLEEF accuracy tests for all touched functions at VLEN 128 and 256 with GCC and Clang, and disassembly verification (no `frrm`/`fsrm`, reduced `vsetvli`, no new vector register spills). Out-of-scope items explicitly excluded: GCC pre-RA scheduler (`-fno-schedule-insns`), `.vf` broadcast folding, Estrin polynomial evaluation, unified constant tables, and stride-0 loads.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#640"
+        ],
+        "sources": [
+          {
+            "finding": "Authoritative request by `@christian-herber-qcom` targeting `shibatch/sleef` (`master`) for two single-precision RVV kernel optimizations in `helperrvv.h`: dynamic rounding mode in `vrint_vf_vf`/`vrint_vi2_vf` and LMUL-1 tuple pair types (`vfloat32m1x2_t`) for `vfloat2` and RVVM1 pair types, with gem5/QEMU measurements and verification requirements across VLEN 128 and 256 with GCC and Clang.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/640"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in shibatch/sleef for RISC-V, riscv64, rv64, RVV, helperrvv, vector, and rounding; read all 7 RISC-V/RVV issues and their full comment threads."
+        },
+        "findings": "Upstream issue history shows complete functional enablement of RVV 1.0 in SLEEF with no open correctness or NaN bugs on riscv64:\n- Initial RISC-V requests (`#432`, `#455`) were closed after `#477` landed.\n- `#579` established the hard GCC 14+ / RVV intrinsics v0.12+ compiler floor (fixed via `#602`).\n- `#487` (inline headers) was resolved in practice by `#522` though left open.\n- `#526` remains the sole active RISC-V performance issue (fixed-VLEN `-mrvv-vector-bits=zvl`), where `@luhenry` cautioned against tying distributed libraries to fixed VLEN.\n- No upstream issue exists yet for dynamic rounding mode in `vrint_*` or tuple-based `vfloat2` pair types, and no objection to either optimization has been raised.",
+        "queries": [
+          "github-authenticated search_issues owner=shibatch repo=sleef query='riscv riscv64 rv64'",
+          "github-authenticated search_issues owner=shibatch repo=sleef query='rvv helperrvv vector rounding'",
+          "github-authenticated issue_read get+get_comments shibatch/sleef issues #432 #455 #487 #524 #526 #579 #694"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue requesting `-mrvv-vector-bits=zvl` fixed-VLEN optimization; `@luhenry` commented that fixed VLEN should be the exception for distributed binaries.",
+            "url": "https://github.com/shibatch/sleef/issues/526"
+          },
+          {
+            "finding": "Closed issue reporting GCC 13 RVV build failure due to v0.11 draft vs v1.0 intrinsics mismatch; `@shibatch` confirmed GCC 13 is unsupported and GCC 14.2.0 passes; resolved by `#602`.",
+            "url": "https://github.com/shibatch/sleef/issues/579"
+          },
+          {
+            "finding": "Open issue on RVV inline header generation; `@luhenry` confirmed in June 2024 that it is all working after `#522`.",
+            "url": "https://github.com/shibatch/sleef/issues/487"
+          },
+          {
+            "finding": "Closed early request for RVV support; `@shibatch` stated willingness to port once official Clang/GCC intrinsics were ready; closed after `#477`.",
+            "url": "https://github.com/shibatch/sleef/issues/432"
+          },
+          {
+            "finding": "Closed feature request to enable riscv64 support pointing to `sifive/sifive-sleef`; closed after `#477`.",
+            "url": "https://github.com/shibatch/sleef/issues/455"
+          },
+          {
+            "finding": "Closed documentation issue for missing RISC-V entry on sleef.org; `@blapie` noted README table would supersede website table.",
+            "url": "https://github.com/shibatch/sleef/issues/524"
+          },
+          {
+            "finding": "Closed Clang 21 custom-sysroot cross-compile linker issue (`crtbeginS.o`/`-lgcc`); diagnosed by `@shibatch` as toolchain setup rather than a SLEEF bug.",
+            "url": "https://github.com/shibatch/sleef/issues/694"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in shibatch/sleef for RISC-V/RVV/rounding keywords, listed all 18 open PRs and 30 most recently updated closed PRs, and read full details, comments, and reviews of 16 relevant PRs."
+        },
+        "findings": "All foundational RVV PRs (`#477`, `#503`, `#520`, `#521`, `#522`, `#527`, `#530`, `#601`, `#602`, `#624`) were merged, superseding earlier unmerged drafts (`#448`, `#449`, `#468`, `#496`).\n\nRecent open PRs relevant to our planning:\n- `#709` (`[RISC-V]init RISC-V ci`) proposes adding a GitHub Actions QEMU riscv64 workflow and updating the `__riscv_vcreate*` guard in `src/arch/helperrvv.h` for GCC 14+. It does not touch rounding modes or `vfloat2`.\n- `#714` adds native `floor`/`ceil`/`round` helpers for non-RVV architectures and does not touch `helperrvv.h`.\n- `#688` (merged April 2025 by `@shibatch`) removed all `NOFMA`-related code from `src/arch/helperrvv.h` and the rest of the repository, simplifying the RVV helper configurations.",
+        "queries": [
+          "github-authenticated search_pull_requests owner=shibatch repo=sleef query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner=shibatch repo=sleef query='rvv OR helperrvv'",
+          "github-authenticated search_pull_requests owner=shibatch repo=sleef query='rounding OR frm OR vfloat2 OR LMUL'",
+          "github-authenticated list_pull_requests state=open and state=closed (recent) on shibatch/sleef",
+          "github-authenticated pull_request_read get+get_reviews+get_comments on #448 #449 #468 #477 #496 #503 #520 #521 #522 #527 #530 #601 #602 #624 #709 #714"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@luhenry` (reviewed/merged by `@blapie`, reviewed by `@ericlove` and `@GlassOfWhiskey`) integrating RISC-V RVV 1.0 support from `#448`/`#449`.",
+            "url": "https://github.com/shibatch/sleef/pull/477"
+          },
+          {
+            "finding": "Merged PR by `@sh1boot` (reviewed by `@luhenry` and `@blapie`) enabling `libsleefdft` and `libsleefquad` on riscv64 after carving out `#520`, `#521`, `#522`, `#527`.",
+            "url": "https://github.com/shibatch/sleef/pull/503"
+          },
+          {
+            "finding": "Merged PR by `@sh1boot` cleaning up RVV register composition (`__riscv_vcreate*` fallbacks); `@blapie` required clear comments and standard-C inline functions instead of GNU statement expressions.",
+            "url": "https://github.com/shibatch/sleef/pull/521"
+          },
+          {
+            "finding": "Merged PR by `@orlitzky` (approved by `@ericlove`) replacing the brittle RVV1 compile probe in `Configure.cmake` with `__riscv_v >= 1000000` and `__riscv_v_intrinsic >= 12000`.",
+            "url": "https://github.com/shibatch/sleef/pull/602"
+          },
+          {
+            "finding": "Merged PR by `@shibatch` adding native `riscv linux gcc-14` and `riscv linux clang-19` stages to `Jenkinsfile`.",
+            "url": "https://github.com/shibatch/sleef/pull/624"
+          },
+          {
+            "finding": "Open PR by `@XYenChi` (May 2026) proposing a GitHub Actions QEMU riscv64 workflow and a GCC 14 guard for `__riscv_vcreate*` in `src/arch/helperrvv.h`; `@luhenry` encouraged restoring public riscv64 CI.",
+            "url": "https://github.com/shibatch/sleef/pull/709"
+          },
+          {
+            "finding": "Open PR by `@a-eee` (July 2026) adding native rounding instructions for `floor`, `ceil`, and `round` across other architectures; does not touch `src/arch/helperrvv.h`.",
+            "url": "https://github.com/shibatch/sleef/pull/714"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched and read sleef.org homepage and compilation guide; verified links to GitHub repository, Discussions, Wiki, and benchmark pages."
+        },
+        "findings": "The official website (`https://sleef.org/`, generated from `docs/*.xhtml` in the repository) links to GitHub Releases, GitHub Discussions, and Wiki as the sole official communication channels. `compile.xhtml` documents standard Linux CMake/Ninja/CTest builds and LTO builds, and defers quick-start details to `README.adoc`. Benchmark pages on `sleef.org` cover x86_64 and Apple M1 DFT only, with no riscv64 numbers.",
+        "queries": [
+          "pi-web-access fetch_content https://sleef.org/",
+          "pi-web-access fetch_content https://sleef.org/compile.xhtml"
+        ],
+        "sources": [
+          {
+            "finding": "Official project website linking to GitHub releases, GitHub Discussions, Wiki, and architecture references; describes helper-file architecture and deterministic scalar functions.",
+            "url": "https://sleef.org/"
+          },
+          {
+            "finding": "Compilation guide covering CMake, Ninja, LTO, and Linux builds; notes cross-compilation docs are slated for removal.",
+            "url": "https://sleef.org/compile.xhtml"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "SLEEF (`shibatch/sleef`, Boost Software License 1.0) is a C/C++ SIMD math library implementing vectorized transcendental functions, DFT, and quad-precision arithmetic. Full RISC-V Vector (RVV 1.0, intrinsics >= 0.12) support (`RVVM1` and `RVVM2`) is already upstream in `src/arch/helperrvv.h` since SLEEF 3.6 (`#477`) and extended to quad-precision, inline headers, and DFT in 3.6.1 (`#503`, `#520`, `#521`, `#522`, `#527`, `#530`). Upstream publishes source-only GitHub Releases (latest `3.9.0`), runs native riscv64 CI (`gcc-14` and `clang-19`) on private Jenkins (`Jenkinsfile`), and has riscv64 distribution packages in Debian sid (`3.9.0-1`) and Ubuntu 26.04 resolute (`3.7-0ubuntu3`).\n\nThe tracking issue `riseproject-dev/porting-agent#640` requests two targeted single-precision RVV kernel optimizations to close the WDLBench/DCPerf performance gap against Arm NEON:\n- Switch `vrint_vf_vf` and `vrint_vi2_vf` in `src/arch/helperrvv.h` from static `__RISCV_FRM_RNE` conversion intrinsics to dynamic-rounding-mode intrinsics, eliminating three serializing `frrm`/`fsrm` CSR instructions per call (matching x86 `_mm_cvtps_epi32` / `_mm256_cvtps_epi32` precedent).\n- Convert RVVM1 single-precision pair types (`vfloat2` and related pair types) from LMUL 2 register groups (`vfloat32m2_t`) to two-field tuple types (`vfloat32m1x2_t`), matching SVE's `svfloat32x2_t` design and eliminating spurious `vsetvli` transitions and register spills under GCC.\n\nCode inspection revealed that `vfloat2` is also exposed via `typedef vfloat32m2_t Sleef_vfloat32m1_t_2;` in `src/libm/sleeflibm_header.h.org.in` and consumed by `vf2getx_vf_vf2`/`vf2gety_vf_vf2` in `src/libm-tester/tester3.c`. Accordingly, `allowed_paths` includes `src/arch/helperrvv.h`, `src/libm/sleeflibm_header.h.org.in`, and `src/libm-tester/tester3.c` so both changes can be implemented cleanly and verified on riscv64.",
+    "tracking_issue_description_digest": "3b2690c80930c9b6765f015953f37d26827efeb2c7516534a3e1950abee4510e"
+  },
+  "digests": {
+    "artifact": "sha256:ab0b14d925beeb3bfe4628dce6047dbeb8661f49f510ed19041c4431d0695cd5"
+  },
+  "evidence_id": "plan-shibatch--sleef--640-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream, dependency-graph, ecosystem-report, CI, and codebase research for shibatch/sleef. Recommended decision: develop (admission_class: optimized_backend) for the two requested single-precision RVV optimizations in src/arch/helperrvv.h (dynamic rounding mode in vrint_vf_vf/vrint_vi2_vf, and LMUL-1 tuple pair types for RVVM1), with allowed_paths also covering src/libm/sleeflibm_header.h.org.in and src/libm-tester/tester3.c for Sleef_vfloat32m1_t_2 consistency."
+}
