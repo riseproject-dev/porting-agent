@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T00:05:56.485151+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17493509908,
+      "run_id": "50930165506"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "6ca2b31d8b45f4e314958c36a7e424b14fa39276",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of task constraints and live verification:\n- review-32288304-739-7930594998 (https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7930594998): Owner `@luhenry` posted a status update thanking `@skirpichev` for installing the RISC-V GitHub Runners, noting that commit `6ca2b31d8b45f4e314958c36a7e424b14fa39276` already added the NumPy reference comment requested in comment 7927771137, and noting that upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/50916812959 is waiting for a maintainer to approve it. Verified live via `github-authenticated` on https://github.com/gmpy2/gmpy2/pull/739: no comments exist after 7930594998, there are 0 inline review threads, the only review (6450604919 by `@skirpichev`) is `DISMISSED` with no body, and run 50916812959 is still `action_required` (while earlier run https://github.com/gmpy2/gmpy2/actions/runs/50044935293 attempt 3 is `in_progress`). No code change is requested.\n- ci-1498177417-49890908256-1: Fork CI (`.github/workflows/ci.yml` run 49890908256) passed; no CI failure to repair.\n- plan-gmpy2--gmpy2--15-r0: Verified plan matches the current `riscv64` branch at `6ca2b31d8b45f4e314958c36a7e424b14fa39276` (`.github/workflows/wheels.yml` adds `ubuntu-24.04-riscv`, sets `CIBW_TEST_ENVIRONMENT_LINUX` to `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true`, and includes the two-line comment referencing https://github.com/numpy/numpy/issues/30216).\n\nOutcome: `no_change` with `operation: none`, keeping `riscv64` unchanged at `6ca2b31d8b45f4e314958c36a7e424b14fa39276` while awaiting maintainer approval of upstream CI run 50916812959.",
+        "expected_head": "6ca2b31d8b45f4e314958c36a7e424b14fa39276",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full wheel build and test suite in the riscv64 container was not re-run because no files were modified (outcome: no_change, operation: none) and fork CI run 49890908256 already validated the build.",
+          "Independent review loop was not run because no patch or series was produced (operation: none)."
+        ],
+        "validation_performed": [
+          "Read task (/tmp/gh-aw/agent/task.json), full history (/tmp/gh-aw/agent/history.json), and verified plan (/tmp/gh-aw/agent/plan.json).",
+          "Verified live via github-authenticated that https://github.com/gmpy2/gmpy2/pull/739 has no comments after 7930594998, 0 review threads, only a dismissed empty review (6450604919), and CI run 50916812959 in state action_required.",
+          "Verified ./fork is clean on branch riscv64 at expected_head 6ca2b31d8b45f4e314958c36a7e424b14fa39276 and already contains the NumPy reference comment in .github/workflows/wheels.yml.",
+          "Ran direct riscv64 container verification in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 confirming uname -m == riscv64 and valid YAML with ubuntu-24.04-riscv, pypi.riseproject.dev/simple, and numpy/numpy#30216 comment (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Comment 7930594998 is the owner's own acknowledgment and status update pointing to commit 6ca2b31d8b45f4e314958c36a7e424b14fa39276 and awaiting maintainer approval of CI run 50916812959. No new maintainer feedback or CI failure exists, so no files were modified.",
+          "evidence": "https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7930594998; https://github.com/gmpy2/gmpy2/actions/runs/50916812959 (action_required); direct riscv64 container check exit 0 (log sha256 67159c54bbdceb3a931ab6ab0927b1fa80fc96138032cfe1b0607bd7c8dce0b7).",
+          "lesson": "When upstream_revision is triggered solely by an owner status comment requesting no code changes, verify live PR state and deliver no_change with operation none and riscv64 container verification.",
+          "outcome": "adopted",
+          "title": "Keep branch unchanged and deliver no_change with operation none"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task history (/tmp/gh-aw/agent/history.json), verified plan (/tmp/gh-aw/agent/plan.json), and live comments, reviews, and workflow runs on gmpy2/gmpy2#739 via github-authenticated.",
+          "why": "Verify whether comment 7930594998 or any subsequent activity on gmpy2/gmpy2#739 requests a code change or reports a CI failure."
+        },
+        {
+          "what": "Ran direct riscv64 container verification of .github/workflows/wheels.yml at head 6ca2b31d8b45f4e314958c36a7e424b14fa39276 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702.",
+          "why": "Confirm the unchanged branch is valid YAML with the expected riscv64 configuration and NumPy reference comment, and satisfy the riscv64 reproduction gate."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 15,
+      "failures": [],
+      "history_digest": "7775f3ed85f01f374a30a40c383d2723539d7839c05b346551e3ebd42ab06322",
+      "open_items": [
+        "Await maintainer approval of upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/50916812959 and any follow-up review on https://github.com/gmpy2/gmpy2/pull/739."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change with operation none for upstream PR gmpy2/gmpy2#739: the triggering feedback (comment 7930594998) is owner @luhenry's own status update thanking @skirpichev for installing the runners and noting that commit 6ca2b31d8b45f4e314958c36a7e424b14fa39276 is waiting for maintainer CI approval (run 50916812959). No code change was requested.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Live upstream PR gmpy2/gmpy2#739 comments, reviews, and workflow runs via github-authenticated",
+          "evidence": "5 comments (latest 7930594998 by @luhenry), 0 review threads, 1 dismissed empty review (6450604919), run 50916812959 action_required.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork checkout cleanliness and head check",
+          "evidence": "./fork is clean on branch riscv64 at expected_head 6ca2b31d8b45f4e314958c36a7e424b14fa39276.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 container verification of .github/workflows/wheels.yml",
+          "evidence": "docker run --platform linux/riscv64 on ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0 (log sha256 67159c54bbdceb3a931ab6ab0927b1fa80fc96138032cfe1b0607bd7c8dce0b7).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r15:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:41:28.345837+00:00",
+      "revision": 15,
+      "task": "upstream_revision",
+      "worker_run_id": "50930165506"
+    }
+  },
+  "digests": {
+    "report": "e74159f78423690e3b4471ccc7909b8d23ca02fbd4b181caab2b55ea9a0b6b1d"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r15-50930165506",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change with operation none for upstream PR gmpy2/gmpy2#739: the triggering feedback (comment 7930594998) is owner @luhenry's own status update thanking @skirpichev for installing the runners and noting that commit 6ca2b31d8b45f4e314958c36a7e424b14fa39276 is waiting for maintainer CI approval (run 50916812959). No code change was requested."
+}

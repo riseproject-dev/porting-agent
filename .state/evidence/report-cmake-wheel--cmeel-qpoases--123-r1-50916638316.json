@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-22T00:05:56.485151+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "artifact": {
+      "artifact_id": 17493710597,
+      "run_id": "50916638316"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "00a103061a2f562376dadd537152bc28ea3aebf3",
+    "head_before": "f2b993975a9a6ec37c84af85e904ca7b2d44bb20",
+    "patch": {
+      "base": "f2b993975a9a6ec37c84af85e904ca7b2d44bb20",
+      "head": "00a103061a2f562376dadd537152bc28ea3aebf3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-qpoases"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml, and configured actions/setup-python@v7 mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main on ubuntu-24.04-riscv (empty string on other runners).",
+          "evidence": "Commit 00a103061a2f562376dadd537152bc28ea3aebf3; YAML validated with PyYAML; riscv64 docker reproduction exited 0 (log sha256 84f6fa549a69e320761d1017ce79f67b52214c6e3fffc00adbc9bad11910ccc1) producing cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl; 3 reviewers returned OK.",
+          "lesson": "Upgrading pip first (matching release.yml) ensures pip recognizes manylinux_2_31_riscv64 wheels such as cmake-4.5.1 from public PyPI instead of building cmake from sdist.",
+          "outcome": "adopted",
+          "title": "Native per-architecture ubuntu-24.04-riscv matrix with conditional setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to jobs.wheel and jobs.test-wheel matrices and set conditional actions/setup-python@v7 mirror in .github/workflows/release.yml",
+          "why": "Enable native linux/riscv64 wheel building, testing, and automatic release publication following the existing native per-architecture runner topology and verified plan."
+        },
+        {
+          "what": "Reproduce linux/riscv64 wheel build, simple503 indexing, pip installation, and shared-library load in the pinned ubuntu-24.04-riscv reproduction image",
+          "why": "Verify that cmeel-qpoases compiles cleanly on riscv64, all build and test dependencies resolve as wheels from public PyPI, and the resulting wheel installs and loads libqpOASES.so."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "cdbbe1ade08e0ec2ce8eb036262ad7f986da18e1bdf2ebacce1754b7e9a5dc18",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8bb07fdf31a1af2c33e85ecbb24c8273d972bd46f0f9fdb561bc64023586fba6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed patches.mbox (8bb07fdf31a1af2c33e85ecbb24c8273d972bd46f0f9fdb561bc64023586fba6) with three independent read-only reviewers covering correctness/regressions, tests/CI coverage, and simplicity/scope/security/conventions. All three returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv wheel build and test matrix entries to .github/workflows/release.yml with the riseproject-dev/python-versions mirror for actions/setup-python@v7, validated the riscv64 wheel build, simple503 indexing, installation, and ctypes.CDLL load inside the riscv64 reproduction image, and passed a 3-reviewer review loop with 0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "PyYAML syntax, LF line endings, and EOF newline check on fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + byte assertions exited 0; confirmed wheel/test-wheel os matrices and setup-python mirror expression.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build, simple503 indexing, pip install, and ctypes.CDLL load in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 84f6fa549a69e320761d1017ce79f67b52214c6e3fffc00adbc9bad11910ccc1); built cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl, installed via file:///tmp/wheelhouse, CDLL load OK.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on patches.mbox",
+          "evidence": "Round 1 (digest 8bb07fdf31a1af2c33e85ecbb24c8273d972bd46f0f9fdb561bc64023586fba6): 3 fresh reviewer subagents (correctness/regressions, tests/CI, simplicity/scope/security) all returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Optional; direct riscv64 build and test commands passed in the reproduction image and full workflow runs on fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-qpoases/123@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916638316"
+    }
+  },
+  "digests": {
+    "report": "a22f2fb068cc5ea301939123db7e43708b9ca55a1699e70c31548191387c35f8"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-qpoases--123-r1-50916638316",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv wheel build and test matrix entries to .github/workflows/release.yml with the riseproject-dev/python-versions mirror for actions/setup-python@v7, validated the riscv64 wheel build, simple503 indexing, installation, and ctypes.CDLL load inside the riscv64 reproduction image, and passed a 3-reviewer review loop with 0 findings."
+}

@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T00:05:56.485151+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17493874006,
+      "run_id": "50930168945"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the pre-existing `Build source distribution` (`build_sdist`) CMake 4.5 failure on `rapidfuzz/CyDifflib` `main` that blocks all wheel jobs (including `riscv64`)?\n\nIn fork CI run https://github.com/riseproject-upstreaming/CyDifflib/actions/runs/50922704105 , `build_sdist` failed during `pip3 install dist/cydifflib-*.tar.gz` under CMake 4.5.1 with `Cannot find source file: _initialize` / `No SOURCES given to target: _initialize` (`src/cydifflib/CMakeLists.txt:33`). Because all wheel jobs require `needs: [build_sdist]` and `artifact-sdist`, every wheel job was skipped.\n\nThis is a pre-existing upstream regression unrelated to `.github/workflows/build.yml`:\n- https://github.com/rapidfuzz/CyDifflib/commit/f91239d8f04835292188d0755b84512372ba38ac raised `cmake_minimum_required` to `3.15...4.5`, breaking upstream run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 at the same step.\n- `src/cydifflib/CMakeLists.txt` passes `${ARGV}` instead of `${ARGN}` to `python_add_library` in `rf_add_library`. `@maxbachmann` fixed the identical bug in RapidFuzz (https://github.com/rapidfuzz/RapidFuzz/commit/9ea396b70f7aab38e92ee8e48b4dc2454f34d02e), but not in `CyDifflib`.\n- `src/cydifflib/CMakeLists.txt` is outside `allowed_paths`, and disabling `build_sdist` would skip all `riscv64` wheel jobs.\n\nOptions:\n1. Expand scope to edit `src/cydifflib/CMakeLists.txt` (`${ARGV}` -> `${ARGN}` in `rf_add_library`) in a prerequisite commit so fork CI and the upstream PR both pass.\n2. Wait for upstream to fix `src/cydifflib/CMakeLists.txt` on `main`, then rebase.\n3. Add a fork-only `{debug}` workaround in `.github/workflows/build.yml` (e.g. `cmake<4` in `build_sdist`) to validate `build_wheels_linux` on the fork, accepting upstream PR CI will still fail until fixed upstream.\n\nRecommendation: Option 1; it is a 2-line fix already authored by `@maxbachmann` in RapidFuzz and unblocks both fork and upstream PR CI.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "8098006c254b049a940946e847d6255acb6482f8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream regression on rapidfuzz/CyDifflib main (commit f91239d8f04835292188d0755b84512372ba38ac, run 49905968799): src/cydifflib/CMakeLists.txt passes ${ARGV} instead of ${ARGN} to python_add_library in rf_add_library, failing under CMake 4.5.1 on ubuntu-latest in build_sdist and skipping all downstream wheel jobs including riscv64. src/cydifflib/CMakeLists.txt is outside allowed_paths (['.github/workflows/build.yml'])."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the pre-existing `Build source distribution` (`build_sdist`) CMake 4.5 failure on `rapidfuzz/CyDifflib` `main` that blocks all wheel jobs (including `riscv64`)?\n\nIn fork CI run https://github.com/riseproject-upstreaming/CyDifflib/actions/runs/50922704105 , `build_sdist` failed during `pip3 install dist/cydifflib-*.tar.gz` under CMake 4.5.1 with `Cannot find source file: _initialize` / `No SOURCES given to target: _initialize` (`src/cydifflib/CMakeLists.txt:33`). Because all wheel jobs require `needs: [build_sdist]` and `artifact-sdist`, every wheel job was skipped.\n\nThis is a pre-existing upstream regression unrelated to `.github/workflows/build.yml`:\n- https://github.com/rapidfuzz/CyDifflib/commit/f91239d8f04835292188d0755b84512372ba38ac raised `cmake_minimum_required` to `3.15...4.5`, breaking upstream run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 at the same step.\n- `src/cydifflib/CMakeLists.txt` passes `${ARGV}` instead of `${ARGN}` to `python_add_library` in `rf_add_library`. `@maxbachmann` fixed the identical bug in RapidFuzz (https://github.com/rapidfuzz/RapidFuzz/commit/9ea396b70f7aab38e92ee8e48b4dc2454f34d02e), but not in `CyDifflib`.\n- `src/cydifflib/CMakeLists.txt` is outside `allowed_paths`, and disabling `build_sdist` would skip all `riscv64` wheel jobs.\n\nOptions:\n1. Expand scope to edit `src/cydifflib/CMakeLists.txt` (`${ARGV}` -> `${ARGN}` in `rf_add_library`) in a prerequisite commit so fork CI and the upstream PR both pass.\n2. Wait for upstream to fix `src/cydifflib/CMakeLists.txt` on `main`, then rebase.\n3. Add a fork-only `{debug}` workaround in `.github/workflows/build.yml` (e.g. `cmake<4` in `build_sdist`) to validate `build_wheels_linux` on the fork, accepting upstream PR CI will still fail until fixed upstream.\n\nRecommendation: Option 1; it is a 2-line fix already authored by `@maxbachmann` in RapidFuzz and unblocks both fork and upstream PR CI.",
+        "expected_head": "8098006c254b049a940946e847d6255acb6482f8",
+        "failure_cluster": "upstream_cmake_4_5_rf_add_library_argv",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch applied and no fork CI wheel build run because src/cydifflib/CMakeLists.txt is outside allowed_paths and human decision is needed on how to handle the upstream build_sdist regression."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run https://github.com/riseproject-upstreaming/CyDifflib/actions/runs/50922704105 failing job 'Build source distribution' log and confirmed CMake 4.5.1 fails at src/cydifflib/CMakeLists.txt:33 (rf_add_library passes ${ARGV} instead of ${ARGN}).",
+          "Confirmed upstream main run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 on base commit f91239d8f04835292188d0755b84512372ba38ac ('raise cmake limit') fails at the exact same step ('Build sdist') and skips all downstream wheel jobs.",
+          "Confirmed maintainer @maxbachmann fixed the identical ${ARGV} -> ${ARGN} bug in sibling repo rapidfuzz/RapidFuzz commit 9ea396b70f7aab38e92ee8e48b4dc2454f34d02e five minutes after f91239d8f04835292188d0755b84512372ba38ac.",
+          "Verified pinned linux/riscv64 reproduction container runs riscv64 with CMake 3.28.3 (explaining why the previous worker's local riscv64 build passed while ubuntu-latest with CMake 4.5.1 fails)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-rapidfuzz--cydifflib--146-r2-50930168945",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver outcome=needs_clarification with operation=none because build_sdist fails due to ${ARGV} instead of ${ARGN} in src/cydifflib/CMakeLists.txt under CMake 4.5.1 (already failing upstream in run 49905968799), src/cydifflib/CMakeLists.txt is outside allowed_paths, and disabling build_sdist would skip all riscv64 wheel jobs.",
+          "evidence": "Fork run 50922704105 and upstream run 49905968799 both fail at step 'Build sdist'; RapidFuzz commit 9ea396b70f7aab38e92ee8e48b4dc2454f34d02e fixes the identical bug in rf_add_library by replacing ${ARGV} with ${ARGN}.",
+          "lesson": "When a prerequisite upstream job fails due to an out-of-scope source file bug, escalate with needs_clarification rather than disabling the prerequisite job or exceeding allowed_paths.",
+          "outcome": "adopted",
+          "title": "Ask human for decision on upstream CMake 4.5 regression in src/cydifflib/CMakeLists.txt"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed failing fork CI job 'Build source distribution' in run 50922704105 and compared against upstream main run 49905968799 and rapidfuzz/RapidFuzz commit history.",
+          "why": "Determine whether the failure was caused by our .github/workflows/build.yml change or by a pre-existing upstream bug, and whether it can be repaired within allowed_paths."
+        },
+        {
+          "what": "Verified CMake version (3.28.3) in the pinned linux/riscv64 reproduction container.",
+          "why": "Confirm why local linux/riscv64 reproduction in r1 succeeded while ubuntu-latest (CMake 4.5.1) fails on the exact same sdist."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Run https://github.com/riseproject-upstreaming/CyDifflib/actions/runs/50922704105 failed at src/cydifflib/CMakeLists.txt:33 ('Cannot find source file: _initialize' / 'No SOURCES given to target: _initialize'); same failure in upstream run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799.",
+          "what": "Fork CI job 'Build source distribution' (build_sdist) failed in step 'Build sdist' under CMake 4.5.1, skipping all downstream wheel jobs including riscv64."
+        }
+      ],
+      "history_digest": "06ceffa649ec7a33314261bf220353cd23bcadaba3e0ad7d1b13446f4f499eb8",
+      "open_items": [
+        "Human decision needed on how to handle the upstream src/cydifflib/CMakeLists.txt CMake 4.5 regression (expand scope, wait for upstream, or fork-only {debug} workaround).",
+        "Once build_sdist passes, verify all build_wheels_linux riscv64 jobs (especially cp39-* under pypa/cibuildwheel@v3.4.1) and check whether retired macos-13 in build_wheels_macos needs a Rule 3 {debug} exclusion."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the failing fork CI job 'Build source distribution' (run 50922704105) as a pre-existing upstream CMake 4.5 regression in src/cydifflib/CMakeLists.txt (outside allowed_paths) introduced by upstream base commit f91239d8f04835292188d0755b84512372ba38ac. Requested human clarification on whether to expand scope to fix src/cydifflib/CMakeLists.txt, wait for upstream, or use a fork-only {debug} workaround.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 50922704105 log and upstream run 49905968799 job status",
+          "evidence": "Both fail in 'Build source distribution' at step 'Build sdist' due to upstream commit f91239d8f04835292188d0755b84512372ba38ac raising CMake max to 4.5 while src/cydifflib/CMakeLists.txt uses ${ARGV} instead of ${ARGN}.",
+          "result": "failed"
+        },
+        {
+          "check": "Pinned linux/riscv64 reproduction container environment check",
+          "evidence": "exit 0, log sha256 6730fc1b75e15aecd8eb89db8a3a33c0a5437aea1de2b38affb449d54253fcd1 (riscv64, CMake 3.28.3, Python 3.12.3).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:41:28.345837+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50930168945"
+    }
+  },
+  "digests": {
+    "report": "870563ed2b6bed2bcdb447fdb0c95d7fca5974033d9a034a7da89c7ca632789a"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r2-50930168945",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the failing fork CI job 'Build source distribution' (run 50922704105) as a pre-existing upstream CMake 4.5 regression in src/cydifflib/CMakeLists.txt (outside allowed_paths) introduced by upstream base commit f91239d8f04835292188d0755b84512372ba38ac. Requested human clarification on whether to expand scope to fix src/cydifflib/CMakeLists.txt, wait for upstream, or use a fork-only {debug} workaround."
+}

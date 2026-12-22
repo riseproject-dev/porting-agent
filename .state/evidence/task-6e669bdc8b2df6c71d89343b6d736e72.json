@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-22T00:05:56.485151+00:00",
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/publish.yml",
+      "CLAUDE.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "26c5a775a3dee149356e4667af9686748888b524",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6e669bdc8b2df6c71d89343b6d736e72",
+        "path": ".state/evidence/history-6e669bdc8b2df6c71d89343b6d736e72.json",
+        "sha256": "4c9db96fe1e1db345943e8940275e9ebce3ab2b5bca1c4871ec15addaf4383ea"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506167086-50924239759-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'wheels (macos-latest)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/publish.yml run 50924239759 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`capstone6pwndbg` has zero runtime dependencies on Python >= 3.9 and only pure-Python build dependencies (`setuptools>=68.0.0`, `wheel`, `build`) plus `cmake`, making it a leaf package unblocked on `riscv64`.\n\nIn the project graph database, `capstone6pwndbg` and `pwndbg` are absent (direct URI and literal lookups returned 0 bindings), whereas the underlying upstream `capstone` package is present with zero runtime dependencies and 10 PyPI reverse dependencies (`pyocd`, `smda`, `unicorn`, `ropgadget`, `ropper`, `volatility3`, `pwntools`, `angr`, `malduck`, `tinygrad`). Inspecting `fork/python-rename.patch`, `capstone/bindings/python/pyproject.toml`, `capstone/bindings/python/setup.py`, and `pwndbg/pwndbg/pyproject.toml` confirms:\n\n- Build dependencies: `setuptools>=68.0.0`, `wheel`, `build` (all pure-Python on PyPI), plus `cmake` (preinstalled in `manylinux_2_39_riscv64`/`musllinux_1_2_riscv64` and available as `riscv64` wheels on PyPI).\n- Runtime dependencies: none on Python >= 3.9 (`importlib_resources` only for Python < 3.9, pure-Python).\n- Known reverse dependent: `pwndbg/pwndbg` pins `capstone6pwndbg==8.0.0` in its `pyproject.toml`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/publish.yml",
+                "CLAUDE.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `ubuntu-24.04-riscv` to `jobs.wheels.strategy.matrix.os` (following `ubuntu-24.04-arm`) so `cibuildwheel==3.3.1` builds `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`cp38-abi3` and `cp314-cp314t`). Verify `actions/checkout@v3` and `astral-sh/setup-uv@v7` run cleanly on `ubuntu-24.04-riscv`.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add a `pull_request` trigger and/or split build from publish so wheels build and run a lightweight smoke test (importing `capstone6pwndbg` and disassembling sample x86_64 and riscv64 bytes via `CIBW_TEST_COMMAND`) on PRs and forks without attempting PyPI uploads.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Keep OIDC trusted publishing (`environment: name: pypi`, `twine upload --skip-existing`, `uv publish`) gated to tag pushes (`refs/tags/v*`) and `workflow_dispatch` so the new `riscv64` wheels are automatically published alongside existing platforms on the next release tag.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No changes needed to `python-rename.patch` or the submodule's `bindings/python/pyproject.toml` and `setup.py`; `riseproject-dev/python-wheels` already builds valid `cp38-abi3` and `cp314-cp314t` `riscv64` wheels from `v8.0.0` unmodified.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Update the `## CI / Release` section in `CLAUDE.md` from `Linux (x86_64, aarch64)` to `Linux (x86_64, aarch64, riscv64)` so repository docs remain accurate to `.github/workflows/publish.yml`.",
+                  "paths": [
+                    "CLAUDE.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native source changes needed; `pwndbg/capstone6pwndbg` contains no C/C++ sources of its own, and the pinned `capstone-engine/capstone` `6.0.0-Alpha10` submodule already compiles and passes disassembly checks on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-pwndbg--capstone6pwndbg--98-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pwndbg--capstone6pwndbg--98-r0.json",
+            "sha256": "51135e7245bd0e4d01bfae888b14fe6952697ba568d9c67341d6d8984fe30188"
+          },
+          "summary": "Planned configuration_integration contribution for pwndbg/capstone6pwndbg: add native ubuntu-24.04-riscv wheel builds to .github/workflows/publish.yml (matching the existing ubuntu-24.04-arm native runner topology), gate PyPI publishing so PRs and forks can build and smoke-test wheels safely, and update CLAUDE.md. All build and runtime dependencies are available on public PyPI for riscv64 without pypi.riseproject.dev."
+        }
+      ],
+      "requested_at": "2026-12-22T00:05:56.485151+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pwndbg/capstone6pwndbg\n\n### Packages\n\ncapstone6pwndbg\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-capstone6pwndbg.yml (cibuildwheel)\n- version analysed: 8.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `build`, `setuptools>=68.0.0`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "59140e4c385282122df956a6b40e48ed1ee86d9a3b483c5f9dfab218f6f4fa21",
+        "id": 6703676159,
+        "number": 98,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/98"
+      }
+    },
+    "contribution_id": "pwndbg--capstone6pwndbg/98",
+    "dedupe_key": "pwndbg--capstone6pwndbg/98@g0.r2:development_repair",
+    "distributions": [
+      "capstone6pwndbg"
+    ],
+    "expected_head": "98aa9901a0291f13154ca733f871c0b1878ed163",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/capstone6pwndbg",
+    "fork_name": "capstone6pwndbg",
+    "fork_repository_id": 1506167086,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506167086-50924239759-1",
+      "plan-pwndbg--capstone6pwndbg--98-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 98,
+    "upstream": "pwndbg/capstone6pwndbg",
+    "upstream_facing": false,
+    "upstream_repository_id": 1150039181
+  },
+  "digests": {
+    "task_id": "6e669bdc8b2df6c71d89343b6d736e7276059119bda15184b3c98745012c1ae1"
+  },
+  "evidence_id": "task-6e669bdc8b2df6c71d89343b6d736e72",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task pwndbg--capstone6pwndbg/98@g0.r2:development_repair"
+}

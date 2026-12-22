@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1505777238-50917130100-1",
-    "head": "7c1c91c7ce0e81c09e97b77c0848ab03979ef9b6",
+    "command_id": "package-comment-7931226650",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/102#issuecomment-7931226650",
+    "head": "13e05fa9175aa72223c2607e04908d0d01e59616",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1505777238-50917130100-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T00:05:56.485151+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-adobe-type-tools--cffsubr--102-r0",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 102,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/102"
   },
-  "updated_at": "2026-12-21T23:58:11.088860+00:00",
+  "updated_at": "2026-12-22T00:05:56.485151+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4ebd0ce39a7216e9f9c5fceb802f508fd60cbd8c",

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T00:05:56.485151+00:00",
+  "cause": {
+    "id": "50930162048",
+    "type": "result"
+  },
+  "contribution_id": "openai--tiktoken/14",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of reason_ids and constraints:\n- [x] review-573203730-675-7930676489 (https://github.com/openai/tiktoken/pull/675#issuecomment-7930676489): This comment is a reply by the command authority (`@luhenry`) to a public commenter (`@TheOutlandsDev`, https://github.com/openai/tiktoken/pull/675#issuecomment-7927384910) who asked whether to add a filename check verifying all 18 RISC-V Python ABI/libc wheel variants in the merged `cibw-wheels` artifact. `@luhenry` explicitly declined adding a fi",
+    "report_evidence_id": "report-openai--tiktoken--14-r4-50930162048",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50931334318
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

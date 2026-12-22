@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T00:05:56.485151+00:00",
+  "cause": {
+    "id": "50930165506",
+    "type": "result"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints and live verification:\n- review-32288304-739-7930594998 (https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7930594998): Owner `@luhenry` posted a status update thanking `@skirpichev` for installing the RISC-V GitHub Runners, noting that commit `6ca2b31d8b45f4e314958c36a7e424b14fa39276` already added the NumPy reference comment requested in comment 7927771137, and noting that upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/50916812959 is waiting for a ",
+    "report_evidence_id": "report-gmpy2--gmpy2--15-r15-50930165506",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50931334318
+  },
+  "schema_version": 1,
+  "sequence": 54,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
