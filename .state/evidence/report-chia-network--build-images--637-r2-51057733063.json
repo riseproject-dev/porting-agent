@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T12:39:14.723418+00:00",
+  "contribution_id": "chia-network--build-images/637",
+  "data": {
+    "artifact": {
+      "artifact_id": 17547281760,
+      "run_id": "51057733063"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1598328a9c35027f266d32b5b1662eb3d9e582cd"
+      },
+      "series": {
+        "bytes": 3399,
+        "sha256": "e3ae9bb0a1d336d4a17bed65f1a513c9b95a0caeaae2f3ba876ee33340b3c038",
+        "text": "From b16b5ab28b0df04577a6fd357ed59fde8b21dc47 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 00:15:05 +0000\nSubject: [PATCH] Add centos-pypa-rust-riscv64 image and build workflow\n\nAdd centos-pypa-rust-riscv64/Dockerfile based on\nquay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified\nriscv64gc-unknown-linux-gnu rustup-init, matching\ncentos-pypa-rust-aarch64 and centos-pypa-rust-x86_64.\n\nAdd .github/workflows/build-centos-pypa-rust-riscv64.yml invoking\nChia-Network/actions/.github/workflows/docker-build.yaml@main on the\nnative ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .../build-centos-pypa-rust-riscv64.yml        | 33 +++++++++++++++++++\n centos-pypa-rust-riscv64/Dockerfile           | 26 +++++++++++++++\n 2 files changed, 59 insertions(+)\n create mode 100644 .github/workflows/build-centos-pypa-rust-riscv64.yml\n create mode 100644 centos-pypa-rust-riscv64/Dockerfile\n\ndiff --git a/.github/workflows/build-centos-pypa-rust-riscv64.yml b/.github/workflows/build-centos-pypa-rust-riscv64.yml\nnew file mode 100644\nindex 0000000..64e5481\n--- /dev/null\n+++ b/.github/workflows/build-centos-pypa-rust-riscv64.yml\n@@ -0,0 +1,33 @@\n+name: Build Centos Pypa riscv64 Rust Image\n+\n+on:\n+  push:\n+    branches:\n+      - main\n+    paths:\n+      - 'centos-pypa-rust-riscv64/*'\n+      - '.github/workflows/build-centos-pypa-rust-riscv64.yml'\n+  pull_request:\n+    paths:\n+      - 'centos-pypa-rust-riscv64/*'\n+      - '.github/workflows/build-centos-pypa-rust-riscv64.yml'\n+  workflow_dispatch:\n+  schedule:\n+    - cron: '30 12 * * 5'\n+\n+concurrency:\n+  # SHA is added to the end if on `main` to let all main workflows run\n+  group: ${{ github.ref }}-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || '' }}\n+  cancel-in-progress: true\n+\n+jobs:\n+  package:\n+    uses: Chia-Network/actions/.github/workflows/docker-build.yaml@main\n+    with:\n+      runs-on: 'ubuntu-24.04-riscv'\n+      docker-platforms: linux/riscv64\n+      docker-context: ./centos-pypa-rust-riscv64\n+      dockerfile: ./centos-pypa-rust-riscv64/Dockerfile\n+      image_subpath: centos-pypa-rust-riscv64\n+      alternate-latest-mode: true\n+      push: ${{ github.event_name != 'pull_request' }}\ndiff --git a/centos-pypa-rust-riscv64/Dockerfile b/centos-pypa-rust-riscv64/Dockerfile\nnew file mode 100644\nindex 0000000..65f58ce\n--- /dev/null\n+++ b/centos-pypa-rust-riscv64/Dockerfile\n@@ -0,0 +1,26 @@\n+FROM quay.io/pypa/manylinux_2_39_riscv64\n+\n+WORKDIR /usr/src/app\n+\n+# Download rustup and checksum\n+RUN curl https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init.sha256 | awk '{print $1 \" rustup-init\"}' > checksum.txt && \\\n+    curl -O https://static.rust-lang.org/rustup/dist/riscv64gc-unknown-linux-gnu/rustup-init\n+\n+# Check sha256sum -- fails if rustup-init binary doesn't match sha256 checksum\n+RUN cat checksum.txt && \\\n+    sha256sum -c checksum.txt\n+\n+# Install rust with rustup-init\n+RUN chmod +x rustup-init && \\\n+    ./rustup-init -y && \\\n+    rm rustup-init checksum.txt\n+\n+# Set environment variables\n+ENV PATH=\"/root/.cargo/bin:${PATH}\"\n+ENV RUST_BACKTRACE=1\n+\n+# Verify installation\n+RUN rustc --version && cargo --version\n+\n+# Start command\n+CMD [\"cargo\", \"run\"]\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha, cherry-picked 1598328a9c35027f266d32b5b1662eb3d9e582cd, wrapped commit body lines to <= 72 chars while keeping the imperative 53-char title and exact RISC-V GitHub Runners [1] reference line, and wrote an upstream PR title and description matching recent Chia-Network/build-images PRs (#111, #113, #115, #118).",
+          "evidence": "Tree hash matches expected_head identically (9efd761be8282007475dedc6496ef79f1a033cd4); git diff 1598328a9c35027f266d32b5b1662eb3d9e582cd rewrite is empty; series.mbox sha256 e3ae9bb0a1d336d4a17bed65f1a513c9b95a0caeaae2f3ba876ee33340b3c038; text_digest 71bea444286b72656fd111dc3d115c7306398c2b738ba99d87e2ecd13195884d; 3/3 independent reviewers returned OK.",
+          "lesson": "Keeping the single approved commit intact with wrapped body lines satisfies all commit_rules and preserves exact tree equivalence.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick with 72-column body wrap and concise upstream PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the approved non-debug series on base_sha (738fe5be1c4e2a14bbe65c56a0220f713138cc22) on branch rewrite and draft upstream PR title and description",
+          "why": "Prepare the approved riscv64-dev series at 1598328a9c35027f266d32b5b1662eb3d9e582cd for upstream PR submission to Chia-Network/build-images following its commit conventions and reviewer expectations."
+        }
+      ],
+      "contribution_id": "chia-network--build-images/637",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "1038a621a6ae641dacfe5841592d4a6dff2a8d1faeb0245e6634f3b9910d152b",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e3ae9bb0a1d336d4a17bed65f1a513c9b95a0caeaae2f3ba876ee33340b3c038"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (commit conventions/attribution, PR title/body/expectations, tree equivalence/scope/workflow safety) on series sha256 e3ae9bb0a1d336d4a17bed65f1a513c9b95a0caeaae2f3ba876ee33340b3c038 and text sha256 71bea444286b72656fd111dc3d115c7306398c2b738ba99d87e2ecd13195884d; all 3 returned OK with zero findings.",
+        "text_digest": "71bea444286b72656fd111dc3d115c7306398c2b738ba99d87e2ecd13195884d"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for Chia-Network/build-images: cherry-picked the single approved non-debug commit onto base_sha on branch rewrite with wrapped commit body preserving Rule 8 attribution, drafted upstream PR title and description, and verified clean across 3 independent reviewers.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD and expected_head",
+          "evidence": "git rev-parse rewrite^{tree} == 1598328a9c35027f266d32b5b1662eb3d9e582cd^{tree} == 9efd761be8282007475dedc6496ef79f1a033cd4; empty git diff.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, CONTRIBUTING docs, and recent PR conventions check",
+          "evidence": "Checked ./fork root/.github/ and recent merged PRs (#77, #95, #111, #113, #115, #118) via github-authenticated; confirmed no PR template or CONTRIBUTING doc.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer submission rewrite review loop (Round 1)",
+          "evidence": "3 parallel read-only reviewers (commit conventions/attribution, PR text/expectations, tree equivalence/scope/safety) all returned OK with zero findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "chia-network--build-images/637@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:15:23.743155+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "51057733063"
+    }
+  },
+  "digests": {
+    "report": "1a33d29998cde086699025db3b1dcfe6ed0c420529c63914a1889052293a00fb"
+  },
+  "evidence_id": "report-chia-network--build-images--637-r2-51057733063",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for Chia-Network/build-images: cherry-picked the single approved non-debug commit onto base_sha on branch rewrite with wrapped commit body preserving Rule 8 attribution, drafted upstream PR title and description, and verified clean across 3 independent reviewers."
+}

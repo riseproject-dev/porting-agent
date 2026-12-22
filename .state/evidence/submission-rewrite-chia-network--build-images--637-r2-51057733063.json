@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T12:39:14.723418+00:00",
+  "contribution_id": "chia-network--build-images/637",
+  "data": {
+    "approved_head": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+    "artifact": {
+      "artifact_id": 17547281760,
+      "expires_at": "2027-01-21T12:40:56Z",
+      "run_id": "51057733063"
+    },
+    "base_sha": "738fe5be1c4e2a14bbe65c56a0220f713138cc22",
+    "body": "## Summary\n\nAdd a `centos-pypa-rust-riscv64` Docker build image and GitHub Actions workflow to publish `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64`, mirroring `centos-pypa-rust-aarch64` and `centos-pypa-rust-x86_64` for downstream Rust/Python wheel builds (such as `Chia-Network/chia_rs`).\n\n### Changes\n\n- **`centos-pypa-rust-riscv64/Dockerfile`**: Based on `quay.io/pypa/manylinux_2_39_riscv64`, downloads and verifies `riscv64gc-unknown-linux-gnu/rustup-init` via `sha256sum -c checksum.txt`, installs Rust with `rustup-init -y`, sets `PATH` and `RUST_BACKTRACE=1`, and verifies `rustc --version && cargo --version`.\n- **`.github/workflows/build-centos-pypa-rust-riscv64.yml`**: Calls `Chia-Network/actions/.github/workflows/docker-build.yaml@main` on the native `ubuntu-24.04-riscv` runner (provided by [RISC-V GitHub Runners](https://ci.riseproject.dev/)) with `docker-platforms: linux/riscv64`, `alternate-latest-mode: true`, `push: ${{ github.event_name != 'pull_request' }}`, path-filtered `push`/`pull_request` triggers, `workflow_dispatch`, weekly Friday cron schedule, and `concurrency` matching `build-centos-pypa-rust-aarch64.yml`.\n\n`.github/dependabot.yml` is intentionally left unmodified since it is managed by `repo-content-updater`.\n\n## Validation\n\n- Built `centos-pypa-rust-riscv64/Dockerfile` for `linux/riscv64`, confirming `rustup-init` SHA-256 verification and `rustc`/`cargo` installation.\n- Verified the built image on `linux/riscv64` (`uname -m == riscv64`, `RUST_BACKTRACE=1`, `rustc`, `cargo`, `yum`, and CPython 3.11-3.14).\n- Ran `.github/workflows/build-centos-pypa-rust-riscv64.yml` on `pull_request` (`push: false`) on `ubuntu-24.04-riscv` and confirmed it passed.\n",
+    "candidate_tree": "9efd761be8282007475dedc6496ef79f1a033cd4",
+    "clean_tree": "9efd761be8282007475dedc6496ef79f1a033cd4",
+    "commits": [
+      {
+        "message": "Add centos-pypa-rust-riscv64 image and build workflow\n\nAdd centos-pypa-rust-riscv64/Dockerfile based on\nquay.io/pypa/manylinux_2_39_riscv64 with SHA-256 verified\nriscv64gc-unknown-linux-gnu rustup-init, matching\ncentos-pypa-rust-aarch64 and centos-pypa-rust-x86_64.\n\nAdd .github/workflows/build-centos-pypa-rust-riscv64.yml invoking\nChia-Network/actions/.github/workflows/docker-build.yaml@main on the\nnative ubuntu-24.04-riscv runner provided by RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "9efd761be8282007475dedc6496ef79f1a033cd4"
+      }
+    ],
+    "head": "5d2285be430407bcaae062a0a48df948fc07df58",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "e3ae9bb0a1d336d4a17bed65f1a513c9b95a0caeaae2f3ba876ee33340b3c038",
+    "text_digest": "71bea444286b72656fd111dc3d115c7306398c2b738ba99d87e2ecd13195884d",
+    "title": "Add centos-pypa-rust-riscv64 image and build workflow",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "e3ae9bb0a1d336d4a17bed65f1a513c9b95a0caeaae2f3ba876ee33340b3c038"
+  },
+  "evidence_id": "submission-rewrite-chia-network--build-images--637-r2-51057733063",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

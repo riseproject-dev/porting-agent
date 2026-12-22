@@ -1,26 +1,5 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T06:15:23.743155+00:00",
-    "dedupe_key": "chia-network--build-images/637@g0.r2:submission_rewrite",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T12:23:07.842734+00:00",
-    "reason_ids": [
-      "plan-chia-network--build-images--637-r0",
-      "ci-1506312322-50934929051-1"
-    ],
-    "requested_at": "2026-12-22T12:15:23.743155+00:00",
-    "revision": 2,
-    "task": "submission_rewrite",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/build-images\n\n### Packages\n\nBuild image `ghcr.io/chia-network/build-images/centos-pypa-rust-riscv64 ` for use in Chia-Network/chia_rs  #32 \n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n",
-      "description_digest": "b28bccadf4bd5a2563769b84798ce689e1e3ae7fca752f232cc73ed4a979e0cc",
-      "id": 7168949113,
-      "number": 637,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/637"
-    }
-  },
+  "active_task": null,
   "activity": "preparing",
   "admission_class": "configuration_integration",
   "admission_override": null,
@@ -102,7 +81,8 @@
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17492561585,
-    17494739331
+    17494739331,
+    17547281760
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -117,7 +97,7 @@
     "centos-pypa-rust-riscv64/Dockerfile",
     ".github/workflows/build-centos-pypa-rust-riscv64.yml"
   ],
-  "submission_rewrite_id": null,
+  "submission_rewrite_id": "submission-rewrite-chia-network--build-images--637-r2-51057733063",
   "target_contract_id": null,
   "terminal_reason": null,
   "tracking_issue": {
@@ -128,7 +108,7 @@
     "number": 637,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/637"
   },
-  "updated_at": "2026-12-22T12:23:07.842734+00:00",
+  "updated_at": "2026-12-22T12:39:14.723418+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "738fe5be1c4e2a14bbe65c56a0220f713138cc22",
