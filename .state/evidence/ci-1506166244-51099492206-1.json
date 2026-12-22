@@ -39,16 +39,6 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157790538241,
-        "name": "build-and-test-client-scala-2_13",
-        "runner_labels": [
-          "ubuntu-24.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
         "job_id": 157790538274,
         "name": "build (windows-latest, 3.10, x86_64)",
         "runner_labels": [
@@ -61,36 +51,6 @@
         "executed": true,
         "job_id": 157790538527,
         "name": "build (ubuntu-24.04, 3.10, x86_64)",
-        "runner_labels": [
-          "ubuntu-24.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 157790538599,
-        "name": "python (3.10)",
-        "runner_labels": [
-          "ubuntu-24.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157790538738,
-        "name": "build-and-test-client-scala-2_12",
-        "runner_labels": [
-          "ubuntu-24.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157790539229,
-        "name": "python (3.11)",
         "runner_labels": [
           "ubuntu-24.04"
         ],
@@ -118,6 +78,46 @@
           "ubuntu-latest"
         ],
         "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872414019,
+        "name": "python (3.10)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872416776,
+        "name": "build-and-test-client-scala-2_13",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872419032,
+        "name": "python (3.11)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872497497,
+        "name": "build-and-test-client-scala-2_12",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
       }
     ],
     "repository": "riseproject-upstreaming/delta-io--delta-sharing",
@@ -129,16 +129,13 @@
     "workflow_path": ".github/workflows/reviewer-bot.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-22T16:59:08.366436+00:00",
+  "collected_at": "2026-12-22T17:50:50.897570+00:00",
   "contribution_id": "delta-io--delta-sharing/158",
   "debug_present": false,
   "evidence_id": "ci-1506166244-51099492206-1",
   "kind": "ci",
-  "limitations": [
-    "see problems",
-    "job 'python (3.10)' failed (failure)"
-  ],
+  "limitations": [],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
-  "summary": ".github/workflows/reviewer-bot.yml run 51099492206 attempt 1: failed"
+  "summary": ".github/workflows/reviewer-bot.yml run 51099492206 attempt 1: passed"
 }

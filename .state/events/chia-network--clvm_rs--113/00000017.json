@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T17:50:50.897570+00:00",
+  "cause": {
+    "id": "51125866380",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--clvm_rs/113",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we handle the failing `dependency-review` job (`.github/workflows/dependency-review.yml`) on `riseproject-upstreaming/Chia-Network--clvm_rs#1`, which fails with HTTP 403 `Forbidden` on the fork while passing upstream?\n\nOn commit `681c37992413cf49399a578e81edfb971122cc86`, all 17 other executed CI jobs passed, including `RISCV64 Python Wheels on RISCV64 Ubuntu` on `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/Chia-Network--clvm_rs/actions/runs/51095881323), `Prettier`, and `Check commit signing`.\n\nTwo failure classes remain:\n- macOS `no_runner` cancellations (Rule 3 handles directly): `Build wheel on Mac M1` (https://github.com/riseproject-upstreaming/Chia-Network--clvm_rs/actions/runs/51095881049) and three `macos-15-intel` jobs in `build-test.yml` (https://github.com/riseproject-upstreaming/Chia-Network--clvm_rs/actions/runs/51095881219); `benchmark.yml` also uses `macos-15-intel`.\n- `dependency-review` 403 `Forbidden`: `actions/dependency-review-action@v5` (https://github.com/riseproject-upstreaming/Chia-Network--clvm_rs/actions/runs/51095881287) fails because GitHub Dependency Graph is not enabled on the fork. Upstream runs `.github/workflows/dependency-review.yml` on PRs and passes (https://github.com/Chia-Network/clvm_rs/actions/runs/50318548763), so Rules 3 and 5 forbid disabling it without human direction.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `.github/workflows/dependency-review.yml`, alongside the Rule 3 `{debug}` commit removing `macos-*` runners from `build-m1-wheel.yml`, `build-test.yml`, and `benchmark.yml`.\n2. Enable GitHub Dependency Graph on `riseproject-upstreaming/Chia-Network--clvm_rs` (or org-wide) so `dependency-review` passes unmodified, and let the worker add only the Rule 3 `{debug}` commit for `macos-*`.\n\nRecommendation: Option 1 if `riseproject-upstreaming` stays configuration-free, or Option 2 if Dependency Graph can be enabled on the fork.",
+    "question_evidence_id": "question-chia-network--clvm_rs--113-r5-51125866380",
+    "reason": "QUESTION FOR A HUMAN: How should we handle the failing `dependency-review` job (`.github/workflows/dependency-review.yml`) on `riseproject-upstreaming/Chia-Network--clvm_rs#1`, which fails with HTTP 403 `Forbidden` on the fork while passing upstream?\n\nOn commit `681c37992413cf49399a578e81edfb971122cc86`, all 17 other executed CI jobs passed, including `RISCV64 Python Wheels on RISCV64 Ubuntu` on `ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/Chia-Network--clvm_rs/actions/runs/5",
+    "report_evidence_id": "report-chia-network--clvm_rs--113-r5-51125866380",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51127392324
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

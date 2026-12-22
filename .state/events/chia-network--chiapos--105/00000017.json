@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T17:50:50.897570+00:00",
+  "cause": {
+    "id": "ci-1506036920-51067801695-1",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--chiapos/105",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "1fbfc2467fa19e63fffa67fb0e8ce8e510e1ff15",
+    "revision": 4,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51127392324
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
