@@ -2,6 +2,8 @@
 
 One bullet per commit, oldest first: what changed and how.
 
+- Condenses the state-machine index, engine, and known-gaps pages into operational references, retaining their linked anchors and generated index workflow.
+
 - Development CI no longer requires an uploaded riscv64 wheel artifact; green required jobs on the exact head are enough, as the CI policy says.
 - A new fork head during handoff is observed again instead of keeping the old waiting state, because a new head clears old readiness.
 - A worker's valid no-change answer is accepted instead of being counted as a validation failure, and a Result of Work that was withdrawn or already answered is recorded as late instead of folded.

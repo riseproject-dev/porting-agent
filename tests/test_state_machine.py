@@ -1366,40 +1366,20 @@ class TestDiagrams(unittest.TestCase):
         for flag in lc.FLAGS.values():
             self.assertLessEqual({*flag.set_by, *flag.cleared_by}, drawn_verbs)
 
-    def test_rule_rows_do_not_flood_the_diagrams(self):
+    def test_operational_index_uses_the_table_instead_of_repeating_diagrams(self):
         index = gen.render_index()
-        self.assertEqual(index.count("|record_late_effect|"), 2)
-        self.assertLess(index.count("|park_contribution<br/>"), 8)
-        self.assertIn('any["every state"]', index)
+        self.assertNotIn("```mermaid", index)
+        self.assertIn("## Operating path", index)
+        self.assertIn("## Operator rules", index)
+        self.assertIn("## Command impact summary", index)
 
-    def test_overview_diagram_structure_matches_the_table(self):
+    def test_operational_index_links_to_the_authoritative_references(self):
         index = gen.render_index()
-        block = index.split("```mermaid\n", 1)[1].split("\n```", 1)[0]
-        phases, node_state, edges = [], {}, []
-        current = None
-        for line in block.splitlines():
-            line = line.strip()
-            if m := re.fullmatch(r'subgraph (\w+)\["(\w+)"\]', line):
-                self.assertEqual(m[1], m[2])
-                current = m[1]
-                phases.append(current)
-            elif line == "end":
-                current = None
-            elif m := re.fullmatch(r'(\w+)\["([\w.]+)"\]', line):
-                self.assertEqual(lc.state_phase(m[2]), current, m[2])
-                self.assertEqual(m[1], gen.node_id(m[2]))
-                node_state[m[1]] = m[2]
-            elif m := re.fullmatch(r"(\w+) -->\|([^|]+)\| (\w+)", line):
-                edges.append((m[1], m[2].split("<br/>")[0], m[3]))
-        self.assertEqual(set(phases), {lc.state_phase(s) for s in lc.LIFECYCLE})
-        self.assertEqual(len(phases), len(set(phases)))
-        for source, verb, target in edges:
-            if source.startswith("start_"):
-                self.assertEqual((verb, node_state[target]), (lc.INITIAL_VERB, lc.INITIAL_STATE))
-                continue
-            state = node_state[source]
-            self.assertEqual(lc.find_edge(state, verb).target, node_state[target], (state, verb))
-        self.assertGreater(len(edges), 40)
+        for link in (gen.TABLE_LINK, gen.DECISIONS_LINK,
+                     "[Transition Engine]({{ '/state-machine/engine/' | relative_url }})",
+                     "[Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }})"):
+            self.assertIn(link, index)
+        self.assertIn(f"`{lc.INITIAL_STATE}`", index)
 
     def test_decisions_are_settled_and_open_items_are_listed(self):
         self.assertEqual(len(DECISIONS), 24)
