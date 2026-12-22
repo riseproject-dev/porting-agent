@@ -463,3 +463,4 @@ One bullet per commit, oldest first: what changed and how.
 - Shortens the documentation home page while retaining its navigation, behavior, and link targets.
 - Clarifies generated command guidance so revision checks, refreshes, and abandonment match the lifecycle table.
 - Restores the generated state-machine diagrams while retaining concise table and decision references.
+- Removes the generated state-machine Decisions page and its site links; lifecycle validation retains its decision data without publishing it.

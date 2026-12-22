@@ -29,7 +29,7 @@ An `upstreaming-request` starts a contribution. The controller commits lifecycle
 
 ## Pages
 
-[Status]({{base}}/status/) has each contribution's lifecycle state and event log. [Pipeline]({{base}}/pipeline/) covers the contribution path. [Operations]({{base}}/operations/) covers setup, workflows, reproduction, recovery, retries, and the website. [Security Model]({{base}}/security/) covers authority, credentials, isolation, state publication, and untrusted input. [State Machine]({{base}}/state-machine/) is generated from `pipeline/lifecycle.py`: [Lifecycle Table]({{base}}/state-machine/table/), [decisions]({{base}}/state-machine/decisions/), [Transition Engine]({{base}}/state-machine/engine/), and [Known Gaps]({{base}}/state-machine/known-gaps/).
+[Status]({{base}}/status/) has each contribution's lifecycle state and event log. [Pipeline]({{base}}/pipeline/) covers the contribution path. [Operations]({{base}}/operations/) covers setup, workflows, reproduction, recovery, retries, and the website. [Security Model]({{base}}/security/) covers authority, credentials, isolation, state publication, and untrusted input. [State Machine]({{base}}/state-machine/) is generated from `pipeline/lifecycle.py`: [Lifecycle Table]({{base}}/state-machine/table/), [Transition Engine]({{base}}/state-machine/engine/), and [Known Gaps]({{base}}/state-machine/known-gaps/).
 
 ## Contributing to these pages
 

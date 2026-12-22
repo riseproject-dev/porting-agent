@@ -14,12 +14,6 @@ import yaml
 from pipeline import lifecycle as lc
 from pipeline import tick as tick_module
 from scripts import generate_state_machine_doc as gen
-from scripts.state_machine_decisions import (
-    DECISIONS,
-    FURTHER_CHANGES,
-    OPEN_ITEMS,
-    SETTLED_OPEN_ITEMS,
-)
 from tests import helpers
 
 ROOT = Path(__file__).parents[1]
@@ -1375,51 +1369,9 @@ class TestDiagrams(unittest.TestCase):
 
     def test_operational_index_links_to_the_authoritative_references(self):
         index = gen.render_index()
-        for link in (gen.TABLE_LINK, gen.DECISIONS_LINK):
-            self.assertIn(link, index)
+        self.assertIn(gen.TABLE_LINK, index)
         self.assertIn(f"`{lc.INITIAL_STATE}`", index)
 
-    def test_decisions_are_settled_and_open_items_are_listed(self):
-        self.assertEqual(len(DECISIONS), 24)
-        for d in (*DECISIONS, *FURTHER_CHANGES):
-            self.assertTrue(d.text and not d.options and not d.candidates, d.title)
-            self.assertTrue(d.highlighted, d.title)
-        self.assertEqual(len(SETTLED_OPEN_ITEMS), 52)
-        self.assertEqual(OPEN_ITEMS, ())
-        for d in SETTLED_OPEN_ITEMS:
-            self.assertTrue(d.text and d.highlighted and not d.options and not d.candidates, d.title)
-        for d in OPEN_ITEMS:
-            self.assertGreaterEqual(len(d.options), 2, d.title)
-        page = gen.render_decisions()
-        self.assertIn("Current lifecycle behavior is authoritative only in `pipeline/lifecycle.py`.", page)
-        for number, d in enumerate(DECISIONS, 1):
-            self.assertIn(f"- {number}. {d.title}", page)
-        for number, d in enumerate(SETTLED_OPEN_ITEMS, 1):
-            self.assertIn(f"- O{number}. {d.title}", page)
-        for number, d in enumerate(OPEN_ITEMS, len(SETTLED_OPEN_ITEMS) + 1):
-            self.assertIn(f"- O{number}. {d.title}", page)
-        open_section = page.split("## Open items", 1)[1].split("## Settled decision index", 1)[0]
-        self.assertEqual("No item is open." in open_section, not OPEN_ITEMS)
-        with mock.patch.object(gen, "OPEN_ITEMS", ()):
-            self.assertIn("No item is open.", gen.render_decisions())
-
-    def test_decision_slices_use_table_entries(self):
-        for d in (*DECISIONS, *FURTHER_CHANGES, *SETTLED_OPEN_ITEMS, *OPEN_ITEMS):
-            states = {n.partition("+")[0] for n in d.nodes}
-            self.assertLessEqual(len(states), 6, d.title)
-            for source, verb in d.edges:
-                self.assertIn(source, d.nodes, d.title)
-                _t, target = lc.resolve_node(source, verb)
-                self.assertIn(target, d.nodes, (d.title, source, verb))
-            for edge in d.highlighted:
-                self.assertIn(edge, d.edges, d.title)
-            for c in d.candidates:
-                self.assertIn(c.source, d.nodes, d.title)
-                self.assertIn(c.target, d.nodes, d.title)
-                self.assertIn(c.option, {letter for letter, _ in d.options}, d.title)
-            proposed = {s for s in states if s not in lc.LIFECYCLE}
-            used = {c.target for c in d.candidates} | {c.source for c in d.candidates}
-            self.assertLessEqual(proposed, {n.partition("+")[0] for n in used}, d.title)
 
 
 class TestGeneratedDocs(unittest.TestCase):
