@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T01:48:50.291692+00:00",
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "data": {
+    "artifact": {
+      "artifact_id": 17500581942,
+      "run_id": "50945532096"
+    },
+    "changed_files": [
+      ".github/workflows/actions.yml"
+    ],
+    "head_after": "aa57cac3ae0966045afbbc2ffd288d14bf12e4e7",
+    "head_before": "967b7761dd2ccf86b1d011430d31da27c23f91f8",
+    "patch": {
+      "base": "967b7761dd2ccf86b1d011430d31da27c23f91f8",
+      "head": "aa57cac3ae0966045afbbc2ffd288d14bf12e4e7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/clickhouse-cityhash"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false to jobs.wheels-macos in .github/workflows/actions.yml as a single appended {debug} commit (aa57cac3ae0966045afbbc2ffd288d14bf12e4e7), leaving all Linux (including riscv64), Windows, sdist, and tag-gated publish-pypi jobs unchanged.",
+          "evidence": "Run 50920991003 confirmed all 7 non-macOS build jobs passed and only Wheels for OS X (job 157189406677) was cancelled (no_runner); YAML validated; Docker linux/riscv64 wheel build + 9/9 unittest passed (exit 0, log sha256 4482a3f043f4241e8d3db85efbbec1e8937a1095b565a472c7e8d13942af795a); 3/3 reviewers OK/OK with notes.",
+          "lesson": "For a non-matrix macos-latest job cancelled with no_runner on the fork, a 1-line if: false in a {debug} commit unblocks green fork CI cleanly and strips away before upstream submission.",
+          "outcome": "adopted",
+          "title": "Disable wheels-macos on fork via {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add if: false to jobs.wheels-macos in .github/workflows/actions.yml in a fork-only {debug} commit appended to 967b7761dd2ccf86b1d011430d31da27c23f91f8",
+          "why": "Handle the no_runner cancellation of Wheels for OS X (macos-latest) in fork CI run 50920991003 per Rule 3 without modifying the upstream-bound riscv64 commit or any other job."
+        }
+      ],
+      "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "a50436e78f42ed3b86956e284f1cd2e08a104b32de2c7756f39a0848ceca220f",
+      "open_items": [
+        "Fork GitHub Actions CI must confirm the updated workflow completes green with wheels-macos skipped and all 7 Linux/Windows/sdist jobs passing."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "The full GitHub Actions run URL in the {debug} commit body is 87 characters, exceeding commit_rules.body_line_max_length (72).",
+            "resolution": "Deferred: wrapping a URL breaks the link, commit_rules apply to non-debug commits, and this {debug} commit is dropped before upstream submission.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Bare run URL line in {debug} commit body exceeds 72 characters"
+          }
+        ],
+        "round_digests": [
+          "2c532532589a7dd30d5aaf478867335178b9fa6f38a52bc7cc697c156ab28414"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series 2c532532589a7dd30d5aaf478867335178b9fa6f38a52bc7cc697c156ab28414 across 3 fresh read-only reviewers (correctness/regressions: OK; tests/validation: OK; simplicity/scope/security/conventions: OK with notes). No P0 or P1 findings; 1 P2 note deferred regarding the 87-char run URL in the fork-only {debug} commit body."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (aa57cac3ae0966045afbbc2ffd288d14bf12e4e7) adding if: false to jobs.wheels-macos in .github/workflows/actions.yml after Wheels for OS X (macos-latest) was cancelled with no_runner in run 50920991003 while all 7 Linux (including riscv64), Windows, and sdist jobs succeeded. Verified linux/riscv64 wheel build and 9/9 tests in Docker and passed a 1-round 3-reviewer review loop with 0 P0/P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 Docker PEP 517 wheel build and unittest suite (tests/test_cityhash.py)",
+          "evidence": "exit 0; built clickhouse_cityhash-1.0.2.6-cp312-cp312-linux_riscv64.whl (183421 bytes) and passed 9/9 tests in 0.012s; log sha256 4482a3f043f4241e8d3db85efbbec1e8937a1095b565a472c7e8d13942af795a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/actions.yml",
+          "evidence": "python3 yaml.safe_load confirmed jobs.wheels-macos.if is False and wheels-linux-non-x86 matrix is ['aarch64', 'ppc64le', 's390x', 'riscv64']",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run after push",
+          "evidence": "Runs on fork PR after push; gh act was not invoked locally",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "xzkostyan--clickhouse-cityhash/111@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T01:18:02.924293+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50945532096"
+    }
+  },
+  "digests": {
+    "report": "c76afca0c90151c5f1d0860569c1ec09347e77e33d5c6d29c50501450cea07be"
+  },
+  "evidence_id": "report-xzkostyan--clickhouse-cityhash--111-r2-50945532096",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (aa57cac3ae0966045afbbc2ffd288d14bf12e4e7) adding if: false to jobs.wheels-macos in .github/workflows/actions.yml after Wheels for OS X (macos-latest) was cancelled with no_runner in run 50920991003 while all 7 Linux (including riscv64), Windows, and sdist jobs succeeded. Verified linux/riscv64 wheel build and 9/9 tests in Docker and passed a 1-round 3-reviewer review loop with 0 P0/P1 findings."
+}

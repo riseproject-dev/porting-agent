@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T01:48:50.291692+00:00",
+  "cause": {
+    "id": "50945532096",
+    "type": "result"
+  },
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "details": {
+    "branch_head": "aa57cac3ae0966045afbbc2ffd288d14bf12e4e7",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "aa57cac3ae0966045afbbc2ffd288d14bf12e4e7",
+    "previous_head": "967b7761dd2ccf86b1d011430d31da27c23f91f8",
+    "report_evidence_id": "report-xzkostyan--clickhouse-cityhash--111-r2-50945532096",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50947825509
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

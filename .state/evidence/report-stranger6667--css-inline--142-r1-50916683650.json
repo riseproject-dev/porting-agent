@@ -1,0 +1,160 @@
+{
+  "collected_at": "2026-12-22T01:48:50.291692+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "artifact": {
+      "artifact_id": 17499832541,
+      "run_id": "50916683650"
+    },
+    "changed_files": [
+      ".github/workflows/python-release.yml",
+      "crates/css-inline-python/CHANGELOG.md",
+      "crates/css-inline-python/README.md"
+    ],
+    "head_after": "c2e16ce59b12f50052e4e2c042da81058d649161",
+    "head_before": "52e1735ffdac6ef4613c42b7f4999b10c198e333",
+    "patch": {
+      "base": "52e1735ffdac6ef4613c42b7f4999b10c198e333",
+      "head": "c2e16ce59b12f50052e4e2c042da81058d649161",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/css-inline"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran `maturin build` directly inside `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`.",
+          "evidence": "Timed out after 900s (--release) and 2400s (dev) because emulating `rustc`/LLVM for 394 crates under `qemu-riscv64` is 30-50x slower than native x86_64 cross-compilation.",
+          "lesson": "Cross-compile riscv64 Rust wheels in `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (matching upstream `linux-cross` CI) and run install + full `pytest` inside `ubuntu-24.04-riscv`.",
+          "outcome": "abandoned",
+          "title": "Native Rust compilation inside QEMU `ubuntu-24.04-riscv`"
+        },
+        {
+          "description": "Built `css_inline-1.0.0-cp311-abi3-manylinux_2_39_riscv64.whl` in `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` (2m53s) and tested it in `ubuntu-24.04-riscv` (278/278 pytest passed in 52.50s). Also discovered Ubuntu 24.04 `pip 24.0` lacks `manylinux_*_riscv64` tag support and added a `riscv64`-only `pip` upgrade in `linux-cross`.",
+          "evidence": "Cross-build log sha256 `2c232c902840ff7b68a9f9e126f5c906c3880474fae2ef56c03a85917ca252c9` (exit 0); riscv64 pytest log sha256 `7297aac368f7a568ae9550a47cf9a66ec819778581f7020ddf24f3ac0ece810d` (exit 0, 278 passed).",
+          "lesson": "Testing wheel installation against Ubuntu 24.04's system `pip 24.0` caught a real CI failure before push.",
+          "outcome": "adopted",
+          "title": "Cross-compile riscv64 wheels with `rust-cross` and test in `ubuntu-24.04-riscv`"
+        },
+        {
+          "description": "Added `pull_request:` to `.github/workflows/python-release.yml` (`release` stays tag-only) and, after Round 1 review flagged `commitsar` failing on `{debug}`, added `if: false` on `jobs.commitsar` in `.github/workflows/build.yml` inside the `{debug}` commit.",
+          "evidence": "Commit `c2e16ce59b12f50052e4e2c042da81058d649161`; `yamllint` passed (exit 0); confirmed resolved by all 3 Round 2 reviewers.",
+          "lesson": "When a repository runs `commitsar` on `pull_request` and requires a `{debug}` commit on the fork branch, skip `commitsar` in the `{debug}` commit so fork PR CI can pass while keeping the upstream commit Conventional-Commits compliant.",
+          "outcome": "adopted",
+          "title": "Fork-only `{debug}` commit enabling `python-release.yml` on `pull_request` and skipping `commitsar`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Cross-build `manylinux_2_39_riscv64` wheel and run the full `pytest tests-py` suite in `ubuntu-24.04-riscv`",
+          "why": "Validate that `css-inline-python` compiles for `riscv64gc-unknown-linux-gnu` via the exact `maturin-action` cross-compilation container and passes all Python tests on `linux/riscv64`."
+        },
+        {
+          "what": "Test Ubuntu 24.04 system `pip3` wheel installation on `riscv64` and `rust-musl-cross` compilation for `riscv64gc-unknown-linux-musl`",
+          "why": "Verify the `uraimo/run-on-arch-action@v3` install check mechanics on `riscv64/ubuntu:24.04` and confirm `ring 0.17.14` + `css-inline-python` compile under `rust-musl-cross:riscv64gc-musl`."
+        },
+        {
+          "what": "Commit minimal upstream-facing patch and separate fork-only `{debug}` CI commit, then run two rounds of independent subagent review",
+          "why": "Satisfy plan scope, `series_requirements`, `commit_rules`, Rule 3 fork PR CI triggering, and review-loop gates before delivery."
+        }
+      ],
+      "contribution_id": "stranger6667--css-inline/142",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Emulated `rustc` compilation of 394 workspace crates exceeded 900s (--release) and 2400s (dev) under `qemu-riscv64`; replaced by `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64` cross-compilation + `ubuntu-24.04-riscv` wheel install and full pytest.",
+          "what": "Direct QEMU Rust compilation inside `ubuntu-24.04-riscv` timed out"
+        },
+        {
+          "evidence": "Log sha256 `b0f01fd1aa897d1df117e2f65f8369233135c1c535b219cfff2d986b6285137b`: Rust/C compilation of `ring v0.17.14` and `css-inline-python` succeeded (`Finished release profile in 1m 01s`); `maturin` only lacked `patchelf` in the ad-hoc command (`messense/maturin-action@v1` handles this in CI).",
+          "what": "Local `rust-musl-cross:riscv64gc-musl` `maturin build` exited 1 at final wheel patching due to missing `patchelf`"
+        }
+      ],
+      "history_digest": "1062dacbc186a82f31a52af43397ab6468d100bdf210e87e774c51bb45796acf",
+      "open_items": [
+        "Verify `python-release.yml` (`linux-cross (riscv64)` and `musllinux-cross (riscv64)`) and `build.yml` (`pre-commit` including `prettier`) pass in GitHub Actions on the fork development PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "`.github/workflows/build.yml` runs `aevea/commitsar@v1.0.3` on every `pull_request` and rejects the required `{debug}` prefix on Commit 2/2.",
+            "resolution": "Amended Commit 2/2 (`c2e16ce59b12f50052e4e2c042da81058d649161`) to add `if: false` with an explanatory comment on `jobs.commitsar` in `.github/workflows/build.yml`; confirmed resolved with no broken dependencies by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "`commitsar` CI job in `.github/workflows/build.yml` will fail on Commit 2/2's `{debug}` subject"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "`linux-cross` and `musllinux-cross` test `pip3 install` only, without executing an import smoke test in CI.",
+            "resolution": "Deferred to keep exact parity with existing `aarch64` and `armv7` rows in `python-release.yml` (Rule 1 minimal change); runtime import and all 278 pytest tests were verified locally in `ubuntu-24.04-riscv`.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Wheel install checks in `python-release.yml` run `pip3 install` without `python3 -c \"import css_inline\"`"
+          }
+        ],
+        "round_digests": [
+          "cacfba44203faf65a39fe430d2b12af5793138d8810b1a758cf632fa13a0dca2",
+          "c9febbd3016765a786f2817eb6ba8c425cf486ae2f60a4a9bd80a28ab2ddee21"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 parallel independent reviewers. Round 1 raised 1 P0 (`commitsar` failing on the fork-only `{debug}` commit prefix) and 1 P2 note (optional import check in `python-release.yml`). A `worker` fix pass amended the `{debug}` commit to skip `commitsar` in `.github/workflows/build.yml` while keeping Commit 1/2 untouched and Conventional-Commits compliant. Round 2 confirmed the P0 fixed with no regressions or security issues (2 OK, 1 OK with deferred P2 note)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 glibc (manylinux_2_39) and musl (musllinux_1_2) Python wheel builds and install checks to `.github/workflows/python-release.yml`, updated `crates/css-inline-python/README.md` and `CHANGELOG.md`, verified the built riscv64 wheel against all 278 pytest tests in `ubuntu-24.04-riscv`, and added a fork-only `{debug}` commit enabling PR CI for `python-release.yml` while skipping `commitsar` on debug commits.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Cross-build `manylinux_2_39_riscv64` wheel in `ghcr.io/rust-cross/manylinux_2_39-cross:riscv64`",
+          "evidence": "exit 0; built `css_inline-1.0.0-cp311-abi3-manylinux_2_39_riscv64.whl` in 2m53s; log sha256 `2c232c902840ff7b68a9f9e126f5c906c3880474fae2ef56c03a85917ca252c9`",
+          "result": "passed"
+        },
+        {
+          "check": "Install wheel and run `pytest tests-py -v` in `ubuntu-24.04-riscv` (`uname -m` = `riscv64`)",
+          "evidence": "exit 0; 278 passed in 52.50s (including Hypothesis `test_random_input`); log sha256 `7297aac368f7a568ae9550a47cf9a66ec819778581f7020ddf24f3ac0ece810d`",
+          "result": "passed"
+        },
+        {
+          "check": "Verify `pip3 install --ignore-installed --upgrade pip --break-system-packages` workaround on `ubuntu-24.04-riscv`",
+          "evidence": "exit 0; `pip 24.0` failed with `No matching distribution found`, upgraded `pip 26.3.1` installed `css_inline-1.0.0-cp311-abi3-manylinux_2_39_riscv64.whl` and imported `css_inline` cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and `yamllint` on `.github/workflows/python-release.yml` and `.github/workflows/build.yml`",
+          "evidence": "exit 0 for both `python3 -c 'import yaml; ...'` and `yamllint`",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier formatting check",
+          "evidence": "`prettier` not installed in sandbox; will run via `uvx prek run --all-files` in fork PR CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "stranger6667--css-inline/142@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916683650"
+    }
+  },
+  "digests": {
+    "report": "b5b18b32a48feb94d160a90af2c9a72e502c138b943b6c013382996f70e67fec"
+  },
+  "evidence_id": "report-stranger6667--css-inline--142-r1-50916683650",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 glibc (manylinux_2_39) and musl (musllinux_1_2) Python wheel builds and install checks to `.github/workflows/python-release.yml`, updated `crates/css-inline-python/README.md` and `CHANGELOG.md`, verified the built riscv64 wheel against all 278 pytest tests in `ubuntu-24.04-riscv`, and added a fork-only `{debug}` commit enabling PR CI for `python-release.yml` while skipping `commitsar` on debug commits."
+}
