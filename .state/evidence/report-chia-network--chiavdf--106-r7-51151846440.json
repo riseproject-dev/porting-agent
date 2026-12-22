@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "chia-network--chiavdf/106",
+  "data": {
+    "artifact": {
+      "artifact_id": 17595055883,
+      "run_id": "51151846440"
+    },
+    "changed_files": [
+      "pyproject.toml"
+    ],
+    "head_after": "0ec6cfdcabababf92b288300d5cdb40d8049922f",
+    "head_before": "0ef4ce0bfa44cad0347f01b3877479f48b416e22",
+    "patch": {
+      "base": "0ef4ce0bfa44cad0347f01b3877479f48b416e22",
+      "head": "0ec6cfdcabababf92b288300d5cdb40d8049922f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--chiavdf"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Split the riscv64 conditional in pyproject.toml before-all into two short POSIX sh blocks (package install via yum before curl, and archive extraction via bsdtar vs tar --lzip after sha256sum), squashed into commit e2f24722 on base_sha, and cherry-picked the three {debug} commits on top.",
+          "evidence": "Head 94ebaa5295aa8238591ab8cd3191fd030c0ad93b; git diff against expected_head 0ef4ce0b touches only pyproject.toml; riscv64 reproduction image TOML/sh -n, pip wheel, and 699 pytest tests exited 0 (log sha256 369c5f0929073318949329500154ff8a37cfeb03db843d326c057df754bd78e6); 3 reviewers returned OK.",
+          "lesson": "Rewriting from base_sha keeps non-debug history squashed into one clean commit and keeps all {debug} commits strictly at the tip of the development branch.",
+          "outcome": "adopted",
+          "title": "Reorder before-all and squash into the single non-debug commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reordered [tool.cibuildwheel.linux] before-all in pyproject.toml so yum runs first, then curl + sha256sum + extraction (bsdtar on riscv64, tar --lzip otherwise), then patch, configure, and make.",
+          "why": "Owner review comment 5022518126 requested preserving upstream's yum -> curl -> configure -> make order."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha (5f8dc622) so commit e2f24722 squashes 0ef4ce0b into 0ec98a20 with an updated commit message, followed by the three owner-approved {debug} commits (df57d58b, b84cbe4e, 94ebaa52).",
+          "why": "Owner review comment 5022518126 requested squashing 0ef4ce0b into 0ec98a20, which also places all {debug} commits strictly after all non-debug commits."
+        }
+      ],
+      "contribution_id": "chia-network--chiavdf/106",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "Timed out after 600s/900s because test_n_weso_verifier.py executes 32M VDF iterations at module import time (64M total with pytest) under QEMU; excluded in local QEMU run and covered natively on ubuntu-24.04-riscv in fork CI.",
+          "what": "Running pytest on test_n_weso_verifier.py and test_verifier.py under QEMU riscv64 emulation"
+        }
+      ],
+      "history_digest": "babf58b6ab613e66b2f33c96416f5f65831b976c98401a455d76a39a622ff80a",
+      "open_items": [
+        "Confirm fork GitHub Actions .github/workflows/build.yml executes the reordered before-all and full pytest suite cleanly on ubuntu-24.04-riscv and all non-riscv64 runners."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ae21d4cfa57413af3c3e565f82ecc0a7678743afd365021e197a282745776951"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/validation/workflow safety, simplicity/scope/conventions/feedback): 0 P0, 0 P1, 0 P2; all 3 verdicts OK."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review comment 5022518126 by reordering [tool.cibuildwheel.linux] before-all in pyproject.toml to run yum, then curl/sha256sum/extraction, then configure and make, and by rewriting the branch from base_sha to squash 0ef4ce0b into 0ec98a20 with the three {debug} commits rebased on top. Verified TOML/POSIX shell syntax, riscv64 wheel build, 699 pytest tests in the riscv64 reproduction image, and a clean 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "TOML parse, POSIX sh -n on before-all, riscv64 wheel build, and 699 pytest tests in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (699 passed in 313.47s, log sha256 369c5f0929073318949329500154ff8a37cfeb03db843d326c057df754bd78e6).",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 before-all and soak VDF tests (test_verifier.py, test_n_weso_verifier.py)",
+          "evidence": "Docker-in-Docker is unsupported in this sandbox and 64M-iteration VDF soak tests exceed QEMU wall-time; exercised natively by fork CI build.yml on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiavdf/106@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51151846440"
+    }
+  },
+  "digests": {
+    "report": "db20a707a014d7bfcd8551df3068c3474998d262860ce90dc46cd8d7fb9571ea"
+  },
+  "evidence_id": "report-chia-network--chiavdf--106-r7-51151846440",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review comment 5022518126 by reordering [tool.cibuildwheel.linux] before-all in pyproject.toml to run yum, then curl/sha256sum/extraction, then configure and make, and by rewriting the branch from base_sha to squash 0ef4ce0b into 0ec98a20 with the three {debug} commits rebased on top. Verified TOML/POSIX shell syntax, riscv64 wheel build, 699 pytest tests in the riscv64 reproduction image, and a clean 1-round 3-reviewer review loop."
+}

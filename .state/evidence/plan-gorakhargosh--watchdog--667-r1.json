@@ -1,0 +1,766 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "          for platform in \\\n            'manylinux_2_17_x86_64' 'manylinux_2_17_aarch64' 'manylinux_2_17_i686' 'manylinux_2_17_ppc64le' 'manylinux_2_17_s390x' 'manylinux_2_17_armv7l' 'manylinux_2_17_ppc64' \\\n            'manylinux2014_x86_64' 'manylinux2014_i686' 'manylinux2014_aarch64' 'manylinux2014_armv7l' 'manylinux2014_ppc64' 'manylinux2014_ppc64le' 'manylinux2014_s390x' \\\n            'musllinux_1_1_x86_64' 'musllinux_1_1_aarch64' 'musllinux_1_1_i686' 'musllinux_1_1_ppc64le' 'musllinux_1_1_s390x' 'musllinux_1_1_armv7l' \\\n            'win32' 'win_amd64' 'win_ia64' 'win_arm64'",
+          "origin": "hand_written",
+          "path": ".github/workflows/dist-builder.yml",
+          "proposed_change": "--- a/.github/workflows/dist-builder.yml\n+++ b/.github/workflows/dist-builder.yml\n@@ -51,9 +51,9 @@\n         run: |\n           for platform in \\\n-            'manylinux_2_17_x86_64' 'manylinux_2_17_aarch64' 'manylinux_2_17_i686' 'manylinux_2_17_ppc64le' 'manylinux_2_17_s390x' 'manylinux_2_17_armv7l' 'manylinux_2_17_ppc64' \\\n+            'manylinux_2_17_x86_64' 'manylinux_2_17_aarch64' 'manylinux_2_17_i686' 'manylinux_2_17_ppc64le' 'manylinux_2_17_s390x' 'manylinux_2_17_armv7l' 'manylinux_2_17_ppc64' 'manylinux_2_17_riscv64' \\\n             'manylinux2014_x86_64' 'manylinux2014_i686' 'manylinux2014_aarch64' 'manylinux2014_armv7l' 'manylinux2014_ppc64' 'manylinux2014_ppc64le' 'manylinux2014_s390x' \\\n-            'musllinux_1_1_x86_64' 'musllinux_1_1_aarch64' 'musllinux_1_1_i686' 'musllinux_1_1_ppc64le' 'musllinux_1_1_s390x' 'musllinux_1_1_armv7l' \\\n+            'musllinux_1_1_x86_64' 'musllinux_1_1_aarch64' 'musllinux_1_1_i686' 'musllinux_1_1_ppc64le' 'musllinux_1_1_s390x' 'musllinux_1_1_armv7l' 'musllinux_1_1_riscv64' \\\n             'win32' 'win_amd64' 'win_ia64' 'win_arm64'",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build-and-publish.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/wheel-builder.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "dorny/paths-filter",
+              "sha": "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+              "version": "v4.0.3"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7"
+            },
+            {
+              "name": "vmactions/freebsd-vm",
+              "sha": "ce0e1b31d546d0c27ad43c9ec18f10bca2487915",
+              "version": "v1.6.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build musllinux pure wheels in dist-builder (#1517)",
+          "ci: optimize wheel builds, modularize workflows, and automate tag releases (#1420)",
+          "ci: publish win_arm64 wheels (#1218)",
+          "ci: pass --no-commit to all-contributors add [skip ci] (#1555)",
+          "fix(inotify): keep subdirectory watches when watching \".\" (#1516)"
+        ],
+        "observations": "Upstream squash-merges PRs onto `master` with PR numbers appended in parentheses (`(#1517)`). Titles follow Conventional Commits in imperative mood with lowercase after the colon and no trailing period (e.g., `ci: build musllinux pure wheels in dist-builder`). A single focused commit is standard for wheel-target PRs (`#1517`, `#1218`, `#1126`). No `Signed-off-by:` or CLA trailer is required.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "feat:",
+            "docs:",
+            "test:",
+            "chore(deps):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "40ea0cea337..e927af476ba1 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured across the last 100 non-merge commits (`40ea0cea337..e927af476ba1`): conventional commit prefixes (`ci:`, `fix(inotify):`, `docs:`, `chore(deps):`, `feat:`, `test:`), lowercase first word after prefix (98/100), zero trailing periods (0/100), median title length 68, p90 86, max 111, `Signed-off-by:` in 10/100 (not required).",
+            "url": "https://github.com/gorakhargosh/watchdog/commits/e927af476ba1784a66d2f2b099cd0a13bfa924b0"
+          }
+        ],
+        "title_lengths": {
+          "max": 111,
+          "median": 68,
+          "p90": 86
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/source/hacking.rst",
+            "summary": "Explains how to set up a development virtualenv (`pip install -e '.[watchmedo]'` and `pip install -r requirements-dev.txt`), format/lint with `ruff`, type-check with `mypy`, run tests via `pytest` or `tox`/`uvx tox`, and build docs with `sphinx-build`. No CLA or DCO is required.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/docs/source/hacking.rst"
+          }
+        ],
+        "instructions": [
+          "Install the package in editable mode (`python -m pip install -e '.[watchmedo]'`) and development dependencies (`requirements-dev.txt`).",
+          "Run `ruff format` and `ruff check` on `src`, `tests`, and `docs/source/examples` when Python files are modified.",
+          "Run `mypy` on `src` and `docs/source/examples` when Python files are modified.",
+          "Run `pytest` or `tox` (and verify docs build with `tox -e docs` when `.rst` files such as `changelog.rst` are modified).",
+          "Add a `[ci]` changelog entry under the unreleased `7.1.2-dev` section of `changelog.rst` for wheel-distribution changes (per `@BoboTiG` on `#1517`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "docs/source/hacking.rst",
+          "README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Primary contributing guide detailing virtual environment setup, `requirements-dev.txt`, `ruff` formatting/linting, `mypy` type checking, `pytest`/`tox` testing, and `sphinx-build` documentation checks.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/docs/source/hacking.rst"
+          },
+          {
+            "finding": "Directs contributors to fork the repository and submit pull requests on GitHub.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/README.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "gorakhargosh/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `FUNDING.yml`, `dependabot.yml`, `filters.yml`, and `workflows/`; no pull request template exists in the repository, and `gorakhargosh/.github` returns 404 Not Found.",
+            "url": "https://github.com/gorakhargosh/watchdog/tree/e927af476ba1784a66d2f2b099cd0a13bfa924b0/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Add a `[ci]` bullet under `7.1.2-dev` in `changelog.rst` matching the style of `#1517` and passing `tox -e docs`.",
+          "Verify that the `packaging` job in `.github/workflows/tests.yml` generates `py3-none-manylinux_2_17_riscv64.whl` and `py3-none-musllinux_1_1_riscv64.whl` cleanly and that `twine check` accepts them.",
+          "Do not add `manylinux2014_riscv64` (rejected by PyPI Warehouse) or unnecessary runners/jobs."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/dist-builder.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep the change minimal in the existing `--plat-name` loop on `ubuntu-latest`, confirm CI builds the expected `.whl` files and passes `twine check` / docs build, and include a `[ci]` line in `changelog.rst`.",
+                "login": "BoboTiG",
+                "review_urls": [
+                  "https://github.com/gorakhargosh/watchdog/pull/1517#issuecomment-7270394665",
+                  "https://github.com/gorakhargosh/watchdog/pull/1126#issuecomment-3255663634"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "changelog.rst",
+            "reviewers": [
+              {
+                "expectations": "Add a concise `[ci]` bullet under `7.1.2-dev` `**Other Changes**` formatted in valid reStructuredText so `tox -e docs` passes cleanly.",
+                "login": "BoboTiG",
+                "review_urls": [
+                  "https://github.com/gorakhargosh/watchdog/pull/1517#issuecomment-7270394665"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/dist-builder.yml and changelog.rst (#1517, #1427, #1420, #1218, #1126)"
+        ],
+        "sources": [
+          {
+            "finding": "`@BoboTiG` reviewed and merged `#1517` (`.github/workflows/dist-builder.yml` and `changelog.rst`) after requesting a changelog entry.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1517#issuecomment-7270394665"
+          },
+          {
+            "finding": "`@BoboTiG` reviewed and merged `#1126` after verifying the generated wheel files in the CI artifacts listing.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1126#issuecomment-3255663634"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Add a `[ci]` bullet under the unreleased `7.1.2-dev` section of `changelog.rst` matching `#1517`.",
+          "id": "changelog-entry",
+          "paths": [
+            "changelog.rst"
+          ],
+          "source_url": "https://github.com/gorakhargosh/watchdog/pull/1517#issuecomment-7270394665"
+        }
+      ]
+    },
+    "contribution_id": "gorakhargosh--watchdog/667",
+    "dependency_graph": {
+      "assessment": "`watchdog` 7.1.1 has zero mandatory runtime dependencies (only optional `PyYAML>=3.10` for the `watchmedo` extra) and 114 direct reverse dependents in the project graph. Comparing the graph with `setup.py` and `pyproject.toml`: the graph records `pyyaml` as a `dependsOn` edge without distinguishing that it is optional (`extras_require = {'watchmedo': ['PyYAML>=3.10']}`), and omits build-time `setuptools` (`pyproject.toml` `[build-system] requires`) and test-only dependencies (`requirements-tests.txt`: `flaky==3.8.1`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `pytest-timeout==2.4.0`, `pytest-xdist==3.9.0`). All build and test dependencies are pure Python on public PyPI, so no RISE index configuration is needed for building or testing `watchdog`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/watchdog",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?pred ?val WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/watchdog/7.1.1> core:hasDependency ?dep . ?dep ?pred ?val . } LIMIT 100",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?dependent) AS ?count) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/watchdog> core:isDirectDependencyOf ?dependent . }",
+        "reverse_dependencies_sample": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dependent WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/watchdog> core:isDirectDependencyOf ?dependent . } ORDER BY ?dependent LIMIT 20",
+        "transitive_reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?dependent) AS ?count) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/watchdog> core:isDirectDependencyOf+ ?dependent . }"
+      },
+      "result": {
+        "direct_dependencies": [
+          {
+            "target": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml",
+            "type": "https://purl.org/packagegraph/ontology/core#dependsOn"
+          }
+        ],
+        "direct_reverse_dependency_count": 114,
+        "sample_reverse_dependents": [
+          "aai-octavo/0.0.8",
+          "ablog/0.11.13",
+          "apache-superset/6.1.0",
+          "autobahn/26.11.2",
+          "autogen/0.14.1",
+          "aws-sam-cli/1.175.0",
+          "bpython/0.26",
+          "chalice/1.34.0",
+          "hypothesis/6.177.1",
+          "spyder/6.1.9"
+        ],
+        "transitive_reverse_dependency_count": 114,
+        "version": "https://packagegraph.github.io/d/pkg/pypi/index/any/watchdog/7.1.1"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 1,
+    "highlights": [
+      "`gorakhargosh/watchdog` is a Python filesystem-monitoring library whose Linux backend is pure Python (`ctypes` to `libc` `inotify` and `statx`).",
+      "Only macOS compiles a C extension; Linux wheels on PyPI are pure wheels retagged via `--plat-name` on `ubuntu-latest` for 7 Linux arches.",
+      "Decision: `develop` (`configuration_integration`), following the owner refresh on `riseproject-dev/porting-agent#667` for `riscv64` wheel parity.",
+      "Add `manylinux_2_17_riscv64` and `musllinux_1_1_riscv64` (omitting PyPI-rejected `manylinux2014_riscv64`) in `.github/workflows/dist-builder.yml`.",
+      "Verified on `linux/riscv64` (`ubuntu-24.04-riscv`, Python 3.12.3): `manylinux_2_17_riscv64` matches `sys_tags()` and 33/33 tests pass."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Mickaël Schoentgen (`@BoboTiG`)",
+        "role": "Primary maintainer, PyPI release owner (`v5.0.3` through `v7.1.1`), and sole reviewer/merger of CI and wheel-target pull requests (`#1126`, `#1218`, `#1517`).",
+        "sources": [
+          "https://github.com/gorakhargosh/watchdog/releases/tag/v7.1.1",
+          "https://github.com/gorakhargosh/watchdog/pull/1517",
+          "https://github.com/gorakhargosh/watchdog/pull/1126"
+        ]
+      },
+      {
+        "name": "Prateek Dagar (`@prateek-dagar`)",
+        "role": "Active collaborator who authored the modular CI workflows (`dist-builder.yml`, `wheel-builder.yml`) and PyPI Trusted Publishing setup (`#1420`, `#1484`).",
+        "sources": [
+          "https://github.com/gorakhargosh/watchdog/pull/1420",
+          "https://github.com/gorakhargosh/watchdog/pull/1484"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The project uses `setuptools.build_meta` (`pyproject.toml` and `setup.py`) and requires Python >= 3.11. On macOS, `setup.py` compiles a single C extension (`_watchdog_fsevents` from `src/watchdog_fsevents.c`) linked against `CoreFoundation` and `CoreServices`, built via `cibuildwheel` in `.github/workflows/wheel-builder.yml`. On Linux and Windows, `ext_modules` is empty and `.github/workflows/dist-builder.yml` builds the sdist (`python setup.py sdist`) and platform-retagged pure-Python wheels (`python setup.py bdist_wheel --plat-name <platform>`) on `ubuntu-latest`.\n\nTests, linting, type checking, and docs are orchestrated by `tox.ini` (and `tox-uv` in CI):\n- Unit and integration tests: `python -m tox -q -e py` (runs `python -m pytest -n auto` with `requirements-tests.txt` and the `watchmedo` extra) across Linux (`ubuntu-latest`), macOS (`macos-latest`), Windows (`windows-latest`), and FreeBSD 14/15 VMs (`vmactions/freebsd-vm`).\n- Lint and formatting: `python -m tox -q -e lint` (`ruff format` and `ruff check`).\n- Static typing: `python -m tox -q -e types` (`mypy` across general, Darwin, FreeBSD, Linux, and Windows targets).\n- Documentation: `python -m tox -q -e docs` (`sphinx-build -aEWnb html docs/source docs/build/html`).",
+      "build_systems": [
+        "setuptools"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Watchdog 7.1.1 on PyPI (`https://pypi.org/pypi/watchdog/7.1.1/json`) publishes 1 sdist (`watchdog-7.1.1.tar.gz`) and 43 wheels: macOS compiled wheels (`cp311`-`cp315`, `cp314t`, `cp315t`, `pp311`, `pp312`), 14 Linux pure wheels (`py3-none-manylinux2014_*` and `py3-none-manylinux_2_17_*` for `x86_64`, `aarch64`, `i686`, `ppc64`, `ppc64le`, `s390x`, `armv7l`), and 4 Windows pure wheels (`win32`, `win_amd64`, `win_arm64`, `win_ia64`). `musllinux_1_1_*` was added on `master` in `#1517` after 7.1.1. No `riscv64` wheel and no `py3-none-any` wheel are published.",
+          "kind": "pypi",
+          "name": "watchdog",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/watchdog/"
+        },
+        {
+          "evidence": "GitHub Releases (latest `v7.1.1` published 2026-11-21 by `@BoboTiG`) serve as release tags that trigger `.github/workflows/build-and-publish.yml` to publish to PyPI; they do not attach architecture-specific binary assets.",
+          "kind": "github_release",
+          "name": "gorakhargosh/watchdog GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/gorakhargosh/watchdog/releases"
+        },
+        {
+          "evidence": "Alpine Linux `edge/community` publishes `py3-watchdog` for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-watchdog",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/community/riscv64/py3-watchdog"
+        },
+        {
+          "evidence": "Chimera Linux `current/main` publishes `python-watchdog` / `python-watchdog-pycache` for `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Chimera Linux python-watchdog",
+          "riscv64": "published",
+          "url": "https://pkgs.chimera-linux.org/package/current/main/riscv64/python-watchdog-pycache"
+        }
+      ],
+      "riscv64_toolchain": "On `linux/riscv64`, `watchdog` needs only a standard CPython 3.11+ interpreter (and `setuptools` if installing from sdist). No C compiler, cross-toolchain, QEMU user emulation, or manylinux container is needed to build the `riscv64` pure wheels because `setup.py` compiles no extensions on Linux and `.github/workflows/dist-builder.yml` produces all Linux pure wheels on `ubuntu-latest` via `python setup.py bdist_wheel --plat-name <platform>`.\n\nBoth Linux native interfaces (`inotify` in `src/watchdog/observers/inotify_c.py` and `statx` in `src/watchdog/utils/statx.py`) use `ctypes.CDLL(None)` with architecture-independent fixed-width C types and standard `libc` entry points. Verified in the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3, glibc 2.39, `pip 26.3.1`): `manylinux_2_17_riscv64` is in `packaging.tags.sys_tags()`, `python -m pip install --no-deps .` succeeded cleanly, `watchdog.observers.Observer` resolved to `InotifyObserver`, `watchdog.utils.statx.is_statx_available()` returned `True`, `requirements-tests.txt` installed cleanly from public PyPI, and `pytest` passed 33/33 tests in `tests/test_statx.py` and `tests/test_inotify_c.py` in 5.66s."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/dist-builder.yml",
+        "changelog.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Create a single commit (`ci: build riscv64 pure wheels in dist-builder`) updating `.github/workflows/dist-builder.yml` and `changelog.rst`.",
+        "Verify `python setup.py bdist_wheel --plat-name manylinux_2_17_riscv64` and `--plat-name musllinux_1_1_riscv64`, `twine check dist/*`, and `tox -e docs` pass.",
+        "Confirm the fork PR's `Tests` workflow runs the `packaging` and `Quality & Docs` jobs cleanly and lists both `riscv64` wheels in `Artifacts list`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/dist-builder.yml` is the sole workflow that builds Linux pure wheels via `python setup.py bdist_wheel --plat-name $platform` on `ubuntu-latest`. Adding `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` there enables `riscv64` wheel builds. `.github/workflows/wheel-builder.yml` builds macOS C-extension wheels only and needs no change.",
+          "paths": [
+            ".github/workflows/dist-builder.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No test workflow changes are needed. `.github/workflows/tests.yml` runs Linux tests only on `ubuntu-latest` (`x86_64`) and does not run non-x86 Linux test jobs for `aarch64`, `ppc64le`, `s390x`, or `armv7l`. Editing `.github/workflows/dist-builder.yml` automatically triggers the `packaging` job in `tests.yml` via `.github/filters.yml`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/build-and-publish.yml` automatically downloads all `python-package-distributions-*` artifacts produced by `dist-builder.yml`, validates them with `pipx run twine check dist/*`, and publishes them to PyPI via Trusted Publishing; no release workflow change is required.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py`, `pyproject.toml`, `setup.cfg`, and `MANIFEST.in` contain no Linux architecture lists; `ext_modules` is empty on Linux (`sys.platform != 'darwin'`) and `[tool.cibuildwheel]` applies only to macOS.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst` and `docs/source/installation.rst` list supported OSes (`Linux 2.6+`) without CPU architecture tables, so no user docs change is needed. `changelog.rst` requires a `[ci]` bullet under `7.1.2-dev` per `@BoboTiG`'s review on `#1517`.",
+          "paths": [
+            "changelog.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/watchdog_fsevents.c` is macOS-only. Both Linux native interfaces (`src/watchdog/observers/inotify_c.py` and `src/watchdog/utils/statx.py`) use pure-Python `ctypes` bindings to `libc` with no architecture-specific constants or syscall numbers, verified passing 33/33 tests on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Following the owner's explicit refresh directive on `riseproject-dev/porting-agent#667` (overruling revision 0's `park` in `plan-gorakhargosh--watchdog--667-r0`), this plan recommends `develop` with admission class `configuration_integration`.\n\n- **Parity with other Linux architectures and `--only-binary` installs:** Because `watchdog` intentionally omits a `py3-none-any` wheel (so macOS users on new Python versions do not pick a pure wheel missing `_watchdog_fsevents`), Linux users rely on platform-retagged pure wheels built in `.github/workflows/dist-builder.yml` for `x86_64`, `aarch64`, `i686`, `ppc64`, `ppc64le`, `s390x`, and `armv7l`. Adding `riscv64` gives `linux/riscv64` the same PyPI wheel coverage and unblocks `--only-binary :all:` installs.\n- **Exact platform tags and PyPI validation:** Add `'manylinux_2_17_riscv64'` to the `manylinux_2_17_*` line and `'musllinux_1_1_riscv64'` to the `musllinux_1_1_*` line in `.github/workflows/dist-builder.yml`. Do **not** add `manylinux2014_riscv64`: PyPI Warehouse (`https://github.com/pypi/warehouse/blob/main/warehouse/utils/wheel.py`) omits `manylinux2014_riscv64` from `_allowed_platforms` (PEP 599 does not include `riscv64`) and rejects it at upload time, whereas `_linux_platform_re` and `_jointlinux_arches` accept both `manylinux_2_17_riscv64` (PEP 600) and `musllinux_1_1_riscv64` (PEP 656). Because PEP 600 and PEP 656 tags are backward-compatible, `manylinux_2_17_riscv64` matches all glibc >= 2.17 `linux/riscv64` systems (including glibc 2.27+, verified in `packaging.tags.sys_tags()` on `ubuntu-24.04-riscv` with glibc 2.39) and `musllinux_1_1_riscv64` matches all musl >= 1.1 `linux/riscv64` systems (including Alpine/Chimera musl 1.2+).\n- **Zero new CI cost or fork guards:** `.github/workflows/dist-builder.yml` runs on `ubuntu-latest` with `actions/setup-python` (Python 3.11) and `setuptools`/`wheel`, with no QEMU, no custom runner, and no fork guard. `.github/filters.yml` maps `.github/workflows/**` to `core`, so PRs automatically run the `packaging` job in `.github/workflows/tests.yml` to verify wheel creation. `.github/workflows/build-and-publish.yml` automatically downloads all `python-package-distributions-*` artifacts, runs `pipx run twine check dist/*`, and publishes them to PyPI.\n- **Upstream precedent and changelog requirement:** In `#1517` (`ci: build musllinux pure wheels in dist-builder`, merged 2026-11-30), `@BoboTiG` merged the exact same pattern after asking for a `[ci]` line in `changelog.rst` under `7.1.2-dev`. Including `changelog.rst` in `allowed_paths` and `series_requirements` satisfies that expectation up front.\n- **Verified on `linux/riscv64`:** In the `ubuntu-24.04-riscv` reproduction container (Python 3.12.3, glibc 2.39, `pip 26.3.1`), `manylinux_2_17_riscv64` is in `packaging.tags.sys_tags()`, `InotifyObserver` and `statx` work natively via `ctypes`, and `pytest` passes 33/33 tests in `tests/test_statx.py` and `tests/test_inotify_c.py`.\n- **Risks:** Very low. The only technical pitfall is accidentally adding `manylinux2014_riscv64` (which would fail at PyPI upload time, even though `setup.py bdist_wheel` and `twine check` might not catch it locally); explicitly restricting the addition to `manylinux_2_17_riscv64` and `musllinux_1_1_riscv64` eliminates this risk. Also ensure `changelog.rst` keeps valid reStructuredText syntax so `tox -e docs` passes in `tests.yml`.",
+      "required_changes": [
+        "Add `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` to the `--plat-name` loop in `.github/workflows/dist-builder.yml` (omitting `manylinux2014_riscv64`).",
+        "Add a `[ci]` bullet under `7.1.2-dev` `**Other Changes**` in `changelog.rst` following `#1517`."
+      ],
+      "why": [
+        "The owner (`@luhenry`) requested a refresh of revision 0 on `riseproject-dev/porting-agent#667` to ship `riscv64` wheels matching `aarch64`, `ppc64le`, and other Linux architectures.",
+        "Upstream builds all Linux pure wheels on `ubuntu-latest` via `--plat-name` in `.github/workflows/dist-builder.yml`, so adding `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` is a 2-line change with zero runner or QEMU cost.",
+        "PyPI Warehouse (`warehouse/utils/wheel.py`) accepts `manylinux_2_17_riscv64` and `musllinux_1_1_riscv64` (while rejecting `manylinux2014_riscv64`), and `packaging.tags.sys_tags()` on `ubuntu-24.04-riscv` matches `manylinux_2_17_riscv64`.",
+        "Upstream precedent (`#1126`, `#1218`, `#1517`) shows `@BoboTiG` readily merges `--plat-name` additions paired with a `[ci]` line in `changelog.rst`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked setup.cfg project_urls, README.rst, PyPI project URLs, and web search results for any official project blog."
+        },
+        "findings": "No official project blog exists; release announcements live in `changelog.rst` and GitHub Releases.",
+        "justification": "The project maintains no official blog or external release announcement feed; all release notes and announcements are published in `changelog.rst` and GitHub Releases, confirmed by `setup.cfg`, `README.rst`, PyPI metadata, and web search.",
+        "queries": [
+          "pi-web-access web_search '\"python-watchdog\" OR \"gorakhargosh/watchdog\" blog OR announcement riscv64 OR wheel'",
+          "Inspect setup.cfg project_urls and README.rst for blog or news links"
+        ],
+        "sources": [
+          {
+            "finding": "`project_urls` lists only Documentation (Read the Docs), Source (GitHub), Issues (GitHub), and Changelog (`changelog.rst`); no official blog exists.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/setup.cfg"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every workflow and filter file in .github/, traced dist-builder.yml git history, verified PyPI Warehouse wheel platform tag rules, and executed linux/riscv64 verification in the reproduction container."
+        },
+        "findings": "The distribution topology is a single shared `ubuntu-latest` runner in `.github/workflows/dist-builder.yml` with no QEMU, no cross-compiler, no custom runner, and no fork guard (`if: github.repository == ...` is absent). Adding `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` to the `--plat-name` loop directly mirrors `aarch64`, `ppc64le`, `s390x`, and `armv7l` without adding `manylinux2014_riscv64` (which PyPI Warehouse explicitly rejects because PEP 599 does not include `riscv64`). When `.github/workflows/dist-builder.yml` is edited in a PR, `.github/filters.yml` marks `core: true`, which triggers `tests.yml`'s `packaging` job to run `dist-builder.yml` and build all wheels on `ubuntu-latest`. On release tags, `build-and-publish.yml` automatically downloads all `python-package-distributions-*` artifacts, validates them with `twine check`, and publishes them to PyPI.\n\nIn the `linux/riscv64` reproduction container (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`, Python 3.12.3, glibc 2.39, `pip 26.3.1`), `manylinux_2_17_riscv64` is present in `packaging.tags.sys_tags()`, `InotifyObserver` is selected, `statx.is_statx_available()` returns `True`, and `pytest` passes 33/33 tests in `tests/test_statx.py` and `tests/test_inotify_c.py` in 5.66s.",
+        "queries": [
+          "Inspect .github/workflows/dist-builder.yml, build-and-publish.yml, wheel-builder.yml, tests.yml, .github/filters.yml in checkout",
+          "git log --follow --oneline -n 20 -- .github/workflows/dist-builder.yml",
+          "github-authenticated get_file_contents pypi/warehouse warehouse/utils/wheel.py",
+          "Docker linux/riscv64 reproduction check on ubuntu-24.04-riscv (Python 3.12.3, glibc 2.39)"
+        ],
+        "sources": [
+          {
+            "finding": "Reusable workflow running on `ubuntu-latest` (no fork guards, no QEMU) with Python 3.11 and `setuptools`/`wheel`. Loops `python setup.py bdist_wheel --plat-name $platform` over `manylinux_2_17_*`, `manylinux2014_*`, `musllinux_1_1_*`, and `win*`.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/.github/workflows/dist-builder.yml"
+          },
+          {
+            "finding": "Calls `dist-builder.yml` with `upload_artifacts: true`, downloads `python-package-distributions-*`, runs `pipx run twine check dist/*`, and publishes to PyPI via `pypa/gh-action-pypi-publish` on tags/releases/manual dispatch.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/.github/workflows/build-and-publish.yml"
+          },
+          {
+            "finding": "Runs Linux tests on `ubuntu-latest` (`x86_64`) only; no non-x86 Linux runners exist. Automatically runs the `packaging` job (calling `dist-builder.yml`) when `.github/workflows/**` changes via `.github/filters.yml`.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/.github/workflows/tests.yml"
+          },
+          {
+            "finding": "PyPI Warehouse's `_allowed_platforms` omits `manylinux2014_riscv64` (so PyPI rejects it), whereas `_linux_platform_re` and `_jointlinux_arches` accept `manylinux_2_17_riscv64` (PEP 600) and `musllinux_1_1_riscv64` (PEP 656).",
+            "url": "https://github.com/pypi/warehouse/blob/main/warehouse/utils/wheel.py"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.rst, docs/source/installation.rst, docs/source/hacking.rst, setup.cfg, and the top of changelog.rst in the upstream checkout."
+        },
+        "findings": "User documentation (`README.rst`, `docs/source/installation.rst`) describes OS-level support (`Linux 2.6+` via `inotify`) and has no architecture matrix to update. `docs/source/hacking.rst` serves as the project's contributing guide (there is no `CONTRIBUTING.md` or `CONTRIBUTING.rst`) and asks contributors to run `ruff`, `mypy`, and `pytest`/`tox`, with no CLA or DCO. `changelog.rst` tracks user-visible and CI wheel-distribution changes under `7.1.2-dev` with `[ci]` prefixes.",
+        "highlights": [
+          "`README.rst` and `docs/source/installation.rst` list supported OSes (`Linux 2.6+`) with no CPU architecture tables, so no user docs changes are needed.",
+          "`docs/source/hacking.rst` is the sole contributing guide and requires `ruff`, `mypy`, and `pytest`/`tox` checks, with no CLA or DCO.",
+          "`changelog.rst` records `[ci]` wheel-target additions under the unreleased `7.1.2-dev` section (precedent: `#1517`)."
+        ],
+        "queries": [
+          "Read README.rst, docs/source/installation.rst, docs/source/hacking.rst, setup.cfg, changelog.rst in checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Documents Python 3.11+ support, pip installation, `watchmedo` CLI, and contributing via GitHub fork/PR; contains no CPU architecture table.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/README.rst"
+          },
+          {
+            "finding": "Lists supported operating systems (`Linux 2.6+` via `inotify`, macOS, BSD, Windows) and dependencies (`PyYAML` only for `watchmedo`, Xcode only for macOS) without CPU architecture lists.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/docs/source/installation.rst"
+          },
+          {
+            "finding": "Contributing guide specifying editable install, `requirements-dev.txt`, `ruff format`/`ruff check`, `mypy`, `pytest`/`tox`, and `sphinx-build`; no CLA or DCO requirement.",
+            "url": "https://github.com/gorakhargosh/watchdog/blob/e927af476ba1784a66d2f2b099cd0a13bfa924b0/docs/source/hacking.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all entries in riseproject-dev/sw-ecosystem/project-reports and searched riseproject-dev/sw-ecosystem/projects.yml for watchdog."
+        },
+        "findings": "No RISE `sw-ecosystem` report exists for `watchdog`.",
+        "justification": "Verified by inspecting both `project-reports/` and `projects.yml` in `riseproject-dev/sw-ecosystem`: no ecosystem report exists for `gorakhargosh/watchdog`.",
+        "queries": [
+          "github-authenticated get_file_contents owner=riseproject-dev repo=sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents owner=riseproject-dev repo=sw-ecosystem path=projects.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing (~584 entries) contains no report matching `watchdog` or `gorakhargosh/watchdog`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "`projects.yml` contains no entry for `watchdog`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for mailing lists, forums, and chat channels associated with gorakhargosh/watchdog and inspected the legacy Google Group."
+        },
+        "findings": "A legacy `watchdog-python` Google Group exists (`https://groups.google.com/g/watchdog-python`) with low/historical traffic and no RISC-V or wheel-architecture policy discussions. `README.rst` directs users to GitHub Issues and StackOverflow (`python-watchdog`).",
+        "queries": [
+          "pi-web-access web_search '\"gorakhargosh/watchdog\" OR \"python-watchdog\" mailing list OR forum OR discord OR gitter'"
+        ],
+        "sources": [
+          {
+            "finding": "Legacy `watchdog-python` Google Group (49 threads total, mostly inactive since 2023) contains general usage questions and no RISC-V or wheel-packaging policy discussions.",
+            "url": "https://groups.google.com/g/watchdog-python"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read comments and review threads on all recent CI and wheel-platform PRs (#1517, #1218, #1126, #1420, #1484)."
+        },
+        "findings": "Primary maintainer `@BoboTiG` reviews and merges all CI and wheel-target PRs (`#1126`, `#1218`, `#1517`, `#1420`, `#1484`). On `#1517` (adding `musllinux_1_1_*` to `.github/workflows/dist-builder.yml`), `@BoboTiG` welcomed the change and asked only for a `[ci]` entry in `changelog.rst` under the unreleased section before merging. On `#1126`, `@BoboTiG` checked the workflow's `Artifacts list` output to confirm the new `.whl` files were generated.",
+        "highlights": [
+          "`@BoboTiG` is the primary maintainer and release owner who reviews and merges wheel-target PRs (`#1126`, `#1218`, `#1517`).",
+          "On `#1517` (the closest precedent, adding `musllinux_1_1_*` tags), `@BoboTiG` asked for a `[ci]` line in `changelog.rst` and merged immediately once CI built the wheels.",
+          "`@BoboTiG` checks that CI artifact listings show the expected `.whl` files and that no unnecessary runner assumptions are introduced."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_comments/get_reviews/get_review_comments on #1517, #1218, #1126, #1420, #1484"
+        ],
+        "sources": [
+          {
+            "finding": "`@BoboTiG` reviewed the `musllinux_1_1_*` wheel addition in `#1517` and requested only a changelog line before merging: `Can you add a line in the changelog? Then we will be good to merge.`",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1517#issuecomment-7270394665"
+          },
+          {
+            "finding": "`@BoboTiG` approved `#1126` (`manylinux_2_17_*` wheel targets) after verifying the CI workflow artifact listing showed the new `.whl` files were properly created.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1126#issuecomment-3255663634"
+          },
+          {
+            "finding": "`@BoboTiG` verified runner assumptions (`We have pipx installed?`) on `.github/workflows/build-and-publish.yml` before merging Trusted Publishing and `twine check`.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1484#discussion_r4653841063"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI 7.1.1 JSON metadata and wheel list, RISE PyPI simple index for watchdog and optional dependency PyYAML, and GitHub Releases."
+        },
+        "findings": "All official Python releases are built and published directly from `gorakhargosh/watchdog` via `.github/workflows/build-and-publish.yml` to PyPI (`https://pypi.org/project/watchdog/`). No separate wheel or release repository exists. PyPI `7.1.1` ships Linux pure wheels for 7 architectures (`x86_64`, `aarch64`, `i686`, `ppc64`, `ppc64le`, `s390x`, `armv7l`) but not `riscv64` (and no `py3-none-any` wheel). `watchdog` is absent from `https://pypi.riseproject.dev/simple/`. All build dependencies (`setuptools`, `wheel`) and test dependencies (`requirements-tests.txt`) are pure Python on public PyPI, so no RISE extra index is needed in CI.",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/watchdog/7.1.1/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/watchdog/",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/pyyaml/",
+          "github-authenticated list_releases owner=gorakhargosh repo=watchdog"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `7.1.1` (Python >= 3.11), shipping `watchdog-7.1.1.tar.gz`, macOS compiled wheels, 14 Linux pure wheels (`manylinux2014_*` and `manylinux_2_17_*` for `x86_64`, `aarch64`, `i686`, `ppc64`, `ppc64le`, `s390x`, `armv7l`), and 4 Windows pure wheels. No `riscv64` wheel and no `py3-none-any` wheel.",
+            "url": "https://pypi.org/pypi/watchdog/7.1.1/json"
+          },
+          {
+            "finding": "Returns 404 Not Found: `watchdog` is not hosted on the RISE PyPI index.",
+            "url": "https://pypi.riseproject.dev/simple/watchdog/"
+          },
+          {
+            "finding": "Optional `watchmedo` dependency `PyYAML` has `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on the RISE index, and installs cleanly from public PyPI too; build/test deps (`setuptools`, `wheel`, `pytest`, `flaky`, `pytest-cov`, `pytest-timeout`, `pytest-xdist`) are pure Python on public PyPI.",
+            "url": "https://pypi.riseproject.dev/simple/pyyaml/"
+          },
+          {
+            "finding": "GitHub Releases (`v7.1.1` latest, 2026-11-21) trigger `.github/workflows/build-and-publish.yml` to publish directly to PyPI; no separate release repository exists.",
+            "url": "https://github.com/gorakhargosh/watchdog/releases"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all 14 conversation entries in history.json, all live comments on riseproject-dev/porting-agent#667, and the complete revision-0 plan record."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#667` initially noted that Linux `watchdog` wheels are pure Python retagged in `.github/workflows/dist-builder.yml` and asked to weigh `park`. Revision 0 (`plan-gorakhargosh--watchdog--667-r0`) recommended `park` because `watchdog` installs from sdist on `linux/riscv64` without a compiler. The owner (`@luhenry`, `authority: true`, conversation seq 11) overruled that park via `/upstreaming refresh revision=0` with the explicit reason: `upstream distributes aarch64, ppc64le, and other architecture specific wheels, we should do the same for riscv64`. This plan accounts for revision 0 and replaces the park with a `develop` plan to add `riscv64` wheel tags matching the other Linux architectures.",
+        "queries": [
+          "Read task.context.tracking_issue and /tmp/gh-aw/agent/history.json (conversation, plans, timeline)",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#667",
+          "Read .state/evidence/plan-gorakhargosh--watchdog--667-r0.json"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue for `gorakhargosh/watchdog` (package `watchdog`, rank 35, 7.1.1). Initial notes flagged that Linux wheels are pure Python retagged via `--plat-name` on `ubuntu-latest`. Revision 0 (`plan-gorakhargosh--watchdog--667-r0`) parked the contribution, after which the owner (`@luhenry`, authority true) posted `/upstreaming refresh revision=0 reason=\"upstream distributes aarch64, ppc64le, and other architecture specific wheels, we should do the same for riscv64\"`.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/667"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in gorakhargosh/watchdog for RISC-V terms and for Linux wheel/platform-tag discussions."
+        },
+        "findings": "No upstream issue in `gorakhargosh/watchdog` mentions `riscv`, `riscv64`, or `rv64`. Architecture wheel requests have precedent in `#1125`, where a user requested `manylinux_2_17_*` wheel targets so `--only-binary` installs work without falling back to sdist; upstream accepted the request and merged `#1126`.",
+        "queries": [
+          "github-authenticated search_issues owner=gorakhargosh repo=watchdog query='riscv riscv64 rv64'",
+          "github-authenticated search_issues owner=gorakhargosh repo=watchdog query='riscv OR rv64 OR rvv'",
+          "github-authenticated search_issues owner=gorakhargosh repo=watchdog query='musllinux manylinux wheel plat-name aarch64 ppc64le s390x'"
+        ],
+        "sources": [
+          {
+            "finding": "Zero upstream issues mention `riscv`, `riscv64`, `rv64`, or `rvv` across open and closed issues.",
+            "url": "https://github.com/gorakhargosh/watchdog/issues"
+          },
+          {
+            "finding": "Issue requesting `manylinux_2_17` wheel targets in addition to `manylinux2014` for binary-only pip installs, which directly led to merged PR `#1126`.",
+            "url": "https://github.com/gorakhargosh/watchdog/issues/1125"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in gorakhargosh/watchdog for riscv64 and Linux wheel-platform changes, and read full details, files, and comments on #1517, #1218, #1126, #1420, and #1484."
+        },
+        "findings": "No PR in `gorakhargosh/watchdog` has ever proposed `riscv64` wheel targets or CI (the only search match for `riscv64` is a Dependabot bump of `vmactions/freebsd-vm` whose release notes mention FreeBSD 15.2 riscv64). Three merged PRs establish an exact, recent precedent for extending the pure-wheel `--plat-name` loop: `#1126` (`manylinux_2_17_*`), `#1218` (`win_arm64`), and `#1517` (`musllinux_1_1_*`, merged 2026-11-30).",
+        "queries": [
+          "github-authenticated search_pull_requests owner=gorakhargosh repo=watchdog query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests owner=gorakhargosh repo=watchdog query='musllinux OR manylinux OR plat-name OR dist-builder OR aarch64 OR ppc64le'",
+          "github-authenticated pull_request_read get/comments/reviews/files on #1517, #1218, #1126, #1420, #1484"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `ci: build musllinux pure wheels in dist-builder` by `@dianatofficial`, merged by `@BoboTiG` on 2026-11-30; added `musllinux_1_1_*` (`x86_64`, `aarch64`, `i686`, `ppc64le`, `s390x`, `armv7l`) to `.github/workflows/dist-builder.yml` and a `[ci]` line to `changelog.rst`.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1517"
+          },
+          {
+            "finding": "Merged PR `ci: publish win_arm64 wheels` by `@Skeletor-Pirate`, merged by `@BoboTiG`; added `win_arm64` to the `--plat-name` loop and updated `changelog.rst`.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1218"
+          },
+          {
+            "finding": "Merged PR `Add manylinux_2_17 wheel targets` by `@zastrowm`, reviewed and merged by `@BoboTiG`; added the 7 `manylinux_2_17_*` tags alongside `manylinux2014_*`.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1126"
+          },
+          {
+            "finding": "Merged PR by `@prateek-dagar` that extracted `.github/workflows/dist-builder.yml` and `.github/workflows/wheel-builder.yml` as reusable workflows.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1420"
+          },
+          {
+            "finding": "Merged PR by `@prateek-dagar` enabling PyPI Trusted Publishing, release triggers, and `pipx run twine check dist/*` in `.github/workflows/build-and-publish.yml`.",
+            "url": "https://github.com/gorakhargosh/watchdog/pull/1484"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Read the Docs site linked from setup.cfg and PyPI metadata and searched it for platform/architecture guidance."
+        },
+        "findings": "The project's website is its Read the Docs documentation (`https://python-watchdog.readthedocs.io/en/stable/`), built directly from `docs/source/` via `.readthedocs.yaml`. It contains no separate platform/architecture policy beyond `docs/source/installation.rst`.",
+        "queries": [
+          "pi-web-access fetch_content https://python-watchdog.readthedocs.io/en/stable/",
+          "pi-web-access web_search 'site:python-watchdog.readthedocs.io installation OR platforms'"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation site built from `docs/source/` for watchdog 7.1.1; mirrors `installation.rst` and `hacking.rst` with no separate architecture support policy or RISC-V notes.",
+            "url": "https://python-watchdog.readthedocs.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`gorakhargosh/watchdog` (latest PyPI release 7.1.1; `master` at `e927af476ba1` / 7.1.2-dev) provides a Python API and optional `watchmedo` CLI for monitoring filesystem events. On Linux, it has zero compiled code: `setup.py` sets `ext_modules = []` whenever `sys.platform != 'darwin'`, and both the `inotify` observer (`src/watchdog/observers/inotify_c.py`) and the `statx` birth-time helper (`src/watchdog/utils/statx.py`) call `libc` through pure-Python `ctypes`. Upstream intentionally avoids publishing a `py3-none-any` wheel so macOS users on new Python versions fall back to compiling from the sdist rather than picking a pure wheel without `_watchdog_fsevents`; instead, `.github/workflows/dist-builder.yml` runs `python setup.py bdist_wheel --plat-name <platform>` on `ubuntu-latest` for a hard-coded list of `manylinux_2_17_*`, `manylinux2014_*`, `musllinux_1_1_*`, and `win*` tags.\n\nAn earlier planning run (`plan-gorakhargosh--watchdog--667-r0`) recommended `park` because `watchdog` installs from the sdist on `linux/riscv64` without a compiler. On `riseproject-dev/porting-agent#667`, the owner (`@luhenry`) requested a plan refresh with the instruction that because upstream distributes `aarch64`, `ppc64le`, and other architecture-specific wheels, we should do the same for `riscv64`. This fresh plan therefore recommends `develop` (`configuration_integration`) across `.github/workflows/dist-builder.yml` and `changelog.rst`: add `'manylinux_2_17_riscv64'` and `'musllinux_1_1_riscv64'` to the `--plat-name` loop on `ubuntu-latest` (omitting `manylinux2014_riscv64`, which PyPI Warehouse rejects because PEP 599 does not include `riscv64`) and add a `[ci]` line under `7.1.2-dev` in `changelog.rst` per `@BoboTiG`'s review on `#1517`. Verified in the `linux/riscv64` reproduction container (`ubuntu-24.04-riscv`, Python 3.12.3, glibc 2.39), `manylinux_2_17_riscv64` is matched by `packaging.tags.sys_tags()`, `InotifyObserver` and `statx` work, and 33/33 tests in `tests/test_statx.py` and `tests/test_inotify_c.py` pass.",
+    "tracking_issue_description_digest": "1b9e589cad869e76c3695f91bbe5675467427aa4a947e0b454e8ee494d224a7c"
+  },
+  "digests": {
+    "artifact": "sha256:f75b898d98a24a484180816e6f9579ac35f7d0926db0ffc64aaf302d953331cd"
+  },
+  "evidence_id": "plan-gorakhargosh--watchdog--667-r1",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for gorakhargosh/watchdog following the owner's refresh directive on riseproject-dev/porting-agent#667: add 'manylinux_2_17_riscv64' and 'musllinux_1_1_riscv64' (omitting PyPI-rejected manylinux2014_riscv64) to .github/workflows/dist-builder.yml and a [ci] entry to changelog.rst."
+}

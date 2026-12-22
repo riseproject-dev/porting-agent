@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "python-grimp--grimp/689",
+  "data": {
+    "artifact": {
+      "artifact_id": 17590979270,
+      "run_id": "51151952179"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "CHANGELOG.rst",
+      "CONTRIBUTING.rst"
+    ],
+    "head_after": "9dace7cb611cb414ba991574a91f10ab18f70442",
+    "head_before": "058037822cd84a2a2ea0cd1fe611348263c30121",
+    "patch": {
+      "base": "058037822cd84a2a2ea0cd1fe611348263c30121",
+      "head": "9dace7cb611cb414ba991574a91f10ab18f70442",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-grimp--grimp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64 to jobs.linux (ubuntu-24.04, manylinux: auto -> ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, explicit interpreters 3.11-3.14) and jobs.musllinux (ubuntu-latest, manylinux: musllinux_1_2 -> ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl, *cross-interpreters).",
+          "evidence": "Verified container mappings in PyO3/maturin-action/src/containers.ts and CPython 3.11-3.14 in rust-cross/manylinux-cross/manylinux_2_31/riscv64/Dockerfile; local riscv64 wheel build and 941 pytest tests passed (log sha256 8f87512d8d7e190bb337545be3fa08786df69268f89c3a9acd0273c99c9ce2ea).",
+          "lesson": "Follow the project's cross-compilation precedent on GitHub-hosted runners and pin explicit interpreter lists with inline comments per #329.",
+          "outcome": "adopted",
+          "title": "Cross-compilation via PyO3/maturin-action@v1 on GitHub-hosted runners"
+        },
+        {
+          "description": "Added pull_request trigger and musllinux fail-fast: false to .github/workflows/release.yml and disabled benchmarks (codspeed-macro) in .github/workflows/main.yml in separate {debug} commits.",
+          "evidence": "YAML validated cleanly; release job remains gated to refs/tags/; all 3 independent reviewers approved safety and scope.",
+          "lesson": "Release-only workflows need a {debug} pull_request trigger on the fork, and custom third-party runners like codspeed-macro must be disabled in {debug} commits.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} workflow adjustments for development PR CI"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched python-grimp/grimp release.yml history, PyO3/maturin-action container mappings, and rust-cross riscv64 Dockerfiles.",
+          "why": "Verify the exact cross-compilation images and bundled CPython interpreters for riscv64 before editing .github/workflows/release.yml."
+        },
+        {
+          "what": "Committed riscv64 linux/musllinux matrix entries, CHANGELOG.rst entry, and CONTRIBUTING.rst note, followed by two {debug} commits for fork PR CI.",
+          "why": "Enable riscv64 wheel builds following #314/#329 precedent and ensure development PR CI validates release.yml without stalling on codspeed-macro."
+        },
+        {
+          "what": "Built and tested grimp in the linux/riscv64 reproduction container and ran the 3-reviewer subagent review loop.",
+          "why": "Verify riscv64 wheel compilation, full Python test suite, Sphinx docs build, and independent review sign-off before delivery."
+        }
+      ],
+      "contribution_id": "python-grimp--grimp/689",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Setting PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple hit proxy 403 retries (~5m), and chaining cargo test --no-default-features after maturin build triggered a second Rust compile. Rerunning without the extra index completed maturin build + 941 pytest tests + sphinx-build with exit status 0.",
+          "what": "Initial combined riscv64 reproduction run timed out at 1800s during cargo test --no-default-features."
+        }
+      ],
+      "history_digest": "effa8cf14bbd670b311579cae3e519965facf08464ec0bd10c201c2d86cc1981",
+      "open_items": [
+        "Observe fork development PR CI for .github/workflows/release.yml to confirm live cross-compilation in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 and ghcr.io/rust-cross/rust-musl-cross:riscv64gc-musl (including 3.14t in musllinux)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Because set -x was not enabled and sphinx-build used --quiet, /tmp/gh-aw/agent/repro-pass.log shows DOCS_BUILD_OK without echoing the literal sphinx-build --fail-on-warning command line.",
+            "resolution": "No series change required; main.yml's check job runs just build-docs (--fail-on-warning) directly on the development PR.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Sphinx invocation flags not echoed in repro-pass.log"
+          }
+        ],
+        "round_digests": [
+          "fe956dceb6fa7d187df62dbacd88aa8af76177e6999a9eae427a903b171db372"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 review round with 3 parallel independent reviewers (correctness/regressions: OK; tests/validation/CI: OK with notes; simplicity/scope/conventions/security: OK). No P0 or P1 findings; 1 optional P2 note on reproduction log verbosity deferred with no series change."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux and musllinux riscv64 cross-compilation targets to .github/workflows/release.yml via PyO3/maturin-action@v1 (matching armv7/s390x/ppc64le precedent), documented the riscv64 cross image in CONTRIBUTING.rst, added a CHANGELOG.rst entry under latest, and added fork-only {debug} workflow commits to trigger release.yml on pull_request and disable the custom codspeed-macro benchmark job.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check on .github/workflows/release.yml and .github/workflows/main.yml",
+          "evidence": "python3 yaml.safe_load exited 0 for both workflow files.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build, install, pytest --benchmark-skip, and sphinx-build --fail-on-warning",
+          "evidence": "exit 0 in linux/riscv64 container; built grimp-3.21-cp312-cp312-manylinux_2_34_riscv64.whl, 941 passed, 27 skipped, 8 snapshots passed, DOCS_BUILD_OK (log sha256 8f87512d8d7e190bb337545be3fa08786df69268f89c3a9acd0273c99c9ce2ea).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop",
+          "evidence": "Round 1 on series fe956dceb6fa7d187df62dbacd88aa8af76177e6999a9eae427a903b171db372: 2 OK, 1 OK with notes (1 optional P2 note, 0 P0, 0 P1).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-grimp--grimp/689@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151952179"
+    }
+  },
+  "digests": {
+    "report": "c0d9b46709fe731dd71702ce41620820ab93d86daadfd3b79a1d04bbe2673c00"
+  },
+  "evidence_id": "report-python-grimp--grimp--689-r1-51151952179",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux and musllinux riscv64 cross-compilation targets to .github/workflows/release.yml via PyO3/maturin-action@v1 (matching armv7/s390x/ppc64le precedent), documented the riscv64 cross image in CONTRIBUTING.rst, added a CHANGELOG.rst entry under latest, and added fork-only {debug} workflow commits to trigger release.yml on pull_request and disable the custom codspeed-macro benchmark job."
+}

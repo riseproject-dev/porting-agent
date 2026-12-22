@@ -1,0 +1,246 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b9107f1bad55e271e44f1fd033aad6a146bf67b8",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870261763,
+        "name": "build-wheels / Build sdist artifacts",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870262189,
+        "name": "build-wheels / Build wheel for py3.14 win_amd64",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870262826,
+        "name": "build-wheels / Build wheel for py3.11 manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870262833,
+        "name": "build-wheels / Build wheel for py3.10 manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870262907,
+        "name": "build-wheels / Build wheel for py3.14 manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870262914,
+        "name": "build-wheels / Build wheel for py3.12 manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263007,
+        "name": "build-wheels / Build wheel for py3.14 manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263056,
+        "name": "build-wheels / Build wheel for py3.11 manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263084,
+        "name": "build-wheels / Build wheel for py3.13 win_amd64",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263090,
+        "name": "build-wheels / Build wheel for py3.10 manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263118,
+        "name": "build-wheels / Build wheel for py3.10 win_amd64",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263120,
+        "name": "build-wheels / Build wheel for py3.13 manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263122,
+        "name": "build-wheels / Build wheel for py3.12 manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263124,
+        "name": "build-wheels / Build wheel for py3.14 manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263150,
+        "name": "build-wheels / Build wheel for py3.13 manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263152,
+        "name": "build-wheels / Build wheel for py3.11 manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263171,
+        "name": "build-wheels / Build wheel for py3.12 win_amd64",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263200,
+        "name": "build-wheels / Build wheel for py3.12 manylinux_aarch64",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263215,
+        "name": "build-wheels / Build wheel for py3.13 manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157870263312,
+        "name": "code-checks",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157870263319,
+        "name": "build-wheels / Build wheel for py3.11 win_amd64",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158039319407,
+        "name": "build-wheels / Publish Python 🐍 distribution 📦 to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/docling-project--docling-nlp",
+    "repository_id": 1506166312,
+    "run_attempt": 1,
+    "run_id": 51122131538,
+    "test_merge_sha": null,
+    "workflow_id": 462996896,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "debug_present": false,
+  "evidence_id": "ci-1506166312-51122131538-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51122131538 attempt 1: passed"
+}

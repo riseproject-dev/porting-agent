@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "data": {
+    "artifact": {
+      "artifact_id": 17591812873,
+      "run_id": "51154585403"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+    "head_before": "e087823ddf4ac81e048a0874fbdf7cdd856579ea",
+    "patch": {
+      "base": "e087823ddf4ac81e048a0874fbdf7cdd856579ea",
+      "head": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tusharsadhwani--pytokens"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added --platform linux --archs riscv64 on ubuntu-24.04-riscv right after aarch64 in .github/workflows/wheels.yml, set linux.manylinux-riscv64-image = \"manylinux_2_39\" and skipped *-musllinux_riscv64 in pyproject.toml, and enabled all 9 riscv64 targets in generate matrix (PR) via a separate {debug} commit.",
+          "evidence": "Local linux/riscv64 Docker build compiled pytokens-0.4.1-cp314-cp314-linux_riscv64.whl (exit 0, log sha256 3a4fdefc4bbb166aafd600b2c652b2a88ba318e7061ffa93088812a865c9c2f5), pytest 4 passed, mypy 0 issues. Pinned quay.io/pypa/manylinux_2_39_riscv64@sha256:000de3e1... contains all 9 interpreters cp39-cp315t (log sha256 14c3f551...) and resolves all build deps as PyPI wheels on cp39, cp310, cp315t (log sha256 6dcfc568...).",
+          "lesson": "Verify the exact pinned manylinux_2_39_riscv64 container digest directly rather than assuming older image limitations: the 2026.09.05-1 image pinned by cibuildwheel==4.2.1 ships cp39 through cp315t.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with all 9 manylinux_2_39_riscv64 CPython targets"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 native-runner matrix entry in .github/workflows/wheels.yml and manylinux_2_39 + *-musllinux_riscv64 skip in pyproject.toml",
+          "why": "Follow the existing aarch64 (ubuntu-24.04-arm) precedent to produce mypyc-compiled riscv64 wheels automatically merged into cibw-wheels."
+        },
+        {
+          "what": "Add a separate {debug} commit expanding generate matrix (PR) in .github/workflows/wheels.yml with env -u CIBW_BUILD for riscv64",
+          "why": "Upstream PR CI only builds x86_64 cp39/cp315; fork development PR CI must build and validate all riscv64 wheels on ubuntu-24.04-riscv."
+        }
+      ],
+      "contribution_id": "tusharsadhwani--pytokens/432",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "First docker run timed out at 600s right after linking fd7dcdb10166ebd4db98__mypyc.cpython-314-riscv64-linux-gnu.so; re-running with a 1200s wall-time bound completed cleanly with exit 0 (log sha256 3a4fdefc4bbb166aafd600b2c652b2a88ba318e7061ffa93088812a865c9c2f5).",
+          "what": "Initial local QEMU reproduction timed out at 600s during -O3 gcc-14 compilation of mypyc C output"
+        }
+      ],
+      "history_digest": "018d1310516432dd26def40edbbb5539ca9c670a0c3bca548fc6f0cbc377860e",
+      "open_items": [
+        "Observe fork development PR CI to confirm all 9 riscv64 wheel jobs (especially cp315t-manylinux_riscv64, given upstream run 38125944021 had a failure on cp315t-manylinux_aarch64) pass end-to-end on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 correctness reviewer flagged that cp39-manylinux_riscv64 and cp310-manylinux_riscv64 were unskipped without verifying the pinned quay.io/pypa/manylinux_2_39_riscv64 container image.",
+            "resolution": "Inspected the exact pinned image on linux/riscv64; confirmed all 9 interpreters cp39-cp315t exist and resolve binary wheels from public PyPI. Round 2 reviewers withdrew the P0 finding.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Verify cp39/cp310 availability in pinned manylinux_2_39_riscv64 image"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Upstream main run 38125944021 had a failure on cp315t-manylinux_aarch64; confirm cp315t-manylinux_riscv64 builds cleanly on ubuntu-24.04-riscv in fork PR CI.",
+            "resolution": "Deferred to fork PR CI, which Patch 2/2 ({debug}) schedules on ubuntu-24.04-riscv for all 9 riscv64 targets.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Verify cp315t-manylinux_riscv64 end-to-end in fork CI"
+          }
+        ],
+        "round_digests": [
+          "26d9a11d8e256e45031ca4c9f7ad5be65dc89f1f6be6eafe82c30ac724a5cb21",
+          "26d9a11d8e256e45031ca4c9f7ad5be65dc89f1f6be6eafe82c30ac724a5cb21"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds with 3 fresh read-only reviewers per round (correctness/regressions, tests/CI/security, simplicity/scope/conventions). Round 1 raised 1 P0 (unverified cp39/cp310 in manylinux_2_39_riscv64) and 1 P2 note; after empirical container verification, Round 2 withdrew the P0 and passed (OK with notes, OK, OK)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds on ubuntu-24.04-riscv in .github/workflows/wheels.yml and configured manylinux_2_39 with *-musllinux_riscv64 skipped in pyproject.toml, plus a separate {debug} commit enabling the full riscv64 matrix on fork pull_request CI. Validated on linux/riscv64 in Docker and passed two review rounds with zero open P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker mypyc wheel build, .so import assertion, pytest, and mypy",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5f...; 4 passed in 1.02s; mypy 0 issues; log sha256 3a4fdefc4bbb166aafd600b2c652b2a88ba318e7061ffa93088812a865c9c2f5.",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned quay.io/pypa/manylinux_2_39_riscv64 interpreter and PyPI wheel availability check",
+          "evidence": "All 9 interpreters cp39-cp315t present (exit 0, log sha256 14c3f551d2d0f43ca864edb025e054d94650f468d7c21e73842cef8c56de08e3); cp39, cp310, cp315t resolve binary wheels from public PyPI (exit 0, log sha256 6dcfc568982334bd84dfab8a856209cc050c3be964d36290eaee6bc376eeeae1).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and cibuildwheel==4.2.1 + pypyp==1.3.0 matrix generation (full and PR)",
+          "evidence": "yaml.safe_load OK; full matrix emitted 54 jobs (9 riscv64); PR/{debug} matrix emitted 13 jobs (4 x86_64 + 9 riscv64).",
+          "result": "passed"
+        },
+        {
+          "check": "gh act workflow run",
+          "evidence": "Optional; validated directly in linux/riscv64 Docker reproduction image and pinned manylinux_2_39_riscv64 container instead.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "tusharsadhwani--pytokens/432@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154585403"
+    }
+  },
+  "digests": {
+    "report": "85a7393e7d689f9254570ae9f5218dc766658b99da4311c1b07a33189c15c65e"
+  },
+  "evidence_id": "report-tusharsadhwani--pytokens--432-r1-51154585403",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds on ubuntu-24.04-riscv in .github/workflows/wheels.yml and configured manylinux_2_39 with *-musllinux_riscv64 skipped in pyproject.toml, plus a separate {debug} commit enabling the full riscv64 matrix on fork pull_request CI. Validated on linux/riscv64 in Docker and passed two review rounds with zero open P0/P1 findings."
+}

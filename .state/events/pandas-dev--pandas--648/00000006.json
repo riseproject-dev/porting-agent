@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T21:08:08.460481+00:00",
+  "cause": {
+    "id": "development-pr-1-a28c498a0d650629e8393e53e3af8de03f119eea",
+    "type": "tick"
+  },
+  "contribution_id": "pandas-dev--pandas/648",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/comment-commands.yml",
+      ".github/workflows/pr-issue-gate.yml",
+      ".github/workflows/unassign-inactive.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "a28c498a0d650629e8393e53e3af8de03f119eea",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51169864046
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

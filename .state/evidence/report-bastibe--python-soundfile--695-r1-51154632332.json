@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "artifact": {
+      "artifact_id": 17594190069,
+      "run_id": "51154632332"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "_soundfile_data: submodule (gitlink) not permitted",
+      "stage": "scope"
+    },
+    "head_after": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+    "head_before": "e8293394e6b712240f06aea5d074956481abf33e",
+    "patch": {
+      "base": "e8293394e6b712240f06aea5d074956481abf33e",
+      "head": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bastibe--python-soundfile"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Bump _soundfile_data from a3e6f976 to 2ba21712 in commit 1; in commit 2 scope manylinux_2_39_riscv64 to pep600_architecture == 'riscv64' in setup.py, add 'riscv64' to architectures['linux'] in build_wheels.py, and list RISCV64 in README.rst. Leave .github/workflows/python-package.yml unchanged following the Linux aarch64 precedent.",
+          "evidence": "All 9 wheels + sdist built cleanly via build_wheels.py on linux/riscv64 (log sha256 1189ef0feea4100362b532ab5cc9d9fed6d4e94fbc4508b12efe49203dbf8ee4); pip installed soundfile-0.14.0-py2.py3-none-manylinux_2_39_riscv64.whl; CFFI dlopen loaded libsndfile-1.2.2 and passed WAV roundtrip; 3/3 reviewers returned OK.",
+          "lesson": "Using system python3-cffi-backend with pure-Python cffi 1.16.0 sources avoids building libffi/numpy from source inside the egress-restricted riscv64 container.",
+          "outcome": "adopted",
+          "title": "Submodule bump + riscv64 wheel tag, build_wheels.py, and README.rst"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched repository history, commits c40bf09/9073e83/3503941/80c62b8, bastibe/libsndfile-binaries@2ba21712, and upstream CI runs on master.",
+          "why": "Verify the Linux aarch64 precedent, wheel tag convention, submodule target commit, and CI behavior before editing."
+        },
+        {
+          "what": "Bumped _soundfile_data to 2ba21712b2776f33dfc14b0470d6fd17f15682d6 in commit 1, and updated setup.py, build_wheels.py, and README.rst in commit 2.",
+          "why": "Keep the submodule update separate from riscv64 packaging/build/docs enablement per commit-shaping rules and plan-bastibe--python-soundfile--695-r0."
+        },
+        {
+          "what": "Built all wheels with build_wheels.py and native setup.py bdist_wheel, installed the riscv64 wheel, and tested CFFI dlopen and WAV roundtrip in the linux/riscv64 container.",
+          "why": "Validate wheel naming, bundled contents, pip compatibility on riscv64, and runtime loading of libsndfile_riscv64.so."
+        }
+      ],
+      "contribution_id": "bastibe--python-soundfile/695",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Egress proxy returned 403 Forbidden for pypi.riseproject.dev and ports.ubuntu.com; falling back to public PyPI sdist builds hit missing libffi headers for cffi and timed out compiling numpy under QEMU.",
+          "what": "Installing numpy and cffi from pypi.riseproject.dev or ports.ubuntu.com inside the linux/riscv64 container."
+        }
+      ],
+      "history_digest": "7ac8a2d90261a01ef06bf217ef724b71b50b49745a13d64a9a668024b77d7a99",
+      "open_items": [
+        "Observe GitHub Actions CI (.github/workflows/python-package.yml) on the fork PR to confirm pytest across all existing OS/Python rows and pyright soundfile.py pass with _soundfile_data@2ba21712."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ba055cb5fd77876b27fcba82cfd3eb1c47228f211881ca48576db531715b57e1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1: 3 parallel read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/conventions) reviewed series sha256 ba055cb5fd77876b27fcba82cfd3eb1c47228f211881ca48576db531715b57e1 and all returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel support in two commits: bumped _soundfile_data to 2ba21712 (libsndfile-binaries#41) and updated setup.py, build_wheels.py, and README.rst to build and document manylinux_2_39_riscv64 wheels. Verified wheel build, pip install, and CFFI dlopen/WAV roundtrip in the linux/riscv64 container; 3 independent reviewers approved.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 build_wheels.py, pip install of manylinux_2_39_riscv64 wheel, and CFFI dlopen of bundled libsndfile_riscv64.so",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv container (uname -m == riscv64), log sha256 1189ef0feea4100362b532ab5cc9d9fed6d4e94fbc4508b12efe49203dbf8ee4; version libsndfile-1.2.2.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 native setup.py bdist_wheel, wheel contents check, and 16-bit PCM WAV write/read roundtrip via CFFI",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv container, log sha256 6060f1b1cdea1735ecfa22b0fa6baa690c822ed7592dab45a5bfcd3967c58e63.",
+          "result": "passed"
+        },
+        {
+          "check": "Full pytest suite and pyright type check on linux/riscv64 container",
+          "evidence": "numpy lacks public PyPI riscv64 wheels and sandbox egress blocks pypi.riseproject.dev and ports.ubuntu.com (403); will run on GitHub Actions CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_patch",
+    "work": {
+      "dedupe_key": "bastibe--python-soundfile/695@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154632332"
+    }
+  },
+  "digests": {
+    "report": "e66de6a353843e5252c56467329c4a02d1e9a1726655705d77fed70face8b60f"
+  },
+  "evidence_id": "report-bastibe--python-soundfile--695-r1-51154632332",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel support in two commits: bumped _soundfile_data to 2ba21712 (libsndfile-binaries#41) and updated setup.py, build_wheels.py, and README.rst to build and document manylinux_2_39_riscv64 wheels. Verified wheel build, pip install, and CFFI dlopen/WAV roundtrip in the linux/riscv64 container; 3 independent reviewers approved."
+}

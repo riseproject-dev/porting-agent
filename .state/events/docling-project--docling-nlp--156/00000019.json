@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T21:08:08.460481+00:00",
+  "cause": {
+    "id": "ci-1506166312-51122131538-1",
+    "type": "observation"
+  },
+  "contribution_id": "docling-project--docling-nlp/156",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51169864046
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

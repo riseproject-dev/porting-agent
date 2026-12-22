@@ -1,0 +1,98 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "d72675d079abf9d59dc1dfb16ef331073e037c8c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "455c5405fc14e07ad33916b86cd5a8246de5debe",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157986285068,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157986285646,
+        "name": "Build wheels on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157986285956,
+        "name": "Build wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157986285977,
+        "name": "Build wheels on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157986285980,
+        "name": "Build wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157986286098,
+        "name": "Build wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158043965833,
+        "name": "Publish distribution 📦 to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/eerimoq--bitstruct",
+    "repository_id": 1506166386,
+    "run_attempt": 1,
+    "run_id": 51155332174,
+    "test_merge_sha": null,
+    "workflow_id": 462997066,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "debug_present": false,
+  "evidence_id": "ci-1506166386-51155332174-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 51155332174 attempt 1: passed"
+}

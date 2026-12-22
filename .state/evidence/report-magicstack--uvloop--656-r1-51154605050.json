@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "data": {
+    "artifact": {
+      "artifact_id": 17594140872,
+      "run_id": "51154605050"
+    },
+    "changed_files": [
+      ".github/workflows/install-linux-test-deps.sh",
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "e9b90f3bbef658bfcd72ec06c4744d4a55638c12",
+    "head_before": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
+    "patch": {
+      "base": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
+      "head": "e9b90f3bbef658bfcd72ec06c4744d4a55638c12",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/MagicStack--uvloop"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Compiled uvloop/loop.c with default -O2 optimization under QEMU user-mode emulation in ubuntu-24.04-riscv.",
+          "evidence": "Timed out after 900s while compiling the monolithic Cython-generated uvloop/loop.c under QEMU (libuv.a finished in ~4 minutes).",
+          "lesson": "Use UVLOOP_OPT_CFLAGS=\"-O0 -g0\" for local QEMU validation builds of large Cython extensions.",
+          "outcome": "failed",
+          "title": "Local riscv64 build with default -O2 flags under QEMU"
+        },
+        {
+          "description": "Built uvloop 0.24.0 wheel on riscv64 CPython 3.12.16 with UVLOOP_OPT_CFLAGS=\"-O0 -g0\", ran test_base, test_regr1, and test_sockets, and added ubuntu-24.04-riscv to release.yml with RISE test index and updated install-linux-test-deps.sh.",
+          "evidence": "repro-build-312.log (sha256 448dcf4b05b44cac84fd686f1cd0f6c22115ff514d38dc5deabfc2084a555c44, exit 0) passed 95 tests in test_base and 1 in test_regr1; repro-sockets-312.log (sha256 a3267445328e4d41b5653a70201d22c18580b47357cdd090c132fd39f1b19766, exit 0) passed 33 tests in test_sockets.",
+          "lesson": "uvloop builds and passes core, regression, and socket tests cleanly on riscv64; defer any test adjustments until fork CI on ubuntu-24.04-riscv shows concrete failures.",
+          "outcome": "adopted",
+          "title": "Local riscv64 build with UVLOOP_OPT_CFLAGS=-O0 -g0 and native ubuntu-24.04-riscv matrix row"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduce uvloop 0.24.0 build and tests on linux/riscv64 in the reproduction container",
+          "why": "Verify vendored libuv v1.53.0 and Cython build on riscv64 and check whether downstream test skips (test_regr1, test_sockets) reproduce before editing"
+        },
+        {
+          "what": "Add ubuntu-24.04-riscv (cibw_arch: riscv64) to .github/workflows/release.yml and extend .github/workflows/install-linux-test-deps.sh",
+          "why": "Match the ubuntu-22.04-arm native-runner topology, use RISE index wheels for riscv64 test extras where available, and provide sdist build deps on musllinux_1_2_riscv64 and manylinux_2_39_riscv64 cp315t"
+        },
+        {
+          "what": "Add {debug} commit on .github/workflows/release.yml for fork PR validation",
+          "why": "Release workflow normally triggers only on uvloop/_version.py changes and gates build-wheels on validate-release-request; gating validate-release-request, build-sdist, and publish to MagicStack lets fork CI validate build-wheels safely"
+        }
+      ],
+      "contribution_id": "magicstack--uvloop/656",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "gcc-14 -O2 on uvloop/loop.c timed out at 900s under QEMU; resolved by passing UVLOOP_OPT_CFLAGS=\"-O0 -g0\" for local validation.",
+          "what": "First local QEMU compilation of uvloop/loop.c at -O2 exceeded 900s timeout"
+        }
+      ],
+      "history_digest": "1e50720191a491e829d74350caacf730b5404bafb3772b02b1d54aaee11bdda8",
+      "open_items": [
+        "Observe fork CI on ubuntu-24.04-riscv across cp311-cp315t (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) to verify RISE index wheel resolution and diagnose any real failures in test_regr1, test_dns, test_sockets, or test_tcp."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "047405ff9bccc3e18a67134aa1be333509e8848e881fea71653abd9e9c895bbf"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/fork-debug-safety, simplicity/scope/security/conventions) against series.mbox (sha256 047405ff9bccc3e18a67134aa1be333509e8848e881fea71653abd9e9c895bbf). All 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native linux/riscv64 wheel builds (cp311-cp315t, manylinux_2_39 and musllinux_1_2) to .github/workflows/release.yml and updated .github/workflows/install-linux-test-deps.sh, plus a {debug} commit to run release build-wheels on fork PRs. Validated locally on riscv64 with CPython 3.12.16 and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local riscv64 build + test_base.py + test_regr1.py (CPython 3.12.16)",
+          "evidence": "exit 0, log sha256 448dcf4b05b44cac84fd686f1cd0f6c22115ff514d38dc5deabfc2084a555c44",
+          "result": "passed"
+        },
+        {
+          "check": "Local riscv64 test_sockets.py (CPython 3.12.16)",
+          "evidence": "exit 0, 33/33 passed, log sha256 a3267445328e4d41b5653a70201d22c18580b47357cdd090c132fd39f1b19766",
+          "result": "passed"
+        },
+        {
+          "check": "Shell and YAML syntax checks on changed workflow files",
+          "evidence": "bash -n fork/.github/workflows/install-linux-test-deps.sh and yaml.safe_load on release.yml exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI release.yml build-wheels on ubuntu-24.04-riscv",
+          "evidence": "Awaits push to riseproject-upstreaming/MagicStack--uvloop riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "magicstack--uvloop/656@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154605050"
+    }
+  },
+  "digests": {
+    "report": "570ab0b31fb6ea04cb2b5d10914628602b67ee4e4680047eec7c0dbfdc01a53f"
+  },
+  "evidence_id": "report-magicstack--uvloop--656-r1-51154605050",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native linux/riscv64 wheel builds (cp311-cp315t, manylinux_2_39 and musllinux_1_2) to .github/workflows/release.yml and updated .github/workflows/install-linux-test-deps.sh, plus a {debug} commit to run release build-wheels on fork PRs. Validated locally on riscv64 with CPython 3.12.16 and passed a 3-reviewer review loop cleanly."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T21:08:08.460481+00:00",
+  "cause": {
+    "id": "51154610117",
+    "type": "result"
+  },
+  "contribution_id": "indygreg--python-zstandard/662",
+  "details": {
+    "branch_head": "56c4e619fa0499276dd18025a06f4f37acf60801",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "56c4e619fa0499276dd18025a06f4f37acf60801",
+    "previous_head": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",
+    "report_evidence_id": "report-indygreg--python-zstandard--662-r1-51154610117",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51169864046
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

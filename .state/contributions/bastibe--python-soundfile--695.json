@@ -1,16 +1,16 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T13:25:57.911738+00:00",
-    "dedupe_key": "bastibe--python-soundfile/695@g0.r1:development_patch",
+    "deadline_at": "2026-12-23T15:08:08.460481+00:00",
+    "dedupe_key": "bastibe--python-soundfile/695@g0.r2:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T19:42:52.547319+00:00",
+    "launched_at": null,
     "reason_ids": [
       "plan-bastibe--python-soundfile--695-r0"
     ],
-    "requested_at": "2026-12-22T19:25:57.911738+00:00",
-    "revision": 1,
+    "requested_at": "2026-12-22T21:08:08.460481+00:00",
+    "revision": 2,
     "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/bastibe/python-soundfile\n\n### Packages\n\nsoundfile\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 79 (soundfile 0.14.0, `py2.py3-none` platform wheels for x86_64 and aarch64 only). The RISE index has riscv64 wheels for 0.14.0.\n\n- Release wheels are not built by GitHub Actions: `python-package.yml` only runs tests, and the wheels are `bdist_wheel` runs that bundle a prebuilt `libsndfile_<arch>.so` from the `_soundfile_data` submodule (https://github.com/bastibe/libsndfile-binaries), selected through `PYSOUNDFILE_PLATFORM` and `PYSOUNDFILE_ARCHITECTURE` in `setup.py`. Find out how `@bastibe` produces and uploads them before scoping anything.\n- libsndfile-binaries already ships `libsndfile_riscv64.so` since its `#41` (merged by `@bastibe`, 2026-01-11), cross-compiled in a `debian:12` container on `ubuntu-22.04` (the `build-libs-linux-riscv64` job, like the arm64 one). This repo's submodule is still pinned at `a3e6f97` (2025-01-02), which has no riscv64 library, so a submodule bump is part of the port.\n- `setup.py` tags every Linux wheel `manylinux_2_28_<arch>`; riscv64 has no `manylinux_2_28`, only `manylinux_2_39`. The single downstream patch, `0001-setup.py-update-to-match-manylinux-2_39.patch`, changes that tag. Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-soundfile.yml.\n- No riscv64 issue or PR found in this repo.\n",
@@ -24,8 +24,8 @@
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
-    "failed_tasks": 0,
+    "attempts_used": 3,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,7 +36,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "2d906212afaa14d84a40c598f3a0a8aa1a268471"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -55,7 +55,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "e8293394e6b712240f06aea5d074956481abf33e",
+    "head_sha": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
     "name": "riseproject-upstreaming/bastibe--python-soundfile",
     "pr_number": 1,
     "repository_id": 1507557624
@@ -84,7 +84,8 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
-    17584577858
+    17584577858,
+    17594190069
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -92,7 +93,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -113,7 +114,7 @@
     "number": 695,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/695"
   },
-  "updated_at": "2026-12-22T20:56:53.110829+00:00",
+  "updated_at": "2026-12-22T21:08:08.460481+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "e8293394e6b712240f06aea5d074956481abf33e",

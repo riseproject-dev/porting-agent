@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T21:08:08.460481+00:00",
+  "cause": {
+    "id": "branch:a46c171f1c93",
+    "type": "observation"
+  },
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51169864046
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

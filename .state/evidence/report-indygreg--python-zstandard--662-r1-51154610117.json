@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "indygreg--python-zstandard/662",
+  "data": {
+    "artifact": {
+      "artifact_id": 17593102615,
+      "run_id": "51154610117"
+    },
+    "changed_files": [
+      ".github/workflows/wheel.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "56c4e619fa0499276dd18025a06f4f37acf60801",
+    "head_before": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",
+    "patch": {
+      "base": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",
+      "head": "56c4e619fa0499276dd18025a06f4f37acf60801",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/indygreg--python-zstandard"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Extend pyproject.toml before-all for dnf/yum/apk libffi headers (commit 9e900fbb) and add riscv64 + manylinux_2_39 to the existing Linux matrix in .github/workflows/wheel.yml with exclusions keeping all 76 existing rows unchanged and adding 14 riscv64 rows (commit 314f969a).",
+          "evidence": "Matrix simulation confirmed 76 unchanged + 14 riscv64 rows; tomllib and sh -n passed; linux/riscv64 C backend wheel build (ZSTD_WARNINGS_AS_ERRORS=1) and pytest passed (251 passed, 44 skipped, 8 subtests passed, log sha256 52bef965818426b6a7aefdba0bbce13def8a3f501008001c4f324e070a313d3c); 3-reviewer review loop returned OK.",
+          "lesson": "Using CFLAGS='-O0 -g0' for local QEMU validation avoids 20-minute -O3 compilation of amalgamated zstd.c; copying tests/ to /tmp/tests avoids checkout shadowing of the installed wheel.",
+          "outcome": "adopted",
+          "title": "QEMU cibuildwheel matrix extension with libffi before-all"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Updated [tool.cibuildwheel.linux].before-all in pyproject.toml to install libffi-devel via dnf/yum and libffi-dev via apk",
+          "why": "cffi>=2.1.0 lacks riscv64 wheels on public PyPI; installing libffi headers in both manylinux_2_39 and musllinux_1_2 containers lets cffi build cleanly from sdist without adding a third-party index to upstream CI."
+        },
+        {
+          "what": "Added riscv64 (manylinux_2_39 and musllinux_1_2) to .github/workflows/wheel.yml following the ppc64le/s390x QEMU precedent",
+          "why": "Enables official riscv64 wheel builds and tests on GitHub-hosted ubuntu-26.04 runners with zero maintainer setup and automatic PyPI/GitHub Release publication via Justfile."
+        }
+      ],
+      "contribution_id": "indygreg--python-zstandard/662",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "apt-get update failed with 403 Forbidden from ports.ubuntu.com (exit 100, log sha256 d9e2d42b13202ef7590740046bf63002451afee465d87f35528566a8c173587b); pip with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple got 403 Forbidden and failed building cffi from sdist due to missing ffi.h (exit 1, log sha256 e89b580790619baf151b7ff42ca0644eada94445b0af16ef232d472899f4588b).",
+          "what": "Local cffi sdist build and RISE index fetch inside the reproduction container"
+        },
+        {
+          "evidence": "pip wheel timed out at 1200s compiling amalgamated zstd.c at -O3 under QEMU; retrying with CFLAGS='-O0 -g0' built and passed pytest in ~2 minutes.",
+          "what": "Initial local C backend wheel build with default -O3 under QEMU timed out"
+        }
+      ],
+      "history_digest": "a1af36f2c9c77fc4b722880d020efd9b97ba973de7207442ea8555d6349eedac",
+      "open_items": [
+        "Verify fork PR CI for all 14 riscv64 rows in .github/workflows/wheel.yml, including build[uv] on manylinux_2_39_riscv64, cffi sdist compilation via before-all, C and CFFI pytest suites, and free-threaded cp314t/cp315t behavior under QEMU.",
+        "Verify .github/workflows/zizmor.yml passes on the fork PR.",
+        "Pre-existing upstream failures on i686 manylinux (#391) and s390x musllinux (#395) observed on main run 50906632393 may also appear on the fork PR."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "82147af734621ab63d8357914ee90a62d3cc91ec356f8bc90f3ee65f2358e2b6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel on series digest 82147af734621ab63d8357914ee90a62d3cc91ec356f8bc90f3ee65f2358e2b6 (correctness/regressions, tests/CI/security, simplicity/scope/conventions). All 3 returned OK with 0 findings; loop stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel build and test support (manylinux_2_39 and musllinux_1_2 across cp311-cp315t) in two commits: updating [tool.cibuildwheel.linux].before-all in pyproject.toml to install libffi headers via dnf/yum/apk, and adding riscv64 to .github/workflows/wheel.yml following the ppc64le/s390x QEMU precedent. Verified C backend build and tests on linux/riscv64 and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 C backend wheel build and pytest suite in pinned reproduction image",
+          "evidence": "Exit 0; 251 passed, 44 skipped, 8 subtests passed in 70.41s; log sha256 52bef965818426b6a7aefdba0bbce13def8a3f501008001c4f324e070a313d3c.",
+          "result": "passed"
+        },
+        {
+          "check": "pyproject.toml TOML syntax and before-all POSIX sh syntax",
+          "evidence": "tomllib.load and sh -n exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": ".github/workflows/wheel.yml YAML syntax and matrix expansion diff vs base",
+          "evidence": "PyYAML parsed cleanly; 76 existing rows unchanged, 0 removed, 14 riscv64 rows added.",
+          "result": "passed"
+        },
+        {
+          "check": "Local CFFI backend pytest suite",
+          "evidence": "Blocked in sandbox by missing libffi-dev in reproduction image and 403 Forbidden egress to ports.ubuntu.com and pypi.riseproject.dev; covered by fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "indygreg--python-zstandard/662@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154610117"
+    }
+  },
+  "digests": {
+    "report": "68136dead837c9ba5d7db67abce5ae9b6f38a741f925cd319bb19336ec0667fa"
+  },
+  "evidence_id": "report-indygreg--python-zstandard--662-r1-51154610117",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel build and test support (manylinux_2_39 and musllinux_1_2 across cp311-cp315t) in two commits: updating [tool.cibuildwheel.linux].before-all in pyproject.toml to install libffi headers via dnf/yum/apk, and adding riscv64 to .github/workflows/wheel.yml following the ppc64le/s390x QEMU precedent. Verified C backend build and tests on linux/riscv64 and passed a 3-reviewer review loop cleanly."
+}

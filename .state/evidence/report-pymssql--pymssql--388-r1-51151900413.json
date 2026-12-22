@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "artifact": {
+      "artifact_id": 17593363982,
+      "run_id": "51151900413"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml"
+    ],
+    "head_after": "7d4777c120aceff99361216247ac778ae8257e90",
+    "head_before": "d871a6d5665da3088f5e5064e1c58419d853665d",
+    "patch": {
+      "base": "d871a6d5665da3088f5e5064e1c58419d853665d",
+      "head": "7d4777c120aceff99361216247ac778ae8257e90",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pymssql--pymssql"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv next to ubuntu-24.04-arm in .github/workflows/build_wheels.yml so pypa/cibuildwheel@v4.3.5 builds and tests manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels and feeds them into merge_wheels, check_wheels, and upload-wheels without touching pyproject.toml.",
+          "evidence": "Commit d4fd8c709d2d878228a0653ca4107ed8979766b0; YAML validated; local riscv64 container build + pytest passed (exit 0, 88 passed, 317 skipped, 1 xfailed, log sha256 b9f4285a7bc985ecc3da5e25f7b3f7277ec62a5493ff21affe6edfe3b49a42fc); 3-reviewer round 1 returned OK.",
+          "lesson": "Using FreeTDS's GitHub release tarball (freetds-1.6.3.tar.bz2) with -O0 -g0 avoids sandbox egress blocks on freetds.org and keeps QEMU Cython compilation within timeout.",
+          "outcome": "adopted",
+          "title": "Add ubuntu-24.04-riscv to build_wheels_2 matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduced FreeTDS 1.6.3 static build, pymssql PEP 517 wheel build, dependency resolution, and pytest suite in the linux/riscv64 reproduction image.",
+          "why": "Verify pymssql compiles and passes non-DB tests on riscv64 and that all build and core test dependencies resolve as wheels from public PyPI."
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv after ubuntu-24.04-arm in build_wheels_2.strategy.matrix.os in .github/workflows/build_wheels.yml as a single commit.",
+          "why": "Follow the verified plan and the project's native-runner topology and single-commit convention."
+        }
+      ],
+      "contribution_id": "pymssql--pymssql/388",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Resolved by fetching the official pre-generated release tarball from https://github.com/FreeTDS/freetds/releases/download/v1.6.3/freetds-1.6.3.tar.bz2, building with LINK_KRB5=NO and CFLAGS='-O0 -g0 -Wno-incompatible-pointer-types', which passed with exit 0.",
+          "what": "Initial local container reproduction attempts hit egress 403 on ports.ubuntu.com (apt-get) and www.freetds.org, missing gperf on git-archive tarball, and a 900s/1200s QEMU compile timeout before adding -O0 -g0 and --disable-apps."
+        }
+      ],
+      "history_digest": "e8acc0f96157849136423418cfa7787c386fa167f1e7397db22488f41e24b13c",
+      "open_items": [
+        "Fork CI on ubuntu-24.04-riscv will exercise both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp311-cp315t (including krb5-devel/krb5-dev) and confirm whether pyproject.toml needs any musllinux_1_2_riscv64 override."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6c4eb7bac08f0dda85f9a3d51ed863388812d233e7a519f0fe3762bdc70ff90a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer subagents in parallel covering correctness/regressions/workflow security, tests/CI coverage, and simplicity/scope/conventions on series.mbox (sha256 6c4eb7bac08f0dda85f9a3d51ed863388812d233e7a519f0fe3762bdc70ff90a). All three returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added ubuntu-24.04-riscv to build_wheels_2 in .github/workflows/build_wheels.yml following the ubuntu-24.04-arm precedent, verified FreeTDS 1.6.3 + pymssql wheel build and pytest (88 passed) in the ubuntu-24.04-riscv container, and passed a 3-reviewer round 1 check with no findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and build_wheels_2 matrix validation",
+          "evidence": "python3 yaml.safe_load confirmed matrix.os == ['ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'macos-15', 'macos-15-intel'].",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 build and pytest in ubuntu-24.04-riscv image",
+          "evidence": "exit 0; uname -m=riscv64; built pymssql-0.1.dev200-cp312-cp312-linux_riscv64.whl; pytest -n auto --durations=15 /tmp/src/tests: 88 passed, 317 skipped, 1 xfailed; log sha256 b9f4285a7bc985ecc3da5e25f7b3f7277ec62a5493ff21affe6edfe3b49a42fc.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act workflow rehearsal",
+          "evidence": "Optional; direct linux/riscv64 container build and test performed instead.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pymssql--pymssql/388@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151900413"
+    }
+  },
+  "digests": {
+    "report": "cf1123473a71a1c30ad7a98eeabc6c4cf793ac5bd3bad344a24ce11e3824cc3c"
+  },
+  "evidence_id": "report-pymssql--pymssql--388-r1-51151900413",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added ubuntu-24.04-riscv to build_wheels_2 in .github/workflows/build_wheels.yml following the ubuntu-24.04-arm precedent, verified FreeTDS 1.6.3 + pymssql wheel build and pytest (88 passed) in the ubuntu-24.04-riscv container, and passed a 3-reviewer round 1 check with no findings."
+}

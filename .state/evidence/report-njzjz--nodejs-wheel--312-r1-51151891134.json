@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T21:08:08.460481+00:00",
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "data": {
+    "artifact": {
+      "artifact_id": 17591923606,
+      "run_id": "51151891134"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheel.yml",
+      "README.md",
+      "cmd/README.md"
+    ],
+    "head_after": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+    "head_before": "11762ea4a3585c5e10f576dbddf21564da61a7cf",
+    "patch": {
+      "base": "11762ea4a3585c5e10f576dbddf21564da61a7cf",
+      "head": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/njzjz--nodejs-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added manylinux_riscv64 and musllinux_riscv64 rows on ubuntu-24.04-riscv (python: 311) with timeout-minutes: ${{ matrix.os == 'ubuntu-24.04-riscv' && 2880 || 360 }} in .github/workflows/build_wheel.yml, left CMakeLists.txt and pyproject.toml untouched, and added glibc >= 2.39 and musl >= 1.2 rows to README.md and cmd/README.md.",
+          "evidence": "linux/riscv64 repro logs fb3212a61f3744a418e836a9f3a5bf900732b018331c10b4fda0d329c8913c4e (all build deps resolved as PyPI wheels, sdist+cmd wheel built, exit 0) and 2e540ca68bd7440e94314702dc868f5cb8a538e2886ba0011ae87035be6c6e3e (Node v24.22.2 configure + 30/30 riscv64 OpenSSL asm/C objects compiled without --openssl-no-asm, exit 0); 3/3 reviewers Verdict: OK.",
+          "lesson": "Node.js v24.22.2 includes nodejs/node#62606 and compiles riscv64 OpenSSL assembly cleanly on GCC 13.3 without --openssl-no-asm; no CMakeLists.txt patch is needed.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv cibuildwheel rows without CMakeLists.txt changes"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv matrix rows (manylinux_riscv64, musllinux_riscv64) with riscv64-scoped timeout-minutes: 2880 to .github/workflows/build_wheel.yml and update README.md and cmd/README.md.",
+          "why": "Follow the project's native-runner-per-architecture precedent (ubuntu-24.04-arm in #99/#101) and verified plan plan-njzjz--nodejs-wheel--312-r0; QEMU times out at 6h (#27, #169) and native riscv64 builds take ~23-24h."
+        },
+        {
+          "what": "Verify Node.js v24.22.2 configure and all 30 riscv64 OpenSSL assembly/C objects on linux/riscv64 without --openssl-no-asm, plus public PyPI wheel availability for all build dependencies.",
+          "why": "Determine whether CMakeLists.txt still needs --openssl-no-asm after nodejs/node#62606 and confirm no RISE index is needed."
+        }
+      ],
+      "contribution_id": "njzjz--nodejs-wheel/312",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "79b9a988bc91bdd7e2f667d65b4c6711ed5d9a83c5c66bdb651f052d03588a6d",
+      "open_items": [
+        "Fork CI on ubuntu-24.04-riscv must validate full end-to-end cibuildwheel compilation and test-command for both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 (~23-24h per job)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "01e8b5649b3dcc51eec3e017ded032b55a414eb51b431ecfda046580f9577ebe"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series.mbox (sha256 01e8b5649b3dcc51eec3e017ded032b55a414eb51b431ecfda046580f9577ebe). All 3 returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native ubuntu-24.04-riscv matrix rows for manylinux_riscv64 and musllinux_riscv64 with a riscv64-scoped timeout-minutes: 2880 in .github/workflows/build_wheel.yml, updated Available Builds in README.md and cmd/README.md, verified public PyPI riscv64 build deps and Node.js v24.22.2 OpenSSL riscv64 asm compilation in the linux/riscv64 reproduction image, and passed a 1-round independent review loop with 0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 packaging, public PyPI binary-only build deps, TOML and same-readme check",
+          "evidence": "exit 0, log_sha256 fb3212a61f3744a418e836a9f3a5bf900732b018331c10b4fda0d329c8913c4e",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Node.js v24.22.2 configure and 30 riscv64 OpenSSL asm/C object builds without --openssl-no-asm",
+          "evidence": "exit 0, log_sha256 2e540ca68bd7440e94314702dc868f5cb8a538e2886ba0011ae87035be6c6e3e",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax, matrix structure, whitespace and EOF newline hygiene",
+          "evidence": "python3 yaml.safe_load + tomllib + byte-equality check on README.md and cmd/README.md exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Full Node.js v24.22.2 cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 build and test-command",
+          "evidence": "Deferred to native ubuntu-24.04-riscv fork CI; full V8+ICU+node build under QEMU exceeds 330-minute run budget.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "njzjz--nodejs-wheel/312@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151891134"
+    }
+  },
+  "digests": {
+    "report": "fb3965f2b3c86b7bf8b843e556f063a06b63b7c56bc1a793773520b2850e7ed4"
+  },
+  "evidence_id": "report-njzjz--nodejs-wheel--312-r1-51151891134",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native ubuntu-24.04-riscv matrix rows for manylinux_riscv64 and musllinux_riscv64 with a riscv64-scoped timeout-minutes: 2880 in .github/workflows/build_wheel.yml, updated Available Builds in README.md and cmd/README.md, verified public PyPI riscv64 build deps and Node.js v24.22.2 OpenSSL riscv64 asm compilation in the linux/riscv64 reproduction image, and passed a 1-round independent review loop with 0 findings."
+}

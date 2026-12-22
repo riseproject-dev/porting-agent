@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T21:08:08.460481+00:00",
+  "cause": {
+    "id": "51165117915",
+    "type": "result"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "decision": "develop",
+    "evidence_id": "plan-gorakhargosh--watchdog--667-r1",
+    "from_state": "planning.agent_running",
+    "to_state": "development.fix_needed",
+    "verb": "admit_development"
+  },
+  "from": {
+    "activity": "agent_running",
+    "phase": "planning",
+    "revision": 1
+  },
+  "kind": "admit_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51169864046
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 2
+  }
+}
