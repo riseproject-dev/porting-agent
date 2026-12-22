@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-22T10:08:13.743739+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "artifact": {
+      "artifact_id": 17532883287,
+      "run_id": "51023323143"
+    },
+    "changed_files": [
+      ".github/workflows/pypi_upload.yml"
+    ],
+    "head_after": "95bc1b4230ecd0abc471d46457929a753e16e95c",
+    "head_before": "b7e321460819144c9e8483ced59f2fb8a4330752",
+    "patch": {
+      "base": "b7e321460819144c9e8483ced59f2fb8a4330752",
+      "head": "95bc1b4230ecd0abc471d46457929a753e16e95c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/black"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the mirror input from actions/setup-python@v7.1.0 in .github/workflows/pypi_upload.yml (relying on pre-installed Python 3.15.2 in $RUNNER_TOOL_CACHE on ubuntu-24.04-riscv with default check-latest: false), updated the non-debug commit message, and cherry-picked the two {debug} commits.",
+          "evidence": "riseproject-dev/riscv-runner runner/images/Dockerfile.ubuntu + docker-bake.hcl (PYTHON315_VERSION=3.15.2); actions/setup-python@v7.1.0 src/find-python.ts; riscv64 container check exit 0 (log sha256 899b379f2b191f67a64e78856d90f15a60b558a95327aad1230a503787e92c6d); prettier@3.9.10 --check exit 0; 3 reviewers OK / OK with notes.",
+          "lesson": "When check-latest is false and the requested Python version is pre-installed in the ubuntu-24.04-riscv runner tool cache, actions/setup-python resolves it locally without a mirror.",
+          "outcome": "adopted",
+          "title": "Remove setup-python mirror and rewrite series on base_sha"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified Python 3.15 pre-installation on ubuntu-24.04-riscv and actions/setup-python@v7.1.0 local tool-cache resolution behavior.",
+          "why": "Answer and act on review comment 5014628176 asking whether the RISE python-versions mirror is needed when Python 3.15 is already on the riscv64 runner."
+        },
+        {
+          "what": "Rewrote the series on base_sha to remove the mirror input from .github/workflows/pypi_upload.yml and update the non-debug commit message while preserving both fork-only {debug} commits.",
+          "why": "Satisfy the owner's review feedback while maintaining commit_rules.max_commits: 1 and preventing fork macos-latest no_runner cancellations."
+        },
+        {
+          "what": "Validated YAML, TOML, black install, and pytest smoke tests inside the pinned riscv64 image, checked Prettier v3.9.10 formatting, and ran a 3-reviewer parallel review loop.",
+          "why": "Verify correctness, formatting compliance, and absence of regressions before delivery."
+        }
+      ],
+      "contribution_id": "psf--black/92",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "Command reached YAML OK then timed out at 300s; rerunning with --prefer-binary and a 600s timeout succeeded with exit 0 (log sha256 899b379f2b191f67a64e78856d90f15a60b558a95327aad1230a503787e92c6d).",
+          "what": "Initial riscv64 container validation command without --prefer-binary timed out at 300s under QEMU emulation."
+        }
+      ],
+      "history_digest": "c2e737613474ef90df0da04098da6c11134f642547fe121ba94c10c8e342c714",
+      "open_items": [
+        "Confirm actions/setup-python@v7.1.0 resolves pre-installed Python 3.15.2 from the local tool cache on ubuntu-24.04-riscv in fork PR CI after push.",
+        "Update CHANGES.md entry PR reference from (#1) to the upstream psf/black PR number upon upstream submission."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "CIBW_TEST_ENVIRONMENT uses pypi.riseproject.dev/simple and commit 1/3 cites psutil, whereas plan.json notes frozenlist is the test dep without a PyPI riscv64 wheel.",
+            "resolution": "Deferred: out of scope for review comment 5014628176 and not challenged by the owner; can be revisited before upstream submission if requested.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Third-party test index and psutil example in commit body"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "CHANGES.md line 51 references (#1) so changelog.yml passes on fork PR #1.",
+            "resolution": "Deferred: required for fork changelog.yml CI; update to the upstream psf/black PR number upon upstream submission.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork PR number (#1) in CHANGES.md"
+          }
+        ],
+        "round_digests": [
+          "e7f596e9df60d6de608911888f08cc3df00053bd838066c9c914ad9d40d1204f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 fresh read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) reviewed series e7f596e9df60d6de608911888f08cc3df00053bd838066c9c914ad9d40d1204f. Verdicts: OK, OK, OK with notes (0 P0, 0 P1, 2 deferred P2 notes)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5014628176 from luhenry by removing the unnecessary actions/setup-python mirror input from .github/workflows/pypi_upload.yml (Python 3.15.2 is pre-installed in the ubuntu-24.04-riscv tool cache), rewriting the series on base_sha to preserve max_commits: 1 and the two fork-only {debug} commits, validating in the riscv64 image and with Prettier, and passing a 1-round 3-reviewer loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container YAML, TOML, black install, and pytest smoke check",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; uname -m=riscv64, YAML OK, 2 passed (log sha256 899b379f2b191f67a64e78856d90f15a60b558a95327aad1230a503787e92c6d).",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier v3.9.10 formatting check",
+          "evidence": "npx --yes prettier@3.9.10 --check fork/.github/workflows/pypi_upload.yml fork/docs/faq.md fork/CHANGES.md exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI on ubuntu-24.04-riscv without setup-python mirror",
+          "evidence": "Runs automatically on fork PR #1 after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "psf--black/92@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T09:17:54.993027+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51023323143"
+    }
+  },
+  "digests": {
+    "report": "8cc3b94720262d9d01a42d1adfcd4d8917aefdacf1a9703d448c556a3714d4c0"
+  },
+  "evidence_id": "report-psf--black--92-r5-51023323143",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5014628176 from luhenry by removing the unnecessary actions/setup-python mirror input from .github/workflows/pypi_upload.yml (Python 3.15.2 is pre-installed in the ubuntu-24.04-riscv tool cache), rewriting the series on base_sha to preserve max_commits: 1 and the two fork-only {debug} commits, validating in the riscv64 image and with Prettier, and passing a 1-round 3-reviewer loop."
+}

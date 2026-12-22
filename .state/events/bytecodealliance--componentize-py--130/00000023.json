@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-22T10:08:13.743739+00:00",
+  "cause": {
+    "id": "upstream-branch-6d7024292b01dca781830adfa8a61404fb84302f",
+    "type": "tick"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yaml, .github/workflows/test.yaml",
+    "from_state": "handoff.preparing",
+    "head": "6d7024292b01dca781830adfa8a61404fb84302f",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51028435449
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}
