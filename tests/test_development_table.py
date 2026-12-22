@@ -816,6 +816,39 @@ class TestObservation(unittest.TestCase):
         self.assertEqual([kind for kind, _ in out.staged], ["evidence"])
         self.assertEqual(kinds(out), [])
 
+    def test_a_job_cancelled_at_the_gate_is_a_repair(self):
+        """CI can start again on the candidate head at the gate; a job no
+        runner took there would stop the submission, so it is repaired."""
+        from tests.helpers import awaiting_submission
+        gate = awaiting_submission()
+        out = tick(gate, ci=interrupted_ci(), cancels={1: "no_runner"})
+        self.assertEqual(kinds(out), ["record_ci_cancelled", "request_repair"])
+        after = final(out, gate)
+        self.assertEqual(engine.state_key(after), "development.agent_running")
+        self.assertEqual(after["revision"], gate["revision"] + 1)
+        self.assertEqual((after["handoff_request"], after["pending_human_action"]), (None, None))
+        # One evidence record of the head, with the cause of the cancel.
+        [ev] = [e for kind, e in out.staged if kind == "evidence"
+                and e["evidence_id"].startswith("ci-")]
+        self.assertEqual(after["last_ci_evidence_id"], ev["evidence_id"])
+        self.assertEqual(ev["ci"]["jobs"][0]["cancel_cause"], "no_runner")
+        # A review observed with the cancel is carried by the repair.
+        out = tick(gate, ci=interrupted_ci(), feedback=REVIEW, cancels={1: "no_runner"})
+        self.assertEqual(kinds(out), ["record_ci_cancelled", "record_actionable_review",
+                                      "request_repair"])
+
+    def test_a_cancel_without_an_outcome_keeps_the_gate(self):
+        from tests.helpers import awaiting_submission
+        for cause in ("fail_fast", "concurrency"):
+            with self.subTest(cause=cause):
+                snapshot = ci_snapshot(SHA_A, "passed")
+                snapshot.jobs_by_run[777].append(dict(
+                    snapshot.jobs_by_run[777][0], id=2, name="Build - other",
+                    conclusion="cancelled"))
+                out = tick(awaiting_submission(), ci=snapshot, cancels={2: cause})
+                self.assertEqual(kinds(out), [])
+                self.assertEqual(out.report["observation"][0]["ci"]["state"], "passed")
+
 
 class TestDispatchAndWorkRecovery(unittest.TestCase):
     def test_a_run_that_never_starts_is_retried_then_waits_for_a_human(self):

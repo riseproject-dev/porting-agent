@@ -876,9 +876,10 @@ PROVISIONING_NEEDS_INTERVENTION = "the fork or its development branch cannot be 
 PROVISIONING_FAILED = "provisioning_failed"
 PROVISIONING_EXHAUSTED = "provisioning_exhausted"
 # What leaves the submission gate for repair: a CI failure on the candidate
-# head takes ``return_for_repair``; an actionable review takes
-# ``record_actionable_review`` only when no such failure is observed. A review
-# observed with the failure is recorded in the same observation by
+# head takes ``return_for_repair``, and a cancelled job with no such failure
+# ``record_ci_cancelled``; an actionable review takes
+# ``record_actionable_review`` only when neither is observed. A review
+# observed with either is recorded in the same observation by
 # ``record_actionable_review`` in ``development.fix_needed``.
 CANDIDATE_FAILED = "an executed blocking failure on the candidate head"
 CANDIDATE_NOT_FAILED = "no executed blocking failure on the candidate head"
@@ -894,8 +895,9 @@ HEAD_NOT_FAILED = "no executed blocking failure on the exact head"
 # executed blocking failure, takes ``record_ci_cancelled``, and only a job
 # that lost its runner is rerun (``rerun_interrupted_ci``). A job the
 # fail-fast strategy of its matrix or a concurrency group cancelled is no
-# outcome at all (``ci_evidence.IGNORED_CANCELS``). The submission gate,
-# the clean head and upstream review rerun or ignore a cancel as before.
+# outcome at all (``ci_evidence.IGNORED_CANCELS``). The submission gate
+# reads the same development head, whose CI can start again there, and takes
+# the same row. The clean head reruns a cancel, and upstream review ignores it.
 HEAD_CANCELLED = ("a required CI job on the exact head was cancelled, for a cause other than the fail-fast strategy of its matrix or a "
                   "concurrency group")
 HEAD_NOT_CANCELLED = "no required CI job on the exact head was cancelled for such a cause"
@@ -1044,6 +1046,7 @@ EXCLUSIVE_OBSERVATION_PAIRS = {
                                ("record_ci_failure", "record_ci_cancelled"),
                                ("record_ci_cancelled", "rerun_interrupted_ci"),
                                ("record_ci_cancelled", "exhaust_test_reruns")),
+    "handoff.awaiting_submission": (("return_for_repair", "record_ci_cancelled"),),
 }
 
 _ALLOCATE_TASK_RETRY = Transition(
@@ -1678,6 +1681,12 @@ LIFECYCLE: dict[str, State] = {
                 description="Only a CI failure takes this row; the evidence of the failure is recorded. An actionable review without a failure takes "
                             "`record_actionable_review` at the gate; one observed with the failure is recorded by `record_actionable_review` in "
                             "`development.fix_needed`."),
+            ("record_ci_cancelled", "development.fix_needed"): Transition(
+                _O, None, (HEAD_CANCELLED, CANDIDATE_NOT_FAILED), _E(revision="bump", sets=("last_ci_evidence_id",), clears=_LEAVE_HANDOFF),
+                description="CI can start again on the candidate head after its nomination, when the controller enables a workflow that the "
+                            "series made safe. A job of that CI that no runner took would be read again by the tests of the submission, where a "
+                            "rerun never passes, so the repair worker disables it on the fork first, as in `development.waiting_ci`. A review "
+                            "observed with the cancel is recorded by `record_actionable_review` in `development.fix_needed`."),
             ("record_actionable_review", "development.fix_needed"): Transition(
                 _O, None, ("authorized actionable review feedback", CANDIDATE_NOT_FAILED),
                 _E(revision="bump", sets=("pending_feedback_evidence_ids",) + _PROCESSED_IDS, clears=_LEAVE_HANDOFF),
@@ -3212,6 +3221,7 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                  ("handoff.preparing", "confirm_clean_head"),
                  ("handoff.preparing", "rerun_interrupted_ci"),
                  ("handoff.awaiting_submission", "return_for_repair"),
+                 ("handoff.awaiting_submission", "record_ci_cancelled"),
                  ("handoff.awaiting_submission", "record_actionable_review"),
                  ("development.fix_needed", "record_actionable_review"),
                  ("handoff.awaiting_submission", "record_head_change"),
@@ -3228,7 +3238,8 @@ DIAGRAM_SECTIONS: tuple[DiagramSection, ...] = (
                      "or an upstream branch that no longer resolves to the clean head when the package is about to be posted returns to development; "
                      "blocking CI on the clean head records its failing evidence, which names the candidate head it was built from, so the repair "
                      "names the failing job; a failed rewrite records its reasons as the pending feedback of the next development task, and nothing "
-                     "is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; an "
+                     "is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; a job "
+                     "cancelled there takes `record_ci_cancelled`, as in development; an "
                      "actionable review takes `record_actionable_review` and records the feedback; the guards are exclusive, and the failure applies "
                      "first; a review observed with the failure is then recorded in `development.fix_needed`. A comment that asks a question "
                      "is review feedback too: the worker answers it, and `answer_feedback` returns to the gate once CI on the unchanged head "

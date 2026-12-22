@@ -34,7 +34,8 @@ Deterministic, no model. For each contribution in a phase that watches CI:
   actionable review, which ends the wait the way a resume does;
 * at ``handoff.awaiting_submission``, take the gate's rows for what is
   observed on the candidate head: ``record_head_change``, then
-  ``return_for_repair`` for a CI failure, followed by
+  ``return_for_repair`` for a CI failure, or ``record_ci_cancelled`` for a
+  cancelled job the repair worker handles, each followed by
   ``record_actionable_review`` in ``development.fix_needed`` for an
   actionable review observed with it, or else ``record_actionable_review``
   for an actionable review;
@@ -512,6 +513,22 @@ def _ci_snapshot(api: collect.Api, record: dict, head: str, *, contracts: dict, 
     return verdict, ev, snap
 
 
+def _cancelled_jobs(verdict: ci_evidence.CiVerdict) -> list[dict]:
+    """The required jobs GitHub cancelled, when no job failed on its own."""
+    if verdict.state != "not_executed":
+        return []
+    return [j for j in verdict.interrupted_jobs if ci_evidence.job_cancelled(j)]
+
+
+def _cancelled_details(ev: dict, head: str, cancelled: list[dict]) -> dict:
+    """The event details of ``record_ci_cancelled``: the cancelled jobs and
+    their causes, bounded."""
+    return {"evidence_id": ev["evidence_id"], "head": head,
+            "cancelled_jobs": [{"name": str(j["name"])[:200],
+                                "cause": j.get("cancel_cause") or ci_evidence.UNKNOWN_CANCEL}
+                               for j in cancelled[:10]]}
+
+
 def _stage(obs: Observation, out: engine.Applied) -> dict:
     """Stage the record and the event of a row the observation took."""
     obs.staged.extend([("contributions", out.record), ("events", out.event)])
@@ -788,8 +805,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
         repository=cur["fork"]["name"], classify_interrupted=True, unserved=True)
     entry["ci"] = _ci_entry(cur["fork"]["name"], verdict)
     awaited = ci_rerun.awaited(cur, head, verdict.attempts)
-    cancelled = [j for j in verdict.interrupted_jobs if ci_evidence.job_cancelled(j)] \
-        if verdict.state == "not_executed" else []
+    cancelled = _cancelled_jobs(verdict)
     if review and (awaited or not (verdict.state == "failed" or cancelled) or ev is None):
         # CI did not fail on the exact head, and no job was cancelled (or CI
         # is behind a confirmed rerun): the review alone is recorded, and
@@ -820,11 +836,7 @@ def _observe_development(api: collect.Api, obs: Observation, entry: dict, rec: d
                 cur, "record_ci_cancelled", policy=policy, now=now,
                 cause_id=ev["evidence_id"], facts={"ci_cancelled_on_head", "head_not_failed"},
                 values={"last_ci_evidence_id": ev["evidence_id"]},
-                details={"evidence_id": ev["evidence_id"], "head": head,
-                         "cancelled_jobs": [
-                             {"name": str(j["name"])[:200],
-                              "cause": j.get("cancel_cause") or ci_evidence.UNKNOWN_CANCEL}
-                             for j in cancelled[:10]]}),
+                details=_cancelled_details(ev, head, cancelled)),
                 ("observe_ci", "_observe_development")):
             case engine.Applied() as out:
                 cur = _stage(obs, out)
@@ -1175,11 +1187,12 @@ def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, he
     """Observe ``handoff.awaiting_submission`` by the gate's rows:
     ``record_head_change`` for a new fork head (to ``development.waiting_ci``,
     which is then observed), then ``return_for_repair`` for a CI failure on the candidate
-    head, or else ``record_actionable_review`` for an actionable review.
-    The two guards are exclusive and the failure applies first; a review
-    observed with the failure is recorded in the same observation by
+    head, ``record_ci_cancelled`` for a job cancelled there with no failure,
+    or else ``record_actionable_review`` for an actionable review.
+    A failure or a cancel applies before the review; a review
+    observed with either is recorded in the same observation by
     ``record_actionable_review`` in ``development.fix_needed``, so the repair
-    task allocated next carries the failing evidence and the review.
+    task allocated next carries the CI evidence and the review.
     Passing CI keeps the gate and its recorded evidence."""
     cur = rec
     if head != rec["fork"].get("head_sha"):
@@ -1204,12 +1217,38 @@ def _observe_gate(api: collect.Api, obs: Observation, entry: dict, rec: dict, he
     review, _mismatch = _feedback(api, cur, head, policy=policy, now=now)
     verdict, ev = _ci(api, cur, head, contracts=contracts, policy=policy, now=now,
                              repository=cur["fork"]["name"])
+    if verdict.state == "not_executed":
+        # Read again with the cause of each cancel: a job the fail-fast
+        # strategy or a concurrency group cancelled is no outcome.
+        verdict, ev, _snap = _ci_snapshot(api, cur, head, contracts=contracts, policy=policy,
+                                          now=now, repository=cur["fork"]["name"],
+                                          classify_interrupted=True)
     entry["ci"] = _ci_entry(cur["fork"]["name"], verdict)
     if ev is not None:
         obs.staged.append(("evidence", ev))
         entry["evidence"] = ev["evidence_id"]
+    cancelled = [] if ci_rerun.awaited(cur, head, verdict.attempts) else _cancelled_jobs(verdict)
+    if cancelled and ev is not None:
+        match engine.dispatch(engine.try_apply_transition(
+                cur, "record_ci_cancelled", policy=policy, now=now, cause_id=ev["evidence_id"],
+                facts={"ci_cancelled_on_head", "candidate_head_not_failed"},
+                values={"last_ci_evidence_id": ev["evidence_id"]},
+                details=_cancelled_details(ev, head, cancelled)), ("observe_ci", "_observe_gate")):
+            case engine.Applied() as out:
+                cur = _stage(obs, out)
+            case engine.Skip(refused):
+                _deferred(entry, refused)
+                return
+            case engine.Bug(refused):
+                raise engine.TransitionRefused(refused, ("observe_ci", "_observe_gate"))
+        if review:
+            _record_review(obs, entry, cur, review, policy=policy, now=now,
+                           facts=frozenset({"actionable_review"}))
+        entry.update(activity="fix_needed", returned_to_development=True,
+                     cancelled_jobs=[str(j["name"])[:200] for j in cancelled[:10]])
+        return
     if verdict.state == "failed" and ev is not None:
-        # Only an executed failure on the candidate head leaves the gate.
+        # An executed failure on the candidate head leaves the gate.
         match engine.dispatch(engine.try_apply_transition(
                 cur, "return_for_repair", policy=policy, now=now,
                 cause_id=ev["evidence_id"], facts={"candidate_head_failed"},

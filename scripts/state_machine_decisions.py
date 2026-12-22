@@ -1485,16 +1485,20 @@ FURTHER_CHANGES: tuple[Item, ...] = (
         "series causes, or reports a failure not caused by the patch, which reruns the jobs "
         "(`request_ci_rerun`). Rerunning such jobs from the collector waited for runners "
         "that never came, and then for a human. Only a job that lost its runner is rerun by "
-        "the collector in development (`rerun_interrupted_ci`). The submission gate, the clean "
-        "head and upstream review read CI as before: their CI comes from the series without "
-        "its `{debug}` commits, which a repair cannot change.",
-        ("development.waiting_ci", "development.fix_needed", "development.agent_running"),
+        "the collector in development (`rerun_interrupted_ci`). The submission gate reads the "
+        "same development head, and CI can start again there when the controller enables a "
+        "workflow, so a cancel takes the same row from the gate. The clean head and upstream "
+        "review read CI as before: their CI comes from the series without its `{debug}` "
+        "commits, which a repair cannot change.",
+        ("development.waiting_ci", "handoff.awaiting_submission", "development.fix_needed", "development.agent_running"),
         edges=(("development.waiting_ci", "record_ci_cancelled"),
                ("development.waiting_ci", "record_ci_failure"),
                ("development.waiting_ci", "rerun_interrupted_ci"),
+               ("handoff.awaiting_submission", "record_ci_cancelled"),
                ("development.fix_needed", "request_repair"),
                ("development.agent_running", "request_ci_rerun")),
         highlighted=(("development.waiting_ci", "record_ci_cancelled"),
+                     ("handoff.awaiting_submission", "record_ci_cancelled"),
                      ("development.fix_needed", "request_repair")),
     ),
     Item(

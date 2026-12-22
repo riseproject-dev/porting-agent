@@ -136,7 +136,7 @@ Any other cancelled job on the development head is a failure for the repair work
 - fixes a cancel its series causes;
 - or reports a failure not caused by the patch, which reruns the jobs within `test_reruns`.
 
-Only a job that lost its runner is rerun by the controller without a task. In the handoff a cancelled job is rerun and then waits for a human, as before: CI there runs on the series without its `{debug}` commits, which a repair cannot change.
+The same holds while a contribution waits for the submission command (`handoff.awaiting_submission`), where CI can start again on the head. Only a job that lost its runner is rerun by the controller without a task. Once the submission is prepared, a cancelled job is rerun and then waits for a human: CI there runs on the series without its `{debug}` commits, which a repair cannot change.
 
 ## Jobs that already fail upstream or never run there
 

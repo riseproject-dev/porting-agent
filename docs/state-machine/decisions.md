@@ -2647,7 +2647,7 @@ flowchart TB
 
 Whether a required job that GitHub cancelled is rerun by the collector, or is a failure for the repair worker, and which cancels count at all.
 
-**Change.** In development it is a failure for the repair worker. The collector reads the annotations of each cancelled job and records the cause of the cancel in the CI evidence (`cancel_cause`): the fail-fast strategy of its matrix, a concurrency group, a runner GitHub does not offer, no runner that took it, or `unknown`. A job the fail-fast strategy or a concurrency group cancelled is no outcome, like a skipped job, in every phase: the failure that set off the fail-fast is the one the repair names. Any other cancel of a required job, with no executed blocking failure, takes `record_ci_cancelled` to `development.fix_needed`, and `request_repair` names the cancelled job; the history of the task lists the cancelled jobs, their causes and the runner labels they asked for. No log is read for them. The worker disables on the fork, in a `{debug}` commit, the jobs that got no runner, fixes a cancel the series causes, or reports a failure not caused by the patch, which reruns the jobs (`request_ci_rerun`). Rerunning such jobs from the collector waited for runners that never came, and then for a human. Only a job that lost its runner is rerun by the collector in development (`rerun_interrupted_ci`). The submission gate, the clean head and upstream review read CI as before: their CI comes from the series without its `{debug}` commits, which a repair cannot change.
+**Change.** In development it is a failure for the repair worker. The collector reads the annotations of each cancelled job and records the cause of the cancel in the CI evidence (`cancel_cause`): the fail-fast strategy of its matrix, a concurrency group, a runner GitHub does not offer, no runner that took it, or `unknown`. A job the fail-fast strategy or a concurrency group cancelled is no outcome, like a skipped job, in every phase: the failure that set off the fail-fast is the one the repair names. Any other cancel of a required job, with no executed blocking failure, takes `record_ci_cancelled` to `development.fix_needed`, and `request_repair` names the cancelled job; the history of the task lists the cancelled jobs, their causes and the runner labels they asked for. No log is read for them. The worker disables on the fork, in a `{debug}` commit, the jobs that got no runner, fixes a cancel the series causes, or reports a failure not caused by the patch, which reruns the jobs (`request_ci_rerun`). Rerunning such jobs from the collector waited for runners that never came, and then for a human. Only a job that lost its runner is rerun by the collector in development (`rerun_interrupted_ci`). The submission gate reads the same development head, and CI can start again there when the controller enables a workflow, so a cancel takes the same row from the gate. The clean head and upstream review read CI as before: their CI comes from the series without its `{debug}` commits, which a repair cannot change.
 
 ```mermaid
 flowchart TB
@@ -2656,10 +2656,14 @@ flowchart TB
         development_fix_needed["development.fix_needed"]
         development_agent_running["development.agent_running"]
     end
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+    end
 
     development_waiting_ci ==>|record_ci_cancelled| development_fix_needed
     development_waiting_ci -->|record_ci_failure| development_fix_needed
     development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
+    handoff_awaiting_submission ==>|record_ci_cancelled| development_fix_needed
     development_fix_needed ==>|request_repair| development_agent_running
     development_agent_running -->|request_ci_rerun| development_waiting_ci
 ```
