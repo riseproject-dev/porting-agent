@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T14:08:27.017667+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cppad/116",
+  "data": {
+    "artifact": {
+      "artifact_id": 17552089971,
+      "run_id": "51070362921"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "1c30bebafa27e7f31e2951f53f700c19898ff1ec",
+    "head_before": "8255ed91a9014642b240221152def61c21209d90",
+    "patch": {
+      "base": "8255ed91a9014642b240221152def61c21209d90",
+      "head": "1c30bebafa27e7f31e2951f53f700c19898ff1ec",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-cppad"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed `mirror:` from `actions/setup-python@v7` in `test-wheel` and updated the non-debug commit message on `base_sha` (`53fa17e70685190c96a2df43f77bae8c940428b1`), then re-applied `{debug} disable macos-* runners on fork` (`7e945da5978551fd7a5f7d3b6827484457905cb4`).",
+          "evidence": "Pre-cached `/opt/hostedtoolcache/Python/3.13.18/riscv64/bin/python3` and `riscv64.complete` verified in reproduction image; sibling PRs `cmake-wheel/cmeel-octomap#32` (run 49936796542), `cmeel-qhull#28`, and `cmeel-gklib#21` pass `Test cp313 ubuntu-24.04-riscv` without `mirror`; riscv64 build+install exit 0 (log sha256 `ed127951e49650ff46335f83d1674e78a508234488808d86dc97fabffbd3b0fe`); 3/3 reviewers returned OK.",
+          "lesson": "`ubuntu-24.04-riscv` pre-caches Python 3.10-3.15 in `/opt/hostedtoolcache/Python`, so `actions/setup-python@v7` does not need `mirror` for `cp313`.",
+          "outcome": "adopted",
+          "title": "Rewrite series without `actions/setup-python@v7` `mirror` input"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched whether `mirror` on `actions/setup-python@v7` is required for Python 3.13 on `ubuntu-24.04-riscv` by checking the runner image toolcache, fork CI run 50922901401, and sibling `cmake-wheel` riscv64 PRs.",
+          "why": "Directly answer and address `@luhenry`'s `CHANGES_REQUESTED` review comment 5017749012 (\"is this really necessary?\")."
+        },
+        {
+          "what": "Rewrote the branch on `base_sha` (`5a240f5b39d5f485a135098199fddfc890c1a955`) with 1 non-debug commit omitting `mirror:` and 1 `{debug}` commit preserving the fork-only macOS runner disablement.",
+          "why": "Remove the unnecessary `mirror:` line while keeping `max_commits: 1` for non-debug commits and preserving the fork CI workaround for `macos-*` `no_runner`."
+        },
+        {
+          "what": "Built `cmeel-cppad` wheel and tested `simple503` installation using pre-cached Python 3.13.18 in the `linux/riscv64` reproduction container, validated YAML formatting, and ran 3 independent reviewers.",
+          "why": "Satisfy mandatory riscv64 reproduction, pre-commit checks, and the independent review loop before delivery."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cppad/116",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "3792503a3d3635496129384d4e72299677deb9acb6186f7870b4108766e856b9",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "acd1524c356c3cc431b85118da7e3fb89ee82f7fd1bb53d6c5374d524a56ef87"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions/feedback) against series.mbox (sha256 `acd1524c356c3cc431b85118da7e3fb89ee82f7fd1bb53d6c5374d524a56ef87`). All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Removed the unnecessary `mirror` input from `actions/setup-python@v7` in `test-wheel` in `.github/workflows/release.yml` in response to `@luhenry` review comment 5017749012, rewritten cleanly onto `base_sha` as 1 non-debug commit plus the preserved `{debug}` macOS runner commit; verified pre-cached Python 3.13.18 and riscv64 wheel build/install in the reproduction image and passed 1 round of 3-reviewer independent review.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Pre-cached Python 3.13 and linux/riscv64 wheel build + simple503 install in reproduction image",
+          "evidence": "Exit 0; pre-cached Python 3.13.18, built `cmeel_cppad-20250000.2-0-py3-none-manylinux_2_39_riscv64.whl`, installed via `file:///tmp/wheelhouse`, verified `cppad.hpp` and ELF64 RISC-V `libcppad_lib.so`; log sha256 `ed127951e49650ff46335f83d1674e78a508234488808d86dc97fabffbd3b0fe`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and `.pre-commit-config.yaml` formatting checks on `.github/workflows/release.yml`",
+          "evidence": "PyYAML `safe_load`, LF line endings, single EOF newline, and no trailing whitespace all passed; confirmed `mirror` is absent from `test-wheel`.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of `Release on GitHub & PyPI` on new head `7e945da5978551fd7a5f7d3b6827484457905cb4`",
+          "evidence": "Will run automatically on the fork PR once trusted code pushes `series.bundle`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cppad/116@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070362921"
+    }
+  },
+  "digests": {
+    "report": "fa23488565b04e41aed5bffd6043ab984b54490742b32897923e928dd69d9989"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cppad--116-r4-51070362921",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Removed the unnecessary `mirror` input from `actions/setup-python@v7` in `test-wheel` in `.github/workflows/release.yml` in response to `@luhenry` review comment 5017749012, rewritten cleanly onto `base_sha` as 1 non-debug commit plus the preserved `{debug}` macOS runner commit; verified pre-cached Python 3.13.18 and riscv64 wheel build/install in the reproduction image and passed 1 round of 3-reviewer independent review."
+}

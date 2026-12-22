@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-22T14:08:27.017667+00:00",
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "data": {
+    "artifact": {
+      "artifact_id": 17556180300,
+      "run_id": "51070383517"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "a35db068c52c4bebb69da3da672a7b4564c8cb85",
+    "head_before": "60d07539698c79090b7dc6970c03775f6952b499",
+    "patch": {
+      "base": "60d07539698c79090b7dc6970c03775f6952b499",
+      "head": "a35db068c52c4bebb69da3da672a7b4564c8cb85",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-libomp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified in riseproject-dev/riscv-runner Dockerfile.ubuntu, actions/setup-python@v7 src/find-python.ts, and the pinned ubuntu-24.04-riscv image that Python 3.13.18 is pre-installed in /opt/hostedtoolcache/Python/3.13.18/riscv64 with riscv64.complete and resolved locally without mirror. Rewrote the series from base_sha so commit 1 adds ubuntu-24.04-riscv and CIBW_MANYLINUX_RISCV64_IMAGE without mirror, and commit 2 keeps the fork-only {debug} macOS runner disablement.",
+          "evidence": "YAML/toolcache check exit 0 (log sha256 107862a90789312d16d65479a0ddc1728af5529b933ffaf207ae97d539a18996); full riscv64 wheel build + simple503 install + ctypes libomp.so test (omp_get_num_procs=4) exit 0 (log sha256 199b331a9f277b1faf910edca8f5064a806b46e358321b4e7dca59666f2a6295); 3 independent reviewers returned OK with 0 findings on series sha256 932f1785c121deed4c1cc17145907e9127b5b70a82caf8b90ff1e0d29aed24d5.",
+          "lesson": "Python 3.11-3.15 are pre-cached in /opt/hostedtoolcache/Python on ubuntu-24.04-riscv, so actions/setup-python@v7 resolves cp313 from the local toolcache without setting mirror.",
+          "outcome": "adopted",
+          "title": "Remove mirror input from actions/setup-python@v7 via clean rewrite from base_sha"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify whether actions/setup-python@v7 needs the RISE python-versions mirror for cp313 on ubuntu-24.04-riscv, and rewrite the series from base_sha without mirror.",
+          "why": "Owner review comment 5017715374 (CHANGES_REQUESTED) asked whether the mirror input on actions/setup-python@v7 is really necessary."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-libomp/121",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "c94a964c6034b0e56a18b9f569f4685c7ba2feb446f7facaf232a35c0d1565fe",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "932f1785c121deed4c1cc17145907e9127b5b70a82caf8b90ff1e0d29aed24d5"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/feedback, simplicity/scope/security/conventions) on series.mbox (sha256 932f1785c121deed4c1cc17145907e9127b5b70a82caf8b90ff1e0d29aed24d5). All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review comment 5017715374 by removing the unnecessary mirror input on actions/setup-python@v7 in .github/workflows/release.yml (Python 3.13 is pre-cached in /opt/hostedtoolcache/Python on ubuntu-24.04-riscv) via a clean rewrite from base_sha preserving the fork-only {debug} macOS disable commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Toolcache, YAML syntax, LF line endings, EOF newline, and mirror removal check in pinned linux/riscv64 image",
+          "evidence": "Exit 0, log sha256 107862a90789312d16d65479a0ddc1728af5529b933ffaf207ae97d539a18996; /opt/hostedtoolcache/Python/3.13.18/riscv64.complete present and release.yml valid without mirror.",
+          "result": "passed"
+        },
+        {
+          "check": "Full linux/riscv64 wheel build, simple503 index install, and libomp.so ctypes test in pinned linux/riscv64 image",
+          "evidence": "Exit 0, log sha256 199b331a9f277b1faf910edca8f5064a806b46e358321b4e7dca59666f2a6295; built cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl, installed via simple503, omp_get_num_procs=4.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 digest 932f1785c121deed4c1cc17145907e9127b5b70a82caf8b90ff1e0d29aed24d5; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-libomp/121@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070383517"
+    }
+  },
+  "digests": {
+    "report": "953129737b35f54934e0765fb5816363c4446aab68c5e515ac572e92b3e8cf11"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-libomp--121-r4-51070383517",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review comment 5017715374 by removing the unnecessary mirror input on actions/setup-python@v7 in .github/workflows/release.yml (Python 3.13 is pre-cached in /opt/hostedtoolcache/Python on ubuntu-24.04-riscv) via a clean rewrite from base_sha preserving the fork-only {debug} macOS disable commit."
+}

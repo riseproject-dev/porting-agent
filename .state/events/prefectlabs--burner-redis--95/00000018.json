@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T14:08:27.017667+00:00",
+  "cause": {
+    "id": "upstream-branch-6618c8e9220292436777217a9a63131f93d5e1ba",
+    "type": "tick"
+  },
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "6618c8e9220292436777217a9a63131f93d5e1ba",
+    "series_head": "428c3a6fde737ec8eaa531601ab1245cf15044c9",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51076389758
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}
