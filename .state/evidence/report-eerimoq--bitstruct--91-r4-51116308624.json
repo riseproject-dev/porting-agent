@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T17:08:07.903946+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17572514317,
+      "run_id": "51116308624"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "## Checklist\n\n- **CI constraint (`ci-1506166386-51061182134-1`: `Build wheels on ubuntu-24.04-arm` failed in run `51061182077`, job `157657612988`):** Diagnosed as a transient GitHub Actions runner-host infrastructure failure not caused by the patch; no code or workflow change is made (`outcome: no_change`, `operation: none`) so trusted code can rerun the failed job.\n- **Verification:** Confirmed via git diff against base `d72675d079abf9d59dc1dfb16ef331073e037c8c`, comparison with prior fork run `50920877807` and upstream run `39952574034`, and direct `linux/riscv64` Docker reproduction (`51 passed in 1.11s`).\n\n## Root-cause evidence\n\n1. **All other CI jobs on `ff277d43ec51281c8cdcebe71fa6d67d88b4db79` passed:**\n   - `.github/workflows/pythonpackage.yml` (https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51061182134): all 11 test jobs passed (`success`).\n   - `.github/workflows/release.yml` (https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51061182077): `Build source distribution`, `Build wheels on ubuntu-latest`, `Build wheels on ubuntu-24.04-riscv` (https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51061182077/job/157657612916), `Build wheels on windows-latest`, and `Build wheels on windows-11-arm` all passed (`success`). Only `Build wheels on ubuntu-24.04-arm` (https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51061182077/job/157657612988) failed.\n2. **Exact failure in `Build wheels on ubuntu-24.04-arm` (job `157657612988`):**\n   - `actions/setup-python@v7.1.0`, `pip install cibuildwheel`, and all `aarch64` manylinux wheel builds and tests (`cp39` through `cp315t`, 51/51 pytest passed) succeeded.\n   - When `cibuildwheel` moved to the unchanged upstream `armv7l` target (`architectures: auto armv7l`), `docker run --rm --platform=linux/arm/v7 --pull=always quay.io/pypa/manylinux_2_31_armv7l@sha256:87b45e06248929a1afad079b8defd1572ee362ed914d7e68777159f1f264ef4a uname [truncated: 1557 more characters]",
+        "expected_head": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+        "failure_cluster": "runner_infrastructure_armv7_exec_format_error",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "gh act was not run (not needed; no workflow changes were made).",
+          "Did not rerun GitHub Actions CI directly; trusted code reruns the failed job for a no_change repair outcome."
+        ],
+        "validation_performed": [
+          "Inspected CI log cilog-ci-1506166386-51061182134-1 and GitHub Actions jobs for fork runs 51061182077, 51061182134, and 50920877807 plus upstream run 39952574034.",
+          "Verified git diff d72675d079abf9d59dc1dfb16ef331073e037c8c..ff277d43ec51281c8cdcebe71fa6d67d88b4db79 leaves ubuntu-24.04-arm and architectures: auto armv7l unchanged.",
+          "Ran direct linux/riscv64 Docker build and pytest suite in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: uname -m=riscv64, built bitstruct.c, 51 passed in 1.11s (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that ff277d43ec51281c8cdcebe71fa6d67d88b4db79 did not modify ubuntu-24.04-arm or architectures: auto armv7l, that Build wheels on ubuntu-24.04-arm passed on 247c83fb28f5b0c76a88a59aab4d85ca6fed5a31 (run 50920877807) and upstream (run 39952574034), and that all aarch64 wheels passed before linux/arm/v7 failed with exec format error on an ARM64 runner host lacking 32-bit EL0.",
+          "evidence": "Fork run 51061182077 job 157657612988 log (cilog-ci-1506166386-51061182134-1): exec /usr/local/bin/manylinux-entrypoint: exec format error on --platform=linux/arm/v7; fork run 50920877807 job 157189011817 passed; upstream run 39952574034 passed; local linux/riscv64 Docker build and 51/51 pytest passed (exit 0, log sha256 17c19c5d15d2d91dc9fe88ede2bc5247e5fc525d2c5ce5b103b053a8e6802628).",
+          "lesson": "When ubuntu-24.04-arm lands on an ARM64 host lacking 32-bit EL0 support, linux/arm/v7 fails transiently with exec format error; returning no_change lets trusted code rerun the job.",
+          "outcome": "adopted",
+          "title": "Classify as transient runner-host failure and return no_change for CI rerun"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose the failure of Build wheels on ubuntu-24.04-arm in ci-1506166386-51061182134-1 (release.yml run 51061182077, job 157657612988) and compare against prior fork run 50920877807 and upstream run 39952574034",
+          "why": "Determine whether the failure was caused by the riscv64 series, a pre-existing upstream failure, or transient runner infrastructure"
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/eerimoq--bitstruct/actions/runs/51061182077/job/157657612988: exec /usr/local/bin/manylinux-entrypoint: exec format error (docker run --platform=linux/arm/v7 exited 255) after all aarch64 wheels built and passed 51/51 tests.",
+          "what": "Build wheels on ubuntu-24.04-arm failed starting quay.io/pypa/manylinux_2_31_armv7l container"
+        }
+      ],
+      "history_digest": "765b86a247fc7794f84f89c78255629bde596558b9db2ea7f2e6bee63eee811f",
+      "open_items": [
+        "Await trusted rerun of Build wheels on ubuntu-24.04-arm on head ff277d43ec51281c8cdcebe71fa6d67d88b4db79."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed CI failure ci-1506166386-51061182134-1 (Build wheels on ubuntu-24.04-arm in run 51061182077, job 157657612988) as a transient GitHub Actions ARM64 runner-host issue (exec format error starting linux/arm/v7 manylinux container) not caused by the series. All other jobs including Build wheels on ubuntu-24.04-riscv and all 11 pythonpackage.yml jobs passed. Delivered outcome no_change (operation none) so trusted code can rerun the failed job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Compare git diff d72675d079abf9d59dc1dfb16ef331073e037c8c..ff277d43ec51281c8cdcebe71fa6d67d88b4db79 and CI job histories",
+          "evidence": "ubuntu-24.04-arm and architectures: auto armv7l unchanged; passed in fork run 50920877807 (job 157189011817) and upstream run 39952574034; all other jobs on ff277d43ec51281c8cdcebe71fa6d67d88b4db79 (including ubuntu-24.04-riscv and 11/11 pythonpackage.yml jobs) passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 Docker build and pytest suite in reproduction image",
+          "evidence": "exit_status=0, uname -m=riscv64, Python 3.12.3, built bitstruct.c, 51 passed in 1.11s, log_sha256=17c19c5d15d2d91dc9fe88ede2bc5247e5fc525d2c5ce5b103b053a8e6802628",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:41:24.584766+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51116308624"
+    }
+  },
+  "digests": {
+    "report": "81c4a82a7143acbebd10c8ce3438669e9ac3295938c1d329d71bff884d771f8b"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r4-51116308624",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed CI failure ci-1506166386-51061182134-1 (Build wheels on ubuntu-24.04-arm in run 51061182077, job 157657612988) as a transient GitHub Actions ARM64 runner-host issue (exec format error starting linux/arm/v7 manylinux container) not caused by the series. All other jobs including Build wheels on ubuntu-24.04-riscv and all 11 pythonpackage.yml jobs passed. Delivered outcome no_change (operation none) so trusted code can rerun the failed job."
+}

@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-22T17:08:07.903946+00:00",
+  "contribution_id": "chia-network--actions/641",
+  "data": {
+    "artifact": {
+      "artifact_id": 17571581301,
+      "run_id": "51111039667"
+    },
+    "changed_files": [
+      ".github/workflows/test-setup-python.yml",
+      "README.md",
+      "setup-python/action.yml",
+      "setup-python/readme.md"
+    ],
+    "head_after": "f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3",
+    "head_before": "c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d",
+    "patch": {
+      "base": "c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d",
+      "head": "f63ea4e9737f4006f2cf7af7a4999fd91ea6a4b3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--actions"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added optional mirror and mirror-token inputs to setup-python/action.yml, detected Linux riscv64 and distinguished RISE hosted-cache pods from container: jobs (RUNNER_TOOL_CACHE != /__t and ${RUNNER_TOOL_CACHE}/Python present), defaulted mirror to https://raw.githubusercontent.com/riseproject-dev/python-versions/main on Linux riscv64, enabled continue-on-error fallback to pyenv, updated docs, and added ubuntu-24.04-riscv to test-setup-python.yml.",
+          "evidence": "Passed riscv64 container validation (exit 0, log sha256 7e4fed199531942cf100e6f4cbf35e317ca46a2b5d92b3abd4ef041d25ad4606), yamllint (exit 0), shellcheck (exit 0), and 3-reviewer independent review round (all OK with notes, 0 P0, 0 P1).",
+          "lesson": "Grouping GITHUB_OUTPUT writes with { ...; } >> \"$GITHUB_OUTPUT\" satisfies shellcheck SC2129 cleanly.",
+          "outcome": "adopted",
+          "title": "Enable actions/setup-python@v7 on Linux riscv64 with RISE mirror default and pyenv fallback"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched Chia-Network/actions history (commits 8329dcd, 65b2fd8, 72e816b), actions/setup-python@v7 mirror handling, and tracking issue riseproject-dev/porting-agent#641.",
+          "why": "Follow the established Blacksmith self-hosted runner precedent (#318) and reviewer conventions (#319) while avoiding regressions on container jobs and other architectures."
+        },
+        {
+          "what": "Patched setup-python/action.yml, setup-python/readme.md, README.md, and .github/workflows/test-setup-python.yml in one commit and validated on linux/riscv64.",
+          "why": "Deliver the minimal configuration_integration series within allowed_paths and satisfy series_requirements (update-setup-python-readme)."
+        }
+      ],
+      "contribution_id": "chia-network--actions/641",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "shellcheck -s bash exited 1 with SC2129 (log sha256 a6822f15e081c5e0a12d6ebc3a979ef754f85722eb83928da3a6a999f5356975); resolved by grouping outputs in { ...; } >> \"$GITHUB_OUTPUT\".",
+          "what": "Initial shellcheck run on detect-container script flagged SC2129 for four separate >> \"$GITHUB_OUTPUT\" redirects."
+        }
+      ],
+      "history_digest": "2f9aedc50ada111094c8c2c82b9d51d494bbe2b4be23c0eedfd537f23ef39408",
+      "open_items": [
+        "Fork CI on riseproject-upstreaming/Chia-Network--actions may cancel private Blacksmith and Chia self-hosted runner matrix jobs (no_runner); if observed by CI, handle in a follow-up {debug} repair commit per Rule 3."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "setup-python/action.yml and setup-python/readme.md note that mirror and mirror-token are ignored by pyenv, while Setup Python with pyenv only emits ::warning:: for cache and architecture.",
+            "resolution": "Deferred to keep the pyenv fallback step untouched and the diff minimal (consistent with token and cache-dependency-path).",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional pyenv unsupported-input warnings for mirror and mirror-token"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Passing inputs.mirror through env: INPUT_MIRROR and writing mirror=... to GITHUB_OUTPUT could be replaced by an inline expression in Call upstream setup-python action.",
+            "resolution": "Deferred: inputs.mirror is a static workflow URL, and the env -> GITHUB_OUTPUT pattern matches the existing select step.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional inline expression for mirror default instead of GITHUB_OUTPUT"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Whenever Call upstream setup-python action runs, is_riscv64 == 'true' coincides with riscv64_upstream == 'true'.",
+            "resolution": "Deferred: keeping is_riscv64 explicit makes continue-on-error self-documenting.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional removal of redundant is_riscv64 step output"
+          }
+        ],
+        "round_digests": [
+          "0cbdca80e25d9441af06b5d4fa67e599fa7c296adcf63758fa1b7780fd0ab04a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series digest 0cbdca80e25d9441af06b5d4fa67e599fa7c296adcf63758fa1b7780fd0ab04a. All 3 returned OK with notes with 0 P0 and 0 P1 findings and 3 optional P2 notes, all deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Enabled actions/setup-python@v7 with the RISE python-versions mirror and pyenv fallback on Linux riscv64 runners in setup-python/action.yml, updated setup-python/readme.md and README.md, and added ubuntu-24.04-riscv to .github/workflows/test-setup-python.yml.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container validation (uname -m, test_check_version.py, YAML matrix expansion, shellcheck, detect-container scenarios)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; log sha256 7e4fed199531942cf100e6f4cbf35e317ca46a2b5d92b3abd4ef041d25ad4606.",
+          "result": "passed"
+        },
+        {
+          "check": "yamllint against .github/linters/.yaml-lint.yml on setup-python/action.yml and .github/workflows/test-setup-python.yml",
+          "evidence": "yamllint exited 0 with no warnings or errors.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI (test-setup-python.yml on ubuntu-24.04-riscv, super-linter.yaml, check-commit-signing.yml)",
+          "evidence": "Runs on the fork PR after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--actions/641@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:16:41.026972+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51111039667"
+    }
+  },
+  "digests": {
+    "report": "c2100a675cdf736d1a9996d666a90825ba06d93a9a2ee43b4ce7393629473e70"
+  },
+  "evidence_id": "report-chia-network--actions--641-r1-51111039667",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Enabled actions/setup-python@v7 with the RISE python-versions mirror and pyenv fallback on Linux riscv64 runners in setup-python/action.yml, updated setup-python/readme.md and README.md, and added ubuntu-24.04-riscv to .github/workflows/test-setup-python.yml."
+}
