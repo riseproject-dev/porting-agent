@@ -1,0 +1,553 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "8078fc98b7f43c369b5917e4652be9aef1404d8a",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "c7eb93b04067e62b0c4218c8848f1f099268fa49",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796192,
+        "name": "Wheels / riscv64 (cp311)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796297,
+        "name": "Native ASan / UBSan",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796463,
+        "name": "Wheels / riscv64 (cp315)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796482,
+        "name": "Wheels / riscv64 (cp312)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796501,
+        "name": "Wheels / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796582,
+        "name": "Wheels / riscv64 (cp314t)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796597,
+        "name": "Wheels / riscv64 (cp313)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157366796613,
+        "name": "Wheels / macos-26",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796615,
+        "name": "Wheels / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796629,
+        "name": "Wheels / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796648,
+        "name": "Wheels / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796678,
+        "name": "Wheels / riscv64 (cp315t)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796682,
+        "name": "Python 3.15t / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796685,
+        "name": "Verify distributions",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796695,
+        "name": "Wheels / riscv64 (cp314)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796723,
+        "name": "Python 3.11 / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796741,
+        "name": "Python 3.12 / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796764,
+        "name": "Python 3.12 / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796765,
+        "name": "Python 3.15 / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796777,
+        "name": "Python 3.14t / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796788,
+        "name": "Python 3.16 / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796806,
+        "name": "Python 3.16t / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796815,
+        "name": "Python 3.15 / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796824,
+        "name": "Python 3.15 / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796829,
+        "name": "Python 3.14 / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796843,
+        "name": "Python 3.16t / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796846,
+        "name": "Python 3.11 / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796848,
+        "name": "Python 3.12 / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796852,
+        "name": "Python 3.14t / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796854,
+        "name": "Python 3.13 / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796858,
+        "name": "Python 3.11 / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796859,
+        "name": "Python 3.16 / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796876,
+        "name": "Python 3.16 / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796882,
+        "name": "Python 3.14 / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796887,
+        "name": "Python 3.15 / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796892,
+        "name": "Python 3.15t / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796897,
+        "name": "Python 3.12 / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796900,
+        "name": "Python 3.14t / ubuntu-26.04-arm",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796902,
+        "name": "Python 3.16 / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796908,
+        "name": "Python 3.11 / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796909,
+        "name": "Python 3.14t / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796912,
+        "name": "Python 3.14 / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796916,
+        "name": "Python 3.15t / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796920,
+        "name": "Python 3.16t / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796923,
+        "name": "Python 3.13 / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796939,
+        "name": "Python 3.15t / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796959,
+        "name": "Python 3.14 / windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796962,
+        "name": "Python 3.13 / ubuntu-26.04",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366796971,
+        "name": "Python 3.16t / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157366797082,
+        "name": "Python 3.13 / windows-2025",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157366798182,
+        "name": "Source distribution",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157377191370,
+        "name": "Publish to PyPI",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cChardet",
+    "repository_id": 1506167139,
+    "run_attempt": 1,
+    "run_id": 50974242958,
+    "test_merge_sha": null,
+    "workflow_id": 462999154,
+    "workflow_path": ".github/workflows/test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T05:01:22.193514+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "debug_present": false,
+  "evidence_id": "ci-1506167139-50974242958-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Wheels / macos-26' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test.yml run 50974242958 attempt 1: not_executed"
+}

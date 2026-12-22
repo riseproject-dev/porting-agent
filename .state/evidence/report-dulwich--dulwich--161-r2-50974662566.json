@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T05:01:22.193514+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "artifact": {
+      "artifact_id": 17512353325,
+      "run_id": "50974662566"
+    },
+    "changed_files": [
+      ".github/workflows/python-distributions.yml"
+    ],
+    "head_after": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+    "head_before": "c0755417cfc7218d545df78f7c51f2e1355d47ab",
+    "patch": {
+      "base": "c0755417cfc7218d545df78f7c51f2e1355d47ab",
+      "head": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dulwich"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended c8413078 ({debug} Disable macos-latest runners on fork CI) touching only macos-latest matrix entries in python-distributions.yml and pythontest.yml, followed by 62a2668d ({debug} Provide unzip shim for inquest on fork Windows runners) adding a stdlib python -m zipfile -e shim on GITHUB_PATH before jelmer/inquest@main in pythontest.yml.",
+          "evidence": "YAML safe_load passed; jq produced [] for macos and valid merged matrix; shim test extracted mock inq.exe cleanly; ubuntu-24.04-riscv ran 447 unit tests (exit 0, log sha256 e44485f7a7d6c5cdd68ac4c5b4c824600dd30db26d7eeb8812b9a2f699eb9117); 3/3 reviewers returned OK.",
+          "lesson": "A fresh fork has a cold actions/cache for jelmer/inquest@main, exposing its Windows Git Bash unzip dependency that upstream hides behind a warm cache; a stdlib zipfile shim fixes fork CI without skipping tests.",
+          "outcome": "adopted",
+          "title": "Two separate {debug} workflow commits for no_runner macOS and cold-cache Windows unzip"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-latest jobs on fork CI in .github/workflows/python-distributions.yml and .github/workflows/pythontest.yml via {debug} commit c8413078.",
+          "why": "GitHub cancelled all 8 macos-latest jobs with cause no_runner in runs 50929460438 and 50929460277; Rule 3 requires a dedicated {debug} commit disabling those runners and changing nothing else."
+        },
+        {
+          "what": "Add a windows-latest-only unzip shim (python -m zipfile -e) before jelmer/inquest@main in .github/workflows/pythontest.yml via {debug} commit 62a2668d.",
+          "why": "All 8 windows-latest jobs failed with unzip: command not found (exit 127) on the cold-cache fork while upstream passes via a warm Actions cache (runs 50815046272, 50676024710); providing unzip lets all Windows tests run without skipping or weakening tests."
+        },
+        {
+          "what": "Run riscv64 local reproduction in ubuntu-24.04-riscv and validate YAML, jq matrix output, and the unzip shim script.",
+          "why": "Satisfies mandatory riscv64 reproduction and verifies workflow syntax and shim behavior before pushing."
+        }
+      ],
+      "contribution_id": "dulwich--dulwich/161",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "1b747c06ce8a9861bcb56ef49a77b5476dbcca9051ac48e7c6040745ecbef5c7",
+      "open_items": [
+        "Observe fork PR CI on 62a2668dafaa547ddb038b9d00be60eba856a8d6 to confirm all 8 windows-latest jobs in pythontest.yml pass with the unzip shim and macos-latest jobs are omitted."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ca40e877ba0d5e77e8331a26ee0e52f962f5a55beb5c2ab261ac1a3a978708d1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/security/rules) on series ca40e877ba0d5e77e8331a26ee0e52f962f5a55beb5c2ab261ac1a3a978708d1. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} workflow commits to resolve the non-riscv64 fork CI failures in ci-1506166340-50929460438-1 (runs 50929460438 and 50929460277): disabled no_runner-cancelled macos-latest jobs in python-distributions.yml and pythontest.yml, and added a windows-latest unzip shim before jelmer/inquest@main in pythontest.yml so cold-cache Windows test jobs run instead of failing with unzip: command not found. build-wheels (ubuntu-latest, cp315t-manylinux_riscv64) already passed. Verified in ubuntu-24.04-riscv and passed independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Mandatory riscv64 reproduction in ubuntu-24.04-riscv (uname -m, pyproject.toml cibuildwheel archs, 447 unit tests)",
+          "evidence": "Exit 0; uname -m = riscv64; 447 tests OK (skipped=13); log sha256 e44485f7a7d6c5cdd68ac4c5b4c824600dd30db26d7eeb8812b9a2f699eb9117.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML parsing, define-matrix jq empty macos check, and Windows unzip shim unit test",
+          "evidence": "PyYAML parsed both workflows; jq emitted [] and valid merged array; shim extracted mock inq-x86_64-pc-windows-msvc/inq.exe cleanly (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (3 parallel read-only reviewers)",
+          "evidence": "Round 1 on series sha256 ca40e877ba0d5e77e8331a26ee0e52f962f5a55beb5c2ab261ac1a3a978708d1: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:29:55.314028+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50974662566"
+    }
+  },
+  "digests": {
+    "report": "c3045ef50a0aeec2e50becaf1cf6e2cae3269b21fda559c40c9b29fd8ee5cbf1"
+  },
+  "evidence_id": "report-dulwich--dulwich--161-r2-50974662566",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} workflow commits to resolve the non-riscv64 fork CI failures in ci-1506166340-50929460438-1 (runs 50929460438 and 50929460277): disabled no_runner-cancelled macos-latest jobs in python-distributions.yml and pythontest.yml, and added a windows-latest unzip shim before jelmer/inquest@main in pythontest.yml so cold-cache Windows test jobs run instead of failing with unzip: command not found. build-wheels (ubuntu-latest, cp315t-manylinux_riscv64) already passed. Verified in ubuntu-24.04-riscv and passed independent review cleanly."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T05:01:22.193514+00:00",
+  "cause": {
+    "id": "50974662566",
+    "type": "result"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "branch_head": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+    "previous_head": "c0755417cfc7218d545df78f7c51f2e1355d47ab",
+    "report_evidence_id": "report-dulwich--dulwich--161-r2-50974662566",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50976310980
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
