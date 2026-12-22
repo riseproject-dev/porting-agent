@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T13:33:59.564379+00:00",
+  "contribution_id": "thewhaleking--cyscale/636",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551481944,
+      "run_id": "51062472875"
+    },
+    "changed_files": [
+      ".github/workflows/deploypypi.yml"
+    ],
+    "head_after": "6bb2cf0ee6fe101357bc69a127cc4e7e07bddc03",
+    "head_before": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+    "patch": {
+      "base": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+      "head": "6bb2cf0ee6fe101357bc69a127cc4e7e07bddc03",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/thewhaleking--cyscale"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit aa91b845c3309b5afcf58a4f2d3fa6f4476d3e33 (removing macos-* from deploypypi.yml) and commit 819fe387174bf4dc823359d0b38a895ee85ca72a (setting if: false on jobs.dependency-review in dependency-review.yml) in a single append push so fork CI reruns the ~3.5-hour riscv64 build only once more.",
+          "evidence": "Commits aa91b845c3309b5afcf58a4f2d3fa6f4476d3e33 and 819fe387174bf4dc823359d0b38a895ee85ca72a; YAML validated in pinned riscv64 image (exit 0, log sha256 dff8c1cdd178316af218292cb66e176f54d55d59abdd1490bd2901ddc045f6e7); 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "Keeping each fork-only {debug} workaround in its own workflow-only commit satisfies Rule 3, owner steering, and clean-head CI equivalence.",
+          "outcome": "adopted",
+          "title": "Two separated fork-only {debug} workflow commits"
+        },
+        {
+          "description": "Attempted pip wheel and setup.py build_ext -j4 bdist_wheel inside the pinned linux/riscv64 container to re-verify the unchanged Cython sources.",
+          "evidence": "pip wheel timed out at 600s; setup.py build_ext -j4 compiled and linked all 8 extensions including scalecodec/types.cpython-312-riscv64-linux-gnu.so right at the 900s timeout.",
+          "lesson": "For workflow-only {debug} repairs with zero source changes, YAML/matrix validation in the riscv64 image suffices when r2 and native GitHub Actions Build wheels (ubuntu-24.04-riscv) already proved the unchanged sources.",
+          "outcome": "inconclusive",
+          "title": "Re-running full C-extension wheel build and pytest under QEMU linux/riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended {debug} commit aa91b845c3309b5afcf58a4f2d3fa6f4476d3e33 removing macos-15-intel and macos-latest from .github/workflows/deploypypi.yml.",
+          "why": "Build wheels (macos-latest) was cancelled with cause no_runner in run 50962375121/job 157327687510; Rule 3 requires removing all macos-* entries from that matrix in a dedicated {debug} commit."
+        },
+        {
+          "what": "Appended {debug} commit 819fe387174bf4dc823359d0b38a895ee85ca72a adding if: false to jobs.dependency-review in .github/workflows/dependency-review.yml.",
+          "why": "dependency-review failed with HTTP 403 Forbidden from the Dependency Graph API on the fork (run 50962375001/job 157327686571) with 0 upstream runs to compare; @luhenry authorized Option 1 in issue #636 comment 7951127225."
+        }
+      ],
+      "contribution_id": "thewhaleking--cyscale/636",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "1c5f850d434c355bf19b81b92f6a1acd6a51d3b5bdcc7a5c30988cbd5a4a63df",
+      "open_items": [
+        "Observe fork PR CI on 819fe387174bf4dc823359d0b38a895ee85ca72a to confirm all enabled jobs pass and dependency-review is skipped."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8ca0cd0d2ed92a02577ed1b2d33fbd5408307eb5d84a50a92594394f302cc779"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series.mbox (sha256 8ca0cd0d2ed92a02577ed1b2d33fbd5408307eb5d84a50a92594394f302cc779) with 3 parallel independent reviewers covering correctness/regressions, CI/YAML validation, and scope/security/owner-steering alignment. All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} workflow commits on top of ba5c413e8b619ee1bd36857efede5daccfecf2b4 in a single push: (1) removed macos-15-intel and macos-latest from .github/workflows/deploypypi.yml per Rule 3 after macos-latest was cancelled with no_runner, and (2) disabled jobs.dependency-review with if: false in .github/workflows/dependency-review.yml per owner @luhenry's Option 1 authorization.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 uname -m and YAML validation of deploypypi.yml and dependency-review.yml in pinned reproduction image",
+          "evidence": "Exit 0, log sha256 dff8c1cdd178316af218292cb66e176f54d55d59abdd1490bd2901ddc045f6e7: uname -m == riscv64, matrix.os has no macos-* entries and retains ubuntu-24.04-riscv, dependency-review has if: False.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions API check of upstream dependency-review.yml workflow runs",
+          "evidence": "thewhaleking/cyscale has 0 runs of dependency-review.yml; riseproject-upstreaming/thewhaleking--cyscale has 1 failed run (50962375001).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop on series.mbox",
+          "evidence": "Round 1 on sha256 8ca0cd0d2ed92a02577ed1b2d33fbd5408307eb5d84a50a92594394f302cc779: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "thewhaleking--cyscale/636@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:39:14.723418+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51062472875"
+    }
+  },
+  "digests": {
+    "report": "ef3528abdbe7656fd30e25de5bb75e8bc8d699b49f69c7741a6329606814dfdc"
+  },
+  "evidence_id": "report-thewhaleking--cyscale--636-r4-51062472875",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} workflow commits on top of ba5c413e8b619ee1bd36857efede5daccfecf2b4 in a single push: (1) removed macos-15-intel and macos-latest from .github/workflows/deploypypi.yml per Rule 3 after macos-latest was cancelled with no_runner, and (2) disabled jobs.dependency-review with if: false in .github/workflows/dependency-review.yml per owner @luhenry's Option 1 authorization."
+}

@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-22T13:33:59.564379+00:00",
+  "cause": {
+    "id": "51060904365",
+    "type": "result"
+  },
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "details": {
+    "branch_head": "3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1",
+    "previous_head": "8098006c254b049a940946e847d6255acb6482f8",
+    "report_evidence_id": "report-rapidfuzz--cydifflib--146-r3-51060904365",
+    "result_status": "pushed",
+    "scope_extension": [
+      "src/cydifflib/CMakeLists.txt"
+    ],
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51070348490
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

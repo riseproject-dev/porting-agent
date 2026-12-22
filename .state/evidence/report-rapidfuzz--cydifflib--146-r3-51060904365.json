@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T13:33:59.564379+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551316805,
+      "run_id": "51060904365"
+    },
+    "changed_files": [
+      "src/cydifflib/CMakeLists.txt"
+    ],
+    "head_after": "3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1",
+    "head_before": "8098006c254b049a940946e847d6255acb6482f8",
+    "patch": {
+      "base": "8098006c254b049a940946e847d6255acb6482f8",
+      "head": "3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/rapidfuzz--CyDifflib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote riscv64-dev from base_sha (f91239d8) with Commit 1 (74d09757) changing ${ARGV} to ${ARGN} on lines 23 and 33 of src/cydifflib/CMakeLists.txt (pointing to rapidfuzz/RapidFuzz@9ea396b and upstream run 49905968799) and Commit 2 (2877bff3) preserving the riscv64 .github/workflows/build.yml change.",
+          "evidence": "Host CMake 4.5.1 sdist+wheel+pytest exit 0 (29 passed, log sha256 86abadb07907a71ee0f7048bc527d3cf571392867ef0b21551b8a945c5d8186a); linux/riscv64 container sdist+wheel+pytest exit 0 (29 passed, log sha256 17c44cd9d2c14f9b1c43bbbd2bbec88655e7da37b3d0021d5ed0a1ad4949a8c7); Round 1 review OK/OK/OK (mbox sha256 735a9eb26268a0fdefdb2332124ec171687325c3725d48cf6d53571099bbc4cd).",
+          "lesson": "Replacing ${ARGV} with ${ARGN} in rf_add_library resolves CMake 4.5.1 sdist builds while remaining compatible with CMake 3.15+.",
+          "outcome": "adopted",
+          "title": "Prerequisite CMake 4.5 fix commit before riscv64 workflow commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote riscv64-dev from base_sha (f91239d8f04835292188d0755b84512372ba38ac) with Commit 1 fixing rf_add_library (${ARGV} -> ${ARGN}) in src/cydifflib/CMakeLists.txt and Commit 2 cherry-picking the existing riscv64 workflow commit (8098006c254b049a940946e847d6255acb6482f8).",
+          "why": "Follow owner @luhenry's decision in comments 7951013262 and 7951013835 to fix the CMake 4.5 build_sdist failure in a prerequisite commit before the riscv64 commit."
+        },
+        {
+          "what": "Validated the sdist generation, wheel build from sdist, and pytest suite under host CMake 4.5.1 and inside the pinned linux/riscv64 Ubuntu 24.04 container.",
+          "why": "Confirm both the CMake 4.5.1 regression fix and linux/riscv64 wheel compilation and tests pass cleanly."
+        },
+        {
+          "what": "Ran Round 1 of the independent review loop with 3 fresh reviewers covering correctness/regressions, CI/security, and scope/conventions/history.",
+          "why": "Verify the 2-commit rewrite before delivering the bundle and proposal."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "0826edf883447f6ed8d7da69d09c0b9492e35c0681ff36253d5e4267eed1aac6",
+      "open_items": [
+        "Observe fork CI on the pushed 2-commit head to verify build_sdist passes on ubuntu-latest (CMake 4.5.1) and all build_wheels_linux riscv64 jobs (cp39-cp313) succeed, and check whether retired macos-13 in build_wheels_macos triggers a Rule 3 {debug} exclusion."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "735a9eb26268a0fdefdb2332124ec171687325c3725d48cf6d53571099bbc4cd"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed the 2-commit rewrite (mbox sha256 735a9eb26268a0fdefdb2332124ec171687325c3725d48cf6d53571099bbc4cd) across 3 fresh reviewers (correctness/regressions, CI/security, scope/conventions/history). All three returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed the pre-existing CMake 4.5 regression in src/cydifflib/CMakeLists.txt (replacing ${ARGV} with ${ARGN} in rf_add_library, matching rapidfuzz/RapidFuzz@9ea396b) as a prerequisite commit before the riscv64 workflow commit via branch rewrite, per owner decision on issue #146. Verified sdist build, wheel compilation, and all 29 pytest tests under both host CMake 4.5.1 and the pinned linux/riscv64 Ubuntu 24.04 container, and passed Round 1 independent review across 3 reviewers.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Pinned linux/riscv64 container environment check (uname -m=riscv64, CMake 3.28.3, Python 3.12.3)",
+          "evidence": "exit 0, log sha256 6730fc1b75e15aecd8eb89db8a3a33c0a5437aea1de2b38affb449d54253fcd1",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned linux/riscv64 container sdist generation, wheel build, and pytest suite",
+          "evidence": "exit 0, built cydifflib-1.2.0-cp312-cp312-linux_riscv64.whl, 29 passed in 13.46s, log sha256 17c44cd9d2c14f9b1c43bbbd2bbec88655e7da37b3d0021d5ed0a1ad4949a8c7",
+          "result": "passed"
+        },
+        {
+          "check": "Host CMake 4.5.1 sdist generation, wheel build, and pytest suite",
+          "evidence": "exit 0, 29 passed in 0.12s, log sha256 86abadb07907a71ee0f7048bc527d3cf571392867ef0b21551b8a945c5d8186a",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load exit 0",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on rewritten head",
+          "evidence": "Runs automatically after trusted code pushes series.bundle to riseproject-upstreaming/rapidfuzz--CyDifflib",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:30:57.790107+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51060904365"
+    }
+  },
+  "digests": {
+    "report": "a7297e6f0e4bc9700bd85a7f0a259d863df44346fb672bf550f67bcca6d38069"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r3-51060904365",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed the pre-existing CMake 4.5 regression in src/cydifflib/CMakeLists.txt (replacing ${ARGV} with ${ARGN} in rf_add_library, matching rapidfuzz/RapidFuzz@9ea396b) as a prerequisite commit before the riscv64 workflow commit via branch rewrite, per owner decision on issue #146. Verified sdist build, wheel compilation, and all 29 pytest tests under both host CMake 4.5.1 and the pinned linux/riscv64 Ubuntu 24.04 container, and passed Round 1 independent review across 3 reviewers."
+}

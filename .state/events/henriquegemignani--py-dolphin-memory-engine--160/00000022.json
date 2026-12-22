@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T13:33:59.564379+00:00",
+  "cause": {
+    "id": "upstream-branch-6edc1b03fe90849630f5c78415fa873818b5eb11",
+    "type": "tick"
+  },
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python.yml",
+    "from_state": "handoff.preparing",
+    "head": "6edc1b03fe90849630f5c78415fa873818b5eb11",
+    "series_head": "69d73358339685bfd81f852ff747cde97a59c59a",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51070348490
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {}
+}

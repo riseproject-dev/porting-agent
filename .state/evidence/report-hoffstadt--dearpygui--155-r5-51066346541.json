@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T13:33:59.564379+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551956753,
+      "run_id": "51066346541"
+    },
+    "changed_files": [],
+    "head_after": "d4fdb2d1dd80496482487fc46d32c7218c760929",
+    "head_before": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "patch": {
+      "base": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+      "head": "d4fdb2d1dd80496482487fc46d32c7218c760929",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hoffstadt--DearPyGui"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha 4ce7337c64935fa752d3b025c674b5934a83d42b and cherry-picked the two approved commits verbatim (84b6c7cb, e4e57690), delivering operation=rewrite, outcome=patch, changed_files=[] so the push clears pending_feedback without altering any code or workflow file.",
+          "evidence": "git diff --exit-code d774a6cb6ea300311265fcd50afc3077208b5bda HEAD exited 0 (tree SHA ec4b575eb3e839c6119e9db1cbaa026b12dfddde); riscv64 container validation exited 0 (log sha256 77a3b34e6fb50df58c5105e1c625ec95be1c13d627c53489c3ffc1f4f7bce6d3); 3 parallel reviewers all returned Merge verdict OK with 0 findings on series.mbox sha256 1371b9097607c726fe9382dda8328acf68451fa50985c49b3521f75c03d89604.",
+          "lesson": "When feedback_evidence_ids is non-empty and the owner instructs no file changes, no_change is rejected; a commit-only rewrite with changed_files=[] honors the owner and clears pending feedback.",
+          "outcome": "adopted",
+          "title": "Commit-only rewrite on base_sha with zero file delta (changed_files=[])"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected task.json, history.json (including owner comments seq 18-19 and timeline entry 7), plan.json, and .state/events/hoffstadt--dearpygui--155/00000017.json.",
+          "why": "Determine why r4's no_change proposal was rejected and how to honor the owner's decision (no code or workflow changes on riscv64-dev) without triggering another reject_patch_proposal loop."
+        },
+        {
+          "what": "Rebuilt both approved commits onto base_sha 4ce7337c64935fa752d3b025c674b5934a83d42b via git cherry-pick (head e4e57690874dfdb226075746522b8477754ce1bc, identical tree), validated in ubuntu-24.04-riscv, and ran 1 review loop round with 3 reviewers.",
+          "why": "Deliver a valid pushed rewrite with changed_files=[] so pending feedback submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256 is cleared and fork CI returns the unchanged green tree to handoff for a fresh submission_rewrite."
+        }
+      ],
+      "contribution_id": "hoffstadt--dearpygui/155",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "fa7e7d13f1fa447e357cef1bf1907d4da87e3e5c642859cba442328436f4d92b",
+      "open_items": [
+        "In the next submission_rewrite run on e4e57690874dfdb226075746522b8477754ce1bc, ensure the generated upstream PR description preserves the exact bold '**Description:**' and '**Concerning Areas:**' sections from .github/PULL_REQUEST_TEMPLATE.md."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1371b9097607c726fe9382dda8328acf68451fa50985c49b3521f75c03d89604"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation/CI/history alignment, and simplicity/scope/security/conventions) against series.mbox (sha256 1371b9097607c726fe9382dda8328acf68451fa50985c49b3521f75c03d89604). All 3 reviewers confirmed the rewritten series preserves the exact green two-commit tree, honors the owner's decision with zero file changes, complies with scope, security, and commit rules, and returned Merge verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Performed a commit-only rewrite (operation=rewrite, changed_files=[]) rebuilding the two approved commits (cf43d75c -> 84b6c7cb, d774a6cb -> e4e57690) onto base_sha 4ce7337c64935fa752d3b025c674b5934a83d42b with an identical tree to d774a6cb6ea300311265fcd50afc3077208b5bda, honoring the owner's decision in riseproject-dev/porting-agent#155 (seq 18-19) while clearing pending submission_rewrite feedback that caused r4's no_change proposal to be rejected.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Tree identity between expected_head d774a6cb6ea300311265fcd50afc3077208b5bda and rewritten HEAD e4e57690874dfdb226075746522b8477754ce1bc",
+          "evidence": "git -C ./fork diff --exit-code d774a6cb6ea300311265fcd50afc3077208b5bda HEAD exited 0; both commits resolve to tree ec4b575eb3e839c6119e9db1cbaa026b12dfddde.",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned ubuntu-24.04-riscv container YAML and PR template validation",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (uname -m = riscv64, log sha256 77a3b34e6fb50df58c5105e1c625ec95be1c13d627c53489c3ffc1f4f7bce6d3).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs on riseproject-upstreaming/hoffstadt--DearPyGui for identical tree",
+          "evidence": "github-authenticated actions_list confirmed Embedded Build run 50922682436 (success) and Static Analysis run 50922682468 (success).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hoffstadt--dearpygui/155@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:54:46.457232+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51066346541"
+    }
+  },
+  "digests": {
+    "report": "3a4191c50ab408b898da48cf34b83bbabc70c52ceb8b91225b6a21bdf10f604f"
+  },
+  "evidence_id": "report-hoffstadt--dearpygui--155-r5-51066346541",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Performed a commit-only rewrite (operation=rewrite, changed_files=[]) rebuilding the two approved commits (cf43d75c -> 84b6c7cb, d774a6cb -> e4e57690) onto base_sha 4ce7337c64935fa752d3b025c674b5934a83d42b with an identical tree to d774a6cb6ea300311265fcd50afc3077208b5bda, honoring the owner's decision in riseproject-dev/porting-agent#155 (seq 18-19) while clearing pending submission_rewrite feedback that caused r4's no_change proposal to be rejected."
+}
