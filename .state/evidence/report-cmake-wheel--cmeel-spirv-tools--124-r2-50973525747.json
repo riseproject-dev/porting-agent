@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T04:53:48.719943+00:00",
+  "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+  "data": {
+    "artifact": {
+      "artifact_id": 17513160060,
+      "run_id": "50973525747"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "acf699cf5c5b5812c135a132250e134fa5cf8208",
+    "head_before": "e547883893d064009925bc117281579a815b5fbb",
+    "patch": {
+      "base": "e547883893d064009925bc117281579a815b5fbb",
+      "head": "acf699cf5c5b5812c135a132250e134fa5cf8208",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-spirv-tools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit acf699cf5c5b5812c135a132250e134fa5cf8208 on top of expected_head e547883893d064009925bc117281579a815b5fbb removing \"macos-15\" from both wheel and test-wheel os matrices in .github/workflows/release.yml without altering the non-debug commit or any other lines.",
+          "evidence": "linux/riscv64 uname -m passed (exit 0, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059); YAML/pre-commit/matrix validation passed in linux/riscv64 image (exit 0, log sha256 9004537b26e34d4de8f9fca160ab68c2411357a75acfe2618718a1aa6b545f93); 3-reviewer round returned OK with 0 findings.",
+          "lesson": "Disabling macos-15 in both wheel and test-wheel matrices in a separate {debug} commit unblocks test-wheel and check-macos-linux on the fork while preserving upstream macOS coverage when {debug} commits are stripped.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-15 in release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a {debug} commit removing macos-15 from jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml",
+          "why": "In fork CI run 50936213686, Build cp313 macos-15 was cancelled with cause no_runner while all Linux wheel builds (including ubuntu-24.04-riscv) and sdist/test-sdist passed, causing test-wheel to be skipped and check-macos-linux to fail; Rule 3 requires disabling the no_runner macos-* runner on the fork in a {debug} commit."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "8170fc8b16a3ccd8cfa88719377c172c263e69c2005e90f486229697321d231c",
+      "open_items": [
+        "Observe fork CI on head acf699cf5c5b5812c135a132250e134fa5cf8208 after push to confirm Build cp313 ubuntu-24.04-riscv, Test cp313 ubuntu-24.04-riscv, all Linux legs, test-sdist, and check-macos-linux pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "727d2a6f27f2933acc4666e0c81bb67d4cf2403a1f51368e7b6d67a17a25e393"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation/CI: OK; simplicity/scope/security/conventions: OK) on series digest 727d2a6f27f2933acc4666e0c81bb67d4cf2403a1f51368e7b6d67a17a25e393 with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling macos-15 in jobs.wheel and jobs.test-wheel of .github/workflows/release.yml after Build cp313 macos-15 was cancelled with no_runner in fork CI run 50936213686, validated in the linux/riscv64 reproduction image, and passed a 3-reviewer round with zero findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 environment check (uname -m)",
+          "evidence": "exit 0, output riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 YAML syntax, pre-commit hygiene, and matrix check on .github/workflows/release.yml",
+          "evidence": "exit 0, verified wheel and test-wheel os matrices equal [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv], log sha256 9004537b26e34d4de8f9fca160ab68c2411357a75acfe2618718a1aa6b545f93",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on acf699cf5c5b5812c135a132250e134fa5cf8208",
+          "evidence": "Runs after trusted push of series.bundle to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-spirv-tools/124@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:21:56.175635+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50973525747"
+    }
+  },
+  "digests": {
+    "report": "d40a307d275e563d9d52cdc9625b8ef6d7cf3e207b2f047f12cb4f478e713f63"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-spirv-tools--124-r2-50973525747",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling macos-15 in jobs.wheel and jobs.test-wheel of .github/workflows/release.yml after Build cp313 macos-15 was cancelled with no_runner in fork CI run 50936213686, validated in the linux/riscv64 reproduction image, and passed a 3-reviewer round with zero findings."
+}

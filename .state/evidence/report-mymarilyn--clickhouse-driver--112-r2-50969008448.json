@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-22T04:53:48.719943+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "data": {
+    "artifact": {
+      "artifact_id": 17512881082,
+      "run_id": "50969008448"
+    },
+    "changed_files": [
+      ".github/workflows/actions.yml"
+    ],
+    "head_after": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb",
+    "head_before": "b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230",
+    "patch": {
+      "base": "b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230",
+      "head": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/clickhouse-driver"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false under jobs.wheels-macos in .github/workflows/actions.yml in commit f082dcbaabd34e6d995964dfa7018ce9c69d41cb on top of b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230 without modifying any other job or the clean riscv64 commit.",
+          "evidence": "Commit f082dcbaabd34e6d995964dfa7018ce9c69d41cb (patches.mbox sha256 ab04126a4f96fad2215620f8d8cdde6660887ecf73b44c37ce11d272d2c5c338); YAML validated; linux/riscv64 Docker build, wheel install, .so import, flake8, and 45/45 pytest passed (exit 0, log sha256 8fc33fb39f63be3744acf5aab2abee846a3f3a7188e030f10cfd7588ad7d517e); 3/3 reviewers returned OK.",
+          "lesson": "Fork CI runs on riseproject-upstreaming lack hosted macos-latest capacity; disabling standalone macos-latest jobs with if: false in a {debug} commit unblocks PR CI without affecting upstream submission.",
+          "outcome": "adopted",
+          "title": "Disable standalone macos-latest wheels-macos job in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a {debug} commit adding if: false to jobs.wheels-macos in .github/workflows/actions.yml",
+          "why": "In fork CI run 50924227667 (recorded in ci-1506166873-50924227702-1), Wheels for OS X (runs-on: macos-latest) was the only non-passing job and was cancelled with cause no_runner; Rule 3 requires disabling standalone no_runner jobs with if: false in a fork-only {debug} commit."
+        }
+      ],
+      "contribution_id": "mymarilyn--clickhouse-driver/112",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "2552ee606d7da2750193fcfbc7408c8b62881151c24391302a4ed1df4dd52245",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ab04126a4f96fad2215620f8d8cdde6660887ecf73b44c37ce11d272d2c5c338"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers on series.mbox (sha256 ab04126a4f96fad2215620f8d8cdde6660887ecf73b44c37ce11d272d2c5c338) covering correctness/regressions/security, tests/CI/validation, and simplicity/scope/conventions. All three returned verdict OK with zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (f082dcbaabd34e6d995964dfa7018ce9c69d41cb) adding if: false to jobs.wheels-macos in .github/workflows/actions.yml because Wheels for OS X (macos-latest) was cancelled with cause no_runner while all other 237 jobs including Wheels for Linux non-x86 (riscv64) passed. Verified YAML, linux/riscv64 wheel build and 45 unit tests, and passed review loop round 1 cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and jobs.wheels-macos.if in .github/workflows/actions.yml",
+          "evidence": "PyYAML safe_load confirmed jobs.wheels-macos.if is False and wheels-linux-non-x86 arch matrix retains riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker wheel build, install, flake8, .so imports, and 45 unit tests",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; built cp312-linux_riscv64 wheel, 45 passed in 5.51s (log sha256 8fc33fb39f63be3744acf5aab2abee846a3f3a7188e030f10cfd7588ad7d517e).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI re-run on updated head",
+          "evidence": "Runs automatically on the fork PR after trusted push of f082dcbaabd34e6d995964dfa7018ce9c69d41cb.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mymarilyn--clickhouse-driver/112@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:50:42.092548+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50969008448"
+    }
+  },
+  "digests": {
+    "report": "49ab0b574dc92ff62d3037d0e615dffe5deb96de4584b3cb6dd8779681b654a2"
+  },
+  "evidence_id": "report-mymarilyn--clickhouse-driver--112-r2-50969008448",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (f082dcbaabd34e6d995964dfa7018ce9c69d41cb) adding if: false to jobs.wheels-macos in .github/workflows/actions.yml because Wheels for OS X (macos-latest) was cancelled with cause no_runner while all other 237 jobs including Wheels for Linux non-x86 (riscv64) passed. Verified YAML, linux/riscv64 wheel build and 45 unit tests, and passed review loop round 1 cleanly."
+}

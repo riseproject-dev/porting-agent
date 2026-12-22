@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T04:53:48.719943+00:00",
+  "cause": {
+    "id": "branch:f082dcbaabd3",
+    "type": "observation"
+  },
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50975793004
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
