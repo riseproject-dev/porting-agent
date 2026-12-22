@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T20:21:26.261429+00:00",
+  "cause": {
+    "id": "branch:917ac78a9cfc",
+    "type": "observation"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51160095430
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

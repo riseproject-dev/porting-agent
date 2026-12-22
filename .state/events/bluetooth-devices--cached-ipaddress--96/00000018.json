@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T20:21:26.261429+00:00",
+  "cause": {
+    "id": "branch:f90350de9630",
+    "type": "observation"
+  },
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f90350de9630c94aa8ea0e9828fc26202c048804",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51160095430
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "revision": 5
+  }
+}

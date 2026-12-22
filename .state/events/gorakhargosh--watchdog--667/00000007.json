@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T20:21:26.261429+00:00",
+  "cause": {
+    "id": "provision-r1-1",
+    "type": "tick"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "fork": "riseproject-upstreaming/gorakhargosh--watchdog",
+    "from_state": "queued.provisioning",
+    "head": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51160095430
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

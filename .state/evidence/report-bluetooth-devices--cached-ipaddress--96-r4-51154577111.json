@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588604403,
+      "run_id": "51154577111"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "f90350de9630c94aa8ea0e9828fc26202c048804",
+    "head_before": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "patch": {
+      "base": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+      "head": "f90350de9630c94aa8ea0e9828fc26202c048804",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "6e97b24 disables test and codspeed_benchmark (if: false); e49fab5 drops needs/if/ref on build_wheels and gates upload_pypi with if: github.event_name != 'pull_request'; 52bfcc2 removes macos-13 and macos-latest from build_wheels and adds fail-fast: false; b39cda7 adds continue-on-error: true to wagoid/commitlint-github-action.",
+          "evidence": "yaml.safe_load exit 0; prettier@3.5.1 --check --tab-width 2 exit 0; Docker riscv64 wheel build + 85/85 pytest exit 0 (log sha256 ed63b3c9feedccf3630ccc6a87d5938a342a319f25198537016cdb06fc557141); Round 2 review loop 3/3 OK.",
+          "lesson": "Separating build_wheels PR enablement from macOS runner removal keeps each {debug} commit single-concern and preserves clean auditability with run URL citations.",
+          "outcome": "adopted",
+          "title": "Four single-concern {debug} commits appended to 1a40208"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended four single-concern {debug} commits to .github/workflows/ci.yml on top of 1a40208",
+          "why": "Follow command authority steering (seq 21-22) so build_wheels (including all 12 qemu: riscv64 rows) executes on the development PR while upstream-broken poetry jobs, unavailable macOS runners, and commitlint {debug} rejections do not block fork CI."
+        },
+        {
+          "what": "Reproduced Cython wheel build and pytest in the pinned ubuntu-24.04-riscv Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction and verify the compiled .so extension passes all tests on linux/riscv64."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "54755679bbc21fd16832f081ce3ae672369bc16e0f4c8ca48f9dc129329154df",
+      "open_items": [
+        "Observe fork CI run on head b39cda7cdd7ddf7d7c42f66ed04db9ce0611470b to confirm all 12 qemu: riscv64 wheel rows in build_wheels pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 commit f178a40 bundled PR enablement of build_wheels/upload_pypi with removing macos-13/macos-latest + fail-fast: false, and omitted the run URLs for macos-13 (26545253251) and macOS-latest (51065307615).",
+            "resolution": "Worker split f178a40 into e49fab5 ({debug} run build_wheels on PR and gate upload_pypi) and 52bfcc2 ({debug} drop unavailable macOS runners from build_wheels) citing both run URLs; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Split combined build_wheels debug commit and cite upstream/fork run URLs"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "In fork run 51065307615, 11 of 12 macOS-latest test jobs hit no_runner while 1 acquired a runner before failing on snok/install-poetry.",
+            "resolution": "Updated 52bfcc2 commit message to state 11 of 12 macOS-latest jobs were cancelled with no_runner; confirmed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Precision on macOS-latest no_runner count in commit message"
+          }
+        ],
+        "round_digests": [
+          "9eaebd10036947020337dbacd612e10dc7b9087fb63ef879e7b91eddf8353421",
+          "63547fb62b6b3bd58408b0a6ba8c79d1251876773c0052c275abb2caaf33c61d"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 parallel read-only reviewers per round (correctness/CI, security/fork-safety, scope/steering). Round 1 had 0 P0, 1 P1 (split Patch 2 and add run URL citations), and 1 P2 (macOS-latest count precision). Worker applied the fix pass preserving the exact final tree; Round 2 returned 3/3 OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended four fork-only {debug} commits on top of 1a40208 per owner steering (history seq 21-22) to disable upstream-failing test/codspeed_benchmark jobs, enable build_wheels on PRs without retired/unavailable macOS runners while gating upload_pypi off PRs, and set continue-on-error: true on commitlint. Verified riscv64 wheel build + 85/85 pytest in Docker, YAML/Prettier 3.5.1, and 2-round review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker Cython wheel build and pytest (installed wheel)",
+          "evidence": "exit 0, uname -m = riscv64, cached_ipaddress-1.1.2-cp312-cp312-linux_riscv64.whl built, ipaddress.cpython-312-riscv64-linux-gnu.so imported, 85/85 tests passed in 1.81s (log sha256 ed63b3c9feedccf3630ccc6a87d5938a342a319f25198537016cdb06fc557141).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML parse check (yaml.safe_load)",
+          "evidence": "exit 0 on fork/.github/workflows/ci.yml (29 build_wheels matrix rows including 12 riscv64 rows).",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier 3.5.1 formatting check (--tab-width 2)",
+          "evidence": "npx --yes prettier@3.5.1 --check --tab-width 2 fork/.github/workflows/ci.yml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of build_wheels riscv64 rows",
+          "evidence": "Runs on GitHub Actions after trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bluetooth-devices--cached-ipaddress/96@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51154577111"
+    }
+  },
+  "digests": {
+    "report": "f6504a6070619759da5be3ff5e65c03d1c28d0e46b4119497216b874b0f3994a"
+  },
+  "evidence_id": "report-bluetooth-devices--cached-ipaddress--96-r4-51154577111",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended four fork-only {debug} commits on top of 1a40208 per owner steering (history seq 21-22) to disable upstream-failing test/codspeed_benchmark jobs, enable build_wheels on PRs without retired/unavailable macOS runners while gating upload_pypi off PRs, and set continue-on-error: true on commitlint. Verified riscv64 wheel build + 85/85 pytest in Docker, YAML/Prettier 3.5.1, and 2-round review loop."
+}

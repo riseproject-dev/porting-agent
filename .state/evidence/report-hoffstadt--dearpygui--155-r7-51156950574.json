@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589648182,
+      "run_id": "51156950574"
+    },
+    "changed_files": [
+      ".github/workflows/Deployment.yml",
+      ".github/workflows/EmbeddedBuild.yml"
+    ],
+    "head_after": "908643862c459b6ba20478ec6702c0cc5395b5f0",
+    "head_before": "d4fdb2d1dd80496482487fc46d32c7218c760929",
+    "patch": {
+      "base": "d4fdb2d1dd80496482487fc46d32c7218c760929",
+      "head": "908643862c459b6ba20478ec6702c0cc5395b5f0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hoffstadt--DearPyGui"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 disables build-MacOS (EmbeddedBuild.yml) and build-mac-silicon-wheels (Deployment.yml) with if: false. Commit 2 adds pull_request trigger to Deployment.yml, adds if: github.event_name != 'pull_request' to deploy-packages, gates Mark Versions to workflow_dispatch so setup.py falls back to wip_version '2.3', sets fail-fast: false on build-linux-riscv64-wheels, and runs unittest discover on testing/simple_tests.py from /tmp.",
+          "evidence": "Verified YAML, invariants, and setup.py version_number() fallback in ubuntu-24.04-riscv container (exit 0, log sha256 2f63557a93684d1dbb97cead41ab02f00636f0a4149a60207b92a91dd2fe32a3). All 3 review-loop reviewers returned OK.",
+          "lesson": "Using unittest discover -s \"$GITHUB_WORKSPACE/testing\" -p simple_tests.py from /tmp avoids both ModuleNotFoundError on absolute paths outside cwd and shadowing by $GITHUB_WORKSPACE/dearpygui.",
+          "outcome": "adopted",
+          "title": "Append two fork-only {debug} commits preserving upstream commits"
+        },
+        {
+          "description": "Initial Test Wheel draft invoked python -m unittest -v \"$GITHUB_WORKSPACE/testing/simple_tests.py\" from /tmp.",
+          "evidence": "Tested in ubuntu-24.04-riscv container: python3 -m unittest -v /var/tmp/utest_dir/my_test.py from /tmp exited 1 with ModuleNotFoundError: No module named '/var/tmp/utest_dir/my_test'.",
+          "lesson": "python -m unittest converts path arguments to dotted module names relative to cwd; use unittest discover -s <dir> -p <pattern> when targeting tests outside cwd.",
+          "outcome": "abandoned",
+          "title": "Running unittest with an absolute file path from /tmp"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macOS jobs (build-MacOS and build-mac-silicon-wheels) in a fork-only {debug} commit",
+          "why": "Embedded Build run 51069605872 passed build-riscv64-Linux and all other jobs; only build-MacOS was cancelled with no_runner, and Deployment.yml's build-mac-silicon-wheels uses macos-latest-xlarge."
+        },
+        {
+          "what": "Trigger Deployment.yml on pull_request, skip deploy-packages, gate Mark Versions, and test built riscv64 wheels in a second {debug} commit",
+          "why": "Owner steering (issue #155 comment 7965266645) requested running Deployment.yml on the development PR so build-linux-riscv64-wheels builds and tests riscv64 wheels while keeping upstream commits unchanged."
+        }
+      ],
+      "contribution_id": "hoffstadt--dearpygui/155",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "418949e3b1df897a7ef26dd04da94876754bbaf5028c8d3c929d2abe1af9e9b7",
+      "open_items": [
+        "Observe Deployment.yml build-linux-riscv64-wheels and EmbeddedBuild.yml on the development PR after push to confirm all Python 3.10-3.15 riscv64 wheels build and pass testing/simple_tests.py."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "355c35ea76da46b0b077fbefcabda1de51a9d33fc941af5d46948eb6335b2d82"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/owner instructions) on series.mbox (sha256 355c35ea76da46b0b077fbefcabda1de51a9d33fc941af5d46948eb6335b2d82). All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits on top of d4fdb2d1dd80 to disable macOS jobs without fork runners (build-MacOS in EmbeddedBuild.yml and build-mac-silicon-wheels in Deployment.yml) and trigger Deployment.yml on pull_request with deploy-packages skipped, Mark Versions gated to workflow_dispatch, fail-fast: false on build-linux-riscv64-wheels, and a Test Wheel step running testing/simple_tests.py.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML parsing, workflow invariants, and setup.py version_number() fallback on linux/riscv64",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 2f63557a93684d1dbb97cead41ab02f00636f0a4149a60207b92a91dd2fe32a3).",
+          "result": "passed"
+        },
+        {
+          "check": "unittest discover from /tmp against test directory outside cwd on linux/riscv64",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container for python3 -m unittest discover -v -s /var/tmp/utest_dir -p my_test.py.",
+          "result": "passed"
+        },
+        {
+          "check": "Full DearPyGui wheel compilation in sandboxed container",
+          "evidence": "Blocked in sandboxed container by missing xorg-dev/libgl1-mesa-dev headers and ports.ubuntu.com egress policy; will execute in fork PR CI via Deployment.yml.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hoffstadt--dearpygui/155@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51156950574"
+    }
+  },
+  "digests": {
+    "report": "d759479e33a85d939f5c719f59d11b977faf31a859ebd2b78a13547f84753998"
+  },
+  "evidence_id": "report-hoffstadt--dearpygui--155-r7-51156950574",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits on top of d4fdb2d1dd80 to disable macOS jobs without fork runners (build-MacOS in EmbeddedBuild.yml and build-mac-silicon-wheels in Deployment.yml) and trigger Deployment.yml on pull_request with deploy-packages skipped, Mark Versions gated to workflow_dispatch, fail-fast: false on build-linux-riscv64-wheels, and a Test Wheel step running testing/simple_tests.py."
+}

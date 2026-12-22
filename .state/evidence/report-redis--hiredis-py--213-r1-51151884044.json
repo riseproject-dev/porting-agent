@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "redis--hiredis-py/213",
+  "data": {
+    "artifact": {
+      "artifact_id": 17587744009,
+      "run_id": "51151884044"
+    },
+    "changed_files": [
+      ".github/workflows/REUSABLE-wheeler.yaml"
+    ],
+    "head_after": "5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8",
+    "head_before": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
+    "patch": {
+      "base": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
+      "head": "5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/redis--hiredis-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Append riscv64 to CIBW_ARCHS_LINUX in .github/workflows/REUSABLE-wheeler.yaml (1-line non-debug commit) and lift the test-wheels label trigger/guard plus unused secrets: inherit in .github/workflows/wheelbuild-labeled.yaml in a separate {debug} commit.",
+          "evidence": "linux/riscv64 container build and test exited 0 (65/65 passed on installed wheel and -UNDEBUG build, log sha256 128f4fbb4671581e86d63c8c0965431b733b4a325da126014a6754fd3189ed3b); PyYAML validation passed; 3 independent reviewers returned OK with 0 findings on series sha256 3240d1c376e5e46a1fb8cf8a5a89b628792cff1ec59fea9beb40ba81318b38fa.",
+          "lesson": "wheelbuild-labeled.yaml is gated on pull_request labeled == test-wheels, so a fork-only {debug} commit lifting that trigger is required for development PR CI to exercise REUSABLE-wheeler.yaml.",
+          "outcome": "adopted",
+          "title": "Shared-host QEMU CIBW_ARCHS_LINUX extension with {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified linux/riscv64 wheel build and pytest suite in the reproduction image",
+          "why": "Confirm the portable C99 extension and vendored hiredis v1.5.0 compile and pass all tests on linux/riscv64 before modifying workflows"
+        },
+        {
+          "what": "Appended riscv64 to CIBW_ARCHS_LINUX in .github/workflows/REUSABLE-wheeler.yaml",
+          "why": "Match the shared-host QEMU precedent (aarch64, ppc64le, s390x) in plan-redis--hiredis-py--213-r0 so manylinux and musllinux riscv64 wheels are built and published"
+        },
+        {
+          "what": "Added a {debug} commit on .github/workflows/wheelbuild-labeled.yaml to trigger on pull_request without the test-wheels label",
+          "why": "Ensure the development PR on the fork automatically runs REUSABLE-wheeler.yaml and validates riscv64 wheel builds"
+        }
+      ],
+      "contribution_id": "redis--hiredis-py/213",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Included an unnecessary pip self-upgrade and full .git copy under QEMU before compiling; re-running with a 600s bound and copying only source files completed cleanly with exit status 0.",
+          "what": "First linux/riscv64 build-and-test container run timed out at 300s"
+        }
+      ],
+      "history_digest": "0b88e6982c2501c2ad3549c5c35e845eea71d95c83a8a91411c3808b7c441d8b",
+      "open_items": [
+        "Observe fork development PR CI run of wheelbuild-labeled.yaml -> REUSABLE-wheeler.yaml to confirm all manylinux and musllinux riscv64 wheels build and upload in ubuntu-latest-wheels."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3240d1c376e5e46a1fb8cf8a5a89b628792cff1ec59fea9beb40ba81318b38fa"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, CI coverage/fork validation/security, and simplicity/scope/precedent on series sha256 3240d1c376e5e46a1fb8cf8a5a89b628792cff1ec59fea9beb40ba81318b38fa. All 3 returned OK with no findings; loop stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to CIBW_ARCHS_LINUX in .github/workflows/REUSABLE-wheeler.yaml and added a fork-only {debug} commit in .github/workflows/wheelbuild-labeled.yaml so pull_request CI runs wheel builds on the fork. Verified linux/riscv64 wheel build and 65/65 pytest tests in the reproduction image and completed a clean 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m == riscv64)",
+          "evidence": "exit 0, uname -m=riscv64, gcc 13.3.0, Python 3.12.16, log sha256 e1699b8a9c27f6a8c16bd7562d445e0cf091923147eb30a755a5267e9894e817",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, clean-venv install, and pytest (default + -UNDEBUG)",
+          "evidence": "exit 0, built hiredis-3.6.0.dev0-cp312-cp312-linux_riscv64.whl, 65 passed (wheel) and 65 passed (-UNDEBUG), log sha256 128f4fbb4671581e86d63c8c0965431b733b4a325da126014a6754fd3189ed3b",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on modified workflow files",
+          "evidence": "PyYAML yaml.safe_load succeeded on .github/workflows/REUSABLE-wheeler.yaml and .github/workflows/wheelbuild-labeled.yaml",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, CI/security, simplicity/scope) returned OK with 0 findings on series sha256 3240d1c376e5e46a1fb8cf8a5a89b628792cff1ec59fea9beb40ba81318b38fa",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "redis--hiredis-py/213@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151884044"
+    }
+  },
+  "digests": {
+    "report": "6893a527654180e660a3e003b59458ea1f1644a818aea5e876da19c4f0580bff"
+  },
+  "evidence_id": "report-redis--hiredis-py--213-r1-51151884044",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to CIBW_ARCHS_LINUX in .github/workflows/REUSABLE-wheeler.yaml and added a fork-only {debug} commit in .github/workflows/wheelbuild-labeled.yaml so pull_request CI runs wheel builds on the fork. Verified linux/riscv64 wheel build and 65/65 pytest tests in the reproduction image and completed a clean 3-reviewer review loop."
+}

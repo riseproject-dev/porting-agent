@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T20:21:26.261429+00:00",
+  "cause": {
+    "id": "51154577111",
+    "type": "result"
+  },
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "details": {
+    "branch_head": "f90350de9630c94aa8ea0e9828fc26202c048804",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "f90350de9630c94aa8ea0e9828fc26202c048804",
+    "previous_head": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "report_evidence_id": "report-bluetooth-devices--cached-ipaddress--96-r4-51154577111",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51160095430
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

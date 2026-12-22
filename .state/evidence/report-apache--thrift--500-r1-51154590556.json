@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "apache--thrift/500",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588942515,
+      "run_id": "51154590556"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml"
+    ],
+    "head_after": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "head_before": "60b518fdf87554ade70d5aafd4a6af23696f2298",
+    "patch": {
+      "base": "60b518fdf87554ade70d5aafd4a6af23696f2298",
+      "head": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/apache--thrift"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added manylinux-riscv64 and musllinux-riscv64 matrix entries to jobs.build-wheels.strategy.matrix.include on ubuntu-latest with archs: riscv64 and cp310-cp314 selectors, plus a conditional Set up QEMU step (if: matrix.archs == 'riscv64', platforms: riscv64) pinned to ASF-allowlisted docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0.",
+          "evidence": "Commit e0e8125b2f2c22f9c4df52a87ba633daae3553df (+14 lines in .github/workflows/pypi.yml); verified SHA against docker/setup-qemu-action v4.4.0 and apache/infrastructure-actions/approved_patterns.yml; verified cibuildwheel v4.1.0 build-platforms.toml and pinned_docker_images.cfg; riscv64 container build and 46 tests passed (exit 0, log sha256 ff707781cde026ad76bf139e05a0e8168c04bdcb6f2d83e34a2bd7485d348118); 3-reviewer round 1 returned OK with 0 findings.",
+          "lesson": "Using ASF-allowlisted docker/setup-qemu-action on ubuntu-latest avoids ASF self-hosted runner friction while keeping twine check on x86_64 and reusing cibuildwheel==4.1.0 and pypi-publish unchanged.",
+          "outcome": "adopted",
+          "title": "QEMU-backed riscv64 matrix rows on ubuntu-latest in pypi.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add manylinux-riscv64 and musllinux-riscv64 rows plus conditional docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 (# v4.4.0) step to .github/workflows/pypi.yml.",
+          "why": "Follow verified plan plan-apache--thrift--500-r0 to build, test, and publish Linux riscv64 PyPI wheels for apache/thrift via cibuildwheel==4.1.0 without requiring ASF Infra self-hosted runner approval."
+        }
+      ],
+      "contribution_id": "apache--thrift/500",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "fa9991284c5c7f3f50a524e20fcd3ce6a0d8415d6831cd062c10d88454b7c3f9",
+      "open_items": [
+        "Observe fork PR CI for .github/workflows/pypi.yml (manylinux-riscv64, musllinux-riscv64, and sibling rows), asf-allowlist-check.yml, and sca.yml (zizmor), and verify cp310-cp314 wheel coverage in cibuildwheel==4.1.0's riscv64 images."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5ad6df2a8e33a35ed62bf7736de10ee0c2277c136ebc9ae1730b6932c24378d4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/CI/ASF security, simplicity/scope/conventions) against series digest 5ad6df2a8e33a35ed62bf7736de10ee0c2277c136ebc9ae1730b6932c24378d4; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added manylinux-riscv64 and musllinux-riscv64 wheel build rows on ubuntu-latest with ASF-allowlisted docker/setup-qemu-action (v4.4.0) to .github/workflows/pypi.yml, validated lib/py C++ extension build and 46 unit tests in the riscv64 container, and passed a 3-reviewer round with zero findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and git diff --check on .github/workflows/pypi.yml",
+          "evidence": "PyYAML parsed 10 matrix entries including manylinux-riscv64 and musllinux-riscv64; git diff --check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 container build (CIBUILDWHEEL=1) and accelerated protocol unit tests",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff1... built fastbinary.cpython-312-riscv64-linux-gnu.so, imported thrift.protocol.fastbinary, and passed 46/46 tests (exit 0, log sha256 ff707781cde026ad76bf139e05a0e8168c04bdcb6f2d83e34a2bd7485d348118).",
+          "result": "passed"
+        },
+        {
+          "check": "ASF allowlist and cibuildwheel v4.1.0 riscv64 metadata check",
+          "evidence": "Confirmed docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 (v4.4.0) in apache/infrastructure-actions/approved_patterns.yml and cp310-cp314 riscv64 configs in pypa/cibuildwheel@v4.1.0.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions workflows (pypi.yml, asf-allowlist-check.yml, sca.yml)",
+          "evidence": "Will run automatically on the fork PR once trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--thrift/500@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154590556"
+    }
+  },
+  "digests": {
+    "report": "4a402f077d4810b9dd873eca7ccb34339be1601bb2d433025af45759b16b4ac1"
+  },
+  "evidence_id": "report-apache--thrift--500-r1-51154590556",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added manylinux-riscv64 and musllinux-riscv64 wheel build rows on ubuntu-latest with ASF-allowlisted docker/setup-qemu-action (v4.4.0) to .github/workflows/pypi.yml, validated lib/py C++ extension build and 46 unit tests in the riscv64 container, and passed a 3-reviewer round with zero findings."
+}

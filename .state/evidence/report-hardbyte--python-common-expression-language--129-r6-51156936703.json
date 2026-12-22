@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "artifact": {
+      "artifact_id": 17590092028,
+      "run_id": "51156936703"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "3ff6163d2433879ec27959ee953435c0538ea587",
+    "head_before": "86bb42123de84f28e80eb55f4c198e5c42def591",
+    "patch": {
+      "base": "86bb42123de84f28e80eb55f4c198e5c42def591",
+      "head": "3ff6163d2433879ec27959ee953435c0538ea587",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hardbyte--python-common-expression-language"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 57ca49e439c7151878b8d6c7b8226ac1a0cfda5b on top of 86bb42123de84f28e80eb55f4c198e5c42def591 changing jobs.linux Build wheels args in .github/workflows/ci.yml to replace --find-interpreter with -i python3.11 python3.12 python3.13 python3.14 python3.15 python3.14t python3.15t pypy3.11 when matrix.platform.target == 'riscv64'.",
+          "evidence": "Series mbox sha256 99b975b93a3b31f5f47c7ff7ccf350cb92ac52d5cf24a4fdf7173fa12bace415; YAML/expression validation passed in ubuntu-24.04-riscv (exit 0, log sha256 d55bcb64f0565d4e829005f56295a8d51d4bcff4a0b9796cd462ecf1f06bfca3); 3 parallel reviewers all returned OK (0 P0, 0 P1, 0 P2).",
+          "lesson": "Under maturin cross-sysconfig discovery, bare names like python3.14t and pypy3.11 with -i resolve via TargetPythonAbi::lookup_one, letting a fork-only {debug} commit exclude PyPy 3.12 cleanly.",
+          "outcome": "adopted",
+          "title": "Skip PyPy 3.12 on riscv64 row via explicit -i list in fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified the exact interpreters maturin --find-interpreter selects on riscv64 and how maturin-action passes -i arguments",
+          "why": "Confirm the exact non-PyPy-3.12 interpreter list (7 CPython + PyPy 3.11) and ensure -i works with PyO3/maturin-action@v1 cross-compilation sysconfig resolution."
+        },
+        {
+          "what": "Appended fork-only {debug} commit 57ca49e439c7151878b8d6c7b8226ac1a0cfda5b to .github/workflows/ci.yml",
+          "why": "Follow owner steering in riseproject-dev/porting-agent#129 (history seq 23-24) to skip PyPy 3.12 on the riscv64 row on the fork while leaving Cargo.lock and the upstream commit unchanged."
+        },
+        {
+          "what": "Validated .github/workflows/ci.yml in the linux/riscv64 reproduction image and ran a 3-reviewer review loop",
+          "why": "Confirm valid YAML, exact args expression, and zero P0/P1/P2 findings before delivery."
+        }
+      ],
+      "contribution_id": "hardbyte--python-common-expression-language/129",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "833dcf05a61eb885ebaaa623ca6df37e24731cbb69cfc81066bf720a30801a78",
+      "open_items": [
+        "Observe fork CI on head 57ca49e439c7151878b8d6c7b8226ac1a0cfda5b to confirm linux (ubuntu-latest, riscv64) builds all 8 wheels (7 CPython + PyPy 3.11) and uploads wheels-linux-riscv64 cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "99b975b93a3b31f5f47c7ff7ccf350cb92ac52d5cf24a4fdf7173fa12bace415"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions/steering against series sha256 99b975b93a3b31f5f47c7ff7ccf350cb92ac52d5cf24a4fdf7173fa12bace415. All 3 verdicts: OK (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit to .github/workflows/ci.yml replacing --find-interpreter on the riscv64 row with the explicit 8-interpreter list (CPython 3.11-3.15, 3.14t, 3.15t, and PyPy 3.11) to skip the pre-existing PyPy 3.12 + pyo3-ffi 0.29.2 failure per owner steering in #129.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and Build wheels args validation in linux/riscv64 reproduction container",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv (uname -m = riscv64); log sha256 d55bcb64f0565d4e829005f56295a8d51d4bcff4a0b9796cd462ecf1f06bfca3.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run of PyO3/maturin-action@v1 for riscv64",
+          "evidence": "Runs on GitHub Actions after series push; gh act was not run.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hardbyte--python-common-expression-language/129@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51156936703"
+    }
+  },
+  "digests": {
+    "report": "cf4c85e3f47141b841380fb8936c09ad1ec18a3baf752fca734dec6916d54451"
+  },
+  "evidence_id": "report-hardbyte--python-common-expression-language--129-r6-51156936703",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit to .github/workflows/ci.yml replacing --find-interpreter on the riscv64 row with the explicit 8-interpreter list (CPython 3.11-3.15, 3.14t, 3.15t, and PyPy 3.11) to skip the pre-existing PyPy 3.12 + pyo3-ffi 0.29.2 failure per owner steering in #129."
+}

@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "approved_head": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8",
+    "artifact": {
+      "artifact_id": 17590613590,
+      "expires_at": "2027-01-21T20:25:10Z",
+      "run_id": "51156932318"
+    },
+    "base_sha": "7a25a1ace5826f730648d42be6310a7acee65e49",
+    "body": "### Why\n\nPython and its packaging ecosystem now support `linux/riscv64` ([Python now officially supports RISC-V](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Today, `cocotb` on PyPI ships binary wheels for Linux `x86_64`, Windows `x86_64`, and macOS, so installing `cocotb` on `linux/riscv64` falls back to a source build that requires a C++20 compiler, CMake, and Ninja.\n\n`cocotb` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and has downstream EDA packages depending on it. This PR is part of the RISE ecosystem enablement effort for `linux/riscv64` Python wheels (rather than a response to a specific user bug report). `cocotb`'s C++20 native sources are architecture-neutral, and all build, runtime, and simulator-agnostic test dependencies already resolve from public PyPI on `linux/riscv64` without any extra package index.\n\n### Summary of changes\n\n- **`.github/workflows/build-test-release.yml`**:\n  - Add a dedicated `ubuntu-latest` (`riscv64`) matrix row in `build_release` using `docker/setup-qemu-action` (`platforms: riscv64`) and `CIBW_ARCHS_LINUX=riscv64`.\n  - Run `nox -s release_build_wheel` for the QEMU row so only wheels are built (avoiding duplicate sdist builds and leaving the `x86_64` row untouched).\n  - Name uploaded artifacts `cocotb-dist-${{ matrix.os }}-${{ matrix.arch }}` so Linux `x86_64` and `riscv64` uploads do not collide.\n- **`pyproject.toml`**:\n  - Add `cp*-manylinux_riscv64` to `[tool.cibuildwheel].build`.\n  - Add a `[[tool.cibuildwheel.overrides]]` entry for `*-manylinux_riscv64` that installs `libstdc++-static` in `before-all` (required for `-static-libstdc++` in `CMakeLists.txt`, as `manylinux_2_39_riscv64` does not preinstall `libstdc++.a`) and runs simulator-agnostic smoke tests (`cocotb-config --version` and `pytest -v -k 'not simulator_required' {project}/tests/pytest`) inside the build container.\n- **`docs/source/newsfragments/+riscv64-wheels.feature.rst`**:\n  - Add a single-line towncrier newsfragment for the new release wheels.\n- **`docs/source/platform_support.rst`** is intentionally left unchanged because `riscv64` does not have a native simulator regression matrix yet.\n\n### Cost and alternatives\n\n- **No third-party runners or GitHub App required**: the `riscv64` wheel build runs on standard GitHub-hosted `ubuntu-latest` runners via QEMU.\n- **Build time**: in fork CI (https://github.com/riseproject-upstreaming/cocotb--cocotb/actions/runs/51100036339), `Build distribution on ubuntu-latest (riscv64)` took ~67 minutes under QEMU emulation (building and smoke-testing across the CPython versions supported by `manylinux_2_39_riscv64`), compared to ~3 minutes for `ubuntu-latest (x86_64)` and ~9 minutes for `windows-2022 (amd64)`. Because it runs in parallel in its own matrix row and `build-test-release.yml` only triggers on pushes to `master`/`stable`, tags, and `workflow_dispatch`, pull request CI latency and individual `x86_64`, Windows, and macOS build jobs are unaffected; however, downstream Release jobs (`test_release`, `test_release_licensed`, and `deploy_pypi`) depend on `build_release` and therefore wait for the ~67-minute `riscv64` job to finish.\n- **Alternative**: if maintainers prefer faster native builds and are open to installing the [RISE RISC-V GitHub Runners](https://ci.riseproject.dev/) app, the `riscv64` row can run natively on `ubuntu-24.04-riscv` without QEMU.\n\n### Verification\n\n- **Release workflow (fork CI)**: passed in https://github.com/riseproject-upstreaming/cocotb--cocotb/actions/runs/51100036339 (attempt 2), including `Build distribution on ubuntu-latest (riscv64)`, `Build distribution on ubuntu-latest (x86_64)`, `Build distribution on windows-2022 (amd64)`, and all 14 Linux and Windows `ci-free` regression tests (the 2 `macos-15` jobs were disabled on the fork).\n- **Local `linux/riscv64` container**: built the `cp312-linux_riscv64` wheel and passed 292 simulator-agnostic `pytest` smoke tests.\n- **Temporary fork-only adjustments** (used only to run CI on the fork and not included in this PR):\n  - Triggered `.github/workflows/build-test-release.yml` on `pull_request`.\n  - Directly gated `github_release` on tag push events so the fork CI safety check enabled the workflow on `pull_request`.\n  - Disabled `macos-latest` in `build_release` and `macos-*` in `.github/workflows/regression-tests.yml` (hosted macOS runners were unavailable on the fork).\n  - Disabled `test_release_licensed` on the fork (self-hosted `cocotb-private-ubuntu-22.04` runners do not exist on the fork).",
+    "candidate_tree": "566d23040a47d123d1cb9047407106b7b5a910e1",
+    "clean_tree": "c8665c0ea35f992a960b7f93e81218bdc067a504",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 release wheels\n\nBuild manylinux_2_39_riscv64 wheels in the Release workflow via\ncibuildwheel under QEMU in a dedicated ubuntu-latest matrix row, using\nrelease_build_wheel so the emulated leg builds only wheels and does not\nslow down the x86_64 build.\n\nInstall libstdc++-static in before-all because manylinux_2_39_riscv64\ndoes not preinstall libstdc++.a (needed for -static-libstdc++ in\nCMakeLists.txt), and run simulator-agnostic pytest smoke tests inside\nthe build container. Use unique per-architecture artifact names so Linux\nx86_64 and riscv64 uploads do not collide. Add a towncrier newsfragment.\n\nVerified in a linux/riscv64 container (cp312 wheel build and 292 passing\nsimulator-agnostic pytest tests) and in the Release workflow on GitHub\nActions.",
+        "tree": "c8665c0ea35f992a960b7f93e81218bdc067a504"
+      }
+    ],
+    "head": "cbaba94fecdac595f082025101d8d5bb51622330",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "f35146317f2d340510358a9eb7097ba8970bd9a116c87825e1cd40242658a43b",
+    "text_digest": "27d1cfd5d2d25d71c0e3755a508a8869d0b0cc324e0fdebbc61ff3df5ebaad4d",
+    "title": "Add Linux riscv64 release wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "f35146317f2d340510358a9eb7097ba8970bd9a116c87825e1cd40242658a43b"
+  },
+  "evidence_id": "submission-rewrite-cocotb--cocotb--127-r7-51156932318",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

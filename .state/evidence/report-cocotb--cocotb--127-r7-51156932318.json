@@ -1,0 +1,171 @@
+{
+  "collected_at": "2026-12-22T20:21:26.261429+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "artifact": {
+      "artifact_id": 17590613590,
+      "run_id": "51156932318"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8"
+      },
+      "series": {
+        "bytes": 5334,
+        "sha256": "f35146317f2d340510358a9eb7097ba8970bd9a116c87825e1cd40242658a43b",
+        "text": "From 4d41d8fc0eabca19df78ddcad315ae14245c436e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 15:45:42 +0000\nSubject: [PATCH] Add Linux riscv64 release wheels\n\nBuild manylinux_2_39_riscv64 wheels in the Release workflow via\ncibuildwheel under QEMU in a dedicated ubuntu-latest matrix row, using\nrelease_build_wheel so the emulated leg builds only wheels and does not\nslow down the x86_64 build.\n\nInstall libstdc++-static in before-all because manylinux_2_39_riscv64\ndoes not preinstall libstdc++.a (needed for -static-libstdc++ in\nCMakeLists.txt), and run simulator-agnostic pytest smoke tests inside\nthe build container. Use unique per-architecture artifact names so Linux\nx86_64 and riscv64 uploads do not collide. Add a towncrier newsfragment.\n\nVerified in a linux/riscv64 container (cp312 wheel build and 292 passing\nsimulator-agnostic pytest tests) and in the Release workflow on GitHub\nActions.\n---\n .github/workflows/build-test-release.yml      | 27 ++++++++++++++-----\n .../newsfragments/+riscv64-wheels.feature.rst |  1 +\n pyproject.toml                                | 14 ++++++++--\n 3 files changed, 33 insertions(+), 9 deletions(-)\n create mode 100644 docs/source/newsfragments/+riscv64-wheels.feature.rst\n\ndiff --git a/.github/workflows/build-test-release.yml b/.github/workflows/build-test-release.yml\nindex 3568f96..382c1f4 100644\n--- a/.github/workflows/build-test-release.yml\n+++ b/.github/workflows/build-test-release.yml\n@@ -32,15 +32,21 @@ on:\n \n jobs:\n   build_release:\n-    name: Build distribution on ${{ matrix.os }}\n+    name: Build distribution on ${{ matrix.os }} (${{ matrix.arch }})\n     runs-on: ${{ matrix.os }}\n     strategy:\n       fail-fast: false # Keep going even if one matrix build fails.\n       matrix:\n-        os:\n-          - ubuntu-latest\n-          - windows-2022\n-          - macos-latest    # ARM64\n+        include:\n+          - os: ubuntu-latest\n+            arch: x86_64\n+          - os: ubuntu-latest\n+            arch: riscv64\n+            qemu: true\n+          - os: windows-2022\n+            arch: amd64\n+          - os: macos-latest\n+            arch: arm64\n     steps:\n       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1\n         with:\n@@ -52,6 +58,11 @@ jobs:\n         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2\n       - name: Install nox\n         run: python3 -m pip install nox nox-uv\n+      - name: Set up QEMU\n+        if: matrix.qemu\n+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4.4.0\n+        with:\n+          platforms: riscv64\n \n       - name: Check release tag against VERSION\n         if: github.ref_type == 'tag'\n@@ -64,13 +75,15 @@ jobs:\n       # cibuildwheel GitHub Action, to make the process easy to reproduce\n       # locally.\n       - name: Build cocotb release\n+        env:\n+          CIBW_ARCHS_LINUX: ${{ matrix.os == 'ubuntu-latest' && matrix.arch || 'auto' }}\n         run: |\n           nox -s release_clean\n-          nox -s release_build\n+          nox -s ${{ matrix.qemu && 'release_build_wheel' || 'release_build' }}\n \n       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2\n         with:\n-          name: cocotb-dist-${{ matrix.os }}\n+          name: cocotb-dist-${{ matrix.os }}-${{ matrix.arch }}\n           path: |\n             dist/*.whl\n             dist/*.tar.gz\ndiff --git a/docs/source/newsfragments/+riscv64-wheels.feature.rst b/docs/source/newsfragments/+riscv64-wheels.feature.rst\nnew file mode 100644\nindex 0000000..ed7683e\n--- /dev/null\n+++ b/docs/source/newsfragments/+riscv64-wheels.feature.rst\n@@ -0,0 +1 @@\n+Added Linux ``riscv64`` release wheels.\ndiff --git a/pyproject.toml b/pyproject.toml\nindex 8f3452d..f7abf8f 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -213,10 +213,10 @@ required-imports = [\"from __future__ import annotations\"]\n [tool.cibuildwheel]\n # Build for supported platforms only.\n #\n-# - CPython on Linux x86_64 with glibc\n+# - CPython on Linux x86_64 and riscv64 with glibc\n # - CPython on Windows x86_64\n # - CPython on macOS arm64\n-build = \"cp*-manylinux_x86_64 cp*-win_amd64 cp*-macosx_arm64\"\n+build = \"cp*-manylinux_x86_64 cp*-manylinux_riscv64 cp*-win_amd64 cp*-macosx_arm64\"\n # cibuildwheel 3.2+ builds CPython 3.14 free-threaded wheels by default.\n # Skip them until cocotb supports the free-threaded ABI.\n skip = \"cp3??t-*\"\n@@ -245,6 +245,16 @@ environment = {CFLAGS = \"-O2 -g -flto\", CPPFLAGS = \"-O2 -g -flto\", LDFLAGS = \"-O\n [tool.cibuildwheel.windows]\n environment = {CL = \"/O2 /Z7 /Zo /LTCG\"}\n \n+[[tool.cibuildwheel.overrides]]\n+select = \"*-manylinux_riscv64\"\n+# manylinux_2_39_riscv64 does not preinstall libstdc++.a, which CMakeLists.txt\n+# requires for -static-libstdc++ on Linux.\n+before-all = \"dnf -y install libstdc++-static\"\n+# Run simulator-agnostic smoke tests inside the container because riscv64 is\n+# not part of the native regression-tests.yml matrix.\n+test-requires = [\"pytest>=8.4\", \"pexpect\"]\n+test-command = \"cocotb-config --version && pytest -v -k 'not simulator_required' {project}/tests/pytest\"\n+\n [tool.pytest.ini_options]\n # Note: Do *not* add files within the cocotb/ tree here. Add them to the\n # noxfile instead.\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 7a25a1ace5826f730648d42be6310a7acee65e49, cherry-picked the sole non-debug commit 77c4e1db87c26d17a8a98f33cb06708e0d7fc1eb, amended only the commit message, left branch riscv64 untouched at expected_head, and refined text.md after Round 1 review.",
+          "evidence": "git rev-parse HEAD^{tree} == 77c4e1d^{tree} == c8665c0ea35f992a960b7f93e81218bdc067a504; patches.mbox sha256 f35146317f2d340510358a9eb7097ba8970bd9a116c87825e1cd40242658a43b; Round 2 verdicts: OK, OK with notes, OK.",
+          "lesson": "Independent review caught an unmeasured native speedup claim, an unverified CPython version range, and an overstated ci-free job count in the PR body, and confirmed requires-issue.yml is a human-operator prerequisite rather than a rewrite blocker.",
+          "outcome": "adopted",
+          "title": "Single clean cherry-pick on branch rewrite with 2-round reviewed PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits from base_sha..expected_head on branch rewrite and polish the commit message",
+          "why": "Strip the 5 fork-only {debug} workflow commits while preserving the exact approved non-debug tree and conforming to cocotb's commit rules (<=50 char capitalized imperative title, <=72 char body lines explaining why)."
+        },
+        {
+          "what": "Draft upstream PR title and description following .github/PULL_REQUEST_TEMPLATE.md, docs/source/contributing.rst, and upstream engagement guidance",
+          "why": "Provide maintainers with clear motivation, RISE context, exact cost/build-time comparison, native-runner alternative, and full disclosure of temporary fork-only CI adjustments."
+        },
+        {
+          "what": "Run 2 rounds of independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Verify commit conventions, tree integrity, PR template compliance, factual accuracy, and upstream readiness before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "cocotb--cocotb/127",
+      "expected_revision": 7,
+      "failures": [],
+      "history_digest": "db09e68ff1f104e163460abdbcfd99c1b498ce2862ae1ba867ec834ca923c682",
+      "open_items": [
+        "Before opening the upstream PR: requires-issue.yml auto-closes PRs from authors with <3 merged PRs in cocotb/cocotb unless linked via Closes #<ISSUE> to an open assigned issue (or labeled override-requires-issue). Neither luhenry nor riseproject-upstreaming[bot] has merged PRs there.",
+        "Optional post-issue/PR cleanup: if maintainers prefer a numbered towncrier newsfragment instead of the + orphan name, rename docs/source/newsfragments/+riscv64-wheels.feature.rst to <ISSUE_OR_PR>.feature.rst once an upstream issue or PR number exists."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md claimed native builds are ~10-15x faster than QEMU without any native ubuntu-24.04-riscv timing measurement for cocotb.",
+            "resolution": "Removed the unmeasured multiplier from text.md; Round 2 reviewer confirmed fixed.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Unmeasured native speedup multiplier (~10-15x faster than QEMU) in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "scripts/requires_issue.py auto-closes PRs from accounts with < 3 merged PRs in cocotb/cocotb unless linked to an open assigned issue.",
+            "resolution": "Withdrawn as a rewrite P0 in Round 2 (submission_rewrite cannot open upstream issues and fail would only bounce to development); recorded as a P2 human-operator prerequisite in checklist and open_items.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "Missing assigned upstream issue and Closes #NUMBER required by requires-issue.yml"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md said 'all ci-free regression tests' passed, contradicting the fork-only removal of 2 macos-15 jobs (14 of 16 ran).",
+            "resolution": "Updated text.md to state 'all 14 Linux and Windows ci-free regression tests (the 2 macos-15 jobs were disabled on the fork)'; Round 2 confirmed fixed.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated ci-free regression test coverage in Verification section"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md claimed CPython 3.9-3.15 were built without artifact-level proof of every tag in manylinux_2_39_riscv64 under cibuildwheel 4.3.4.",
+            "resolution": "Reworded to 'across the CPython versions supported by manylinux_2_39_riscv64'; Round 2 confirmed fixed.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unverified CPython 3.9-3.15 version range in Cost section"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Downstream Release jobs wait on build_release, the first run URL was backticked, and github_release disclosure could be more precise.",
+            "resolution": "Added downstream Release wait note, unbackticked the URL, and clarified github_release fork adjustment wording; Round 2 confirmed fixed.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Release wall-clock dependency note, backticked run URL, and github_release wording"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "README.rst recommends <ISSUE_OR_PR>.<TYPE>.rst, though master already uses + orphan fragments and no upstream issue/PR number exists yet.",
+            "resolution": "Deferred as optional post-issue/PR rename; tree must remain identical in submission_rewrite.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Orphan towncrier newsfragment filename (+riscv64-wheels.feature.rst)"
+          }
+        ],
+        "round_digests": [
+          "f35146317f2d340510358a9eb7097ba8970bd9a116c87825e1cd40242658a43b",
+          "f35146317f2d340510358a9eb7097ba8970bd9a116c87825e1cd40242658a43b"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 independent reviewers on branch rewrite (series.mbox) and PR text (text.md). Round 1 confirmed series.mbox clean and flagged 2 P0s, 2 P1s, and 2 P2s on text.md. Fixed the unmeasured speedup claim, CPython range, ci-free count, URL formatting, Release wall-clock note, and github_release wording. Round 2 confirmed all text fixes cleanly and withdrew the requires-issue.yml P0 as a human-operator prerequisite note (verdicts: OK, OK with notes, OK).",
+        "text_digest": "27d1cfd5d2d25d71c0e3755a508a8869d0b0cc324e0fdebbc61ff3df5ebaad4d"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the clean upstream submission series on branch rewrite (1 non-debug commit cherry-picked onto base_sha 7a25a1ace5, 5 {debug} commits dropped, exact tree identity verified) and drafted the upstream PR title and description. Completed 2 independent review-loop rounds; both Round 1 P0s were closed in Round 2 (1 fixed, 1 withdrawn as a human-operator prerequisite note), leaving only P2 notes.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree identity between rewrite HEAD and approved non-debug commit 77c4e1d",
+          "evidence": "Both resolve to tree c8665c0ea35f992a960b7f93e81218bdc067a504; riscv64 branch remains at expected_head e3b54cad169b438e373be7d4cfe1ddfe3baba9c8.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules (title <= 50 chars, upper, no period; body <= 72 chars; no AI/U+2014)",
+          "evidence": "Title 'Add Linux riscv64 release wheels' is 32 chars; all body lines <= 72 chars; verified by awk and both review-loop rounds.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions job timings for fork CI run 51100036339 (attempt 2)",
+          "evidence": "list_workflow_jobs confirmed riscv64 66m43s (~67m), x86_64 2m41s (~3m), windows-2022 8m58s (~9m), and 14 Linux/Windows ci-free jobs passed.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop (6 reviewer runs total)",
+          "evidence": "Round 1: OK / BLOCK / BLOCK. Round 2 on final series.mbox and text.md: OK / OK with notes / OK; 0 open P0/P1 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "cocotb--cocotb/127@g0.r7.rerun1:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "revision": 7,
+      "task": "submission_rewrite",
+      "worker_run_id": "51156932318"
+    }
+  },
+  "digests": {
+    "report": "40c9c131809590eb4ff272e9d68d92b74abc7b07dbceac123a769726cbf93d0e"
+  },
+  "evidence_id": "report-cocotb--cocotb--127-r7-51156932318",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the clean upstream submission series on branch rewrite (1 non-debug commit cherry-picked onto base_sha 7a25a1ace5, 5 {debug} commits dropped, exact tree identity verified) and drafted the upstream PR title and description. Completed 2 independent review-loop rounds; both Round 1 P0s were closed in Round 2 (1 fixed, 1 withdrawn as a human-operator prerequisite note), leaving only P2 notes."
+}
