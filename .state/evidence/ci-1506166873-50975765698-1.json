@@ -1,0 +1,2428 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "b26f18bc01e1527b6e8759dbd40efd5fdc5787cd",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371755013,
+        "name": "Build docs",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371760786,
+        "name": "3.9 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761056,
+        "name": "3.9 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761101,
+        "name": "3.9 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761107,
+        "name": "3.9 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761116,
+        "name": "3.9 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761121,
+        "name": "3.9 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761141,
+        "name": "3.9 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761155,
+        "name": "3.9 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761159,
+        "name": "3.9 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761163,
+        "name": "3.9 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761170,
+        "name": "3.9 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761180,
+        "name": "3.9 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761218,
+        "name": "3.10 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761219,
+        "name": "3.9 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761222,
+        "name": "3.9 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761226,
+        "name": "3.9 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761238,
+        "name": "3.9 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761249,
+        "name": "3.9 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761259,
+        "name": "3.10 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761260,
+        "name": "3.9 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761264,
+        "name": "3.9 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761280,
+        "name": "3.9 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761327,
+        "name": "3.9 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761342,
+        "name": "3.10 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761350,
+        "name": "3.10 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761383,
+        "name": "3.9 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761414,
+        "name": "3.9 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761469,
+        "name": "3.10 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761485,
+        "name": "3.9 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761489,
+        "name": "3.10 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761510,
+        "name": "3.10 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761537,
+        "name": "3.10 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761620,
+        "name": "3.10 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761623,
+        "name": "3.10 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761624,
+        "name": "3.10 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761634,
+        "name": "3.10 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761653,
+        "name": "3.10 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761662,
+        "name": "3.9 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761673,
+        "name": "3.10 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761677,
+        "name": "3.10 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761683,
+        "name": "3.10 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761684,
+        "name": "3.10 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761695,
+        "name": "3.10 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761712,
+        "name": "3.10 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761714,
+        "name": "3.11 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761737,
+        "name": "3.10 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761751,
+        "name": "3.11 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761780,
+        "name": "3.10 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761795,
+        "name": "3.11 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761808,
+        "name": "3.10 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761830,
+        "name": "3.10 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761833,
+        "name": "3.10 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761843,
+        "name": "3.11 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761846,
+        "name": "3.11 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761884,
+        "name": "3.10 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761912,
+        "name": "3.11 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371761947,
+        "name": "3.11 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371762051,
+        "name": "3.9 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371762296,
+        "name": "3.9 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371762468,
+        "name": "3.9 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371762501,
+        "name": "3.10 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371762776,
+        "name": "3.10 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371762782,
+        "name": "3.10 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371763854,
+        "name": "3.11 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764688,
+        "name": "3.13 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764715,
+        "name": "3.11 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764730,
+        "name": "3.13 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764734,
+        "name": "3.11 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764736,
+        "name": "3.11 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764744,
+        "name": "3.11 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764774,
+        "name": "3.11 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764788,
+        "name": "3.11 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764791,
+        "name": "3.11 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764795,
+        "name": "3.11 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764796,
+        "name": "3.11 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764797,
+        "name": "3.12 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764801,
+        "name": "3.11 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764813,
+        "name": "3.13 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764825,
+        "name": "3.11 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764840,
+        "name": "3.11 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764844,
+        "name": "3.12 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764850,
+        "name": "3.11 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764855,
+        "name": "3.12 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764872,
+        "name": "3.11 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764876,
+        "name": "3.11 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764878,
+        "name": "3.11 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764888,
+        "name": "3.11 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764894,
+        "name": "3.13 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764899,
+        "name": "3.13 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764902,
+        "name": "3.13 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764906,
+        "name": "3.12 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764911,
+        "name": "3.12 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764912,
+        "name": "3.12 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764929,
+        "name": "3.11 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764930,
+        "name": "3.12 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764943,
+        "name": "3.12 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764946,
+        "name": "3.13 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764947,
+        "name": "3.12 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764949,
+        "name": "3.12 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764955,
+        "name": "3.12 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764966,
+        "name": "3.12 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764980,
+        "name": "3.12 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371764985,
+        "name": "3.12 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765001,
+        "name": "3.13 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765004,
+        "name": "3.12 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765020,
+        "name": "3.13 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765023,
+        "name": "3.12 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765041,
+        "name": "3.12 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765056,
+        "name": "3.12 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765063,
+        "name": "3.12 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765065,
+        "name": "3.12 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765068,
+        "name": "3.13 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765089,
+        "name": "3.12 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765095,
+        "name": "3.13 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765098,
+        "name": "3.13 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765111,
+        "name": "3.12 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765138,
+        "name": "3.12 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765141,
+        "name": "3.12 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765185,
+        "name": "3.13 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765193,
+        "name": "3.13 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765213,
+        "name": "3.13 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765250,
+        "name": "3.12 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765283,
+        "name": "3.13 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765317,
+        "name": "3.12 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765321,
+        "name": "3.11 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765763,
+        "name": "3.12 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371765790,
+        "name": "3.11 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371766173,
+        "name": "3.12 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772326,
+        "name": "3.13 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772336,
+        "name": "3.13 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772359,
+        "name": "3.13 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772364,
+        "name": "3.13 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772380,
+        "name": "3.13 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772388,
+        "name": "3.13 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772393,
+        "name": "3.13 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772395,
+        "name": "3.13 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772406,
+        "name": "3.13 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772416,
+        "name": "3.14 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772419,
+        "name": "3.13 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772420,
+        "name": "3.13 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772426,
+        "name": "3.14 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772429,
+        "name": "3.14 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772439,
+        "name": "3.14 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772446,
+        "name": "3.14 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772448,
+        "name": "3.14 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772460,
+        "name": "3.14 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772481,
+        "name": "3.14 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772483,
+        "name": "3.14 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772486,
+        "name": "3.14 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772487,
+        "name": "3.14 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772492,
+        "name": "3.14 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772500,
+        "name": "3.14 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772504,
+        "name": "3.13 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772520,
+        "name": "3.14 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772538,
+        "name": "3.14 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772549,
+        "name": "3.14 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772552,
+        "name": "3.14 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772565,
+        "name": "3.14 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772608,
+        "name": "3.14 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772618,
+        "name": "3.14 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772623,
+        "name": "3.14 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772628,
+        "name": "3.14 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772644,
+        "name": "pypy-3.9 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772662,
+        "name": "3.14 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772666,
+        "name": "3.14 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772672,
+        "name": "pypy-3.9 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772691,
+        "name": "3.14 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772692,
+        "name": "pypy-3.9 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772701,
+        "name": "pypy-3.9 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772703,
+        "name": "pypy-3.9 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772713,
+        "name": "pypy-3.9 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772723,
+        "name": "3.14 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772727,
+        "name": "pypy-3.9 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772730,
+        "name": "pypy-3.9 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772731,
+        "name": "3.14 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772735,
+        "name": "pypy-3.9 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772744,
+        "name": "pypy-3.9 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772764,
+        "name": "pypy-3.9 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772778,
+        "name": "pypy-3.9 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772800,
+        "name": "pypy-3.9 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772801,
+        "name": "pypy-3.9 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772803,
+        "name": "pypy-3.9 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772807,
+        "name": "pypy-3.9 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772809,
+        "name": "pypy-3.9 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772813,
+        "name": "pypy-3.9 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772828,
+        "name": "pypy-3.9 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772855,
+        "name": "pypy-3.9 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772873,
+        "name": "pypy-3.9 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772887,
+        "name": "3.14 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772892,
+        "name": "pypy-3.9 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371772899,
+        "name": "pypy-3.9 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371773060,
+        "name": "pypy-3.9 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781393,
+        "name": "pypy-3.9 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781422,
+        "name": "pypy-3.9 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781424,
+        "name": "pypy-3.10 CH=24.1.5.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781428,
+        "name": "pypy-3.9 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781436,
+        "name": "pypy-3.10 CH=24.1.7.18 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781449,
+        "name": "pypy-3.10 CH=23.9.3.12 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781460,
+        "name": "pypy-3.10 CH=24.4.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781472,
+        "name": "pypy-3.10 CH=21.12.3.32 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781484,
+        "name": "pypy-3.10 CH=23.2.6.34 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781488,
+        "name": "pypy-3.10 CH=24.1.8.22 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781499,
+        "name": "pypy-3.9 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781503,
+        "name": "pypy-3.10 CH=22.2.3.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781521,
+        "name": "pypy-3.10 CH=20.5.5.74 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781533,
+        "name": "pypy-3.10 CH=22.9.5.25 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781539,
+        "name": "pypy-3.10 CH=21.3.10.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781546,
+        "name": "pypy-3.10 CH=21.1.9.41 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781547,
+        "name": "pypy-3.10 CH=21.2.10.48 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781576,
+        "name": "pypy-3.10 CH=21.9.3.30 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781578,
+        "name": "pypy-3.10 CH=20.7.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781593,
+        "name": "pypy-3.10 CH=20.9.3.45 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781608,
+        "name": "pypy-3.10 CH=20.3.20.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781612,
+        "name": "3.9 CH=20.3.20.6 NUMPY=1 ARROW=1",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781617,
+        "name": "pypy-3.10 CH=20.6.8.5 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781619,
+        "name": "pypy-3.10 CH=20.10.2.20 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781627,
+        "name": "pypy-3.10 CH=19.15.3.6 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781628,
+        "name": "pypy-3.10 CH=20.4.9.110 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781629,
+        "name": "pypy-3.10 CH=19.16.17.80 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781636,
+        "name": "pypy-3.10 CH=20.11.2.1 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781642,
+        "name": "3.12 CH=25.5.6.14 NUMPY=1 ARROW=1",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781644,
+        "name": "3.13 CH=25.5.6.14 NUMPY=0 ARROW=1",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781679,
+        "name": "pypy-3.10 CH=21.4.6.55 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781699,
+        "name": "pypy-3.10 CH=19.9.2.4 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781700,
+        "name": "pypy-3.10 CH=20.8.4.11 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781718,
+        "name": "pypy-3.10 CH=25.5.6.14 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781720,
+        "name": "pypy-3.10 CH=19.8.3.8 NUMPY=0 ARROW=0",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157371781805,
+        "name": "3.9 CH=20.3.20.6 NUMPY=1 ARROW=",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157404493660,
+        "name": "Indicate completion to coveralls.io",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157404493697,
+        "name": "Valgrind check",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407516033,
+        "name": "Wheels for Windows",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407516129,
+        "name": "Wheels for Linux non-x86 (riscv64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407516138,
+        "name": "Wheels for Linux",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407516181,
+        "name": "Source distribution",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407516186,
+        "name": "Wheels for Linux non-x86 (ppc64le)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407516363,
+        "name": "Wheels for Linux non-x86 (s390x)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157407519549,
+        "name": "Wheels for OS X",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157407523473,
+        "name": "Wheels for Linux non-x86 (aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157428270227,
+        "name": "Publish to PyPI",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/clickhouse-driver",
+    "repository_id": 1506166873,
+    "run_attempt": 1,
+    "run_id": 50975765698,
+    "test_merge_sha": null,
+    "workflow_id": 462998438,
+    "workflow_path": ".github/workflows/actions.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T06:46:12.882353+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "debug_present": false,
+  "evidence_id": "ci-1506166873-50975765698-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/actions.yml run 50975765698 attempt 1: passed"
+}

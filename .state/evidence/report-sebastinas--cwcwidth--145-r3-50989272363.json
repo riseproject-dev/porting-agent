@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T06:46:12.882353+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "artifact": {
+      "artifact_id": 17517774425,
+      "run_id": "50989272363"
+    },
+    "changed_files": [
+      ".github/workflows/publish-twine.yaml"
+    ],
+    "head_after": "b532c0e07a0bc2217f719d647995ab44eb6685e0",
+    "head_before": "b48325c09c72464c5f482e2d15c9cb1167ad9cfd",
+    "patch": {
+      "base": "b48325c09c72464c5f482e2d15c9cb1167ad9cfd",
+      "head": "b532c0e07a0bc2217f719d647995ab44eb6685e0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cwcwidth"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit b532c0e07a0bc2217f719d647995ab44eb6685e0 ({debug} CI: disable macos-latest runner in publish-twine.yaml on fork) on top of expected_head b48325c09c72464c5f482e2d15c9cb1167ad9cfd, removing macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/publish-twine.yaml while leaving all other runners, jobs, and the upstream non-debug commit untouched.",
+          "evidence": "yaml.safe_load exit 0; riscv64 container uname -m (exit 0), standard wheel build + 12/12 pytest (exit 0), USE_LIMITED_API=1 wheel build + 12/12 pytest (exit 0); 3-reviewer review loop round 1 returned 3/3 OK with 0 findings on series SHA-256 d987a1d2a5905bda6ce7aa11f35b1caa3c75c65cc6c46071e9fbe9cdffb5f5d5.",
+          "lesson": "Disabling no_runner macos-latest entries in publish-twine.yaml via a dedicated {debug} commit keeps upstream macOS wheel publishing intact while unblocking green fork PR CI.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in publish-twine.yaml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/publish-twine.yaml in a separate {debug} commit.",
+          "why": "Per Rule 3, job 'Build wheels on macos-latest' in .github/workflows/publish-twine.yaml run 50977653463 was cancelled with cause no_runner while all other publish-twine.yaml jobs (including ubuntu-24.04-riscv), build.yaml, and lint.yaml passed."
+        }
+      ],
+      "contribution_id": "sebastinas--cwcwidth/145",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "1da10c30a622c6623f97f1eda7fbd9f42b86716fb6c942c6166a1ab50c39341d",
+      "open_items": [
+        "Observe fork development PR CI run of .github/workflows/publish-twine.yaml after trusted push to confirm green completion without macos-latest."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d987a1d2a5905bda6ce7aa11f35b1caa3c75c65cc6c46071e9fbe9cdffb5f5d5"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series d987a1d2a5905bda6ce7aa11f35b1caa3c75c65cc6c46071e9fbe9cdffb5f5d5. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single {debug} commit removing macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/publish-twine.yaml to resolve the no_runner-cancelled macOS wheel job in fork CI run 50977653463 (all Linux, Arm, riscv64, Windows, sdist, build.yaml, and lint.yaml jobs passed). Verified YAML syntax, linux/riscv64 standard and limited-API wheel builds with 12/12 pytest cases, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax validation of .github/workflows/publish-twine.yaml",
+          "evidence": "python3 yaml.safe_load exited 0; matrix.os is [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest]",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 architecture verification (uname -m)",
+          "evidence": "exit 0, output riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 standard wheel build and pytest (12 tests)",
+          "evidence": "exit 0, built cwcwidth-0.1.13-cp312-cp312-linux_riscv64.whl, 12 passed, log sha256 8894d8abc348f3818358eb4b6767fd429581122b7bb02929a4d0b081e6953055",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 USE_LIMITED_API=1 wheel build and pytest (12 tests)",
+          "evidence": "exit 0, built cwcwidth-0.1.13-cp311-abi3-linux_riscv64.whl, 12 passed, log sha256 704ae261dba5cccadbd74499e9a4c85c3731cc99bd66546e98b1d2d1cc86dc9c",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "series sha256 d987a1d2a5905bda6ce7aa11f35b1caa3c75c65cc6c46071e9fbe9cdffb5f5d5, 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sebastinas--cwcwidth/145@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T06:05:14.181986+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50989272363"
+    }
+  },
+  "digests": {
+    "report": "956fbda9ae80afeb0a39b586de8e5416c89073efcf22f4635aa321ab2ccc899f"
+  },
+  "evidence_id": "report-sebastinas--cwcwidth--145-r3-50989272363",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single {debug} commit removing macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/publish-twine.yaml to resolve the no_runner-cancelled macOS wheel job in fork CI run 50977653463 (all Linux, Arm, riscv64, Windows, sdist, build.yaml, and lint.yaml jobs passed). Verified YAML syntax, linux/riscv64 standard and limited-API wheel builds with 12/12 pytest cases, and passed a 3-reviewer review loop cleanly."
+}

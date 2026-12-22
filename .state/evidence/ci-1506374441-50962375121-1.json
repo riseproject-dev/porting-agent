@@ -1,0 +1,134 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "115729438819cf419d981a45f802a78fd07c9446",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157327686571,
+        "name": "dependency-review",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327686947,
+        "name": "Build sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327687175,
+        "name": "Build wheels (ubuntu-24.04-arm)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327687189,
+        "name": "Build wheels (ubuntu-24.04-riscv)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327687271,
+        "name": "Build wheels (windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327687318,
+        "name": "Build wheels (macos-15-intel)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327687477,
+        "name": "Build wheels (windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157327687510,
+        "name": "Build wheels (macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157327687624,
+        "name": "Build wheels (ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157430949296,
+        "name": "approve-and-publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/thewhaleking--cyscale",
+    "repository_id": 1506374441,
+    "run_attempt": 1,
+    "run_id": 50962375121,
+    "test_merge_sha": null,
+    "workflow_id": 463209321,
+    "workflow_path": ".github/workflows/deploypypi.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T06:46:12.882353+00:00",
+  "contribution_id": "thewhaleking--cyscale/636",
+  "debug_present": false,
+  "evidence_id": "ci-1506374441-50962375121-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'dependency-review' failed (failure)",
+    "job 'Build wheels (macos-latest)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/deploypypi.yml run 50962375121 attempt 1: failed"
+}

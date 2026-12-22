@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T06:46:12.882353+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "artifact": {
+      "artifact_id": 17520285165,
+      "run_id": "50990532906"
+    },
+    "changed_files": [
+      ".github/workflows/pypi_upload.yml"
+    ],
+    "head_after": "b7e321460819144c9e8483ced59f2fb8a4330752",
+    "head_before": "cec03ae67e1b5939d51215cf17096ac0e60be116",
+    "patch": {
+      "base": "cec03ae67e1b5939d51215cf17096ac0e60be116",
+      "head": "b7e321460819144c9e8483ced59f2fb8a4330752",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/black"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the two macos-latest matrix generation pipelines (in generate full matrix and generate partial matrix) in .github/workflows/pypi_upload.yml in a single {debug} commit appended to cec03ae67e1b5939d51215cf17096ac0e60be116, leaving ubuntu-24.04-riscv, ubuntu-latest, windows-latest, windows-11-arm, and the non-debug commit untouched.",
+          "evidence": "Prettier@3.9.10 --check exit 0; linux/riscv64 container YAML + editable install + pytest smoke exit 0 (log sha256 fae38fa9ccdbf0c8d0b1925914756d8473c9fa71fb84e2d0db92b8f98fa93875); Round 1 review loop (3 fresh reviewers) all OK with 0 findings.",
+          "lesson": "Disabling macos-latest in test.yml alone left pypi_upload.yml exposed to no_runner macOS cancellations on the fork; removing macos-latest from both active PR/push workflows via {debug} commits eliminates all macOS no_runner cancellations on the fork.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in .github/workflows/pypi_upload.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1506167048-50978539566-1, plan.json, and fork GitHub Actions run 50978539506 (.github/workflows/pypi_upload.yml) on expected head cec03ae67e1b5939d51215cf17096ac0e60be116.",
+          "why": "Confirm that mypyc wheels cp311-manylinux_riscv64 and all non-macOS jobs passed, and verify that 'mypyc wheels cp313-macosx_x86_64' (job 157400345100) was cancelled with no_runner on macos-latest."
+        },
+        {
+          "what": "Appended one {debug} commit (b7e321460819144c9e8483ced59f2fb8a4330752) removing macos-latest entries from generate full matrix and generate partial matrix in .github/workflows/pypi_upload.yml.",
+          "why": "Follow Rule 3 for no_runner cancelled macOS jobs on the fork without altering the non-debug commit or weakening upstream CI."
+        },
+        {
+          "what": "Validated Prettier v3.9.10 formatting, YAML parsing, and riscv64 package build/smoke tests in the pinned linux/riscv64 image, then ran a 3-reviewer independent review loop.",
+          "why": "Ensure lint.yml, YAML validity, and riscv64 functionality remain green before publishing."
+        }
+      ],
+      "contribution_id": "psf--black/92",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "4cd1996dd7f207bdfcf633276d2ada531704ab09d8c2ea3ae551e251048a0ddf",
+      "open_items": [
+        "Update CHANGES.md entry PR reference from (#1) to the actual upstream psf/black PR number when opening the upstream PR."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "fedea285b7c7d5824ae13db419b3e0215279b5d08b11719bc98163b764a53313"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/Rule 3, tests/CI/lint/security, simplicity/scope/conventions) on series sha256 fedea285b7c7d5824ae13db419b3e0215279b5d08b11719bc98163b764a53313. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a fork-only {debug} commit removing macos-latest from the full and partial wheel matrix generation steps in .github/workflows/pypi_upload.yml to resolve the no_runner cancelled job 'mypyc wheels cp313-macosx_x86_64' on the fork, while keeping all riscv64, Linux x86_64, and Windows jobs untouched.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Prettier v3.9.10 formatting check on .github/workflows/pypi_upload.yml",
+          "evidence": "npx --yes prettier@3.9.10 --check fork/.github/workflows/pypi_upload.yml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container YAML validation, editable install, and pytest smoke tests",
+          "evidence": "docker run --platform linux/riscv64 in pinned image exited 0 (uname -m == riscv64, YAML OK, 2 passed; log sha256 fae38fa9ccdbf0c8d0b1925914756d8473c9fa71fb84e2d0db92b8f98fa93875).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI re-run of .github/workflows/pypi_upload.yml without macos-latest",
+          "evidence": "Runs automatically on GitHub Actions after the {debug} commit is pushed.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "psf--black/92@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T06:13:17.843052+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50990532906"
+    }
+  },
+  "digests": {
+    "report": "f6d2ae11c4b39d4e4f0a79da03b0beed2a893935bed72fd807b5943562779035"
+  },
+  "evidence_id": "report-psf--black--92-r3-50990532906",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a fork-only {debug} commit removing macos-latest from the full and partial wheel matrix generation steps in .github/workflows/pypi_upload.yml to resolve the no_runner cancelled job 'mypyc wheels cp313-macosx_x86_64' on the fork, while keeping all riscv64, Linux x86_64, and Windows jobs untouched."
+}
