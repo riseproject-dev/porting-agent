@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-22T02:54:37.346815+00:00",
+  "cause": {
+    "id": "ci-1506166418-50922664343-1",
+    "type": "observation"
+  },
+  "contribution_id": "escherba--python-cityhash/108",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "unsupported_runner",
+        "name": "Build wheels on macOS-13"
+      },
+      {
+        "cause": "no_runner",
+        "name": "build (macos-latest, 3.14)"
+      }
+    ],
+    "evidence_id": "ci-1506166418-50922664343-1",
+    "from_state": "development.waiting_ci",
+    "head": "8120ccfc213223d1539a1ebb49964beb716aae13",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50957477734
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
