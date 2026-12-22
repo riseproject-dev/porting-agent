@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T03:18:35.898766+00:00",
+  "cause": {
+    "id": "ci-1506166640-50954737021-1",
+    "type": "observation"
+  },
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "details": {
+    "evidence_id": "ci-1506166640-50954737021-1",
+    "from_state": "development.waiting_ci",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_failure"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50961630501
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

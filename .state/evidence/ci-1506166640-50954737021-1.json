@@ -1,0 +1,211 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "082fb019f9a5cc675ec12a0e4afa1b6ef29457b3",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157302534584,
+        "name": "Generate wheels matrix",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157302535098,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157312908218,
+        "name": "Build cp39-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157312908251,
+        "name": "Build cp39-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157312908254,
+        "name": "Build cp39-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192690,
+        "name": "Test ubuntu-latest / Python 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192711,
+        "name": "Test windows-latest / Python 3.13",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192717,
+        "name": "Test windows-latest / Python 3.9",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192718,
+        "name": "Test windows-latest / Python 3.12",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192724,
+        "name": "Test ubuntu-latest / Python 3.13",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192754,
+        "name": "Test windows-latest / Python 3.10",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192780,
+        "name": "Test ubuntu-latest / Python 3.10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157324192812,
+        "name": "Test ubuntu-latest / Python 3.9",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192831,
+        "name": "Test ubuntu-latest / Python 3.14",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192841,
+        "name": "Test ubuntu-latest / Python 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192888,
+        "name": "Test windows-latest / Python 3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157324192890,
+        "name": "Test windows-latest / Python 3.14",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157325645689,
+        "name": "pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/py-dolphin-memory-engine",
+    "repository_id": 1506166640,
+    "run_attempt": 1,
+    "run_id": 50954737021,
+    "test_merge_sha": null,
+    "workflow_id": 462997706,
+    "workflow_path": ".github/workflows/python.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T03:18:35.898766+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "debug_present": false,
+  "evidence_id": "ci-1506166640-50954737021-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Test ubuntu-latest / Python 3.9' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python.yml run 50954737021 attempt 1: failed"
+}

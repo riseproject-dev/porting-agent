@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:18:35.898766+00:00",
+  "cause": {
+    "id": "ci-1505932298-50940055742-1",
+    "type": "observation"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Test (macos-latest, arm64-macos)"
+      }
+    ],
+    "evidence_id": "ci-1505932298-50940055742-1",
+    "from_state": "development.waiting_ci",
+    "head": "d41aa59bc68691e86e7701ceb8c1110791a41897",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50961630501
+  },
+  "schema_version": 1,
+  "sequence": 10,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
