@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-22T22:13:44.911637+00:00",
+  "contribution_id": "pyproj4--pyproj/706",
+  "data": {
+    "artifact": {
+      "artifact_id": 17600020973,
+      "run_id": "51151973732"
+    },
+    "changed_files": [
+      ".github/workflows/release.yaml",
+      "pyproject.toml"
+    ],
+    "head_after": "dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+    "head_before": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",
+    "patch": {
+      "base": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",
+      "head": "dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pyproj4--pyproj"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added two ubuntu-24.04-riscv matrix entries (cibw_build: '*-manylinux*' and '*-musllinux*') with unique wheels-* artifact names in .github/workflows/release.yaml, and added [[tool.cibuildwheel.overrides]] in pyproject.toml for the RISE test index and omitting unavailable optional pandas/shapely/xarray test deps on cp314t, cp315*, and musllinux_riscv64.",
+          "evidence": "cibuildwheel 4.3.5 resolved all 12 riscv64 targets and left aarch64 untouched (log sha256 621d65c0a7a8ffb4f628ee176ce8f7c27d0a761a38a65a547205aedbcf56ab1a); PROJ 9.8.1 + pyproj cp312 wheel built and passed 258 pytest tests with 24 skipped (log sha256 19afab338d86cf14f7840559048e8744807a6e982de05a9952eacfc11935b9bd).",
+          "lesson": "Omitting pandas from test-requires also requires omitting xarray because xarray transitively depends on pandas; checking https://pypi.riseproject.dev/simple/numpy/ directly confirmed numpy 2.5.5 wheels exist for cp315/cp315t.",
+          "outcome": "adopted",
+          "title": "Split ubuntu-24.04-riscv into manylinux and musllinux rows with pyproject.toml overrides"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add split manylinux and musllinux ubuntu-24.04-riscv rows to .github/workflows/release.yaml and scoped [[tool.cibuildwheel.overrides]] to pyproject.toml.",
+          "why": "Follow the native per-architecture runner precedent (ubuntu-22.04-arm) and #1661 pyproject.toml cibuildwheel convention while staying well within the 6-hour job limit and resolving riscv64 test wheels from https://pypi.riseproject.dev/simple."
+        },
+        {
+          "what": "Reproduce PROJ 9.8.1 + pyproj cp312 wheel build, pytest execution, and cibuildwheel 4.3.5 option resolution in the linux/riscv64 container.",
+          "why": "Verify riscv64 compilation, wheel installation, core tests, and per-identifier cibuildwheel overrides before pushing to fork CI."
+        }
+      ],
+      "contribution_id": "pyproj4--pyproj/706",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "log sha256 bb27ebf3f984374963f583b4a4f4e9b4210135932c70a7415f3d05fe37a60282 (FileNotFoundError: /tmp/repro/proj-install/bin/proj); fixed by exporting PROJ_VERSION=9.8.1 matching release.yaml.",
+          "what": "Initial container build failed in setup.py metadata generation because PROJ_VERSION was unset while BUILD_APPS=OFF omitted bin/proj."
+        },
+        {
+          "evidence": "Switched to compiled cython 3.3.0 riscv64 wheel, parallel=4 build_ext, and core pytest suites (258 passed, 24 skipped in 58.59s, exit 0).",
+          "what": "Initial full pytest run under QEMU timed out at 1200s-1800s while compiling pure-Python Cython and running all 1000+ tests with -O0 PROJ."
+        }
+      ],
+      "history_digest": "6669d2f9cd421da846ddd30ef63e6802512af67f665a628e7ef0a6a698b2ae4a",
+      "open_items": [
+        "Observe fork CI on ubuntu-24.04-riscv to confirm wall-clock build time and verify numpy, pandas, and shapely resolve as wheels from https://pypi.riseproject.dev/simple on all 12 targets."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers noted that cp314t-manylinux_riscv64 and *-musllinux_riscv64 overrides omitted pandas but kept xarray, which has pandas as a mandatory runtime dependency.",
+            "resolution": "Removed xarray from both overrides in pyproject.toml (commit 842639f), re-verified with cibuildwheel 4.3.5, and confirmed fixed by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "xarray in riscv64 test-requires transitively pulls in pandas"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewer assumed quay.io/pypa/manylinux_2_39_riscv64 was Ubuntu 24.04-based (apt-get) and lacked yum/rpm.",
+            "resolution": "Withdrawn in Round 2 after citing pypa/manylinux build.sh (quay.io/almalinuxorg/almalinux:10, RHEL-family yum/dnf/rpm) and passing python-wheels run 50524956981.",
+            "round": 1,
+            "severity": "P0",
+            "status": "withdrawn",
+            "title": "ci/proj-compile-wheels.sh yum vs apt-get in manylinux_2_39_riscv64"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers cited plan.json (which stopped at numpy 2.4.3) as indicating no cp315/cp315t riscv64 numpy wheels existed on the RISE index.",
+            "resolution": "Withdrawn in Round 2 after verifying https://pypi.riseproject.dev/simple/numpy/ publishes numpy 2.5.2-2.5.5 wheels for cp315 and cp315t on both manylinux and musllinux.",
+            "round": 1,
+            "severity": "P1",
+            "status": "withdrawn",
+            "title": "numpy cp315/cp315t riscv64 wheel availability on RISE index"
+          }
+        ],
+        "round_digests": [
+          "abafe4468f62d226a5a2f22ab300cf0063a779ededf570a0578b3dca30784d58",
+          "c0c2acf69b8e48f2f75bc7f2265af9b6924bdf52671cb71af211bd8c0a9108d7"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh reviewers per round. Round 1 raised 2 P0 and 1 P1 findings; fixed the xarray->pandas transitive dependency P0 in commit 842639f and provided direct upstream/index evidence for the other two. All 3 Round 2 reviewers returned OK, confirming the xarray P0 fixed and withdrawing the other two findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux and musllinux wheel builds on ubuntu-24.04-riscv in .github/workflows/release.yaml and scoped RISE wheel index and optional test dependency overrides in pyproject.toml. Validated cibuildwheel 4.3.5 option resolution and built/tested pyproj with PROJ 9.8.1 in a linux/riscv64 container; passed a 2-round review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML and TOML syntax check on modified files",
+          "evidence": "python3 yaml.safe_load + tomllib.load exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel 4.3.5 identifier and override resolution on linux/riscv64",
+          "evidence": "Exit 0; log sha256 621d65c0a7a8ffb4f628ee176ce8f7c27d0a761a38a65a547205aedbcf56ab1a.",
+          "result": "passed"
+        },
+        {
+          "check": "PROJ 9.8.1 + pyproj cp312 wheel build and core pytest on linux/riscv64",
+          "evidence": "Exit 0 (258 passed, 24 skipped); log sha256 19afab338d86cf14f7840559048e8744807a6e982de05a9952eacfc11935b9bd.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork CI on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyproj4--pyproj/706@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151973732"
+    }
+  },
+  "digests": {
+    "report": "32d55c638bd143b0b34ea99a1a67bd40da91b0ef09380fdeaec24a2dfe6c41cb"
+  },
+  "evidence_id": "report-pyproj4--pyproj--706-r1-51151973732",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux and musllinux wheel builds on ubuntu-24.04-riscv in .github/workflows/release.yaml and scoped RISE wheel index and optional test dependency overrides in pyproject.toml. Validated cibuildwheel 4.3.5 option resolution and built/tested pyproj with PROJ 9.8.1 in a linux/riscv64 container; passed a 2-round review loop cleanly."
+}
