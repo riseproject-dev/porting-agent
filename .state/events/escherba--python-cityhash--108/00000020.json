@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T16:49:27.311935+00:00",
+  "cause": {
+    "id": "package-comment-7959626767",
+    "type": "tick"
+  },
+  "contribution_id": "escherba--python-cityhash/108",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "fd982f4477849fdc65467cfca16c05d286ebe35f",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/108#issuecomment-7959626767",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51113957091
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

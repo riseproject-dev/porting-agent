@@ -1,0 +1,130 @@
+{
+  "collected_at": "2026-12-22T16:49:27.311935+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "data": {
+    "artifact": {
+      "artifact_id": 17571675118,
+      "run_id": "51108676455"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the conflict between fork-only `{debug}` commits and `Lint Commit Messages` (`commitlint`) on `riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress#1`?\n\nIn fork run https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51065307615 on `1a40208adb9469be3cd26468a6b8aa7c7c12bdac`, `lint` and `Lint Commit Messages` passed, while:\n- 11 `test (*, macOS-latest, *)` jobs were cancelled (`no_runner`).\n- `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and `test (3.13, macOS-latest, use_cython)` failed at `Run snok/install-poetry@v1.4.1` (`HTTP Error 403: Forbidden` fetching `install.python-poetry.org`).\n\nThese failures are pre-existing upstream and unrelated to `1a40208` (which only adds 12 `qemu: riscv64` rows to `build_wheels`): in the newest completed upstream run against `main`, https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560 (`Bluetooth-Devices/cached-ipaddress#128`), `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and 9 `macOS-latest` `test` jobs failed at the same `snok/install-poetry@v1.4.1` step.\n\nDisabling `test` and `codspeed_benchmark` per Rule 3 requires a `{debug}` commit, but `wagoid/commitlint-github-action@v6.2.1` (`@commitlint/config-conventional`) lints every PR commit and rejects `{debug}` subjects. Rule 3/5 forbid disabling `commitlint` since it passes upstream.\n\nOptions:\n1. Authorize a `{debug}` commit disabling `test`, `codspeed_benchmark`, and `commitlint` on the fork so `lint` runs green (dropped at submission rewrite).\n2. Accept `1a40208adb9469be3cd26468a6b8aa7c7c12bdac` without green fork CI (`lint`, `Lint Commit Messages`, and local `linux/riscv64` Docker build + 85/85 pytest passed).\n3. Wait for upstream to fix `snok/install-poetry@v1.4.1` (fork `macOS-latest` `no_runner` would still need option 1 or 2).\n\nRecommendation: Option 2 (or Option 1 if green fork CI is required).",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream CI failure: snok/install-poetry@v1.4.1 fails with HTTP Error 403: Forbidden in both fork run 51065307615 and upstream run 50869744560.",
+          "Fork macOS-latest runner cancellation: 11 test (*, macOS-latest, *) jobs cancelled with cause no_runner in fork run 51065307615.",
+          "Rule conflict: disabling test and codspeed_benchmark on the fork requires a {debug} commit, which will fail Lint Commit Messages (wagoid/commitlint-github-action@v6.2.1 with @commitlint/config-conventional), while Rule 3 and Rule 5 forbid disabling commitlint because it passes upstream."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the conflict between fork-only `{debug}` commits and `Lint Commit Messages` (`commitlint`) on `riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress#1`?\n\nIn fork run https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51065307615 on `1a40208adb9469be3cd26468a6b8aa7c7c12bdac`, `lint` and `Lint Commit Messages` passed, while:\n- 11 `test (*, macOS-latest, *)` jobs were cancelled (`no_runner`).\n- `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and `test (3.13, macOS-latest, use_cython)` failed at `Run snok/install-poetry@v1.4.1` (`HTTP Error 403: Forbidden` fetching `install.python-poetry.org`).\n\nThese failures are pre-existing upstream and unrelated to `1a40208` (which only adds 12 `qemu: riscv64` rows to `build_wheels`): in the newest completed upstream run against `main`, https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560 (`Bluetooth-Devices/cached-ipaddress#128`), `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and 9 `macOS-latest` `test` jobs failed at the same `snok/install-poetry@v1.4.1` step.\n\nDisabling `test` and `codspeed_benchmark` per Rule 3 requires a `{debug}` commit, but `wagoid/commitlint-github-action@v6.2.1` (`@commitlint/config-conventional`) lints every PR commit and rejects `{debug}` subjects. Rule 3/5 forbid disabling `commitlint` since it passes upstream.\n\nOptions:\n1. Authorize a `{debug}` commit disabling `test`, `codspeed_benchmark`, and `commitlint` on the fork so `lint` runs green (dropped at submission rewrite).\n2. Accept `1a40208adb9469be3cd26468a6b8aa7c7c12bdac` without green fork CI (`lint`, `Lint Commit Messages`, and local `linux/riscv64` Docker build + 85/85 pytest passed).\n3. Wait for upstream to fix `snok/install-poetry@v1.4.1` (fork `macOS-latest` `no_runner` would still need option 1 or 2).\n\nRecommendation: Option 2 (or Option 1 if green fork CI is required).",
+        "expected_head": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+        "failure_cluster": "upstream_ci_poetry_403_and_commitlint_debug_conflict",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "End-to-end build_wheels execution on GitHub Actions (gated on release/main).",
+          "gh act workflow execution (not needed because no workflow edit was made)."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51065307615 logs and job conclusions (11 macOS-latest jobs cancelled with no_runner; codspeed_benchmark and 13 test jobs failed at Run snok/install-poetry@v1.4.1 with HTTP Error 403: Forbidden; lint and Lint Commit Messages passed).",
+          "Inspected newest completed upstream CI run https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560 on Bluetooth-Devices/cached-ipaddress#128 (target base main) confirming codspeed_benchmark and 21 test jobs fail at the exact same Run snok/install-poetry@v1.4.1 step, while lint and Lint Commit Messages pass.",
+          "Verified fork/commitlint.config.mjs (@commitlint/config-conventional) and wagoid/commitlint-github-action@v6.2.1 action.yml confirm any {debug} commit subject fails commitlint.",
+          "Verified linux/riscv64 Cython wheel build (REQUIRE_CYTHON=1) and 85/85 pytest tests passing in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0, log sha256 4c2eccf47777c8284ed4132325ed1bc01835e1184ad28139f63d24d3777ccc88)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-bluetooth-devices--cached-ipaddress--96-r3-51108676455",
+    "report": {
+      "approaches": [
+        {
+          "description": "Evaluated adding a {debug} commit per Rule 3 to disable test (if: false) and codspeed_benchmark (if: false) on the fork.",
+          "evidence": "fork/commitlint.config.mjs extends @commitlint/config-conventional and wagoid/commitlint-github-action@v6.2.1 lints all PR commits; any subject starting with {debug} fails Lint Commit Messages, which passed upstream in run 50869744560 and cannot be disabled under Rule 3/5 without human approval.",
+          "lesson": "Repositories with a passing Conventional Commits commitlint job cannot accept {debug} commits on the fork PR without owner authorization to either disable commitlint in the {debug} commit or waive green fork CI.",
+          "outcome": "abandoned",
+          "title": "Disable upstream-failing test/codspeed_benchmark and no_runner macOS jobs in a {debug} commit"
+        },
+        {
+          "description": "Delivered outcome needs_clarification (operation: none) documenting fork run 51065307615, upstream run 50869744560, the commitlint vs {debug} conflict, and three concrete options.",
+          "evidence": "Verified fork run 51065307615, upstream run 50869744560 (Bluetooth-Devices/cached-ipaddress#128), snok/install-poetry@v1.4.1 main.sh, commitlint.config.mjs, and linux/riscv64 Docker build+test (85/85 passed, log sha256 4c2eccf47777c8284ed4132325ed1bc01835e1184ad28139f63d24d3777ccc88).",
+          "lesson": "When Rule 3 requires a {debug} commit that inevitably breaks a passing upstream commitlint job, ask the owner to choose between disabling commitlint on the fork or accepting the head.",
+          "outcome": "adopted",
+          "title": "Escalate via needs_clarification with concrete options for the human owner"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose all 14 failed jobs and 11 cancelled jobs in fork CI run 51065307615 against upstream CI history and workflow rules.",
+          "why": "Determine whether failures were caused by commit 1a40208adb9469be3cd26468a6b8aa7c7c12bdac or are Rule 3 fork/upstream exceptions, and whether a {debug} commit can produce green fork CI."
+        },
+        {
+          "what": "Re-verify Cython wheel build and pytest suite on linux/riscv64 in the pinned reproduction image.",
+          "why": "Confirm the existing patch on 1a40208adb9469be3cd26468a6b8aa7c7c12bdac builds and passes all tests on riscv64."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "urllib.error.HTTPError: HTTP Error 403: Forbidden downloading install.python-poetry.org in snok/install-poetry@v1.4.1 main.sh; identical failure in newest upstream run https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560 (2026-12-21, PR #128).",
+          "what": "codspeed_benchmark and 13 test jobs failed at Run snok/install-poetry@v1.4.1 in fork run 51065307615"
+        },
+        {
+          "evidence": "CI evidence ci-1505872634-51065307615-1 records cause: no_runner for runner_labels: [macOS-latest].",
+          "what": "11 test (*, macOS-latest, *) jobs cancelled in fork run 51065307615"
+        }
+      ],
+      "history_digest": "2539d96b4204ee0722d0393e5693c77eb1ddee26adfc370f4463f9fd37deb988",
+      "open_items": [
+        "Awaiting human decision on whether to authorize a {debug} commit disabling test, codspeed_benchmark, and commitlint on the fork, or accept head 1a40208adb9469be3cd26468a6b8aa7c7c12bdac without green fork CI."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 51065307615 failures as pre-existing upstream snok/install-poetry@v1.4.1 HTTP 403 errors (reproduced in upstream run 50869744560) plus 11 macOS-latest no_runner cancellations. Escalated via needs_clarification because adding a {debug} commit to disable those jobs will fail Lint Commit Messages (commitlint), which passes upstream and cannot be disabled without human authorization.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker Cython wheel build (REQUIRE_CYTHON=1) and pytest suite",
+          "evidence": "exit 0, built cached_ipaddress-1.1.2-cp312-cp312-linux_riscv64.whl, imported .so, 85 passed in 33.85s (log sha256 4c2eccf47777c8284ed4132325ed1bc01835e1184ad28139f63d24d3777ccc88)",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream CI parity check on Bluetooth-Devices/cached-ipaddress#128 (run 50869744560)",
+          "evidence": "Confirmed codspeed_benchmark and 21 test jobs fail at Run snok/install-poetry@v1.4.1 upstream while lint and Lint Commit Messages pass.",
+          "result": "passed"
+        },
+        {
+          "check": "commitlint compatibility check for {debug} commits",
+          "evidence": "fork/commitlint.config.mjs extends @commitlint/config-conventional and wagoid/commitlint-github-action@v6.2.1 lints all PR commits, rejecting {debug} subjects.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "bluetooth-devices--cached-ipaddress/96@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:06:25.399115+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51108676455"
+    }
+  },
+  "digests": {
+    "report": "1d3d4dd55c921dade41339fee2850ec77ad34cadc283d1f16cffe140194bf374"
+  },
+  "evidence_id": "report-bluetooth-devices--cached-ipaddress--96-r3-51108676455",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 51065307615 failures as pre-existing upstream snok/install-poetry@v1.4.1 HTTP 403 errors (reproduced in upstream run 50869744560) plus 11 macOS-latest no_runner cancellations. Escalated via needs_clarification because adding a {debug} commit to disable those jobs will fail Lint Commit Messages (commitlint), which passes upstream and cannot be disabled without human authorization."
+}

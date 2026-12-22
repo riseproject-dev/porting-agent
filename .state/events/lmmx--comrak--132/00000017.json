@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T16:49:27.311935+00:00",
+  "cause": {
+    "id": "upstream-pr-5981563886",
+    "type": "observation"
+  },
+  "contribution_id": "lmmx--comrak/132",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "66fa38de50a8f474a5984468f1fb0323f08b207d",
+    "pr_number": 95,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/lmmx/comrak/pull/95",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51113957091
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

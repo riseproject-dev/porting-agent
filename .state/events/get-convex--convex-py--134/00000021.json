@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T16:49:27.311935+00:00",
+  "cause": {
+    "id": "upstream-pr-5981573169",
+    "type": "observation"
+  },
+  "contribution_id": "get-convex--convex-py/134",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "3865ce8d2ce430d0807331eeeb7d83afce4ac7e8",
+    "pr_number": 13,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/convex/convex-py/pull/13",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51113957091
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T16:49:27.311935+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the conflict between fork-only `{debug}` commits and `Lint Commit Messages` (`commitlint`) on `riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress#1`?\n\nIn fork run https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51065307615 on `1a40208adb9469be3cd26468a6b8aa7c7c12bdac`, `lint` and `Lint Commit Messages` passed, while:\n- 11 `test (*, macOS-latest, *)` jobs were cancelled (`no_runner`).\n- `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and `test (3.13, macOS-latest, use_cython)` failed at `Run snok/install-poetry@v1.4.1` (`HTTP Error 403: Forbidden` fetching `install.python-poetry.org`).\n\nThese failures are pre-existing upstream and unrelated to `1a40208` (which only adds 12 `qemu: riscv64` rows to `build_wheels`): in the newest completed upstream run against `main`, https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560 (`Bluetooth-Devices/cached-ipaddress#128`), `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and 9 `macOS-latest` `test` jobs failed at the same `snok/install-poetry@v1.4.1` step.\n\nDisabling `test` and `codspeed_benchmark` per Rule 3 requires a `{debug}` commit, but `wagoid/commitlint-github-action@v6.2.1` (`@commitlint/config-conventional`) lints every PR commit and rejects `{debug}` subjects. Rule 3/5 forbid disabling `commitlint` since it passes upstream.\n\nOptions:\n1. Authorize a `{debug}` commit disabling `test`, `codspeed_benchmark`, and `commitlint` on the fork so `lint` runs green (dropped at submission rewrite).\n2. Accept `1a40208adb9469be3cd26468a6b8aa7c7c12bdac` without green fork CI (`lint`, `Lint Commit Messages`, and local `linux/riscv64` Docker build + 85/85 pytest passed).\n3. Wait for upstream to fix `snok/install-poetry@v1.4.1` (fork `macOS-latest` `no_runner` would still need option 1 or 2).\n\nRecommendation: Option 2 (or Option 1 if green fork CI is required).",
+    "source": "result",
+    "work": {
+      "dedupe_key": "bluetooth-devices--cached-ipaddress/96@g0.r3:development_repair",
+      "generation": 0,
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51108676455"
+    }
+  },
+  "evidence_id": "question-bluetooth-devices--cached-ipaddress--96-r3-51108676455",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the conflict between fork-only `{debug}` commits and `Lint Commit Messages` (`commitlint`) on `riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress#1`?\n\nIn fork run https://github.com/riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress/actions/runs/51065307615 on `1a40208adb9469be3cd26468a6b8aa7c7c12bdac`, `lint` and `Lint Commit Messages` passed, while:\n- 11 `test (*, macOS-latest, *)` jobs were cancelled (`no_runner`).\n- `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and `test (3.13, macOS-latest, use_cython)` failed at `Run snok/install-poetry@v1.4.1` (`HTTP Error 403: Forbidden` fetching `install.python-poetry.org`).\n\nThese failures are pre-existing upstream and unrelated to `1a40208` (which only adds 12 `qemu: riscv64` rows to `build_wheels`): in the newest completed upstream run against `main`, https://github.com/Bluetooth-Devices/cached-ipaddress/actions/runs/50869744560 (`Bluetooth-Devices/cached-ipaddress#128`), `codspeed_benchmark`, all 12 `ubuntu-latest` `test` jobs, and 9 `macOS-latest` `test` jobs failed at the same `snok/install-poetry@v1.4.1` step.\n\nDisabling `test` and `codspeed_benchmark` per Rule 3 requires a `{debug}` commit, but `wagoid/commitlint-github-action@v6.2.1` (`@commitlint/config-conventional`) lints every PR commit and rejects `{debug}` subjects. Rule 3/5 forbid disabling `commitlint` since it passes upstream.\n\nOptions:\n1. Authorize a `{debug}` commit disabling `test`, `codspeed_benchmark`, and `commitlint` on the fork so `lint` runs green (dropped at submission rewrite).\n2. Accept `1a40208adb9469be3cd26468a6b8aa7c7c12bdac` without green fork CI (`lint`, `Lint Commit Messages`, and local `linux/riscv64` Docker build + 85/85 pytest passed).\n3. Wait for upstream to fix `snok/install-poetry@v1.4.1` (fork `macOS-latest` `no_runner` would still need option 1 or 2).\n\nRecommendation: Option 2 (or Option 1 if green fork CI is required)."
+}
