@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "artifact": {
+      "artifact_id": 17591665231,
+      "run_id": "51156943886"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml"
+    ],
+    "head_after": "9282e4818637dd8a254756cbffcf476e578c85e0",
+    "head_before": "0cf98f389a94922c958e2bf4e834805fc1afcaee",
+    "patch": {
+      "base": "0cf98f389a94922c958e2bf4e834805fc1afcaee",
+      "head": "9282e4818637dd8a254756cbffcf476e578c85e0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pschanely--CrossHair"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit eadd35887c6cc7d751d2be320ca63ee0fa54c874 adds ubuntu-24.04-riscv to matrix.os, adds riscv64 to CIBW_TEST_SKIP with a comment noting missing [dev] wheels, removes CIBW_TEST_ENVIRONMENT, and adds doc/changes/linux-riscv64-wheels.rst. Commit 4592f20172e4beb33315040e4d392a030f39d0bc is the fork-only {debug} commit removing macos-26.",
+          "evidence": "Docker linux/riscv64 YAML/doctest check (exit 0, log sha256 015c1ab3f96ad174ff45eb9277e91c84062e5f23840ba2becdeb90ccbd860e27), wheel build + pytest crosshair -m smoke -v (13 passed, 2 skipped, exit 0, log sha256 d1c036fc12299ac0cb7f5b2568c014afd1f02cc0d6a795c2a5beb5d7723aa7f6), and 3/3 parallel reviewers returned OK (series digest 4cb1a9f4f83d9ab83001f1c933916b707fb3de9f8e0b5f52b0ba2718c2233f76).",
+          "lesson": "Rewriting cleanly from base_sha keeps the upstreamable commit minimal (matching PR #656 aarch64 precedent) and keeps the fork-only {debug} commit cleanly ordered last.",
+          "outcome": "adopted",
+          "title": "Rewrite series to skip cibuildwheel tests on riscv64 (matching aarch64)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote the 2-commit series on base_sha (7b3628b87684b4f0ad2cd89460f2e80e4515ec59) to remove CIBW_TEST_ENVIRONMENT, add riscv64 to CIBW_TEST_SKIP with an explanatory comment, preserve doc/changes/linux-riscv64-wheels.rst, and keep the {debug} macos-26 disable commit last.",
+          "why": "Owner @luhenry answered the r5 clarification question on tracking issue #140 (seq 24-25) selecting Option 2: skip tests on riscv64 as for aarch64, avoiding [dev] and the RISE index after run 51101853749 failed building pillow on cp310."
+        }
+      ],
+      "contribution_id": "pschanely--crosshair/140",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "ecfe5251783b6a6ee03d21b4abb8efcc3b549a2653d3ecf262acbd77ad25242b",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4cb1a9f4f83d9ab83001f1c933916b707fb3de9f8e0b5f52b0ba2718c2233f76"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI/workflow security, simplicity/scope/commit conventions) on series digest 4cb1a9f4f83d9ab83001f1c933916b707fb3de9f8e0b5f52b0ba2718c2233f76. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series on base_sha per owner decision (issue #140, history seq 24-25) to remove CIBW_TEST_ENVIRONMENT (RISE index) and add riscv64 to CIBW_TEST_SKIP in .github/workflows/build_wheels.yml (matching aarch64), followed by the fork-only {debug} commit disabling macos-26. Validated in linux/riscv64 Docker and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax, matrix.os, and CIBW_TEST_SKIP validation in linux/riscv64 Docker",
+          "evidence": "Exit 0; verified matrix.os, CIBW_TEST_SKIP includes riscv64, and CIBW_TEST_ENVIRONMENT is absent (log sha256 015c1ab3f96ad174ff45eb9277e91c84062e5f23840ba2becdeb90ccbd860e27).",
+          "result": "passed"
+        },
+        {
+          "check": "Doctest and line-length check on doc/changes/linux-riscv64-wheels.rst",
+          "evidence": "python3 -m doctest exited 0; line lengths 75 and 44 chars (<=88).",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 wheel build and pytest crosshair -m smoke -v (Python 3.12.3)",
+          "evidence": "Built crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl, installed z3-solver 5.5.0.0 manylinux_2_38_riscv64 wheel, 13 passed, 2 skipped, exit 0 (log sha256 d1c036fc12299ac0cb7f5b2568c014afd1f02cc0d6a795c2a5beb5d7723aa7f6).",
+          "result": "passed"
+        },
+        {
+          "check": "Full pypa/cibuildwheel@v4.2.1 cp39-cp315 matrix on fork GitHub Actions",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pschanely--crosshair/140@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51156943886"
+    }
+  },
+  "digests": {
+    "report": "6a21aeed722875aebdbd09fbc872540ab32f35dbb7cf9a57c75eb9739e2888ea"
+  },
+  "evidence_id": "report-pschanely--crosshair--140-r6-51156943886",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series on base_sha per owner decision (issue #140, history seq 24-25) to remove CIBW_TEST_ENVIRONMENT (RISE index) and add riscv64 to CIBW_TEST_SKIP in .github/workflows/build_wheels.yml (matching aarch64), followed by the fork-only {debug} commit disabling macos-26. Validated in linux/riscv64 Docker and passed a 3-reviewer review loop cleanly."
+}

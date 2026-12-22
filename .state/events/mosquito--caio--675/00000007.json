@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "51154619624",
+    "type": "result"
+  },
+  "contribution_id": "mosquito--caio/675",
+  "details": {
+    "branch_head": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+    "previous_head": "51789f90daa2042723c1a0701d83b2120269f901",
+    "report_evidence_id": "report-mosquito--caio--675-r1-51154619624",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

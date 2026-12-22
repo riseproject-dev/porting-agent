@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "fonttools--fonttools/197",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589693470,
+      "run_id": "51154580948"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+    "head_before": "7f6be17b88606f33e5a3c6e83da47bc292fb0f0b",
+    "patch": {
+      "base": "7f6be17b88606f33e5a3c6e83da47bc292fb0f0b",
+      "head": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/fonttools--fonttools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Extended jobs.build_wheels.strategy.matrix.include in .github/workflows/wheels.yml with 14 ubuntu-24.04-riscv / riscv64 entries (cp311-cp315t x manylinux_riscv64, musllinux_riscv64), passed CIBW_BUILD: ${{ matrix.build || '*' }}, upgraded host pip before installing cibuildwheel, and used matrix.build || matrix.arch in job and artifact names. Added a separate {debug} commit for pull_request trigger and contents: read permissions.",
+          "evidence": "Local linux/riscv64 container build with Cython 3.3.2 produced fonttools-4.69.2.dev0-cp314-cp314-linux_riscv64.whl with all 7 .so extensions and passed 167 pytest cases (exit 0, log sha256 d091cb5bb5839ce6840e6d0e91846e0be982ef4a42e460dcb78f80faec1e6579). YAML validated and 3-reviewer Round 1 returned OK with 0 findings.",
+          "lesson": "Current fonttools main compiles all 7 Cython extensions cleanly with unpinned Cython 3.3.2 on riscv64 without needing the cython<3.3.0 pin used in python-wheels.",
+          "outcome": "adopted",
+          "title": "Parallel native ubuntu-24.04-riscv matrix rows split per (python, libc) via CIBW_BUILD"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified riscv64 Cython 3.3.2 wheel build and extension tests in the pinned ubuntu-24.04-riscv container image.",
+          "why": "Confirm unpinned Cython 3.3.2 compiles all 7 extensions (including qu2cu) cleanly on main and passes tests on linux/riscv64."
+        },
+        {
+          "what": "Added 14 parallel ubuntu-24.04-riscv matrix entries, host pip upgrade, and unique job/artifact names to .github/workflows/wheels.yml, followed by a {debug} commit adding pull_request trigger and top-level contents: read permissions.",
+          "why": "Match the native ubuntu-24.04-arm precedent while keeping riscv64 wall-clock build time around 30-39 min (addressing #4071), and enable fork PR CI validation."
+        }
+      ],
+      "contribution_id": "fonttools--fonttools/197",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "dfeb7414083c1f4fb932363fd545104e1a8bfcac9f6a2d8773d5b46489630855",
+      "open_items": [
+        "Observe actual parallel ubuntu-24.04-riscv wall-clock timings and runner concurrency on fork PR CI so the upstream PR can report verified timings and present the full (14 wheels) vs reduced manylinux GIL (5 wheels) PyPI storage trade-off."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "30750c8f9f4f265d6260698c03438d0ea7b8383a08c6e2f36daab69f5a1a178f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series.mbox (sha256 30750c8f9f4f265d6260698c03438d0ea7b8383a08c6e2f36daab69f5a1a178f). All 3 returned OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added 14 parallel native ubuntu-24.04-riscv wheel build rows (cp311-cp315t x manylinux/musllinux) and host pip upgrade to .github/workflows/wheels.yml, plus a trailing {debug} commit enabling pull_request validation with read-only top-level permissions on the fork. Verified all 7 Cython extensions build with Cython 3.3.2 and pass 167 tests on linux/riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container Cython 3.3.2 wheel build and 7-extension pytest suite",
+          "evidence": "exit 0; 167 passed, 4 skipped; log sha256 d091cb5bb5839ce6840e6d0e91846e0be982ef4a42e460dcb78f80faec1e6579",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix structure check on .github/workflows/wheels.yml",
+          "evidence": "python3 yaml.safe_load exit 0; 3 jobs, 18 matrix.include entries, triggers push/pull_request/workflow_dispatch, permissions contents: read",
+          "result": "passed"
+        },
+        {
+          "check": "Independent subagent review loop (Round 1, 3 reviewers)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) returned OK with 0 findings on series digest 30750c8f9f4f265d6260698c03438d0ea7b8383a08c6e2f36daab69f5a1a178f",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel multi-container fork PR CI run on native ubuntu-24.04-riscv",
+          "evidence": "Will run automatically on the fork development PR after push via the {debug} pull_request trigger",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fonttools--fonttools/197@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154580948"
+    }
+  },
+  "digests": {
+    "report": "382e897e2d769b9d898440554d6b394dc449ae64c28b6a225f9fcc6ac43e1ea5"
+  },
+  "evidence_id": "report-fonttools--fonttools--197-r1-51154580948",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added 14 parallel native ubuntu-24.04-riscv wheel build rows (cp311-cp315t x manylinux/musllinux) and host pip upgrade to .github/workflows/wheels.yml, plus a trailing {debug} commit enabling pull_request validation with read-only top-level permissions on the fork. Verified all 7 Cython extensions build with Cython 3.3.2 and pass 167 tests on linux/riscv64."
+}

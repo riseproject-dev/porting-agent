@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "development-pr-1-9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+    "type": "tick"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "adopted": false,
+    "enabled_workflows": [
+      ".github/workflows/ci.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

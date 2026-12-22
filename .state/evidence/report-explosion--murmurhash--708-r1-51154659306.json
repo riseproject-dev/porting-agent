@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "explosion--murmurhash/708",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588678777,
+      "run_id": "51154659306"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "4179037534f397a5f1d0ae3dcd87059a617958cb",
+    "head_before": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",
+    "patch": {
+      "base": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",
+      "head": "4179037534f397a5f1d0ae3dcd87059a617958cb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/explosion--murmurhash"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Pinned explosion/gha-cibuildwheel to 2ade48ac7d4fed55e9f24f73eddd8f280722a2f8 in commit 1, added ubuntu-24.04-riscv to os-matrix and a [[tool.cibuildwheel.overrides]] pytest check in pyproject.toml in commit 2, and added a read-only pull_request {debug} workflow (.github/workflows/debug-riscv64-wheels.yml) mirroring gha-cibuildwheel's build_wheels settings on ubuntu-latest, ubuntu-24.04-arm, and ubuntu-24.04-riscv in commit 3.",
+          "evidence": "Local linux/riscv64 Docker build and pytest passed (exit 0, log sha256 cef767bec4262ac8dd9f5113282ae0ae1e8132c2aa475c722f6a4508647a800e); TOML/YAML validation passed; all 3 reviewers returned OK in round 1.",
+          "lesson": "When a release workflow calls an external reusable workflow requiring contents: write, a read-only {debug} workflow on pull_request avoids both fork workflow disabling and GitHub Actions caller/callee permission rejection.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv via gha-cibuildwheel os-matrix + read-only {debug} fork workflow"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched explosion/murmurhash history, explosion/gha-cibuildwheel@2ade48ac, and sibling PR explosion/cymem#54.",
+          "why": "Verify runner topology, action pinning, commit conventions, and fork CI constraints before editing."
+        },
+        {
+          "what": "Reproduced wheel build and pytest in the pinned linux/riscv64 Ubuntu 24.04 Docker image.",
+          "why": "Confirm native riscv64 compilation, pure-Python PyPI build/test dependency resolution, and passing tests."
+        },
+        {
+          "what": "Created a 3-commit series: gha-cibuildwheel pin bump, riscv64 os-matrix + pyproject.toml test override, and a read-only {debug} fork PR wheel workflow.",
+          "why": "Keep version upgrade separate from riscv64 enablement and ensure fork PR CI runs without being disabled for write permissions."
+        },
+        {
+          "what": "Ran 1 round of the independent review loop with 3 parallel reviewer subagents.",
+          "why": "Verify correctness, CI coverage, scope, security, and conventions before delivering the series."
+        }
+      ],
+      "contribution_id": "explosion--murmurhash/708",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Timed out at 300s during riscv64-linux-gnu-g++ compilation of murmurhash/mrmr.cpp; re-ran with a 900s timeout and completed cleanly with exit status 0.",
+          "what": "First local linux/riscv64 Docker build attempt timed out at 300s while compiling Cython-generated mrmr.cpp at -O3 under QEMU user-mode."
+        }
+      ],
+      "history_digest": "1ad097f826d2cf4b0480f6867768220ebd7d65fb64c4cb533e8ac0eb26b10d3c",
+      "open_items": [
+        "Observe fork PR CI execution of .github/workflows/debug-riscv64-wheels.yml across ubuntu-latest, ubuntu-24.04-arm, and ubuntu-24.04-riscv (manylinux_2_39_riscv64 and musllinux_1_2_riscv64, including cp314t/cp315t).",
+        "Monitor explosion/cymem#54 for any maintainer feedback from @honnibal before upstream submission."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d797c5cbbf9cd50ed5bd1eb47b7441e63e255e87bf84eeb7f3dd81e0adddfbaa"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 parallel fresh reviewer subagents (correctness and regressions; tests, validation and CI coverage; simplicity, scope, security and conventions) on series sha256 d797c5cbbf9cd50ed5bd1eb47b7441e63e255e87bf84eeb7f3dd81e0adddfbaa. All three returned OK with zero findings; no further edits were made."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 native wheel builds and pytest verification for explosion/murmurhash in two upstream commits (bumping explosion/gha-cibuildwheel to 2ade48ac, then adding ubuntu-24.04-riscv via os-matrix and a riscv64 cibuildwheel test override in pyproject.toml), plus a read-only {debug} workflow for fork PR CI validation. Verified locally in the linux/riscv64 Docker image and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 Docker build and pytest (--pyargs murmurhash -Werror)",
+          "evidence": "Built murmurhash-1.0.16-cp312-cp312-linux_riscv64.whl with cython==3.3.2 and setuptools==84.2.1; 2 passed in 0.31s (exit 0, log sha256 cef767bec4262ac8dd9f5113282ae0ae1e8132c2aa475c722f6a4508647a800e).",
+          "result": "passed"
+        },
+        {
+          "check": "TOML and YAML syntax validation of modified and added config/workflow files",
+          "evidence": "python3 tomllib.load(pyproject.toml) and yaml.safe_load(cibuildwheel.yml, debug-riscv64-wheels.yml) exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) returned OK with 0 findings on series sha256 d797c5cbbf9cd50ed5bd1eb47b7441e63e255e87bf84eeb7f3dd81e0adddfbaa.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--murmurhash/708@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154659306"
+    }
+  },
+  "digests": {
+    "report": "aff0a3b4984440fbd6c7e64b79a69e185ce917c5251e167b575831a52a73d8f4"
+  },
+  "evidence_id": "report-explosion--murmurhash--708-r1-51154659306",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 native wheel builds and pytest verification for explosion/murmurhash in two upstream commits (bumping explosion/gha-cibuildwheel to 2ade48ac, then adding ubuntu-24.04-riscv via os-matrix and a riscv64 cibuildwheel test override in pyproject.toml), plus a read-only {debug} workflow for fork PR CI validation. Verified locally in the linux/riscv64 Docker image and passed a 3-reviewer independent review loop cleanly."
+}

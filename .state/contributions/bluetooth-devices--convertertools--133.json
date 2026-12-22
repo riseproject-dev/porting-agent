@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 4
   },
   "handoff_request": {
-    "command_id": "observation-ci-1505891089-51121583307-1",
-    "head": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+    "command_id": "package-comment-7966834137",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/133#issuecomment-7966834137",
+    "head": "8016d62daafc4cdd0efe79ada4364fcff2df029a",
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1505891089-51121583307-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T20:34:28.581240+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-bluetooth-devices--convertertools--133-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 133,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/133"
   },
-  "updated_at": "2026-12-22T20:21:26.261429+00:00",
+  "updated_at": "2026-12-22T20:34:28.581240+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16",

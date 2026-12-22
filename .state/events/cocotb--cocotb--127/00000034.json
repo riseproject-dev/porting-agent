@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "upstream-branch-9f6c28f34e81d3d4daf8866fef56799c392b053e",
+    "type": "tick"
+  },
+  "contribution_id": "cocotb--cocotb/127",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-test-release.yml, .github/workflows/regression-tests.yml",
+    "from_state": "handoff.preparing",
+    "head": "9f6c28f34e81d3d4daf8866fef56799c392b053e",
+    "series_head": "cbaba94fecdac595f082025101d8d5bb51622330",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {}
+}

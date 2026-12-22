@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589213020,
+      "run_id": "51154595019"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "54977c8cceb885170224d73772374aa0d48a3dbe",
+    "head_before": "9ab72eeb472022ecebdade5a678c42d310743973",
+    "patch": {
+      "base": "9ab72eeb472022ecebdade5a678c42d310743973",
+      "head": "54977c8cceb885170224d73772374aa0d48a3dbe",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/fonttools--py-zopfli"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a 4-line matrix include entry (name: \"CPython abi3 on riscv64\", build: \"cp310-*\", arch: riscv64) immediately after the aarch64 CPython entry in .github/workflows/ci.yml, leaving pyproject.toml unchanged and using no fork-only debug commits since pull_request on master already triggers CI without fork guards.",
+          "evidence": "Commit fa7641f448fffb61eb9a741a0a69663b9ed2d734 (+4/-0 in .github/workflows/ci.yml). Local linux/riscv64 Docker build, abi3audit --strict, and pytest (61 passed in 116.20s) exited 0 (log sha256 0b3861d69f0b475c000171fcd6f5e7928126a534041343e5b96dfb0bd18615cf). 3 reviewers returned OK / OK with notes.",
+          "lesson": "zopfli builds cleanly as cp310-abi3 on linux/riscv64 with pure-Python PyPI dependencies only, matching the aarch64 QEMU topology with minimal diff.",
+          "outcome": "adopted",
+          "title": "Extend build_arch_wheels QEMU matrix with cp310-* riscv64 row"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add CPython abi3 on riscv64 matrix entry to build_arch_wheels in .github/workflows/ci.yml",
+          "why": "Follow the verified plan and the nearest existing architecture precedent (CPython abi3 on aarch64 under QEMU) to build, test, and release manylinux and musllinux cp310-abi3 riscv64 wheels."
+        }
+      ],
+      "contribution_id": "fonttools--py-zopfli/580",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "d36ff2fbe36b0ca2ced31e1863da2b1756b0cd76836b347c8e665c8e800473df",
+      "open_items": [
+        "Observe fork CI on the pushed head to verify both cp310-manylinux_riscv64 and cp310-musllinux_riscv64 build and pass pytest under QEMU on ubuntu-latest."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "pyproject.toml:13 uses select = \"cp*-{linux,macosx}*\", which expands to cp*-linux* and cp*-macosx* and therefore does not match cp310-manylinux_* or cp310-musllinux_* identifiers in cibuildwheel (pre-existing across all Linux architectures, not introduced by this diff).",
+            "resolution": "Deferred as out of scope for a minimal riscv64 addition; changing it would alter behavior for all existing Linux architectures. Local abi3audit --strict already verified the riscv64 wheel.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing pyproject.toml abi3audit selector does not match manylinux/musllinux"
+          }
+        ],
+        "round_digests": [
+          "45912930fe3254bde4b3da402f4894b0f88b557e444947c7ea32128036db5ab6"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) against series.mbox (sha256 45912930fe3254bde4b3da402f4894b0f88b557e444947c7ea32128036db5ab6). All 3 returned OK / OK with notes with 0 P0, 0 P1, and 1 pre-existing P2 note deferred as out of scope."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a CPython cp310-abi3 riscv64 row to build_arch_wheels in .github/workflows/ci.yml matching the existing aarch64 QEMU precedent, validated building, abi3audit --strict, and all 61 pytest tests in linux/riscv64 Docker, and passed 1 round of 3-reviewer independent review with 0 P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix include structure of .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load confirmed jobs [build_sdist, build_wheels, build_arch_wheels, deploy] and 3 include entries in build_arch_wheels.",
+          "result": "passed"
+        },
+        {
+          "check": "Native linux/riscv64 wheel build, abi3audit --strict, and pytest suite in Ubuntu 24.04 riscv64 container",
+          "evidence": "Built zopfli-0.1.dev138+g9ab72eeb4.d20261222-cp310-abi3-linux_riscv64.whl, abi3audit --strict passed (baseline 3.10, 0 non-abi3 symbols), 61 passed in 116.20s, exit 0 (log sha256 0b3861d69f0b475c000171fcd6f5e7928126a534041343e5b96dfb0bd18615cf).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions cibuildwheel QEMU run on fork PR",
+          "evidence": "Runs automatically on the fork development PR after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fonttools--py-zopfli/580@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154595019"
+    }
+  },
+  "digests": {
+    "report": "f5ed86f90ac8954316364c95af77d6c824c34162c8c12659ef3cbe340aa04910"
+  },
+  "evidence_id": "report-fonttools--py-zopfli--580-r1-51154595019",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a CPython cp310-abi3 riscv64 row to build_arch_wheels in .github/workflows/ci.yml matching the existing aarch64 QEMU precedent, validated building, abi3audit --strict, and all 61 pytest tests in linux/riscv64 Docker, and passed 1 round of 3-reviewer independent review with 0 P0/P1 findings."
+}

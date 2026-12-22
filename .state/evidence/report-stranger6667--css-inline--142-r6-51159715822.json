@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "artifact": {
+      "artifact_id": 17591378139,
+      "run_id": "51159715822"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "2a60c79ef5ff26fa5d5474a1464c9d2649c406c3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "2a60c79ef5ff26fa5d5474a1464c9d2649c406c3"
+      },
+      "series": {
+        "bytes": 4161,
+        "sha256": "fc144c3b3655f51581eaf6882932087c9bd0295b463070cd9f94eb911217fca7",
+        "text": "From 7e34fc8f77fae7d0f4de28ca92fb13b75baacf5f Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 18:19:12 +0000\nSubject: [PATCH] ci: Add Linux riscv64 Python wheels\n\nAdd Linux riscv64 glibc (manylinux_2_31) and musl (musllinux_1_2)\nPython wheel builds and QEMU install checks to\n.github/workflows/python-release.yml:\n\n- Parameterize manylinux in linux-cross so aarch64 and armv7 remain on\n  2_24 while riscv64 uses 2_31, using riscv64/ubuntu:24.04 for the\n  uraimo/run-on-arch-action@v3 install check.\n- Upgrade pip in the Ubuntu 24.04 linux-cross install step because the\n  distro pip 24.0 predates manylinux_*_riscv64 wheel tag support.\n- Add riscv64gc-unknown-linux-musl (arch: riscv64) to musllinux-cross.\n- Document riscv64 in crates/css-inline-python/README.md and\n  crates/css-inline-python/CHANGELOG.md.\n\nTested on the fork via .github/workflows/python-release.yml (cross-built\nand install-checked under QEMU on ubuntu-22.04) and locally in an\nubuntu-24.04-riscv container (278 pytest tests passing).\n---\n .github/workflows/python-release.yml  | 11 ++++++++++-\n crates/css-inline-python/CHANGELOG.md |  4 ++++\n crates/css-inline-python/README.md    |  2 +-\n 3 files changed, 15 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/python-release.yml b/.github/workflows/python-release.yml\nindex 5f01582..eb5c226 100644\n--- a/.github/workflows/python-release.yml\n+++ b/.github/workflows/python-release.yml\n@@ -159,9 +159,14 @@ jobs:\n       matrix:\n         include:\n           - target: aarch64\n+            manylinux: 2_24\n             base_image: --platform=linux/arm64 arm64v8/ubuntu:24.04\n           - target: armv7\n+            manylinux: 2_24\n             base_image: --platform=linux/arm/v7 arm32v7/ubuntu:24.04\n+          - target: riscv64\n+            manylinux: 2_31\n+            base_image: --platform=linux/riscv64 riscv64/ubuntu:24.04\n     steps:\n       - uses: actions/checkout@v7\n       - uses: actions/setup-python@v7\n@@ -171,7 +176,7 @@ jobs:\n         uses: messense/maturin-action@v1\n         with:\n           target: ${{ matrix.target }}\n-          manylinux: 2_24\n+          manylinux: ${{ matrix.manylinux }}\n           args: --release -m crates/css-inline-python/Cargo.toml --no-default-features --out dist\n       - uses: uraimo/run-on-arch-action@v3\n         name: Install built wheel\n@@ -183,6 +188,8 @@ jobs:\n           install: |\n             apt-get update\n             apt-get install -y --no-install-recommends python3 python3-pip\n+            # Ubuntu 24.04 ships pip 24.0, which predates manylinux_*_riscv64 wheel tag support.\n+            pip3 install --ignore-installed --upgrade pip --break-system-packages\n           run: |\n             pip3 install ${{ env.PACKAGE_NAME }} --no-index --find-links dist/ --force-reinstall --break-system-packages\n       - name: Upload wheels\n@@ -234,6 +241,8 @@ jobs:\n             arch: aarch64\n           - target: armv7-unknown-linux-musleabihf\n             arch: armv7\n+          - target: riscv64gc-unknown-linux-musl\n+            arch: riscv64\n     steps:\n       - uses: actions/checkout@v7\n       - uses: actions/setup-python@v7\ndiff --git a/crates/css-inline-python/CHANGELOG.md b/crates/css-inline-python/CHANGELOG.md\nindex 5da3d02..741e640 100644\n--- a/crates/css-inline-python/CHANGELOG.md\n+++ b/crates/css-inline-python/CHANGELOG.md\n@@ -2,6 +2,10 @@\n \n ## [Unreleased]\n \n+### Added\n+\n+- Linux `riscv64` wheels (glibc and musl).\n+\n ## [1.0.0] - 2026-12-20\n \n ### Added\ndiff --git a/crates/css-inline-python/README.md b/crates/css-inline-python/README.md\nindex f2ff02e..2b3351a 100644\n--- a/crates/css-inline-python/README.md\n+++ b/crates/css-inline-python/README.md\n@@ -62,7 +62,7 @@ The PyPI name is `css-inline`; `pip` accepts `css_inline` too. Import it as `css\n \n PyPI ships pre-compiled wheels for:\n \n-- Linux (glibc and musl): x86_64, aarch64, armv7; glibc also i686\n+- Linux (glibc and musl): x86_64, aarch64, armv7, riscv64; glibc also i686\n - macOS: x86_64, arm64\n - Windows: x64, x86, arm64\n - PyPy 3.11: Linux x86_64 and aarch64, macOS x86_64\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 43aca24b73323749f498549aee9ebdd9b1b8ba33 onto base_sha 52e1735ffdac6ef4613c42b7f4999b10c198e333 on branch rewrite, kept the tree byte-for-byte identical, amended the commit message with a concise 72-char-wrapped body explaining the changes and testing, and wrote the PR text covering summary, RISE motivation, standard ubuntu-22.04 CI durations, fork run links, and temporary fork adjustments.",
+          "evidence": "rewrite^{tree} == 43aca24b7332^{tree} (e1f450b719bd319999ecc2efe8e70be9dddff126); patches.mbox sha256 fc144c3b3655f51581eaf6882932087c9bd0295b463070cd9f94eb911217fca7; 3-reviewer Round 1 returned OK with notes / OK / OK (0 P0, 0 P1, 1 deferred P2).",
+          "lesson": "Keeping the commit message concise and ASCII-clean while explicitly disclosing fork-only workflow adjustments and exact job durations satisfies both Conventional Commits checks and upstream maintainer expectations.",
+          "outcome": "adopted",
+          "title": "Single Conventional Commit on branch rewrite with upstream-ready PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild the single non-debug commit from base_sha..expected_head onto branch rewrite, reword its commit message after the project's Conventional Commits guidelines, and draft the upstream PR title and description.",
+          "why": "Prepare the approved riscv64 Python wheel series for upstream submission to Stranger6667/css-inline without {debug} commits or code changes."
+        }
+      ],
+      "contribution_id": "stranger6667--css-inline/142",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "3d9c38767bad585949cff29d21982fa8866745540ba075423c3f611634a62003",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "series.mbox line 22 refers to 'ubuntu-24.04-riscv container' rather than 'Ubuntu 24.04 riscv64 container'. Violates no rule and leaks no internal repo or AI name.",
+            "resolution": "Deferred as optional wording note; left unchanged so the delivered series matches Round 1 verbatim.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Internal container image slug referenced in commit body"
+          }
+        ],
+        "round_digests": [
+          "fc144c3b3655f51581eaf6882932087c9bd0295b463070cd9f94eb911217fca7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering (1) commit conventions, tree identity, and attribution, (2) PR title, description, template, and upstream engagement, and (3) series requirements, history alignment, and scope/security. Verdicts: OK with notes, OK, OK (0 P0, 0 P1, 1 optional P2 note deferred). Loop stopped cleanly on Round 1.",
+        "text_digest": "8b57a75714e1b24a893865a465bc66b201ac90d87c5d041349168bd345f5d95f"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the approved non-debug commit (43aca24b7332) on base_sha (52e1735ffdac) on branch rewrite with a Conventional Commit message matching Stranger6667/css-inline conventions, dropped the two fork-only {debug} commits, drafted the upstream PR title and description with RISE context, CI durations, and fork adjustment disclosures, and passed a 3-reviewer independent review loop (0 P0, 0 P1, 1 optional P2 note).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD and approved non-debug commit 43aca24b73323749f498549aee9ebdd9b1b8ba33",
+          "evidence": "Both resolve to tree e1f450b719bd319999ecc2efe8e70be9dddff126; 3 files touched (all in allowed_paths), 0 {debug} commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit conventions (commitsar / gitlint / plan.json commit_rules)",
+          "evidence": "1 commit (max_commits: 1), title 'ci: Add Linux riscv64 Python wheels' (35 chars, no trailing period), body wrapped <=72 chars, no AI mentions or U+2014.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template and reviewer expectations (CONTRIBUTING.md, PRs #885 and #887)",
+          "evidence": "Confirmed no PR template exists; PR body links passing fork runs 51134345804 and 51134345817, includes RISE links, exact job durations, and temporary fork adjustments.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "stranger6667--css-inline/142@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:55:45.456914+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51159715822"
+    }
+  },
+  "digests": {
+    "report": "7cb7b826ccd54f058a4369ecdb28a01cf59f7dfb766443513a35b7a8436e83fa"
+  },
+  "evidence_id": "report-stranger6667--css-inline--142-r6-51159715822",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the approved non-debug commit (43aca24b7332) on base_sha (52e1735ffdac) on branch rewrite with a Conventional Commit message matching Stranger6667/css-inline conventions, dropped the two fork-only {debug} commits, drafted the upstream PR title and description with RISE context, CI durations, and fork adjustment disclosures, and passed a 3-reviewer independent review loop (0 P0, 0 P1, 1 optional P2 note)."
+}

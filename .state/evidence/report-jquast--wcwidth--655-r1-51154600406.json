@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "jquast--wcwidth/655",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588214058,
+      "run_id": "51154600406"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml",
+      "pyproject.toml",
+      "tox.ini"
+    ],
+    "head_after": "05c8f04469c715a16d402ea1f9621033073afac4",
+    "head_before": "441aad3cf5164ed0d3453f4fb9c9bfc4db15662f",
+    "patch": {
+      "base": "441aad3cf5164ed0d3453f4fb9c9bfc4db15662f",
+      "head": "05c8f04469c715a16d402ea1f9621033073afac4",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/jquast--wcwidth"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `- os: ubuntu-24.04-riscv` / `archs: riscv64` in .github/workflows/wheels.yml, appended `\"riscv64\"` to `[tool.cibuildwheel.linux] archs` in pyproject.toml (leaving manylinux-riscv64-image unset), and added `qemu-riscv64` registration in tox.ini `[testenv:build-wheels]`, followed by a separate `{debug}` commit adding `pull_request:` to `.github/workflows/wheels.yml`.",
+          "evidence": "linux/riscv64 Docker reproduction passed: 181 C11 tests (exit 0, log c23e8cf4), cp310-abi3 wheel build + 2,049 pytest tests with HAS_C_EXTENSION=True (exit 0, log 452cd51e), cibuildwheel==4.3.5 --print-build-identifiers + check-release.py satisfied() for all 4 riscv64 wheels (exit 0, log d0fbeba6). All 3 independent reviewers returned OK.",
+          "lesson": "cibuildwheel@v4.3.5 selects manylinux_2_39_riscv64 and musllinux_1_2_riscv64 automatically without patching setup.py, and bin/check-release.py matches the 4 riscv64 targets dynamically.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv wheel row with default cibuildwheel@v4.3.5 manylinux_2_39 and musllinux_1_2 images"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv row to .github/workflows/wheels.yml, riscv64 to pyproject.toml [tool.cibuildwheel.linux] archs, and qemu-riscv64 binfmt registration to tox.ini [testenv:build-wheels].",
+          "why": "Follow the verified plan and the project's native-runner-per-architecture precedent (ubuntu-24.04-arm for aarch64) so riscv64 wheels are built and tested natively on hardware and local x86_64 tox wheel builds stay working."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request on .github/workflows/wheels.yml.",
+          "why": "Upstream wheels.yml only triggers on release tags and workflow_dispatch, so fork development PR CI would not run the new ubuntu-24.04-riscv job without a {debug} pull_request trigger."
+        }
+      ],
+      "contribution_id": "jquast--wcwidth/655",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "fef5d8bd51c3ccbe33c4c364f3736740e7afa17e3942243d75dbd9266c11478d",
+      "open_items": [
+        "Observe fork PR CI execution of .github/workflows/wheels.yml on ubuntu-24.04-riscv to confirm all 4 wheels build/test cleanly and measure runtime against bin/check-release.py's 45-minute POLL_TIMEOUT."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a4cc6adfb00a31c76aadc7c897724ff774418c420c7f568159ac9511dfa0a6d4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series a4cc6adf. All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds following the native-runner aarch64 precedent (.github/workflows/wheels.yml, pyproject.toml, tox.ini), added a separate {debug} pull_request trigger for fork CI validation, verified C11/Python builds and cibuildwheel identifiers on linux/riscv64, and passed a 1-round independent review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, python3, gcc)",
+          "evidence": "exit 0, riscv64, Python 3.12.3, GCC 13.3.0; log sha256 eca092595f525f0ad66ab1cb885e4eb28f3fe8e4cef57eea7cca28e51aa74429",
+          "result": "passed"
+        },
+        {
+          "check": "libwcwidth C11 test suite on linux/riscv64 (`make -C libwcwidth test`)",
+          "evidence": "exit 0, 181 tests, 0 failures; log sha256 c23e8cf45d38df5b4b32a30251c0f3b7d66de5b36989b9c0fdeb7fc0cde3dbd4",
+          "result": "passed"
+        },
+        {
+          "check": "CIBUILDWHEEL=1 wheel build and pytest against installed wheel on linux/riscv64",
+          "evidence": "exit 0, built wcwidth-0.9.6-cp310-abi3-linux_riscv64.whl with HAS_C_EXTENSION=True, 2049 passed / 14 skipped; log sha256 452cd51e780a162e4b27dca45c0796db9a6616c9fa4442de5278ee689bdafa12",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel==4.3.5 build identifiers and bin/check-release.py satisfied() check on linux/riscv64",
+          "evidence": "exit 0, emitted cp310/cp314t/cp315t-manylinux_riscv64 and cp310-musllinux_riscv64, all accepted by check-release.py; log sha256 d0fbeba67609d962186d9f57357e3845cc24d86e3fe9f6be7c843d4670d5d0c3",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of .github/workflows/wheels.yml on ubuntu-24.04-riscv",
+          "evidence": "Runs after push on the fork development PR; Docker-in-Docker cibuildwheel builds cannot run inside this sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "jquast--wcwidth/655@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154600406"
+    }
+  },
+  "digests": {
+    "report": "24417f571c0fda590653ab4a51365399775fccbe17cb6fcd69b26e233889f0cf"
+  },
+  "evidence_id": "report-jquast--wcwidth--655-r1-51154600406",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds following the native-runner aarch64 precedent (.github/workflows/wheels.yml, pyproject.toml, tox.ini), added a separate {debug} pull_request trigger for fork CI validation, verified C11/Python builds and cibuildwheel identifiers on linux/riscv64, and passed a 1-round independent review loop cleanly."
+}

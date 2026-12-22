@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "51159720141",
+    "type": "result"
+  },
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we handle `Build wheels on ubuntu-latest/pyodide` (`build_wheels_pyodide`) on the fork, given that keeping it on `pypa/cibuildwheel@v2.23.2` already fails with a pre-existing HTTP 404?\n\nAll Linux (including all 5 `riscv64`) and Windows wheel jobs pass in https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51115620426 . Keeping `build_wheels_pyodide` on `pypa/cibuildwheel@v2.23.2` as upstream has it matches what riscv64 needs, but reverting it without disabling the job on the fork will deterministically fail fork CI again:\n\n- In fork run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 (where `build_wheels_pyodide` was untouched on `v2.23.2`), it failed during `pyodide xbuildenv install 0.27.0` with `HTTPError: 404` fetching `pyodide-cross-build-environments.json` from https://github.com/pyodide/pyodide `main` (confirmed absent on `main`).\n- Upstream `main` run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 failed in `build_sdist` and skipped `build_wheels_pyodide`, so no retained upstream run shows that 404 under Rule 3.\n\nOptions:\n1. Revert `build_wheels_pyodide` to `pypa/cibuildwheel@v2.23.2` in the non-debug series AND add a fork-only `{debug}` commit setting `if: false` on `build_wheels_pyodide` so fork CI passes.\n2. Keep `build_wheels_pyodide` on `pypa/cibuildwheel@v3.4.1` and lower or remove `CIBW_BUILD_VERBOSITY: 3` in that job so `pyodide build` does not receive `-vv`.\n3. Revert `build_wheels_pyodide` to `pypa/cibuildwheel@v2.23.2` without disabling it on the fork and accept that fork CI will fail on `build_wheels_pyodide`.\n\nRecommendation: Option 1; it keeps `build_wheels_pyodide` on `v2.23.2` for upstream while letting fork CI go green with a fork-only `{debug}` disable.",
+    "question_evidence_id": "question-rapidfuzz--cydifflib--146-r6-51159720141",
+    "reason": "QUESTION FOR A HUMAN: How should we handle `Build wheels on ubuntu-latest/pyodide` (`build_wheels_pyodide`) on the fork, given that keeping it on `pypa/cibuildwheel@v2.23.2` already fails with a pre-existing HTTP 404?\n\nAll Linux (including all 5 `riscv64`) and Windows wheel jobs pass in https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51115620426 . Keeping `build_wheels_pyodide` on `pypa/cibuildwheel@v2.23.2` as upstream has it matches what riscv64 needs, but revertin",
+    "report_evidence_id": "report-rapidfuzz--cydifflib--146-r6-51159720141",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

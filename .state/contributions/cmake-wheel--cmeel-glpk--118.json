@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 5
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506165604-51074770796-1",
-    "head": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c",
+    "command_id": "package-comment-7966835870",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/118#issuecomment-7966835870",
+    "head": "45829129e8ba781f363779a5d16f1d658bcb307b",
     "revision": 5
   },
   "last_ci_evidence_id": "ci-1506165604-51074770796-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T20:34:28.581240+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-cmake-wheel--cmeel-glpk--118-r0",
   "prerequisite_ids": [],
@@ -119,7 +126,7 @@
     "number": 118,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/118"
   },
-  "updated_at": "2026-12-22T20:21:26.261429+00:00",
+  "updated_at": "2026-12-22T20:34:28.581240+00:00",
   "upstream": {
     "base_ref": "cmeel",
     "base_sha": "25bd2afdeb3bf28a55c2dec9f30c00a801d29b0b",

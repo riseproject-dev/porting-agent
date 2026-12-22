@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "package-comment-7966846267",
+    "type": "tick"
+  },
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "2a94f3449eb5a7326f344ee6b3d9b50cf325b888",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/136#issuecomment-7966846267",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

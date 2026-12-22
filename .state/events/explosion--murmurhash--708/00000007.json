@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "51154659306",
+    "type": "result"
+  },
+  "contribution_id": "explosion--murmurhash/708",
+  "details": {
+    "branch_head": "4179037534f397a5f1d0ae3dcd87059a617958cb",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "4179037534f397a5f1d0ae3dcd87059a617958cb",
+    "previous_head": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",
+    "report_evidence_id": "report-explosion--murmurhash--708-r1-51154659306",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "approved_head": "2a60c79ef5ff26fa5d5474a1464c9d2649c406c3",
+    "artifact": {
+      "artifact_id": 17591378139,
+      "expires_at": "2027-01-21T20:32:33Z",
+      "run_id": "51159715822"
+    },
+    "base_sha": "52e1735ffdac6ef4613c42b7f4999b10c198e333",
+    "body": "Add prebuilt Linux `riscv64` Python wheels (glibc `manylinux_2_31` and musl `musllinux_1_2`) to the Python release workflow, following the existing `aarch64` and `armv7` cross-compilation setup.\n\n### Summary of changes\n\n- **`.github/workflows/python-release.yml`**:\n  - Parameterize `manylinux` in `linux-cross` (`2_24` for `aarch64`/`armv7`, `2_31` for `riscv64`) and add `riscv64` with `riscv64/ubuntu:24.04` for the `uraimo/run-on-arch-action@v3` install check.\n  - Upgrade `pip` in the `linux-cross` Ubuntu 24.04 install step. Ubuntu 24.04 ships `pip` 24.0, which predates `manylinux_*_riscv64` wheel tag support; because `pip` is a pure-Python wheel and all `linux-cross` matrix entries run Ubuntu 24.04, upgrading it unconditionally keeps the step uniform across platforms.\n  - Add `riscv64gc-unknown-linux-musl` (`arch: riscv64`) to `musllinux-cross`.\n- **`crates/css-inline-python/README.md`**: Add `riscv64` to the list of pre-compiled Linux wheel architectures.\n- **`crates/css-inline-python/CHANGELOG.md`**: Add a bullet for Linux `riscv64` wheels under `## [Unreleased]` -> `### Added`.\n\n### Motivation\n\nPython and the packaging ecosystem now officially support `linux/riscv64` ([RISE announcement](https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/)). Without prebuilt wheels, installing `css-inline` on `riscv64` falls back to a source build that requires a Rust toolchain. `css-inline` is tracked on the [RISE riscv64 Python wheels dashboard](https://pypi.riseproject.dev/dashboard/) and is a direct dependency of downstream Python packages (`great-tables`, `mjml`, `postmarker`, `redmail`). This is a proactive contribution as part of the RISE Python wheel ecosystem effort rather than a response to a specific user issue.\n\n### CI cost and infrastructure\n\nBoth `riscv64` jobs reuse GitHub's standard `ubuntu-22.04` runners (`messense/maturin-action@v1` cross-compilation plus `uraimo/run-on-arch-action@v3` QEMU install check), matching `aarch64` and `armv7`. No third-party runner apps, self-hosted runners, or additional secrets are required.\n\nObserved durations on `ubuntu-22.04` in the fork CI run:\n- `linux-cross (riscv64)`: 4m 34s (compared to 5m 36s for `aarch64` and 4m 31s for `armv7`)\n- `musllinux-cross (riscv64)`: 2m 41s (compared to 2m 32s for `aarch64` and 2m 46s for `armv7`)\n\n### Verification\n\n- Passing `[Python] Release` run on the fork: https://github.com/riseproject-upstreaming/Stranger6667--css-inline/actions/runs/51134345804\n  - [`linux-cross (riscv64)`](https://github.com/riseproject-upstreaming/Stranger6667--css-inline/actions/runs/51134345804/job/157913136549)\n  - [`musllinux-cross (riscv64)`](https://github.com/riseproject-upstreaming/Stranger6667--css-inline/actions/runs/51134345804/job/157913136999)\n- Passing `build.yml` run on the fork (including `Pre-commit checks` with `yamllint` and `prettier`): https://github.com/riseproject-upstreaming/Stranger6667--css-inline/actions/runs/51134345817\n- Local verification: cross-built `css_inline-1.0.0-cp311-abi3-manylinux_2_31_riscv64.whl`, installed it in an `ubuntu-24.04-riscv` container, and ran `pytest tests-py` (278 passed).\n\nThe fork CI run relied on temporary fork-only workflow adjustments that are not included in this PR: adding a `pull_request` trigger to `python-release.yml` (with `release` still skipped), disabling `commitsar` (due to the temporary fork commits), Codecov upload (no `CODECOV_TOKEN` on the fork), `codspeed.yml` (fork not registered on CodSpeed), and `macos-15` / `macos-15-intel` jobs (GitHub-hosted macOS runners were unavailable on the fork).",
+    "candidate_tree": "42e068ff4c20633c57a9f63e4eba9ec3099c6d89",
+    "clean_tree": "e1f450b719bd319999ecc2efe8e70be9dddff126",
+    "commits": [
+      {
+        "message": "ci: Add Linux riscv64 Python wheels\n\nAdd Linux riscv64 glibc (manylinux_2_31) and musl (musllinux_1_2)\nPython wheel builds and QEMU install checks to\n.github/workflows/python-release.yml:\n\n- Parameterize manylinux in linux-cross so aarch64 and armv7 remain on\n  2_24 while riscv64 uses 2_31, using riscv64/ubuntu:24.04 for the\n  uraimo/run-on-arch-action@v3 install check.\n- Upgrade pip in the Ubuntu 24.04 linux-cross install step because the\n  distro pip 24.0 predates manylinux_*_riscv64 wheel tag support.\n- Add riscv64gc-unknown-linux-musl (arch: riscv64) to musllinux-cross.\n- Document riscv64 in crates/css-inline-python/README.md and\n  crates/css-inline-python/CHANGELOG.md.\n\nTested on the fork via .github/workflows/python-release.yml (cross-built\nand install-checked under QEMU on ubuntu-22.04) and locally in an\nubuntu-24.04-riscv container (278 pytest tests passing).",
+        "tree": "e1f450b719bd319999ecc2efe8e70be9dddff126"
+      }
+    ],
+    "head": "8373cda77839bcac6d4bd0dacad6546107a7d4a9",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "fc144c3b3655f51581eaf6882932087c9bd0295b463070cd9f94eb911217fca7",
+    "text_digest": "8b57a75714e1b24a893865a465bc66b201ac90d87c5d041349168bd345f5d95f",
+    "title": "ci: Add Linux riscv64 Python wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "fc144c3b3655f51581eaf6882932087c9bd0295b463070cd9f94eb911217fca7"
+  },
+  "evidence_id": "submission-rewrite-stranger6667--css-inline--142-r6-51159715822",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17590976274,
+      "run_id": "51159720141"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle `Build wheels on ubuntu-latest/pyodide` (`build_wheels_pyodide`) on the fork, given that keeping it on `pypa/cibuildwheel@v2.23.2` already fails with a pre-existing HTTP 404?\n\nAll Linux (including all 5 `riscv64`) and Windows wheel jobs pass in https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51115620426 . Keeping `build_wheels_pyodide` on `pypa/cibuildwheel@v2.23.2` as upstream has it matches what riscv64 needs, but reverting it without disabling the job on the fork will deterministically fail fork CI again:\n\n- In fork run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 (where `build_wheels_pyodide` was untouched on `v2.23.2`), it failed during `pyodide xbuildenv install 0.27.0` with `HTTPError: 404` fetching `pyodide-cross-build-environments.json` from https://github.com/pyodide/pyodide `main` (confirmed absent on `main`).\n- Upstream `main` run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 failed in `build_sdist` and skipped `build_wheels_pyodide`, so no retained upstream run shows that 404 under Rule 3.\n\nOptions:\n1. Revert `build_wheels_pyodide` to `pypa/cibuildwheel@v2.23.2` in the non-debug series AND add a fork-only `{debug}` commit setting `if: false` on `build_wheels_pyodide` so fork CI passes.\n2. Keep `build_wheels_pyodide` on `pypa/cibuildwheel@v3.4.1` and lower or remove `CIBW_BUILD_VERBOSITY: 3` in that job so `pyodide build` does not receive `-vv`.\n3. Revert `build_wheels_pyodide` to `pypa/cibuildwheel@v2.23.2` without disabling it on the fork and accept that fork CI will fail on `build_wheels_pyodide`.\n\nRecommendation: Option 1; it keeps `build_wheels_pyodide` on `v2.23.2` for upstream while letting fork CI go green with a fork-only `{debug}` disable.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Reverting build_wheels_pyodide to pypa/cibuildwheel@v2.23.2 as requested reproduces the pre-existing HTTP 404 failure on pyodide/pyodide main pyodide-cross-build-environments.json (proven in fork run 51069460862), and no retained upstream run executed build_wheels_pyodide to authorize a Rule 3 {debug} disable without human approval."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle `Build wheels on ubuntu-latest/pyodide` (`build_wheels_pyodide`) on the fork, given that keeping it on `pypa/cibuildwheel@v2.23.2` already fails with a pre-existing HTTP 404?\n\nAll Linux (including all 5 `riscv64`) and Windows wheel jobs pass in https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51115620426 . Keeping `build_wheels_pyodide` on `pypa/cibuildwheel@v2.23.2` as upstream has it matches what riscv64 needs, but reverting it without disabling the job on the fork will deterministically fail fork CI again:\n\n- In fork run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 (where `build_wheels_pyodide` was untouched on `v2.23.2`), it failed during `pyodide xbuildenv install 0.27.0` with `HTTPError: 404` fetching `pyodide-cross-build-environments.json` from https://github.com/pyodide/pyodide `main` (confirmed absent on `main`).\n- Upstream `main` run https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 failed in `build_sdist` and skipped `build_wheels_pyodide`, so no retained upstream run shows that 404 under Rule 3.\n\nOptions:\n1. Revert `build_wheels_pyodide` to `pypa/cibuildwheel@v2.23.2` in the non-debug series AND add a fork-only `{debug}` commit setting `if: false` on `build_wheels_pyodide` so fork CI passes.\n2. Keep `build_wheels_pyodide` on `pypa/cibuildwheel@v3.4.1` and lower or remove `CIBW_BUILD_VERBOSITY: 3` in that job so `pyodide build` does not receive `-vv`.\n3. Revert `build_wheels_pyodide` to `pypa/cibuildwheel@v2.23.2` without disabling it on the fork and accept that fork CI will fail on `build_wheels_pyodide`.\n\nRecommendation: Option 1; it keeps `build_wheels_pyodide` on `v2.23.2` for upstream while letting fork CI go green with a fork-only `{debug}` disable.",
+        "expected_head": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+        "failure_cluster": "pyodide_cibuildwheel_v2_404_vs_v3_verbosity",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch applied or committed because reverting build_wheels_pyodide to pypa/cibuildwheel@v2.23.2 alone reproduces the known HTTP 404 failure from run 51069460862, while disabling it in a {debug} commit lacks a retained upstream run under Rule 3 and requires human approval."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51115620426 (head b96fb7b70cf7863021317c4b658975b2c0d4bcb0) and confirmed all build_sdist, build_wheels_windows, and build_wheels_linux jobs (including all 5 riscv64 jobs) passed, with only 'Build wheels on ubuntu-latest/pyodide' failing due to -vv passed to pyodide build under pypa/cibuildwheel@v3.4.1.",
+          "Inspected earlier fork CI run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 (head 3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1) where build_wheels_pyodide was untouched on pypa/cibuildwheel@v2.23.2 and confirmed it failed during 'pyodide xbuildenv install 0.27.0' with HTTP 404 on pyodide-cross-build-environments.json.",
+          "Verified via GitHub API that pyodide-cross-build-environments.json does not exist on pyodide/pyodide main.",
+          "Checked upstream rapidfuzz/CyDifflib workflow runs (https://github.com/rapidfuzz/CyDifflib/actions/runs/49905968799 and https://github.com/rapidfuzz/CyDifflib/actions/runs/35429120276) and confirmed no retained upstream run executed build_wheels_pyodide.",
+          "Verified pinned linux/riscv64 reproduction container runs riscv64 with Python 3.12.3 (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-rapidfuzz--cydifflib--146-r6-51159720141",
+    "report": {
+      "approaches": [
+        {
+          "description": "Revert only build_wheels_pyodide to v2.23.2 in Commit 2 without disabling the job on the fork.",
+          "evidence": "Fork run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 already ran build_wheels_pyodide untouched on v2.23.2 and failed at 'pyodide xbuildenv install 0.27.0' with HTTP 404 on pyodide-cross-build-environments.json (confirmed absent on pyodide/pyodide main).",
+          "lesson": "Reverting to v2.23.2 without disabling build_wheels_pyodide on the fork repeats a known failed approach and will deterministically fail fork CI.",
+          "outcome": "abandoned",
+          "title": "Revert build_wheels_pyodide to pypa/cibuildwheel@v2.23.2 alone"
+        },
+        {
+          "description": "Deliver outcome=needs_clarification with operation=none asking whether to (1) revert build_wheels_pyodide to v2.23.2 in the non-debug series plus disable it in a fork-only {debug} commit, (2) keep v3.4.1 and lower/remove CIBW_BUILD_VERBOSITY: 3, or (3) revert to v2.23.2 without a {debug} disable.",
+          "evidence": "All build_sdist, build_wheels_windows, and build_wheels_linux jobs (including all 5 riscv64 jobs) passed in run 51115620426; upstream run 49905968799 skipped build_wheels_pyodide, so Rule 3 requires human approval to disable it on the fork.",
+          "lesson": "When a pre-existing upstream failure has no retained upstream run executing that job, ask the owner via needs_clarification instead of repeating a failed push or unilaterally disabling the job.",
+          "outcome": "adopted",
+          "title": "Ask human how to handle build_wheels_pyodide on fork"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI runs 51115620426 and 51069460862, upstream rapidfuzz/CyDifflib runs 49905968799 and 35429120276, and pyodide/pyodide main.",
+          "why": "Verify whether reverting build_wheels_pyodide from pypa/cibuildwheel@v3.4.1 to v2.23.2 per owner steering would pass fork CI or fail again with a pre-existing upstream error."
+        },
+        {
+          "what": "Verified the pinned linux/riscv64 reproduction container environment.",
+          "why": "Confirm riscv64 container availability before delivering the needs_clarification result."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "Run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51115620426 (v3.4.1 -vv error) and run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 (v2.23.2 HTTP 404).",
+          "what": "build_wheels_pyodide fails under both pypa/cibuildwheel@v3.4.1 (unrecognized -vv from CIBW_BUILD_VERBOSITY: 3) and v2.23.2 (HTTP 404 on pyodide-cross-build-environments.json)."
+        }
+      ],
+      "history_digest": "c5daf0e1320a1047ffe947de4997b43c8162dfc205d39a72ce2829a55e0fb26b",
+      "open_items": [
+        "Await owner decision on whether to revert build_wheels_pyodide to pypa/cibuildwheel@v2.23.2 with a fork-only {debug} if: false disable, keep v3.4.1 and adjust CIBW_BUILD_VERBOSITY, or revert to v2.23.2 without disabling on the fork."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Escalated with needs_clarification before modifying build_wheels_pyodide: keeping it on pypa/cibuildwheel@v2.23.2 as instructed reproduces the proven HTTP 404 failure on pyodide-cross-build-environments.json from fork run 51069460862, while no retained upstream run executed build_wheels_pyodide to authorize a Rule 3 {debug} disable without owner approval.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51115620426 job status audit",
+          "evidence": "All build_sdist, Windows, and Linux jobs (including all 5 riscv64 jobs) succeeded; only Build wheels on ubuntu-latest/pyodide failed with 'Unrecognized options in config-settings: -vv'.",
+          "result": "failed"
+        },
+        {
+          "check": "Fork CI run 51069460862 pyodide log and pyodide/pyodide main check",
+          "evidence": "Untouched v2.23.2 failed with HTTP 404 on pyodide-cross-build-environments.json; GitHub API confirmed file is absent on pyodide/pyodide main.",
+          "result": "failed"
+        },
+        {
+          "check": "Upstream rapidfuzz/CyDifflib workflow runs 49905968799 and 35429120276",
+          "evidence": "Confirmed run 49905968799 skipped build_wheels_pyodide after build_sdist failed and run 35429120276 has 0 retained jobs.",
+          "result": "passed"
+        },
+        {
+          "check": "Pinned linux/riscv64 reproduction container check",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, log sha256 39e4ca1264b0f126994dcea4e3ec32e1c3b5e38a5f5ba43e36898167438e9fb3.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:55:45.456914+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51159720141"
+    }
+  },
+  "digests": {
+    "report": "91894985b508e748708ca4632041e14769208eb521b058f92b400409b85d57f5"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r6-51159720141",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Escalated with needs_clarification before modifying build_wheels_pyodide: keeping it on pypa/cibuildwheel@v2.23.2 as instructed reproduces the proven HTTP 404 failure on pyodide-cross-build-environments.json from fork run 51069460862, while no retained upstream run executed build_wheels_pyodide to authorize a Rule 3 {debug} disable without owner approval."
+}

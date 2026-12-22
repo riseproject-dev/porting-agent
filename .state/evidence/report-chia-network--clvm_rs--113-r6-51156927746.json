@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "chia-network--clvm_rs/113",
+  "data": {
+    "artifact": {
+      "artifact_id": 17588614967,
+      "run_id": "51156927746"
+    },
+    "changed_files": [
+      ".github/workflows/benchmark.yml",
+      ".github/workflows/build-m1-wheel.yml",
+      ".github/workflows/build-test.yml",
+      ".github/workflows/dependency-review.yml"
+    ],
+    "head_after": "0eb4f4ab8b4b6594b1010726915af4557b92162e",
+    "head_before": "681c37992413cf49399a578e81edfb971122cc86",
+    "patch": {
+      "base": "681c37992413cf49399a578e81edfb971122cc86",
+      "head": "0eb4f4ab8b4b6594b1010726915af4557b92162e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--clvm_rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Attempted to run cargo test --lib alongside workflow YAML checks inside the pinned riscv64 Docker image.",
+          "evidence": "Timed out after 600s compiling Rust dev-dependencies (criterion, plotters, etc.) under QEMU emulation; no Rust or Python source files were modified.",
+          "lesson": "For workflow-only {debug} commits where native riscv64 CI already passed on the base commit, validate workflow YAML and invariants directly in the riscv64 image rather than recompiling all Rust dev-dependencies under QEMU.",
+          "outcome": "abandoned",
+          "title": "Run full cargo test --lib inside QEMU riscv64 reproduction image"
+        },
+        {
+          "description": "Added `if: false` to build_wheels in build-m1-wheel.yml and removed macos-15-intel from build-test.yml and benchmark.yml in commit 1; added `if: false` to dependency-review in dependency-review.yml in commit 2.",
+          "evidence": "Prettier 3.9.10 passed (exit 0, log sha256 17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20), riscv64 Docker YAML/invariant verification passed (exit 0, log sha256 49dcfc831fbc504911a9adfc73c9b7a9f04d31566af1429e09409a93abc4633f), and 3/3 independent reviewers returned Verdict: OK.",
+          "lesson": "Keep one concern per {debug} commit and verify Prettier formatting whenever a repository enforces prettier.yml on PRs.",
+          "outcome": "adopted",
+          "title": "Append two single-concern {debug} commits for macOS runners and dependency-review"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json (including owner luhenry Option 1 answer in seq 17 and 18), plan.json, and all fork workflow runs on 681c37992413cf49399a578e81edfb971122cc86.",
+          "why": "Confirm every failing and cancelled PR workflow on the fork and ensure all changes follow Rule 3 and owner steering."
+        },
+        {
+          "what": "Appended two single-concern {debug} commits: 7db9abc6b05b256e4f0f6583a00bf79378da25f9 (macOS runners) and 5b099060f5e352133223af89552b18d7d1191761 (dependency-review).",
+          "why": "Resolve all fork-only CI failures without modifying the already-passing build-riscv64-wheels.yml commit."
+        },
+        {
+          "what": "Validated Prettier formatting, workflow YAML/invariants in the riscv64 reproduction image, and ran 1 round of 3-reviewer independent review.",
+          "why": "Verify CI readiness (including prettier.yml) and catch any regressions or scope issues before delivery."
+        }
+      ],
+      "contribution_id": "chia-network--clvm_rs/113",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "66a9c2750de283efac961d5e1c37f683ebf7159700f2f5ab8fb57ab4d6ac30d1",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9d58cd9e592ca7e1861c8939efd7a6d913210fd22bd67aece90348fc68e7a332"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions: OK, tests/CI: OK, simplicity/security/scope/owner-steering: OK). Zero P0, P1, or P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits on top of 681c37992413cf49399a578e81edfb971122cc86 per Rule 3 and the owner's Option 1 decision on riseproject-dev/porting-agent#113: one disabling GitHub-hosted macOS runners (no_runner) across build-m1-wheel.yml, build-test.yml, and benchmark.yml, and one disabling dependency-review.yml (HTTP 403 Forbidden on fork without Dependency Graph).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Prettier 3.9.10 formatting check (`npx --yes prettier@3.9.10 --check`) on modified workflows",
+          "evidence": "Exit 0; 'All matched files use Prettier code style!'; log sha256 17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and debug-commit invariant verification in pinned riscv64 Docker image",
+          "evidence": "Exit 0 on uname -m == riscv64; verified all .github/workflows/*.y*ml parse cleanly and all macOS/dependency-review debug rules hold; log sha256 49dcfc831fbc504911a9adfc73c9b7a9f04d31566af1429e09409a93abc4633f.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on 5b099060f5e352133223af89552b18d7d1191761",
+          "evidence": "Will execute after the controller pushes series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--clvm_rs/113@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51156927746"
+    }
+  },
+  "digests": {
+    "report": "f10e5dfdd35d001705338b0a6400188bd5804da9fef17dfc8d84ab3590bfe90e"
+  },
+  "evidence_id": "report-chia-network--clvm_rs--113-r6-51156927746",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits on top of 681c37992413cf49399a578e81edfb971122cc86 per Rule 3 and the owner's Option 1 decision on riseproject-dev/porting-agent#113: one disabling GitHub-hosted macOS runners (no_runner) across build-m1-wheel.yml, build-test.yml, and benchmark.yml, and one disabling dependency-review.yml (HTTP 403 Forbidden on fork without Dependency Graph)."
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T20:34:28.581240+00:00",
+  "cause": {
+    "id": "package-comment-7966837793",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "a19b18fda0a85737aadbce633a97d823f3e0947c",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/123#issuecomment-7966837793",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51162903461
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

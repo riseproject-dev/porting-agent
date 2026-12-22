@@ -15,7 +15,7 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 1,
+      "count": 0,
       "head_sha": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8"
     },
     "spent_estimate_usd_cents": 0
@@ -32,10 +32,16 @@
       }
     ]
   },
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "9f6c28f34e81d3d4daf8866fef56799c392b053e",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-test-release.yml, .github/workflows/regression-tests.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T20:34:28.581240+00:00",
+  "clean_head_sha": "9f6c28f34e81d3d4daf8866fef56799c392b053e",
   "contribution_id": "cocotb--cocotb/127",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -130,7 +136,7 @@
     "number": 127,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/127"
   },
-  "updated_at": "2026-12-22T20:21:26.261429+00:00",
+  "updated_at": "2026-12-22T20:34:28.581240+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7a25a1ace5826f730648d42be6310a7acee65e49",

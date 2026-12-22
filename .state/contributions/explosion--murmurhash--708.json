@@ -1,31 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T13:25:57.911738+00:00",
-    "dedupe_key": "explosion--murmurhash/708@g0.r1:development_patch",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T19:42:52.547319+00:00",
-    "reason_ids": [
-      "plan-explosion--murmurhash--708-r0"
-    ],
-    "requested_at": "2026-12-22T19:25:57.911738+00:00",
-    "revision": 1,
-    "task": "development_patch",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/explosion/murmurhash\n\n### Packages\n\nmurmurhash\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 100 (murmurhash 1.0.16). The RISE index has riscv64 wheels for 1.0.16.\n\n- The release workflow is shared: `.github/workflows/cibuildwheel.yml` calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e` (`# main`), whose default OS matrix is `ubuntu-latest`, `ubuntu-24.04-arm`, Windows and macOS, with `archs = [\"native\"]`. aarch64 is native, so riscv64 would be a native `ubuntu-24.04-riscv` runner; `@honnibal` added an `os-matrix` input to gha-cibuildwheel `main` in 2ade48ac (2026-10-26) for exactly this kind of change.\n- Precedent in the same org: `explosion/cymem#54` (open, opened 2026-12-21) bumps the pin to 2ade48ac, adds `ubuntu-24.04-riscv` through `os-matrix`, and adds a riscv64 override running `pytest`. Check its outcome first; murmurhash's `test-command` is empty today, so a riscv64 test override is new ground here too.\n- `pyproject.toml` pins every manylinux image to `manylinux2014`, which has no riscv64 build; riscv64 needs `manylinux-riscv64-image = \"manylinux_2_39\"` (musllinux `musllinux_1_2`). Build requirements are only `setuptools` and `cython`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-murmurhash.yml (a 1.0.15 patch dropping the removed `cpython-freethreading` enable group, none for 1.0.16). No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "91a027d35a4cfc3069a5c03f167c4bd5ff2e4a9819a4d45bdd818377b9942ad3",
-      "id": 7193013939,
-      "number": 708,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/708"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 0,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "4179037534f397a5f1d0ae3dcd87059a617958cb"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -55,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",
+    "head_sha": "4179037534f397a5f1d0ae3dcd87059a617958cb",
     "name": "riseproject-upstreaming/explosion--murmurhash",
     "pr_number": 1,
     "repository_id": 1507558028
@@ -84,7 +64,8 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
-    17584583231
+    17584583231,
+    17588678777
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -92,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -110,7 +91,7 @@
     "number": 708,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/708"
   },
-  "updated_at": "2026-12-22T20:21:26.261429+00:00",
+  "updated_at": "2026-12-22T20:34:28.581240+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",

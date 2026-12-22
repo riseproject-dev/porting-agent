@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589137768,
+      "run_id": "51154619624"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml",
+      "scripts/make-wheels.sh"
+    ],
+    "head_after": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+    "head_before": "51789f90daa2042723c1a0701d83b2120269f901",
+    "patch": {
+      "base": "51789f90daa2042723c1a0701d83b2120269f901",
+      "head": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mosquito--caio"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Upgraded astral-sh/setup-uv from v5 to v7 in .github/workflows/wheels.yml (commit 1), added riscv64 manylinux_2_39 selection and multi-tag wheel globbing to scripts/make-wheels.sh (commit 2), and added riscv64 to wheels-linux with image exclusions so x86_64/aarch64 keep manylinux_2_34 and riscv64 uses manylinux_2_39 plus musllinux_1_2 (commit 3).",
+          "evidence": "Local riscv64 container build and test exited 0 (log sha256 0741cd96a1f35958071f66d7fc755aa383c80c4df9f3d29dd8572dc8694e5070, 122 passed, 291 skipped); bash -n and yaml.safe_load passed; 3-reviewer review loop returned 2 OK and 1 OK with notes (0 P0, 0 P1).",
+          "lesson": "Using CARGO_PROFILE_DEV_DEBUG=0 and CARGO_TARGET_DIR=/tmp/caio-target allows full riscv64 maturin build and pytest validation under QEMU in ~5 minutes without dirtying the checkout.",
+          "outcome": "adopted",
+          "title": "Extend wheels-linux with ubuntu-24.04-riscv and manylinux_2_39/musllinux_1_2"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified caio 1.0.0 Rust/maturin wheel build, isolated import, and pytest suite in the linux/riscv64 reproduction container.",
+          "why": "Confirm the Rust/PyO3 extension and Python dependencies build and pass on linux/riscv64 before committing CI changes."
+        },
+        {
+          "what": "Created a 3-commit series upgrading astral-sh/setup-uv to v7, selecting manylinux_2_39 on riscv64 with multi-tag globbing in scripts/make-wheels.sh, and adding riscv64 on ubuntu-24.04-riscv to .github/workflows/wheels.yml.",
+          "why": "Follow the verified plan, aarch64 native-runner precedent, and commit-splitting conventions."
+        }
+      ],
+      "contribution_id": "mosquito--caio/675",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "32cb0a67591aa752d3ac7627a36bc177aa0e426089466d8cfb711c2000662c5d",
+      "open_items": [
+        "Verify all 16 riscv64 wheel cells (quay.io/pypa/manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp310-cp310..cp315-cp315t) and astral-sh/setup-uv@v7 on desktop runners in fork PR CI."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Local validation ran on Ubuntu 24.04 riscv64 with Python 3.12.3; quay.io/pypa/manylinux_2_39_riscv64 and musllinux_1_2_riscv64 across cp310-cp310..cp315-cp315t, rustup on Alpine musl, multi-tag wheel globs, and setup-uv@v7 on macOS/Windows have not run yet.",
+            "resolution": "Deferred to fork PR CI on ubuntu-24.04-riscv, macos-latest, and windows-latest; no code change needed before pushing.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-CI PyPA container, ABI, and desktop setup-uv validation gap"
+          }
+        ],
+        "round_digests": [
+          "89cf50c48876030f4d1d2e2b699a3e06e6dc581c3d5987581aa56e347bede18f"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions: OK; tests/CI coverage: OK with notes, 1 P2; simplicity/scope/security/conventions: OK) on series digest 89cf50c48876030f4d1d2e2b699a3e06e6dc581c3d5987581aa56e347bede18f. Zero P0 or P1 findings; stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added linux/riscv64 wheel builds (manylinux_2_39 and musllinux_1_2 across cp310-cp310 through cp315-cp315t) to .github/workflows/wheels.yml on ubuntu-24.04-riscv and updated scripts/make-wheels.sh, in a 3-commit series validated in the riscv64 container and reviewed by 3 independent reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 maturin wheel build, isolated import, and pytest in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, log sha256 0741cd96a1f35958071f66d7fc755aa383c80c4df9f3d29dd8572dc8694e5070; built caio-0.10.2-cp312-cp312-manylinux_2_34_riscv64.whl; imported caio._native and caio.thread_aio; 122 passed, 291 skipped.",
+          "result": "passed"
+        },
+        {
+          "check": "Syntax checks on scripts/make-wheels.sh (bash -n) and .github/workflows/wheels.yml (yaml.safe_load)",
+          "evidence": "Both commands exited 0 with no warnings or errors.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI execution of .github/workflows/ci.yml -> .github/workflows/wheels.yml",
+          "evidence": "Runs after trusted code pushes series.bundle to riseproject-upstreaming/mosquito--caio riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--caio/675@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154619624"
+    }
+  },
+  "digests": {
+    "report": "30ee330cded81cd29783b44c9421e37f663696998d6d298594f2f078a7b6e205"
+  },
+  "evidence_id": "report-mosquito--caio--675-r1-51154619624",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added linux/riscv64 wheel builds (manylinux_2_39 and musllinux_1_2 across cp310-cp310 through cp315-cp315t) to .github/workflows/wheels.yml on ubuntu-24.04-riscv and updated scripts/make-wheels.sh, in a 3-commit series validated in the riscv64 container and reviewed by 3 independent reviewers."
+}

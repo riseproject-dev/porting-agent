@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T20:34:28.581240+00:00",
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589374365,
+      "run_id": "51151906108"
+    },
+    "changed_files": [
+      ".github/workflows/artifacts_build.yml"
+    ],
+    "head_after": "11d55307772f8166a20ded54781d6e858d4b5882",
+    "head_before": "09c28f50aac8e4b879c05af931e79ca31c07839d",
+    "patch": {
+      "base": "09c28f50aac8e4b879c05af931e79ca31c07839d",
+      "head": "11d55307772f8166a20ded54781d6e858d4b5882",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mkleehammer--pyodbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64 to CIBW_ARCHS_LINUX and cp*-manylinux_riscv64 / cp*-musllinux_riscv64 to CIBW_BUILD in both Linux jobs of .github/workflows/artifacts_build.yml (commit 669cf71b), leaving riscv64 image env vars unset to use cibuildwheel@v4.3.1 defaults (manylinux_2_39_riscv64 and musllinux_1_2_riscv64), followed by a {debug} commit (a0aa12ad) adding pull_request to on: for fork CI validation.",
+          "evidence": "YAML syntax validated on riscv64 (exit 0, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e); pyodbc-5.5.0-cp312-cp312-linux_riscv64.whl built and imported on riscv64 (exit 0, log sha256 e3adb525a9a6a19ada38dc65bc40631dc23a9f517d8e2cdc54264b3c81f6bd41); 3 parallel reviewers returned OK.",
+          "lesson": "Keeping the upstream commit minimal and workflow_dispatch-only while isolating the pull_request trigger in a {debug} commit satisfies both maintainer expectations and fork PR CI.",
+          "outcome": "adopted",
+          "title": "Shared-host QEMU riscv64 extension in artifacts_build.yml plus {debug} PR trigger"
+        },
+        {
+          "description": "Attempted apt-get update && apt-get install -y unixodbc-dev libsqliteodbc inside the reproduction container to obtain ODBC headers.",
+          "evidence": "apt-get update exited 100 because http://ports.ubuntu.com/ubuntu-ports returned HTTP 403 Forbidden from the sandbox egress proxy.",
+          "lesson": "The reproduction image already ships libodbc.so.2 (unixODBC 2.3.12); fetching the matching unixODBC 2.3.12 headers from github.com/lurcher/unixODBC allows full riscv64 wheel compilation and linkage verification against the system library.",
+          "outcome": "failed",
+          "title": "Install unixodbc-dev via apt-get inside the ubuntu-24.04-riscv reproduction image"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 to build_ubuntu_manylinux_wheels and build_ubuntu_musllinux_wheels in .github/workflows/artifacts_build.yml",
+          "why": "Follow verified plan plan-mkleehammer--pyodbc--392-r0 and the existing QEMU-backed aarch64 topology on ubuntu-22.04 with pypa/cibuildwheel@v4.3.1 and docker/setup-qemu-action@v4.4.0."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request trigger on .github/workflows/artifacts_build.yml",
+          "why": "Upstream artifacts_build.yml is workflow_dispatch-only, so a fork-only pull_request trigger is required for development PR CI to build and validate the riscv64 wheels."
+        },
+        {
+          "what": "Build and import pyodbc 5.5.0 wheel inside the linux/riscv64 reproduction container",
+          "why": "Verify C++ compilation, wheel packaging, Python import, and dynamic linking against system libodbc.so.2 on riscv64."
+        }
+      ],
+      "contribution_id": "mkleehammer--pyodbc/392",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Exited 100: http://ports.ubuntu.com/ubuntu-ports returned HTTP 403 Forbidden through sandbox proxy; resolved by using unixODBC 2.3.12 headers from GitHub with the preinstalled /usr/lib/riscv64-linux-gnu/libodbc.so.2.",
+          "what": "apt-get install unixodbc-dev in reproduction container"
+        }
+      ],
+      "history_digest": "b68fa0f14d0a9e8c702b8fa2bd816e0cfe49ad02084577f029afabd6c059d274",
+      "open_items": [
+        "Verify in fork PR CI that build_ubuntu_manylinux_wheels and build_ubuntu_musllinux_wheels build all 7 riscv64 wheels (cp311-cp315, cp314t, cp315t) and that macOS jobs do not hit no_runner on the fork."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b9b4c5abc353c85e01d626bccfab34d1db849eea97be4ed9af93fec86820219f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel (correctness/regressions, CI/security, and simplicity/scope/conventions) against series.mbox (sha256 b9b4c5abc353c85e01d626bccfab34d1db849eea97be4ed9af93fec86820219f). All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux and musllinux wheel builds to .github/workflows/artifacts_build.yml following the shared-host QEMU aarch64 precedent, added a {debug} pull_request trigger for fork CI validation, verified building and importing pyodbc 5.5.0 on linux/riscv64, and passed a 1-round independent review loop with zero findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check of .github/workflows/artifacts_build.yml on linux/riscv64",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 29012bdcd818c8e1e1714dd32f20fe8730e75bf92faac17a05cd91ec6469426e",
+          "result": "passed"
+        },
+        {
+          "check": "Build, install, import, and ldd verification of pyodbc 5.5.0 wheel on linux/riscv64",
+          "evidence": "exit 0, built pyodbc-5.5.0-cp312-cp312-linux_riscv64.whl, imported pyodbc 5.5.0 linked to /lib/riscv64-linux-gnu/libodbc.so.2, log sha256 e3adb525a9a6a19ada38dc65bc40631dc23a9f517d8e2cdc54264b3c81f6bd41",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 matrix build",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork GitHub Actions via {debug} pull_request trigger.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mkleehammer--pyodbc/392@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151906108"
+    }
+  },
+  "digests": {
+    "report": "204d56cc352a0d73c886c3a1e7fc2358258c28bc9b8650317c9af307c0288dbd"
+  },
+  "evidence_id": "report-mkleehammer--pyodbc--392-r1-51151906108",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux and musllinux wheel builds to .github/workflows/artifacts_build.yml following the shared-host QEMU aarch64 precedent, added a {debug} pull_request trigger for fork CI validation, verified building and importing pyodbc 5.5.0 on linux/riscv64, and passed a 1-round independent review loop with zero findings."
+}
