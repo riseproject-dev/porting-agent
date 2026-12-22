@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T12:46:58.938826+00:00",
+  "cause": {
+    "id": "comment-7951471417",
+    "type": "command"
+  },
+  "contribution_id": "apache--arrow-adbc/628",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "to_state": "development.waiting_ci",
+    "verb": "resume_ci"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 5
+  },
+  "kind": "resume_ci",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51060562796
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "waiting_ci",
+    "revision": 6
+  }
+}

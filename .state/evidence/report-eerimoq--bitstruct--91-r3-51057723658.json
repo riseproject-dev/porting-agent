@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T12:46:58.938826+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17547886792,
+      "run_id": "51057723658"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+    "head_before": "247c83fb28f5b0c76a88a59aab4d85ca6fed5a31",
+    "patch": {
+      "base": "247c83fb28f5b0c76a88a59aab4d85ca6fed5a31",
+      "head": "ff277d43ec51281c8cdcebe71fa6d67d88b4db79",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/eerimoq--bitstruct"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (59dba7c6) removes macos-15-intel and macos-15 from jobs.build_wheels.strategy.matrix.include in .github/workflows/release.yml. Commit 2 (42e06714) removes '3.9' from jobs.test.strategy.matrix.python-version in .github/workflows/pythonpackage.yml, leaving all 11 passing Python/PyPy entries and all 5 non-macOS wheel jobs (including ubuntu-24.04-riscv) untouched.",
+          "evidence": "yaml.safe_load passed on both workflows; linux/riscv64 container build and 51/51 pytest passed (exit 0, log sha256 0dcb7ea7); 3/3 independent reviewers returned OK with zero findings on series digest 0c33c6b7.",
+          "lesson": "Keeping fork-only runner and pre-existing base-CI workarounds in separate {debug} commits keeps the upstream series minimal and riscv64-focused.",
+          "outcome": "adopted",
+          "title": "Two separate fork-only {debug} commits for macos-* and Python 3.9"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a {debug} commit removing macos-15-intel and macos-15 from .github/workflows/release.yml and a {debug} commit removing '3.9' from .github/workflows/pythonpackage.yml",
+          "why": "Resolve the no_runner cancellation of Build wheels on macos-15 (Rule 3) and the ubuntu-26.04 Python 3.9 failure in test (3.9) (authorized by owner luhenry on riseproject-dev/porting-agent#91) so fork CI can pass without altering the upstream riscv64 commits"
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "50f52e84816cd6cac72e1d062b8eb862d6b812ae3e0196dd20dd2983a1f26b44",
+      "open_items": [
+        "Await fork PR CI run on head 42e067147b7de9c468266e03aec9e99d964d142c to confirm all remaining release.yml and pythonpackage.yml jobs pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0c33c6b73410f9124e50026781cf3b42f4c1150ea6924042949299a168f9de65"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewer subagents in parallel (correctness/regressions, tests/CI/security, and simplicity/scope/owner alignment) against series digest 0c33c6b73410f9124e50026781cf3b42f4c1150ea6924042949299a168f9de65; all three returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits on top of 247c83fb28f5b0c76a88a59aab4d85ca6fed5a31 to resolve the remaining fork CI failures per Rule 3 and the owner's Option 1 approval on riseproject-dev/porting-agent#91: disabled macos-* matrix entries in .github/workflows/release.yml and removed Python '3.9' from .github/workflows/pythonpackage.yml. Verified local linux/riscv64 build and 51/51 pytest tests and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 wheel build and pytest suite in reproduction container",
+          "evidence": "exit_status=0, uname -m=riscv64, built bitstruct/c.cpython-312-riscv64-linux-gnu.so, 51/51 tests passed in 0.86s, log_sha256=0dcb7ea71da94a9a1762fbc38dcfee1a57d6d7d62af5dc5c93b8fe4e99b49886",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix structure of .github/workflows/release.yml and .github/workflows/pythonpackage.yml",
+          "evidence": "python3 yaml.safe_load succeeded; release.yml has 5 non-macOS rows including ubuntu-24.04-riscv; pythonpackage.yml has 11 entries (3.10-3.15t, pypy-3.9-pypy-3.11)",
+          "result": "passed"
+        },
+        {
+          "check": "Bundle verification and mbox digest consistency",
+          "evidence": "git bundle verify passed; patches.mbox sha256=0c33c6b73410f9124e50026781cf3b42f4c1150ea6924042949299a168f9de65 matches review_loop.round_digests[0]",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on new head 42e067147b7de9c468266e03aec9e99d964d142c",
+          "evidence": "Executes on GitHub Actions after the trusted push job publishes series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:15:23.743155+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51057723658"
+    }
+  },
+  "digests": {
+    "report": "992417f335defec46aaea911649eb83c7b45b855286b30df3a39d337327dab4b"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r3-51057723658",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits on top of 247c83fb28f5b0c76a88a59aab4d85ca6fed5a31 to resolve the remaining fork CI failures per Rule 3 and the owner's Option 1 approval on riseproject-dev/porting-agent#91: disabled macos-* matrix entries in .github/workflows/release.yml and removed Python '3.9' from .github/workflows/pythonpackage.yml. Verified local linux/riscv64 build and 51/51 pytest tests and passed a 1-round 3-reviewer review loop cleanly."
+}

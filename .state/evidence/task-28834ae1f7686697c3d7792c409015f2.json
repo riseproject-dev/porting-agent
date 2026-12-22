@@ -1,0 +1,186 @@
+{
+  "collected_at": "2026-12-22T12:46:58.938826+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml",
+      "CMakeLists.txt",
+      "cmake/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "b9107f1bad55e271e44f1fd033aad6a146bf67b8",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": true,
+        "title_capitalization": "lower",
+        "title_max_length": 72,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "feat:",
+          "fix:",
+          "chore:",
+          "build:",
+          "docs:",
+          "refactor:",
+          "perf:",
+          "test:",
+          "style:",
+          "revert:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-28834ae1f7686697c3d7792c409015f2",
+        "path": ".state/evidence/history-28834ae1f7686697c3d7792c409015f2.json",
+        "sha256": "5cf0b9b928ad5cbd09e2f7ccafbb39498bb0e7d7c12a768eab9e9da207b982ce"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [],
+            "comments": [],
+            "conversation_comment_ids": [
+              7951427261
+            ],
+            "conversation_comments": [
+              {
+                "author_association": "NONE",
+                "body": "Add a fork-only `{debug}` commit that sets `contents: read` in the `permissions` of the `build-wheels` job of `.github/workflows/ci.yml` and of the `publish-packages` job of `.github/workflows/wheels.yml`. The fork check disables `ci.yml` because `build-wheels` writes `contents` on pushes of this branch, so no CI ran on this PR. `publish-packages` only runs on tags, and a called job may not ask for more than its caller grants, so both must be lowered for the run to start. The series itself keeps `contents: write`.",
+                "commit_id": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+                "created_at": "2026-12-22T12:46:58Z",
+                "id": 7951427261,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/docling-project--docling-nlp/pull/1#issuecomment-7951427261"
+              }
+            ],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506166312-1-7951427261",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Add a fork-only `{debug}` commit that sets `contents: read` in the `permissions` of the `build-wheels` job of `.github/workflows/ci.yml` and of the `publish-packages` job of `.github/workflows/wheels.yml`. The fork check disables `ci.yml` because `build-wheels` writes `contents` on pushes of this branch, so no CI ran on this PR. `publish-packages` only runs on tags, and a called job may not ask for more than its caller grants, so both must be lowered for the run to start. The series itself keeps `contents: write`."
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Project graph indexes legacy `deepsearch-glm` 1.0.0 with 10 direct dependencies (all optional extras or Windows-only in 1.0.0) and 0 reverse dependencies; renamed `docling-nlp` is not yet indexed.\n\nComparison with the current `fork/pyproject.toml` (`docling-nlp` 1.5.0):\n- **Build-system dependencies** (not modeled as runtime edges in the graph): `setuptools>=77.0.3` and `pybind11>=2.13.1`, plus `build` group `cibuildwheel`, `delocate`, `wheel`. All are pure-Python (`py3-none-any`) on public PyPI.\n- **Runtime dependencies** (changed since `deepsearch-glm` 1.0.0): `docling-nlp` dropped `deepsearch-toolkit` and `python-dotenv`, promoted `docling-core`, `huggingface-hub`, `pandas`, `pyyaml`, `requests`, `rich`, `tabulate`, `tqdm`, and `typer` to core runtime dependencies (plus `pywin32` on Windows), and kept `matplotlib`, `networkx`, `netwulf`, `docling` as optional extras.\n- **Native C++ dependencies** (fetched at build time by CMake `ExternalProject_Add` / `FetchContent`, absent from PyPI graph): `fmt`, `nlohmann/json`, `loguru`, `cxxopts`, `pcre2`, `fastText`, `utfcpp`, `sentencepiece`, `pugixml`, and `miniz`.\n- **riscv64 availability**: All wheel build-time Python deps are pure-Python on PyPI. Among runtime deps, `pandas`, `numpy`, and `pyyaml` lack public PyPI `riscv64` wheels (only sdists), while `pypi.riseproject.dev` hosts `riscv64` wheels for all three; `wheels.yml` does not install runtime deps during wheel builds."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml",
+                "CMakeLists.txt",
+                "cmake/*"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/wheels.yml` needs the `ubuntu-24.04-riscv` (`manylinux_riscv64`) matrix entry and `python-version: \"3.10\"` exclusion. `CMakeLists.txt` and `cmake/*` are included in case any `ExternalProject_Add` dependency (`fasttext`, `sentencepiece`, `pcre2`, `pugixml`, `miniz`, `loguru`) needs a compiler/linker adjustment in the `manylinux_2_39_riscv64` container.",
+                  "paths": [
+                    ".github/workflows/wheels.yml",
+                    "CMakeLists.txt",
+                    "cmake/*"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The Linux wheel step in `.github/workflows/wheels.yml` already inspects each built wheel with `python -m zipfile --list` for `.so` modules and the target CPython cache tag; optionally a lightweight `CIBW_TEST_COMMAND` import check for the four `andromeda_*` modules can be verified there. `.github/workflows/checks.yml` runs on x86_64 only (not even arm64) and installs full runtime extras.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` calls `wheels.yml` with `publish: true`. In `wheels.yml`, `publish-packages` downloads all `build_wheels` artifacts via `actions/download-artifact@v4` (`merge-multiple: true`), signs `./dist/*.whl` with Sigstore, uploads to GitHub Release, and publishes to PyPI automatically; `release.yml` and `cd.yml` need no modification.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, `local_build.py`, and `uv.lock` require no changes when Python 3.10 is excluded for `ubuntu-24.04-riscv`: `uv.lock` already pins `cibuildwheel 3.4.1` for Python >= 3.11, `setup.py` packages `*.so` generically, and `local_build.py` has no architecture hardcoding.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` uses a generic `platform-macos | linux | windows` badge and neither `README.md` nor `docs/*` enumerates Linux CPU architectures, so no documentation edit is required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Full search of `src/` and `app/` confirmed zero architecture-specific `#ifdef`s, SIMD intrinsics, or inline assembly; the C++20 `andromeda` core is portable.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-docling-project--docling-nlp--156-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-docling-project--docling-nlp--156-r0.json",
+            "sha256": "9cf8c459071d2c2b328ba0b430e8c70ddebd182af2bb1ddd3885f24d448cd6dc"
+          },
+          "summary": "Recommended develop (configuration_integration) for docling-project/docling-nlp (renamed from deepsearch-glm): add a native ubuntu-24.04-riscv (manylinux_riscv64) row for Python 3.11-3.14 in .github/workflows/wheels.yml, excluding Python 3.10 where pyproject.toml pins cibuildwheel<3.0.0. Scope covers .github/workflows/wheels.yml, CMakeLists.txt, and cmake/*."
+        }
+      ],
+      "requested_at": "2026-12-22T12:46:58.938826+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/docling-project/docling-nlp\n\n### Packages\n\ndeepsearch-glm\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-deepsearch-glm.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/deepsearch-glm\n- version analysed: 1.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `poetry-core`, `pybind11>=2.13.1`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "e9d34cf2f2be9d5c36abe2801052de2b86ca37e3374827773c567ade3fca528e",
+        "id": 6703840499,
+        "number": 156,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/156"
+      }
+    },
+    "contribution_id": "docling-project--docling-nlp/156",
+    "dedupe_key": "docling-project--docling-nlp/156@g0.r3:development_repair",
+    "distributions": [
+      "deepsearch-glm"
+    ],
+    "expected_head": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "feedback_evidence_ids": [
+      "review-1506166312-1-7951427261"
+    ],
+    "fork": "riseproject-upstreaming/docling-project--docling-nlp",
+    "fork_name": "docling-project--docling-nlp",
+    "fork_repository_id": 1506166312,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506166312-1-7951427261",
+      "plan-docling-project--docling-nlp--156-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 156,
+    "upstream": "docling-project/docling-nlp",
+    "upstream_facing": false,
+    "upstream_repository_id": 595117796
+  },
+  "digests": {
+    "task_id": "28834ae1f7686697c3d7792c409015f23e8c78f093b5c30f3fbcfe757036b0a8"
+  },
+  "evidence_id": "task-28834ae1f7686697c3d7792c409015f2",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task docling-project--docling-nlp/156@g0.r3:development_repair"
+}

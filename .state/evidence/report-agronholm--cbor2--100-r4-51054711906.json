@@ -1,0 +1,109 @@
+{
+  "collected_at": "2026-12-22T12:46:58.938826+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "artifact": {
+      "artifact_id": 17547863633,
+      "run_id": "51054711906"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- [ci-60716223-50921318547-1] `.github/workflows/test.yml` run https://github.com/agronholm/cbor2/actions/runs/50921318547 failed only on `test (windows-latest, 3.11)` at step 5 (`Windows fatal exception: stack overflow` in `tests/test_encoder.py::test_deeply_nested_tags`, exit code 127). Verified this is a pre-existing upstream failure unrelated to our series (`017a43c80c292144087b3d8fe46843cf15a854ee`, which only edits `.github/workflows/publish.yml` and `docs/versionhistory.rst`): the same job fails at step 5 on upstream `master` both on `base_sha` `7c554276859a2a1f73e884a150a362899fb1b223` (https://github.com/agronholm/cbor2/actions/runs/49174210322) and on the latest `master` commit `cc122008cf53a5c80c62f4f201eb58f9353de03b` (https://github.com/agronholm/cbor2/actions/runs/50939813803, job https://github.com/agronholm/cbor2/actions/runs/50939813803/job/157252809533). Per owner steering on https://github.com/riseproject-dev/porting-agent/issues/100 (Option 1: leave `agronholm/cbor2#392` unchanged; owner already answered `@agronholm` on https://github.com/agronholm/cbor2/pull/392#issuecomment-7949982613 regarding both the use case and the unrelated `master` failure), no change is made.\n- [plan-agronholm--cbor2--100-r0] Verified the upstream PR head `017a43c80c292144087b3d8fe46843cf15a854ee` remains cleanly scoped to `.github/workflows/publish.yml` and `docs/versionhistory.rst`, builds the Rust extension with `RUSTFLAGS=\"--deny warnings\"`, and passes all 606 pytest tests directly in the pinned `linux/riscv64` image.\n- [upstream PR review state] Verified https://github.com/agronholm/cbor2/pull/392 has 0 reviews and no new maintainer comments after the owner's reply (https://github.com/agronholm/cbor2/pull/392#issuecomment-7949982613).",
+        "expected_head": "017a43c80c292144087b3d8fe46843cf15a854ee",
+        "failure_cluster": "upstream_windows_311_stack_overflow",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "gh act was not run (no workflow or code changes were made).",
+          "Windows 3.11 coverage-instrumented test run was not reproduced locally (only the linux/riscv64 reproduction image is available)."
+        ],
+        "validation_performed": [
+          "Read history (/tmp/gh-aw/agent/history.json) and verified owner steering on riseproject-dev/porting-agent#100 selecting Option 1 (leave agronholm/cbor2#392 unchanged).",
+          "Verified via github-authenticated that agronholm/cbor2#392 has no new reviews or unanswered comments after https://github.com/agronholm/cbor2/pull/392#issuecomment-7949982613.",
+          "Verified via github-authenticated that upstream master commit cc122008cf53a5c80c62f4f201eb58f9353de03b fails identically on test (windows-latest, 3.11) at step 5 in https://github.com/agronholm/cbor2/actions/runs/50939813803.",
+          "Reproduced full build (RUSTFLAGS=\"--deny warnings\") and pytest -v tests (606 passed, exit 0) on HEAD 017a43c80c292144087b3d8fe46843cf15a854ee directly in the pinned linux/riscv64 image."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Leave the upstream-facing riscv64 branch unchanged (outcome: no_change, operation: none) after confirming the owner explicitly chose Option 1 on tracking issue #100, answered @agronholm on agronholm/cbor2#392, and that test (windows-latest, 3.11) still fails identically on latest upstream master.",
+          "evidence": "Owner comments seq 29-31 in history; upstream PR https://github.com/agronholm/cbor2/pull/392 has 0 reviews and 2 comments (agronholm + luhenry reply); master run https://github.com/agronholm/cbor2/actions/runs/50939813803 fails only on test (windows-latest, 3.11) step 5; linux/riscv64 pytest 606 passed (exit 0, log sha256 3217d770d5548a35e15f4f708ceed8ca197ac60b4921e18d58c2a85e45400abd).",
+          "lesson": "When owner steering answers a previous worker_question by choosing to leave the upstream PR unchanged for an unrelated upstream CI failure, deliver no_change with fresh linux/riscv64 reproduction evidence.",
+          "outcome": "adopted",
+          "title": "Deliver no_change following owner Option 1 steering"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task history, owner steering on riseproject-dev/porting-agent#100, and live state of agronholm/cbor2#392 and upstream master CI via github-authenticated",
+          "why": "Confirm the owner's decision answering the previous worker_question and verify no new maintainer review or comment arrived since the history snapshot."
+        },
+        {
+          "what": "Run mandatory linux/riscv64 build and full pytest suite in the pinned reproduction image on PR head 017a43c80c292144087b3d8fe46843cf15a854ee",
+          "why": "Satisfy the mandatory riscv64 reproduction gate and verify the unchanged upstream PR head builds with RUSTFLAGS='--deny warnings' and passes all tests."
+        }
+      ],
+      "contribution_id": "agronholm--cbor2/100",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "PR run https://github.com/agronholm/cbor2/actions/runs/50921318547 (exit 127); identical pre-existing failure on upstream master in https://github.com/agronholm/cbor2/actions/runs/49174210322 (base_sha 7c55427) and https://github.com/agronholm/cbor2/actions/runs/50939813803 (latest master cc12200).",
+          "what": "Upstream PR CI job test (windows-latest, 3.11) failed with Windows fatal exception: stack overflow in tests/test_encoder.py::test_deeply_nested_tags"
+        }
+      ],
+      "history_digest": "9edc8af9123ebe72724e206dc029915516522d1ca2960f818ef4f15af107e00b",
+      "open_items": [
+        "Await upstream maintainer review on https://github.com/agronholm/cbor2/pull/392 following the owner's use-case reply."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change per owner steering on riseproject-dev/porting-agent#100: leave agronholm/cbor2#392 unchanged because the sole CI failure (test (windows-latest, 3.11) in run 50921318547) is a pre-existing upstream master failure (reproduced on latest master in run 50939813803), the owner already answered @agronholm on the PR, and full linux/riscv64 build and pytest reproduction passed (606 passed).",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "linux/riscv64 architecture and toolchain check in pinned image",
+          "evidence": "exit 0, uname -m = riscv64, Python 3.12.3, rustc 1.100.1, log sha256 2f94d26e0ffb04b5db29ea0796fe50714a0b8bc5e32e55805912a1574259859b",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build with RUSTFLAGS='--deny warnings' and pytest -v tests",
+          "evidence": "exit 0, 606 passed in 77.58s, log sha256 3217d770d5548a35e15f4f708ceed8ca197ac60b4921e18d58c2a85e45400abd",
+          "result": "passed"
+        },
+        {
+          "check": "Live upstream PR #392 comments/reviews and latest master CI comparison",
+          "evidence": "0 reviews, 2 comments (answered by luhenry); master run 50939813803 fails only on test (windows-latest, 3.11) step 5",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "agronholm--cbor2/100@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:00:24.232749+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "51054711906"
+    }
+  },
+  "digests": {
+    "report": "01fda7e30cb5b74600c33742b875fda86e548cd6ab89b54ad9ab99e33f0a0227"
+  },
+  "evidence_id": "report-agronholm--cbor2--100-r4-51054711906",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change per owner steering on riseproject-dev/porting-agent#100: leave agronholm/cbor2#392 unchanged because the sole CI failure (test (windows-latest, 3.11) in run 50921318547) is a pre-existing upstream master failure (reproduced on latest master in run 50939813803), the owner already answered @agronholm on the PR, and full linux/riscv64 build and pytest reproduction passed (606 passed)."
+}

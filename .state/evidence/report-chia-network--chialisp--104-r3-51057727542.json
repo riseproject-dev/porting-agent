@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T12:46:58.938826+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "artifact": {
+      "artifact_id": 17547762685,
+      "run_id": "51057727542"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "patch adds forbidden workflow content",
+      "stage": "worker_gate"
+    },
+    "head_after": "185707fbbd875d11b1022926a53c9806a4e0ca9e",
+    "head_before": "47fd3941671e5c0b1573457d4abae37618b94083",
+    "patch": {
+      "base": "47fd3941671e5c0b1573457d4abae37618b94083",
+      "head": "185707fbbd875d11b1022926a53c9806a4e0ca9e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--chialisp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed `check_secrets`, `secrets.CHIA_AWS_ACCOUNT_ID`, `Configure AWS credentials`, and `Publish Dev` from `publish_wheels` in `.github/workflows/build-riscv.yml`, preserved `build_crate`, `build_wheels`, and PyPI/TestPyPI publishing unchanged, amended the commit on `base_sha` (`9d16044fb6c07905479ae5255486d5d4ffff18cd`), and kept `.github/workflows/check-commit-signing.yml` enabled.",
+          "evidence": "Container `uname -m` exit 0 (sha256 `bdaa692f5407527b3da3fbecf5dd807e35add82f4c0cf3b4135ccffb8424eb0a`); YAML/structure check exit 0 (sha256 `75a4f8546ca222c596c7c246991087664a659398e5f59956e85246d571e40210`); 1-round review loop across 3 reviewers returned OK with 0 findings.",
+          "lesson": "Rewriting from `base_sha` lets the Git Data API push job sign every commit in the PR without disabling `check-commit-signing.yml`, and omitting optional S3 dev upload avoids introducing `secrets.CHIA_AWS_ACCOUNT_ID`.",
+          "outcome": "adopted",
+          "title": "Rewrite single riscv64 commit on base_sha without S3 dev upload"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Dropped the optional S3 dev upload steps (`check_secrets`, `secrets.CHIA_AWS_ACCOUNT_ID`, `Configure AWS credentials`, `Publish Dev`) from `.github/workflows/build-riscv.yml` and rewrote the series as one commit on `base_sha`.",
+          "why": "Follow owner steering on `riseproject-dev/porting-agent#104` (history seq 14-15) to resolve both the `worker_gate` forbidden-secret rejection and the `Check commit signing` failure via Git Data API signing on push."
+        },
+        {
+          "what": "Validated the updated `.github/workflows/build-riscv.yml` inside the `linux/riscv64` reproduction container and ran a 3-reviewer independent review loop.",
+          "why": "Confirm YAML validity, scoped permissions, absence of removed S3/AWS steps, and compliance with plan and commit conventions before delivery."
+        }
+      ],
+      "contribution_id": "chia-network--chialisp/104",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "107e1841d4b36817c82881db150d4fc0907b707647db27f0bfd6a6a7a1ddab9c",
+      "open_items": [
+        "Upstream maintainers must re-enable `.github/workflows/build-riscv.yml` in GitHub Actions settings after merge (currently `disabled_manually` upstream)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1dde165bda6e5efaeeaa258d7478cf420cc2225713faad344746dc546cb6a794"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round across 3 fresh read-only reviewers (correctness/regressions, tests/validation/security, simplicity/scope/commit conventions). All 3 confirmed compliance with owner steering, plan requirements, scoped permissions, absence of S3/AWS secrets, untouched check-commit-signing.yml, and Rule 8 commit conventions, returning Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64 series from base_sha (9d16044fb6c07905479ae5255486d5d4ffff18cd) into a single commit (b761de64f5c34976eef0b6dfe22622dade1aaee0) without the optional S3 dev upload steps in .github/workflows/build-riscv.yml, keeping check-commit-signing.yml enabled so the push job signs the commit via the Git Data API.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction container architecture check (`uname -m`)",
+          "evidence": "Exit 0, output `riscv64`, log sha256 `bdaa692f5407527b3da3fbecf5dd807e35add82f4c0cf3b4135ccffb8424eb0a`.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, job structure, scoped permissions, and removal of S3/AWS steps in `.github/workflows/build-riscv.yml` inside `linux/riscv64` container",
+          "evidence": "Exit 0, jobs `['build_crate', 'build_wheels', 'publish_wheels']`, publish steps `['Fetch wheels from previous job', 'Set Env', 'publish (PyPi)', 'publish (Test PyPi)']`, log sha256 `75a4f8546ca222c596c7c246991087664a659398e5f59956e85246d571e40210`.",
+          "result": "passed"
+        },
+        {
+          "check": "Git series integrity (`HEAD~1 == base_sha`, `changed_files` vs `expected_head`, `git bundle verify`)",
+          "evidence": "Single commit `b761de64f5c34976eef0b6dfe22622dade1aaee0` on `9d16044fb6c07905479ae5255486d5d4ffff18cd`; only `.github/workflows/build-riscv.yml` changed; bundle verified.",
+          "result": "passed"
+        },
+        {
+          "check": "Full QEMU emulated `maturin build --release` and `cargo test --release`",
+          "evidence": "Skipped because `build_crate` and `build_wheels` are identical to `47fd3941671e5c0b1573457d4abae37618b94083`, which passed native `ubuntu-24.04-riscv` CI in run 50913430916 and QEMU reproduction in r1.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "reject_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chialisp/104@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:15:23.743155+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51057727542"
+    }
+  },
+  "digests": {
+    "report": "a3d1dff99acdf8559d555218396c8891d2007f34166bc82caa2c3d25f8cd311e"
+  },
+  "evidence_id": "report-chia-network--chialisp--104-r3-51057727542",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64 series from base_sha (9d16044fb6c07905479ae5255486d5d4ffff18cd) into a single commit (b761de64f5c34976eef0b6dfe22622dade1aaee0) without the optional S3 dev upload steps in .github/workflows/build-riscv.yml, keeping check-commit-signing.yml enabled so the push job signs the commit via the Git Data API."
+}
