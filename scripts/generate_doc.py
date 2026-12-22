@@ -545,7 +545,7 @@ CAUSE_LABELS = {
 }
 
 # Events that only keep the records current.
-BOOKKEEPING_KINDS = frozenset({"record_fields_migrated", "record_names_migrated",
+BOOKKEEPING_KINDS = frozenset({"record_fields_migrated", "record_names_migrated", "record_fork_renamed",
                                "state_text_normalized"})
 STATE_KEYS = ("phase", "activity", "paused", "generation", "parked_reason")
 

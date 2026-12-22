@@ -162,6 +162,10 @@ RECORDED_KINDS = {
         "that a later plan replaced: the head is measured against the current plan when CI "
         "passes on it. A question a worker asked about those requirements is closed; no human "
         "action is needed."),
+    "record_fork_renamed": ("Recorded the fork of this contribution under its current name, "
+                            "`riseproject-upstreaming/<owner>--<repo>`, to which it was renamed. "
+                            "Its state, revision, and evidence are unchanged; no human action is "
+                            "needed."),
     "record_names_migrated": ("Recorded this contribution under the current names (the "
                               "planning phase and its plan, or the requested task). Its state, "
                               "revision, and evidence are unchanged."),
@@ -889,6 +893,7 @@ RECORDED_ENTRIES = {
     "record_series_requirements_superseded": ("The requirements of an earlier plan no longer "
                                               "apply; the current plan decides."),
     "record_names_migrated": "The record of this contribution was updated to the current names.",
+    "record_fork_renamed": "The fork of this contribution was recorded under its new name.",
     "record_clarification_recovered": "The agent's question was waiting for a person.",
 }
 # The pause verbs, in plain words, with what to do.
