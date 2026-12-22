@@ -464,3 +464,4 @@ One bullet per commit, oldest first: what changed and how.
 - Clarifies generated command guidance so revision checks, refreshes, and abandonment match the lifecycle table.
 - Restores the generated state-machine diagrams while retaining concise table and decision references.
 - Removes the generated state-machine Decisions page and its site links; lifecycle validation retains its decision data without publishing it.
+- Restores the required import spacing in the state-machine documentation generator so Agent Validation passes its Ruff check.
