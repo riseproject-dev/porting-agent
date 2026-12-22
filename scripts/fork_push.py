@@ -20,11 +20,18 @@ Three steps, each its own command of the worker run's ``push`` job:
    fetched by exact SHA. It reports whether the commits change workflow
    files, so the token is minted with ``workflows: write`` only then. A
    ``read_only`` policy pushes nothing.
-2. ``push`` (a token for exactly this fork, ``contents: write``): pushes the
-   head with a lease on the expected head (``publisher.lease_refspec``) and
-   reads the branch back. Nothing is recorded as an operation: the branch
+2. ``push`` (a token for exactly this fork, ``contents: write``): creates
+   each commit of the series again through the Git Data API of the fork
+   (``sign_series``), so that GitHub signs it under the App's identity, and
+   pushes the signed head with a lease on the expected head
+   (``publisher.lease_refspec``), then reads the branch back. The signed
+   series is the delivered one commit for commit (tree, message, parent);
+   only the author and committer, their dates, and the signature differ, so
+   its head is the head the outcome names (``head``), next to the delivered
+   one (``series_head``). Nothing is recorded as an operation: the branch
    head is the receipt, and the controller reads it again.
-3. ``check`` (no token): the checks that remain run on the pushed commits:
+3. ``check`` (no token): the checks that remain run on the delivered
+   commits, which hold exactly what the signed ones hold:
    the worker gate (the review loop and its reviewer launches, no open P0
    finding, the riscv64 reproduction, the commit rules and the series
    requirements, ``worker_gate.validate``), the mbox the gate and the
@@ -34,16 +41,17 @@ Three steps, each its own command of the worker run's ``push`` job:
    controller records the head and returns the contribution to
    ``fix_needed`` (``reject_pushed_patch``).
 
-A branch that is already at the head the Result names is a push that landed:
-``prepare`` accepts it and ``push`` reads the branch before it pushes and
-pushes nothing. The workflow uses only the first attempt of a run
+A branch that is already at a signed image of the delivered head
+(``signed_image_problem``) is a push that landed: ``prepare`` accepts it
+and ``push`` reads the branch before it signs and pushes nothing. The workflow uses only the first attempt of a run
 (``run_result``), so a re-run of the job does nothing; a push that landed is
 recovered by the controller, which reads the branch itself whatever this job
 reports.
 
 The git helpers (``_git``, ``_auth_env``, ``_url``, ``rebuild``) are shared
 with the trusted handoff and submission checks, which rebuild a reviewed
-series from an mbox.
+series from an mbox, and the signing (``GitData``, ``sign_series``,
+``signed_image_problem``) with the build of the upstream branch.
 """
 
 from __future__ import annotations
@@ -131,6 +139,235 @@ def _rewrite_app_identity(repo: Path, start: str, head: str) -> str:
                  "GIT_COMMITTER_DATE": _git(repo, "show", "-s", "--format=%cI", old).stdout.decode().strip()}
         parent = _git(repo, "commit-tree", tree, "-p", parent, input=message, env=dates).stdout.decode().strip()
     return parent
+
+
+# --------------------------------------------------------------------------
+# Signed commits: the Git Data API of the fork
+#
+# GitHub signs a commit that an App creates through the Git Data API with no
+# author, committer, or signature of its own, and shows it as verified. A
+# series is published signed by creating each of its commits again there, on
+# the trees it already has, and pushing the signed head under the lease: the
+# signed commits are rebuilt locally from the payload and the signature
+# GitHub returns, byte for byte, so git pushes them as it pushes any commit.
+
+API_URL = "https://api.github.com"
+_KINDS = ("blobs", "trees", "commits")
+
+
+class SigningError(PushInfraError):
+    """A signed commit could not be created, or GitHub returned another one
+    than the series asked for: nothing was pushed."""
+
+
+def _api_request(method: str, path: str, token: str | None, body: dict | None) -> dict:
+    """One call of the GitHub REST API with the fork token."""
+    import urllib.error
+    import urllib.request
+
+    from pipeline import collect
+
+    if method != "GET":
+        collect.write(method, path)
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(API_URL + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+            return json.loads(response.read() or b"null")
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        raise SigningError(f"{method} {path}: {str(error)[:300]}") from None
+
+
+# Tests replace this with a fake of the Git Data API on their local remotes.
+API_REQUEST: Callable[[str, str, str | None, dict | None], dict] = _api_request
+
+
+class GitData:
+    """The Git Data API of one fork, with the one token of the push."""
+
+    def __init__(self, fork: str, token: str | None):
+        _url(fork)  # the same name check as a git remote
+        self.fork, self.token = fork, token
+
+    def create(self, kind: str, body: dict) -> dict:
+        if kind not in _KINDS:
+            raise ValueError(f"unsupported Git Data object {kind!r}")
+        out = API_REQUEST("POST", f"/repos/{self.fork}/git/{kind}", self.token, body)
+        if not isinstance(out, dict) or not _SHA.match(str(out.get("sha") or "")):
+            raise SigningError(f"creating a {kind[:-1]} returned no object")
+        return out
+
+    def commit(self, sha: str) -> dict:
+        out = API_REQUEST("GET", f"/repos/{self.fork}/git/commits/{sha}", self.token, None)
+        if not isinstance(out, dict) or out.get("sha") != sha:
+            raise SigningError(f"commit {sha[:12]} cannot be read back")
+        return out
+
+
+def _commit_parts(work: Path, sha: str) -> tuple[list[tuple[bytes, bytes]], bytes]:
+    """The headers of commit ``sha`` (name and value, continuation lines
+    joined) and its message, as the object holds them."""
+    raw = _git(work, "cat-file", "commit", sha).stdout
+    head, _, message = raw.partition(b"\n\n")
+    headers: list[tuple[bytes, bytes]] = []
+    for line in head.split(b"\n"):
+        if line.startswith(b" ") and headers:
+            headers[-1] = (headers[-1][0], headers[-1][1] + b"\n" + line[1:])
+        else:
+            name, _, value = line.partition(b" ")
+            headers.append((name, value))
+    return headers, message
+
+
+def _identity(value: bytes) -> bytes:
+    """``Name <email>`` of an author or committer header, without its date."""
+    return value.rsplit(b" ", 2)[0]
+
+
+APP_IDENTITY = f"{APP_COMMIT_NAME} <{APP_COMMIT_EMAIL}>".encode()
+
+
+def signed_commit_problem(work: Path, sha: str, *, parent: str, tree: str,
+                          message: bytes) -> str | None:
+    """Why commit ``sha`` is not a signed image of a commit with ``tree``
+    and ``message`` on ``parent``, or ``None``: it has exactly that tree,
+    that one parent, that message (trailing newlines aside), the App as its
+    author, and a signature."""
+    headers, own = _commit_parts(work, sha)
+    values: dict[bytes, list[bytes]] = {}
+    for name, value in headers:
+        values.setdefault(name, []).append(value)
+    if values.get(b"tree") != [tree.encode()]:
+        return f"commit {sha[:12]} does not have the tree {tree[:12]}"
+    if values.get(b"parent") != [parent.encode()]:
+        return f"commit {sha[:12]} is not on {parent[:12]} alone"
+    if own.rstrip(b"\n") != message.rstrip(b"\n"):
+        return f"commit {sha[:12]} does not have the message of the series"
+    if [_identity(v) for v in values.get(b"author", [])] != [APP_IDENTITY]:
+        return f"commit {sha[:12]} is not authored by {APP_COMMIT_NAME}"
+    if not (values.get(b"gpgsig") or values.get(b"gpgsig-sha256")):
+        return f"commit {sha[:12]} is not signed"
+    return None
+
+
+def signed_image_problem(work: Path, *, start: str, image: str, head: str) -> str | None:
+    """Why ``image`` is not the series ``start..head`` signed, or ``None``:
+    one commit of ``image`` on ``start`` for each commit of the series, in
+    order, each a signed image of its commit (``signed_commit_problem``).
+    Both must be in ``work``."""
+    series = [s for s in _git(work, "rev-list", "--reverse", f"{start}..{head}")
+              .stdout.decode().split() if s]
+    images = [s for s in _git(work, "rev-list", "--reverse", f"{start}..{image}")
+              .stdout.decode().split() if s]
+    if len(images) != len(series) or not _ancestor(work, start, image):
+        return f"{image[:12]} does not hold one commit on {start[:12]} for each commit of the series"
+    parent = start
+    for own, signed in zip(series, images):
+        problem = signed_commit_problem(
+            work, signed, parent=parent,
+            tree=_git(work, "rev-parse", f"{own}^{{tree}}").stdout.decode().strip(),
+            message=_commit_parts(work, own)[1])
+        if problem:
+            return problem
+        parent = signed
+    return None
+
+
+def _raw_signed(commit: dict) -> bytes:
+    """The object of a commit GitHub signed, from the payload and the
+    signature it returns: the signature is the ``gpgsig`` header after the
+    other headers, each of its lines continued with a space, its own last
+    newline included."""
+    verification = commit.get("verification") or {}
+    payload, signature = verification.get("payload"), verification.get("signature")
+    if not verification.get("verified") or not isinstance(payload, str) \
+            or not isinstance(signature, str) or "\n\n" not in payload:
+        raise SigningError(f"commit {str(commit.get('sha'))[:12]} is not signed: "
+                           f"{str(verification.get('reason'))[:100]}")
+    head, _, message = payload.partition("\n\n")
+    return (head + "\ngpgsig " + signature.replace("\n", "\n ") + "\n\n" + message).encode()
+
+
+def _tree_entries(work: Path, old: str, new: str) -> list[tuple[str, str, str, str | None]]:
+    """The paths commit ``new`` changes from ``old``: path, old mode, new
+    mode, and new object (``None`` when the path is deleted)."""
+    fields = _git(work, "diff-tree", "-r", "-z", "--no-renames", old, new).stdout \
+        .decode("utf-8", "surrogateescape").split("\0")
+    out = []
+    for i in range(0, len(fields) - 1, 2):
+        old_mode, new_mode, _old, new_sha, status = fields[i].lstrip(":").split()
+        out.append((fields[i + 1], old_mode, new_mode, None if status == "D" else new_sha))
+    return out
+
+
+def sign_series(work: Path, api: GitData, *, start: str, head: str) -> str:
+    """Create every commit of ``start..head`` again on the fork through the
+    Git Data API, in order, on ``start``, and return the signed head, whose
+    objects are then in ``work``. Each blob the series changes that ``work``
+    holds is uploaded, each tree is created from its parent's with the
+    changed entries and must come back as the series' tree, and each commit
+    is created with the series' message and no author or committer, so
+    GitHub signs it. The signed commit is rebuilt in ``work`` from what
+    GitHub returns and must hash to the SHA GitHub gave it, and be a signed
+    image of its commit (``signed_commit_problem``).
+
+    Raises ``PushRejected`` for a series that cannot be signed (a merge, a
+    message that is not UTF-8) and ``SigningError`` for a call that failed
+    or returned something else."""
+    commits = [s for s in _git(work, "rev-list", "--reverse", f"{start}..{head}")
+               .stdout.decode().split() if s]
+    local, signed = start, start
+    for sha in commits:
+        parents = _git(work, "rev-parse", f"{sha}^@").stdout.decode().split()
+        if parents != [local]:
+            raise PushRejected(f"commit {sha[:12]} is not on {local[:12]} alone")
+        tree = _git(work, "rev-parse", f"{sha}^{{tree}}").stdout.decode().strip()
+        entries = []
+        for path, old_mode, new_mode, obj in _tree_entries(work, local, sha):
+            if obj is None:
+                kind = "commit" if old_mode == "160000" else "blob"
+                entries.append({"path": path, "mode": old_mode, "type": kind, "sha": None})
+                continue
+            if new_mode == "160000":
+                entries.append({"path": path, "mode": new_mode, "type": "commit", "sha": obj})
+                continue
+            # A blob `work` does not hold is one of a fetched tree, which the
+            # fork has; every other one is uploaded.
+            if not _git(work, "cat-file", "-e", obj, check=False).returncode:
+                content = _git(work, "cat-file", "blob", obj).stdout
+                blob = api.create("blobs", {"content": base64.b64encode(content).decode(),
+                                            "encoding": "base64"})
+                if blob["sha"] != obj:
+                    raise SigningError(f"the blob of {path} came back as {blob['sha'][:12]}")
+            entries.append({"path": path, "mode": new_mode, "type": "blob", "sha": obj})
+        if entries:
+            base_tree = _git(work, "rev-parse", f"{local}^{{tree}}").stdout.decode().strip()
+            made = api.create("trees", {"base_tree": base_tree, "tree": entries})["sha"]
+            if made != tree:
+                raise SigningError(f"the tree of {sha[:12]} came back as {made[:12]}")
+        message = _commit_parts(work, sha)[1]
+        try:
+            text = message.decode("utf-8")
+        except UnicodeDecodeError:
+            raise PushRejected(f"the message of commit {sha[:12]} is not UTF-8") from None
+        created = api.create("commits", {"message": text, "tree": tree, "parents": [signed]})
+        commit = api.commit(created["sha"])
+        rebuilt = _git(work, "hash-object", "-t", "commit", "-w", "--stdin",
+                       input=_raw_signed(commit)).stdout.decode().strip()
+        if rebuilt != created["sha"]:
+            raise SigningError(f"the signed commit {created['sha'][:12]} cannot be rebuilt "
+                               "from what GitHub returned")
+        problem = signed_commit_problem(work, rebuilt, parent=signed, tree=tree, message=message)
+        if problem:
+            raise SigningError(problem)
+        local, signed = sha, rebuilt
+    return signed
 
 
 def _fetch(work: Path, url: str, sha: str, auth: dict) -> None:
@@ -304,11 +541,17 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
     expected = task["expected_head"]
     head = proposal["head"]
     already = observed == head and head != expected
-    why = lifecycle.publication_check(record, expected_revision=task["revision"],
-                                      expected_head=expected,
-                                      observed_head=expected if already else observed,
-                                      ref=task.get("ref"), repository=task["fork"],
-                                      expected_generation=generation, task_key=task_key)
+    # A branch at another head may hold this Result's signed push, landed
+    # by an earlier run of this job: it is checked once the series is here.
+    maybe_signed = observed is not None and observed not in (expected, head)
+
+    def final_check(observed_head: str | None) -> str | None:
+        return lifecycle.publication_check(record, expected_revision=task["revision"],
+                                           expected_head=expected, observed_head=observed_head,
+                                           ref=task.get("ref"), repository=task["fork"],
+                                           expected_generation=generation, task_key=task_key)
+    moved = final_check(observed) if maybe_signed else None
+    why = final_check(expected if already or maybe_signed else observed)
     if why:
         return refuse("rejected", f"final check: {why}", "stale")
     if bundle is None or bundle.is_symlink() or not bundle.is_file():
@@ -334,6 +577,16 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
         if head == expected:
             raise PushRejected("the series has no commit to push")
         workflows = touches_workflows(work, start, expected, head)
+        signed_head = None
+        if maybe_signed:
+            try:
+                _fetch(work, _url(task["fork"]), observed, auth)
+                problem = signed_image_problem(work, start=start, image=observed, head=head)
+            except PushRejected as e:
+                problem = str(e)
+            if problem is not None:
+                return refuse("rejected", f"final check: {moved or 'the branch moved'}", "stale")
+            already, signed_head = True, observed
     except PushRejected as e:
         return refuse("rejected", str(e), "validation")
     except (PushInfraError, subprocess.CalledProcessError, OSError) as e:
@@ -342,7 +595,7 @@ def prepare(*, record: dict, task: dict, proposal: dict, bundle: Path | None, wo
             "fork_name": repo["full_name"].split("/", 1)[1], "failure_class": None,
             "workflows": workflows, "head": head, "start": start, "expected_head": expected,
             "base": record["upstream"]["base_sha"], "ref": task["ref"], "fork": task["fork"],
-            "already_pushed": already}
+            "already_pushed": already, "signed_head": signed_head}
 
 
 def read_branch(work: Path, fork: str, ref: str, token: str | None) -> str | None:
@@ -381,27 +634,51 @@ PUSH_WAITS = (5, 15, 30)
 def push(prepared: dict, *, work: Path, token: str | None,
          runner: Callable[[Path, list[str], dict], subprocess.CompletedProcess] | None = None
          ) -> dict:
-    """Push the prepared head with the lease on the expected head and read
-    the branch back. ``status`` is ``pushed`` when the branch is at the head
-    the Result names, ``rejected`` (``stale``) when the branch moved away
-    from the expected head, and ``push_failed`` when the branch is still at
-    the expected head or could not be read. A ``push_failed`` outcome proves
+    """Sign the prepared series (``sign_series``), push the signed head with
+    the lease on the expected head, and read the branch back. ``status`` is
+    ``pushed`` when the branch is at the signed head, which the outcome
+    names (``head``, with the delivered head as ``series_head``),
+    ``rejected`` (``stale``) when the branch moved away from the expected
+    head, or (``validation``) for a series that cannot be signed, and
+    ``push_failed`` when the signing failed, or the branch is still at the
+    expected head or could not be read. A ``push_failed`` outcome proves
     nothing about the branch: the controller reads it again, records a push
     that landed, and requests a fresh task otherwise.
 
-    The branch is read first: at the head the Result names, the push already
-    landed (an earlier run of this step) and nothing is pushed. A push that
-    failed and left the branch at the expected head is sent again after each
-    of ``PUSH_WAITS``, with the same token and the same lease."""
-    head, expected, ref, fork = (prepared["head"], prepared["expected_head"], prepared["ref"],
-                                 prepared["fork"])
-    pushed = {"status": "pushed", "failure_class": None, "head": head, "reason": None,
-              "workflows": prepared.get("workflows", False)}
+    The branch is read first: at a signed image of the delivered head
+    (``signed_image_problem``), the push already landed (an earlier run of
+    this step) and nothing is signed or pushed. A push that failed and left
+    the branch at the expected head is sent again after each of
+    ``PUSH_WAITS``, with the same token, the same signed head, and the same
+    lease."""
+    series, expected, ref, fork, start = (prepared["head"], prepared["expected_head"],
+                                          prepared["ref"], prepared["fork"], prepared["start"])
+
+    def pushed(head: str) -> dict:
+        return {"status": "pushed", "failure_class": None, "head": head, "series_head": series,
+                "reason": None, "workflows": prepared.get("workflows", False)}
+
+    def landed(observed: str | None) -> bool:
+        if observed in (None, expected):
+            return False
+        if observed in (series, prepared.get("signed_head")):
+            return True
+        _fetch(work, _url(fork), observed, _auth_env(token))
+        return signed_image_problem(work, start=start, image=observed, head=series) is None
     try:
-        if read_branch(work, fork, ref, token) == head:
-            return pushed
-    except PushInfraError:
+        observed = read_branch(work, fork, ref, token)
+        if landed(observed):
+            return pushed(observed)
+    except (PushInfraError, PushRejected, subprocess.CalledProcessError):
         pass  # The push and its read-back decide.
+    try:
+        head = sign_series(work, GitData(fork, token), start=start, head=series)
+    except PushRejected as e:
+        return {"status": "rejected", "failure_class": "validation", "head": series,
+                "reason": f"the series cannot be signed: {e}"[:2000]}
+    except (PushInfraError, subprocess.CalledProcessError) as e:
+        return {"status": "push_failed", "failure_class": "infrastructure", "head": series,
+                "reason": f"the series could not be signed: {e}"[:2000]}
     args = publisher.lease_refspec(head, expected, ref)
     run = runner or (lambda w, a, auth: _git(w, "push", "--porcelain", _url(fork), *a,
                                               check=False, env=auth))
@@ -418,16 +695,18 @@ def push(prepared: dict, *, work: Path, token: str | None,
             observed = _read_back(work, fork, ref, token)
         except PushInfraError as e:
             return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
+                    "series_head": series,
                     "reason": f"the branch could not be read back: {e}"[:2000]}
         if observed == head:
-            return pushed
+            return pushed(head)
         if observed != expected:
             break
         if error is None or wait is None:
             return {"status": "push_failed", "failure_class": "infrastructure", "head": head,
+                    "series_head": series,
                     "reason": f"the push did not land: {error or 'no error reported'}"[:2000]}
         time.sleep(wait)
-    return {"status": "rejected", "failure_class": "stale", "head": head,
+    return {"status": "rejected", "failure_class": "stale", "head": head, "series_head": series,
             "reason": f"the branch moved to {observed} before the push"[:2000]}
 
 

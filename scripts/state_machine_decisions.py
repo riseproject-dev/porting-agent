@@ -3203,6 +3203,32 @@ SETTLED_OPEN_ITEMS: tuple[Item, ...] = (
                ("handoff.waiting_human", "refresh_planning")),
         highlighted=(("handoff.waiting_human", "refresh_planning"),),
     ),
+    Item(
+        "Published commits are signed by GitHub",
+        "How do the commits the pipeline publishes on `riscv64-dev` and `riscv64` carry a "
+        "signature, when the worker holds no key and the submission rebuilds the series under "
+        "the App's identity?",
+        "Every push to the fork publishes the series signed: with the one fork token of the "
+        "push, each commit is created again through the Git Data API of the fork, with the "
+        "tree and the message of its commit and no author or committer, so GitHub signs it "
+        "under the App's identity. The signed commit is rebuilt locally from the payload and "
+        "the signature GitHub returns and must hash to its SHA, and the signed head is pushed "
+        "under the same exact-head lease as before. A signed commit has the trees and messages "
+        "of the series and its own SHA, since GitHub dates it: the deterministic head the "
+        "submission check computes still identifies the reviewed series and is checked as "
+        "before, and the signed head is the head that is recorded (the pushed head of a "
+        "Result, `clean_head_sha`), so the upstream PR must point at it. A branch that already "
+        "holds a signed image of the series is a push that landed and is not written again. A "
+        "series that cannot be signed writes nothing: a failed call, or a validation failure "
+        "for a commit that is not on one parent or whose message is not UTF-8. A project that "
+        "requires signed commits, such as one that runs `git verify-commit` on every commit of "
+        "a pull request, accepts the upstream PR as the package opens it.",
+        ("development.agent_running", "development.waiting_ci", "handoff.preparing"),
+        edges=(("development.agent_running", "record_pushed_patch"),
+               ("handoff.preparing", "confirm_clean_head")),
+        highlighted=(("development.agent_running", "record_pushed_patch"),
+                     ("handoff.preparing", "confirm_clean_head")),
+    ),
 )
 
 OPEN_ITEMS: tuple[Item, ...] = ()

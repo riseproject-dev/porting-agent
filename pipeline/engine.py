@@ -956,7 +956,8 @@ for _guard, _name in (
     (lc.CANDIDATE_FAILED, "candidate_head_failed"),
     (lc.CANDIDATE_NOT_FAILED, "candidate_head_not_failed"),
     ("the observed fork head differs from the candidate head", "candidate_head_changed"),
-    ("the lease write and ref readback match the reviewed series", "clean_head_read_back"),
+    ("the lease write and ref readback match the reviewed series, signed",
+     "clean_head_read_back"),
     (lc.SUBMISSION_NEEDS_REPAIR, "submission_needs_repair"),
     (("a pull request is open from the upstream branch (upstream or in the fork), the development branch is "
                  "missing, or the record's development branch is not `riscv64-dev`"), "upstream_branch_blocked"),

@@ -37,6 +37,7 @@ class TestDebugWorkflowScope(_ForkFixture, unittest.TestCase):
         """Commit ``steps`` (message, files) on the agent's checkout from the
         expected head: the mbox, bundle and head of the series."""
         start = self.task["expected_head"]
+        git(self.agent, "fetch", "-q", "origin")
         git(self.agent, "reset", "-q", "--hard", start)
         for message, files in steps:
             commit_files(self.agent, files, msg=message)

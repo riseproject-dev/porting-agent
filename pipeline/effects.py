@@ -340,7 +340,7 @@ def _upstream_branch(record: dict, reader, token: Callable[[], str], evidence: d
         return _outcome(record, UPSTREAM_BRANCH, BLOCKED,
                         reason=isolation.clean_text(error, 300))
     return _outcome(record, UPSTREAM_BRANCH, CONFIRMED, clean_head=done["clean_head"],
-                    written=done["written"],
+                    series_head=done.get("series_head"), written=done["written"],
                     ci_dispatch=handoff.ci_dispatch_record(record, done))
 
 

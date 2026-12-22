@@ -101,6 +101,9 @@ class TestPipeline(unittest.TestCase):
         self._saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
         fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
         fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self._api_request = fork_push.API_REQUEST
+        from tests.helpers import FakeGitData
+        self.git_data = fork_push.API_REQUEST = FakeGitData(root)
         self.rec = contribution(activity="fix_needed", last_ci_evidence_id=None)
         self.rec["upstream"]["base_sha"] = self.base
         self.rec["fork"]["head_sha"] = self.base
@@ -109,6 +112,7 @@ class TestPipeline(unittest.TestCase):
     def tearDown(self):
         fork_push.URL_TEMPLATE, extra = self._saved
         fork_push.TEST_EXTRA_CONFIG[:] = extra
+        fork_push.API_REQUEST = self._api_request
         self.tmp.cleanup()
 
     def fork_head(self):
@@ -186,8 +190,11 @@ class TestPipeline(unittest.TestCase):
         outcome = fork_push.push(prepared, work=work, token=None)
         self.assertEqual(outcome["status"], "pushed", outcome)
         new_head = self.fork_head()
-        # The commit on the branch is the worker's own.
-        self.assertEqual(new_head, committed)
+        # The commit on the branch is the worker's own, signed: the outcome
+        # names it, and the delivered one is its series head.
+        self.assertEqual((new_head, outcome["series_head"]), (outcome["head"], committed))
+        self.assertIsNone(fork_push.signed_image_problem(work, start=self.base, image=new_head,
+                                                         head=committed))
         with mock.patch("scripts.worker_gate.validate", return_value={"status": "accepted"}):
             outcome["check"] = fork_push.check(
                 record=claimed, task=task, proposal=proposal, prepared=prepared, work=work,

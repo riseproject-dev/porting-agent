@@ -42,7 +42,9 @@ its series, or with a review loop that is missing or contradicts itself) is
 a task without a usable Result: ``allocate_task_retry`` within its budget,
 never a verdict.
 The trusted handoff workflow then builds `riscv64` from the same series,
-checks it again, and pushes exactly the head this check computed.
+checks it again, requires exactly the head this check computed, and pushes
+that series signed: each commit created again through the Git Data API of
+the fork, with the same tree and message (``handoff.build_upstream_branch``).
 
 A task whose payload carries a history (``context.history``) must also
 return a valid worker report (``worker_report.check``); one without it is a

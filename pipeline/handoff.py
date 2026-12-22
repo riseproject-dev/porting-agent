@@ -15,9 +15,10 @@ each of two steps of ``handoff.preparing``, itself and in its own pass
 * the upstream branch (``build_upstream_branch``), once a rewrite is
   accepted and until a clean head is recorded: the
   reviewed series is rebuilt on the frozen base and checked again with no
-  credential, and ``riscv64`` is created at its head, or replaced under an
-  exact-head lease, never while a pull request is open from it, and read
-  back.
+  credential, each of its commits is created again through the Git Data API
+  of the fork, which GitHub signs, and ``riscv64`` is created at the signed
+  head, or replaced under an exact-head lease, never while a pull request
+  is open from it, and read back. The signed head is the clean head.
 * the submission package (``post_package``), once the tests of the clean
   head passed: one App-authored
   tracking-issue comment carries the submission package (the reviewed title
@@ -27,8 +28,8 @@ each of two steps of ``handoff.preparing``, itself and in its own pass
   (``return_for_repair``).
 
 Each effect reads first, writes only what is absent, and reads back: a
-branch that already holds the reviewed head, or a package comment found by
-its marker, is recorded and nothing is written. A failed or unclear call
+branch that already holds the reviewed series signed, or a package comment
+found by its marker, is recorded and nothing is written. A failed or unclear call
 raises, takes no row, and the next pass starts again from the read.
 
 The upstream PR itself is opened by a human under their own identity from
@@ -612,7 +613,8 @@ def _out(p: subprocess.CompletedProcess) -> str:
 def rebuild_without_debug(work: Path, *, base: str, head: str) -> tuple[str, list[str]]:
     """The admitted series ``base..head`` without its ``{debug}`` commits,
     replayed with the App identity and the original dates, so the same
-    series always gives the same clean head. Returns the clean head and the
+    series always gives the same head (the build of `riscv64` publishes it
+    signed, ``build_upstream_branch``). Returns the clean head and the
     removed commits. Raises ``HandoffInvalid`` for a conflict, a merge, or
     a series with nothing left."""
     if _git(work, "merge-base", "--is-ancestor", base, head, check=False).returncode:
@@ -774,6 +776,28 @@ def verify_prepared(work: Path, plan: dict, series: bytes) -> str:
     return head
 
 
+def signed_image(work: Path, plan: dict, head: str) -> bool:
+    """Whether ``head`` is the reviewed series signed: one signed commit of
+    the App on the frozen base for each reviewed commit, with its tree and
+    message (``fork_push.signed_image_problem``). ``head`` is fetched from
+    the public fork with no credential. Raises ``HandoffError`` when it
+    cannot be fetched."""
+    from scripts import fork_push
+
+    if not _SHA.match(str(head or "")) or head == plan["commit"]:
+        # The reviewed head itself is the unsigned series: it is replaced.
+        return False
+    try:
+        fork_push._fetch(work, fork_push._url(plan["fork"]), head, {})
+    except fork_push.PushRejected:
+        return False
+    except fork_push.PushInfraError as error:
+        raise HandoffError(f"the upstream branch cannot be read: "
+                           f"{isolation.clean_text(error, 200)}") from None
+    return fork_push.signed_image_problem(work, start=plan["base_sha"], image=head,
+                                          head=plan["commit"]) is None
+
+
 def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api,
                           mint: Callable[[], str], series: bytes | None = None,
                           workdir: Path | None = None,
@@ -789,12 +813,17 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
     artifact of the accepted rewrite (``reviewed_series``, or ``series``),
     and the series is rebuilt and checked without any credential
     (``check_upstream_series``). Only then is `riscv64` read: a branch that
-    already resolves to the reviewed head is recorded without a write, and
-    without a token. Otherwise ``mint()`` mints the fork token, once, and
-    the token only pushes: it never fetches. `riscv64-dev` is only read.
+    already holds the reviewed series signed (``signed_image``) is recorded
+    without a write, and without a token. Otherwise ``mint()`` mints the
+    fork token, once; with it each reviewed commit is created again through
+    the Git Data API of the fork, which GitHub signs under the App's
+    identity (``fork_push.sign_series``), and the signed head is pushed
+    under the lease. The token never fetches. `riscv64-dev` is only read.
+    The clean head is the signed head: it has the reviewed trees and
+    messages, and its own SHA.
 
-    Raises ``HandoffInvalid`` (the series does not rebuild, or the lease
-    conflicts), ``HandoffBlocked`` (a pull request is open from the branch,
+    Raises ``HandoffInvalid`` (the series does not rebuild or cannot be
+    signed, or the lease conflicts), ``HandoffBlocked`` (a pull request is open from the branch,
     or the development branch is missing) and ``HandoffError`` (a failed or
     unclear call); ``app_token.MintError`` leaves as it is."""
     from scripts import fork_push
@@ -805,13 +834,13 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
         series = reviewed_series(read_api, plan)
     tmp = tempfile.TemporaryDirectory(prefix="upstreaming-handoff-") if workdir is None else None
     work = Path(tmp.name) / "repo" if tmp else workdir
-    token: list[str] = []
+    held: list[str] = []
 
     def fork_token() -> str:
         # Minted once for the build, just before its first write.
-        if not token:
-            token.append(mint())
-        return token[0]
+        if not held:
+            held.append(mint())
+        return held[0]
 
     try:
         check_upstream_series(record, plan, series=series, workdir=work)
@@ -829,21 +858,35 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
             # written while an upstream PR is open from it.
             observed = collect.branch_head(read_api, fork, UPSTREAM_REF)
             observed = observed and observed["head"]
-            open_prs = [] if observed == built["head"] else \
+            # A branch that already holds the reviewed series signed is
+            # recorded as it is; anything else is replaced under the lease.
+            clean = observed if observed and signed_image(work, plan, observed) else None
+            open_prs = [] if clean else \
                 collect.upstream_pull_requests(read_api, record, UPSTREAM_REF)
         except collect.CollectError as error:
             raise HandoffError(f"the upstream branch cannot be read: "
                                f"{isolation.clean_text(error, 200)}") from None
-        if observed != built["head"]:
+        if clean is None:
             if open_prs:
                 raise HandoffBlocked(f"an upstream PR is open from {UPSTREAM_REF}: "
                                      + ", ".join(f"#{p.get('number')}" for p in open_prs[:5]))
             from pipeline import publisher
-            args = publisher.lease_refspec(built["head"], observed, UPSTREAM_REF)
+            token = fork_token()
+            # Each commit of the reviewed series is created again through
+            # the Git Data API of the fork, which GitHub signs: the signed
+            # head has the reviewed trees and messages, not its SHA.
+            try:
+                clean = fork_push.sign_series(work, fork_push.GitData(fork, token),
+                                              start=plan["base_sha"], head=built["head"])
+            except fork_push.PushRejected as error:
+                raise HandoffInvalid(f"the reviewed series cannot be signed: {error}") from None
+            except (fork_push.PushInfraError, subprocess.CalledProcessError) as error:
+                raise HandoffError(f"the reviewed series could not be signed: "
+                                   f"{isolation.clean_text(error, 200)}") from None
+            args = publisher.lease_refspec(clean, observed, UPSTREAM_REF)
             runner = push or (lambda w, a, auth: _git(w, "push", "--porcelain",
                                                       fork_push._url(fork), *a, check=False,
                                                       env=auth))
-            token = fork_token()
             collect.write("PUSH", f"{fork} {' '.join(args)}")
             pushed = runner(work, args, fork_push._auth_env(token))
             if pushed.returncode:
@@ -858,10 +901,10 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
         except collect.CollectError as error:
             raise HandoffError(f"the ref readback failed: "
                                f"{isolation.clean_text(error, 200)}") from None
-        if not after or after["head"] != built["head"]:
-            raise HandoffError("the ref readback does not show the reviewed head")
+        if not after or after["head"] != clean:
+            raise HandoffError("the ref readback does not show the signed reviewed head")
         ci = {"ci_dispatch": NOT_NEEDED}
-        added = debug_workflows_only(work, clean=built["head"], candidate=plan["approved"]) \
+        added = debug_workflows_only(work, clean=clean, candidate=plan["approved"]) \
             if review.get("clean_tree") != review.get("candidate_tree") else []
         if added:
             # The debug commits only add or change workflows: every other
@@ -877,11 +920,11 @@ def build_upstream_branch(record: dict, evidence: dict, *, read_api: collect.Api
             # run on it, and `riscv64` has no pull request to trigger it.
             send = dispatch or _dispatch
             ci = dispatch_clean_head_ci(
-                read_api, fork=fork, head=built["head"],
+                read_api, fork=fork, head=clean,
                 workflow_path=candidate_workflow(record, evidence),
                 dispatch=lambda path, body: send(fork_token(), path, body), wait=wait)
-        return {"clean_head": built["head"], "replaced": observed,
-                "written": observed != built["head"], **ci}
+        return {"clean_head": clean, "series_head": built["head"], "replaced": observed,
+                "written": observed != clean, **ci}
     finally:
         if tmp:
             tmp.cleanup()
@@ -1117,6 +1160,27 @@ def ci_head(record: dict, review: dict) -> str:
     return record["clean_head_sha"]
 
 
+def signed_series_problem(commits: list[dict], review: dict) -> str | None:
+    """Why the commits of the clean series, as the compare API lists them,
+    are not the reviewed series signed, or ``None``: one commit for each
+    reviewed commit, in order, each with its tree and message (trailing
+    newlines aside) and a signature GitHub verifies. The reviewed head
+    itself, unsigned, is not."""
+    reviewed = review.get("commits") or []
+    if len(commits) != len(reviewed):
+        return f"it has {len(commits)} commits, the reviewed series {len(reviewed)}"
+    for commit, own in zip(commits, reviewed):
+        data = commit.get("commit") or {}
+        sha = str(commit.get("sha"))[:12]
+        if (data.get("tree") or {}).get("sha") != own.get("tree"):
+            return f"commit {sha} does not have the reviewed tree"
+        if str(data.get("message") or "").rstrip("\n") != str(own.get("message") or "").rstrip("\n"):
+            return f"commit {sha} does not have the reviewed message"
+        if not (data.get("verification") or {}).get("verified"):
+            return f"commit {sha} is not signed"
+    return None
+
+
 def package_inputs(evidence: dict, record: dict, read_api: collect.Api) -> dict:
     """The verified plan, the accepted submission rewrite, the CI evidence
     of the clean head, and the exact clean series of `riscv64`, read from
@@ -1134,13 +1198,14 @@ def package_inputs(evidence: dict, record: dict, read_api: collect.Api) -> dict:
     except lifecycle.TransitionError as error:
         raise HandoffError(str(error)) from None
     head = record["clean_head_sha"]
-    if head != review["data"]["head"]:
-        raise HandoffError("the clean head is not the reviewed head")
     if (ci.get("ci") or {}).get("head_sha") != ci_head(record, review):
         raise HandoffError("the CI evidence is not for the clean head")
     cmp = collect.compare_commits(read_api, record["fork"]["name"], record["upstream"]["base_sha"], head)
     if cmp.get("behind_by") != 0 or int(cmp.get("total_commits") or 0) > MAX_COMMITS:
         raise HandoffError("the clean series cannot be read in full")
+    problem = signed_series_problem(cmp.get("commits") or [], review["data"])
+    if problem:
+        raise HandoffError(f"the clean head is not the reviewed series signed: {problem}")
     commits = [{"sha": c["sha"], "message": (c.get("commit") or {}).get("message") or ""}
                for c in cmp.get("commits") or []]
     files = [f["filename"] for f in cmp.get("files") or []]

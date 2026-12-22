@@ -1337,7 +1337,8 @@ def _fold_effect(c: dict, outcome: dict, by_id: dict, res: TickResult, now: str,
             facts={"clean_head_read_back"},
             values={"clean_head_sha": head, "clean_head_ci_since": now,
                     "clean_head_ci_dispatch": outcome["ci_dispatch"]},
-            details={"head": head, "written": bool(outcome.get("written")),
+            details={"head": head, "series_head": outcome.get("series_head"),
+                     "written": bool(outcome.get("written")),
                      "ci_dispatch": outcome["ci_dispatch"]["reason"]}, **common)
     elif effect == effects.UPSTREAM_BRANCH and status == effects.REPAIR:
         # No CI verdict: the recorded evidence of the candidate head is kept.

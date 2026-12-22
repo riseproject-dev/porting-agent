@@ -42,6 +42,9 @@ class _ForkFixture:
         self._saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
         fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
         fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self._api_request = fork_push.API_REQUEST
+        from tests.helpers import FakeGitData
+        self.git_data = fork_push.API_REQUEST = FakeGitData(root)
         self.agent = root / "agent"
         git(root, "clone", "-q", "-b", "riscv64-dev", str(self.fork_bare), str(self.agent))
         self.record = contribution()
@@ -62,12 +65,14 @@ class _ForkFixture:
     def tearDown(self):
         fork_push.URL_TEMPLATE, extra = self._saved
         fork_push.TEST_EXTRA_CONFIG[:] = extra
+        fork_push.API_REQUEST = self._api_request
         self.tmp.cleanup()
 
     def series(self, *steps, start=None):
         """Commit ``steps`` on the agent's checkout from ``start`` (the
         expected head): the mbox of the series, its bundle and its head."""
         start = start or self.task["expected_head"]
+        git(self.agent, "fetch", "-q", "origin")
         git(self.agent, "reset", "-q", "--hard", start)
         for files in steps:
             commit_files(self.agent, files, msg="BLD: build riscv64 wheels")
@@ -120,14 +125,52 @@ class _ForkFixture:
 
 
 class TestPush(_ForkFixture, unittest.TestCase):
-    def test_the_commits_are_pushed_as_committed_and_read_back(self):
-        mbox, bundle, head = self.series({WORKFLOW: "on: [push]\njobs: {riscv64: {}}\n"})
-        prepared, outcome = self.push_series(self.proposal(head, mbox), mbox, bundle)
+    def test_the_commits_are_pushed_signed_and_read_back(self):
+        mbox, bundle, head = self.series({WORKFLOW: "on: [push]\njobs: {riscv64: {}}\n"},
+                                         {"src/a.c": None, "src/b.c": "int b;\n"})
+        changed = [WORKFLOW, "src/a.c", "src/b.c"]
+        prepared, outcome = self.push_series(self.proposal(head, mbox, changed_files=changed),
+                                             mbox, bundle)
         self.assertEqual((prepared["push"], prepared["workflows"]), (True, True))
-        self.assertEqual((outcome["status"], outcome["head"]), ("pushed", head))
-        # The Result names the head that is on the branch: the same commit.
-        self.assertEqual(self.fork_head(), head)
-        self.assertEqual(outcome["check"], {"status": "accepted", "changed_files": [WORKFLOW]})
+        # The Result names the head that is on the branch: the delivered
+        # series created again through the Git Data API, which signs it.
+        self.assertEqual((outcome["status"], outcome["series_head"]), ("pushed", head))
+        self.assertNotEqual(outcome["head"], head)
+        self.assertEqual(self.fork_head(), outcome["head"])
+        self.assertIsNone(fork_push.signed_image_problem(self.current, start=self.base,
+                                                         image=outcome["head"], head=head))
+        self.assertEqual(git(self.fork_bare, "log", "--format=%an|%G?", f"{self.base}..riscv64-dev")
+                         .splitlines(), ["riseproject-upstreaming[bot]|N"] * 2)
+        self.assertIn("gpgsig", git(self.fork_bare, "cat-file", "commit", outcome["head"]))
+        # Each commit: its new blobs, its tree, the commit and its read-back.
+        self.assertEqual(self.git_data.calls,
+                         [("POST", "blobs"), ("POST", "trees"), ("POST", "commits"),
+                          ("GET", "commits")]
+                         + [("POST", "blobs"), ("POST", "trees"), ("POST", "commits"),
+                            ("GET", "commits")])
+        self.assertEqual(outcome["check"], {"status": "accepted",
+                                            "changed_files": [WORKFLOW, "src/a.c", "src/b.c"]})
+
+    def test_a_series_that_cannot_be_signed_is_not_pushed(self):
+        mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
+        proposal = self.proposal(head, mbox, changed_files=["src/a.c"])
+        for fault, status in (("fail", "push_failed"), ("tamper", "push_failed"),
+                              ("unsigned", "push_failed")):
+            with self.subTest(fault):
+                self.git_data.fail = self.git_data.tamper = None
+                self.git_data.unsigned = False
+                if fault == "unsigned":
+                    self.git_data.unsigned = True
+                else:
+                    setattr(self.git_data, fault, "commits")
+                self.current = self.work()
+                prepared = self.prepare(proposal, bundle)
+                outcome = fork_push.push(prepared, work=self.current, token=None,
+                                         runner=lambda *_a: self.fail("pushed"))
+                self.assertEqual((outcome["status"], outcome["failure_class"], outcome["head"]),
+                                 (status, "infrastructure", head))
+                self.assertIn("could not be signed", outcome["reason"])
+                self.assertEqual(self.fork_head(), self.base)
 
     def test_workflows_write_is_asked_only_for_workflow_changes(self):
         mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
@@ -183,7 +226,9 @@ class TestPush(_ForkFixture, unittest.TestCase):
                                   check=False, env=auth)
         with mock.patch("scripts.fork_push.time.sleep") as sleep:
             outcome = fork_push.push(prepared, work=self.current, token=None, runner=once_refused)
-        self.assertEqual((outcome["status"], self.fork_head()), ("pushed", head))
+        self.assertEqual((outcome["status"], self.fork_head(), outcome["series_head"]),
+                         ("pushed", outcome["head"], head))
+        # The same signed head, the same token, and the same lease.
         self.assertEqual(calls[0], calls[1])
         sleep.assert_called_once_with(fork_push.PUSH_WAITS[0])
 
@@ -243,20 +288,25 @@ class TestPush(_ForkFixture, unittest.TestCase):
         self.assertEqual(self.fork_head(), self.base)
 
     def test_the_job_can_run_again_after_its_push_landed(self):
-        """A branch already at the head the Result names is this Result's own
-        push: prepare accepts it, push pushes nothing, and the checks run."""
+        """A branch already at a signed image of the delivered head is this
+        Result's own push: prepare accepts it, push signs and pushes
+        nothing, and the checks run."""
         mbox, bundle, head = self.series({"src/a.c": "int a = 1;\n"})
         proposal = self.proposal(head, mbox, changed_files=["src/a.c"])
         _prepared, first = self.push_series(proposal, mbox, bundle)
-        self.assertEqual((first["status"], self.fork_head()), ("pushed", head))
+        self.assertEqual((first["status"], self.fork_head()), ("pushed", first["head"]))
         self.current = self.work()
         prepared = self.prepare(proposal, bundle)
-        self.assertEqual((prepared["push"], prepared["already_pushed"]), (True, True))
+        self.assertEqual((prepared["push"], prepared["already_pushed"], prepared["signed_head"]),
+                         (True, True, first["head"]))
+        self.git_data.calls.clear()
 
         def never(_work, _args, _auth):
             raise AssertionError("a landed push is not pushed again")
         again = fork_push.push(prepared, work=self.current, token=None, runner=never)
-        self.assertEqual((again["status"], again["head"]), ("pushed", head))
+        self.assertEqual((again["status"], again["head"], again["series_head"]),
+                         ("pushed", first["head"], head))
+        self.assertEqual(self.git_data.calls, [])
         # Any other head on the branch is still a branch that moved.
         self.current = self.work()
         self.assertIn("final check",
@@ -276,7 +326,7 @@ class TestPush(_ForkFixture, unittest.TestCase):
         with mock.patch("scripts.fork_push.read_branch", side_effect=flaky), \
                 mock.patch("scripts.fork_push.time.sleep"):
             outcome = fork_push.push(prepared, work=self.current, token=None)
-        self.assertEqual((outcome["status"], self.fork_head()), ("pushed", head))
+        self.assertEqual((outcome["status"], self.fork_head()), ("pushed", outcome["head"]))
         # A branch that cannot be read at all is reported, never guessed.
         with mock.patch("scripts.fork_push.read_branch",
                         side_effect=fork_push.PushInfraError("HTTP 502")), \
@@ -307,7 +357,7 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
                                     work=self.current, mbox=path, report=None, agent_log=None)
         self.assertEqual(outcome["status"], "pushed")
         self.assertEqual((check["status"], check["stage"]), ("rejected", "review_loop"))
-        self.assertEqual(self.fork_head(), head)
+        self.assertEqual((self.fork_head(), outcome["series_head"]), (outcome["head"], head))
 
     def test_the_reviewed_series_must_be_the_pushed_one(self):
         reviewed, _bundle, _head = self.series({WORKFLOW: "on: [push]\njobs: {a: {}}\n"})
@@ -372,7 +422,7 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
         self.assertEqual(outcome["check"],
                          {"status": "accepted", "changed_files": ["docs/riscv64.md"]})
         # A file whose name is a pattern would join the scope as one.
-        self.task["expected_head"] = self.record["fork"]["head_sha"] = head
+        self.task["expected_head"] = self.record["fork"]["head_sha"] = self.fork_head()
         mbox, bundle, head = self.series({"docs/*": "x\n"})
         _prepared, outcome = self.push_series(
             self.proposal(head, mbox, changed_files=["docs/*"]), mbox, bundle)
@@ -385,7 +435,7 @@ class TestChecksAfterThePush(_ForkFixture, unittest.TestCase):
                                       mbox, bundle)
         self.assertEqual((outcome["status"], outcome["check"]["stage"]), ("pushed", "scope"))
         self.assertIn("outside the approved patch surface", outcome["check"]["reason"])
-        self.assertEqual(self.fork_head(), head)
+        self.assertEqual(self.fork_head(), outcome["head"])
 
 
 if __name__ == "__main__":

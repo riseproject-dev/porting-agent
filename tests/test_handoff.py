@@ -181,8 +181,12 @@ class FakeGitHub:
         if head == HEAD:
             return copy.deepcopy(self.compare)
         if head in self.messages:
+            # The clean series as GitHub signed it: the reviewed tree and
+            # message, verified.
             return dict(copy.deepcopy(self.compare), commits=[
-                {"sha": head, "commit": {"message": self.messages[head]}}])
+                {"sha": head, "commit": {"message": self.messages[head],
+                                         "tree": {"sha": self.trees.get(head, TREE)},
+                                         "verification": {"verified": True}}}])
         raise collect.CollectError("unknown head")
 
     def upstream_pull_requests(self, _api, record, ref="riscv64"):
@@ -300,7 +304,8 @@ class World:
                 mint()
                 gh.calls.append(("POST", f"/repos/{plan['fork']}/actions/workflows/lint.yml"
                                          "/dispatches"))
-        return {"clean_head": head, "replaced": observed, "written": observed != head, **ci}
+        return {"clean_head": head, "series_head": head, "replaced": observed,
+                "written": observed != head, **ci}
 
     def patched(self):
         """The reads of the collector answered by the fake GitHub."""
@@ -520,7 +525,7 @@ class TestLivePath(unittest.TestCase):
         out = world.tick(at(2))
         self.assertEqual(world.outcomes[CID], {
             "effect": "upstream_branch", "status": "confirmed", "contribution_id": CID,
-            "revision": 6, "state": PREPARING, "clean_head": CLEAN, "written": True,
+            "revision": 6, "state": PREPARING, "clean_head": CLEAN, "series_head": CLEAN, "written": True,
             "ci_dispatch": {"head_sha": CLEAN, "dispatched": False, "workflow": None,
                             "run_id": None,
                             "reason": "not_needed: the clean head has the tree of the candidate "
@@ -2457,7 +2462,8 @@ class TestPackage(unittest.TestCase):
             "no rewrite": (dict(record, submission_rewrite_id=None), evidence,
                            "names no evidence"),
             "another clean head": (dict(record, clean_head_sha="e" * 40), evidence,
-                                   "not the reviewed head"),
+                                   "not the reviewed series signed: commit e{12} does not "
+                                   "have the reviewed tree"),
             "another approved head": (
                 dict(record, handoff_approval=dict(record["handoff_approval"], head="e" * 40)),
                 evidence, "no accepted submission rewrite"),
@@ -2465,9 +2471,25 @@ class TestPackage(unittest.TestCase):
         other_ci = copy.deepcopy(evidence)
         other_ci[CI_EVIDENCE]["ci"]["head_sha"] = "e" * 40
         refused["CI of another head"] = (record, other_ci, "not for the clean head")
+        # A clean head with the reviewed message and another tree.
+        world.gh.messages["e" * 40], world.gh.trees["e" * 40] = REVIEWED_MESSAGE, "9" * 40
         for name, (rec, ev, why) in refused.items():
             with self.subTest(refused=name), self.assertRaisesRegex(handoff.HandoffError, why):
                 inputs(rec, ev)
+        # The clean series must be the reviewed one, commit for commit, signed.
+        review = evidence[record["submission_rewrite_id"]]["data"]
+        signed = {"sha": CLEAN, "commit": {"message": REVIEWED_MESSAGE + "\n",
+                                           "tree": {"sha": TREE},
+                                           "verification": {"verified": True}}}
+        self.assertIsNone(handoff.signed_series_problem([signed], review))
+        unsigned = copy.deepcopy(signed)
+        unsigned["commit"]["verification"] = {"verified": False, "reason": "unsigned"}
+        reworded = copy.deepcopy(signed)
+        reworded["commit"]["message"] = "other"
+        for commits, why in (([unsigned], "is not signed"), ([reworded], "reviewed message"),
+                             ([signed, signed], "2 commits")):
+            with self.subTest(why=why):
+                self.assertIn(why, handoff.signed_series_problem(commits, review))
         # A series that is not read in full is not packaged.
         for change in ({"behind_by": 1}, {"total_commits": handoff.MAX_COMMITS + 1}):
             with self.subTest(compare=change):
@@ -3318,6 +3340,9 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         self.saved = (fork_push.URL_TEMPLATE, list(fork_push.TEST_EXTRA_CONFIG))
         fork_push.URL_TEMPLATE = f"file://{root}/{{}}.git"
         fork_push.TEST_EXTRA_CONFIG[:] = ["-c", "protocol.file.allow=always"]
+        self._api_request = fork_push.API_REQUEST
+        from tests.helpers import FakeGitData
+        self.git_data = fork_push.API_REQUEST = FakeGitData(root)
         self.work = init_repo(root / "work")
         self.base = commit_files(self.work, {"setup.py": "a\n", "ci.yml": "jobs: []\n"}, msg="base")
         self.bare = root / "riseproject-upstreaming/proj.git"
@@ -3336,6 +3361,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         from scripts import fork_push
         fork_push.URL_TEMPLATE, extra = self.saved
         fork_push.TEST_EXTRA_CONFIG[:] = extra
+        fork_push.API_REQUEST = self._api_request
         self.tmp.cleanup()
 
     def development(self, *commits):
@@ -3402,6 +3428,19 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         evidence = {r["evidence_id"]: r for k, r in staged if k == "evidence"}
         return record, evidence, checked
 
+    def assert_signed(self, head, checked):
+        """``head`` is the reviewed series of ``checked`` signed: another
+        SHA, the reviewed trees and messages, each commit signed by the App."""
+        from scripts import fork_push
+        self.assertNotEqual(head, checked["head"])
+        work = self.root / f"signed-{head[:8]}"
+        self.git(self.root, "clone", "-q", "--bare", str(self.bare), str(work))
+        # The reviewed head is never pushed: it is read where the check built it.
+        built = self.root / f"check-{checked['approved_head'][:6]}"
+        (work / "objects" / "info" / "alternates").write_text(str(built / "objects") + "\n")
+        self.assertIsNone(fork_push.signed_image_problem(work, start=self.base, image=head,
+                                                         head=checked["head"]))
+
     def mint(self):
         self.events.append("mint")
         self.minted.append("t")
@@ -3466,9 +3505,13 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         state = self.state(approved, mbox)
         checked = state[2]
         result = self.build(state, mbox)
-        self.assertEqual((result["clean_head"], result["written"], result["replaced"]),
+        self.assertEqual((result["series_head"], result["written"], result["replaced"]),
                          (checked["head"], True, None))
-        self.assertEqual((self.branch(), self.minted), (checked["head"], ["t"]))
+        # The clean head is the reviewed series signed through the Git Data
+        # API of the fork: the reviewed trees and messages, its own SHA.
+        clean = result["clean_head"]
+        self.assert_signed(clean, checked)
+        self.assertEqual((self.branch(), self.minted), (clean, ["t"]))
         self.assertEqual(self.branch("riscv64-dev"), approved)
         log = self.git(self.root, "--git-dir", str(self.bare), "log", "--format=%s|%an",
                        f"{self.base}..riscv64").splitlines()
@@ -3482,10 +3525,11 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         pushes = []
         self.upstream_prs = [{"number": 9}]
         self.events.clear()
+        calls = len(self.git_data.calls)
         again = self.build(state, mbox, push=lambda *a: pushes.append(a))
         self.assertEqual((again["written"], again["clean_head"], again["replaced"], pushes),
-                         (False, checked["head"], checked["head"], []))
-        self.assertEqual(self.minted, ["t"])
+                         (False, clean, clean, []))
+        self.assertEqual((self.minted, len(self.git_data.calls)), (["t"], calls))
         self.assertEqual(self.events, ["read riscv64-dev", "fork prs", "read riscv64",
                                        "read riscv64"])
 
@@ -3515,7 +3559,8 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             result = self.build(state, mbox, push=push)
         self.assertEqual(self.events, ["check", "read riscv64-dev", "fork prs", "read riscv64",
                                        "upstream prs", "mint", "push", "read riscv64"])
-        self.assertEqual((result["written"], self.branch()), (True, checked["head"]))
+        self.assertEqual((result["written"], self.branch()), (True, result["clean_head"]))
+        self.assert_signed(result["clean_head"], checked)
         # A token that cannot be minted writes nothing, and the error leaves
         # as it is.
         self.git(self.root, "--git-dir", str(self.bare), "update-ref", "-d", "refs/heads/riscv64")
@@ -3542,7 +3587,7 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         with self.assertRaisesRegex(handoff.HandoffError, "readback does not show") as caught:
             self.build(state, mbox, observed=[None, "e" * 40])
         self.assertNotIsInstance(caught.exception, (handoff.HandoffInvalid, handoff.HandoffBlocked))
-        self.assertEqual(self.branch(), checked["head"])
+        self.assert_signed(self.branch(), checked)
         # A push that fails for another reason than the lease is a failed
         # call, not a verdict on the series.
         self.git(self.root, "--git-dir", str(self.bare), "update-ref", "-d", "refs/heads/riscv64")
@@ -3572,17 +3617,47 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
             # The clean head has another tree than the candidate head: CI is
             # dispatched on it, after the read-back, with the token that
             # pushed.
-            self.assertEqual(seen, [("riseproject-upstreaming/proj", checked["head"], None)])
+            self.assertEqual(seen, [("riseproject-upstreaming/proj", result["clean_head"], None)])
+            self.assert_signed(result["clean_head"], checked)
             self.assertEqual(dispatched, [
                 ("t", "/repos/riseproject-upstreaming/proj/actions/workflows/build.yml/dispatches")])
             self.assertEqual((self.minted, result["ci_dispatch"], result["written"]),
                              (["t"], handoff.DISPATCHED, True))
-            self.assertEqual(self.branch(), checked["head"])
+            self.assertEqual(self.branch(), result["clean_head"])
             # The pass after a lost dispatch adopts the branch and mints for
             # the dispatch alone.
             again = self.build(state, mbox, push=lambda *_a: self.fail("pushed"),
                                dispatch=lambda token, path, body: dispatched.append((token, path)))
         self.assertEqual((again["written"], len(self.minted), len(dispatched)), (False, 2, 2))
+
+    def test_an_unsigned_reviewed_head_is_replaced_by_the_signed_series(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        checked = state[2]
+        # An earlier build pushed the reviewed head itself, unsigned.
+        built = self.root / f"check-{approved[:6]}"
+        self.git(self.root, "--git-dir", str(built), "push", "-q", str(self.bare),
+                 f"{checked['head']}:refs/heads/riscv64")
+        result = self.build(state, mbox)
+        self.assertEqual((result["replaced"], result["written"]), (checked["head"], True))
+        self.assert_signed(self.branch(), checked)
+
+    def test_a_series_that_cannot_be_signed_is_a_failed_call(self):
+        approved = self.development(("Build riscv64", {"setup.py": "b\n"}))
+        mbox = self.reviewed_series(approved, "Build riscv64 wheels")
+        state = self.state(approved, mbox)
+        for fault in ("fail", "tamper", "unsigned"):
+            with self.subTest(fault):
+                self.git_data.fail = self.git_data.tamper = None
+                self.git_data.unsigned = fault == "unsigned"
+                if fault != "unsigned":
+                    setattr(self.git_data, fault, "commits")
+                with self.assertRaisesRegex(handoff.HandoffError, "could not be signed") as caught:
+                    self.build(state, mbox, push=lambda *_a: self.fail("pushed"))
+                self.assertNotIsInstance(caught.exception,
+                                         (handoff.HandoffInvalid, handoff.HandoffBlocked))
+                self.assertIsNone(self.branch())
 
     def test_a_squashed_series_with_the_same_tree_is_built(self):
         approved = self.development(("Build riscv64", {"setup.py": "b\n"}),
@@ -3615,7 +3690,8 @@ class TestUpstreamBranchWithGit(unittest.TestCase):
         self.assertEqual(self.branch(), moved)
         result = self.build(state, mbox)
         self.assertEqual((result["replaced"], result["written"], self.branch()),
-                         (moved, True, checked["head"]))
+                         (moved, True, result["clean_head"]))
+        self.assert_signed(result["clean_head"], checked)
         self.assertEqual(self.branch("riscv64-dev"), approved)
 
     def test_a_series_that_is_not_the_reviewed_one_is_invalid(self):

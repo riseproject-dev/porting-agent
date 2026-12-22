@@ -391,3 +391,88 @@ def task_node(request: dict, record: dict, *, allowed_paths: list[str],
     return {"payload": tasks.task_data(request, record, allowed_paths=allowed_paths,
                                        context=context),
             "workflow": tasks.workflow_for(request["task"])}
+
+
+class FakeGitData:
+    """The Git Data API of the forks under ``root`` (``<owner>/<name>.git``),
+    as ``fork_push.API_REQUEST`` calls it: blobs, trees on a base tree, and
+    commits that it signs with a fake ``gpgsig`` header the way GitHub signs
+    them, returning the payload and the signature. ``calls`` lists every
+    call; ``fail`` makes the call of that kind raise, ``tamper`` returns
+    another SHA for it."""
+
+    APP = ("riseproject-upstreaming[bot]",
+           "359135081+riseproject-upstreaming[bot]@users.noreply.github.com")
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.calls: list[tuple[str, str]] = []
+        self.commits: dict[str, dict] = {}
+        self.fail: str | None = None
+        self.tamper: str | None = None
+        self.unsigned = False
+        self.clock = 1_800_000_000
+
+    def __call__(self, method: str, path: str, token, body):
+        m = re.fullmatch(r"/repos/([^/]+/[^/]+)/git/(blobs|trees|commits)(?:/([0-9a-f]{40}))?",
+                         path)
+        assert m, path
+        fork, kind, sha = m.groups()
+        self.calls.append((method, kind))
+        if self.fail == kind:
+            from scripts import fork_push
+            raise fork_push.SigningError(f"{method} {path}: HTTP 502")
+        bare = self.root / f"{fork}.git"
+        if method == "GET":
+            return self.commits.get(sha, {"message": "Not Found"})
+        out = {"blobs": self.blobs, "trees": self.trees, "commits": self.commits_}[kind](bare, body)
+        if self.tamper == kind:
+            out = dict(out, sha="f" * 40)
+        return out
+
+    def _run(self, bare: Path, *args: str, input: bytes | None = None, env=None) -> str:
+        return subprocess.run(["git", "--git-dir", str(bare), *args], input=input, check=True,
+                              capture_output=True, env=dict(os.environ, **(env or {}))
+                              ).stdout.decode().strip()
+
+    def blobs(self, bare: Path, body: dict) -> dict:
+        import base64
+        assert body["encoding"] == "base64"
+        return {"sha": self._run(bare, "hash-object", "-w", "--stdin",
+                                 input=base64.b64decode(body["content"]))}
+
+    def trees(self, bare: Path, body: dict) -> dict:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
+            self._run(bare, "read-tree", body["base_tree"], env=env)
+            lines = []
+            for entry in body["tree"]:
+                if entry["sha"] is None:
+                    lines.append(f"0 {'0' * 40}\t{entry['path']}")
+                else:
+                    lines.append(f"{entry['mode']} {entry['sha']}\t{entry['path']}")
+            self._run(bare, "update-index", "--index-info",
+                      input=("\n".join(lines) + "\n").encode(), env=env)
+            return {"sha": self._run(bare, "write-tree", env=env)}
+
+    def commits_(self, bare: Path, body: dict) -> dict:
+        self.clock += 1
+        name, email = self.APP
+        head = f"tree {body['tree']}\n" + "".join(f"parent {p}\n" for p in body["parents"]) \
+            + f"author {name} <{email}> {self.clock} +0000\n" \
+            + f"committer GitHub <noreply@github.com> {self.clock} +0000"
+        payload = head + "\n\n" + body["message"]
+        signature = "-----BEGIN PGP SIGNATURE-----\n\nfake\n-----END PGP SIGNATURE-----\n"
+        raw = payload.encode() if self.unsigned else \
+            (head + "\ngpgsig " + signature.replace("\n", "\n ") + "\n\n"
+             + body["message"]).encode()
+        sha = self._run(bare, "hash-object", "-t", "commit", "-w", "--stdin", input=raw)
+        verification = ({"verified": False, "reason": "unsigned", "payload": None,
+                         "signature": None} if self.unsigned else
+                        {"verified": True, "reason": "valid", "payload": payload,
+                         "signature": signature})
+        self.commits[sha] = {"sha": sha, "tree": {"sha": body["tree"]},
+                             "parents": [{"sha": p} for p in body["parents"]],
+                             "message": body["message"], "verification": verification}
+        return {"sha": sha}

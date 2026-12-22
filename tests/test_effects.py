@@ -428,7 +428,8 @@ def opened(number=4, **over):
 
 
 def built(**over):
-    done = {"clean_head": SHA_B, "written": True, "ci_dispatch": handoff.NOT_NEEDED}
+    done = {"clean_head": SHA_B, "series_head": SHA_A, "written": True,
+            "ci_dispatch": handoff.NOT_NEEDED}
     done.update(over)
     return done
 
@@ -625,7 +626,8 @@ class TestRun(PassCase):
         self.assertEqual(out, {
             "effect": effects.UPSTREAM_BRANCH, "status": effects.CONFIRMED,
             "contribution_id": rec["contribution_id"], "revision": rec["revision"],
-            "state": "handoff.preparing", "clean_head": SHA_B, "written": True,
+            "state": "handoff.preparing", "clean_head": SHA_B, "series_head": SHA_A,
+            "written": True,
             "ci_dispatch": {"head_sha": SHA_B, "dispatched": True, "workflow": "ci.yml",
                             "run_id": 88,
                             "reason": "dispatched: the required workflow was dispatched on "

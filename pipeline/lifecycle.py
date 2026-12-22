@@ -1434,9 +1434,11 @@ LIFECYCLE: dict[str, State] = {
                 _E(task="clear", sets=(RERUNS,), clears=(CARRIED_FEEDBACK,)), ("failed_tasks",),
                 description=_PUSHED_NOTE + "The pushed patch answers exactly the feedback its task "
                             "carried; feedback recorded while the task ran stays pending. The "
-                            "worker run pushed it to `riscv64-dev`, and the controller read the "
-                            "branch head and found the head the Result names. The checks made "
-                            "after the push passed: the review loop ended with no P0 finding "
+                            "worker run pushed it to `riscv64-dev`, each commit created again "
+                            "through the Git Data API of the fork, which GitHub signs, with the "
+                            "tree and message the worker committed, and the controller read the "
+                            "branch head and found the signed head the Result names. The checks "
+                            "made after the push passed: the review loop ended with no P0 finding "
                             "open, the riscv64 reproduction is recorded, and the commits meet the "
                             "commit rules and the admitted scope. The first pushed patch has no "
                             "development PR yet: it is opened here (`open_development_pr`), "
@@ -1745,17 +1747,22 @@ LIFECYCLE: dict[str, State] = {
                             "is kept for the history of the later tasks."),
             ("confirm_clean_head", SELF): Transition(
                 _K, None,
-                (UPSTREAM_BRANCH_DUE, "the lease write and ref readback match the reviewed series"),
+                (UPSTREAM_BRANCH_DUE, "the lease write and ref readback match the reviewed series, signed"),
                 _E(sets=("clean_head_sha", "clean_head_ci_since", "clean_head_ci_dispatch",
                          RERUNS),
                    clears=(GITHUB_FAILURES,)),
                 description="Step 2. The controller rebuilds the reviewed series from the artifact of "
                             "the rewrite and checks it with no credential, then reads the "
-                            "upstream branch. A branch that already holds the rebuilt head is "
-                            "recorded and nothing is written; otherwise the controller pushes "
-                            "the head under an exact-head lease, with a token minted for the "
-                            "one fork, and reads the ref back. This row is taken only when the "
-                            "ref read back is the rebuilt head. When the clean head has another "
+                            "upstream branch. A branch that already holds the rebuilt series "
+                            "signed (one signed commit of the App for each reviewed commit, "
+                            "with its tree and message) is recorded and nothing is written; "
+                            "otherwise, with a token minted for the one fork, the controller "
+                            "creates each reviewed commit again through the Git Data API of "
+                            "the fork, which GitHub signs, pushes the signed head under an "
+                            "exact-head lease, and reads the ref back. This row is taken only "
+                            "when the ref read back is the signed head, which is the clean "
+                            "head: the rebuilt head identifies the reviewed series, the signed "
+                            "head is what the upstream PR must point at. When the clean head has another "
                             "tree than the candidate head, the controller dispatches the "
                             "project's required CI workflow on the upstream branch if it can be "
                             "dispatched, unless a run already exists for the head, and reads "
