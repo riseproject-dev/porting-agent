@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T06:21:45.504559+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle two CI blockers on `riseproject-upstreaming/curated-tokenizers#1`?\n\n1. **Unrelated `ubuntu-latest` failure in `test.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928081783, all three `ubuntu-24.04-riscv` jobs (3.12-3.14) passed, while `Run tests (ubuntu-latest, 3.12)` failed at `Install from sdist` under GCC 15 (`/usr/include/c++/15/...`) on vendored `sentencepiece` v0.1.98 (`no declaration matches 'uint32_t ...'`). Unpatched base `e11413c` already failed on `ubuntu-latest` (3.9) in https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50893085801. Upstream's last run (https://github.com/explosion/curated-tokenizers/actions/runs/32713155628, 2026-08-24) passed on Ubuntu 24.04 before `ubuntu-latest` moved to Ubuntu 26.04, so Rule 3 forbids auto-disabling it via `{debug}`, and `sentencepiece` is outside `allowed_paths`.\n\n2. **6-hour timeout in `cibuildwheel.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928082555, `Build wheels on ubuntu-24.04-riscv (debug)` ran 5h 59m 47s and hit GitHub's 6-hour limit. Each sequential C++ build takes ~12 min on `ubuntu-24.04-riscv`, so ~20 default `manylinux`/`musllinux` wheels (`cp39`-`cp315t`) in one job exceed 6 hours (affecting upstream releases too).\n\nOptions:\n1. Authorize a `{debug}` commit in `test.yml` pinning `ubuntu-latest` to `ubuntu-24.04` (or disabling it) for fork CI, and add `[tool.cibuildwheel]` parallel build settings (`DIST_EXTRA_CONFIG` with `[build_ext] parallel`) in `pyproject.toml`.\n2. Same `{debug}` workaround for `test.yml`, and skip `musllinux` or older CPython targets on `riscv64` in `pyproject.toml` if parallel builds still time out.\n3. Pause until upstream fixes GCC 15 / `ubuntu-latest`.\n\nRecommendation: Option 1, falling back to Option 2 only if parallel builds still exceed 6 hours.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50987930821"
+    }
+  },
+  "evidence_id": "question-explosion--curated-tokenizers--144-r2-50987930821",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle two CI blockers on `riseproject-upstreaming/curated-tokenizers#1`?\n\n1. **Unrelated `ubuntu-latest` failure in `test.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928081783, all three `ubuntu-24.04-riscv` jobs (3.12-3.14) passed, while `Run tests (ubuntu-latest, 3.12)` failed at `Install from sdist` under GCC 15 (`/usr/include/c++/15/...`) on vendored `sentencepiece` v0.1.98 (`no declaration matches 'uint32_t ...'`). Unpatched base `e11413c` already failed on `ubuntu-latest` (3.9) in https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50893085801. Upstream's last run (https://github.com/explosion/curated-tokenizers/actions/runs/32713155628, 2026-08-24) passed on Ubuntu 24.04 before `ubuntu-latest` moved to Ubuntu 26.04, so Rule 3 forbids auto-disabling it via `{debug}`, and `sentencepiece` is outside `allowed_paths`.\n\n2. **6-hour timeout in `cibuildwheel.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928082555, `Build wheels on ubuntu-24.04-riscv (debug)` ran 5h 59m 47s and hit GitHub's 6-hour limit. Each sequential C++ build takes ~12 min on `ubuntu-24.04-riscv`, so ~20 default `manylinux`/`musllinux` wheels (`cp39`-`cp315t`) in one job exceed 6 hours (affecting upstream releases too).\n\nOptions:\n1. Authorize a `{debug}` commit in `test.yml` pinning `ubuntu-latest` to `ubuntu-24.04` (or disabling it) for fork CI, and add `[tool.cibuildwheel]` parallel build settings (`DIST_EXTRA_CONFIG` with `[build_ext] parallel`) in `pyproject.toml`.\n2. Same `{debug}` workaround for `test.yml`, and skip `musllinux` or older CPython targets on `riscv64` in `pyproject.toml` if parallel builds still time out.\n3. Pause until upstream fixes GCC 15 / `ubuntu-latest`.\n\nRecommendation: Option 1, falling back to Option 2 only if parallel builds still exceed 6 hours."
+}

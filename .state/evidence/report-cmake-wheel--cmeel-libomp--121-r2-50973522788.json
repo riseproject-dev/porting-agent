@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-22T06:21:45.504559+00:00",
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "data": {
+    "artifact": {
+      "artifact_id": 17516989701,
+      "run_id": "50973522788"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "60d07539698c79090b7dc6970c03775f6952b499",
+    "head_before": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+    "patch": {
+      "base": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+      "head": "60d07539698c79090b7dc6970c03775f6952b499",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-libomp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 60d07539698c79090b7dc6970c03775f6952b499 ('{debug} disable macOS runners on fork') on top of f6bca545fe174d34d4d7f23c3c46ae10f9a12eef, removing 'macos-15-intel' and 'macos-15' from jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os while keeping ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, sdist, test-sdist, release, and check intact.",
+          "evidence": "YAML/pre-commit check in pinned linux/riscv64 image exited 0 (log sha256 528e71c2f744b24c214630520fdd12a7af1abc478513280930ee166dec0562d7); full wheel build + simple503 install + ctypes libomp.so test (omp_get_num_procs=4) exited 0 (log sha256 edf7c5b5d88336aab31d549f05944539ac620ed913a8aaca5da58dd5d45d2f13); 3 reviewers returned 2 OK and 1 OK with 1 deferred P2 note.",
+          "lesson": "Disabling all macos-* entries in both wheel and test-wheel matrices via a {debug} commit keeps artifact producer/consumer symmetry and avoids repeated no_runner cancellations on the fork.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-* matrix entries in release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a fork-only {debug} commit removing macos-15-intel and macos-15 from jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml",
+          "why": "In run 50922622095 attempt 2, 'Test cp313 macos-15' was cancelled with cause no_runner on macos-15, cascading into check-macos-linux while all Linux jobs (including ubuntu-24.04-riscv) passed. Rule 3 requires disabling all macos-* entries of the matrix in a {debug} commit on the fork."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-libomp/121",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095 job 157342756990 cancelled (no_runner on macos-15); job 157357684915 failed with KeyError: 'abandoned' in re-actors/alls-green@release/v1. All Linux jobs including ubuntu-24.04-riscv succeeded.",
+          "what": "Fork CI run 50922622095 attempt 2 cancelled 'Test cp313 macos-15' (no_runner) and failed check-macos-linux"
+        }
+      ],
+      "history_digest": "7c377c45fed9fad8032a6ac3ea67c2567cfb53b41a3ce5b745cef13db1ffdad3",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 3 noted that only 'Test cp313 macos-15' was cancelled with no_runner in run 50922622095 attempt 2 while macos-15-intel succeeded.",
+            "resolution": "Deferred/intentional: worker Rule 3 explicitly mandates disabling every macos-* entry of the matrix on the fork when a GitHub-hosted macos-* runner hits no_runner.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "macos-15-intel disabled alongside macos-15"
+          }
+        ],
+        "round_digests": [
+          "098b534ba7c4acd1e403e1c2c1120d64ad11d9ae29476407ff5b4e2411f34edf"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 launched 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series.mbox (sha256 098b534ba7c4acd1e403e1c2c1120d64ad11d9ae29476407ff5b4e2411f34edf). Two returned OK with 0 findings and one returned OK with notes (1 P2 note on also disabling macos-15-intel, deferred because Rule 3 requires disabling all macos-* entries in the matrix)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50922622095 attempt 2 failure as a no_runner cancellation of 'Test cp313 macos-15' cascading into check-macos-linux while all Linux jobs including ubuntu-24.04-riscv passed. Appended a fork-only {debug} commit disabling macos-15-intel and macos-15 in jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml, verified YAML and full riscv64 wheel build/test in the pinned linux/riscv64 container, and completed a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax, LF line endings, EOF newline, and matrix entries of .github/workflows/release.yml in pinned linux/riscv64 container",
+          "evidence": "Exit 0, log sha256 528e71c2f744b24c214630520fdd12a7af1abc478513280930ee166dec0562d7; wheel and test-wheel os matrices equal ['ubuntu-24.04', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv'].",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build, simple503 install, and ctypes libomp.so runtime smoke test in pinned linux/riscv64 container",
+          "evidence": "Exit 0, log sha256 edf7c5b5d88336aab31d549f05944539ac620ed913a8aaca5da58dd5d45d2f13; built cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl and loaded libomp.so (omp_get_num_procs=4).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 digest 098b534ba7c4acd1e403e1c2c1120d64ad11d9ae29476407ff5b4e2411f34edf; 2 reviewers returned OK and 1 returned OK with 1 deferred P2 note.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-libomp/121@g0.r2.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:21:56.175635+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50973522788"
+    }
+  },
+  "digests": {
+    "report": "97108e80899008ebf919100f1720119ac34e2c875153e32cc6fc4882cd843ac5"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-libomp--121-r2-50973522788",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50922622095 attempt 2 failure as a no_runner cancellation of 'Test cp313 macos-15' cascading into check-macos-linux while all Linux jobs including ubuntu-24.04-riscv passed. Appended a fork-only {debug} commit disabling macos-15-intel and macos-15 in jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml, verified YAML and full riscv64 wheel build/test in the pinned linux/riscv64 container, and completed a 3-reviewer review loop."
+}

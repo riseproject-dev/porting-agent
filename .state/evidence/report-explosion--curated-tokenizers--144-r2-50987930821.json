@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-22T06:21:45.504559+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "artifact": {
+      "artifact_id": 17518038389,
+      "run_id": "50987930821"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle two CI blockers on `riseproject-upstreaming/curated-tokenizers#1`?\n\n1. **Unrelated `ubuntu-latest` failure in `test.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928081783, all three `ubuntu-24.04-riscv` jobs (3.12-3.14) passed, while `Run tests (ubuntu-latest, 3.12)` failed at `Install from sdist` under GCC 15 (`/usr/include/c++/15/...`) on vendored `sentencepiece` v0.1.98 (`no declaration matches 'uint32_t ...'`). Unpatched base `e11413c` already failed on `ubuntu-latest` (3.9) in https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50893085801. Upstream's last run (https://github.com/explosion/curated-tokenizers/actions/runs/32713155628, 2026-08-24) passed on Ubuntu 24.04 before `ubuntu-latest` moved to Ubuntu 26.04, so Rule 3 forbids auto-disabling it via `{debug}`, and `sentencepiece` is outside `allowed_paths`.\n\n2. **6-hour timeout in `cibuildwheel.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928082555, `Build wheels on ubuntu-24.04-riscv (debug)` ran 5h 59m 47s and hit GitHub's 6-hour limit. Each sequential C++ build takes ~12 min on `ubuntu-24.04-riscv`, so ~20 default `manylinux`/`musllinux` wheels (`cp39`-`cp315t`) in one job exceed 6 hours (affecting upstream releases too).\n\nOptions:\n1. Authorize a `{debug}` commit in `test.yml` pinning `ubuntu-latest` to `ubuntu-24.04` (or disabling it) for fork CI, and add `[tool.cibuildwheel]` parallel build settings (`DIST_EXTRA_CONFIG` with `[build_ext] parallel`) in `pyproject.toml`.\n2. Same `{debug}` workaround for `test.yml`, and skip `musllinux` or older CPython targets on `riscv64` in `pyproject.toml` if parallel builds still time out.\n3. Pause until upstream fixes GCC 15 / `ubuntu-latest`.\n\nRecommendation: Option 1, falling back to Option 2 only if parallel builds still exceed 6 hours.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "042ed8c6039b58800994e147b17360170ae06c73",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Run tests (ubuntu-latest, 3.12) fails on vendored sentencepiece v0.1.98 under GCC 15 on Ubuntu 26.04 (outside allowed_paths; upstream's last run on 2026-08-24 passed on Ubuntu 24.04, so Rule 3 forbids auto-disabling it via {debug}).",
+          "Build wheels on ubuntu-24.04-riscv (debug) exceeds GitHub Actions' 6-hour job timeout (~12 min per sequential C++ build across ~20 manylinux/musllinux targets)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle two CI blockers on `riseproject-upstreaming/curated-tokenizers#1`?\n\n1. **Unrelated `ubuntu-latest` failure in `test.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928081783, all three `ubuntu-24.04-riscv` jobs (3.12-3.14) passed, while `Run tests (ubuntu-latest, 3.12)` failed at `Install from sdist` under GCC 15 (`/usr/include/c++/15/...`) on vendored `sentencepiece` v0.1.98 (`no declaration matches 'uint32_t ...'`). Unpatched base `e11413c` already failed on `ubuntu-latest` (3.9) in https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50893085801. Upstream's last run (https://github.com/explosion/curated-tokenizers/actions/runs/32713155628, 2026-08-24) passed on Ubuntu 24.04 before `ubuntu-latest` moved to Ubuntu 26.04, so Rule 3 forbids auto-disabling it via `{debug}`, and `sentencepiece` is outside `allowed_paths`.\n\n2. **6-hour timeout in `cibuildwheel.yml`**: In https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928082555, `Build wheels on ubuntu-24.04-riscv (debug)` ran 5h 59m 47s and hit GitHub's 6-hour limit. Each sequential C++ build takes ~12 min on `ubuntu-24.04-riscv`, so ~20 default `manylinux`/`musllinux` wheels (`cp39`-`cp315t`) in one job exceed 6 hours (affecting upstream releases too).\n\nOptions:\n1. Authorize a `{debug}` commit in `test.yml` pinning `ubuntu-latest` to `ubuntu-24.04` (or disabling it) for fork CI, and add `[tool.cibuildwheel]` parallel build settings (`DIST_EXTRA_CONFIG` with `[build_ext] parallel`) in `pyproject.toml`.\n2. Same `{debug}` workaround for `test.yml`, and skip `musllinux` or older CPython targets on `riscv64` in `pyproject.toml` if parallel builds still time out.\n3. Pause until upstream fixes GCC 15 / `ubuntu-latest`.\n\nRecommendation: Option 1, falling back to Option 2 only if parallel builds still exceed 6 hours.",
+        "expected_head": "042ed8c6039b58800994e147b17360170ae06c73",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was produced or tested in the riscv64 container because human direction is required on the unrelated ubuntu-latest GCC 15 failure and the 6-hour cibuildwheel timeout strategy."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run 50928081783 (.github/workflows/test.yml): verified ubuntu-24.04-riscv jobs for Python 3.12, 3.13, and 3.14 all passed, while Run tests (ubuntu-latest, 3.12) failed at Install from sdist under GCC 15 on vendored sentencepiece.",
+          "Inspected fork CI run 50893085801 on unpatched base commit e11413cfb56ddf1c42cc6c003d1e1f3b6a3e7993: confirmed ubuntu-latest (3.9) already failed before any riscv64 changes.",
+          "Inspected upstream CI run 32713155628 (explosion/curated-tokenizers, 2026-08-24): confirmed newest completed upstream run on main passed before ubuntu-latest migrated to Ubuntu 26.04 / GCC 15.",
+          "Inspected fork CI run 50928082555 (.github/workflows/cibuildwheel.yml): confirmed Build wheels on ubuntu-24.04-riscv (debug) ran for 5h 59m 47s (23:49:16Z to 05:49:03Z) and was cancelled by GitHub Actions' 6-hour job timeout."
+        ]
+      }
+    },
+    "question_evidence_id": "question-explosion--curated-tokenizers--144-r2-50987930821",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified from CI logs and job timestamps that (1) test.yml ubuntu-latest fails under GCC 15 on vendored sentencepiece v0.1.98 (missing uint32_t declaration) while all three ubuntu-24.04-riscv jobs pass, and (2) cibuildwheel.yml debug job ran for 5h 59m 47s and hit GitHub's 6-hour timeout because ~20 sequential riscv64 builds at ~12 min each exceed 360 min.",
+          "evidence": "Fork runs https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928081783, 50893085801, and 50928082555; upstream run https://github.com/explosion/curated-tokenizers/actions/runs/32713155628; cilog-ci-1506166459-50928082555-1.",
+          "lesson": "Both failures need a human decision: Rule 3 forbids auto-disabling ubuntu-latest via {debug} (upstream passed 2026-08-24), and fixing the 6h riscv64 cibuildwheel timeout requires choosing a pyproject.toml speedup or target-scoping strategy.",
+          "outcome": "adopted",
+          "title": "Root-cause analysis of test.yml and cibuildwheel.yml failures"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI runs 50928081783, 50928082555, and 50893085801, upstream run 32713155628, explosion/gha-cibuildwheel, and fork setup.py/pyproject.toml.",
+          "why": "Identify the root causes of both reported CI failures (Run tests ubuntu-latest 3.12 failure and Build wheels on ubuntu-24.04-riscv debug cancellation) and determine whether they can be fixed within allowed_paths and pipeline rules."
+        }
+      ],
+      "contribution_id": "explosion--curated-tokenizers/144",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928081783 (job 157213190657): sentencepiece/src/sentencepiece_processor.cc:116:10 error no declaration matches uint32_t ... with /usr/include/c++/15/.",
+          "what": "Run tests (ubuntu-latest, 3.12) failed at Install from sdist under GCC 15"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/curated-tokenizers/actions/runs/50928082555 (job 157213193190): step Build compiled wheels ran 2026-12-21T23:49:16Z to 2026-12-22T05:49:03Z before cancellation.",
+          "what": "Build wheels on ubuntu-24.04-riscv (debug) cancelled after 5h 59m 47s (6-hour timeout)"
+        }
+      ],
+      "history_digest": "82ae7802f4fbe184a4f3468d3354e6974d0b024cc632b1fcec35d848c20053f6",
+      "open_items": [
+        "Await human decision on handling the unrelated ubuntu-latest GCC 15 failure in .github/workflows/test.yml and the 6-hour cibuildwheel timeout on ubuntu-24.04-riscv."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed both fork CI failures on head 042ed8c6: (1) ubuntu-latest in test.yml fails under GCC 15 on unpatched vendored sentencepiece (while all 3 ubuntu-24.04-riscv test jobs passed), and (2) Build wheels on ubuntu-24.04-riscv (debug) hit GitHub Actions' 6-hour job timeout. Requested human clarification via needs_clarification.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Verify ubuntu-24.04-riscv test jobs in fork PR CI",
+          "evidence": "Run 50928081783: ubuntu-24.04-riscv Python 3.12 (157213191138), 3.13 (157213191284), and 3.14 (157213191249) all succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify upstream test.yml status on main",
+          "evidence": "Upstream run 32713155628 (2026-08-24) passed on Ubuntu 24.04; fork run 50893085801 on unpatched base e11413c failed on ubuntu-latest 3.9.",
+          "result": "passed"
+        },
+        {
+          "check": "Verify cibuildwheel.yml debug job cancellation cause",
+          "evidence": "Run 50928082555 job 157213193190 ran 5h 59m 47s on rise-riscv-runner-quwjo62jy before GitHub's 6-hour timeout cancelled it.",
+          "result": "failed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T05:47:12.872844+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50987930821"
+    }
+  },
+  "digests": {
+    "report": "dc74d1aeb17c3cb3ca329c61d3261db121b792bc2fbef6f989321179ed17e999"
+  },
+  "evidence_id": "report-explosion--curated-tokenizers--144-r2-50987930821",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed both fork CI failures on head 042ed8c6: (1) ubuntu-latest in test.yml fails under GCC 15 on unpatched vendored sentencepiece (while all 3 ubuntu-24.04-riscv test jobs passed), and (2) Build wheels on ubuntu-24.04-riscv (debug) hit GitHub Actions' 6-hour job timeout. Requested human clarification via needs_clarification."
+}
