@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T00:15:10.396007+00:00",
+  "contribution_id": "dcwatson--deflate/157",
+  "data": {
+    "artifact": {
+      "artifact_id": 17492404898,
+      "run_id": "50930172349"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "c3831feb409cb36a20e6a9305347b90163c451fc",
+    "head_before": "71f897c580101877439eb650d004f1948c068788",
+    "patch": {
+      "base": "71f897c580101877439eb650d004f1948c068788",
+      "head": "c3831feb409cb36a20e6a9305347b90163c451fc",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/deflate"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel and macos-14 from jobs.build_wheels.strategy.matrix.os in .github/workflows/build.yml in a single appended {debug} commit on top of expected_head 71f897c580101877439eb650d004f1948c068788, leaving the two upstream commits (6d4cb82a, 0a9906b9) and all five non-macOS runners untouched.",
+          "evidence": "YAML syntax check passed (exit 0); linux/riscv64 Docker build and 57/57 pytest tests passed (exit 0, log sha256 a199add950357061bff23c7d546cef313222ee1a15d35f56724befb50ef217df); all 3 fresh reviewers returned Verdict: OK with 0 findings on series sha256 cb9de00f04729d327f21663217581ff8c53b033e2fcc6cf1d86f6ad8d87fc00e.",
+          "lesson": "Disabling all macos-* entries in a dedicated {debug} commit satisfies Rule 3 for unsupported_runner macos-14 cancellations while keeping upstream macOS builds intact.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit disabling all macos-* matrix entries in build.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected ci-1506166201-50920868153-1 and GitHub Actions runs 50920868153 (ci.yml) and 50920868127 (build.yml) on riseproject-upstreaming/deflate.",
+          "why": "Identify every failing or cancelled job on head 71f897c580101877439eb650d004f1948c068788 and confirm whether ubuntu-24.04-riscv and all non-macOS jobs succeeded."
+        },
+        {
+          "what": "Appended {debug} commit c3831feb409cb36a20e6a9305347b90163c451fc removing macos-15-intel and macos-14 from jobs.build_wheels.strategy.matrix.os in .github/workflows/build.yml.",
+          "why": "Follow Rule 3 for a GitHub-hosted macos-* runner cancelled with cause unsupported_runner without altering the upstream non-debug commits."
+        },
+        {
+          "what": "Ran linux/riscv64 wheel build and pytest in the pinned reproduction container and completed a 3-reviewer independent review loop.",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review requirements before delivering the repair series."
+        }
+      ],
+      "contribution_id": "dcwatson--deflate/157",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Exit 1 (log sha256 3b74ed0e9435c187bedcd6199a5d65df0437b0809fc844618e26216087c9d2c6): CMake failed because /workspace/libdeflate was empty until 'git -C fork submodule update --init --recursive' checked out 92e6a0db.",
+          "what": "Initial Docker build attempt before initializing the libdeflate git submodule in ./fork."
+        }
+      ],
+      "history_digest": "1494e671e9108051b0effed0e06055e3fbce2b015f654be243c4e69c4afe7fec",
+      "open_items": [
+        "Observe green fork PR CI on .github/workflows/build.yml and .github/workflows/ci.yml after pushing commit c3831feb409cb36a20e6a9305347b90163c451fc."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "cb9de00f04729d327f21663217581ff8c53b033e2fcc6cf1d86f6ad8d87fc00e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) on series sha256 cb9de00f04729d327f21663217581ff8c53b033e2fcc6cf1d86f6ad8d87fc00e. All 3 returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a {debug} commit disabling all macos-* runners (macos-15-intel, macos-14) in .github/workflows/build.yml for fork CI after 'Build wheels on macos-14' was cancelled with cause unsupported_runner in run 50920868127 (all other jobs including ubuntu-24.04-riscv passed). Verified linux/riscv64 wheel build and 57/57 pytest tests in the pinned reproduction image and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax validation of .github/workflows/build.yml",
+          "evidence": "python3 yaml.safe_load exited 0; matrix.os has ['ubuntu-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'windows-latest', 'windows-11-arm'].",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest suite",
+          "evidence": "Exit 0; built deflate-0.9.0-cp311-abi3-linux_riscv64.whl (48275 bytes) and passed 57/57 pytest tests in 1.35s; log sha256 a199add950357061bff23c7d546cef313222ee1a15d35f56724befb50ef217df.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (Round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) returned Verdict: OK with 0 findings on series sha256 cb9de00f04729d327f21663217581ff8c53b033e2fcc6cf1d86f6ad8d87fc00e.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act workflow execution",
+          "evidence": "Optional; skipped because build.yml uses pypa/cibuildwheel with nested Docker containers (Docker-in-Docker not supported).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dcwatson--deflate/157@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:41:28.345837+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50930172349"
+    }
+  },
+  "digests": {
+    "report": "f0fd38aa1bda1f3c9f5de095f10e2938d1e7b0e9f161042998350aa82353e822"
+  },
+  "evidence_id": "report-dcwatson--deflate--157-r2-50930172349",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a {debug} commit disabling all macos-* runners (macos-15-intel, macos-14) in .github/workflows/build.yml for fork CI after 'Build wheels on macos-14' was cancelled with cause unsupported_runner in run 50920868127 (all other jobs including ubuntu-24.04-riscv passed). Verified linux/riscv64 wheel build and 57/57 pytest tests in the pinned reproduction image and passed a 3-reviewer independent review loop cleanly."
+}

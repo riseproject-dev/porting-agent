@@ -1,0 +1,35 @@
+{
+  "collected_at": "2026-12-22T00:15:10.396007+00:00",
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "data": {
+    "ci_evidence_id": "ci-1506165604-50920853574-1",
+    "failing_jobs_not_read": 0,
+    "head": "8894d848958436815bba320be18247355ef51fe1",
+    "jobs": [
+      {
+        "bytes_read": 4383,
+        "complete": true,
+        "conclusion": "failure",
+        "job_id": 157219409093,
+        "name": "check-macos-linux",
+        "tail": "﻿2026-12-22T00:14:03.8852002Z Current runner version: '2.338.2'\n2026-12-22T00:14:03.8876270Z ##[group]Runner Image Provisioner\n2026-12-22T00:14:03.8877095Z Hosted Compute Agent\n2026-12-22T00:14:03.8877663Z Version: 20261207.648\n2026-12-22T00:14:03.8878396Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5\n2026-12-22T00:14:03.8879116Z Build Date: 2026-12-07T12:11:09Z\n2026-12-22T00:14:03.8879860Z Worker ID: {bfefe325-6d65-4c0e-9c49-0709ca2ebba7}\n2026-12-22T00:14:03.8880632Z Region: eastus\n2026-12-22T00:14:03.8881200Z Cloud: Azure\n2026-12-22T00:14:03.8881781Z ##[endgroup]\n2026-12-22T00:14:03.8883637Z ##[group]Operating System\n2026-12-22T00:14:03.8884427Z Ubuntu\n2026-12-22T00:14:03.8884958Z 26.04.1\n2026-12-22T00:14:03.8885453Z LTS\n2026-12-22T00:14:03.8886066Z ##[endgroup]\n2026-12-22T00:14:03.8886695Z ##[group]Runner Image\n2026-12-22T00:14:03.8887344Z Image: ubuntu-26.04\n2026-12-22T00:14:03.8887957Z Version: 20261214.36.1\n2026-12-22T00:14:03.8889292Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md\n2026-12-22T00:14:03.8890766Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36\n2026-12-22T00:14:03.8891829Z ##[endgroup]\n2026-12-22T00:14:03.8893355Z ##[group]GITHUB_TOKEN Permissions\n2026-12-22T00:14:03.8895625Z Contents: read\n2026-12-22T00:14:03.8896222Z Metadata: read\n2026-12-22T00:14:03.8896840Z Packages: read\n2026-12-22T00:14:03.8897413Z ##[endgroup]\n2026-12-22T00:14:03.8899740Z Secret source: Actions\n2026-12-22T00:14:03.8900812Z Cache mode: write\n2026-12-22T00:14:03.8901514Z Prepare workflow directory\n2026-12-22T00:14:03.9284605Z Prepare all required actions\n2026-12-22T00:14:03.9352451Z Getting action download info\n2026-12-22T00:14:04.2041900Z Download action repository 're-actors/alls-green@release/v1' (SHA:b5b5b37504aa4183270bd3d855c52a67f212be35)\n2026-12-22T00:14:04.4902418Z Complete job name: check-macos-linux\n2026-12-22T00:14:04.5760036Z ##[group]Run re-actors/alls-green@release/v1\n2026-12-22T00:14:04.5760987Z with:\n2026-12-22T00:14:04.5762122Z   jobs: {\n  \"test-wheel\": {\n    \"result\": \"skipped\",\n    \"outputs\": {}\n  },\n  \"test-sdist\": {\n    \"result\": \"success\",\n    \"outputs\": {}\n  }\n}\n2026-12-22T00:14:04.5763365Z   allowed-failures: []\n2026-12-22T00:14:04.5763858Z   allowed-skips: []\n2026-12-22T00:14:04.5764619Z env:\n2026-12-22T00:14:04.5765038Z   CMEEL_JOBS: 2\n2026-12-22T00:14:04.5765485Z   CMEEL_LOG_LEVEL: DEBUG\n2026-12-22T00:14:04.5766162Z   PROJECT: cmeel-glpk\n2026-12-22T00:14:04.5766681Z ##[endgroup]\n2026-12-22T00:14:04.5859049Z ##[start-action display=Decide whether the input jobs succeeded or failed;id=__re-actors_alls-green.outcome]\n2026-12-22T00:14:04.5909772Z ##[group]Run python -m normalize_needed_jobs_status \\\n2026-12-22T00:14:04.5910570Z [36;1mpython -m normalize_needed_jobs_status \\[0m\n2026-12-22T00:14:04.5911236Z [36;1m  \"$INPUT_ALLOWED_FAILURES\" \\[0m\n2026-12-22T00:14:04.5911907Z [36;1m  \"$INPUT_ALLOWED_SKIPS\" \\[0m\n2026-12-22T00:14:04.5912527Z [36;1m  \"$INPUT_JOBS\"[0m\n2026-12-22T00:14:04.5953289Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}\n2026-12-22T00:14:04.5953994Z env:\n2026-12-22T00:14:04.5954405Z   CMEEL_JOBS: 2\n2026-12-22T00:14:04.5954852Z   CMEEL_LOG_LEVEL: DEBUG\n2026-12-22T00:14:04.5955343Z   PROJECT: cmeel-glpk\n2026-12-22T00:14:04.5955826Z   INPUT_ALLOWED_FAILURES: []\n2026-12-22T00:14:04.5956344Z   INPUT_ALLOWED_SKIPS: []\n2026-12-22T00:14:04.5957272Z   INPUT_JOBS: {\n  \"test-wheel\": {\n    \"result\": \"skipped\",\n    \"outputs\": {}\n  },\n  \"test-sdist\": {\n    \"result\": \"success\",\n    \"outputs\": {}\n  }\n}\n2026-12-22T00:14:04.5958477Z   PYTHONPATH: /home/runner/work/_actions/re-actors/alls-green/release/v1/src\n2026-12-22T00:14:04.5959296Z ##[endgroup]\n2026-12-22T00:14:04.6429141Z # ❌ Some of the required to succeed jobs failed 😢😢😢\n2026-12-22T00:14:04.6429699Z \n2026-12-22T00:14:04.6430025Z 🔮 Job statuses:\n2026-12-22T00:14:04.6431031Z [31m❌ test-wheel → ⬜ skipped [required to succeed][0m\n2026-12-22T00:14:04.6431919Z [32m✓ test-sdist → 🟢 success [required to succeed][0m\n2026-12-22T00:14:04.6484603Z ##[error]Process completed with exit code 1.\n2026-12-22T00:14:04.6573655Z ##[end-action id=__re-actors_alls-green.outcome;outcome=failure;conclusion=failure;duration_ms=71]\n2026-12-22T00:14:04.6706261Z Cleaning up orphan processes\n",
+        "truncated": false
+      }
+    ],
+    "repository": "riseproject-upstreaming/cmeel-glpk",
+    "run_attempt": 1,
+    "run_id": 50920853574,
+    "workflow": ".github/workflows/release.yml"
+  },
+  "digests": {
+    "jobs": "32d19de3a7ca4fc85a628257d6e372e1e7a0a76d30e6f1ece1d5cc4664a871d5"
+  },
+  "evidence_id": "cilog-ci-1506165604-50920853574-1",
+  "kind": "ci_log",
+  "limitations": [
+    "The log is the output of the project's CI: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "End of the log of 1 failing jobs of run 50920853574 attempt 1: check-macos-linux"
+}

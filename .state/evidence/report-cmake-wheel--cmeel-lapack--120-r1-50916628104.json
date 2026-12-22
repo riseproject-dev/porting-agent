@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-22T00:15:10.396007+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "data": {
+    "artifact": {
+      "artifact_id": 17494365807,
+      "run_id": "50916628104"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "ba545f125f16c0e095e00d4040c40faa657c9863",
+    "head_before": "f08b817fe43b3242ac9d14f5c463fc0f62e04f30",
+    "patch": {
+      "base": "f08b817fe43b3242ac9d14f5c463fc0f62e04f30",
+      "head": "ba545f125f16c0e095e00d4040c40faa657c9863",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-lapack"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Attempted python -m build --wheel --no-isolation in the linux/riscv64 QEMU container.",
+          "evidence": "First run with pip 24.0 fell back to cmake sdist; after upgrading pip to 26.3.1 first, cmake resolved as manylinux_2_31_riscv64 wheel and LAPACK compiled cleanly to 10% before hitting the 1200s QEMU timeout.",
+          "lesson": "Full >5000-file Reference LAPACK compilation exceeds QEMU emulation time budgets; validate sdist, CMake configure, and BLAS shared library compile/link/run under QEMU and rely on native ubuntu-24.04-riscv CI for full wheel compilation.",
+          "outcome": "inconclusive",
+          "title": "Full Reference LAPACK wheel build under QEMU emulation"
+        },
+        {
+          "description": "Added ubuntu-24.04-riscv to wheel and test-wheel os matrices, set CIBW_MANYLINUX_RISCV64_IMAGE to quay.io/pypa/manylinux_2_39_riscv64, and configured actions/setup-python@v7 mirror conditionally for ubuntu-24.04-riscv.",
+          "evidence": "Commit ba545f125f16c0e095e00d4040c40faa657c9863 (patches.mbox sha256 adf8622bff84a98c12756c13d5d6cf61047b26d4ac93dda022caa8ddb1ae4968); YAML/pre-commit checks passed; riscv64 container build/test passed (exit 0, log sha256 3257312924f573ebd043badae3779a7b392acce4e8ed89cf31a8ab5b6d97749f and 50406042fb31b2bc16fc19c68ad6fc9fc0bfee14a761ffbc35de91d90d6e4632); all 3 reviewers returned OK.",
+          "lesson": "Matches PR #9 and PR #21 native-runner topology, requires no {debug} commit because pull_request already targets cmeel, and needs no RISE PyPI index because all dependencies are on public PyPI.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with manylinux_2_39_riscv64 and setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited git history, upstream PRs/issues, sibling cmake-wheel riscv64 PRs, actions/setup-python@v7 mirror support, and riseproject-dev/python-versions manifest.",
+          "why": "Confirm the smallest change matching upstream native-runner precedent and Rules 1-10."
+        },
+        {
+          "what": "Reproduced dependency resolution, sdist build, CMake configuration, and BLAS build/execution in the pinned linux/riscv64 Ubuntu 24.04 image.",
+          "why": "Verify all build/test dependencies resolve as wheels from public PyPI and Reference LAPACK Fortran/C compiles and runs on riscv64."
+        },
+        {
+          "what": "Updated .github/workflows/release.yml in a single commit and ran a 3-reviewer independent review loop.",
+          "why": "Wire riscv64 into wheel, test-wheel, check-macos-linux, and release without breaking other architectures or commit/pre-commit rules."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-lapack/120",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Reached 10% compilation after 1200s in linux/riscv64 QEMU container; no compiler or dependency errors occurred.",
+          "what": "Full Reference LAPACK wheel build timed out under QEMU user-mode emulation"
+        }
+      ],
+      "history_digest": "9e959b479cb8ebb63bd92874a29d3dcb0758b4e40bdc324b71b743080f912d78",
+      "open_items": [
+        "Observe native ubuntu-24.04-riscv CI run on the fork development PR to confirm full cibuildwheel manylinux_2_39_riscv64 wheel build, test-wheel installation, and check-macos-linux pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "adf8622bff84a98c12756c13d5d6cf61047b26d4ac93dda022caa8ddb1ae4968"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (adf8622bff84a98c12756c13d5d6cf61047b26d4ac93dda022caa8ddb1ae4968). All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native linux/riscv64 wheel building, testing, and releasing to .github/workflows/release.yml using ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, and the RISE python-versions mirror for actions/setup-python@v7. Verified public PyPI dependency resolution, sdist build, CMake configure, and BLAS Fortran/C build and execution in the linux/riscv64 container; 3 independent reviewers approved with 0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 public PyPI binary wheel resolution, sdist build, CMake configure, and workflow YAML check",
+          "evidence": "exit 0; log sha256 3257312924f573ebd043badae3779a7b392acce4e8ed89cf31a8ab5b6d97749f",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Fortran BLAS shared library build (624/624 targets) and C ddot_ runtime test",
+          "evidence": "exit 0; ddot_ = 32.0; log sha256 50406042fb31b2bc16fc19c68ad6fc9fc0bfee14a761ffbc35de91d90d6e4632",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and pre-commit-hooks checks (LF, no trailing whitespace, final newline)",
+          "evidence": "python3 yaml.safe_load and byte-level formatting assertions exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 wheel build and test-wheel job",
+          "evidence": "Deferred to native ubuntu-24.04-riscv runner in fork CI (full LAPACK compile timed out at 10% in QEMU)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-lapack/120@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916628104"
+    }
+  },
+  "digests": {
+    "report": "5305254ba5958dd34b7cd06983ee86344ccd4bde6ee20bdc76526e079500cd2b"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-lapack--120-r1-50916628104",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native linux/riscv64 wheel building, testing, and releasing to .github/workflows/release.yml using ubuntu-24.04-riscv, quay.io/pypa/manylinux_2_39_riscv64, and the RISE python-versions mirror for actions/setup-python@v7. Verified public PyPI dependency resolution, sdist build, CMake configure, and BLAS Fortran/C build and execution in the linux/riscv64 container; 3 independent reviewers approved with 0 findings."
+}

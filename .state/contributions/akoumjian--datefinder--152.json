@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 4
   },
   "handoff_request": {
-    "command_id": "observation-ci-1505817540-50917226375-1",
-    "head": "06ce013b004d53914ea64057cd438a319b68ce59",
+    "command_id": "package-comment-7931441407",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/152#issuecomment-7931441407",
+    "head": "8995ef4b1a2ea7370a6e9e5b60ceed5db8f0450f",
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1505817540-50917226375-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T00:15:10.396007+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-akoumjian--datefinder--152-r0",
   "prerequisite_ids": [],
@@ -119,7 +126,7 @@
     "number": 152,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/152"
   },
-  "updated_at": "2026-12-22T00:05:56.485151+00:00",
+  "updated_at": "2026-12-22T00:15:10.396007+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "e4777a04fce8677aa816f6fc016f2848fe8ccaf5",
