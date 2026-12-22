@@ -82,13 +82,14 @@
   "parked_reason": null,
   "paused": false,
   "paused_at": null,
+  "paused_at_commit": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [
     "review-193168427-85-7919976508"
   ],
   "pending_human_action": null,
-  "phase": "release_wait",
+  "phase": "released",
   "plan_evidence_id": "plan-aiortc--pylsqpack--48-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -114,7 +115,11 @@
   "processed_review_ids": [],
   "project_id": "aiortc--pylsqpack",
   "refresh": null,
-  "release_acceptance": null,
+  "release_acceptance": {
+    "as_of": "2026-12-22T07:19:34.750589+00:00",
+    "complete": true,
+    "evidence_id": "release-aiortc--pylsqpack--48-4f2b38ab1957-1.2.1"
+  },
   "retirement": null,
   "revision": 11,
   "schema_version": 1,
@@ -133,7 +138,7 @@
     "number": 48,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/48"
   },
-  "updated_at": "2026-12-21T20:06:22.652333+00:00",
+  "updated_at": "2026-12-22T07:19:34.750589+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2b08e45005b05be23d9590701406c7a08e83af95",

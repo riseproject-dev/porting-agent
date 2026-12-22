@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-22T07:19:34.750589+00:00",
+  "cause": {
+    "id": "release-aiortc--pylsqpack--48-4f2b38ab1957-1.2.1",
+    "type": "observation"
+  },
+  "contribution_id": "aiortc--pylsqpack/48",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "releases": {
+      "pylsqpack": "1.2.1"
+    },
+    "to_state": "released.idle",
+    "verb": "verify_release",
+    "wheels": {
+      "pylsqpack": [
+        "pylsqpack-1.2.1-cp310-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "pylsqpack-1.2.1-cp310-abi3-musllinux_1_2_riscv64.whl",
+        "pylsqpack-1.2.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "pylsqpack-1.2.1-cp314-cp314t-musllinux_1_2_riscv64.whl",
+        "pylsqpack-1.2.1-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl",
+        "pylsqpack-1.2.1-cp315-cp315t-musllinux_1_2_riscv64.whl"
+      ]
+    }
+  },
+  "from": {
+    "phase": "release_wait"
+  },
+  "kind": "verify_release",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50998125282
+  },
+  "schema_version": 1,
+  "sequence": 44,
+  "to": {
+    "phase": "released"
+  }
+}
