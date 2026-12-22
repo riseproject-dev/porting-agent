@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-22T12:30:57.790107+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17545139158,
+      "run_id": "51050025321"
+    },
+    "changed_files": [
+      "pyproject.toml",
+      "scripts/cibw_before_all.sh"
+    ],
+    "head_after": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+    "head_before": "6ca2b31d8b45f4e314958c36a7e424b14fa39276",
+    "patch": {
+      "base": "6ca2b31d8b45f4e314958c36a7e424b14fa39276",
+      "head": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/gmpy2--gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added skip = \"*-musllinux_riscv64\" to [tool.cibuildwheel] in pyproject.toml and added an elif [ \"$(uname -m)\" = \"riscv64\" ] branch in scripts/cibw_before_all.sh to pass --disable-assembly instead of --enable-fat.",
+          "evidence": "docker run --platform linux/riscv64 with cibuildwheel==4.3.5 exited 0 (log SHA-256 c26aa167050c3032b6f677402f5767f8ec9f3f5e8896db11e5b3a6c0e2101ebf): 7 manylinux_riscv64 targets, 0 musllinux_riscv64 targets, 7 musllinux targets each on x86_64/aarch64, CONFIG_ARGS includes --disable-assembly; 3-reviewer loop returned OK.",
+          "lesson": "Using $(uname -m) inside scripts/cibw_before_all.sh works reliably in Linux cibuildwheel containers without needing RUNNER_ARCH forwarded, and keeping skip in pyproject.toml matches upstream's cibuildwheel configuration style.",
+          "outcome": "adopted",
+          "title": "Centralize skip in pyproject.toml and use uname -m in cibw_before_all.sh"
+        },
+        {
+          "description": "Attempted to run scripts/cibw_before_all.sh and apt-get install libmpfr-dev libmpc-dev inside the pinned ubuntu-24.04-riscv container.",
+          "evidence": "curl to https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz returned HTTP 403 (causing download() retry backoff timeout after 1200s); apt-get update against http://ports.ubuntu.com/ubuntu-ports returned HTTP 403 (exit 100).",
+          "lesson": "Sandbox egress blocks ftp.gnu.org and ports.ubuntu.com; use cibuildwheel==4.3.5 from PyPI and bash evaluation in the pinned riscv64 container for local validation, and rely on GitHub Actions CI for full GMP build and timing comparison.",
+          "outcome": "abandoned",
+          "title": "Full local GMP/MPFR/MPC source build inside sandbox container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Filtered out musllinux riscv64 wheels in pyproject.toml and enabled GMP --disable-assembly on riscv64 in scripts/cibw_before_all.sh.",
+          "why": "Upstream maintainer @skirpichev (comment 7931277189) requested filtering out musllinux builds for riscv64 and trying --disable-assembly builds of GNU GMP; owner @luhenry confirmed both changes in comment 7948835074 and tracking issue resume command 7948858984."
+        },
+        {
+          "what": "Validated pyproject.toml target filtering with cibuildwheel==4.3.5 and scripts/cibw_before_all.sh CONFIG_ARGS selection in the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm musllinux_riscv64 is skipped without affecting manylinux_riscv64 or other architectures, and confirm riscv64 selects --disable-assembly without --enable-fat."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 17,
+      "failures": [],
+      "history_digest": "c7ebab1a985dbd805f65ddd0afb4f14340c2c9023d2ee7c82dd3000bae506714",
+      "open_items": [
+        "Compare ubuntu-24.04-riscv CI test timings with --disable-assembly in upstream PR gmpy2/gmpy2#739 once the maintainer approves the workflow run."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b94b3e124a69c5e045db001b6b6dd51d097fedeb2f3efab92f4601c076df1371"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series SHA-256 b94b3e124a69c5e045db001b6b6dd51d097fedeb2f3efab92f4601c076df1371 with 3 independent reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/commit rules); all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended commit 4f68b072515f2404fe8b44507ee2f193be072400 on branch riscv64 to skip *-musllinux_riscv64 wheels in pyproject.toml and build GNU GMP with --disable-assembly on riscv64 in scripts/cibw_before_all.sh, addressing maintainer @skirpichev and owner @luhenry feedback on gmpy2/gmpy2#739.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "cibuildwheel==4.3.5 build-identifier filtering on riscv64, x86_64, and aarch64 in pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log SHA-256 c26aa167050c3032b6f677402f5767f8ec9f3f5e8896db11e5b3a6c0e2101ebf): 7 manylinux_riscv64, 0 musllinux_riscv64, 7 musllinux_x86_64, 7 musllinux_aarch64.",
+          "result": "passed"
+        },
+        {
+          "check": "scripts/cibw_before_all.sh syntax and riscv64 CONFIG_ARGS evaluation in pinned ubuntu-24.04-riscv image",
+          "evidence": "bash -n passed; CONFIG_ARGS evaluated to --enable-shared --disable-static --with-pic --prefix=/tmp/test-prefix/ --disable-assembly (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 on series SHA-256 b94b3e124a69c5e045db001b6b6dd51d097fedeb2f3efab92f4601c076df1371: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end GMP --disable-assembly + gmpy2 wheel build and pytest/test_cython in CI",
+          "evidence": "Blocked locally by sandbox egress (403 on ftp.gnu.org and ports.ubuntu.com); will run in GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r17:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T11:35:38.594961+00:00",
+      "revision": 17,
+      "task": "upstream_revision",
+      "worker_run_id": "51050025321"
+    }
+  },
+  "digests": {
+    "report": "daf4be862f49556304cab26062a5301cade006c267636884bf7decebf4316842"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r17-51050025321",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended commit 4f68b072515f2404fe8b44507ee2f193be072400 on branch riscv64 to skip *-musllinux_riscv64 wheels in pyproject.toml and build GNU GMP with --disable-assembly on riscv64 in scripts/cibw_before_all.sh, addressing maintainer @skirpichev and owner @luhenry feedback on gmpy2/gmpy2#739."
+}
