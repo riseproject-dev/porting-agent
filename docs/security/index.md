@@ -9,42 +9,31 @@ has_children: true
 
 ## Separation of authority
 
-The porting agent separates trusted authorization and remote effects from model judgment.
+Trusted code authorizes and performs remote effects. Models research, plan, patch, and review without destination credentials. Effects bind the expected repository, contribution revision, Git head, and readback. Lifecycle state, issue projection, workflow artifacts, and controller effects have separate owners.
 
-- Trusted code authorizes and performs every remote effect. Models plan, write patches, and review; they never hold a destination credential. The commits a worker writes are pushed to its one fork by a trusted job of its run before their content is checked, which is an accepted risk (see [Agent Isolation]({{ '/security/agents/' | relative_url }}#the-push-of-a-worker-run)).
-- Lifecycle state, tracking issues, workflow runs and their artifacts, and the remote effects of the controller have distinct ownership.
-- Every remote effect binds the exact repository identity, contribution revision, Git head, and verified readback.
+A worker's trusted push job can put unreviewed content on one fork, and during upstream review on a live upstream PR head. This accepted risk is bounded but not eliminated. See [The push of a worker run]({{ '/security/agents/' | relative_url }}#the-push-of-a-worker-run).
 
-## Trust boundaries at a glance
+## Trust boundaries
 
-| Component | Runs as | Sandbox | Credentials | Writes |
-|:----------|:--------|:--------|:------------|:-------|
-| Controller | Trusted workflow | n/a | Read-only control App token for its reads; control App tokens, each scoped to one purpose (see [Credentials]({{ '/security/credentials/' | relative_url }})) | `.state/` on `main`, tracking issues, workflow dispatches, among them one planner or worker run per task |
-| Planner | Agentic workflow | AWF | No provider key: the API proxy mints Gemini tokens by workload identity federation; read-only GitHub token in MCP server | One `porting-out` artifact |
-| Worker | Agentic workflow | AWF | Same separation; no destination credential | One `porting-out` artifact, whose commits its run's push job pushes |
-| Worker review children | Foreground sub-agents of the worker process | Inside AWF, read-only tools | Parent's gateway model, not its upstream token | Findings returned to the worker |
-| Worker push job, handoff, and development PR jobs, and the provisioning pass of the controller's reconcile step | Trusted workflows, no model | n/a | Destination tokens for one fork, except an organization-wide token of the controller that only creates a missing fork; each after state checks (the worker push job checks the content of what it pushes after the push). Control App tokens for the tracking-issue comment and the follow-up controller dispatch | The fork and its pull requests, the tracking issue for the package, and one follow-up controller dispatch |
-| Website | Trusted workflow, no model | Jekyll safe mode for previews | Pages and read tokens | The Pages deployment, and one preview comment |
+| Component | Authority |
+|:--|:--|
+| Controller | Trusted state, tracking-issue, dispatch, and fork-effect writer. |
+| Planner and Worker | Sandboxed model workflows that produce one untrusted artifact. |
+| Worker review children | Read-only foreground subagents. |
+| Worker push and handoff jobs | Trusted fork writers with narrowly scoped App tokens. |
+| Website | Trusted deployment and preview-comment workflow. |
 
-Pull-request validation is read-only. It receives no App private key, destination token, package credential, or state-publisher environment.
+Pull-request validation is read-only and receives no App private key, destination token, package credential, or state-publisher environment.
 
-## Accepted risks and open gaps
+## Accepted risks and gaps
 
-The push of a worker run can put arbitrary content on one fork, and in upstream review on the head of a live upstream pull request, until a human notices; the owner accepts this risk, and [Agent Isolation]({{ '/security/agents/' | relative_url }}#the-push-of-a-worker-run) states what bounds it. The forks' organization must hold no secrets that fork CI can read, which the pipeline does not verify (see [Credentials]({{ '/security/credentials/' | relative_url }}#what-the-forks-organization-must-not-hold)).
-
-The [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) page records every place where the code does not yet match the lifecycle table, including the accepted risks of the agents:
-
-- [Shared runner tool directories still need hardening]({{ '/state-machine/known-gaps/' | relative_url }}#shared-runner-tool-directories-still-need-hardening)
-- [The build daemon runs with seccomp and AppArmor unconfined]({{ '/state-machine/known-gaps/' | relative_url }}#the-build-daemon-runs-with-seccomp-and-apparmor-unconfined)
-- [The review loop's verdict is reported by the run it reviews]({{ '/state-machine/known-gaps/' | relative_url }}#the-review-loops-verdict-is-reported-by-the-run-it-reviews)
-- [Workflow commands in the agent step's output are not suspended]({{ '/state-machine/known-gaps/' | relative_url }}#workflow-commands-in-the-agent-steps-output-are-not-suspended)
-- [A workflow decision holds until the controller configures the workflows again]({{ '/state-machine/known-gaps/' | relative_url }}#a-workflow-decision-holds-until-the-controller-configures-the-workflows-again)
+Fork CI must not be able to read organization secrets or other credentials. The pipeline cannot verify that organization-level setting. The [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) page records remaining lifecycle deviations and accepted isolation risks.
 
 ## Pages
 
 | Page | Contents |
-|:-----|:---------|
-| [Credentials]({{ '/security/credentials/' | relative_url }}) | The two Apps, and which job mints which token. |
-| [Agent Isolation]({{ '/security/agents/' | relative_url }}) | The sandbox, network, tools, and credentials of each agent. |
-| [State Publication]({{ '/security/state-publication/' | relative_url }}) | How `.state/` reaches `main`. |
-| [Untrusted Input]({{ '/security/untrusted-input/' | relative_url }}) | How requests, upstream text, history, reviews, and previews are treated as data. |
+|:--|:--|
+| [Credentials]({{ '/security/credentials/' | relative_url }}) | Apps, tokens, and their boundaries. |
+| [Agent Isolation]({{ '/security/agents/' | relative_url }}) | Agent sandbox, network, tools, and push risk. |
+| [State Publication]({{ '/security/state-publication/' | relative_url }}) | How authoritative state reaches `main`. |
+| [Untrusted Input]({{ '/security/untrusted-input/' | relative_url }}) | How external and model-written text remains data. |
