@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T21:41:59.740884+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "artifact": {
+      "artifact_id": 17596433384,
+      "run_id": "51174690109"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the `_soundfile_data` git submodule bump required for `bastibe/python-soundfile`, given that the pipeline's trusted scope gate unconditionally rejects gitlink (`160000`) updates?\n\nRun https://github.com/riseproject-dev/porting-agent/actions/runs/51154632332 implemented `plan-bastibe--python-soundfile--695-r0` on `riseproject-upstreaming/bastibe--python-soundfile#1` in two commits: bumping `_soundfile_data` from `a3e6f976` to `2ba21712` (https://github.com/bastibe/libsndfile-binaries/commit/2ba21712b2776f33dfc14b0470d6fd17f15682d6, which added `libsndfile_riscv64.so` in `bastibe/libsndfile-binaries#41`) in https://github.com/riseproject-upstreaming/bastibe--python-soundfile/commit/e67f27fa1c1587e7d96a47803123f8c47551d8db, and updating `setup.py`, `build_wheels.py`, and `README.rst` in https://github.com/riseproject-upstreaming/bastibe--python-soundfile/commit/2d906212afaa14d84a40c598f3a0a8aa1a268471. It passed `linux/riscv64` verification and 3/3 reviewers, but the `scope` check rejected it with `_soundfile_data: submodule (gitlink) not permitted`, even though `_soundfile_data` is in `allowed_paths`.\n\nWithout bumping `_soundfile_data`, `libsndfile_riscv64.so` is absent at `a3e6f976`, so `build_wheels.py` cannot bundle it into the riscv64 wheel.\n\nOptions:\n1. Allow updating an existing git submodule (`160000` gitlink) in the trusted scope gate when its path is in `allowed_paths`, then resume so the 2-commit series can be accepted.\n2. Omit the `_soundfile_data` bump (rewriting `riscv64-dev` to only change `setup.py`, `build_wheels.py`, and `README.rst`) and ask the upstream maintainer to bump `_soundfile_data` to `2ba21712` separately.\n3. Handle `riseproject-dev/porting-agent#695` manually outside the automated pipeline.\n\nRecommendation: Option 1, so the upstream PR is self-contained and builds a complete riscv64 wheel per `riseproject-dev/porting-agent#695`. Choose Option 2 if changing the scope gate is not desired now.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Trusted scope gate unconditionally rejects mode 160000 gitlink changes ('_soundfile_data: submodule (gitlink) not permitted') even though _soundfile_data is in allowed_paths, and libsndfile_riscv64.so is absent at base_sha (a3e6f976)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the `_soundfile_data` git submodule bump required for `bastibe/python-soundfile`, given that the pipeline's trusted scope gate unconditionally rejects gitlink (`160000`) updates?\n\nRun https://github.com/riseproject-dev/porting-agent/actions/runs/51154632332 implemented `plan-bastibe--python-soundfile--695-r0` on `riseproject-upstreaming/bastibe--python-soundfile#1` in two commits: bumping `_soundfile_data` from `a3e6f976` to `2ba21712` (https://github.com/bastibe/libsndfile-binaries/commit/2ba21712b2776f33dfc14b0470d6fd17f15682d6, which added `libsndfile_riscv64.so` in `bastibe/libsndfile-binaries#41`) in https://github.com/riseproject-upstreaming/bastibe--python-soundfile/commit/e67f27fa1c1587e7d96a47803123f8c47551d8db, and updating `setup.py`, `build_wheels.py`, and `README.rst` in https://github.com/riseproject-upstreaming/bastibe--python-soundfile/commit/2d906212afaa14d84a40c598f3a0a8aa1a268471. It passed `linux/riscv64` verification and 3/3 reviewers, but the `scope` check rejected it with `_soundfile_data: submodule (gitlink) not permitted`, even though `_soundfile_data` is in `allowed_paths`.\n\nWithout bumping `_soundfile_data`, `libsndfile_riscv64.so` is absent at `a3e6f976`, so `build_wheels.py` cannot bundle it into the riscv64 wheel.\n\nOptions:\n1. Allow updating an existing git submodule (`160000` gitlink) in the trusted scope gate when its path is in `allowed_paths`, then resume so the 2-commit series can be accepted.\n2. Omit the `_soundfile_data` bump (rewriting `riscv64-dev` to only change `setup.py`, `build_wheels.py`, and `README.rst`) and ask the upstream maintainer to bump `_soundfile_data` to `2ba21712` separately.\n3. Handle `riseproject-dev/porting-agent#695` manually outside the automated pipeline.\n\nRecommendation: Option 1, so the upstream PR is self-contained and builds a complete riscv64 wheel per `riseproject-dev/porting-agent#695`. Choose Option 2 if changing the scope gate is not desired now.",
+        "expected_head": "2d906212afaa14d84a40c598f3a0a8aa1a268471",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No new patch, docker reproduction, or review loop was run because re-delivering the submodule bump would repeat the rejected approach and omitting _soundfile_data requires an owner decision."
+        ],
+        "validation_performed": [
+          "Read history.json, plan.json, and fork git tree/history (e8293394..2d906212): confirmed _soundfile_data is a 160000 gitlink updated from a3e6f9769d0c7e91d2d036cf0fdbe5b4bbf18b87 to 2ba21712b2776f33dfc14b0470d6fd17f15682d6, and that run 51154632332 was rejected at stage 'scope' with '_soundfile_data: submodule (gitlink) not permitted'."
+        ]
+      }
+    },
+    "question_evidence_id": "question-bastibe--python-soundfile--695-r2-51174690109",
+    "report": {
+      "approaches": [
+        {
+          "description": "Deliver outcome=needs_clarification with operation=none asking the owner whether to allow existing submodule updates in the trusted scope gate, omit _soundfile_data from the automated series, or handle the contribution manually.",
+          "evidence": "git ls-tree confirmed _soundfile_data is mode 160000 (a3e6f976 at base_sha, 2ba21712 at expected_head). Run 51154632332 already verified the 2-commit series on linux/riscv64 and passed 3/3 reviewers before being rejected solely by the scope check '_soundfile_data: submodule (gitlink) not permitted'.",
+          "lesson": "A gitlink (160000) cannot pass the current scope gate even when listed in allowed_paths; do not repeat the rejected push or silently drop a required submodule bump without owner direction.",
+          "outcome": "adopted",
+          "title": "Escalate submodule-gate conflict via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, plan.json, and fork commits e8293394..2d906212 to diagnose why the previous pushed series (run 51154632332) was rejected.",
+          "why": "The task history recorded verb=reject_pushed_patch at stage=scope with reason '_soundfile_data: submodule (gitlink) not permitted'."
+        },
+        {
+          "what": "Checked build_wheels.py, setup.py, .gitmodules, and git ls-tree for _soundfile_data at base_sha and expected_head.",
+          "why": "Verify whether a working riscv64 wheel can be built without updating the _soundfile_data gitlink."
+        }
+      ],
+      "contribution_id": "bastibe--python-soundfile/695",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "report-bastibe--python-soundfile--695-r1-51154632332 check: stage='scope', reason='_soundfile_data: submodule (gitlink) not permitted'.",
+          "what": "Previous pushed series (2d906212afaa14d84a40c598f3a0a8aa1a268471) rejected by trusted scope gate."
+        }
+      ],
+      "history_digest": "71fd89b20d59d04734aad9588c5c3d1a16745f995ca1864f670a66ab8335db0a",
+      "open_items": [
+        "Owner decision needed on riseproject-dev/porting-agent#695: permit existing submodule updates in the scope gate (Option 1), omit the _soundfile_data bump from the automated PR (Option 2), or handle manually (Option 3)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Requested human clarification (needs_clarification) because the required _soundfile_data submodule bump (a3e6f976 -> 2ba21712) is unconditionally rejected by the pipeline's trusted scope gate ('_soundfile_data: submodule (gitlink) not permitted'), while omitting it leaves libsndfile_riscv64.so missing.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "git ls-tree on _soundfile_data at base_sha and expected_head",
+          "evidence": "base_sha e8293394 has 160000 a3e6f9769d0c7e91d2d036cf0fdbe5b4bbf18b87; expected_head 2d906212 has 160000 2ba21712b2776f33dfc14b0470d6fd17f15682d6.",
+          "result": "passed"
+        },
+        {
+          "check": "New patch / docker reproduction / review loop",
+          "evidence": "Blocked on human decision for the _soundfile_data gitlink scope-gate conflict.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "bastibe--python-soundfile/695@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T21:08:08.460481+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "51174690109"
+    }
+  },
+  "digests": {
+    "report": "25c86b5f4327f5bcbdd119797c05faf690d82c5985212de285af384338254e8e"
+  },
+  "evidence_id": "report-bastibe--python-soundfile--695-r2-51174690109",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Requested human clarification (needs_clarification) because the required _soundfile_data submodule bump (a3e6f976 -> 2ba21712) is unconditionally rejected by the pipeline's trusted scope gate ('_soundfile_data: submodule (gitlink) not permitted'), while omitting it leaves libsndfile_riscv64.so missing."
+}

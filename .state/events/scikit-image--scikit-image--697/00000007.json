@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-22T21:41:59.740884+00:00",
+  "cause": {
+    "id": "development-pr-1-75d0eb839d3f17736a04023459d92ad368572799",
+    "type": "tick"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/dormant-issues-prs.yaml",
+      ".github/workflows/nightly-wheel-build.yaml",
+      ".github/workflows/test-linux.yaml",
+      ".github/workflows/test-macos.yaml",
+      ".github/workflows/test-windows.yaml"
+    ],
+    "enabled_workflows": [
+      ".github/workflows/wheels-test-and-release.yaml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "75d0eb839d3f17736a04023459d92ad368572799",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51176736091
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {}
+}

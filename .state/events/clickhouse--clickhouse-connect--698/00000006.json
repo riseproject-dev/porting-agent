@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T21:41:59.740884+00:00",
+  "cause": {
+    "id": "development-pr-1-193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "type": "tick"
+  },
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/cloud-tests.yml",
+      ".github/workflows/docs_sync.yml",
+      ".github/workflows/nightly.yml",
+      ".github/workflows/stresshouse-benchmark-compare.yml",
+      ".github/workflows/upstream-sql-tests-label.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51176736091
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

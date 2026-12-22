@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T21:41:59.740884+00:00",
+  "cause": {
+    "id": "51174690109",
+    "type": "result"
+  },
+  "contribution_id": "bastibe--python-soundfile/695",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should we handle the `_soundfile_data` git submodule bump required for `bastibe/python-soundfile`, given that the pipeline's trusted scope gate unconditionally rejects gitlink (`160000`) updates?\n\nRun https://github.com/riseproject-dev/porting-agent/actions/runs/51154632332 implemented `plan-bastibe--python-soundfile--695-r0` on `riseproject-upstreaming/bastibe--python-soundfile#1` in two commits: bumping `_soundfile_data` from `a3e6f976` to `2ba21712` (https://github.com/bastibe/libsndfile-binaries/commit/2ba21712b2776f33dfc14b0470d6fd17f15682d6, which added `libsndfile_riscv64.so` in `bastibe/libsndfile-binaries#41`) in https://github.com/riseproject-upstreaming/bastibe--python-soundfile/commit/e67f27fa1c1587e7d96a47803123f8c47551d8db, and updating `setup.py`, `build_wheels.py`, and `README.rst` in https://github.com/riseproject-upstreaming/bastibe--python-soundfile/commit/2d906212afaa14d84a40c598f3a0a8aa1a268471. It passed `linux/riscv64` verification and 3/3 reviewers, but the `scope` check rejected it with `_soundfile_data: submodule (gitlink) not permitted`, even though `_soundfile_data` is in `allowed_paths`.\n\nWithout bumping `_soundfile_data`, `libsndfile_riscv64.so` is absent at `a3e6f976`, so `build_wheels.py` cannot bundle it into the riscv64 wheel.\n\nOptions:\n1. Allow updating an existing git submodule (`160000` gitlink) in the trusted scope gate when its path is in `allowed_paths`, then resume so the 2-commit series can be accepted.\n2. Omit the `_soundfile_data` bump (rewriting `riscv64-dev` to only change `setup.py`, `build_wheels.py`, and `README.rst`) and ask the upstream maintainer to bump `_soundfile_data` to `2ba21712` separately.\n3. Handle `riseproject-dev/porting-agent#695` manually outside the automated pipeline.\n\nRecommendation: Option 1, so the upstream PR is self-contained and builds a complete riscv64 wheel per `riseproject-dev/porting-agent#695`. Choose Option 2 if changing the scope gate is not desired now.",
+    "question_evidence_id": "question-bastibe--python-soundfile--695-r2-51174690109",
+    "reason": "QUESTION FOR A HUMAN: How should we handle the `_soundfile_data` git submodule bump required for `bastibe/python-soundfile`, given that the pipeline's trusted scope gate unconditionally rejects gitlink (`160000`) updates?\n\nRun https://github.com/riseproject-dev/porting-agent/actions/runs/51154632332 implemented `plan-bastibe--python-soundfile--695-r0` on `riseproject-upstreaming/bastibe--python-soundfile#1` in two commits: bumping `_soundfile_data` from `a3e6f976` to `2ba21712` (https://github.c",
+    "report_evidence_id": "report-bastibe--python-soundfile--695-r2-51174690109",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51176736091
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
