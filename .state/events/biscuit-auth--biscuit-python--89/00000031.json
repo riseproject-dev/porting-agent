@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T12:00:24.232749+00:00",
+  "cause": {
+    "id": "51050035902",
+    "type": "result"
+  },
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No code change made, per the owner's decision on https://github.com/riseproject-dev/porting-agent/issues/89 (Option 1: leave https://github.com/eclipse-biscuit/biscuit-python/pull/73 unchanged for upstream review/merge).\n\nChecklist:\n- [ci-633956952-50926453380-2] `.github/workflows/test.yml` run https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380 (attempt 2) concluded `success` overall with `test` passing; only the advisory `licenses` job (https://github.com/eclipse-biscui",
+    "report_evidence_id": "report-biscuit-auth--biscuit-python--89-r5-51050035902",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51051672875
+  },
+  "schema_version": 1,
+  "sequence": 31,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

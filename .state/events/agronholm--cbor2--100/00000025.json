@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T12:00:24.232749+00:00",
+  "cause": {
+    "id": "comment-7950026234",
+    "type": "command"
+  },
+  "contribution_id": "agronholm--cbor2/100",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 3
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51051672875
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 4
+  }
+}

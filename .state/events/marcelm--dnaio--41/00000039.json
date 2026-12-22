@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T12:00:24.232749+00:00",
+  "cause": {
+    "id": "51050030896",
+    "type": "result"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n1. Human-relay conversation comment 7948986453 (https://github.com/marcelm/dnaio/pull/162#issuecomment-7948986453) by `@luhenry` (owner of the porting work, command authority): replies to `@marcelm`'s earlier comment 7945251877, confirming both RISE background links were added to the PR description, noting that native RISC-V GitHub Runners (https://ci.riseproject.dev/) are an option if `@marcelm` installs the app, and explicitly stating QEMU was kept to start with ",
+    "report_evidence_id": "report-marcelm--dnaio--41-r12-51050030896",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51051672875
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-22T12:00:24.232749+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append"
+    ],
+    "allowed_paths": [
+      ".github/workflows/publish.yml",
+      "docs/versionhistory.rst"
+    ],
+    "base_ref": "master",
+    "base_sha": "7c554276859a2a1f73e884a150a362899fb1b223",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 2,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 77,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-3b032c4a3d2016ff13cec280386649f8",
+        "path": ".state/evidence/history-3b032c4a3d2016ff13cec280386649f8.json",
+        "sha256": "9edc8af9123ebe72724e206dc029915516522d1ca2960f818ef4f15af107e00b"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-60716223-50921318547-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'test (windows-latest, 3.11)' failed (failure)"
+          ],
+          "summary": ".github/workflows/test.yml run 50921318547 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cbor2` has zero runtime dependencies and 44 direct reverse dependencies in the project graph, confirming it is a Level-0 leaf package.\n\nComparison with the checkout (`pyproject.toml` and `rust/Cargo.toml`):\n\n- Runtime dependencies: none (matches `project_graph_query` result of 0 direct runtime dependencies).\n- Build dependencies (not modeled in the PyPI runtime graph): `setuptools >= 77`, `setuptools-rust` (pulls `semantic-version`), `setuptools_scm[toml] >= 6.4` (pulls `packaging`), plus Rust crates `pyo3 0.30.1`, `pyo3-build-config 0.30.1`, `bigdecimal 0.4.10`, and `half 2.7.1`.\n- Test dependencies (`test-wheels` group used by `publish.yml`): `pytest` (`iniconfig`, `packaging`, `pluggy`, `pygments`), `hypothesis` (`attrs`, `sortedcontainers`), and `tzdata` (Windows only); `test` group adds `coverage >= 7`.\n- Reverse dependencies include high-value packages such as `vllm`, `vllm-cpu`, `openai-agents`, `modal`, `localstack`, `cattrs`, `autobahn`, `webauthn`, and `aiocoap`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/publish.yml",
+                "docs/versionhistory.rst"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`binary-wheels` in `.github/workflows/publish.yml` defines the `cibuildwheel@v4.4` architecture matrix. Adding split `manylinux` and `musllinux` `riscv64` rows on `ubuntu-latest` with `docker/setup-qemu-action@v4` enables building both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel tests for non-x86 Linux architectures run inside `publish.yml` via `CIBW_TEST_GROUPS: \"test-wheels\"` and `CIBW_TEST_COMMAND: \"pytest {project}/tests\"`; `CIBW_TEST_SKIP` must include `riscv64` to match `ppc64le`, `s390x`, and `armv7l`. `.github/workflows/test.yml` only tests `x86_64`, `i686`, macOS, Windows, and Pyodide (not `aarch64`, `ppc64le`, `s390x`, or `armv7l`) and needs no change.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`binary-wheels` uploads `wheels-${{ matrix.os }}-${{ matrix.archs }}${{ matrix.libc && format('-{0}', matrix.libc) || '' }}` artifacts, which the `publish` job automatically downloads (`merge-multiple: true`) and uploads to PyPI via `pypa/gh-action-pypi-publish@release/v1`.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`setuptools >= 77`, `setuptools-rust`, `setuptools_scm[toml] >= 6.4`, `requires-python = \">= 3.11\"`) and `rust/Cargo.toml` (`pyo3 0.30.1`, `bigdecimal 0.4.10`, `half 2.7.1`) are architecture-neutral and require no modifications for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`.github/pull_request_template.md` and `AGENTS.md` require updating `docs/versionhistory.rst` under `**UNRELEASED**` for user-facing changes (where `ppc64le`, `s390x`, and `armv7l` wheels are already listed). `README.rst` and other `docs/*.rst` files do not enumerate wheel architectures.",
+                  "paths": [
+                    "docs/versionhistory.rst"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`rust/` enforces `#![forbid(unsafe_code)]`, has zero `#[cfg(target_arch = ...)]` or `#[cfg(target_endian = ...)]` gates, and already compiles and passes tests on `riscv64` in `riseproject-dev/python-wheels` (`6.1.4`-`6.2.0`).",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-agronholm--cbor2--100-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-agronholm--cbor2--100-r0.json",
+            "sha256": "070244f12f57066c3c30bf8827662ac372d7746e53dca4de1a3a429616dd8c2e"
+          },
+          "summary": "Recommend develop (configuration_integration) for agronholm/cbor2: PyPI 6.3.0 lacks riscv64 wheels, while cibuildwheel@v4.4 already pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64, Rust provides Tier 2 with Host Tools toolchains for both gnu and musl, all build/test dependencies are available as pure-Python or riscv64 wheels on public PyPI, and @agronholm recently established an exact ubuntu-latest + QEMU split-libc precedent for ppc64le in .github/workflows/publish.yml (#385). Scope covers .github/workflows/publish.yml and docs/versionhistory.rst."
+        }
+      ],
+      "requested_at": "2026-12-22T12:00:24.232749+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/agronholm/cbor2\n\n### Packages\n\ncbor2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cbor2.yml (cibuildwheel)\n- version analysed: 6.1.5 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools-rust`, `setuptools>=77`, `setuptools_scm[toml]>=6.4`\n- runtime dependencies: none\n- test requirements used downstream: none\n- Ubuntu 26.04 riscv64 package: `python3-cbor2`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "812f6472c024eebbe8a6f30f6e02c40c2244f46b311531d04667bba9c447ccc9",
+        "id": 6703681584,
+        "number": 100,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/100"
+      }
+    },
+    "contribution_id": "agronholm--cbor2/100",
+    "dedupe_key": "agronholm--cbor2/100@g0.r4:upstream_revision",
+    "distributions": [
+      "cbor2"
+    ],
+    "expected_head": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/agronholm--cbor2",
+    "fork_name": "agronholm--cbor2",
+    "fork_repository_id": 1505798024,
+    "generation": 0,
+    "instructions": "Address the current maintainer feedback/CI failures identified by reason_ids on the upstream-facing riscv64 branch. No {debug} commits. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and series.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-60716223-50921318547-1",
+      "plan-agronholm--cbor2--100-r0"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 4,
+    "task": "upstream_revision",
+    "tracking_issue": 100,
+    "upstream": "agronholm/cbor2",
+    "upstream_facing": true,
+    "upstream_repository_id": 60716223
+  },
+  "digests": {
+    "task_id": "3b032c4a3d2016ff13cec280386649f8b6bcdd88b030b4155871ee8a6a873ea7"
+  },
+  "evidence_id": "task-3b032c4a3d2016ff13cec280386649f8",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the upstream_revision task agronholm--cbor2/100@g0.r4:upstream_revision"
+}

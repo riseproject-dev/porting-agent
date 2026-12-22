@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-22T12:00:24.232749+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "artifact": {
+      "artifact_id": 17543584421,
+      "run_id": "51050035902"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "445b1da3a4c298d4da0f3e5d3df8529b1dec36d2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No code change made, per the owner's decision on https://github.com/riseproject-dev/porting-agent/issues/89 (Option 1: leave https://github.com/eclipse-biscuit/biscuit-python/pull/73 unchanged for upstream review/merge).\n\nChecklist:\n- [ci-633956952-50926453380-2] `.github/workflows/test.yml` run https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380 (attempt 2) concluded `success` overall with `test` passing; only the advisory `licenses` job (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005) failed at `Check dependency licenses` with `Error response from ClearlyDefined 503` (exit 127). `jobs.licenses` has `continue-on-error: true` (added in https://github.com/eclipse-biscuit/biscuit-python/commit/8967abb37d80bbb9057a244663196083cf3db9d1) and fails identically on upstream `main` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327). Our single commit (`445b1da3a4c298d4da0f3e5d3df8529b1dec36d2`) only edits `.github/workflows/distribute.yml`, all 18 build jobs in https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453285 passed (including `linux (ubuntu-22.04, riscv64)` and `musllinux (ubuntu-22.04, riscv64)`), and there are no review comments or reviews on PR #73. Per owner steering, leave PR #73 unchanged.\n- [plan-biscuit-auth--biscuit-python--89-r0] Verified `.github/workflows/distribute.yml` contains `target: riscv64` in both `jobs.linux` (`manylinux: auto`) and `jobs.musllinux` (`manylinux: musllinux_1_2`) on `ubuntu-22.04`, matching the verified plan and existing non-x86 Linux targets, and verified `jobs.licenses.continue-on-error` is `True` inside the pinned `ubuntu-24.04-riscv` container (`uname -m == riscv64`, exit 0).",
+        "expected_head": "445b1da3a4c298d4da0f3e5d3df8529b1dec36d2",
+        "failure_cluster": "upstream_advisory_clearlydefined_503",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "prerequisite_resolved",
+        "validation_not_performed": [
+          "Did not rebuild wheels or run full test suite locally because no files were modified and upstream PR #73 already passed all 18 distribute.yml build jobs and test.yml `test` on head 445b1da3a4c298d4da0f3e5d3df8529b1dec36d2.",
+          "Did not run gh act (no workflow changes made)."
+        ],
+        "validation_performed": [
+          "Checked https://github.com/eclipse-biscuit/biscuit-python/pull/73 metadata, comments, reviews, and check runs via github-authenticated: 0 comments, 0 reviews, all 18 distribute.yml build jobs passed (including linux/musllinux riscv64), test.yml `test` passed, only advisory `licenses` failed on ClearlyDefined HTTP 503.",
+          "Verified inside the pinned ubuntu-24.04-riscv container (`uname -m == riscv64`, exit 0) that `.github/workflows/test.yml` has `jobs.licenses.continue-on-error: true` and `.github/workflows/distribute.yml` has `target: riscv64` in both `linux` and `musllinux` matrices."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "The owner (`luhenry`) answered the previous worker question selecting Option 1: leave eclipse-biscuit/biscuit-python#73 unchanged because `jobs.licenses` is advisory (`continue-on-error: true`) and fails the same way on `main` (ClearlyDefined HTTP 503). Verified PR #73 has 0 comments/reviews and all required builds/tests passed, then delivered `outcome: no_change` with `operation: none`.",
+          "evidence": "Owner comments seq 28-29 on https://github.com/riseproject-dev/porting-agent/issues/89; PR #73 check runs on head 445b1da3a4c298d4da0f3e5d3df8529b1dec36d2; ubuntu-24.04-riscv verification exit 0 (log SHA-256 917efd7f5748a8d6c4651d88f1b4f5b2476e08ee51b134cff7520804f372fb7b).",
+          "lesson": "When the owner directs leaving an upstream PR unchanged after an unrelated advisory CI failure, verify no new feedback appeared and deliver `no_change` with riscv64 reproduction evidence.",
+          "outcome": "adopted",
+          "title": "Deliver no_change per owner steering on advisory licenses failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json (including owner steering comments seq 28-29 answering worker_question seq 11), plan.json, and ci-633956952-50926453380-2.",
+          "why": "Follow the owner's latest decision on the advisory `licenses` failure and confirm no other feedback or requirement exists."
+        },
+        {
+          "what": "Queried eclipse-biscuit/biscuit-python#73 via github-authenticated for PR status, comments, reviews, and check runs.",
+          "why": "Confirm no new upstream maintainer comments or CI changes arrived since the task was requested."
+        },
+        {
+          "what": "Verified `.github/workflows/test.yml` and `.github/workflows/distribute.yml` inside the pinned `ubuntu-24.04-riscv` container.",
+          "why": "Confirm `uname -m == riscv64`, `jobs.licenses.continue-on-error == True`, and `target: riscv64` in both `linux` and `musllinux` matrices."
+        }
+      ],
+      "contribution_id": "biscuit-auth--biscuit-python/89",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005 (not caused by PR #73; same failure on upstream `main` in https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327).",
+          "what": "Upstream advisory job `licenses` failed at `Check dependency licenses` with `Error response from ClearlyDefined 503` (exit 127)."
+        }
+      ],
+      "history_digest": "eda1186a6a971cffc316723063a7bd8653b5167bfc9b3683c6faa301cf187f96",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered `no_change` (`operation: none`) per owner steering on riseproject-dev/porting-agent#89: leave upstream PR eclipse-biscuit/biscuit-python#73 unchanged because all 18 build jobs (including linux/musllinux riscv64) and `test` passed, no review comments exist, and the failing `licenses` job is advisory (`continue-on-error: true`) and fails identically on `main` with ClearlyDefined HTTP 503.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #73 comments, reviews, and check runs",
+          "evidence": "0 comments, 0 reviews; all 18 distribute.yml jobs passed (run 50926453285), test.yml `test` passed (run 50926453380), only advisory `licenses` failed on ClearlyDefined 503.",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv container workflow verification",
+          "evidence": "uname: riscv64, licenses.continue-on-error: True, riscv64_matrices: OK (exit 0, log SHA-256 917efd7f5748a8d6c4651d88f1b4f5b2476e08ee51b134cff7520804f372fb7b).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "biscuit-auth--biscuit-python/89@g0.r5:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T11:35:38.594961+00:00",
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "51050035902"
+    }
+  },
+  "digests": {
+    "report": "e96ba5125e301bb07a97fce928edff116a3fc72eda7f9c809f27ea086a635a36"
+  },
+  "evidence_id": "report-biscuit-auth--biscuit-python--89-r5-51050035902",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered `no_change` (`operation: none`) per owner steering on riseproject-dev/porting-agent#89: leave upstream PR eclipse-biscuit/biscuit-python#73 unchanged because all 18 build jobs (including linux/musllinux riscv64) and `test` passed, no review comments exist, and the failing `licenses` job is advisory (`continue-on-error: true`) and fails identically on `main` with ClearlyDefined HTTP 503."
+}
