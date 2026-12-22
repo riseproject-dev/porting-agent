@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T05:08:59.197144+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "artifact": {
+      "artifact_id": 17513406948,
+      "run_id": "50975864242"
+    },
+    "changed_files": [],
+    "head_after": "cec03ae67e1b5939d51215cf17096ac0e60be116",
+    "head_before": "e51cceb5288820d0fd224dac441aeb4304432e27",
+    "patch": {
+      "base": "e51cceb5288820d0fd224dac441aeb4304432e27",
+      "head": "cec03ae67e1b5939d51215cf17096ac0e60be116",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/black"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.test.strategy.matrix.os and jobs.uvloop.strategy.matrix.os in .github/workflows/test.yml in a single {debug} commit appended to e51cceb5288820d0fd224dac441aeb4304432e27, leaving pypi_upload.yml (whose macos-latest and ubuntu-24.04-riscv jobs passed) untouched.",
+          "evidence": "Prettier@3.9.10 --check exit 0; linux/riscv64 container YAML + build + pytest smoke exit 0 (log sha256 bc2b999dce1bdb2e71cd98812f7ca64f03511c08b9f2cabee9e285af668dc4d6); Round 1 review loop (3 reviewers) all OK.",
+          "lesson": "Both PR and push triggers of test.yml include macos-latest matrices that cancel with no_runner on the fork; disabling macos-latest in both matrices of test.yml via a {debug} commit resolves both cleanly.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in .github/workflows/test.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1506167048-50933703351-1, plan.json, and fork GitHub Actions runs 50933703351 (pypi_upload.yml), 50933703121 (test.yml PR), and 50933096799 (test.yml push).",
+          "why": "Confirm that mypyc wheels cp311-manylinux_riscv64 passed and identify the exact cause of the CI failure on expected head e51cceb5288820d0fd224dac441aeb4304432e27."
+        },
+        {
+          "what": "Appended one {debug} commit (cec03ae67e1b5939d51215cf17096ac0e60be116) removing macos-latest from jobs.test.strategy.matrix.os and jobs.uvloop.strategy.matrix.os in .github/workflows/test.yml.",
+          "why": "Follow Rule 3 for no_runner cancelled macOS jobs on the fork without modifying non-debug commits or weakening upstream CI."
+        },
+        {
+          "what": "Validated Prettier v3.9.10 formatting, YAML parsing, and package build/smoke tests in the pinned linux/riscv64 container, then ran a 3-reviewer independent review loop.",
+          "why": "Ensure lint.yml, zizmor.yml, and riscv64 validation pass before publishing."
+        }
+      ],
+      "contribution_id": "psf--black/92",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "9f382253f3261fe454166459081dda7a2049037c7568295032d6ccda5ac43033",
+      "open_items": [
+        "Update CHANGES.md entry PR reference from (#1) to the actual upstream psf/black PR number when opening the upstream PR."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4461adef3bd11ba3cf81c340684eb1b8189fdecf6065268b4fc20b3484c62576"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh read-only reviewers (correctness/Rule 3, tests/CI/security/lint, simplicity/scope/conventions) on series sha256 4461adef3bd11ba3cf81c340684eb1b8189fdecf6065268b4fc20b3484c62576. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a fork-only {debug} commit removing macos-latest from the test and uvloop matrices in .github/workflows/test.yml to resolve the 6 no_runner cancelled macOS jobs on the fork, while keeping all riscv64 and non-macOS jobs untouched.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Prettier v3.9.10 formatting check on .github/workflows/test.yml",
+          "evidence": "npx --yes prettier@3.9.10 --check fork/.github/workflows/test.yml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container YAML validation, package build/install, and pytest smoke tests",
+          "evidence": "docker run --platform linux/riscv64 in pinned image exited 0 (uname -m == riscv64, YAML OK, 2 passed; log sha256 bc2b999dce1bdb2e71cd98812f7ca64f03511c08b9f2cabee9e285af668dc4d6).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI re-run of .github/workflows/test.yml without macos-latest",
+          "evidence": "Runs automatically on GitHub Actions after the {debug} commit is pushed.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "psf--black/92@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:38:11.688146+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50975864242"
+    }
+  },
+  "digests": {
+    "report": "3f2a931106ee7213ccad541edb91855dba8240306ce35dd8b9e3aadb7c785ab6"
+  },
+  "evidence_id": "report-psf--black--92-r2-50975864242",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a fork-only {debug} commit removing macos-latest from the test and uvloop matrices in .github/workflows/test.yml to resolve the 6 no_runner cancelled macOS jobs on the fork, while keeping all riscv64 and non-macOS jobs untouched."
+}

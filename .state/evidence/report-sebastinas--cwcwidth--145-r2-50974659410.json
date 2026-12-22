@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T05:08:59.197144+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "artifact": {
+      "artifact_id": 17512899701,
+      "run_id": "50974659410"
+    },
+    "changed_files": [
+      ".github/workflows/build.yaml"
+    ],
+    "head_after": "b48325c09c72464c5f482e2d15c9cb1167ad9cfd",
+    "head_before": "dbe4c0a36d1c48975a0bbb77672cce1e879b61ec",
+    "patch": {
+      "base": "dbe4c0a36d1c48975a0bbb77672cce1e879b61ec",
+      "head": "b48325c09c72464c5f482e2d15c9cb1167ad9cfd",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cwcwidth"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit b48325c09c72464c5f482e2d15c9cb1167ad9cfd ({debug} CI: disable macos-latest runners in build.yaml on fork) on top of expected_head dbe4c0a36d1c48975a0bbb77672cce1e879b61ec, removing macos-latest from both job matrices in .github/workflows/build.yaml while leaving .github/workflows/publish-twine.yaml untouched.",
+          "evidence": "yaml.safe_load exit 0; riscv64 container uname -m (exit 0), standard wheel build + 12/12 pytest (exit 0), USE_LIMITED_API=1 wheel build + 12/12 pytest (exit 0); 3-reviewer review loop round 1 returned 3/3 OK with 0 findings on series SHA-256 4f69c70feec497946fbb7e48f63d06b52b7e393f7f026d15583c5ff331aedbff.",
+          "lesson": "Disabling only the no_runner macos-latest entries in the affected workflow via a {debug} commit keeps upstream changes clean and preserves publish-twine.yaml where macos-latest succeeded.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in build.yaml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove macos-latest from jobs.build.strategy.matrix.os and jobs.build-limited-api.strategy.matrix.os in .github/workflows/build.yaml in a separate {debug} commit.",
+          "why": "Per Rule 3, 6 macos-latest jobs in .github/workflows/build.yaml run 50920956420 were cancelled with cause no_runner while all ubuntu-latest, windows-latest, lint.yaml, and publish-twine.yaml (including ubuntu-24.04-riscv) jobs passed."
+        }
+      ],
+      "contribution_id": "sebastinas--cwcwidth/145",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "6f62287cb7ceaa9dcd966acbc1eb1d5b2453f95fb0ca8f83aecb50c3d61078f3",
+      "open_items": [
+        "Observe fork development PR CI run of .github/workflows/build.yaml after trusted push to confirm green completion without macos-latest."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "4f69c70feec497946fbb7e48f63d06b52b7e393f7f026d15583c5ff331aedbff"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series 4f69c70feec497946fbb7e48f63d06b52b7e393f7f026d15583c5ff331aedbff. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single {debug} commit removing macos-latest from the build and build-limited-api matrices in .github/workflows/build.yaml to resolve the 6 no_runner-cancelled macOS jobs in fork CI run 50920956420 (all Linux, Windows, lint, and publish-twine riscv64 wheel jobs already passed). Verified YAML syntax, linux/riscv64 standard and limited-API wheel builds with 12/12 pytest cases, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax validation of .github/workflows/build.yaml",
+          "evidence": "python3 yaml.safe_load exited 0; both matrices contain [ubuntu-latest, windows-latest]",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 architecture verification (uname -m)",
+          "evidence": "exit 0, output riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 standard wheel build and pytest (12 tests)",
+          "evidence": "exit 0, built cwcwidth-0.1.13-cp312-cp312-linux_riscv64.whl, 12 passed in 0.31s, log sha256 52bdcdb883aa6b165f9c2d581b4705f24a13ef45ed4c0679e3cbda7dcf22bfae",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 USE_LIMITED_API=1 wheel build and pytest (12 tests)",
+          "evidence": "exit 0, built cwcwidth-0.1.13-cp311-abi3-linux_riscv64.whl, 12 passed in 0.25s, log sha256 23577a79d1e4bdd2f0575c5c3d109ef5a501c30878b977992e4e91179be14a5d",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "series sha256 4f69c70feec497946fbb7e48f63d06b52b7e393f7f026d15583c5ff331aedbff, 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sebastinas--cwcwidth/145@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:29:55.314028+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50974659410"
+    }
+  },
+  "digests": {
+    "report": "716ec7ab8fd177c324e1e8a79de9e98b61203c8db541e379feca172ab20a239f"
+  },
+  "evidence_id": "report-sebastinas--cwcwidth--145-r2-50974659410",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single {debug} commit removing macos-latest from the build and build-limited-api matrices in .github/workflows/build.yaml to resolve the 6 no_runner-cancelled macOS jobs in fork CI run 50920956420 (all Linux, Windows, lint, and publish-twine riscv64 wheel jobs already passed). Verified YAML syntax, linux/riscv64 standard and limited-API wheel builds with 12/12 pytest cases, and passed a 3-reviewer review loop cleanly."
+}
