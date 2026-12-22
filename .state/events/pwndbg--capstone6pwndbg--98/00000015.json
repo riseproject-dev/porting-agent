@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T15:34:11.894154+00:00",
+  "cause": {
+    "id": "review-1506167086-1-6463052645",
+    "type": "observation"
+  },
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "details": {
+    "evidence_id": "review-1506167086-1-6463052645",
+    "from_state": "handoff.awaiting_submission",
+    "to_state": "development.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "awaiting_submission",
+    "phase": "handoff",
+    "revision": 3
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51096024289
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 4
+  }
+}

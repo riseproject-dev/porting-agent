@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T15:34:11.894154+00:00",
+  "cause": {
+    "id": "branch:681c37992413",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--clvm_rs/113",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "681c37992413cf49399a578e81edfb971122cc86",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51096024289
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "revision": 5
+  }
+}

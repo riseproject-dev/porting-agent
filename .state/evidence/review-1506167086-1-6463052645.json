@@ -1,0 +1,40 @@
+{
+  "collected_at": "2026-12-22T15:34:11.894154+00:00",
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [
+      6463052645
+    ],
+    "reviews": [
+      {
+        "author_association": "NONE",
+        "body": "Drop `35de3d45b8b7e724a70d921605db2c76a8e8ecb8` entirely, we are not changing their entire workflow just for riscv64 unless they explicitly ask for it.",
+        "commit_id": "9b12fe1213962875108be27892c9bb237efe70ae",
+        "id": 6463052645,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/pwndbg--capstone6pwndbg/pull/1#pullrequestreview-6463052645",
+        "version": "2026-12-22T15:32:32Z#598c22ddf757e19f"
+      }
+    ]
+  },
+  "digests": {
+    "head": "9b12fe1213962875108be27892c9bb237efe70ae"
+  },
+  "evidence_id": "review-1506167086-1-6463052645",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Drop `35de3d45b8b7e724a70d921605db2c76a8e8ecb8` entirely, we are not changing their entire workflow just for riscv64 unless they explicitly ask for it."
+}
