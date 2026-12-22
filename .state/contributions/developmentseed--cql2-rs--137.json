@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T16:16:41.026972+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-developmentseed--cql2-rs--137-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -124,12 +118,24 @@
     "number": 137,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/137"
   },
-  "updated_at": "2026-12-22T16:16:41.026972+00:00",
+  "updated_at": "2026-12-22T16:24:57.144531+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
     "full_name": "developmentseed/cql2-rs",
     "repository_id": 828985440
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166286,
+    "head_sha": "14cbef2d376922616c420ef1956cec66c1615e44",
+    "id": 5981013218,
+    "number": 318,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/developmentseed/cql2-rs/pull/318"
+  }
 }

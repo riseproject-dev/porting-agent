@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506167415-50965093863-1",
-    "head": "1976bd586fef6e242811c315e064d283bae13c05",
+    "command_id": "package-comment-7958823635",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/147#issuecomment-7958823635",
+    "head": "f2b8b34d8a2cc65843d41038a9c3256c52f1192d",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1506167415-50965093863-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T16:24:57.144531+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-timonwong--cyksuid--147-r0",
   "prerequisite_ids": [],
@@ -117,7 +124,7 @@
     "number": 147,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/147"
   },
-  "updated_at": "2026-12-22T16:16:41.026972+00:00",
+  "updated_at": "2026-12-22T16:24:57.144531+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",

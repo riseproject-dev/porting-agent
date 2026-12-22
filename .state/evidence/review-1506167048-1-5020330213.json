@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-22T16:24:57.144531+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "comment_ids": [
+      5020330213
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "```suggestion\n            ${{ case(matrix.os == 'ubuntu-24.04-riscv', 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true', '') }}\n```",
+        "commit_id": "95bc1b4230ecd0abc471d46457929a753e16e95c",
+        "id": 5020330213,
+        "intent": "repair",
+        "line": 95,
+        "path": ".github/workflows/pypi_upload.yml",
+        "review_id": 6463960471,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/psf--black/pull/1#discussion_r5020330213",
+        "version": "2026-12-22T16:24:03Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "95bc1b4230ecd0abc471d46457929a753e16e95c"
+  },
+  "evidence_id": "review-1506167048-1-5020330213",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "```suggestion\n            ${{ case(matrix.os == 'ubuntu-24.04-riscv', 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true', '') }}\n```"
+}

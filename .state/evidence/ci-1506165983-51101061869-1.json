@@ -1,0 +1,78 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e39f8f550e3f8f130d6f62a3cc2a46609f160b1d",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157796045897,
+        "name": "Build wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157796046510,
+        "name": "Build wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157796046589,
+        "name": "Build wheels on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157796046618,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157825054618,
+        "name": "upload_pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/CodyRay--pycronexpr",
+    "repository_id": 1506165983,
+    "run_attempt": 1,
+    "run_id": 51101061869,
+    "test_merge_sha": null,
+    "workflow_id": 462995772,
+    "workflow_path": ".github/workflows/deploy.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T16:24:57.144531+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "debug_present": false,
+  "evidence_id": "ci-1506165983-51101061869-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/deploy.yaml run 51101061869 attempt 1: passed"
+}

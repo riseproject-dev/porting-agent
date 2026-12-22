@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T16:24:57.144531+00:00",
+  "cause": {
+    "id": "ci-1506166581-51101086679-1",
+    "type": "observation"
+  },
+  "contribution_id": "googlefonts--compreffor/131",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "9dbaa74f00fa00874ef335bb58180f5a690ae1e5",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51108450830
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

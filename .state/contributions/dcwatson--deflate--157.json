@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T16:16:41.026972+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-dcwatson--deflate--157-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 157,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/157"
   },
-  "updated_at": "2026-12-22T16:16:41.026972+00:00",
+  "updated_at": "2026-12-22T16:24:57.144531+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "009771737430efe37be54a25fc9b22bebbcba247",
     "full_name": "dcwatson/deflate",
     "repository_id": 273051602
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166201,
+    "head_sha": "55a14e1946b68103c1fb5d1c57c6916bd109f4ae",
+    "id": 5981006338,
+    "number": 70,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/dcwatson/deflate/pull/70"
+  }
 }

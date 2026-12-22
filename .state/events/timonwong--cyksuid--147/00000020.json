@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T16:24:57.144531+00:00",
+  "cause": {
+    "id": "package-comment-7958823635",
+    "type": "tick"
+  },
+  "contribution_id": "timonwong--cyksuid/147",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "f2b8b34d8a2cc65843d41038a9c3256c52f1192d",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/147#issuecomment-7958823635",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51108450830
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

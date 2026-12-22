@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166949-50934996122-1",
-    "head": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51",
+    "command_id": "package-comment-7958820021",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/107#issuecomment-7958820021",
+    "head": "bf00131c2281a3a1abb8c520f388dd4222d3e238",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1506166949-50934996122-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T16:24:57.144531+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-nykakin--chompjs--107-r0",
   "prerequisite_ids": [],
@@ -116,7 +123,7 @@
     "number": 107,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/107"
   },
-  "updated_at": "2026-12-22T16:16:41.026972+00:00",
+  "updated_at": "2026-12-22T16:24:57.144531+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "abaf795bc9f2de20b182af0ea86c377311653d48",

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T16:24:57.144531+00:00",
+  "cause": {
+    "id": "upstream-branch-fd982f4477849fdc65467cfca16c05d286ebe35f",
+    "type": "tick"
+  },
+  "contribution_id": "escherba--python-cityhash/108",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml, .github/workflows/publish.yml",
+    "from_state": "handoff.preparing",
+    "head": "fd982f4477849fdc65467cfca16c05d286ebe35f",
+    "series_head": "9cb39d5addd52de6ca17fc05cd5c3287083f1711",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": false
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51108450830
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}
