@@ -458,6 +458,13 @@ packages, binaries, container images, distribution packages or nothing. Plan
 riscv64 support on the project's own build, test and release tooling. That a
 project has no Python package, wheel or PyPI release is never a reason to park.
 
+Read `skills/port-project/SKILL.md` in the control repository checkout before
+you research, and then the reference and language files it names for this
+project: it is what earlier ports learnt about adding riscv64 to a build, its
+CI and its release, and what reviewers and maintainers asked of them. Plan the
+change it describes. The task and the rules of this prompt decide; where they
+and the skill differ, they win.
+
 You may use bounded research subagents through the installed extension. Give
 independent read-only tasks; do not have concurrent writers to the same files.
 Only the coordinating planner writes the final plan and proposal and

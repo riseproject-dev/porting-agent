@@ -16,6 +16,8 @@ The planner examines upstream history and contribution policy, build, test and r
 
 The dependency audit covers the project's build and test dependencies and downloaded CI tools in their ecosystem, including relevant native libraries, targets, images, and language-specific tooling. Python projects are checked against PyPI and the RISE index. Lack of a Python package or release is not itself a reason to park.
 
+The planner reads the `port-project` skill (`skills/port-project/`) before it researches: what earlier ports learnt about adding riscv64 to a build, its CI and its release, by topic and by language, with the review feedback it comes from. The prompt and the plan contract take precedence over it.
+
 ## Immutable tasks and prior work
 
 For a due contribution, the controller commits an immutable task file and history before dispatching exactly one planner run. Trusted workflow steps resolve the task from its inputs; the model neither selects nor launches work. Failed launches and incomplete results are recovered under [Recovery and Retries]({{ '/operations/recovery/' | relative_url }}).

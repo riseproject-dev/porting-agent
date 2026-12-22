@@ -1551,7 +1551,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/manylinux-image-and-to
       an egress proxy this needs `--network host` plus the proxy CA mounted into
       `/etc/pki/ca-trust/source/anchors/` and `update-ca-trust extract`, or dnf fails the
       mirrorlist on a self-signed chain.
-    - **Installing it is mirroring upstream, not deviating from it** (SKILL.md's goal 2), so it
+    - **Installing it is mirroring upstream, not deviating from it** (python-wheels-repo.md's goal 2), so it
       needs no "differs from upstream" note in the PR -- the Debian and Rocky names are the same
       dependency. What *would* be a deviation is disabling the feature (here `VLLM_NUMA_DISABLED`)
       to route around a package the image can supply.

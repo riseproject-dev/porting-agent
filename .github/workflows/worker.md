@@ -744,6 +744,13 @@ on riscv64 support through the project's own build, test and release
 tooling. When the plan records `project`, read it for the project's
 languages, build systems, release channels and riscv64 toolchain.
 
+Read `skills/port-project/SKILL.md` in the control repository checkout before
+you research or edit, and then the reference and language files it names for
+your change: it is what earlier ports learnt about adding riscv64 to a build,
+its CI and its release, and what reviewers and maintainers asked of them. The
+task, the plan and the rules of this prompt decide; where they and the skill
+differ, they win.
+
 You may use bounded research subagents through the installed extension
 (`subagent`): give them independent read-only tasks, and write the patch and
 the proposal yourself. The `pi-web-access` MCP server (`mcp__pi_web_access__web_search`,

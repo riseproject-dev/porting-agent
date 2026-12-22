@@ -465,3 +465,4 @@ One bullet per commit, oldest first: what changed and how.
 - Restores the generated state-machine diagrams while retaining concise table and decision references.
 - Removes the generated state-machine Decisions page and its site links; lifecycle validation retains its decision data without publishing it.
 - Restores the required import spacing in the state-machine documentation generator so Agent Validation passes its Ruff check.
+- Added the `port-project` skill (`skills/port-project/`, linked from `.claude/skills/`), the porting knowledge distilled from the owner's and upstream maintainers' reviews and from the lessons of every worker report, by topic (principles, build systems, GitHub CI, fork validation, testing, releasing, commits, upstream engagement, hand-written code) and by language, with `python-project-porting` moved into it as its Python part; the planner and worker prompts and the planning and development pages now point at it.
