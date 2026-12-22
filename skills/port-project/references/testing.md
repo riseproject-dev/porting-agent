@@ -7,13 +7,10 @@ that tests aarch64 wheels gets riscv64 wheel tests; one that only builds aarch64
 a riscv64 test job ("If it isn't tested on aarch64, no need to test it on riscv64"). Do not
 add end-to-end, sanitizer or benchmark jobs the others do not have.
 
-On the fork you may test more than upstream will get, to prove the series works: a `{debug}`
-commit can add a test command to a riscv64 row that only builds (see
-[fork-validation.md](fork-validation.md)). That never goes upstream.
-
 Upstream projects with no testing of other non-native architectures (abseil-cpp has no s390x,
-ppc64le or QEMU job) still need riscv64 testing for code that adds riscv64 paths: on the fork,
-in a `{debug}` commit, and in the evidence of the PR.
+ppc64le or QEMU job) still need riscv64 testing for code that adds riscv64 paths: in the
+validation of the change and in the evidence of the PR, even when that job does not go
+upstream.
 
 ## Reproduce before you push
 
@@ -30,6 +27,19 @@ runner. A green local run is a reason to push, not evidence: the evidence is CI 
   unset where it talks to localhost.
 - Keep build output outside the checkout (`CARGO_TARGET_DIR=/tmp/...`, `--out /tmp/dist`), so
   the tree stays clean for commits.
+
+### In the container
+
+- When the image lacks the project's toolchain (Go, Rust, a JDK, Node, a compiler), install it
+  inside the container from the distribution's packages or the project's documented installer,
+  and write those commands down with the others.
+- Run the build and test jobs the change is about. Never release, publish, deploy, signing or
+  credentialed jobs, and never pass a credential, an SSH agent or a token into the container.
+- Bound every command with a timeout: a command that hits it failed, it is not missing evidence.
+- Keep the failures apart by kind: the image, QEMU, a dependency, the build, the tests.
+- Running the project's workflows locally (`act`) is a help for checking a workflow change, never a
+  substitute for running the build and test commands directly; a failure of the tool itself says
+  nothing about the change.
 
 ## Under QEMU
 
@@ -75,14 +85,14 @@ model or hardware) against the base, not only test passes. See
 ## A failure on the fork
 
 1. Find whether the job fails the same way upstream (the newest completed run on the base
-   branch). If it does, it is not yours: see [fork-validation.md](fork-validation.md).
+   branch). If it does, the change did not cause it.
 2. Find whether it is transient: see [github-ci.md](github-ci.md#transient-or-deterministic).
 3. Otherwise find the cause before changing anything. A tuning change that looks like it fixes
    a flake can hide a real bug: a thread exhaustion on i686 that looked like too much test
    parallelism was a test calling `pool.close()` without `pool.join()`. Fix the cause, and send
    a real bug in the project upstream on its own.
-4. Never remove, skip or weaken a test to get green CI. Deselecting pathological tests is for
-   local QEMU runs only; CI keeps the project's full test command.
+4. Deselecting pathological tests is for local QEMU runs only; CI keeps the project's full
+   test command.
 5. A failure on a frozen base that upstream has since fixed: bring the upstream fix in, or ask
    to refresh the base, rather than working around it.
 

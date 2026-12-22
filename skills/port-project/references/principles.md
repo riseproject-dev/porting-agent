@@ -36,6 +36,25 @@ it can hide performance bugs on the fast ones.
   is the most expensive review comment: it means rewriting the series.
 - Put a new row next to the precedent, in the same order (after aarch64), with the same
   naming.
+
+## Trace the whole graph
+
+Before deciding which files change, follow riscv64 through every stage, and list every path that
+may need it, even when the first patch touches only a few:
+
+- **build:** the workflows, the workflows they call (reusable workflows, local and composite
+  actions), and the build configuration;
+- **test:** the test jobs and the configuration that selects the tests;
+- **release:** the workflows and scripts that publish, and what consumes their artifacts
+  (artifact validation, checker scripts, a separate release repository);
+- **packaging:** package and module metadata and distribution manifests (`pyproject.toml`,
+  `Cargo.toml`, `go.mod`, `package.json`, `pom.xml`, goreleaser, nfpm);
+- **documentation:** the supported-platform lists and installation pages;
+- **native sources:** architecture-specific code (assembly, intrinsics, architecture tables and
+  `switch`es, build tags, per-architecture boot or loader code).
+
+Do not stop at the first file that seems sufficient: sibling workflows that build the same
+artifacts, and the jobs that consume them, are where a half-done port shows.
 - Give an architecture its own `case` branch when the code has one per architecture; do
   not fold it into another branch.
 
@@ -67,14 +86,15 @@ in the commit description if it's really necessary").
   a newer CMake rejects) is fixed in its own commit before the riscv64 commit, when the
   scope allows it, and is worth sending upstream on its own.
 - Pre-existing breakage of upstream CI (retired actions, runtimes a runner no longer has)
-  is not yours to fix in the series: on the fork it goes in a `{debug}` commit (see
-  [fork-validation.md](fork-validation.md)), and you may offer a separate PR.
+  is not yours to fix in the series: offer a separate PR.
 
 ## Leave the project's own files alone
 
 - Changelog, news fragments, `README`, docs and `AUTHORS` change only when the project's
-  contributing guide or its recent history shows contributors change them, and then in the
-  project's format. A file name or entry that embeds a commit SHA breaks on the next
+  contributing guide or its recent history shows contributors change them for a change like
+  this one, and then in the project's format. That you are allowed to change a file is not
+  evidence that you should. When the convention is unclear or contradictory, leave the file
+  alone and say why. A file name or entry that embeds a commit SHA breaks on the next
   force-push: use the PR number when the convention allows it.
 - A generated file (a workflow written by `maturin generate-ci`, a cibuildwheel template, a
   lock file) is changed through its source. If regenerating is not possible, say why in

@@ -69,6 +69,9 @@ tests under QEMU and need the native runner; very large builds do not fit QEMU (
 
 ## Dependencies and the RISE index
 
+- Audit every direct and transitive build and test dependency against both public PyPI and
+  `https://pypi.riseproject.dev/simple`, for every interpreter and libc of the riscv64 matrix:
+  read the actual file names and wheel tags, not only whether the package page exists.
 - Most build and test dependencies resolve from public PyPI as riscv64 or pure-Python wheels
   (cmake, maturin, ninja, multidict, cramjam and many more). Check the real resolver logs of a
   riscv64 run for sdist downloads before deciding anything.
@@ -80,6 +83,7 @@ tests under QEMU and need the native runner; very large builds do not fit QEMU (
 - On the other rows, give such variables valid neutral values (`PIP_PREFER_BINARY=false`), never
   empty strings, which pip and uv reject; or set them on the riscv64 row only.
 - Prefer removing a test dependency group that riscv64 does not need to adding the index for it.
+- Verify from CI that each such dependency then resolves as a wheel, not an sdist.
 - Comment the extra index with the upstream issue whose fix removes it (for example NumPy's wheels).
 - Heavy native dependencies: `scipy-openblas32` from PyPI for BLAS and LAPACK, instead of building
   OpenBLAS.
@@ -108,8 +112,6 @@ tests under QEMU and need the native runner; very large builds do not fit QEMU (
   [references/gotchas/testing-and-shadowing.md](references/gotchas/testing-and-shadowing.md).
 - `--parallel-threads` and `pytest-xdist` under QEMU: fewer workers, and native for free-threaded
   builds.
-- A project whose release workflow builds without testing gets a riscv64 test command on the fork
-  only, in a `{debug}` commit.
 
 ## uv
 

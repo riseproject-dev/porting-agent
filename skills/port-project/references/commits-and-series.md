@@ -1,8 +1,8 @@
 # Commits and the series
 
-The series is developed as it will go upstream. The submission drops the `{debug}` commits, and
-can reword and squash the others, but it can never split a commit or change code. So the split,
-the order and the content of every commit are decided while developing.
+The series is developed as it will go upstream. Rewording and squashing before the submission
+are cheap; splitting a commit or changing its code afterwards means testing and reviewing it
+again. So the split, the order and the content of every commit are decided while developing.
 
 ## The shape
 
@@ -17,8 +17,6 @@ the order and the content of every commit are decided while developing.
 3. **The riscv64 commit last.** It adds riscv64 and nothing else: the matrix row or list entry,
    and the steps only riscv64 runs. Changes that only work together (a `pyproject.toml` entry
    and the workflow that reads it) stay together in it.
-4. **`{debug}` commits on top**, one concern each, workflow files only (see
-   [fork-validation.md](fork-validation.md)).
 
 "break down the commit into bits and pieces that have to do with versions updates first, and
 riscv64 last" is the owner's review that set this shape.
@@ -57,7 +55,6 @@ riscv64 last" is the owner's review that set this shape.
   instead: GitHub renders a bare `[1]` without its target.
 - A subject prefix in square brackets (`[CI]`) is stripped by `git am`: use `ci:` in the commit
   and the brackets only in the PR title, if the project uses them.
-- No mention of AI tools, assistants or generators anywhere.
 - A changelog or news fragment named after a commit SHA breaks on the next rewrite: name it after
   the PR number when the project allows it, or order the series so the named commit never changes.
 

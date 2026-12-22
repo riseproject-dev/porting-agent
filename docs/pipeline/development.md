@@ -16,7 +16,7 @@ Before planning, the controller provisions the contribution's fork in `riseproje
 
 Provisioning uses narrowly scoped App tokens, retries temporary GitHub failures within policy, and sends definite or exhausted failures to a human. A worker cannot create a fork or branch. The [Transition Engine]({{ '/state-machine/engine/' | relative_url }}#fork-provisioning) is authoritative for recovery and branch-conflict behavior.
 
-Each worker task is immutable and resolved by a trusted pre-agent step. It supplies the verified plan, complete contribution history, scoped checkout, pinned tools, and the riscv64 reproduction environment. The worker must not repeat an approach that history records as failed, rejected, or abandoned without new evidence. Before it edits, the worker reads the `port-project` skill (`skills/port-project/`), the porting knowledge the planner also reads; the task, the plan and the prompt's rules take precedence over it.
+Each worker task is immutable and resolved by a trusted pre-agent step. It supplies the verified plan, complete contribution history, scoped checkout, pinned tools, and the riscv64 reproduction environment. The worker must not repeat an approach that history records as failed, rejected, or abandoned without new evidence. Before it edits, the worker reads the `port-project` skill (`skills/port-project/`), the porting knowledge the planner also reads, and follows it. The skill holds what applies to any port (what to change, how to test and release on riscv64, how to shape commits and answer reviewers); the worker prompt holds only how the work moves through this pipeline: the fork and its `{debug}` commits, the gates, the reports and the handoff.
 
 ## The review loop
 

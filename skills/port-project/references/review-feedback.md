@@ -15,7 +15,7 @@ is counted once, in its main category.
 | Unexplained or unneeded change | 26 | [principles.md](principles.md#every-line-needs-a-reason) |
 | riscv64 singled out | 15 | [principles.md](principles.md#do-what-aarch64-gets) |
 | Workaround for a runner gap | 14 | [github-ci.md](github-ci.md#a-runner-gap-is-a-runner-bug) |
-| Fork CI mechanics (`{debug}`) | 13 | [fork-validation.md](fork-validation.md) |
+| Making the fork run CI | 13 | Not covered here: it depends on how the work is validated |
 | New job or step instead of the existing one | 9 | [principles.md](principles.md#extend-what-exists) |
 | Commit structure | 6 | [commits-and-series.md](commits-and-series.md) |
 | Changelog, README or docs touched | 3 | [principles.md](principles.md#leave-the-projects-own-files-alone) |
@@ -24,7 +24,7 @@ is counted once, in its main category.
 
 ### Unexplained or unneeded change (26)
 
-The largest category. The worker added steps, variables, venvs, pins or comments that
+The largest category. The patch added steps, variables, venvs, pins or comments that
 nothing required, and did not say why.
 
 - The same comment on 11 cmake-wheel repositories, each on the `release.yml` change:
@@ -59,7 +59,7 @@ the reverse: riscv64 left out of what the others do.
 
 ### Workaround for a runner gap (14)
 
-The worker worked around something `ubuntu-24.04-riscv` lacked, or seemed to lack, instead
+The patch worked around something `ubuntu-24.04-riscv` lacked, or seemed to lack, instead
 of using the standard way or reporting the gap.
 
 - cmake-wheel (three repositories): "pipx should work on `ubuntu-24.04-riscv` now"; two
@@ -76,23 +76,12 @@ of using the standard way or reporting the gap.
 - baseplate-admin/resvg-py: an upstream commit fixes the CI failure; bring it in instead
   of working around it.
 
-### Fork CI mechanics (13)
+### Making the fork run CI (13)
 
-- Five PRs: "Disable the macos runners in a `{debug}` commit" (sagemath/cysignals,
-  google/brotli-wheels, aio-libs/aiokafka, baseplate-admin/resvg-py,
-  sagemath/memory_allocator).
-- fornwall/advent-of-code and scoder/acora: "You'll need to add `on: pull_request:` for CI
-  to run".
-- movermeyer/backports.datetime_fromisoformat: `publish.yml` is disabled on the fork, so
-  its `{debug}` changes never run; add a `{debug}` workflow on `pull_request` that builds
-  and tests riscv64 with the same settings.
-- msclock/cppcheck-wheel, mosquito/cysystemd, docling-project/docling-nlp: a `{debug}`
-  commit that lowers write permissions, so the fork runs the workflow.
-- kevinheavey/based58: disable `lint` and `nox`, which fail upstream for reasons unrelated
-  to riscv64 (retired `actions/cache@v2`, Python 3.7 no longer on the runner).
-- abseil/abseil-cpp: "CI on this PR does not exercise riscv64 at all"; add QEMU testing
-  with explicit `QEMU_CPU` profiles, in a `{debug}` commit, because upstream tests no
-  other non-native architecture.
+Comments about making the project's own CI run on the fork the work is validated on: macOS
+runners the fork does not get, workflows that only run on releases, write permissions, and
+jobs that already fail upstream. How to handle them depends on the pipeline the work runs
+in, so this skill does not cover them.
 
 ### New job or step instead of the existing one (9)
 
@@ -115,8 +104,6 @@ of using the standard way or reporting the gap.
 - zopefoundation/extensionclass: amend the fixup into the commit it fixes.
 - pwndbg/capstone6pwndbg: "we are not changing their entire workflow just for riscv64
   unless they explicitly ask for it."
-- aliyun/aliyun-log-python-fastpb: "This change should not be in a `{debug}` commit if we
-  want to have a chance for the land to be tested and land upstream".
 
 ### Changelog, README or docs touched (3)
 

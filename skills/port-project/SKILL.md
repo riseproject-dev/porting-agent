@@ -5,16 +5,15 @@ description: What the RISE porting work has learnt about adding linux/riscv64 bu
 
 # Porting a project to riscv64
 
-This skill collects what the porting work has learnt, from every plan, every worker
-report and every review left by the owner of the work and by upstream maintainers. It is
+This skill collects what the porting work has learnt, from every plan, every attempt
+and every review left by the owner of the work and by upstream maintainers. It is
 about build systems, CI systems (GitHub Actions only, for now) and everything that makes a
 project build, test and release on linux/riscv64. The language-specific parts are under
 [`languages/`](languages/).
 
-In a planner or worker run, the task, the plan and the rules of the prompt decide what you
-may change and how the work is delivered. When this skill and the prompt differ, the
-prompt wins. The skill explains why the rules are there, and what to do in the cases
-they leave open.
+It is about the project and how riscv64 fits into it, wherever the work is done. How a
+particular pipeline or team delivers the work (its branches, its gates, its reports) is
+described where that pipeline is, not here.
 
 ## The goal
 
@@ -44,34 +43,33 @@ aarch64. Most of the review comments on development PRs come back to that one po
    toolcache entry or a tool is missing, use the standard way the other jobs use (for
    Python, `actions/setup-python` with the RISE mirror) or report the gap. Do not add a
    riscv64-only workaround.
-5. **Fork-only changes are `{debug}` commits, and touch workflow files only.** They make
-   CI run on the fork (macOS runners, write permissions, missing triggers, jobs that
-   already fail upstream) and never go upstream. Anything that must land upstream is never
-   a `{debug}` commit. [references/fork-validation.md](references/fork-validation.md)
-6. **One concern per commit.** Version upgrades come first, each in its own commit and
+5. **One concern per commit.** Version upgrades come first, each in its own commit and
    each with the reason riscv64 needs it. The riscv64 enablement comes last and adds only
    riscv64. Fixups are folded into the commit they fix.
    [references/commits-and-series.md](references/commits-and-series.md)
-7. **Leave the project's own files alone.** No changelog, news, README or docs change
+6. **Leave the project's own files alone.** No changelog, news, README or docs change
    unless the project's history shows that contributors make it. Never edit a generated
    file: change its source (for example `[tool.maturin.generate-ci]` in `pyproject.toml`
    instead of the generated workflow).
-8. **Baseline code is `rv64gc`.** Vector or other extensions run only behind runtime
+7. **Baseline code is `rv64gc`.** Vector or other extensions run only behind runtime
    detection (`riscv_hwprobe`), with an `rv64gc` fallback. No global `-march` with
    extensions and no `-march=native`.
    [references/hand-written-code.md](references/hand-written-code.md)
-9. **Never weaken a test to get green CI.** A failure is a finding: diagnose it, fix the
-   cause or report it.
-10. **Write for the maintainer.** Say why riscv64 wheels or binaries matter, link the RISE
+8. **A failure is a finding.** Diagnose it and fix the cause; a tuning change that makes
+   it go away can hide a real bug. [references/testing.md](references/testing.md)
+9. **Write for the maintainer.** Say why riscv64 wheels or binaries matter, link the RISE
     context, name what the project has to do (install an app, accept a longer build), and
     offer the alternative before they have to ask.
     [references/upstream-engagement.md](references/upstream-engagement.md)
 
 ## How to work
 
-1. **Read the project before you change it.** How do its build, its tests and its release
-   run, on which runners, for which architectures? Which workflow publishes, and is it the
-   one that runs on pull requests? Which files are generated, and from what?
+1. **Read the project before you change it.** Its earlier riscv64 work, how its
+   maintainers decided, how its build, its tests and its release run, on which runners, for
+   which architectures, which workflow publishes, which files are generated and from what,
+   and how it wants a contribution shaped.
+   [references/research.md](references/research.md),
+   [references/contribution-guidelines.md](references/contribution-guidelines.md)
 2. **Classify the topology** of each workflow that builds per architecture: a shared host
    with QEMU or cross compilation, or one native runner per architecture. Write down the
    nearest precedent you will follow.
@@ -80,13 +78,12 @@ aarch64. Most of the review comments on development PRs come back to that one po
    and the language file.
 4. **Reproduce on riscv64 before you push**: build and run the tests in a riscv64
    container. A green local run is a reason to push, not evidence for the PR.
-5. **Make CI run on the fork** with `{debug}` commits only where the fork needs them.
-6. **Shape the series** as it will go upstream, while you develop: the submission can only
-   reword and squash, never split.
-7. **Read the CI of every job**, riscv64 and others, against the upstream run on the base
-   branch. A job that fails there too is not yours.
+5. **Shape the series** as it will go upstream, while you develop: splitting a reviewed
+   series later costs another review.
+6. **Read the CI of every job**, riscv64 and others, against the upstream run on the base
+   branch. A job that fails there too is not caused by the change.
    [references/testing.md](references/testing.md)
-8. **Hand over a PR a maintainer can merge**: description with the motivation and the
+7. **Hand over a PR a maintainer can merge**: description with the motivation and the
    links, what it costs them, and the alternative.
    [references/releasing.md](references/releasing.md) covers the release path.
 
@@ -96,10 +93,11 @@ Language-agnostic, one level deep:
 
 | File | Read it when |
 |---|---|
+| [references/research.md](references/research.md) | Before planning: prior riscv64 work, maintainer decisions, CI and the release path, documentation |
+| [references/contribution-guidelines.md](references/contribution-guidelines.md) | Finding how the project wants a contribution: templates, contributing guides, commit conventions, reviewers |
 | [references/principles.md](references/principles.md) | Deciding what the change contains, and what it does not |
 | [references/build-systems.md](references/build-systems.md) | Adding riscv64 to a build: architecture lists, target triples, autotools, CMake, Meson, Bazel, cross or native, toolchain minimums |
 | [references/github-ci.md](references/github-ci.md) | Choosing runners (QEMU, cross, `ubuntu-24.04-riscv`), setting up toolchains, timeouts and build time |
-| [references/fork-validation.md](references/fork-validation.md) | CI does not run, or runs the wrong jobs, on the fork |
 | [references/testing.md](references/testing.md) | Deciding which tests riscv64 runs, triaging a failure or a flake, recording evidence |
 | [references/releasing.md](references/releasing.md) | The change touches a release or publish workflow, a registry, or release artifacts |
 | [references/commits-and-series.md](references/commits-and-series.md) | Splitting and ordering commits, writing their messages |

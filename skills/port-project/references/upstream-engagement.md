@@ -5,8 +5,7 @@ closed without merging, and the objections were almost never about the code: the
 the project should carry riscv64, and what it would cost them. Everything below answers one of
 those two questions before it is asked.
 
-In the pipeline, a human posts on the upstream PR: the worker never asks or answers there. These
-rules are for the PR text the pipeline writes, and for the human who answers.
+These rules are for the PR text, and for whoever answers on the PR.
 
 ## Say why
 
@@ -46,8 +45,10 @@ archive than add wheels: accept the answer, thank them, and close.
 
 ## Follow the project's process
 
-- Fill the PR template exactly: every section, and every checklist item answered honestly. Leave
-  legal checkboxes (copyright assignment, a CLA, a contributor agreement) for the human: an
+- Fill the PR template exactly: keep every section heading of the template as a heading, fill
+  every section, and answer every checklist item honestly (check only what is true of the change,
+  and explain an item that does not apply). The project's contributing instructions decide the
+  rest of the description. Leave legal checkboxes (copyright assignment, a CLA, a contributor agreement) for the human: an
   agreement is signed by a person. When the CLA cannot be signed, the PR is closed.
 - Sign commits when the project requires signed commits.
 - Change the source of a generated file, not the file (see [releasing.md](releasing.md)).

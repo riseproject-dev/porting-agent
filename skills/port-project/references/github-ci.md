@@ -11,6 +11,12 @@ riscv64 the same:
 | On one x86_64 host with a cross toolchain (maturin-action cross containers, `GOARCH`, a cross gcc, Zig) | the same job, the riscv64 target added |
 | On one native runner per architecture (`ubuntu-24.04-arm`, `windows-11-arm`) | a `ubuntu-24.04-riscv` row |
 
+Classify each workflow that builds per architecture before choosing: one shared host whose job
+lists the architectures (QEMU or cross), or one runner row per architecture. In a shared-host
+topology, add riscv64 to the same list and keep the shared runner: do not introduce
+`ubuntu-24.04-riscv`, runner-specific expressions or riscv64-only QEMU exclusions there. Follow
+the nearest precedent rather than preferring the RISE runners.
+
 Depart from the precedent only with technical evidence that its path cannot work for
 riscv64, and say so in the commit message. Cases seen:
 
@@ -67,14 +73,9 @@ inferring from a container. As observed:
 jobs use seems missing, check before you work around it, and use the same mechanism as the
 other jobs:
 
-- **Python:** `actions/setup-python`, the way the other jobs do. When the requested version
-  is in the toolcache and `check-latest` is false, any recent setup-python resolves it with
-  no change at all. Otherwise use `actions/setup-python` v7.1.0 or newer with the `mirror`
-  input `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` on the
-  riscv64 rows only (an empty `mirror` falls back to the default source). Never apt,
-  deadsnakes, pyenv, a hard-coded `/opt/python-3.12/bin`, or a venv to stand in for it.
-  PyPy and GraalPy have no riscv64 builds. A project's own wrapper action that has no
-  `mirror` input (some fall back to pyenv) is the one case where a riscv64 step differs.
+- **Python:** `actions/setup-python`, the way the other jobs of the workflow do; never apt,
+  deadsnakes, pyenv, `uv python install`, a container, a hard-coded `/opt/python-3.12/bin`, or a
+  venv to stand in for it. See [Python on the runner](#python-on-the-runner).
 - **pipx:** it is installed; keep the project's `pipx install ...` steps.
 - **uv:** `astral-sh/setup-uv` v7 or newer supports riscv64; older versions do not. Outside
   the action, install the prebuilt `uv-riscv64gc-unknown-linux-gnu` release binary instead of
@@ -86,6 +87,42 @@ other jobs:
 - When the runner truly lacks something, report it to the runner maintainers and to the
   owner of the work; a fix in the runner image is the fix (the missing `_zstd` module of an
   early CPython toolcache build, the missing pipx of an early image).
+
+### Python on the runner
+
+1. **When the requested version is in the toolcache** and `check-latest` is false, any recent
+   `actions/setup-python` resolves it locally: change nothing. The toolcache has CPython 3.10 (or
+   3.11) to 3.15; read the runner image for the exact list.
+2. **Otherwise use the RISE mirror.** setup-python's default source, `actions/python-versions`,
+   has no riscv64 builds. `https://github.com/riseproject-dev/python-versions` publishes CPython
+   for `linux/riscv64` (3.10 onward, the `a`, `b` and `rc` prereleases, and the free-threaded
+   builds from 3.13) in the same tarball layout, with a `versions-manifest.json` of the same
+   schema at the root of its `main` branch: read it for the versions it has. Point setup-python
+   at it with the `mirror` input, which `actions/setup-python` has from v7.1.0
+   (https://github.com/actions/setup-python/pull/1302); an older pin is a version upgrade in a
+   commit of its own. Set no `mirror-token`: the manifest is public on a GitHub host and the
+   default `token` reads it.
+3. **Set `mirror` on the riscv64 rows only:** the manifest lists no other architecture, and an
+   empty `mirror` falls back to the default source. A riscv64 job of its own:
+
+   ```yaml
+   - uses: actions/setup-python@v7.1.0
+     with:
+       python-version: "3.13"
+       mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main
+   ```
+
+   In a matrix shared with other runners, keep the one setup-python step and give `mirror` an
+   expression on the runner of the row: the URL above for `ubuntu-24.04-riscv`, the empty string
+   otherwise.
+4. Keep the project's way of pinning the action (a tag, or a full commit SHA with a version
+   comment), and its `python-version` and `allow-prereleases` inputs.
+5. PyPy and GraalPy ignore `mirror` and have no riscv64 builds: leave them out of the riscv64 rows.
+6. A project's own wrapper action that has no `mirror` input (some fall back to pyenv) is the one
+   case where the riscv64 step differs from the others.
+
+`actions/setup-python` and `astral-sh/setup-uv` provide Python differently (the toolcache, or
+uv's own downloads); note which one each workflow uses before changing it.
 
 ## QEMU
 
@@ -125,13 +162,16 @@ other jobs:
   shared step with a conditional input when only an input differs.
 - **Artifact names must be unique** per matrix row with `upload-artifact` v4 and later.
   Check that the publish job's download pattern (`pattern: wheels-*`) matches the new name.
-- **`fail-fast`** cancels the riscv64 leg when an unrelated leg fails, and the reverse. On the
-  fork, `fail-fast: false` in a `{debug}` commit keeps the evidence.
+- **`fail-fast`** cancels the riscv64 leg when an unrelated leg fails, and the reverse: a
+  cancelled riscv64 leg is no result.
 - **Action refs.** Check that a ref exists before using it: `pypa/cibuildwheel` publishes only
   exact tags (`v4.4.0`), never `v4`. Keep the project's way of pinning (a tag, or a full SHA
   with a version comment). In a release workflow, pin a third-party URL (a mirror) to a
   commit when the project pins.
 - **Removing a runner from a matrix** means removing its `include` and `exclude` entries too.
+- **Custom runners.** Note which runner labels are not GitHub-hosted (self-hosted, larger,
+  third-party labels such as `ubuntu-24.04-riscv`): a contributor's fork, and some
+  organizations, cannot use them.
 - **Job names** that interpolate a matrix value that becomes an object show `Object`: name
   the key.
 - **Workflow files with CRLF line endings** must keep them.
@@ -146,9 +186,8 @@ Since `ubuntu-latest` moved to 26.04, these fail for reasons unrelated to riscv6
   (`manylinux2014_i686`): DNS fails in a few milliseconds, every time.
 
 They are deterministic: a rerun does not help. Pinning the affected job to `ubuntu-24.04` is
-needed upstream too, so it is a commit of the series, before the riscv64 commit, when it
-blocks the port, and a `{debug}` commit when it only blocks the fork's CI for jobs the series
-does not touch.
+needed upstream too: when it blocks the port, it is a commit of its own, before the riscv64
+commit.
 
 ## Build time and timeouts
 

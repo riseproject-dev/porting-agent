@@ -7,6 +7,14 @@ system, the flags, the toolchain versions, and any architecture-specific code. R
 [../references/hand-written-code.md](../references/hand-written-code.md) for assembly,
 intrinsics and vector code.
 
+## What to audit
+
+- The compilers the build uses, and their riscv64 support at the versions the project requires.
+- The distribution libraries the build links, in the images riscv64 builds in.
+- Vendored assembly, architecture tables, and `#if` chains on `__x86_64__` and `__aarch64__` that
+  have no riscv64 branch and no generic fallback.
+- Prebuilt binaries the build downloads (a code generator, a compiler plugin).
+
 ## Toolchains
 
 - Ubuntu 24.04 (the native runner and the reproduction image): GCC 13 and 14, Clang 18.

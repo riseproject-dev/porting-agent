@@ -30,6 +30,4 @@ Little has been ported yet; what is known:
 
 ## Monorepos with several languages
 
-Read the file of each language the change touches. Scenario jobs that need secrets (an integration test
-against a cloud service, a Kotlin binding test that signs) cannot pass on the fork: remove them on the
-fork in one `{debug}` commit with the owner's approval, and keep the check jobs.
+Read the file of each language the change touches.
