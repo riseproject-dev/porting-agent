@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T01:56:14.280723+00:00",
+  "cause": {
+    "id": "ci-1506166640-50920913907-1",
+    "type": "observation"
+  },
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build cp39-macosx_arm64"
+      }
+    ],
+    "evidence_id": "ci-1506166640-50920913907-1",
+    "from_state": "development.waiting_ci",
+    "head": "04d0b90e7892c9abe3bd3881ded1d7d47028c2dd",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50949048871
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

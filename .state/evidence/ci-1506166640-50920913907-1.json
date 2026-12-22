@@ -1,0 +1,121 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "04d0b90e7892c9abe3bd3881ded1d7d47028c2dd",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157189142946,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157189143415,
+        "name": "Generate wheels matrix",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157192527198,
+        "name": "Build cp39-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157192527200,
+        "name": "Build cp39-macosx_arm64",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157192527222,
+        "name": "Build cp39-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157192527235,
+        "name": "Build cp39-macosx_x86_64",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157192527284,
+        "name": "Build cp39-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157288569500,
+        "name": "Test ${{ matrix.platform.os }} / Python ${{ matrix.python-version }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157288570546,
+        "name": "pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/py-dolphin-memory-engine",
+    "repository_id": 1506166640,
+    "run_attempt": 1,
+    "run_id": 50920913907,
+    "test_merge_sha": null,
+    "workflow_id": 462997706,
+    "workflow_path": ".github/workflows/python.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T01:56:14.280723+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "debug_present": false,
+  "evidence_id": "ci-1506166640-50920913907-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Build cp39-macosx_arm64' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python.yml run 50920913907 attempt 1: not_executed"
+}
