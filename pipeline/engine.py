@@ -2177,12 +2177,13 @@ handles("tick", "fold_plan",
 handles("tick", "fold_submission_rewrite",
         ("accept_submission_rewrite", "reject_submission_rewrite"), D_RESULT)
 # The first pushed patch is folded once its development PR is open
-# (`development.waiting_ci` requires it): a Result refused for want of the
-# PR is deferred in `development.agent_running`, and a bug elsewhere.
-handles("tick", "fold_patch_result", "record_pushed_patch", D_RESULT,
+# (`development.waiting_ci` requires it, and a rejected head goes to a repair
+# with its PR recorded): a Result refused for want of the PR is deferred in
+# `development.agent_running`, and a bug elsewhere.
+handles("tick", "fold_patch_result", ("record_pushed_patch", "reject_pushed_patch"), D_RESULT,
         GUARD_UNMET=SKIP)
 handles("tick", "fold_patch_result",
-        ("reject_patch_proposal", "reject_pushed_patch", "reject_pushed_revision",
+        ("reject_patch_proposal", "reject_pushed_revision",
          "discard_stale_patch", "replan_revision", "request_ci_rerun", "record_pushed_revision",
          "require_reviewer_answer", "require_clarification", "answer_feedback"), D_RESULT)
 # The stop after a processing error is the last resort: a refusal (already

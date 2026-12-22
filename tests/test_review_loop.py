@@ -550,6 +550,29 @@ class TestFirstPatch(unittest.TestCase):
         done = final(tick(with_pr, [result]))
         self.assertEqual(engine.state_key(done), "development.waiting_ci")
 
+    def test_a_rejected_first_push_waits_for_the_pr_and_goes_to_a_repair(self):
+        """A check after the push rejected the first pushed head: its PR is
+        opened first too, so the head never enters the CI wait, where passing
+        CI would nominate it."""
+        rec = self.first()
+        result = dict(published(rec), status="pushed", head=CANDIDATE,
+                      check={"status": "rejected", "stage": "worker_gate",
+                             "reason": "patch adds forbidden workflow content"})
+        out = tick(rec, [result])
+        self.assertEqual(out.staged, [])
+        self.assertIn("development PR", out.report["publications"][0]["deferred"])
+        self.assertEqual(effects.due(rec, POLICY, datetime.fromisoformat(NOW)),
+                         effects.DEVELOPMENT_PR)
+        pending = final(tick(rec, [result], effect_outcomes=self.opened(rec)))
+        self.assertEqual((engine.state_key(pending), pending["fork"]["pr_number"]),
+                         ("development.agent_running", 7))
+        out = tick(pending, [result])
+        self.assertEqual(kinds(out)[0], "reject_pushed_patch")
+        self.assertNotIn("open_development_pr", kinds(out))
+        done = final(out)
+        self.assertNotEqual(engine.state_key(done), "development.waiting_ci")
+        self.assertEqual((done["fork"]["head_sha"], done["fork"]["pr_number"]), (CANDIDATE, 7))
+
     def test_the_pr_read_back_is_recorded_before_the_result_is_folded(self):
         rec = self.first()
         # The pass opened the PR and read it back: `open_development_pr`

@@ -1690,9 +1690,11 @@ def fold_patch_result(rec: dict, outcome: dict, *, now: str, policy: dict,
             details=details), ("tick", "fold_patch_result")):
         case engine.Applied() as out:
             pass
-        case engine.Skip(refused) if verb == "record_pushed_patch":
-            # The first pushed patch: its development PR is opened before CI
-            # is awaited, and the Result is folded then.
+        case engine.Skip(refused) if verb in ("record_pushed_patch", "reject_pushed_patch"):
+            # The first pushed patch: its development PR is opened before the
+            # Result is folded, whether the checks accepted the head or not. A
+            # rejected head folded without its PR would get the PR from
+            # `development.fix_needed`, which enters the CI wait.
             raise ResultDeferred(
                 f"the Result is folded once the development PR is open: {refused.detail}",
                 [], head=outcome["head"])

@@ -122,6 +122,16 @@ class TestRules(unittest.TestCase):
         self.assertEqual(commit_rules.body_problems(body, ["Summary", "Testing"]), [])
         fenced = "## Summary\n\n```\n## Testing\n```"
         self.assertIn("'Testing'", commit_rules.body_problems(fenced, ["Summary", "Testing"])[0])
+        # A template that writes its sections as labels, not as headings.
+        labels = ["**Description:**", "*Issue #, if available:*", "**Test plan**"]
+        labelled = "**Description:**\nText.\n\n*Issue #, if available:* #12\n\n**Test plan**\n\nx"
+        self.assertEqual(commit_rules.body_problems(labelled, labels), [])
+        self.assertEqual(commit_rules.body_problems("## Description:\n", labels[:1]), [])
+        for body in ("A description: text", "Test plan of the change", "```\n**Description:**\n```", ""):
+            with self.subTest(body=body):
+                self.assertEqual(len(commit_rules.body_problems(body, labels)), 3)
+        # A section the template writes as a heading needs a heading.
+        self.assertEqual(len(commit_rules.body_problems("Description: x", ["## Description:"])), 1)
         v1 = dict(d, schema_version=1)
         self.assertIsNone(commit_rules.sections_from_plan(v1))
         self.assertIsNone(commit_rules.from_plan(v1))

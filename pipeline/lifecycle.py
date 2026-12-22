@@ -1442,13 +1442,15 @@ LIFECYCLE: dict[str, State] = {
                             "(`record_head_change`). The report of the task, with its review "
                             "loop, is stored as `worker_report` evidence."),
             ("reject_pushed_patch", "development.fix_needed"): Transition(
-                _R, None, (PATCH_PUSHED_REJECTED,),
+                _R, None, (PATCH_PUSHED_REJECTED, DEVELOPMENT_PR_RECORDED),
                 _E(revision="bump", task="clear", sets=("fork.head_sha", RERUNS), clears=("clean_head_sha", "last_ci_evidence_id")), ("failed_tasks",),
                 "The patch is on the branch, at the head the Result names, but a check made after the push failed: its review loop is missing or "
                 "left a P0 finding open, no reviewer launch bears it out, the riscv64 reproduction is not recorded, a commit breaks the commit "
                 "rules, the delivered series is not the pushed commits, or a path leaves the admitted scope. A push the push job reports as failed "
                 "that the controller finds on the branch takes this row too: it landed and its checks did not run. The pushed head is recorded, so "
-                "it is not a human push, and the next repair task starts from it. The pending feedback is kept, and the stage and reason of the "
+                "it is not a human push, and the next repair task starts from it. As for a patch the checks accept, the development PR of a first "
+                "pushed head is opened before the Result is folded (`open_development_pr`), so the rejected head goes to a repair and never "
+                "to the CI wait. The pending feedback is kept, and the stage and reason of the "
                 "check are stored with the report as `worker_report` evidence, which the history of the repair carries; a report that is missing or "
                 "invalid never keeps the row from being taken."),
             ("reject_patch_proposal", "development.fix_needed"): Transition(

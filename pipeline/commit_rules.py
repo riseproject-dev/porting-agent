@@ -389,9 +389,9 @@ def mbox_messages(data: bytes) -> list[str]:
     return messages
 
 
-def headings(markdown: str) -> list[str]:
-    """The ATX headings of a Markdown text, normalized for comparison."""
-    found = []
+def _unfenced(markdown: str) -> list[str]:
+    """The lines of a Markdown text outside its fenced code blocks."""
+    lines = []
     fence = None
     for line in str(markdown or "").split("\n"):
         stripped = line.strip()
@@ -399,8 +399,15 @@ def headings(markdown: str) -> list[str]:
         if marker in ("```", "~~~"):
             fence = None if fence == marker else (fence or marker)
             continue
-        if fence:
-            continue
+        if not fence:
+            lines.append(line)
+    return lines
+
+
+def headings(markdown: str) -> list[str]:
+    """The ATX headings of a Markdown text, normalized for comparison."""
+    found = []
+    for line in _unfenced(markdown):
         match = _HEADING.match(line)
         if match:
             found.append(_section_key(_heading_text(line[match.end():])))
@@ -424,9 +431,20 @@ def _section_key(text: str) -> str:
 def body_problems(body: str, sections: list[str] | None) -> list[str]:
     """The required template sections a pull request description lacks: a
     required section is present when the description has a Markdown heading
-    with the same words (case and emphasis ignored)."""
+    with the same words (case and emphasis ignored). A section the template
+    writes as a label, not as a heading (``**Description:**``), is also
+    present when a line is that label, or starts with it when it ends in a
+    colon."""
     if not sections:
         return []
     present = set(headings(body))
+    lines = [_section_key(line) for line in _unfenced(body)]
+
+    def has(section: str) -> bool:
+        key = _section_key(section.lstrip("#").strip())
+        if key in present:
+            return True
+        return bool(key) and not section.startswith("#") \
+            and any(line == key or (key.endswith(":") and line.startswith(key)) for line in lines)
     return [f"the description has no section {section!r} of the pull request template"
-            for section in sections if _section_key(section.lstrip("#").strip()) not in present]
+            for section in sections if not has(section)]

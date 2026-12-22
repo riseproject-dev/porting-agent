@@ -226,3 +226,10 @@ These follow the literal reading of a decision and are kept until a decision say
 - **Today:** when the build of the upstream branch recorded the CI of the clean head as `unsupported` (the workflow of the recorded CI run has no `workflow_dispatch`, or a dispatch would reach a writing job) and no run of the clean head exists, the first observation after `resume_handoff` takes `require_clean_head_ci` again at once, because the recorded dispatch is unchanged. The ways out are a run on the clean head that a human starts on the fork, and `/upstreaming refresh` (`refresh_planning`), which plans again.
 - **Table:** `resume_handoff` says that after `clean_head_ci_missing` CI on the clean head is observed again and its bounded wait starts again.
 - **Required:** a resume after `clean_head_ci_missing` that waits the bounded wait again (or builds the upstream branch again) before it asks a human.
+
+## A Result whose development PR cannot be opened loses its verdict
+
+- **Where:** `exhaust_github_failures` in `development.agent_running`, `resume_development`, and `open_development_pr` in `development.fix_needed`.
+- **Today:** the first pushed Result, accepted or rejected, is folded once its development PR is recorded. When the calls that open the PR are spent first, the task is cleared, so the Result is never folded. After the resume the PR is opened from `development.fix_needed` and CI is awaited on the head, also when a check made after the push rejected it.
+- **Table:** `reject_pushed_patch` leads a rejected head to `development.fix_needed`, where a repair starts from it.
+- **Required:** the verdict of the checks made after the push survives the wait for the development PR.
