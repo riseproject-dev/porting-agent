@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T03:50:42.092548+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "data": {
+    "artifact": {
+      "artifact_id": 17509171026,
+      "run_id": "50964200655"
+    },
+    "changed_files": [
+      ".github/workflows/python.yml"
+    ],
+    "head_after": "3c738942f4881ee7c61df6f9cf7273d120df797a",
+    "head_before": "082fb019f9a5cc675ec12a0e4afa1b6ef29457b3",
+    "patch": {
+      "base": "082fb019f9a5cc675ec12a0e4afa1b6ef29457b3",
+      "head": "3c738942f4881ee7c61df6f9cf7273d120df797a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/py-dolphin-memory-engine"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a strategy.matrix.exclude entry in test-wheels of .github/workflows/python.yml matching platform {os: ubuntu-latest, artifact: python-package-cp39-manylinux_x86_64} and python-version \"3.9\" in a single {debug} commit (3c738942f4881ee7c61df6f9cf7273d120df797a) appended on top of 082fb019f9a5cc675ec12a0e4afa1b6ef29457b3.",
+          "evidence": "Fork run https://github.com/riseproject-upstreaming/py-dolphin-memory-engine/actions/runs/50954737021 and upstream run https://github.com/randovania/py-dolphin-memory-engine/actions/runs/49585120392 both fail on Test ubuntu-latest / Python 3.9 at Run actions/setup-python@v7; yaml.safe_load exit 0; Docker linux/riscv64 build+pytest exit 0 (log sha256 e04a7ef3b494cc421bbf0457a39ef392592af4cb5ffcf8890141ad7870654879); 3/3 reviewers OK.",
+          "lesson": "Using strategy.matrix.exclude with the full platform object and quoted python-version disables only Test ubuntu-latest / Python 3.9 while preserving Test windows-latest / Python 3.9 and all other test jobs.",
+          "outcome": "adopted",
+          "title": "Exclude pre-existing failing Test ubuntu-latest / Python 3.9 on fork via {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed fork CI run 50954737021, verified the same failure in upstream run 49585120392, reproduced the linux/riscv64 wheel build and pytest in Docker, and appended a {debug} commit excluding Test ubuntu-latest / Python 3.9 in .github/workflows/python.yml.",
+          "why": "Test ubuntu-latest / Python 3.9 was the sole failing job in fork CI run 50954737021 and fails identically upstream at Run actions/setup-python@v7 before touching any series changes (Rule 3)."
+        }
+      ],
+      "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "1de202436db8bae28fc688b7ab817a14be8d0e8aa80c169a2682e9847124a704",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8b17e9bf526d4d2b6437accf9a4c8e3ec1367627d2c9712d4ffeeb475ee0e8e2"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering correctness/regressions, CI/Rule 3 compliance for pre-existing upstream failures, and simplicity/scope/security against series 8b17e9bf526d4d2b6437accf9a4c8e3ec1367627d2c9712d4ffeeb475ee0e8e2. All 3 returned verdict OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit to .github/workflows/python.yml excluding only Test ubuntu-latest / Python 3.9 from the test-wheels matrix after confirming it already fails upstream at actions/setup-python@v7 in run 49585120392 (Python 3.9 unavailable for Ubuntu 26.04) while Build cp39-manylinux_riscv64 and all other fork jobs passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML and matrix.exclude syntax check",
+          "evidence": "python3 yaml.safe_load parsed fork/.github/workflows/python.yml with expected test-wheels.strategy.matrix.exclude entry (exit 0)",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 wheel build and pytest",
+          "evidence": "exit 0, uname -m = riscv64, built dolphin_memory_engine-0.1.dev422-cp39-abi3-linux_riscv64.whl, pytest tests/ -v 2 passed in 0.14s, log sha256 e04a7ef3b494cc421bbf0457a39ef392592af4cb5ffcf8890141ad7870654879",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, CI/Rule 3 compliance, simplicity/scope/security) returned OK with 0 findings on series digest 8b17e9bf526d4d2b6437accf9a4c8e3ec1367627d2c9712d4ffeeb475ee0e8e2",
+          "result": "passed"
+        },
+        {
+          "check": "Local gh act workflow execution",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; GitHub Actions will validate the updated workflow on the fork development PR after push",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "henriquegemignani--py-dolphin-memory-engine/160@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:18:35.898766+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50964200655"
+    }
+  },
+  "digests": {
+    "report": "26fe2500c3a178f6c7a345985c0758b277cfc8b135337f49e1ce0beaa25d9830"
+  },
+  "evidence_id": "report-henriquegemignani--py-dolphin-memory-engine--160-r3-50964200655",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit to .github/workflows/python.yml excluding only Test ubuntu-latest / Python 3.9 from the test-wheels matrix after confirming it already fails upstream at actions/setup-python@v7 in run 49585120392 (Python 3.9 unavailable for Ubuntu 26.04) while Build cp39-manylinux_riscv64 and all other fork jobs passed."
+}

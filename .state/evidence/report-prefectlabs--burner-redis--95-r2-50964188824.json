@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-22T03:50:42.092548+00:00",
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "data": {
+    "artifact": {
+      "artifact_id": 17509005763,
+      "run_id": "50964188824"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "head_before": "e69a3d264f8bebe522031db3791134b64fd72b94",
+    "patch": {
+      "base": "e69a3d264f8bebe522031db3791134b64fd72b94",
+      "head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/burner-redis"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel (x86_64) and macos-15 (aarch64) from jobs.build.strategy.matrix.include in .github/workflows/ci.yml in a single {debug} commit (ea1da16fdf0d39e48000adcb499c1bbb7d776e12) appended on top of e69a3d264f8bebe522031db3791134b64fd72b94.",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/burner-redis/actions/runs/50926897245 passed build (ubuntu-latest, riscv64) and 22 other jobs, cancelling only build (macos-15, aarch64) with no_runner; YAML validation in linux/riscv64 image exited 0 (sha256 f2f38306126a7560f401bcb047b3a716904700dead040a93d93b9557638205bd); 3 reviewers returned OK.",
+          "lesson": "Keeping the macOS runner disablement isolated in a {debug} commit lets fork CI pass cleanly while leaving the upstream-intended commit e69a3d264f8bebe522031db3791134b64fd72b94 unchanged.",
+          "outcome": "adopted",
+          "title": "Disable macos-* build matrix entries in .github/workflows/ci.yml via {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose cancelled fork CI job in ci-1506166983-50926897387-1 and append a {debug} commit disabling macos-* runners in .github/workflows/ci.yml",
+          "why": "Rule 3 requires disabling all macos-* entries of a matrix in a fork-only {debug} commit when a GitHub-hosted macos-* job is cancelled with cause no_runner."
+        },
+        {
+          "what": "Validate the updated .github/workflows/ci.yml inside the linux/riscv64 reproduction image and run a 3-reviewer independent review loop",
+          "why": "Confirm YAML validity, preserved Linux riscv64/aarch64/x86_64 matrix entries, and compliance with scope, security, and commit rules."
+        }
+      ],
+      "contribution_id": "prefectlabs--burner-redis/95",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "338e235150293a5f4d98be0be2eb9b8c1c62cb2f2ed26ac877175e40c957df79",
+      "open_items": [
+        "Confirm fork CI passes completely on head ea1da16fdf0d39e48000adcb499c1bbb7d776e12 after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1dfec674b454c96d35f5238899bf85579379d8ba310204be39b7e23fb3966204"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security) on series.mbox (sha256 1dfec674b454c96d35f5238899bf85579379d8ba310204be39b7e23fb3966204). All 3 returned OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing both macos-* entries (macos-15-intel and macos-15) from the build matrix in .github/workflows/ci.yml after fork CI run 50926897245 cancelled build (macos-15, aarch64) with cause no_runner while build (ubuntu-latest, riscv64) and all 22 other jobs passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 YAML and build matrix verification in reproduction image",
+          "evidence": "exit 0, uname -m = riscv64, log sha256 f2f38306126a7560f401bcb047b3a716904700dead040a93d93b9557638205bd; confirmed ubuntu-latest x86_64/aarch64/riscv64 present and no macos-* rows.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions workflow runs check on riseproject-upstreaming/burner-redis for e69a3d264f8bebe522031db3791134b64fd72b94",
+          "evidence": "Runs 50926897245, 50926897387, 50926897242, 50926897236: 23/23 executed jobs passed (including build (ubuntu-latest, riscv64)); only build (macos-15, aarch64) cancelled with no_runner.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution on appended {debug} head ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+          "evidence": "Runs on GitHub Actions automatically after series.bundle is pushed to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "prefectlabs--burner-redis/95@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:18:35.898766+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50964188824"
+    }
+  },
+  "digests": {
+    "report": "8c50245cfe4a26bbb0ea1fe3b68af75be6b1645949b5a5f27128a75a1f376eca"
+  },
+  "evidence_id": "report-prefectlabs--burner-redis--95-r2-50964188824",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing both macos-* entries (macos-15-intel and macos-15) from the build matrix in .github/workflows/ci.yml after fork CI run 50926897245 cancelled build (macos-15, aarch64) with cause no_runner while build (ubuntu-latest, riscv64) and all 22 other jobs passed."
+}

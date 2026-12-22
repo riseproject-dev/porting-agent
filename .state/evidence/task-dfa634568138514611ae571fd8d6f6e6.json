@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-22T03:50:42.092548+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/actions.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "b26f18bc01e1527b6e8759dbd40efd5fdc5787cd",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "test:",
+          "build:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-dfa634568138514611ae571fd8d6f6e6",
+        "path": ".state/evidence/history-dfa634568138514611ae571fd8d6f6e6.json",
+        "sha256": "2552ee606d7da2750193fcfbc7408c8b62881151c24391302a4ed1df4dd52245"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506166873-50924227702-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Wheels for OS X' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/docs.yml run 50924227702 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All required runtime and build dependencies are pure-Python wheels on public PyPI, and 11 PyPI packages depend directly on `clickhouse-driver`.\n\nCross-checking `project_graph_query` against `fork/setup.py`: the graph lists 8 direct dependencies of `clickhouse-driver` `0.2.11` without distinguishing required vs optional extras. From `setup.py`, only `pytz` and `tzlocal` are required runtime dependencies (`install_requires`), and both are pure-Python (`none-any`) wheels on public PyPI with no native transitive dependencies. The remaining 6 edges (`lz4`, `zstd`, `clickhouse-cityhash`, `numpy`, `pandas`, `pyarrow`) are optional `extras_require` (`lz4`, `zstd`, `numpy`, `arrow`) and are not required to build or install `clickhouse-driver` wheels. Build dependencies (`setuptools`, `wheel`, `Cython`) are not modeled as `directlyDependsOn` edges in the graph but were verified as pure-Python wheels on public PyPI. The graph also confirms 87 published binary wheels for `0.2.11` across `x86_64`, `i686`, `aarch64`, `ppc64le`, and `s390x` (zero `riscv64`) and 11 direct reverse dependencies including `dbt-clickhouse`, `dlt`, `testcontainers`, and `openmetadata-ingestion`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/actions.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `- riscv64` to `jobs.wheels-linux-non-x86.strategy.matrix.arch` alongside `aarch64`, `ppc64le`, and `s390x`. Existing `docker/setup-qemu-action@v3.2.0` (`platforms: all`) and `cibuildwheel==3.2.1` already support `riscv64` manylinux and musllinux for CPython 3.9 through 3.14.",
+                  "paths": [
+                    ".github/workflows/actions.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "No changes to `tests/` or test jobs are needed. Existing `tests` and `valgrind` jobs require ClickHouse server Docker images (unavailable for `riscv64`), existing `wheels-*` jobs run no `CIBW_TEST_COMMAND`, and all 45 server-independent unit tests pass unchanged on `linux/riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "No changes to `sdist` or `publish-pypi` are needed. `wheels-linux-non-x86` already names artifacts `dist-linux-${{ matrix.arch }}` and `publish-pypi` downloads `pattern: dist-*` automatically on tags.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `setup.cfg`, and `MANIFEST.in` are architecture-neutral (`Operating System :: OS Independent`, portable `Extension` definitions) and require no modifications for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/installation.rst` and `README.rst` describe wheel availability by OS and Python version without enumerating CPU architectures, so no documentation changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All four Cython extensions (`bufferedreader.pyx`, `bufferedwriter.pyx`, `columns/largeint.pyx`, `varint.pyx`) use portable C/Cython and Python C-API with no assembly or architecture conditionals; verified to compile and pass unit tests unchanged on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-mymarilyn--clickhouse-driver--112-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-mymarilyn--clickhouse-driver--112-r0.json",
+            "sha256": "aedd7ba63d2296e90373dda85bd7be3cf14cdc93c315943fdd6d76cb294539e5"
+          },
+          "summary": "Planned develop (configuration_integration) for mymarilyn/clickhouse-driver: PyPI 0.2.11 ships 87 wheels (including aarch64, ppc64le, s390x) but no riscv64 wheels. The existing wheels-linux-non-x86 job in .github/workflows/actions.yml uses ubuntu-22.04 with docker/setup-qemu-action@v3.2.0 and cibuildwheel==3.2.1, which already pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images for CPython 3.9-3.14. All build and runtime dependencies are pure-Python wheels on public PyPI, publish-pypi automatically picks up dist-linux-riscv64 on tags, and Docker verification on linux/riscv64 confirmed all 4 Cython extensions build and 45 unit tests pass unchanged. Recommended 1-line addition of riscv64 to wheels-linux-non-x86 matrix in .github/workflows/actions.yml."
+        }
+      ],
+      "requested_at": "2026-12-22T03:50:42.092548+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/mymarilyn/clickhouse-driver\n\n### Packages\n\nclickhouse-driver\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clickhouse-driver.yml (cibuildwheel)\n- version analysed: 0.2.11 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: `pytz`, `tzlocal`\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-clickhouse-driver`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "b5d49dea8f8210c4dc04a13f836459ac2bc6c9b89b242dff4efe702e3f4ff022",
+        "id": 6703715870,
+        "number": 112,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/112"
+      }
+    },
+    "contribution_id": "mymarilyn--clickhouse-driver/112",
+    "dedupe_key": "mymarilyn--clickhouse-driver/112@g0.r2:development_repair",
+    "distributions": [
+      "clickhouse-driver"
+    ],
+    "expected_head": "b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/clickhouse-driver",
+    "fork_name": "clickhouse-driver",
+    "fork_repository_id": 1506166873,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506166873-50924227702-1",
+      "plan-mymarilyn--clickhouse-driver--112-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 112,
+    "upstream": "mymarilyn/clickhouse-driver",
+    "upstream_facing": false,
+    "upstream_repository_id": 90912724
+  },
+  "digests": {
+    "task_id": "dfa634568138514611ae571fd8d6f6e6cbc7b46c66df0b227e05ddcf6f941852"
+  },
+  "evidence_id": "task-dfa634568138514611ae571fd8d6f6e6",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task mymarilyn--clickhouse-driver/112@g0.r2:development_repair"
+}

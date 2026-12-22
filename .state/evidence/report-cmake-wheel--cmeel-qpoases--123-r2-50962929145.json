@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T03:50:42.092548+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "artifact": {
+      "artifact_id": 17508915880,
+      "run_id": "50962929145"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "2e137296e86ef38bad729b49164455b016ca97a5",
+    "head_before": "00a103061a2f562376dadd537152bc28ea3aebf3",
+    "patch": {
+      "base": "00a103061a2f562376dadd537152bc28ea3aebf3",
+      "head": "2e137296e86ef38bad729b49164455b016ca97a5",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-qpoases"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 2e137296e86ef38bad729b49164455b016ca97a5 ('{debug} disable macOS runners on fork CI') on top of 00a103061a2f562376dadd537152bc28ea3aebf3, removing 'macos-15-intel' and 'macos-15' from both jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml.",
+          "evidence": "Fork CI run https://github.com/riseproject-upstreaming/cmeel-qpoases/actions/runs/50930802431 cancelled 'Build cp314 macos-15' (no_runner) while 'Build cp314 ubuntu-24.04-riscv' passed. PyYAML/LF/EOF checks passed; riscv64 docker reproduction exited 0 (log sha256 813bbd5c561e67d72472b42e7ac6172dca56e6ba234c5ad4d6c24f4784b9c435); 3 reviewers returned OK.",
+          "lesson": "Both wheel and test-wheel matrices must drop macos-* together so test-wheel artifact downloads match wheel uploads and check-macos-linux does not fail on skipped jobs.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling all macos-* matrix entries in release.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect fork CI run 50930802431, history, plan, and upstream workflow runs to identify why check-macos-linux failed",
+          "why": "Determine whether the failure was caused by the riscv64 patch or by a cancelled macos-15 job under Rule 3."
+        },
+        {
+          "what": "Append a fork-only {debug} commit removing macos-15-intel and macos-15 from jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml",
+          "why": "Follow Rule 3 for no_runner cancellations on GitHub-hosted macos-* runners so fork CI can execute test-wheel on all Linux runners (including ubuntu-24.04-riscv) and pass check-macos-linux."
+        },
+        {
+          "what": "Reproduce linux/riscv64 wheel build, simple503 indexing, pip install, and libqpOASES.so CDLL load in the pinned ubuntu-24.04-riscv reproduction image",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the package continues to build and load cleanly on riscv64."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "809c02d01d77b911b94986e0de96bc6ffbbe80a50353c10b2c6c0235b5456276",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "74a26f13bd16f24451554674d2e188d847b791496468a30dab9322418ec0a20f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed patches.mbox (74a26f13bd16f24451554674d2e188d847b791496468a30dab9322418ec0a20f) with three independent read-only reviewers covering correctness/regressions, tests/CI validation coverage, and simplicity/scope/security/conventions. All three returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50930802431 failure: 'Build cp314 macos-15' was cancelled with cause no_runner, skipping test-wheel and failing check-macos-linux while all Linux builds (including ubuntu-24.04-riscv) passed. Appended a {debug} commit disabling all macos-* runners in wheel and test-wheel matrices of .github/workflows/release.yml, verified riscv64 wheel build/install/CDLL load in the reproduction image, and passed a 3-reviewer review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML syntax, LF line endings, EOF newline, and matrix alignment check on fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + byte assertions exited 0; both wheel and test-wheel os matrices equal ['ubuntu-24.04', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv'].",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build, simple503 indexing, pip install, and ctypes.CDLL load in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 813bbd5c561e67d72472b42e7ac6172dca56e6ba234c5ad4d6c24f4784b9c435); built cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl, installed via file:///tmp/wheelhouse, loaded libqpOASES.so.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on patches.mbox",
+          "evidence": "Round 1 (digest 74a26f13bd16f24451554674d2e188d847b791496468a30dab9322418ec0a20f): 3 fresh reviewer subagents (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Optional; direct riscv64 build and test commands passed in the reproduction image and full Linux workflow runs on fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-qpoases/123@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:10:29.637706+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50962929145"
+    }
+  },
+  "digests": {
+    "report": "7259af04daa5dbdc9dfc669a18893fd9e58c62dbbd6330ae8cf6daa1cceb9a3c"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-qpoases--123-r2-50962929145",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50930802431 failure: 'Build cp314 macos-15' was cancelled with cause no_runner, skipping test-wheel and failing check-macos-linux while all Linux builds (including ubuntu-24.04-riscv) passed. Appended a {debug} commit disabling all macos-* runners in wheel and test-wheel matrices of .github/workflows/release.yml, verified riscv64 wheel build/install/CDLL load in the reproduction image, and passed a 3-reviewer review loop with 0 findings."
+}

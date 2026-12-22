@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:50:42.092548+00:00",
+  "cause": {
+    "id": "50964188824",
+    "type": "result"
+  },
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "details": {
+    "branch_head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "previous_head": "e69a3d264f8bebe522031db3791134b64fd72b94",
+    "report_evidence_id": "report-prefectlabs--burner-redis--95-r2-50964188824",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50966525751
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
