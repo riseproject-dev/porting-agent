@@ -1,0 +1,156 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      "packages/google-crc32c/scripts/manylinux/build.sh",
+      "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+      "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh",
+      "packages/google-crc32c/README.md",
+      ".github/workflows/google-crc32c-riscv64-wheels.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "460cb7f1eb60917472c97ea826b26b8ebf6a020d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "feat:",
+          "fix:",
+          "chore:",
+          "test:",
+          "docs:",
+          "ci:",
+          "perf:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-3c7721188fd8fd7276ccbeb3bfa397e5",
+        "path": ".state/evidence/history-3c7721188fd8fd7276ccbeb3bfa397e5.json",
+        "sha256": "efe3a91afd073d818cbe02751b7d2248b3433a0c3e6a0ddbd6f1d671235ad495"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`google-crc32c` is a Level-0 package with zero direct or transitive runtime dependencies and 20 direct reverse dependents in the graph. The graph matches `packages/google-crc32c/pyproject.toml` and `setup.py` (`install_requires=[]`, no runtime `dependencies`). Build-time and test-time dependencies (`setuptools`, `wheel`, `cmake`, `auditwheel`, `pytest`, `twine`, `pkginfo`) are not represented as runtime edges in the graph; manual audit against PyPI confirms all are available for `linux/riscv64` on public PyPI (pure-Python wheels plus `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), and the only native library dependency is the vendored `google/crc32c` git submodule. Notable reverse dependents include `google-cloud-storage`, `google-resumable-media`, `google-cloud-bigtable`, `bigframes`, `zarr`, `numcodecs`, `aiortc`, and `oracledb`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                "packages/google-crc32c/scripts/manylinux/build.sh",
+                "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+                "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh",
+                "packages/google-crc32c/README.md",
+                ".github/workflows/google-crc32c-riscv64-wheels.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`build.sh` drives all Linux wheel builds for both Kokoro presubmit and release; it needs `tonistiigi/binfmt --install arm64,riscv64` (replacing `hypriot/qemu-register`) and a `quay.io/pypa/manylinux_2_39_riscv64` container step with `CRC32C_PURE_PYTHON=0`. `build_on_centos.sh` needs `dnf`/`yum` portability for AlmaLinux/RockyLinux 10 (`manylinux_2_39_riscv64`) while preserving `manylinux2014` compatibility.",
+                  "paths": [
+                    "packages/google-crc32c/scripts/manylinux/build.sh",
+                    "packages/google-crc32c/scripts/manylinux/build_on_centos.sh"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`build_on_centos.sh` already installs each repaired wheel into a fresh venv and runs `scripts/check_crc32c_extension.py` and `pytest` with `${ABI_TAG}_${ARCH}_sponge_log.xml` output. Because Kokoro presubmit does not run on forks and `.github/workflows/unittest.yml` only tests `CRC32C_PURE_PYTHON=1`, adding `.github/workflows/google-crc32c-riscv64-wheels.yml` provides public PR and fork CI verification of `manylinux_2_39_riscv64` wheel builds and tests.",
+                  "paths": [
+                    "packages/google-crc32c/scripts/manylinux/build_on_centos.sh",
+                    ".github/workflows/google-crc32c-riscv64-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`publish_python_wheel.sh` validates built wheels before Kokoro exports `wheels/*.whl` to GCS for the OSS Exit Gate release pipeline; `riscv64` must be added to `for ARCH in x86_64 aarch64`. `.kokoro/release/crc32c/linux/common.cfg` and `linux_wheel.cfg` already glob `wheels/*.whl` and `**/*sponge_log.xml` and require no changes.",
+                  "paths": [
+                    "packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`packages/google-crc32c/pyproject.toml`, `setup.cfg`, and `setup.py` are already architecture-neutral (`setuptools.Extension` linking `crc32c` with `CRC32C_PURE_PYTHON=0` override) and target Python 3.11-3.15; no packaging metadata changes are required for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`packages/google-crc32c/README.md` enumerates published Linux wheel platforms (`manylinux2010` x86_64/i686, `manylinux2014` aarch64) and should be updated to include `manylinux_2_39` `riscv64`.",
+                  "paths": [
+                    "packages/google-crc32c/README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`packages/google-crc32c/src/google_crc32c/_crc32c.c` is portable CPython C-API code with no architecture conditionals, and the pinned `google/crc32c` submodule (`02e65f4fd3065d27b2e29324800ca6d04df16126`) builds cleanly on `linux/riscv64` using its portable scalar path (verified in Docker: 184 passed, 4 skipped).",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-googleapis--google-cloud-python--11-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-googleapis--google-cloud-python--11-r0.json",
+            "sha256": "6d000a8e74b1c7829acd6eef59a06ee6d06b3ca16e4e700d67a4b04e1fb45adf"
+          },
+          "summary": "Completed upstream research and riscv64 Docker verification for google-crc32c in googleapis/google-cloud-python. Public PyPI 1.9.1 ships no riscv64 wheel, while the C extension and google/crc32c submodule build cleanly and pass 184 tests (4 skipped) natively on linux/riscv64 with all build/test dependencies available on public PyPI. Recommending develop (configuration_integration) to add quay.io/pypa/manylinux_2_39_riscv64 builds to packages/google-crc32c/scripts/manylinux/, validate riscv64 wheels in publish_python_wheel.sh, update packages/google-crc32c/README.md, and add a path-filtered GitHub Actions verification workflow."
+        }
+      ],
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/googleapis/google-cloud-python\n\n### Packages\n\ngoogle-crc32c\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-google-crc32c.yml (cibuildwheel)\n- version analysed: 1.9.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- unblocks 8 other python-wheels ports that need it from pypi.riseproject.dev\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "acfb7e230e1a164d133b64deacdcae3d9ae59872053347b60f196413022e3295",
+        "id": 6703295973,
+        "number": 11,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/11"
+      }
+    },
+    "contribution_id": "googleapis--google-cloud-python/11",
+    "dedupe_key": "googleapis--google-cloud-python/11@g0.r3:development_patch",
+    "distributions": [
+      "google-crc32c"
+    ],
+    "expected_head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/googleapis--google-cloud-python",
+    "fork_name": "googleapis--google-cloud-python",
+    "fork_repository_id": 1506166533,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-googleapis--google-cloud-python--11-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_patch",
+    "tracking_issue": 11,
+    "upstream": "googleapis/google-cloud-python",
+    "upstream_facing": false,
+    "upstream_repository_id": 16316451
+  },
+  "digests": {
+    "task_id": "3c7721188fd8fd7276ccbeb3bfa397e53e8ba18de7a964bcb9211af06cc158cf"
+  },
+  "evidence_id": "task-3c7721188fd8fd7276ccbeb3bfa397e5",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task googleapis--google-cloud-python/11@g0.r3:development_patch"
+}

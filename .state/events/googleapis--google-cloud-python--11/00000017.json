@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T15:09:50.194439+00:00",
+  "cause": {
+    "id": "comment-7955976357",
+    "type": "command"
+  },
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "handoff.waiting_upstream_pr",
+    "to_state": "development.fix_needed",
+    "verb": "retract_submission"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff",
+    "revision": 2
+  },
+  "kind": "retract_submission",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51091353495
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 3
+  }
+}

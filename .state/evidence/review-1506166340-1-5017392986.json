@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "comment_ids": [
+      5017392986
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Don't exclude riscv64 on PRs",
+        "commit_id": "65b7d235b52134bcfb620c490a363d2dd0e4127d",
+        "id": 5017392986,
+        "intent": "repair",
+        "line": 46,
+        "path": ".github/workflows/python-distributions.yml",
+        "review_id": 6460210856,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/jelmer--dulwich/pull/1#discussion_r5017392986",
+        "version": "2026-12-22T15:08:42Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "62a2668dafaa547ddb038b9d00be60eba856a8d6"
+  },
+  "evidence_id": "review-1506166340-1-5017392986",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Don't exclude riscv64 on PRs"
+}

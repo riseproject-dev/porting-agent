@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T15:09:50.194439+00:00",
+  "cause": {
+    "id": "51088055675",
+    "type": "result"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "No code or workflow changes are required on https://github.com/scoder/acora/pull/26.\n\nChecklist:\n- `review-2095839-26-7938424628` (https://github.com/scoder/acora/pull/26#issuecomment-7938424628): Upstream maintainer `@scoder` asked how `acora` was selected and stated they would rather archive the project than add wheels; no code or CI changes were requested. Command authority `@luhenry` answered directly on https://github.com/scoder/acora/pull/26#issuecomment-7949108075 and instructed on https:",
+    "report_evidence_id": "report-scoder--acora--59-r10-51088055675",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51091353495
+  },
+  "schema_version": 1,
+  "sequence": 40,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

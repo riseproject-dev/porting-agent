@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T15:09:50.194439+00:00",
+  "cause": {
+    "id": "branch:1ad53a253a71",
+    "type": "observation"
+  },
+  "contribution_id": "cohere-ai--melody/128",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51091353495
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "revision": 5
+  }
+}

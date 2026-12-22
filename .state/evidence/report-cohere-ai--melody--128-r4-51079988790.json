@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "cohere-ai--melody/128",
+  "data": {
+    "artifact": {
+      "artifact_id": 17558114152,
+      "run_id": "51079988790"
+    },
+    "changed_files": [
+      ".github/workflows/python-build-wheels.yml"
+    ],
+    "head_after": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "head_before": "87d5b3245193b7088fdb958df681f904feb96d7e",
+    "patch": {
+      "base": "87d5b3245193b7088fdb958df681f904feb96d7e",
+      "head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cohere-ai--melody"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added a 2-line riscv64 entry to jobs.linux.strategy.matrix.platform in commit a68f74f7f9dc32d715749447023be7446ce2367a, followed by a separate {debug} commit e0be4b50a6a7681072963c992578db5763a7a18a adding pull_request trigger, PR head SHA resolution in resolve-tag, release job event gating, and linux fail-fast: false.",
+          "evidence": "YAML validated; riscv64 container build produced cohere_melody-0.16.4-cp312-cp312-manylinux_2_34_riscv64.whl and passed 122/122 pytest tests (exit 0, log sha256 58b115def70fb032e5e3a11902903310c562d6b7d499870220436144037f838c); 3-reviewer round 1 returned OK.",
+          "lesson": "Native emulated maturin build on linux/riscv64 succeeds in ~22 minutes and passes all 122 tests; gating the write-permission release job and setting linux fail-fast: false in {debug} are essential for fork PR validation.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-22.04 maturin-action cross-compilation matrix + {debug} PR validation"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 to the linux job matrix in .github/workflows/python-build-wheels.yml",
+          "why": "Follow plan-cohere-ai--melody--128-r3 and the existing ubuntu-22.04 PyO3/maturin-action@v1 + uraimo/run-on-arch-action@v2 cross-compilation topology used by aarch64, armv7, s390x, and ppc64le."
+        },
+        {
+          "what": "Add a separate {debug} commit enabling pull_request validation of python-build-wheels.yml on the fork",
+          "why": "Upstream workflow only triggers on workflow_run/workflow_dispatch, queries gh release list (empty on fork), lacks an event guard on the write-permission release job, and uses default fail-fast while upstream linux armv7 currently fails (run 50418334824)."
+        },
+        {
+          "what": "Build and test cohere_melody natively inside the linux/riscv64 reproduction container",
+          "why": "Verify mandatory riscv64 reproduction, confirm public PyPI provides all build/test wheels without pypi.riseproject.dev, and confirm pytest passes on riscv64."
+        }
+      ],
+      "contribution_id": "cohere-ai--melody/128",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "1f6f498c424af2d1a43294e08ce7441b72be273280f6398bf5e1c0b75e5c01ee",
+      "open_items": [
+        "Observe GitHub Actions fork PR run for linux (ubuntu-22.04, riscv64) build and uraimo/run-on-arch-action@v2 pytest, and check whether pre-existing upstream failures in linux armv7, musllinux x86, and windows x64 (https://github.com/cohere-ai/melody/actions/runs/50418334824) reproduce on the fork."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "df1843c92ef4349c69a5d141b9981ba3e531d6131840085b1176b358c58d32e7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, security/permissions/tests, simplicity/scope/conventions) against series digest df1843c92ef4349c69a5d141b9981ba3e531d6131840085b1176b358c58d32e7. All 3 returned verdict OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the shared ubuntu-22.04 Linux wheel build matrix in .github/workflows/python-build-wheels.yml, added a fork-only {debug} commit to enable safe pull_request validation without triggering the write-permission release job, verified native riscv64 wheel build and 122/122 pytest tests in the riscv64 reproduction container, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax check on fork/.github/workflows/python-build-wheels.yml",
+          "evidence": "python3 -c 'import yaml; yaml.safe_load(...)' exited 0 after both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Native linux/riscv64 wheel build and pytest in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 (image sha256:b33f2c5ff1ab...) exited 0; uname -m=riscv64; built cohere_melody-0.16.4-cp312-cp312-manylinux_2_34_riscv64.whl; 122 passed in 31.56s; log sha256 58b115def70fb032e5e3a11902903310c562d6b7d499870220436144037f838c.",
+          "result": "passed"
+        },
+        {
+          "check": "Git bundle and mbox integrity verification",
+          "evidence": "git -C fork bundle verify ../porting-out/series.bundle ok; patches.mbox sha256 df1843c92ef4349c69a5d141b9981ba3e531d6131840085b1176b358c58d32e7 matches review-loop round 1.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 fresh reviewer subagents (correctness/regressions, security/permissions/tests, simplicity/scope/conventions) returned verdict OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cohere-ai--melody/128@g0.r4:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:52:41.197907+00:00",
+      "revision": 4,
+      "task": "development_patch",
+      "worker_run_id": "51079988790"
+    }
+  },
+  "digests": {
+    "report": "cd54ce5d943ba6348be303a2d1173508037a573df37437d2c2c9fb0f2384959d"
+  },
+  "evidence_id": "report-cohere-ai--melody--128-r4-51079988790",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the shared ubuntu-22.04 Linux wheel build matrix in .github/workflows/python-build-wheels.yml, added a fork-only {debug} commit to enable safe pull_request validation without triggering the write-permission release job, verified native riscv64 wheel build and 122/122 pytest tests in the riscv64 reproduction container, and passed a 3-reviewer review loop cleanly."
+}

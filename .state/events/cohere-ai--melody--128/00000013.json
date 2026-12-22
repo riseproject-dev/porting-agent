@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T15:09:50.194439+00:00",
+  "cause": {
+    "id": "51079988790",
+    "type": "result"
+  },
+  "contribution_id": "cohere-ai--melody/128",
+  "details": {
+    "branch_head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "previous_head": "87d5b3245193b7088fdb958df681f904feb96d7e",
+    "report_evidence_id": "report-cohere-ai--melody--128-r4-51079988790",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51091353495
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build-test-release.yml",
+      ".github/workflows/regression-tests.yml",
+      ".github/generate-envs.py",
+      "pyproject.toml",
+      "noxfile.py",
+      "docs/source/platform_support.rst",
+      "docs/source/newsfragments/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "7a25a1ace5826f730648d42be6310a7acee65e49",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 50,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-9de562faebb893ce56cc79d34e3f3306",
+        "path": ".state/evidence/history-9de562faebb893ce56cc79d34e3f3306.json",
+        "sha256": "a3e0e7b3130dcbfa5185dadd3615804ffeea90ad2bd4886056cc07f739013278"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5019426470
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Remove that.",
+                "commit_id": "01ac99933ff4f773232558e6f0206264c50998e1",
+                "id": 5019426470,
+                "line": 105,
+                "path": ".github/workflows/build-test-release.yml",
+                "review_id": 6462835004,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/cocotb--cocotb/pull/1#discussion_r5019426470"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506165952-1-5019426470",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Remove that."
+        },
+        {
+          "evidence_id": "ci-1506165952-50999617112-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/build-test-dev.yml run 50999617112 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All 3 direct runtime dependencies of `cocotb` (`find_libpython`, `exceptiongroup`, `pytest`) are pure Python on public PyPI, and 6 downstream EDA packages depend directly on `cocotb`.\n\n- **Runtime match**: The project graph for `cocotb` `2.1.0` matches `pyproject.toml` on `master` (`find_libpython`, `exceptiongroup; python_version < '3.11'`, `pytest >= 6`). Note that the graph's transitive edges for `pytest` include optional/dev extras from `pytest` metadata (such as `numpy`, `xmlschema`, `hypothesis`) that are not required to install or run `pytest`.\n- **Build-system difference (omitted from PyPI runtime graph)**: `pyproject.toml` on `master` uses `scikit-build-core>=1.0`, `packaging`, and `dynamic-metadata` (all pure-Python `py3-none-any`), plus `cmake` and `ninja` (both available on public PyPI as `manylinux_2_31_riscv64` wheels, verified in `ubuntu-24.04-riscv` Docker).\n- **Test dependencies**: Simulator-agnostic release smoke tests require only `pytest>=6` and `pexpect` (both pure Python on public PyPI). Full `test_common` in `pyproject.toml` additionally lists `IPython<9.17` (pure Python), `psutil`, and `matplotlib`; `psutil` and `matplotlib` do not have `riscv64` wheels on public PyPI (only on `https://pypi.riseproject.dev/simple`), which does not block wheel building or simulator-agnostic smoke testing."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build-test-release.yml",
+                ".github/workflows/regression-tests.yml",
+                ".github/generate-envs.py",
+                "pyproject.toml",
+                "noxfile.py",
+                "docs/source/platform_support.rst",
+                "docs/source/newsfragments/*"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheel building is configured in `pyproject.toml` (`[tool.cibuildwheel]` `build`, `[[tool.cibuildwheel.overrides]]` for `*-manylinux_riscv64` with `before-all = \"dnf -y install libstdc++-static\"`), invoked by `noxfile.py` (`release_build` / `release_build_wheel`), and orchestrated by `.github/workflows/build-test-release.yml` (`build_release` matrix + QEMU setup + `CIBW_ARCHS_LINUX`).",
+                  "paths": [
+                    "pyproject.toml",
+                    "noxfile.py",
+                    ".github/workflows/build-test-release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Container smoke tests (`cocotb-config --version` and `pytest -v -k \"not simulator_required\"`) belong in `pyproject.toml` (`[[tool.cibuildwheel.overrides]]` `test-requires` / `test-command`) executed during `build-test-release.yml`. `.github/workflows/regression-tests.yml` and `.github/generate-envs.py` are included in case a riscv64 test job or fork guard interaction is needed.",
+                  "paths": [
+                    "pyproject.toml",
+                    ".github/workflows/build-test-release.yml",
+                    ".github/workflows/regression-tests.yml",
+                    ".github/generate-envs.py"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/build-test-release.yml` uploads per-matrix `cocotb-dist-*` artifacts (must use unique artifact names per OS/arch pair so `ubuntu-latest` `x86_64` and `riscv64` do not collide) and merges them in `deploy_pypi` for PyPI Trusted Publishing. Adding the `github.repository == 'cocotb/cocotb'` fork guard to `test_release_licensed` also touches this file.",
+                  "paths": [
+                    ".github/workflows/build-test-release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds `[build-system]`, `[project]`, and `[tool.cibuildwheel]`; adding `cp*-manylinux_riscv64` to `build` and the `*-manylinux_riscv64` override for `libstdc++-static` and smoke tests is the only packaging metadata change needed.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/source/platform_support.rst` documents supported Linux architectures, and `docs/source/contributing.rst` plus `.github/PULL_REQUEST_TEMPLATE.md` require a single-line towncrier newsfragment under `docs/source/newsfragments/` for user-visible changes.",
+                  "paths": [
+                    "docs/source/platform_support.rst",
+                    "docs/source/newsfragments/*"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Verified `CMakeLists.txt` and all C++20 sources under `src/cocotb/share/lib/` contain zero architecture-specific assembly, intrinsics, or CPU `#ifdef` guards; `-static-libstdc++` works unmodified on `linux/riscv64` once `libstdc++-static` is installed in the `manylinux_2_39_riscv64` container.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cocotb--cocotb--127-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cocotb--cocotb--127-r0.json",
+            "sha256": "70e873948e177a6e7f62b3db11600b9a57bb38e374f6c7d4ce1f72eca2d5a1ce"
+          },
+          "summary": "cocotb 2.1.0 on PyPI publishes 28 binary wheels for Linux x86_64, Windows x86_64, and macOS, with zero riscv64 wheels. Upstream master uses scikit-build-core, CMakeLists.txt (portable C++20, -static-libstdc++ on Linux), nox, and cibuildwheel 4.3.4. All build, runtime, and simulator-agnostic smoke-test dependencies resolve from public PyPI on linux/riscv64 without pypi.riseproject.dev. Recommending develop (configuration_integration) to add cp*-manylinux_riscv64 wheel builds (with dnf -y install libstdc++-static in before-all) and container smoke tests to .github/workflows/build-test-release.yml and pyproject.toml, plus a towncrier newsfragment."
+        }
+      ],
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cocotb/cocotb\n\n### Packages\n\ncocotb\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cocotb.yml (cibuildwheel)\n- version analysed: 2.1.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools-git-versioning<4,>=3.0`, `setuptools<84,>=77`, `wheel`\n- runtime dependencies: `find_libpython`, `pytest>=6`\n- test requirements used downstream: `pexpect`, `pytest>=6`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c8142c5af895b613d674ed381d5c799c26584392f6641ba6ffef7261dcbd613f",
+        "id": 6703758701,
+        "number": 127,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/127"
+      }
+    },
+    "contribution_id": "cocotb--cocotb/127",
+    "dedupe_key": "cocotb--cocotb/127@g0.r6.rerun1:development_repair",
+    "distributions": [
+      "cocotb"
+    ],
+    "expected_head": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+    "feedback_evidence_ids": [
+      "review-1506165952-1-5019426470"
+    ],
+    "fork": "riseproject-upstreaming/cocotb--cocotb",
+    "fork_name": "cocotb--cocotb",
+    "fork_repository_id": 1506165952,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506165952-1-5019426470",
+      "ci-1506165952-50999617112-1",
+      "plan-cocotb--cocotb--127-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 6,
+    "task": "development_repair",
+    "tracking_issue": 127,
+    "upstream": "cocotb/cocotb",
+    "upstream_facing": false,
+    "upstream_repository_id": 10651005
+  },
+  "digests": {
+    "task_id": "9de562faebb893ce56cc79d34e3f33060583a0071c0673fedd3f65e6dc5f50d8"
+  },
+  "evidence_id": "task-9de562faebb893ce56cc79d34e3f3306",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cocotb--cocotb/127@g0.r6.rerun1:development_repair"
+}

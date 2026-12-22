@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "scoder--acora/59",
+  "data": {
+    "artifact": {
+      "artifact_id": 17559579182,
+      "run_id": "51088055675"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "No code or workflow changes are required on https://github.com/scoder/acora/pull/26.\n\nChecklist:\n- `review-2095839-26-7938424628` (https://github.com/scoder/acora/pull/26#issuecomment-7938424628): Upstream maintainer `@scoder` asked how `acora` was selected and stated they would rather archive the project than add wheels; no code or CI changes were requested. Command authority `@luhenry` answered directly on https://github.com/scoder/acora/pull/26#issuecomment-7949108075 and instructed on https://github.com/riseproject-dev/porting-agent/issues/59#issuecomment-7949135680 and https://github.com/riseproject-dev/porting-agent/issues/59#issuecomment-7954970875 to keep the PR open unchanged until `@scoder` answers. Verified via GitHub API that PR #26 is open at `ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c` with no newer comments.\n- `ci-1499995749-50804911785-1`: Fork CI workflow `.github/workflows/ci.yml` run https://github.com/riseproject-upstreaming/scoder--acora/actions/runs/50804911785 (attempt 1) passed; there is no failing CI job to repair.\n- `plan-scoder--acora--59-r0`: The existing two-commit series (`cfae78e`, `ee3864a`) on `riscv64` matches the verified plan scope (`Makefile` and `.github/workflows/ci.yml`). Re-verified in the `linux/riscv64` reproduction image: Cython extensions built cleanly and all 83 tests in `test.py` passed.",
+        "expected_head": "ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "No patches.mbox, series.bundle, or review loop was run because no code or workflow changes are delivered (outcome: no_change, operation: none).",
+          "Did not run gh act because no workflow files were modified."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/task.json, /tmp/gh-aw/agent/plan.json, and /tmp/gh-aw/agent/history.json including owner steering comments 7949108075, 7949135680, and 7954970875.",
+          "Verified upstream PR https://github.com/scoder/acora/pull/26 state and comments via github-authenticated MCP: open at ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c with no comments newer than luhenry's reply 7949108075.",
+          "Built acora Cython extensions and ran all 83 tests in test.py inside the linux/riscv64 reproduction image (uname -m = riscv64, Python 3.12.3, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Because scoder's comment 7938424628 only asked why acora was selected and requested no code changes, and luhenry already replied upstream (comment 7949108075) and directed on tracking issue #59 (comments 7949135680 and 7954970875) to keep the PR open without changes until scoder answers, delivered outcome no_change with operation none and a feedback_responses entry recording the answer.",
+          "evidence": "https://github.com/scoder/acora/pull/26#issuecomment-7949108075; https://github.com/riseproject-dev/porting-agent/issues/59#issuecomment-7949135680; https://github.com/riseproject-dev/porting-agent/issues/59#issuecomment-7954970875; riscv64 test log sha256 aadace85557b670c13f8f3b45da4edb7f0dfc2657f44996c215bc4c061f8c96f (exit 0, 83 tests OK).",
+          "lesson": "When the command authority answers an upstream question directly and instructs to leave the PR unchanged while awaiting a maintainer reply, deliver no_change with operation none and verify the unchanged tree.",
+          "outcome": "adopted",
+          "title": "Honor owner steering to keep PR #26 unchanged"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task, verified plan, complete contribution history, and live upstream PR scoder/acora#26 comments.",
+          "why": "Confirm the owner's answer to the previous worker question and check whether scoder posted any new feedback or requested code changes."
+        },
+        {
+          "what": "Re-ran Cython build and unittest suite (test.py -v) on unchanged head ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c in the linux/riscv64 reproduction image.",
+          "why": "Verify the current series remains healthy on linux/riscv64 and satisfy the mandatory reproduction check."
+        }
+      ],
+      "contribution_id": "scoder--acora/59",
+      "expected_revision": 10,
+      "failures": [],
+      "history_digest": "7ed56cf3283921343f6d1523d1029c01d1a14beb3b54cad5fcffd01d90b2315f",
+      "open_items": [
+        "Awaiting upstream maintainer scoder's response to luhenry's reply on https://github.com/scoder/acora/pull/26#issuecomment-7949108075."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change (operation: none) for scoder/acora#26 per owner steering: luhenry already answered scoder's question upstream and instructed to keep the PR open unchanged until scoder responds; fork CI passed and linux/riscv64 build and 83 tests pass.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Verify upstream PR scoder/acora#26 state and comments via github-authenticated MCP",
+          "evidence": "PR #26 is open at ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c with 2 comments (7938424628 by scoder, 7949108075 by luhenry).",
+          "result": "passed"
+        },
+        {
+          "check": "Build Cython extensions and run test.py -v on linux/riscv64 in reproduction image",
+          "evidence": "uname -m reported riscv64, Python 3.12.3, Cython 3.3.2, 83 tests passed in 6.398s, exit 0, log sha256 aadace85557b670c13f8f3b45da4edb7f0dfc2657f44996c215bc4c061f8c96f.",
+          "result": "passed"
+        },
+        {
+          "check": "Validate porting-out/proposal.json and porting-out/report.json against repository JSON schemas",
+          "evidence": "Validated cleanly against schemas/proposal.schema.json and schemas/worker_report.schema.json.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "scoder--acora/59@g0.r10:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T14:36:35.107397+00:00",
+      "revision": 10,
+      "task": "upstream_revision",
+      "worker_run_id": "51088055675"
+    }
+  },
+  "digests": {
+    "report": "176f105b0f741350296c670ee784d344a5c9e4587097943e41d5c80ae0267063"
+  },
+  "evidence_id": "report-scoder--acora--59-r10-51088055675",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change (operation: none) for scoder/acora#26 per owner steering: luhenry already answered scoder's question upstream and instructed to keep the PR open unchanged until scoder responds; fork CI passed and linux/riscv64 build and 83 tests pass."
+}

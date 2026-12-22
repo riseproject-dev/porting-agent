@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "comment_ids": [
+      5019379821
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Add `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true`",
+        "commit_id": "17c90cac58870defabb6152fe1b17e49fd69ac42",
+        "id": 5019379821,
+        "intent": "repair",
+        "line": 31,
+        "path": ".github/workflows/build_wheels.yml",
+        "review_id": 6462777843,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/pschanely--CrossHair/pull/1#discussion_r5019379821",
+        "version": "2026-12-22T15:16:31Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "e8f83cf132be29adc00e661e02015cc5eda67bde"
+  },
+  "evidence_id": "review-1506167015-1-5019379821",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Add `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true`"
+}

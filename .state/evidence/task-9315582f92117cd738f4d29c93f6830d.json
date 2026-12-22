@@ -1,0 +1,194 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/python-release.yml",
+      "crates/css-inline-python/README.md",
+      "crates/css-inline-python/CHANGELOG.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "52e1735ffdac6ef4613c42b7f4999b10c198e333",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "feat:",
+          "fix:",
+          "chore:",
+          "build:",
+          "docs:",
+          "perf:",
+          "refactor:",
+          "test:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-9315582f92117cd738f4d29c93f6830d",
+        "path": ".state/evidence/history-9315582f92117cd738f4d29c93f6830d.json",
+        "sha256": "1d5850b192e78030e5cfaa2d13be02b1af5c6a9bb8dc960fb0ca36e92d790abd"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5019362397
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "It shouldn't hurt to do that on every platforms?",
+                "commit_id": "ea0814c4309beb83054dbee68417b082f01160f6",
+                "id": 5019362397,
+                "line": 193,
+                "path": ".github/workflows/python-release.yml",
+                "review_id": 6462756420,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/Stranger6667--css-inline/pull/1#discussion_r5019362397"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506167345-1-5019362397",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "It shouldn't hurt to do that on every platforms?"
+        },
+        {
+          "evidence_id": "ci-1506167345-50992058890-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/build.yml run 50992058890 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "PyPI `css-inline` 1.0.0 has zero direct or transitive runtime dependencies and four direct Python reverse dependents (`great-tables`, `mjml`, `postmarker`, `redmail`). This matches `crates/css-inline-python/pyproject.toml` (`dependencies = []`, `requires-python = \">=3.11\"`). Build-time PEP 517 dependency `maturin>=1.9.2` and test dependencies (`pytest`, `hypothesis`, `tox`, and their transitive deps in `crates/css-inline-python/requirements/*.txt`) are omitted from the PyPI runtime graph, as expected, and were independently audited: `maturin` publishes `manylinux_2_39_riscv64` wheels on public PyPI and every test/dev dependency is pure-Python (`py3-none-any`), so no `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` configuration is needed. Note that the Cargo crate dependency tree (including `pyo3 0.30.1`, `reqwest 0.13.5`, `rustls 0.23`, `ring 0.17.14`, `html5ever 0.40.1`, `cssparser 0.38.0`, `rayon 1`) is compiled from source by Cargo and is not modeled in the PyPI package graph."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/python-release.yml",
+                "crates/css-inline-python/README.md",
+                "crates/css-inline-python/CHANGELOG.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Cross-compiled Linux wheels (`linux-cross` and `musllinux-cross`) are built in `.github/workflows/python-release.yml` using `messense/maturin-action@v1` on `ubuntu-22.04`. `linux-cross` must parameterize `manylinux` (`2_24` for `aarch64`/`armv7`, `2_39` or `2_31` for `riscv64`) and add the `riscv64` entry; `musllinux-cross` can add `target: riscv64gc-unknown-linux-musl` (`arch: riscv64`).",
+                  "paths": [
+                    ".github/workflows/python-release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel installation for cross-compiled Linux targets (`aarch64`, `armv7`) is verified via `uraimo/run-on-arch-action@v3` inside `.github/workflows/python-release.yml` (using `--platform=linux/riscv64 riscv64/ubuntu:24.04` for glibc and `arch: riscv64` / `distro: alpine_latest` for musl). `.github/workflows/build.yml` runs only native x86_64/macOS/Windows runners (no Linux `aarch64` or `armv7` jobs) and does not need modification.",
+                  "paths": [
+                    ".github/workflows/python-release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/python-release.yml` already depends on `linux-cross` and `musllinux-cross` and downloads all `wheel-*` artifacts via `actions/download-artifact@v8`, merging and uploading them to GitHub Releases and PyPI (`twine upload --skip-existing dist-for-pypi/*`). Adding matrix entries to `linux-cross` and `musllinux-cross` automatically includes the new riscv64 wheels in releases.",
+                  "paths": [
+                    ".github/workflows/python-release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`crates/css-inline-python/pyproject.toml` (`maturin>=1.9.2`, `dependencies = []`, `requires-python = \">=3.11\"`) and `crates/css-inline-python/Cargo.toml` (`pyo3 0.30.1`, `abi3-py311`) are architecture-neutral and need no changes for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`crates/css-inline-python/README.md` (lines 63-68) enumerates every platform with prebuilt PyPI wheels and must add `riscv64`. `crates/css-inline-python/CHANGELOG.md` records new wheel platforms under `## [Unreleased]` -> `### Added` (following PR `#885`).",
+                  "paths": [
+                    "crates/css-inline-python/README.md",
+                    "crates/css-inline-python/CHANGELOG.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No architecture-specific Rust or C code in `crates/css-inline` or `crates/css-inline-python` restricts `riscv64` (only `cfg(target_arch = \"wasm32\")` is used for WASM/Pyodide). Upstream `ring 0.17.14` supports `riscv64gc-unknown-linux-gnu`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-stranger6667--css-inline--142-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-stranger6667--css-inline--142-r0.json",
+            "sha256": "1945f4bbc7a0c47a2e3ca65216e1f22a834f912321ee6629a1fd97c429da11c0"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `Stranger6667/css-inline`: PyPI `css-inline` 1.0.0 ships Linux x86_64/i686/aarch64/armv7 wheels via `.github/workflows/python-release.yml` (`messense/maturin-action@v1` + `uraimo/run-on-arch-action@v3`) but no `riscv64` wheel. Both actions already support `riscv64`, all build/test deps are on public PyPI, and `@Stranger6667` welcomes new wheel platforms (precedent: `#885`). Scoped to `.github/workflows/python-release.yml`, `crates/css-inline-python/README.md`, and `crates/css-inline-python/CHANGELOG.md`."
+        }
+      ],
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Stranger6667/css-inline\n\n### Packages\n\ncss-inline\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-css-inline.yml (cibuildwheel)\n- version analysed: 0.22.1 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin>=1.1`\n- runtime dependencies: none\n- test requirements used downstream: `hypothesis`, `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "322dcf103810fe81ccb091ada338a03e768a1b6b61e6914ca8de9be1ae24f522",
+        "id": 6703800907,
+        "number": 142,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/142"
+      }
+    },
+    "contribution_id": "stranger6667--css-inline/142",
+    "dedupe_key": "stranger6667--css-inline/142@g0.r4:development_repair",
+    "distributions": [
+      "css-inline"
+    ],
+    "expected_head": "e3bbbb3f59b86803a77c962b4d0ecddcfd9b79e5",
+    "feedback_evidence_ids": [
+      "review-1506167345-1-5019362397"
+    ],
+    "fork": "riseproject-upstreaming/Stranger6667--css-inline",
+    "fork_name": "Stranger6667--css-inline",
+    "fork_repository_id": 1506167345,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506167345-1-5019362397",
+      "ci-1506167345-50992058890-1",
+      "plan-stranger6667--css-inline--142-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 142,
+    "upstream": "Stranger6667/css-inline",
+    "upstream_facing": false,
+    "upstream_repository_id": 273900318
+  },
+  "digests": {
+    "task_id": "9315582f92117cd738f4d29c93f6830d28eecf835d5b595df15215b75f339900"
+  },
+  "evidence_id": "task-9315582f92117cd738f4d29c93f6830d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task stranger6667--css-inline/142@g0.r4:development_repair"
+}

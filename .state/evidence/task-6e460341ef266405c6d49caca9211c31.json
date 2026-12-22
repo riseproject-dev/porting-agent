@@ -1,0 +1,159 @@
+{
+  "collected_at": "2026-12-22T15:09:50.194439+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml",
+      ".github/workflows/test.yml",
+      "tools/wheel-requirements.txt",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "feat:",
+          "fix:",
+          "build:",
+          "build(ci):",
+          "build(deps):",
+          "chore:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6e460341ef266405c6d49caca9211c31",
+        "path": ".state/evidence/history-6e460341ef266405c6d49caca9211c31.json",
+        "sha256": "646462dbabf6bdeb72501d43262348722f2fba528d4031c2829220cb49b72e12"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cyksuid` 2.1.0 is a leaf package with zero runtime dependencies and zero recorded reverse dependencies in the package graph. The SPARQL graph matches `setup.py` (`install_requires=[]`) and PyPI metadata (`requires_dist: None`). Build-time (`setuptools`, `wheel`, `packaging`, `cython`, `cibuildwheel`) and test-time (`pytest` and its transitive dependencies) requirements are not modeled as PyPI runtime edges in the graph, and were independently audited against public PyPI: every build and test dependency publishes pure-Python (`py3-none-any`/`py2.py3-none-any`) wheels on public PyPI. The graph also confirms `2.1.0` binaries exist only for `x86_64`, `aarch64`, and `i686` (`win32`), with no `riscv64` wheel."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml",
+                ".github/workflows/test.yml",
+                "tools/wheel-requirements.txt",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/wheels.yml` defines the wheel build matrix and `cibuildwheel` execution; `tools/wheel-requirements.txt` pins `cibuildwheel==2.16.5` (which must be upgraded to `>=3.1.2` for `riscv64`) and `cython==3.0.10`; `pyproject.toml` contains `[tool.cibuildwheel.linux]` image aliases (`musllinux_1_1`, `manylinux2010`) that `cibuildwheel >= 3.0.0` rejects.",
+                  "paths": [
+                    ".github/workflows/wheels.yml",
+                    "tools/wheel-requirements.txt",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/wheels.yml` tests every built `riscv64` wheel inside its target container via `CIBW_TEST_REQUIRES=pytest` and `CIBW_TEST_COMMAND=\"pytest -v {package}/tests\"`. `.github/workflows/test.yml` runs on every PR and may require runner updates if retired images (`ubuntu-20.04`, `macos-13`) block PR checks.",
+                  "paths": [
+                    ".github/workflows/wheels.yml",
+                    ".github/workflows/test.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/wheels.yml` uploads all `wheelhouse/*` artifacts and publishes them to PyPI via `twine upload --skip-existing` on `refs/tags/v*` with no fork guards, so new `riscv64` matrix rows automatically join the PyPI release pipeline.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` configures `[build-system]` (`setuptools`, `wheel`, `packaging`) and `[tool.cibuildwheel]` image targets. `setup.py` requires no changes because compiler flag probing and Cython/C++ compilation already succeed cleanly on `linux/riscv64`.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is the only documentation file and lists Python version requirements (`>=3.7`) without listing supported CPU architectures, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`cyksuid/cbase62.cc`, `cyksuid/cbase62.h`, `cyksuid/ksuidlite.h`, `cyksuid/_ksuid.pyx`, and `cyksuid/fast_base62.pyx` are portable C++11/17 and Cython with no assembly or architecture-specific conditionals. The `unsigned char` fix from `#27` already covers `riscv64`, verified by building and passing all 33 tests natively on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-timonwong--cyksuid--147-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-timonwong--cyksuid--147-r0.json",
+            "sha256": "4bca9c61cc32fb42c4ff8f5b4ed8a7bf0211f591bc2513d2cee16bb39602f609"
+          },
+          "summary": "Recommend develop (configuration_integration) for timonwong/cyksuid. PyPI 2.1.0 lacks riscv64 wheels, while native linux/riscv64 verification built the Cython/C++ extension cleanly and passed all 33 pytest tests unchanged using only public PyPI pure-Python build/test dependencies. Adding riscv64 manylinux and musllinux matrix rows to .github/workflows/wheels.yml requires upgrading cibuildwheel from 2.16.5 to >=3.1.2 in tools/wheel-requirements.txt and updating EOL image shortnames (musllinux_1_1, manylinux2010) in pyproject.toml."
+        },
+        {
+          "evidence_id": "ci-1506167415-50965093863-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/test.yml run 50965093863 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/timonwong/cyksuid\n\n### Packages\n\ncyksuid\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cyksuid.yml (cibuildwheel)\n- version analysed: 2.1.0 (no riscv64 wheel on pypi.org)\n- build requirements: `packaging`, `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c3432043eb48154644f39de1977f8f2b7bdbb6271cba244c68f9ce3a9eae998b",
+        "id": 6703814950,
+        "number": 147,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/147"
+      }
+    },
+    "contribution_id": "timonwong--cyksuid/147",
+    "dedupe_key": "timonwong--cyksuid/147@g0.r3:submission_rewrite",
+    "distributions": [
+      "cyksuid"
+    ],
+    "expected_head": "1976bd586fef6e242811c315e064d283bae13c05",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/timonwong--cyksuid",
+    "fork_name": "timonwong--cyksuid",
+    "fork_repository_id": 1506167415,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-timonwong--cyksuid--147-r0",
+      "ci-1506167415-50965093863-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 147,
+    "upstream": "timonwong/cyksuid",
+    "upstream_facing": false,
+    "upstream_repository_id": 95294909
+  },
+  "digests": {
+    "task_id": "6e460341ef266405c6d49caca9211c316c76aebe0587a7decdb3c5489bd21fe0"
+  },
+  "evidence_id": "task-6e460341ef266405c6d49caca9211c31",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task timonwong--cyksuid/147@g0.r3:submission_rewrite"
+}
