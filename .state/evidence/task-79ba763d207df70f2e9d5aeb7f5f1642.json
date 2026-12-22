@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-22T02:14:54.390843+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "322e4c59b2b7b5058f315fda27fa0a007f9088b2",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "feat:",
+          "chore:"
+        ],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-79ba763d207df70f2e9d5aeb7f5f1642",
+        "path": ".state/evidence/history-79ba763d207df70f2e9d5aeb7f5f1642.json",
+        "sha256": "5c4d25b5eb587689f495337aaa1ee3327da1d70cf0fc83ec8411c006a7150134"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506166172-50924197407-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'linux-cross (s390x)' failed (failure)",
+            "job 'musllinux (i686-unknown-linux-musl)' failed (failure)",
+            "job 'linux (x86_64)' failed (failure)"
+          ],
+          "summary": ".github/workflows/release.yml run 50924197407 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`dbt-extractor` has zero Python runtime dependencies and is a direct dependency of `dbt-core` (`1.12.8`) and `dbt-autofix` (`0.22.6`).\n\n- Graph vs checkout comparison: the graph reports no `directlyDependsOn` or `hasDependency` edges for `dbt-extractor` `0.6.0`, matching `pyproject.toml` (`requires_dist: null` on PyPI).\n- Build dependencies are not represented as graph edges: `pyproject.toml` requires `maturin>=1.1` (available as `maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI) and `Cargo.toml` requires pure-Rust/C99 crates (`pyo3`, `rayon`, `tree-sitter`, `tree-sitter-jinja2`, `thiserror`), none of which block `riscv64`.\n- No conflicts or omissions affect `riscv64` enablement; publishing upstream `riscv64` wheels directly unblocks `dbt-core` and `dbt-autofix` on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `riscv64gc-unknown-linux-gnu` to the `linux-cross` job's `strategy.matrix.target` list so `PyO3/maturin-action` builds the `cp39-abi3-manylinux_2_31_riscv64` wheel on `ubuntu-latest`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` runs Rust unit/integration tests, fmt, and clippy on `ubuntu-latest` (`x86_64`), and `linux-cross` in `release.yml` does not run target tests for any cross-compiled architecture (`aarch64`, `armv7`, `s390x`, `ppc64le`, `ppc64`). Runtime verification of the built `riscv64` wheel can be performed in the `linux/riscv64` reproduction container during development.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`publish-test` and `publish-prod` already depend on `linux-cross` and download all uploaded wheel artifacts with `merge-multiple: true`, so adding `riscv64gc-unknown-linux-gnu` to `linux-cross` automatically includes the `riscv64` wheel in PyPI releases.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.1`, `requires-python = \">=3.9\"`) and `Cargo.toml` (`pyo3 0.24.1` with `abi3-py39`) are architecture-independent and require no changes for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `CONTRIBUTING.md`, and `docs/release/release_process.md` contain no architecture matrix or platform list that needs updating.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected all files in `src/` and `tests/` plus `dbt-labs/tree-sitter-jinja2` (`v0.2.0`): zero `target_arch` conditionals, assembly, or architecture-specific Rust/C code exist.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-dbt-labs--dbt-extractor--153-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-dbt-labs--dbt-extractor--153-r0.json",
+            "sha256": "b89df8e9aa4ea52dc4fbaee48564d57bfe3408677f1cdbb73e20b892906ffcc4"
+          },
+          "summary": "Planned riscv64 wheel support for dbt-labs/dbt-extractor (decision: develop, admission_class: configuration_integration). PyPI 0.6.0 ships 15 cp39-abi3 wheels across 7 Linux architectures, macOS, and Windows, but omits riscv64. The existing linux-cross job in .github/workflows/release.yml runs on ubuntu-latest with PyO3/maturin-action@86b9d133d34bc1b40018696f782949dac11bd380 (v1.49.4), which already maps riscv64gc-unknown-linux-gnu with manylinux: auto to ghcr.io/rust-cross/manylinux_2_31-cross:riscv64. Adding riscv64gc-unknown-linux-gnu to the linux-cross matrix is a minimal, bounded change with zero runtime dependencies and no need for pypi.riseproject.dev."
+        }
+      ],
+      "requested_at": "2026-12-22T02:14:54.390843+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/dbt-labs/dbt-extractor\n\n### Packages\n\ndbt-extractor\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dbt-extractor.yml (cibuildwheel)\n- version analysed: 0.6.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin>=1.1`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "d89bf90857fa60bbb3d1ce683744514e43820485e5f18a3033e1c9d4a691a812",
+        "id": 6703831607,
+        "number": 153,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/153"
+      }
+    },
+    "contribution_id": "dbt-labs--dbt-extractor/153",
+    "dedupe_key": "dbt-labs--dbt-extractor/153@g0.r2:development_repair",
+    "distributions": [
+      "dbt-extractor"
+    ],
+    "expected_head": "08acc18d6f8af21102547588d11258869276d2cb",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/dbt-extractor",
+    "fork_name": "dbt-extractor",
+    "fork_repository_id": 1506166172,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506166172-50924197407-1",
+      "plan-dbt-labs--dbt-extractor--153-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 153,
+    "upstream": "dbt-labs/dbt-extractor",
+    "upstream_facing": false,
+    "upstream_repository_id": 346855208
+  },
+  "digests": {
+    "task_id": "79ba763d207df70f2e9d5aeb7f5f1642ba83635a250258a6ab4b8339c880f057"
+  },
+  "evidence_id": "task-79ba763d207df70f2e9d5aeb7f5f1642",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task dbt-labs--dbt-extractor/153@g0.r2:development_repair"
+}
