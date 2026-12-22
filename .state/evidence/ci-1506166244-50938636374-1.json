@@ -1,0 +1,171 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "9561151848bd1e7a20b0dd185d284d67d13ba918",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "dc7bde86655fef904985c1edef15d04aef4126ac",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157248844927,
+        "name": "build-and-test-client-scala-2_12",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157248845210,
+        "name": "build (macos-latest, 3.10, x86_64)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157248845310,
+        "name": "python (3.10)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845432,
+        "name": "python (3.11)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845463,
+        "name": "build (windows-latest, 3.10, x86_64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845488,
+        "name": "build (ubuntu-latest, 3.10, x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845513,
+        "name": "build (ubuntu-24.04-riscv, 3.12, riscv64)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845515,
+        "name": "build-and-test-client-scala-2_13",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157248845587,
+        "name": "build (macos-latest, 3.10, arm64)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845591,
+        "name": "build (ubuntu-22.04, 3.10, x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157248845596,
+        "name": "build (ubuntu-24.04, 3.10, x86_64)",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157248846659,
+        "name": "bot",
+        "runner_labels": [
+          "self-hosted",
+          "Linux",
+          "X64",
+          "delta-sharing-linux"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157353093181,
+        "name": "merge",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/delta-sharing",
+    "repository_id": 1506166244,
+    "run_attempt": 1,
+    "run_id": 50938636374,
+    "test_merge_sha": null,
+    "workflow_id": 462996699,
+    "workflow_path": ".github/workflows/build-kernel-wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T04:07:38.228396+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "debug_present": false,
+  "evidence_id": "ci-1506166244-50938636374-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'build-and-test-client-scala-2_12' failed (failure)",
+    "job 'python (3.10)' failed (failure)",
+    "job 'build (macos-latest, 3.10, x86_64)' did not execute (cancelled)",
+    "job 'build (macos-latest, 3.10, arm64)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build-kernel-wheels.yml run 50938636374 attempt 1: failed"
+}

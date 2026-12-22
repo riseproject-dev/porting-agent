@@ -1,0 +1,48 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "d9acde8ccefa32353e6fac348d370a24be261b4c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157343724279,
+        "name": "Test (windows-latest, x86_64-windows)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157343724721,
+        "name": "Test (ubuntu-latest, x86_64-linux)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/componentize-py",
+    "repository_id": 1505932298,
+    "run_attempt": 1,
+    "run_id": 50967241405,
+    "test_merge_sha": null,
+    "workflow_id": 462761655,
+    "workflow_path": ".github/workflows/test.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T04:07:38.228396+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "debug_present": false,
+  "evidence_id": "ci-1505932298-50967241405-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test.yaml run 50967241405 attempt 1: passed"
+}

@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-22T04:07:38.228396+00:00",
+  "contribution_id": "get-convex--convex-py/134",
+  "data": {
+    "artifact": {
+      "artifact_id": 17509897249,
+      "run_id": "50966555520"
+    },
+    "changed_files": [
+      ".github/workflows/python-client-build.yml"
+    ],
+    "head_after": "903bdec00e423dcd2029fa21fb29367f51f86004",
+    "head_before": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+    "patch": {
+      "base": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+      "head": "903bdec00e423dcd2029fa21fb29367f51f86004",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/convex-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the two windows-large-runner rows (x64, x86) from jobs.windows.strategy.matrix.platform (retaining passing windows-11-arm) and added if: false to jobs.macos (whose matrix has only macos-* runners) in commit 903bdec00e423dcd2029fa21fb29367f51f86004.",
+          "evidence": "Fork CI run 50943758078 passed all 14 executed jobs including linux (ubuntu-22.04, riscv64) (wheels-linux-riscv64 uploaded); YAML/matrix validation passed in linux/riscv64 (log SHA-256 0ca5e8d848aaaf4239463c85a0ad7bd91bcb1338d91f4e21613570b2f190b9d6); 3-reviewer loop returned OK.",
+          "lesson": "When a job's matrix contains only macos-* runners, setting job-level if: false disables all macos-* entries cleanly without creating an invalid empty matrix or breaking downstream needs references.",
+          "outcome": "adopted",
+          "title": "Disable unavailable fork runners in a {debug} workflow commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 50943758078 jobs and artifacts, workflow history, and upstream convex/convex-py issues/PRs.",
+          "why": "Confirm that linux (ubuntu-22.04, riscv64) and all other executed jobs passed and that only the three cancelled runner jobs caused the not_executed CI state."
+        },
+        {
+          "what": "Appended a {debug} commit removing windows-large-runner entries from jobs.windows and setting if: false on jobs.macos, validated in linux/riscv64, and ran a 3-reviewer review loop.",
+          "why": "Handle no_runner and unsupported_runner cancellations per Rule 3 without modifying the upstream-bound riscv64 commit."
+        }
+      ],
+      "contribution_id": "get-convex--convex-py/134",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "9bfa9ff5518cbc240d08d3f4bb194bb2527bf6852fa0dc191623b35b60ed7f3b",
+      "open_items": [
+        "Observe green fork CI on head 903bdec00e423dcd2029fa21fb29367f51f86004 after trusted push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "7c5467c4116afad1de4fd3d19f2daf33249f5ddfb1203e8a667313739724f9bf"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series 7c5467c4116afad1de4fd3d19f2daf33249f5ddfb1203e8a667313739724f9bf with 3 fresh independent reviewers (correctness/regressions: OK; tests/validation/CI: OK; simplicity/scope/security/conventions: OK). Zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit to .github/workflows/python-client-build.yml disabling unavailable macOS (no_runner) and windows-large-runner (unsupported_runner) jobs from fork CI run 50943758078 while keeping linux (including riscv64), musllinux, sdist, and windows-11-arm active.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 50943758078 inspection via github-authenticated",
+          "evidence": "14/14 executed jobs succeeded including linux (ubuntu-22.04, riscv64) (artifact wheels-linux-riscv64, 6,690,121 bytes); 3 jobs cancelled (macos-latest no_runner, windows-large-runner x64/x86 unsupported_runner).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container environment check (uname -m == riscv64)",
+          "evidence": "Exit 0 in pinned ubuntu-24.04-riscv image, log SHA-256 39e4ca1264b0f126994dcea4e3ec32e1c3b5e38a5f5ba43e36898167438e9fb3.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and matrix validation in linux/riscv64 container",
+          "evidence": "Exit 0, log SHA-256 0ca5e8d848aaaf4239463c85a0ad7bd91bcb1338d91f4e21613570b2f190b9d6; confirmed riscv64 in linux targets, win_runners == ['windows-11-arm'], macos_if is False.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on 903bdec00e423dcd2029fa21fb29367f51f86004",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/convex-py riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "get-convex--convex-py/134@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:35:20.205835+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50966555520"
+    }
+  },
+  "digests": {
+    "report": "49f8d9e68092fe2f0d294b7b324c1c3b1b093ce75e8d5073447bcd3c47f94270"
+  },
+  "evidence_id": "report-get-convex--convex-py--134-r2-50966555520",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit to .github/workflows/python-client-build.yml disabling unavailable macOS (no_runner) and windows-large-runner (unsupported_runner) jobs from fork CI run 50943758078 while keeping linux (including riscv64), musllinux, sdist, and windows-11-arm active."
+}

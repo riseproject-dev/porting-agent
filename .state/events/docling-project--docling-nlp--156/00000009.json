@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-22T04:07:38.228396+00:00",
+  "cause": {
+    "id": "ci-silent-a010024a9315-r2",
+    "type": "observation"
+  },
+  "contribution_id": "docling-project--docling-nlp/156",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "path": ".github/workflows/cd.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/checks.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "disabled_because": "job build-wheels writes contents and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/ci.yml",
+        "state": "disabled_fork"
+      },
+      {
+        "disabled_because": "triggered by pull_request_target",
+        "path": ".github/workflows/dco-advisor.yml",
+        "state": "disabled_manually",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "path": ".github/workflows/wheels.yml",
+        "state": "active",
+        "trigger": "no pull_request trigger"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50968691819
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

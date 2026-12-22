@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-22T04:07:38.228396+00:00",
+  "cause": {
+    "id": "ci-1506167139-50920941644-1",
+    "type": "observation"
+  },
+  "contribution_id": "pyyoshi--cchardet/101",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Python 3.14t / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.14 / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.16 / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.13 / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.15 / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.12 / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.15t / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.11 / macos-26"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Python 3.16t / macos-26"
+      }
+    ],
+    "evidence_id": "ci-1506167139-50920941644-1",
+    "from_state": "development.waiting_ci",
+    "head": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50968691819
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

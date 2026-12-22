@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T04:07:38.228396+00:00",
+  "cause": {
+    "id": "branch:903bdec00e42",
+    "type": "observation"
+  },
+  "contribution_id": "get-convex--convex-py/134",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "903bdec00e423dcd2029fa21fb29367f51f86004",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50968691819
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
