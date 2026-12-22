@@ -27,7 +27,7 @@ PHASES = {
     "planning": ("In progress", "In Development"), "development": ("In progress", "In Development"),
     "handoff": ("In review", "In Review"), "upstream_review": ("In review", "In Review"),
     "release_wait": ("Done", "Done"), "released": ("Done", "Done"),
-    "parked": ("Not planned", None), "closed": ("Not planned", None),
+    "parked": ("Not planned", "Parked"), "closed": ("Not planned", None),
 }
 EXPECTED = {key: PHASES[key.split(".")[0]][0] for key in lifecycle.LIFECYCLE}
 # The states whose project status is not the one of their phase.
@@ -83,7 +83,7 @@ class FakeGitHub:
                 "nameWithOwner": "riseproject-dev/elsewhere"}}, "fieldValueByName": None})
             options = [{"id": f"opt-{n}", "name": n}
                        for n in ("Todo", "In Development", "In Review", "Done", "Waiting for Human",
-                                 "Ready to Submit", "Waiting for Submission")]
+                                 "Ready to Submit", "Waiting for Submission", "Parked")]
             return {"organization": {"projectV2": {
                 "id": "project", "field": {"id": "field", "options": options},
                 "items": {"pageInfo": {"hasNextPage": False, "endCursor": None}, "nodes": nodes}}}}
@@ -367,8 +367,10 @@ class TestProjectBoard(unittest.TestCase):
             if key in BOARD_OVERRIDES:
                 self.assertEqual(status, BOARD_OVERRIDES[key], key)
                 continue
-            self.assertEqual(status, PHASES[key.split(".")[0]][1], key)
-            self.assertEqual(status, issue_status.BOARD_NAMES[issue_status.STATE_STATUS[key]], key)
+            phase = key.split(".")[0]
+            self.assertEqual(status, PHASES[phase][1], key)
+            self.assertEqual(status, issue_status.BOARD_PHASE_NAMES.get(
+                phase, issue_status.BOARD_NAMES[issue_status.STATE_STATUS[key]]), key)
 
     def test_a_human_wait_is_waiting_for_human_and_its_issue_follows_the_phase(self):
         github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Development"})
@@ -423,14 +425,17 @@ class TestProjectBoard(unittest.TestCase):
         self.assertEqual(github.board_writes(), [("add", 12), ("set", 12, "Todo")])
         self.assertTrue(receipts[0]["board_added"])
 
-    def test_released_is_done_and_parked_and_closed_keep_the_status(self):
+    def test_released_is_done_parked_is_parked_and_closed_keeps_the_status(self):
         github = FakeGitHub([issue_object(12, "Done", state="closed")], board={12: "In Review"})
         run([rec("released", "idle")], github)
         self.assertEqual(github.board[12], "Done")
-        for phase in ("parked", "closed"):
+        for paused in (False, True):
             github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Development"})
-            receipts, _ = run([rec(phase, "idle")], github)
-            self.assertEqual((github.board_writes(), receipts[0]["board_result"]), ([], "kept"))
+            receipts, _ = run([rec("parked", "idle", paused=paused)], github)
+            self.assertEqual((github.board[12], receipts[0]["board_result"]), ("Parked", "status_set"))
+        github = FakeGitHub([issue_object(12, "In progress")], board={12: "In Development"})
+        receipts, _ = run([rec("closed", "idle")], github)
+        self.assertEqual((github.board_writes(), receipts[0]["board_result"]), ([], "kept"))
         # A kept status never adds the issue to the project.
         github = FakeGitHub([issue_object(12)])
         run([rec("closed", "idle")], github)

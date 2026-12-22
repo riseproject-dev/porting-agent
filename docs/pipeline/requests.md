@@ -41,7 +41,7 @@ The controller follows a renamed or transferred repository. A missing or renamed
 
 ## Status and withdrawal
 
-The controller owns tracking-issue and project status. It maps queued work to `Todo`, planning and development to `In progress`, handoff and upstream review to `In review`, and completed work to `Done`; parked or abandoned issues use `Not planned`. Do not edit these fields manually.
+The controller owns tracking-issue and project status. It maps queued work to `Todo`, planning and development to `In progress`, handoff and upstream review to `In review`, and completed work to `Done`; parked or abandoned issues use `Not planned`. On the project, a parked issue is `Parked` and an abandoned one keeps its project status. Do not edit these fields manually.
 
 Removing the intake label withdraws an unstarted request only. Once work exists, abandon it instead:
 

@@ -20,8 +20,8 @@ commit with the control App's issue token. They are best effort and never
 block the lifecycle: a failed write is retried by the next tick and reported
 as a warning.
 
-The project status follows the phase (``BOARD_NAMES``), but for the states in
-``BOARD_STATE_NAMES``: `Waiting for Human` for the waits on a human, and
+The project status follows the phase (``BOARD_NAMES``, and `Parked` for a
+parked contribution), but for the states in ``BOARD_STATE_NAMES``: `Waiting for Human` for the waits on a human, and
 `Ready to Submit` at the submission gate, `In Development` while the
 submission is prepared, and `Waiting for Submission` once the
 submission package is posted and a human has to open the upstream PR. It is set through the
@@ -74,9 +74,14 @@ PHASE_STATUS = {
 # The organization project whose `Status` field follows the issue status.
 BOARD_OWNER, BOARD_NUMBER, BOARD_FIELD = "riseproject-dev", 25, "Status"
 # The project option of each issue status; the project has no `Not planned`,
-# so a parked or closed contribution keeps its project status.
+# so a closed contribution keeps its project status.
 BOARD_NAMES = {TODO: "Todo", IN_PROGRESS: "In Development", IN_REVIEW: "In Review",
                DONE: "Done", NOT_PLANNED: None}
+# The project status of the phases the project tells apart from their issue
+# status: a parked contribution is `Parked`, where a closed one keeps its
+# project status.
+BOARD_PARKED = "Parked"
+BOARD_PHASE_NAMES = {"parked": BOARD_PARKED}
 # The project status of the states that wait for a human to act, whatever
 # their phase maps to. The issue status still follows the phase.
 BOARD_WAITING_HUMAN, BOARD_READY_TO_SUBMIT = "Waiting for Human", "Ready to Submit"
@@ -132,10 +137,14 @@ STATE_STATUS = {key: status_of_state(key) for key in lifecycle.LIFECYCLE}
 
 def board_status_of_state(key: str) -> str | None:
     """The project status of the lifecycle state ``key``: the one
-    ``BOARD_STATE_NAMES`` gives it, else its issue status under the project's
-    name; ``None`` keeps the current one."""
+    ``BOARD_STATE_NAMES`` gives it, else the one ``BOARD_PHASE_NAMES`` gives
+    its phase, else its issue status under the project's name; ``None`` keeps
+    the current one."""
     if key in BOARD_STATE_NAMES:
         return BOARD_STATE_NAMES[key]
+    phase = key.split(".", 1)[0]
+    if phase in BOARD_PHASE_NAMES:
+        return BOARD_PHASE_NAMES[phase]
     return BOARD_NAMES[status_of_state(key)]
 
 

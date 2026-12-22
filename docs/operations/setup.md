@@ -19,7 +19,7 @@ Use the fixture snapshot for deterministic local tests. `--live riseproject-dev/
 | Resource | Required state |
 |:--|:--|
 | Labels | `upstreaming-request`, `upstreaming-parked`, and `upstreaming-abandoned`, declared with colors and descriptions. |
-| Issue and project status | GitHub issue-status preview and organization project `Porting Agent`, with required status options and control-App access. The controller owns status updates. |
+| Issue and project status | GitHub issue-status preview and organization project `Porting Agent`, with the status options `Todo`, `In Development`, `Waiting for Human`, `Ready to Submit`, `Waiting for Submission`, `In Review`, `Done` and `Parked`, and control-App access. The controller owns status updates. |
 | Actions and branch protection | Pages through Actions with HTTPS, read-only default workflow permissions, squash-only merges, and the `protect-main-history` ruleset. |
 | Environments | `state`, `publish`, and `github-pages`, restricted to `main` as declared. |
 | Apps and secrets | Control and destination App private keys as selected organization secrets; App identifiers as organization variables; no repository secrets or variables. |
