@@ -54,9 +54,17 @@ CANCEL_CAUSE_NAMES = (*(name for name, _ in CANCEL_CAUSES), UNKNOWN_CANCEL)
 # 24 hours.
 SERVED_RUNNER_LABEL = re.compile(
     r"ubuntu-latest|ubuntu-slim|ubuntu-\d{2}\.\d{2}(-arm)?"
-    r"|windows-latest|windows-\d{4}|windows-11-arm"
+    r"|windows-latest|windows-\d{4}(-vs\d{4})?|windows-11(-vs\d{4})?-arm"
     r"|macos-latest(-large|-xlarge)?|macos-\d+(-large|-xlarge|-intel|-arm64)?"
+    r"|xcode-\d+(-xlarge)?"
     r"|self-hosted|linux|.*riscv.*", re.IGNORECASE)
+# The labels of the standard hosted images GitHub removed (absent from the
+# images of the README of ``actions/runner-images``): served by no runner
+# either, and a job that asks for one stays queued for 24 hours. It names the
+# removed images, so a new image is waited for before anyone lists it.
+RETIRED_RUNNER_LABEL = re.compile(
+    r"ubuntu-(16|18|20)\.04|windows-(2016|2019)"
+    r"|macos-1[0-4](-large|-xlarge|-intel|-arm64)?", re.IGNORECASE)
 # How long a job of a fork waits queued, never started, on a label no
 # runner of the fork serves before it is read as cancelled for an
 # unsupported runner (``mark_unserved``).
@@ -65,9 +73,10 @@ UNSERVED_RUNNER_MINUTES = 60
 
 def unserved_labels(labels: Iterable[Any]) -> list[str]:
     """The labels of ``labels`` that no runner of a fork serves
-    (``SERVED_RUNNER_LABEL``)."""
+    (``SERVED_RUNNER_LABEL``, less ``RETIRED_RUNNER_LABEL``)."""
     return [label for label in labels
-            if isinstance(label, str) and not SERVED_RUNNER_LABEL.fullmatch(label)]
+            if isinstance(label, str) and (not SERVED_RUNNER_LABEL.fullmatch(label)
+                                           or RETIRED_RUNNER_LABEL.fullmatch(label))]
 
 
 def mark_unserved(jobs: Iterable[dict], now: str) -> list[dict]:
