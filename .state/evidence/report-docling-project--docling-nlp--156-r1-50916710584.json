@@ -1,0 +1,166 @@
+{
+  "collected_at": "2026-12-22T01:41:26.179794+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "artifact": {
+      "artifact_id": 17500375457,
+      "run_id": "50916710584"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "head_before": "b9107f1bad55e271e44f1fd033aad6a146bf67b8",
+    "patch": {
+      "base": "b9107f1bad55e271e44f1fd033aad6a146bf67b8",
+      "head": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/docling-nlp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Upgraded astral-sh/setup-uv from v5 to v7 in Commit 1 (6623a17c), then added ubuntu-24.04-riscv (manylinux_riscv64) for Python 3.11-3.14 with Python 3.10 excluded, actions/setup-python@v7.1.0 using https://raw.githubusercontent.com/riseproject-dev/python-versions/main, and UV_PYTHON_PREFERENCE=only-system + UV_PYTHON pinned to the setup-python interpreter on riscv64 in Commit 2 (a010024a).",
+          "evidence": "Full linux/riscv64 CMake build + CTest 3/3 + 4/4 .so imports passed (log sha256 989bb1dcf0669235b88603ca51a636175b6c003aa6892438a1724239e0bca4e2); YAML valid (log sha256 e2214e56eaa713fc234625b6c61b43f7ea04e46f1394e6126b565a6e3cb5cf84); Round 3 review loop 3/3 OK.",
+          "lesson": "astral-sh/setup-uv@v5 lacks riscv64 support (added in v7, PR #791); on riscv64, pass empty python-version via inverted `!=` expression to setup-uv and pin uv to the actions/setup-python@v7.1.0 RISE-mirrored interpreter.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with setup-uv@v7 and actions/setup-python@v7.1.0 mirror"
+        },
+        {
+          "description": "Ran python -m build with BUILD_THREADS=4 under QEMU user-mode; all 10 external C++ libs compiled, but 4 concurrent C++20 translation units hit the 2400s timeout.",
+          "evidence": "Timed out at 79% after building all 10 external C++ deps; switching to incremental -j2 completed 100% cleanly with exit 0.",
+          "lesson": "Use -j2 for heavy C++20 builds under QEMU user-mode to stay within memory and time budgets.",
+          "outcome": "abandoned",
+          "title": "Initial 4-parallel-job QEMU user-mode build in reproduction container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Full linux/riscv64 build, CTest, and pybind11 module import verification in the reproduction image",
+          "why": "Confirm all 10 external C++ dependencies, C++20 core, unit tests, and 4 pybind11 .so modules build and load cleanly on riscv64 before editing CI"
+        },
+        {
+          "what": "Audit astral-sh/setup-uv@v5 vs @v7 and riseproject-dev/python-versions manifest",
+          "why": "Ensure the CI workflow can install uv and CPython 3.11-3.14 on ubuntu-24.04-riscv"
+        },
+        {
+          "what": "Split workflow change into two commits (setup-uv v7 upgrade, then riscv64 matrix + setup-python mirror) and run 3-round review loop",
+          "why": "Follow Rule 9, Rule 10, upstream native-runner precedent, and eliminate review findings prior to delivery"
+        }
+      ],
+      "contribution_id": "docling-project--docling-nlp/156",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Two initial runs hit 2400s timeout while compiling 4 concurrent C++20 translation units; stopping orphaned containers and finishing with -j2 succeeded (exit 0, log sha256 989bb1dcf0669235b88603ca51a636175b6c003aa6892438a1724239e0bca4e2).",
+          "what": "Initial BUILD_THREADS=4 QEMU user-mode build timed out at 79% before switching to -j2"
+        }
+      ],
+      "history_digest": "ceaa1396f02b099fc4f75dab8cbb431bd8f5b819df71bca12d1cf9ed552a472c",
+      "open_items": [
+        "Fork CI run on ubuntu-24.04-riscv will validate live cibuildwheel manylinux_2_39_riscv64 wheel builds for Python 3.11-3.14 after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 3,
+            "detail": "Passing python-version to setup-uv@v7 on ubuntu-24.04-riscv risked invoking managed Python downloads and did not pin uv sync to the actions/setup-python@v7.1.0 interpreter.",
+            "resolution": "Added id: setup-python-riscv, withheld python-version from setup-uv@v7 on riscv64, and exported UV_PYTHON_PREFERENCE=only-system and UV_PYTHON in Convert python version to cpXYZ.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "setup-uv python-version and uv interpreter pinning on ubuntu-24.04-riscv"
+          },
+          {
+            "closed_in_round": 3,
+            "detail": "In wheels.yml:130, `matrix.os.name == 'ubuntu-24.04-riscv' && '' || matrix.python-version` always evaluated to matrix.python-version because '' is falsy.",
+            "resolution": "Inverted the condition to `matrix.os.name != 'ubuntu-24.04-riscv' && matrix.python-version || ''`; confirmed resolved by all 3 Round 3 reviewers.",
+            "round": 2,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Broken GitHub Actions fake-ternary expression with falsy empty string"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Set up Python [riscv64] lacked an inline comment explaining why ubuntu-24.04-riscv uses actions/setup-python@v7.1.0 with the RISE mirror.",
+            "resolution": "Added concise inline comment above Set up Python [riscv64] and rationale in Commit 2 body; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Missing inline comment explaining RISE python-versions mirror"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Line 213 said 'both linux runners' after adding a third native Linux runner.",
+            "resolution": "Updated wording to 'all linux runners'; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Stale 'both linux runners' comment in wheels.yml"
+          }
+        ],
+        "round_digests": [
+          "a7ed5a6c339c2a22d3dcd6bce449602f2453ebb04b740a81b2176d4f114dfe40",
+          "0bff17ebe42ef819728966e6d4c90b4e0b670a513d3aa93dc89f715f0cd0f6d0",
+          "2015c99963e8afdf583f00b1c6195c29434398a6123b0c4c699dd821079486a0"
+        ],
+        "rounds": 3,
+        "stopped_because": "clean",
+        "summary": "3 rounds with 3 fresh reviewers per round. Round 1 flagged P0 uv/setup-python interaction and 2 P2 comment notes; Round 2 caught a P0 GitHub Actions ternary bug (`&& '' ||`); Round 3 confirmed all findings resolved with 3/3 OK verdicts and zero open issues."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds (manylinux_riscv64, Python 3.11-3.14) to .github/workflows/wheels.yml in two commits: upgrading astral-sh/setup-uv from v5 to v7 for riscv64 platform support, and adding the ubuntu-24.04-riscv matrix row with Python 3.10 excluded and CPython provisioned via actions/setup-python@v7.1.0 from the RISE python-versions mirror. Verified full C++/pybind11 build, CTest (3/3), and module imports on linux/riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 CMake build of all external deps, libraries, tests, and 4 pybind11 .so modules",
+          "evidence": "exit 0 in ubuntu-24.04-riscv container (log sha256 989bb1dcf0669235b88603ca51a636175b6c003aa6892438a1724239e0bca4e2)",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 CTest unit tests (3/3)",
+          "evidence": "test_unit_dclg_document, test_unit_doclang_reader, test_unit_doclang_boundaries all passed in 0.19s",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Python 3.12 import of andromeda_structs, andromeda_nlp, andromeda_doclang, andromeda_glm",
+          "evidence": "All 4 .cpython-312-riscv64-linux-gnu.so modules imported cleanly (exit 0)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/wheels.yml in linux/riscv64 container",
+          "evidence": "exit 0, 6 OS matrix entries parsed (log sha256 e2214e56eaa713fc234625b6c61b43f7ea04e46f1394e6126b565a6e3cb5cf84)",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions cibuildwheel run on ubuntu-24.04-riscv",
+          "evidence": "Requires fork CI push (Docker-in-Docker not supported in sandbox)",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "docling-project--docling-nlp/156@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916710584"
+    }
+  },
+  "digests": {
+    "report": "9076a851fa924896f0e988a7181d9f7ca9383ac1772193d3e0f9adebb9ad7c77"
+  },
+  "evidence_id": "report-docling-project--docling-nlp--156-r1-50916710584",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds (manylinux_riscv64, Python 3.11-3.14) to .github/workflows/wheels.yml in two commits: upgrading astral-sh/setup-uv from v5 to v7 for riscv64 platform support, and adding the ubuntu-24.04-riscv matrix row with Python 3.10 excluded and CPython provisioned via actions/setup-python@v7.1.0 from the RISE python-versions mirror. Verified full C++/pybind11 build, CTest (3/3), and module imports on linux/riscv64."
+}

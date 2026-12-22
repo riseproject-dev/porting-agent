@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-22T01:41:26.179794+00:00",
+  "cause": {
+    "id": "ci-silent-286522d58809-r2",
+    "type": "observation"
+  },
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "details": {
+    "base_ref": "main",
+    "from_state": "development.waiting_ci",
+    "head": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "problems": [
+      "no workflow run for this head"
+    ],
+    "silent_hours": 2,
+    "to_state": "development.waiting_human",
+    "verb": "require_head_ci",
+    "workflows": [
+      {
+        "disabled_because": "job check-release writes actions and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/check-llvm-release.yml",
+        "state": "disabled_fork",
+        "trigger": "no pull_request trigger"
+      },
+      {
+        "disabled_because": "job upload_pypi writes contents and is not gated to tags, a release or a manual dispatch",
+        "path": ".github/workflows/release.yml",
+        "state": "disabled_manually"
+      }
+    ]
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "require_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50946610515
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
