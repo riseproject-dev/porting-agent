@@ -136,56 +136,93 @@ def diagram_markdown(d: lc.Diagram) -> str:
 
 
 def render_index() -> str:
-    """Render the concise operational entry point for the lifecycle table."""
     lines = front_matter("State Machine", 7, "/state-machine/", children=True)
     lines += [
         "# Contribution state machine", "{: .no_toc }", "",
-        "`pipeline/lifecycle.py` is the source of truth for contribution states, transitions, "
-        "guards, effects, budgets, and commands. This page is the operational map; use the "
-        + TABLE_LINK + " for every row and " + DECISIONS_LINK + " for the decisions behind it.", "",
-        "Run `uv run --locked python scripts/check-lifecycle.py` after lifecycle changes. It "
-        "checks reachability, state and command structure, invariants, budget exhaustion and "
-        "resumes, reminders, stops, task allocation, and generated references.", "",
-        "## Operating path", "",
-        "A contribution starts in `queued.idle`, is provisioned, planned, developed and tested "
-        "on its fork, then waits for an authorized `submit-upstream` command. The controller "
-        "prepares the upstream branch and package; a human opens the upstream PR. Observation "
-        "then follows review, merge, and release verification. `parked.idle`, `released.idle`, "
-        "and `closed.idle` end or pause that path as the table defines.", "",
-        "## Operator rules", "",
-        "- A state is `phase.activity`; only a table row may change it.",
-        "- Use `/upstreaming` commands only where the table admits them. Commands that "
-        "authorize new work require the current revision; stop commands may use a stale one.",
-        "- Human waits name their pending action and counter. Correct the cause, then resume; "
-        "the resume restarts only its named counter.",
-        "- `pause` clears requested work without changing phase; `park` ends the generation; "
-        "`refresh` returns eligible work to complete planning (and starts a new generation when parked); "
-        "`abandon` closes an eligible contribution.",
-        "- Results and remote effects fold only when their identity and read-back match the "
-        "current record. Everything else is late or retried by its row.", "",
-        "## References", "",
-        "| Need | Reference |",
-        "|:-----|:----------|",
-        "| Exact states, rows, guards, effects, and budgets | " + TABLE_LINK + " |",
-        "| Transition application, effects, and recovery | [Transition Engine]({{ '/state-machine/engine/' | relative_url }}) |",
-        "| Open implementation divergences and accepted risks | [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) |",
-        "| Why the table has its current shape | " + DECISIONS_LINK + " |", "",
-        "## Command impact summary", "",
-        "The generated table is authoritative. This summary groups the commands operators use:", "",
-        "| Command | Operational effect |",
-        "|:--------|:-------------------|",
-        "| `/upstreaming pause` | Stop new work in the current state. |",
-        "| `/upstreaming resume` | Clear a pause or leave the matching human wait. |",
-        "| `/upstreaming park` | End the current generation without deleting fork resources. |",
-        "| `/upstreaming refresh` | Return eligible work to complete planning; parked work starts a new generation. |",
-        "| `/upstreaming abandon` | Close an eligible contribution. |",
-        "| `/upstreaming submit-upstream` | Start handoff for the specified reviewed head. |",
-        "| `/upstreaming retract-pr` | Return a locked submission to development. |", "",
+        "The contribution lifecycle is defined by one table in `lifecycle.py`. That table is the "
+        "source of truth: every diagram on this page, the " + TABLE_LINK + " reference, and the "
+        + DECISIONS_LINK + " page are generated from it by `scripts/generate_state_machine_doc.py`, "
+        "and a test fails when a page no longer matches the table.", "",
+        "`uv run --locked python scripts/check-lifecycle.py` verifies that the table is consistent, and "
+        "the Agent Validation workflow runs it on every pull request and every push to `main`. "
+        "It checks the structure: every target exists, every state is reachable from "
+        f"`{lc.INITIAL_STATE}`, an end state (kind `terminal`) is reachable from every state, end "
+        "states have no exits and every other state has one that leaves it, a verb leads from a "
+        "state to one target only, and every transition names its trigger and its guard "
+        "(`always` when unconditional), every command transition its command and the revision "
+        "it accepts. It also checks the rules of the lifecycle:", "",
+        "- every transition that allocates a task charges `task_total`, and every charged budget "
+        "has a `policy.yaml` key and an exhaustion transition;",
+        "- every transition that allocates a task, or a fresh graph for it, is guarded by "
+        f"`{lc.UPSTREAM_BOUND}`: the task names the verified upstream repository and base;",
+        "- exhaustion of an infrastructure budget leads to a human wait of the same phase, and "
+        "nothing ends the generation from `upstream_review` without a command;",
+        "- the revision is bumped by every resume and by every transition that invalidates "
+        "requested or approved work, and by no other transition;",
+        "- planning runs again only by `/upstreaming refresh`: no other row records a refresh "
+        "or leads to `queued.idle`;",
+        "- the resumes of one human wait are guarded by `pending_human_action` so that exactly "
+        "one applies for every pending action with which the wait is entered;",
+        "- every budget exhaustion that leads to a human wait names its counter in "
+        f"`{lc.PENDING_COUNTER}`, every resume from that wait starts exactly that counter "
+        "again, and no other transition starts a counter again;",
+        "- every state of kind `gate`, `human_wait`, or `locked` has a reminder from the rule, "
+        "and a late Result is recorded in every state without changing it;",
+        "- `handoff.waiting_upstream_pr` has exactly its three exits, besides the rule `withdraw_deleted_issue`;",
+        "- a stop set by the controller records its reason, and every stop clears the pending "
+        "publication;",
+        "- every row that allocates patch or revision task carries the pending feedback, only a "
+        "published Result clears the feedback its task carried, a task that carries feedback "
+        "takes no CI rerun, and passing CI with pending feedback always makes a task due;",
+        "- A patch task is requested only from a `fix_needed` state under write admission, "
+        "`failed_tasks` is started again exactly when tests pass on a head or a plan or a "
+        "rewrite is accepted, "
+        "and the rows that apply when a task is due exclude each other;",
+        "- exactly the rows that record a new head start the rerun count of `budget.reruns` "
+        "again, and a CI failure and a review at the submission gate exclude each other;",
+        "- review feedback is recorded as pending feedback and never as CI evidence, a CI "
+        "failure at the submission gate records its evidence and no feedback, an explanation "
+        "keeps the CI evidence, a revision driven only by review feedback "
+        "requires the controlled fork ref, the first patch is admitted by "
+        "write admission only, and the resume of development does not reuse a held "
+        "publication;",
+        "- every state, transition, rule, and "
+        "flag is drawn below and every decision slice uses table entries.", "",
+        "A state is `phase.activity`. Each arrow is a transition verb of the table, labelled with "
+        "its `/upstreaming` command when a command triggers it; the other transitions are taken "
+        "on a Result, an observation, or a controller tick, as the table "
+        "records.", "",
     ]
+    lines += toc()
+    for section in lc.DIAGRAM_SECTIONS:
+        lines += [f"## {section.title}", "", section.text, ""]
+        for d in section.diagrams:
+            if d.title:
+                lines += [f"### {d.title}", ""]
+            lines += [diagram_markdown(d), ""]
+            if d.text:
+                lines += [d.text, ""]
+    lines += ["## Command impact summary", "",
+              "Every `/upstreaming` command that the tables accept, with the transitions it "
+              "triggers.", "",
+              "| Command | Verb | From | To |", "|:--------|:-----|:-----|:---|"]
+    rows: dict[tuple[str, str, str], list[str]] = {}
+    for e in lc.table_edges():
+        if e.transition.command and not lc.is_rule_row(e):
+            rows.setdefault((e.transition.command, e.verb, f"`{e.target}`"), []).append(f"`{e.source}`")
+    for verb, rule in lc.RULES.items():
+        if rule.transition.command:
+            to = "same state" if rule.target == lc.SELF else f"`{rule.target}`"
+            rows[(rule.transition.command, verb, to)] = [rule.applies]
+    for flag in lc.FLAGS.values():
+        for verb, t in (*flag.set_by.items(), *flag.cleared_by.items()):
+            if t.command:
+                rows[(t.command, verb, "same state")] = ["every non-terminal state"]
+    for (command, verb, target), sources in sorted(rows.items()):
+        lines.append(f"| `{command}` | `{verb}` | {', '.join(sources)} | {target} |")
+    lines.append("")
     return "\n".join(lines)
 
-# --------------------------------------------------------------------------
-# Compact reference pages
 
 def render_table(policy: dict) -> str:
     """Render a navigable state index; lifecycle.py remains the full reference."""

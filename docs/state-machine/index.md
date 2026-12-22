@@ -10,41 +10,1000 @@ permalink: /state-machine/
 # Contribution state machine
 {: .no_toc }
 
-`pipeline/lifecycle.py` is the source of truth for contribution states, transitions, guards, effects, budgets, and commands. This page is the operational map; use the [lifecycle table]({{ '/state-machine/table/' | relative_url }}) for every row and [decisions]({{ '/state-machine/decisions/' | relative_url }}) for the decisions behind it.
+The contribution lifecycle is defined by one table in `lifecycle.py`. That table is the source of truth: every diagram on this page, the [lifecycle table]({{ '/state-machine/table/' | relative_url }}) reference, and the [decisions]({{ '/state-machine/decisions/' | relative_url }}) page are generated from it by `scripts/generate_state_machine_doc.py`, and a test fails when a page no longer matches the table.
 
-Run `uv run --locked python scripts/check-lifecycle.py` after lifecycle changes. It checks reachability, state and command structure, invariants, budget exhaustion and resumes, reminders, stops, task allocation, and generated references.
+`uv run --locked python scripts/check-lifecycle.py` verifies that the table is consistent, and the Agent Validation workflow runs it on every pull request and every push to `main`. It checks the structure: every target exists, every state is reachable from `queued.idle`, an end state (kind `terminal`) is reachable from every state, end states have no exits and every other state has one that leaves it, a verb leads from a state to one target only, and every transition names its trigger and its guard (`always` when unconditional), every command transition its command and the revision it accepts. It also checks the rules of the lifecycle:
 
-## Operating path
+- every transition that allocates a task charges `task_total`, and every charged budget has a `policy.yaml` key and an exhaustion transition;
+- every transition that allocates a task, or a fresh graph for it, is guarded by `upstream identity and base bound`: the task names the verified upstream repository and base;
+- exhaustion of an infrastructure budget leads to a human wait of the same phase, and nothing ends the generation from `upstream_review` without a command;
+- the revision is bumped by every resume and by every transition that invalidates requested or approved work, and by no other transition;
+- planning runs again only by `/upstreaming refresh`: no other row records a refresh or leads to `queued.idle`;
+- the resumes of one human wait are guarded by `pending_human_action` so that exactly one applies for every pending action with which the wait is entered;
+- every budget exhaustion that leads to a human wait names its counter in `pending_human_action.counter`, every resume from that wait starts exactly that counter again, and no other transition starts a counter again;
+- every state of kind `gate`, `human_wait`, or `locked` has a reminder from the rule, and a late Result is recorded in every state without changing it;
+- `handoff.waiting_upstream_pr` has exactly its three exits, besides the rule `withdraw_deleted_issue`;
+- a stop set by the controller records its reason, and every stop clears the pending publication;
+- every row that allocates patch or revision task carries the pending feedback, only a published Result clears the feedback its task carried, a task that carries feedback takes no CI rerun, and passing CI with pending feedback always makes a task due;
+- A patch task is requested only from a `fix_needed` state under write admission, `failed_tasks` is started again exactly when tests pass on a head or a plan or a rewrite is accepted, and the rows that apply when a task is due exclude each other;
+- exactly the rows that record a new head start the rerun count of `budget.reruns` again, and a CI failure and a review at the submission gate exclude each other;
+- review feedback is recorded as pending feedback and never as CI evidence, a CI failure at the submission gate records its evidence and no feedback, an explanation keeps the CI evidence, a revision driven only by review feedback requires the controlled fork ref, the first patch is admitted by write admission only, and the resume of development does not reuse a held publication;
+- every state, transition, rule, and flag is drawn below and every decision slice uses table entries.
 
-A contribution starts in `queued.idle`, is provisioned, planned, developed and tested on its fork, then waits for an authorized `submit-upstream` command. The controller prepares the upstream branch and package; a human opens the upstream PR. Observation then follows review, merge, and release verification. `parked.idle`, `released.idle`, and `closed.idle` end or pause that path as the table defines.
+A state is `phase.activity`. Each arrow is a transition verb of the table, labelled with its `/upstreaming` command when a command triggers it; the other transitions are taken on a Result, an observation, or a controller tick, as the table records.
 
-## Operator rules
+<details open markdown="block">
+  <summary>Contents</summary>
+  {: .text-delta }
+1. TOC
+{:toc}
+</details>
 
-- A state is `phase.activity`; only a table row may change it.
-- Use `/upstreaming` commands only where the table admits them. Commands that authorize new work require the current revision; stop commands may use a stale one.
-- Human waits name their pending action and counter. Correct the cause, then resume; the resume restarts only its named counter.
-- `pause` clears requested work without changing phase; `park` ends the generation; `refresh` returns eligible work to complete planning (and starts a new generation when parked); `abandon` closes an eligible contribution.
-- Results and remote effects fold only when their identity and read-back match the current record. Everything else is late or retried by its row.
+## Simplified state diagram
 
-## References
+This is the expected path when the fork is created, planning finds useful work, development CI becomes green, upstream accepts the contribution, and an official release publishes the required artifacts.
 
-| Need | Reference |
-|:-----|:----------|
-| Exact states, rows, guards, effects, and budgets | [lifecycle table]({{ '/state-machine/table/' | relative_url }}) |
-| Transition application, effects, and recovery | [Transition Engine]({{ '/state-machine/engine/' | relative_url }}) |
-| Open implementation divergences and accepted risks | [Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }}) |
-| Why the table has its current shape | [decisions]({{ '/state-machine/decisions/' | relative_url }}) |
+```mermaid
+flowchart TB
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
+    end
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
+        planning_waiting_human["planning.waiting_human"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
+    end
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+        upstream_fix_needed["upstream_review.fix_needed"]
+        upstream_agent_running["upstream_review.agent_running"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+    end
+    subgraph release_wait["release_wait"]
+        release_wait_idle["release_wait.idle"]
+        release_wait_waiting_human["release_wait.waiting_human"]
+    end
+    subgraph released["released"]
+        released_idle["released.idle"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    start_1(( )) -->|accept_request| queued_idle
+    queued_idle -->|begin_provisioning| queued_provisioning
+    queued_provisioning -->|provision_fork| planning_idle
+    queued_provisioning -->|require_provisioning_intervention| queued_waiting_human
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_idle -->|withdraw_request| closed_idle
+    queued_provisioning -->|withdraw_request| closed_idle
+    planning_idle -->|withdraw_request| closed_idle
+    planning_idle -->|dispatch_planning| planning_agent_running
+    planning_agent_running -->|reject_plan| planning_idle
+    planning_agent_running -->|exhaust_failed_tasks| planning_waiting_human
+    planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
+    planning_agent_running -->|park_planning| parked_idle
+    planning_agent_running -->|close_planning| closed_idle
+    development_fix_needed -->|request_patch| development_agent_running
+    development_fix_needed -->|request_repair| development_agent_running
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_agent_running -->|reject_patch_proposal| development_fix_needed
+    development_agent_running -->|request_ci_rerun| development_waiting_ci
+    development_waiting_ci -->|record_ci_failure| development_fix_needed
+    development_waiting_ci -->|record_actionable_review| development_fix_needed
+    development_fix_needed -->|record_actionable_review| development_fix_needed
+    development_agent_running -->|answer_feedback| development_waiting_ci
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
+    development_waiting_ci -->|return_for_feedback| development_fix_needed
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci_or_review
+    handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
+    handoff_preparing -->|reject_submission_rewrite| development_fix_needed
+    handoff_preparing -->|return_for_repair| development_fix_needed
+    handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
+    upstream_waiting_ci_or_review -->|record_upstream_ci_failure| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_actionable_review| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_explanation| upstream_waiting_ci_or_review
+    upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
+    upstream_fix_needed -->|request_review_revision| upstream_agent_running
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_pr_closed_unmerged| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
+    upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_merge| release_wait_idle
+    upstream_waiting_human -->|record_merge| release_wait_idle
+    release_wait_idle -->|require_release_intervention| release_wait_waiting_human
+    release_wait_waiting_human -->|resume_release_observation<br/>/upstreaming resume| release_wait_idle
+    release_wait_idle -->|verify_release| released_idle
+    parked_idle -->|restart_generation<br/>/upstreaming refresh| queued_idle
+    parked_idle -->|abandon<br/>/upstreaming abandon| closed_idle
+    released_idle --> end_2(( ))
+    closed_idle --> end_3(( ))
+```
+
+On both the development PR and the upstream PR, a CI failure keeps the contribution in its phase while a bounded repair is prepared and tested, and an actionable review comment is included in the next repair. The worker reviews every development patch in its own run before its run pushes it. Every comment on the development PR, at the submission gate too, is carried by the next task, whose worker answers a question under the comment (`answer_feedback`) and makes a change in a patch; an explanation-only comment on the upstream PR is recorded and linked from the event log of the website, and nothing is answered there automatically. Transitions that apply in many states (`park_contribution`, `abandon`, `record_reminder`, `record_late_effect`) are drawn once, under the rules below.
+
+## Provisioning and planning failure cases
+
+Provisioning and planning fail in different ways, and each case has its own recovery path. An infrastructure failure that exhausts its retries waits for a human; it never ends the generation.
+
+### Failure case 1: planning finds no development path
+
+```mermaid
+flowchart TB
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    start_1(( )) --> planning_idle
+    planning_idle -->|dispatch_planning| planning_agent_running
+    planning_agent_running -->|admit_development| development_fix_needed
+    planning_agent_running -->|park_planning| parked_idle
+    planning_agent_running -->|close_planning| closed_idle
+    parked_idle -->|restart_generation<br/>/upstreaming refresh| queued_idle
+    parked_idle -->|abandon<br/>/upstreaming abandon| closed_idle
+    closed_idle --> end_2(( ))
+```
+
+The verified plan decides between development, park, and close; a close is confirmed from PyPI by the reconciler, so a project that is not released on PyPI is parked instead. `closed` is the single terminal phase for work that is not needed; the reason is `terminal_reason`. A restart may record an `admission_override`; the new generation still runs complete planning.
+
+### Failure case 2: the Result has no usable plan
+
+```mermaid
+flowchart TB
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
+        planning_waiting_human["planning.waiting_human"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+    end
+
+    start_1(( )) --> planning_idle
+    planning_idle -->|dispatch_planning| planning_agent_running
+    planning_agent_running -->|reject_plan| planning_idle
+    planning_idle -->|exhaust_failed_tasks| planning_waiting_human
+    planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
+    planning_agent_running -->|admit_development| development_fix_needed
+```
+
+`reject_plan` counts the run in `failed_tasks` and returns to `planning.idle`, where planning runs again while the counter remains and `exhaust_failed_tasks` waits for a human once it is spent; a Result without a plan counts like an invalid one. An incomplete artifact is never adopted by hand.
+
+### Failure case 3: the planner run has an infrastructure failure
+
+```mermaid
+flowchart TB
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_agent_running["planning.agent_running"]
+        planning_waiting_human["planning.waiting_human"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+
+    start_1(( )) --> planning_idle
+    planning_idle -->|dispatch_planning| planning_agent_running
+    planning_agent_running -->|allocate_task_retry| planning_agent_running
+    planning_agent_running -->|reallocate_after_pipeline_failure| planning_agent_running
+    planning_agent_running -->|exhaust_failed_tasks| planning_waiting_human
+    planning_idle -->|exhaust_task_total| planning_waiting_human
+    planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
+    planning_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
+```
+
+The recovery of a run that ended, or never started, without a usable Result is automatic within `failed_tasks`. A task whose run ended is never launched again under the same identity. Every task allocation also charges `task_total`. A run that failed before its agent for the pipeline, or that no runner picked up, charges nothing (`reallocate_after_pipeline_failure`).
+
+### Failure case 4: the fork or its development branch cannot be created
+
+```mermaid
+flowchart TB
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
+    end
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+
+    start_1(( )) --> queued_idle
+    queued_idle -->|begin_provisioning| queued_provisioning
+    queued_provisioning -->|provision_fork| planning_idle
+    queued_provisioning -->|record_provisioning_failure| queued_provisioning
+    queued_provisioning -->|require_provisioning_intervention| queued_waiting_human
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
+```
+
+The controller creates the fork and the development branch itself, in the pass that takes `provision_fork`, and reads both back: planning does not start without them. A temporary failure (a failed read, a write whose answer is not a definite refusal, a fork GitHub has not finished creating) keeps the request in `queued.provisioning` and is charged to `github_failures`; the next pass tries again and reuses what an earlier pass created. A definite failure, or the exhaustion of `github_failures`, waits for a human, whose resume returns to `queued.idle`. A branch an earlier generation left is moved to the bound base commit; the branch of a record that names its fork is kept.
+
+## Development and repair cases
+
+Development is one bounded loop around the same development PR. A worker implements a patch and reviews it with fresh reviewers in the same run (the review loop, at most 3 rounds), its run pushes it to the fork, the controller accepts it once it reads the head on the branch and the checks made after the push pass, and CI plus authorized review evaluate the exact head. Only `nominate_for_handoff` leaves development forward.
+
+### Success case: patch, review loop, push, CI, and handoff
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_ci["development.waiting_ci"]
+    end
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+    end
+
+    start_1(( )) --> development_fix_needed
+    development_fix_needed -->|request_patch| development_agent_running
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
+```
+
+Every task carries its history: every plan, the report and the patch of every earlier attempt, the CI runs that followed them with the output of their failing jobs, and the owner's steering from the tracking issue and the pull requests. A repair after failing CI reads the report of the worker whose head failed.
+
+The worker commits the patch and runs a review loop on it with the `subagent` tool of `pi-subagents` (at most 3 rounds: fresh reviewers (read only), then a fix pass while a P0 or a P1 fix worth doing is found); its report records the loop. The worker run pushes the commits to `riscv64-dev` with a token for that one fork, and `record_pushed_patch` folds its Result once the controller reads the head on the branch and the checks made after the push pass.
+
+`development.fix_needed` is the one state in which a development task is due, and it is entered only after `provision_fork` and `admit_development`: no patch is proposed before the fork exists. `request_repair` applies while a failing CI job is recorded for the head; `request_patch` applies otherwise (the first patch, a rejected proposal, a repair driven only by review feedback). Both charge `task_total` and need write admission. Every applicable build and test job must execute and pass on the exact head.
+
+### Failure case 1: patch proposal or task failure
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_human["development.waiting_human"]
+    end
+
+    start_1(( )) --> development_fix_needed
+    development_fix_needed -->|request_patch| development_agent_running
+    development_agent_running -->|reject_patch_proposal| development_fix_needed
+    development_agent_running -->|discard_stale_patch| development_fix_needed
+    development_agent_running -->|require_clarification| development_waiting_human
+    development_fix_needed -->|request_repair| development_agent_running
+    development_agent_running -->|allocate_task_retry| development_agent_running
+    development_agent_running -->|reallocate_after_pipeline_failure| development_agent_running
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+```
+
+Task recovery and bounded repair are automatic. A task exhaustion waits for a human in development, and so does a question of the worker (`require_clarification`, charging nothing). A rejected proposal, a replan, and a resume keep the pending feedback.
+
+### Failure case 2: a pushed patch fails a check, or the push does not land
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_agent_running["development.agent_running"]
+        development_fix_needed["development.fix_needed"]
+        development_waiting_human["development.waiting_human"]
+        development_waiting_ci["development.waiting_ci"]
+    end
+
+    start_1(( )) --> development_agent_running
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_agent_running -->|reject_pushed_patch| development_fix_needed
+    development_agent_running -->|allocate_task_retry| development_agent_running
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
+    development_agent_running -->|discard_stale_patch| development_fix_needed
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_fix_needed -->|request_repair| development_agent_running
+```
+
+The checks that remain after the push (the review loop, the riscv64 reproduction, the commit rules and the admitted scope) run on the pushed head; a failure records that head and returns to `development.fix_needed` (`reject_pushed_patch`), where the next repair starts from it. A push that did not land leaves the task without a usable Result, and a fresh task is allocated within `failed_tasks`. A branch that moved away replans.
+
+### The development PR
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_agent_running["development.agent_running"]
+        development_fix_needed["development.fix_needed"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_human["development.waiting_human"]
+    end
+
+    start_1(( )) --> development_agent_running
+    development_agent_running -->|open_development_pr| development_agent_running
+    development_agent_running -->|exhaust_github_failures| development_waiting_human
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_fix_needed -->|open_development_pr| development_waiting_ci
+    development_fix_needed -->|exhaust_github_failures| development_waiting_human
+    development_waiting_ci -->|open_development_pr| development_waiting_ci
+    development_waiting_ci -->|exhaust_github_failures| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+```
+
+CI is awaited only on a development PR: `development.waiting_ci` requires it. The controller opens the PR of a pushed head without one itself, in its own pass and with a token minted for the one fork, in the state the head is in: in `development.agent_running` once it reads the pushed head on the branch, where the Result is folded (`record_pushed_patch`) only once the PR is recorded, and in `development.fix_needed` for a head on the branch that no PR shows, where the row enters the CI wait. The controller reads first and adopts a PR that carries the marker of the contribution; otherwise it creates the PR, and reads it back. `open_development_pr` is taken only on that read-back. A failed call takes no row and is counted in `github_failures`; when the count is spent the contribution waits for a human (`development_pr_not_opened`), and `resume_development` returns to `development.fix_needed`, where the PR is opened again. A loaded record that waits for CI on a head without a PR gets it in `development.waiting_ci` too (its invariant is healed by this row, and the same wait is taken there once the calls are spent). The controller also starts CI on a recorded PR whose head got no workflow run, by closing and reopening the PR once per head, beside the table.
+
+### Failure case 3: the review loop leaves a P0 finding open
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_ci["development.waiting_ci"]
+    end
+
+    start_1(( )) --> development_fix_needed
+    development_fix_needed -->|request_patch| development_agent_running
+    development_agent_running -->|reject_pushed_patch| development_fix_needed
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_fix_needed -->|request_repair| development_agent_running
+```
+
+The worker reviews its patch with fresh reviewers in at most 3 rounds and records every finding in its report. A P0 finding still open when the loop ends (the third round, or the deadline of the run) is a rejected patch: its head is recorded and `reject_pushed_patch` returns to `development.fix_needed`, charging `failed_tasks`. Only a later round of fresh reviewers can close a P0 finding; the worker never closes one itself. An accepted pushed patch is counted too: only tests that pass on a head start `failed_tasks` again.
+
+### Failure case 4: internal PR CI or review failure
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+    end
+
+    start_1(( )) --> development_waiting_ci
+    development_waiting_ci -->|record_ci_failure| development_fix_needed
+    development_waiting_ci -->|record_ci_cancelled| development_fix_needed
+    development_waiting_ci -->|record_actionable_review| development_fix_needed
+    development_fix_needed -->|record_actionable_review| development_fix_needed
+    development_fix_needed -->|request_repair| development_agent_running
+    development_agent_running -->|answer_feedback| development_waiting_ci
+    development_agent_running -->|record_pushed_patch| development_waiting_ci
+    development_agent_running -->|request_ci_rerun| development_waiting_ci
+    development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
+    development_waiting_ci -->|rerun_interrupted_ci| development_waiting_ci
+    development_waiting_ci -->|exhaust_test_reruns| development_waiting_human
+    development_waiting_ci -->|require_head_ci| development_waiting_human
+    development_waiting_human -->|resume_ci<br/>/upstreaming resume| development_waiting_ci
+    development_waiting_human -->|record_actionable_review| development_fix_needed
+    development_waiting_ci -->|record_head_change| development_waiting_ci
+    development_fix_needed -->|record_head_change| development_waiting_ci
+    development_waiting_ci -->|return_for_feedback| development_fix_needed
+    development_waiting_ci -->|record_pr_mismatch| development_waiting_human
+```
+
+Build and test failures, cancelled jobs and actionable comments request repair automatically. A job cancelled because no runner took it, because GitHub does not offer its runner, or for a cause not known is a failure for the repair worker (`record_ci_cancelled`): it disables the jobs that got no runner on the fork in a `{debug}` commit, fixes a cancel the series causes, or reports a failure not caused by the patch. A job the fail-fast strategy of its matrix or a concurrency group cancelled is no outcome. The repair worker classifies a failure: one not caused by the patch takes `request_ci_rerun` within `test_reruns`. The collector reruns on its own only jobs that lost their runner, within the same `test_reruns` per head; after that a human resumes with `resume_ci`, after which the collector reruns the jobs again, or reviews the development PR, which ends the wait by itself (`record_actionable_review`) and requests a task that answers the review. The one rerun count is kept for the current head in `budget.reruns` and starts again whenever the recorded head changes. The task request carries the pending feedback present at allocation, and `record_pushed_patch` clears exactly that feedback. A task that carries feedback never takes `request_ci_rerun`. A comment that only asks a question is feedback too: the task that carries it answers it under the comment, and `answer_feedback` keeps the head, the revision and the CI evidence and charges nothing. A push to the development branch while CI is awaited or a task is due records the new head and waits for its CI. Passing CI while feedback is pending returns to `development.fix_needed` (`return_for_feedback`), so a push while a task is due for a review never strands the review. Passing CI on a series that does not meet a series requirement of the plan (a path it must change, such as a changelog entry) returns there too (`return_for_feedback`), with the unmet requirements as the feedback of the next task.
+
+### Failure case 5: tasks keep failing
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+
+    start_1(( )) --> development_fix_needed
+    development_fix_needed -->|request_repair| development_agent_running
+    development_fix_needed -->|exhaust_failed_tasks| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+```
+
+Exhaustion is decided at `development.fix_needed`. When `failed_tasks` is exhausted while `task_total` remains, `exhaust_failed_tasks` waits for a human; no planning runs again on its own. The human comments on the tracking issue and resumes, which starts the counter again and requests a task that carries the comment, or posts `/upstreaming refresh`, the only way a plan is made again. `failed_tasks` counts every task since tests last passed on a head, whatever job failed.
+
+### Failure case 6: the task budget is exhausted
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_agent_running["development.agent_running"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+
+    start_1(( )) --> development_fix_needed
+    development_fix_needed -->|request_repair| development_agent_running
+    development_fix_needed -->|exhaust_task_total| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
+```
+
+When `task_total` is exhausted at `development.fix_needed`, `exhaust_task_total` waits for a human and names `task_total` in `pending_human_action.counter`, whatever `failed_tasks` holds. The reply states the number of task allocations spent in this generation and names both `/upstreaming resume` and `/upstreaming park`. One resume starts `task_total` again and returns to `development.fix_needed`; `failed_tasks` is not started again.
+
+### Failure case 7: development must be re-planned
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_fix_needed["development.fix_needed"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+    subgraph planning["planning"]
+        planning_agent_running["planning.agent_running"]
+    end
+
+    development_waiting_ci -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+    development_fix_needed -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+    development_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+    planning_agent_running -->|admit_development| development_fix_needed
+```
+
+`refresh` runs complete planning without deleting the fork or development PR: `provision_fork` reuses them from `queued.provisioning`. A refreshed plan that decides to develop returns to `development.fix_needed` on the existing fork.
+
+## Pause, waiting-human, and park cases
+
+Pause keeps the lifecycle phase and activity. `waiting_human` is entered automatically when a specific failure or external prerequisite needs operator action. Park means the approach is not working or a human said stop; it ends the current generation, and refresh from parked performs a clean reset. A Result is reused only while the pipeline ran continuously: after a pause, a human wait, or a park, the next step is a fresh task. A stop therefore clears the requested task, so no Result is folded after it.
+
+### Success case 1: temporary pause and resume
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+        development_waiting_ci_paused["development.waiting_ci, paused=true"]
+    end
+
+    start_1(( )) --> development_waiting_ci
+    development_waiting_ci -->|pause<br/>/upstreaming pause| development_waiting_ci_paused
+    development_waiting_ci -->|pause_on_identity_change| development_waiting_ci_paused
+    development_waiting_ci -->|pause_on_processing_error| development_waiting_ci_paused
+    development_waiting_ci_paused -->|resume_pause<br/>/upstreaming resume| development_waiting_ci
+```
+
+There is one flag, `paused`, with its reason and who set it. A human sets it with `pause`, with an optional reason; the controller sets it when the upstream identity changes, and after an unexpected error while it processed the contribution, and always records the reason. `resume_pause` bumps the revision. An effect that passed its final publication check before the pause may finish and is reconciled normally.
+
+### Success case 2: pause while a task is requested
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_agent_running["development.agent_running"]
+        development_fix_needed_paused["development.fix_needed, paused=true"]
+        development_fix_needed["development.fix_needed"]
+    end
+
+    start_1(( )) --> development_agent_running
+    development_agent_running -->|pause<br/>/upstreaming pause| development_fix_needed_paused
+    development_fix_needed_paused -->|resume_pause<br/>/upstreaming resume| development_fix_needed
+```
+
+Pause clears the requested task, so the state in which that task is due again is entered. A Result that lands during the pause takes `record_late_effect`; after the resume, a fresh task is requested.
+
+### Failure case 1: waiting for operator action or an external prerequisite
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_agent_running["development.agent_running"]
+        development_waiting_human["development.waiting_human"]
+        development_fix_needed["development.fix_needed"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+
+    start_1(( )) --> development_agent_running
+    development_agent_running -->|exhaust_failed_tasks| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
+```
+
+The controller records the concrete reason in `pending_human_action`. Correct the stated problem first, then resume with the exact revision. A contribution that is also paused needs two resumes: the first clears the flag and its reply names the pending action, the second leaves the wait. When an exhausted budget caused the wait, the resume starts again the one counter named in `pending_human_action.counter` (both repair counters when it names one of them).
+
+### Failure case 2: the upstream base branch is missing or cannot be read
+
+```mermaid
+flowchart TB
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
+    end
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_waiting_human["planning.waiting_human"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph handoff["handoff"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_human["handoff.waiting_human"]
+    end
+    subgraph upstream_review["upstream_review"]
+        upstream_fix_needed["upstream_review.fix_needed"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+    end
+
+    queued_idle -->|require_base_branch| queued_waiting_human
+    queued_idle -->|exhaust_github_failures| queued_waiting_human
+    queued_provisioning -->|require_base_branch| queued_waiting_human
+    queued_provisioning -->|exhaust_github_failures| queued_waiting_human
+    planning_idle -->|require_base_branch| planning_waiting_human
+    planning_idle -->|exhaust_github_failures| planning_waiting_human
+    planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
+    development_fix_needed -->|require_base_branch| development_waiting_human
+    development_fix_needed -->|exhaust_github_failures| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    handoff_preparing -->|record_source_unavailable| handoff_preparing
+    handoff_preparing -->|require_base_branch| handoff_waiting_human
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    upstream_fix_needed -->|require_base_branch| upstream_waiting_human
+    upstream_fix_needed -->|exhaust_github_failures| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
+    planning_waiting_human -->|resume_upstream_read| planning_idle
+    queued_waiting_human -->|resume_upstream_read| queued_idle
+    development_waiting_human -->|resume_upstream_read| development_fix_needed
+    handoff_waiting_human -->|resume_upstream_read| handoff_preparing
+    upstream_waiting_human -->|resume_upstream_read| upstream_fix_needed
+```
+
+Where a task or the fork provisioning is due, the collector reads the upstream base branch. When GitHub answers that it does not exist, or redirects it to the branch it was renamed to, the contribution waits for a human in its phase at once; a read that fails otherwise (network, server error, rate limit) is retried within `github_failures`, which counts at most one failed read per spacing slot and is exhausted by the first failed read once both its minimum time has passed and its small count is reached, and its exhaustion leads to the same wait. A wait that failed reads caused heals itself: the upstream is still read, and `resume_upstream_read` ends the wait once it can be read again. A wait the upstream's own answer caused is not read again until an authorized resume is posted. A resume once the branch exists again continues; to target another branch, the contribution is parked first and then restarted with `/upstreaming refresh branch=NAME`. In upstream review, a branch renamed while the upstream PR is open is followed without a human (failure case 6 of upstream review).
+
+### Failure case 3: the upstream repository cannot be read
+
+```mermaid
+flowchart TB
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+        queued_provisioning["queued.provisioning"]
+        queued_waiting_human["queued.waiting_human"]
+    end
+    subgraph planning["planning"]
+        planning_idle["planning.idle"]
+        planning_waiting_human["planning.waiting_human"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_waiting_human["development.waiting_human"]
+    end
+    subgraph handoff["handoff"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_human["handoff.waiting_human"]
+    end
+    subgraph upstream_review["upstream_review"]
+        upstream_fix_needed["upstream_review.fix_needed"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+    end
+
+    queued_idle -->|exhaust_github_failures| queued_waiting_human
+    queued_provisioning -->|exhaust_github_failures| queued_waiting_human
+    planning_idle -->|exhaust_github_failures| planning_waiting_human
+    planning_waiting_human -->|resume_planning<br/>/upstreaming resume| planning_idle
+    planning_waiting_human -->|resume_upstream_read| planning_idle
+    queued_waiting_human -->|resume_provisioning<br/>/upstreaming resume| queued_idle
+    queued_waiting_human -->|resume_upstream_read| queued_idle
+    development_fix_needed -->|exhaust_github_failures| development_waiting_human
+    development_waiting_human -->|resume_development<br/>/upstreaming resume| development_fix_needed
+    development_waiting_human -->|resume_upstream_read| development_fix_needed
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_waiting_human -->|resume_upstream_read| handoff_preparing
+    upstream_fix_needed -->|exhaust_github_failures| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
+    upstream_waiting_human -->|resume_upstream_read| upstream_fix_needed
+```
+
+When most failed reads of the retry window could not read the repository itself (deleted, made private, or the token lost access), the exhaustion of `github_failures`, `exhaust_github_failures`, waits with the pending action `upstream_unavailable` and the counter `github_failures`. The wait is still read, and once the repository can be read again, `resume_upstream_read` (drawn in failure case 2) ends it. A repository that GitHub answers for under another name (renamed or transferred) is no failure: it is read under that name, and the record follows it.
+
+### Failure case 4: park, then restart as a clean generation or abandon
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    start_1(( )) --> development_fix_needed
+    development_fix_needed -->|park_contribution<br/>/upstreaming park| parked_idle
+    parked_idle -->|record_late_effect| parked_idle
+    parked_idle -->|restart_generation<br/>/upstreaming refresh| queued_idle
+    parked_idle -->|abandon<br/>/upstreaming abandon| closed_idle
+    closed_idle --> end_2(( ))
+```
+
+`restart_generation` is accepted only when no publication is pending, and no upstream PR is open. It bumps the generation, clears mutable lifecycle state, and starts at `queued.idle`. A requested task carries its generation, so a Result of the ended generation is never folded or published. Nothing here closes PRs, deletes branches, or deletes repositories.
+
+## Handoff, upstream review, and release cases
+
+The submission request is bound to one exact revision and candidate head. Development happens on the development branch, which the handoff never changes, and the development PR stays open. An uncredentialed worker shapes the series and the pull request text after the project's guidelines and reviews them with fresh reviewers; trusted code checks it, builds the upstream branch from it, and prepares the submission package. The Apps do not open the upstream PR.
+
+### Success case 1: one command rewrites and reviews the series, builds the upstream branch, and publishes a prefilled PR package that a human submits
+
+```mermaid
+flowchart TB
+    subgraph development["development"]
+        development_waiting_ci["development.waiting_ci"]
+    end
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
+    end
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+    end
+
+    development_waiting_ci -->|nominate_for_handoff| handoff_awaiting_submission
+    handoff_awaiting_submission -->|record_reminder| handoff_awaiting_submission
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_waiting_upstream_pr -->|record_reminder| handoff_waiting_upstream_pr
+    handoff_waiting_upstream_pr -->|verify_upstream_pr| upstream_waiting_ci_or_review
+```
+
+`submit-upstream` is the only submission command. The rewrite task reads the plan's contribution guidelines and the non-debug commits of the approved development series; the project's contributing instructions take precedence over the pipeline's for content and style. It returns the reshaped series and the upstream PR title and description written after the pull request template. Trusted code checks that every commit of the series is valid upstream, that its tree is the tree of the approved series without its debug commits, the attribution trailers, the plan's measurable commit rules, and the template's required sections. In the same run the worker reviewed that series and text with fresh reviewers (the review loop, at most 3 rounds) against the reviewers' expectations, and its report names no P0 finding left open. Trusted code then creates the upstream branch from the series, or replaces it under a lease, never while an upstream PR is open from it. The human follows the prefilled link and opens the PR under their own identity; observation verifies it before `upstream_review`. Both human steps are reminded.
+
+### Failure case 1: pre-submission changes versus the locked upstream-PR wait
+
+```mermaid
+flowchart TB
+    subgraph handoff["handoff"]
+        handoff_awaiting_submission["handoff.awaiting_submission"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
+    end
+    subgraph development["development"]
+        development_fix_needed["development.fix_needed"]
+        development_waiting_ci["development.waiting_ci"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+
+    start_1(( )) --> handoff_awaiting_submission
+    handoff_awaiting_submission -->|submit_upstream<br/>/upstreaming submit-upstream| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|rerun_interrupted_ci| handoff_preparing
+    handoff_awaiting_submission -->|return_for_repair| development_fix_needed
+    handoff_awaiting_submission -->|record_ci_cancelled| development_fix_needed
+    handoff_awaiting_submission -->|record_actionable_review| development_fix_needed
+    development_fix_needed -->|record_actionable_review| development_fix_needed
+    handoff_awaiting_submission -->|record_head_change| development_waiting_ci
+    handoff_preparing -->|reject_submission_rewrite| development_fix_needed
+    handoff_preparing -->|return_for_repair| development_fix_needed
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_awaiting_submission -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+    handoff_waiting_upstream_pr -->|record_audit_observation| handoff_waiting_upstream_pr
+    handoff_waiting_upstream_pr -->|retract_submission<br/>/upstreaming retract-pr| development_fix_needed
+    handoff_waiting_upstream_pr -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+```
+
+Before the package is posted, a changed candidate head, a rewrite that fails the trusted check or leaves a P0 finding of its review open, a rewritten series that does not rebuild, a lease conflict on the upstream branch, blocking CI on the clean head, or an upstream branch that no longer resolves to the clean head when the package is about to be posted returns to development; blocking CI on the clean head records its failing evidence, which names the candidate head it was built from, so the repair names the failing job; a failed rewrite records its reasons as the pending feedback of the next development task, and nothing is posted. At the gate, a CI failure on the candidate head takes `return_for_repair` and records the failing evidence; a job cancelled there takes `record_ci_cancelled`, as in development; an actionable review takes `record_actionable_review` and records the feedback; the guards are exclusive, and the failure applies first; a review observed with the failure is then recorded in `development.fix_needed`. A comment that asks a question is review feedback too: the worker answers it, and `answer_feedback` returns to the gate once CI on the unchanged head is observed again. `handoff.waiting_upstream_pr` is locked: only `verify_upstream_pr`, `retract_submission`, and `refresh_planning` leave it, and none of them changes the upstream branch.
+
+### Failure case 2: a handoff step fails repeatedly or needs a human
+
+```mermaid
+flowchart TB
+    subgraph handoff["handoff"]
+        handoff_preparing["handoff.preparing"]
+        handoff_waiting_human["handoff.waiting_human"]
+        handoff_waiting_upstream_pr["handoff.waiting_upstream_pr"]
+    end
+    subgraph queued["queued"]
+        queued_idle["queued.idle"]
+    end
+
+    start_1(( )) --> handoff_preparing
+    handoff_preparing -->|exhaust_task_total| handoff_waiting_human
+    handoff_preparing -->|exhaust_failed_tasks| handoff_waiting_human
+    handoff_preparing -->|allocate_task_retry| handoff_preparing
+    handoff_preparing -->|reallocate_after_pipeline_failure| handoff_preparing
+    handoff_waiting_human -->|resume_handoff<br/>/upstreaming resume| handoff_preparing
+    handoff_preparing -->|request_submission_rewrite| handoff_preparing
+    handoff_preparing -->|accept_submission_rewrite| handoff_preparing
+    handoff_preparing -->|expire_submission_rewrite| handoff_preparing
+    handoff_preparing -->|exhaust_github_failures| handoff_waiting_human
+    handoff_preparing -->|require_branch_intervention| handoff_waiting_human
+    handoff_preparing -->|confirm_clean_head| handoff_preparing
+    handoff_preparing -->|exhaust_test_reruns| handoff_waiting_human
+    handoff_preparing -->|require_clean_head_ci| handoff_waiting_human
+    handoff_preparing -->|accept_clean_head_ci| handoff_preparing
+    handoff_preparing -->|confirm_submission_package| handoff_waiting_upstream_pr
+    handoff_waiting_human -->|refresh_planning<br/>/upstreaming refresh| queued_idle
+```
+
+The rewrite task, the lease write of the upstream branch, the reruns of interrupted CI, and the package are each tried again within their budget (a failed call of the controller takes no row and is counted in `github_failures`) and then wait for a human in the one `handoff.waiting_human`; a pull request that is open from the upstream branch, or a missing development branch, waits there at once. A rewritten series whose artifact expires before the upstream branch is built leads back to a fresh rewrite, never to an endless wait. `pending_human_action` names the cause, and the one resume, `resume_handoff`, returns to `handoff.preparing`, where the step to do again follows from what the record holds. CI that never runs on the clean head of the upstream branch waits there too, after a bounded wait. When the series itself must change (CI cannot run on a clean head that differs from the candidate head in more than workflow files), `/upstreaming refresh` leaves the wait for complete planning instead; it clears what the handoff recorded and is refused while a pull request is open from the upstream branch. Recovery does not need another `submit-upstream`.
+
+### Success case 2: upstream review, merge, and release
+
+```mermaid
+flowchart TB
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+    end
+    subgraph release_wait["release_wait"]
+        release_wait_idle["release_wait.idle"]
+    end
+    subgraph released["released"]
+        released_idle["released.idle"]
+    end
+
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_merge| release_wait_idle
+    release_wait_idle -->|verify_release| released_idle
+    released_idle --> end_2(( ))
+```
+
+Merge enters `release_wait`; it is not terminal success. Only verified release coverage enters `released`.
+
+### Failure case 3: upstream CI or actionable review needs a revision
+
+```mermaid
+flowchart TB
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+        upstream_fix_needed["upstream_review.fix_needed"]
+        upstream_agent_running["upstream_review.agent_running"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+    end
+
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_upstream_ci_failure| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_upstream_ci_pass| upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_actionable_review| upstream_fix_needed
+    upstream_waiting_ci_or_review -->|record_explanation| upstream_waiting_ci_or_review
+    upstream_fix_needed -->|request_upstream_revision| upstream_agent_running
+    upstream_fix_needed -->|request_review_revision| upstream_agent_running
+    upstream_agent_running -->|record_pushed_revision| upstream_waiting_ci_or_review
+    upstream_agent_running -->|reject_patch_proposal| upstream_fix_needed
+    upstream_agent_running -->|reject_pushed_revision| upstream_fix_needed
+    upstream_agent_running -->|replan_revision| upstream_fix_needed
+    upstream_agent_running -->|require_reviewer_answer| upstream_waiting_human
+    upstream_agent_running -->|require_clarification| upstream_waiting_human
+    upstream_fix_needed -->|exhaust_failed_tasks| upstream_waiting_human
+    upstream_fix_needed -->|exhaust_task_total| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
+    upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
+```
+
+A revision task carries the same history as a development task, including the reviews of upstream maintainers. Automated upstream revisions require that the upstream PR head is the controlled fork ref. `request_upstream_revision` applies while a failing CI job is recorded for the head; `request_review_revision` applies to a revision driven only by review feedback. Both charge `task_total`. An accepted pushed revision clears exactly the feedback its task carried. Every revision task is counted in `failed_tasks` until tests pass on the upstream PR head (`record_upstream_ci_pass`). When the worker reports that no change is needed, a human answers the reviewer; `resume_upstream_review` then clears the pending feedback and returns to `upstream_review.waiting_ci_or_review` without a requesting task. After a budget is exhausted, `resume_upstream_revision` starts again the one counter named in `pending_human_action.counter`. A CI failure is recorded once per head and set of failing jobs. Upstream CI is never rerun by the pipeline.
+
+### Failure case 4: a revision task fails, or its push does not land
+
+```mermaid
+flowchart TB
+    subgraph upstream_review["upstream_review"]
+        upstream_agent_running["upstream_review.agent_running"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+        upstream_fix_needed["upstream_review.fix_needed"]
+    end
+
+    start_1(( )) --> upstream_agent_running
+    upstream_agent_running -->|allocate_task_retry| upstream_agent_running
+    upstream_agent_running -->|reallocate_after_pipeline_failure| upstream_agent_running
+    upstream_agent_running -->|exhaust_failed_tasks| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_revision<br/>/upstreaming resume| upstream_fix_needed
+```
+
+Every exhaustion in upstream review waits for a human in `upstream_review.waiting_human`; nothing parks from upstream review automatically.
+
+### Failure case 5: the upstream PR is closed or its head changes
+
+```mermaid
+flowchart TB
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+    end
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|record_pr_closed_unmerged| upstream_waiting_human
+    upstream_waiting_ci_or_review -->|record_head_change| upstream_waiting_human
+    upstream_waiting_human -->|resume_upstream_review<br/>/upstreaming resume| upstream_waiting_ci_or_review
+    upstream_waiting_human -->|park_contribution<br/>/upstreaming park| parked_idle
+```
+
+The pipeline does not reopen the PR or create a replacement. `resume_upstream_review` returns to `upstream_review.waiting_ci_or_review` after a head change, and after a closed PR once it is observed open again or merged. `resume_upstream_revision` applies only when a revision task failed. Human triage either resumes or parks.
+
+### Failure case 6: the base branch is renamed while the upstream PR is open
+
+```mermaid
+flowchart TB
+    subgraph upstream_review["upstream_review"]
+        upstream_waiting_ci_or_review["upstream_review.waiting_ci_or_review"]
+        upstream_fix_needed["upstream_review.fix_needed"]
+        upstream_waiting_human["upstream_review.waiting_human"]
+    end
+
+    start_1(( )) --> upstream_waiting_ci_or_review
+    upstream_waiting_ci_or_review -->|follow_renamed_base| upstream_waiting_ci_or_review
+    upstream_fix_needed -->|follow_renamed_base| upstream_fix_needed
+    upstream_waiting_human -->|resume_renamed_base| upstream_fix_needed
+```
+
+GitHub retargets an open PR when its base branch is renamed. Once the verified upstream PR targets the new name and that branch still contains the recorded base commit, the record follows the rename and the tracking issue states it. A contribution that already waits because of the rename leaves the wait the same way, without a resume.
+
+### Failure case 7: release is missing, incomplete, or waiting for operator action
+
+```mermaid
+flowchart TB
+    subgraph release_wait["release_wait"]
+        release_wait_idle["release_wait.idle"]
+        release_wait_waiting_human["release_wait.waiting_human"]
+    end
+    subgraph released["released"]
+        released_idle["released.idle"]
+    end
+
+    start_1(( )) --> release_wait_idle
+    release_wait_idle -->|record_release_incomplete| release_wait_idle
+    release_wait_idle -->|require_release_intervention| release_wait_waiting_human
+    release_wait_waiting_human -->|resume_release_observation<br/>/upstreaming resume| release_wait_idle
+    release_wait_idle -->|verify_release| released_idle
+```
+
+Release observation waits without invoking a worker until the evidence satisfies the frozen acceptance contract.
+
+## Rules that apply in many states
+
+Six transitions apply in many states. Each is written once as a rule and expanded into the table; each is drawn once here, from a single node that stands for every state the rule applies in.
+
+### Rule: park by command
+
+```mermaid
+flowchart TB
+    any["every non-terminal state except parked.idle, handoff.waiting_upstream_pr, release_wait.*, and upstream_review.* other than upstream_review.waiting_human"]
+    subgraph parked["parked"]
+        parked_idle["parked.idle"]
+    end
+
+    any -->|park_contribution<br/>/upstreaming park| parked_idle
+```
+
+Nothing parks from `upstream_review` automatically, and `handoff.waiting_upstream_pr` and `release_wait` cannot be parked.
+
+### Rule: abandon by command
+
+```mermaid
+flowchart TB
+    any["every state in which park_contribution applies, and parked.idle"]
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    any -->|abandon<br/>/upstreaming abandon| closed_idle
+```
+
+Every state that can be parked, and `parked.idle` itself: a contribution that is no longer needed ends in one command. `handoff.waiting_upstream_pr` and `release_wait` cannot be abandoned.
+
+### Rule: reminders of a pending human step
+
+```mermaid
+flowchart TB
+    any["every state of kind gate, human_wait, or locked"]
+
+    any -->|record_reminder| any
+```
+
+The rule covers the `gate`, `human_wait`, and `locked` kinds. In `handoff.waiting_upstream_pr` the reminder text carries the package link.
+
+### Rule: the tracking issue is deleted
+
+```mermaid
+flowchart TB
+    any["every state that is not terminal, so that a deleted tracking issue ends the contribution wherever it is"]
+    subgraph closed["closed"]
+        closed_idle["closed.idle"]
+    end
+
+    any -->|withdraw_deleted_issue| closed_idle
+```
+
+Every non-terminal state, `handoff.waiting_upstream_pr` included.
+
+### Rule: late Results
+
+```mermaid
+flowchart TB
+    any["every state"]
+
+    any -->|record_late_effect| any
+```
+
+### Rule: the upstream base branch cannot be read
+
+```mermaid
+flowchart TB
+    any["every state in which the controller needs the upstream base branch: queued.idle, queued.provisioning, planning.idle, development.fix_needed, and upstream_review.fix_needed; handoff.preparing has the same row of its own, guarded by the step in which the rewrite task is due"]
+
+    any -->|record_source_unavailable| any
+```
+
+A read that fails without a definitive answer charges `github_failures` and keeps the state, at most once per spacing slot; its exhaustion takes `exhaust_github_failures`, which names the repository when most failed reads could not read the repository itself, drawn with the human waits.
 
 ## Command impact summary
 
-The generated table is authoritative. This summary groups the commands operators use:
+Every `/upstreaming` command that the tables accept, with the transitions it triggers.
 
-| Command | Operational effect |
-|:--------|:-------------------|
-| `/upstreaming pause` | Stop new work in the current state. |
-| `/upstreaming resume` | Clear a pause or leave the matching human wait. |
-| `/upstreaming park` | End the current generation without deleting fork resources. |
-| `/upstreaming refresh` | Return eligible work to complete planning; parked work starts a new generation. |
-| `/upstreaming abandon` | Close an eligible contribution. |
-| `/upstreaming submit-upstream` | Start handoff for the specified reviewed head. |
-| `/upstreaming retract-pr` | Return a locked submission to development. |
+| Command | Verb | From | To |
+|:--------|:-----|:-----|:---|
+| `/upstreaming abandon` | `abandon` | every state in which `park_contribution` applies, and `parked.idle` | `closed.idle` |
+| `/upstreaming park` | `park_contribution` | every non-terminal state except `parked.idle`, `handoff.waiting_upstream_pr`, `release_wait.*`, and `upstream_review.*` other than `upstream_review.waiting_human` | `parked.idle` |
+| `/upstreaming pause` | `pause` | every non-terminal state | same state |
+| `/upstreaming refresh` | `refresh_planning` | `development.waiting_ci`, `development.fix_needed`, `development.waiting_human`, `handoff.awaiting_submission`, `handoff.waiting_human`, `handoff.waiting_upstream_pr` | `queued.idle` |
+| `/upstreaming refresh` | `restart_generation` | `parked.idle` | `queued.idle` |
+| `/upstreaming resume` | `resume_ci` | `development.waiting_human` | `development.waiting_ci` |
+| `/upstreaming resume` | `resume_development` | `development.waiting_human` | `development.fix_needed` |
+| `/upstreaming resume` | `resume_handoff` | `handoff.waiting_human` | `handoff.preparing` |
+| `/upstreaming resume` | `resume_pause` | every non-terminal state | same state |
+| `/upstreaming resume` | `resume_planning` | `planning.waiting_human` | `planning.idle` |
+| `/upstreaming resume` | `resume_provisioning` | `queued.waiting_human` | `queued.idle` |
+| `/upstreaming resume` | `resume_release_observation` | `release_wait.waiting_human` | `release_wait.idle` |
+| `/upstreaming resume` | `resume_upstream_review` | `upstream_review.waiting_human` | `upstream_review.waiting_ci_or_review` |
+| `/upstreaming resume` | `resume_upstream_revision` | `upstream_review.waiting_human` | `upstream_review.fix_needed` |
+| `/upstreaming retract-pr` | `retract_submission` | `handoff.waiting_upstream_pr` | `development.fix_needed` |
+| `/upstreaming submit-upstream` | `submit_upstream` | `handoff.awaiting_submission` | `handoff.preparing` |

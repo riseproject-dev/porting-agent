@@ -1366,18 +1366,16 @@ class TestDiagrams(unittest.TestCase):
         for flag in lc.FLAGS.values():
             self.assertLessEqual({*flag.set_by, *flag.cleared_by}, drawn_verbs)
 
-    def test_operational_index_uses_the_table_instead_of_repeating_diagrams(self):
+    def test_operational_index_keeps_the_lifecycle_diagrams(self):
         index = gen.render_index()
-        self.assertNotIn("```mermaid", index)
-        self.assertIn("## Operating path", index)
-        self.assertIn("## Operator rules", index)
-        self.assertIn("## Command impact summary", index)
+        self.assertIn("```mermaid", index)
+        self.assertIn("## Simplified state diagram", index)
+        for section in lc.DIAGRAM_SECTIONS:
+            self.assertIn(section.title, index)
 
     def test_operational_index_links_to_the_authoritative_references(self):
         index = gen.render_index()
-        for link in (gen.TABLE_LINK, gen.DECISIONS_LINK,
-                     "[Transition Engine]({{ '/state-machine/engine/' | relative_url }})",
-                     "[Known Gaps]({{ '/state-machine/known-gaps/' | relative_url }})"):
+        for link in (gen.TABLE_LINK, gen.DECISIONS_LINK):
             self.assertIn(link, index)
         self.assertIn(f"`{lc.INITIAL_STATE}`", index)
 
