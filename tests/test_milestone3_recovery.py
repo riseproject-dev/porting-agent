@@ -119,7 +119,7 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.assertEqual(token["with"]["permission-contents"],
                          "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
         push = next(step for step in steps if step.get("name") == "Tick")
-        self.assertIn("python -m pipeline tick --push", push["run"])
+        self.assertRegex(push["run"], r"python -m pipeline tick \\\n\s+--push \\\n")
         for text in (push["run"], (ROOT / "pipeline/state_commit.py").read_text(),
                      (ROOT / "pipeline/commit.py").read_text()):
             self.assertNotIn("--force", text)

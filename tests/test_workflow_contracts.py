@@ -228,7 +228,7 @@ class TestControllerJobs(unittest.TestCase):
     def test_the_tick_commits_and_pushes_its_state_in_one_step(self):
         steps = controller_jobs()["tick"]["steps"]
         step = tick_step()
-        self.assertIn("python -m pipeline tick --push", step["run"])
+        self.assertRegex(step["run"], r"python -m pipeline tick \\\n\s+--push \\\n")
         self.assertEqual(step["env"]["GH_TOKEN"], token_of(mints(steps)[0]))
         self.assertIn('x-access-token:${GH_TOKEN}@github.com', step["run"])
         self.assertNotRegex(step["run"], r"--force|\s\+\S+:refs/")

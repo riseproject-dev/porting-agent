@@ -157,9 +157,7 @@ jobs:
           APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
-          if [ -n "$GH_TOKEN" ]; then
-            git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          fi
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           uv run --locked python -m pipeline migrate --push --report migration.json
           echo "migrated=$(jq -r '.migrated' migration.json)" >> "$GITHUB_OUTPUT"
 
@@ -262,7 +260,8 @@ jobs:
         run: |
           set -euo pipefail
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m pipeline tick --push \
+          uv run --locked python -m pipeline tick \
+            --push \
             --http-cache "${{ runner.temp }}/porting-http-cache/http-cache.sqlite" \
             --report report.json \
             --log controller.log \
