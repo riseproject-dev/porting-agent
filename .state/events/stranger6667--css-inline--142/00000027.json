@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T20:44:43.322967+00:00",
+  "cause": {
+    "id": "upstream-branch-634f5c13fb161a67955b79e0e112044d2945f859",
+    "type": "tick"
+  },
+  "contribution_id": "stranger6667--css-inline/142",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml, .github/workflows/codspeed.yml, .github/workflows/python-release.yml",
+    "from_state": "handoff.preparing",
+    "head": "634f5c13fb161a67955b79e0e112044d2945f859",
+    "series_head": "8373cda77839bcac6d4bd0dacad6546107a7d4a9",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51164721568
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-22T20:44:43.322967+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589939182,
+      "run_id": "51151912113"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yaml"
+    ],
+    "head_after": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536",
+    "head_before": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "patch": {
+      "base": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+      "head": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-cffi--cffi"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit c21b243 updates the riscv64 manylinux block in make_linux_matrix to match ppc64le/s390x (cp310-cp315t with test_args and omit expressions) while preserving QEMU on ubuntu-26.04 and manylinux_2_39 without musllinux. Commit f71a0b5 ({debug}) removes omit only on the 8 riscv64 rows so fork PR CI exercises all 8 wheels without changing non-riscv64 jobs or upload conditions.",
+          "evidence": "Local riscv64 container build with static libffi 3.4.6 and CPython 3.15.2 passed pytest src/c (227 passed, 3 skipped, exit 0, log sha256 0492a4344f9099ffd7bb3e41c48ad7095f7d86ba3902a24ebe18dbfe5412ff85); dynamatrix simulation emitted all 8 riscv64 rows; 3/3 reviewers returned OK.",
+          "lesson": "Building static libffi 3.4.6 from source in the riscv64 container with CFLAGS=-Dffi_call=cffistatic_ffi_call and copying /workspace to /tmp/cffi-src avoids stale object reuse and matches ci.yaml.",
+          "outcome": "adopted",
+          "title": "Single clean matrix alignment commit plus {debug} PR-enable commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Align # riscv64 manylinux matrix rows in .github/workflows/ci.yaml with ppc64le/s390x and add a {debug} commit enabling those 8 rows on fork PRs.",
+          "why": "PR #227 left a failing cp39-manylinux_riscv64 row, omitted cp315/cp315t, and omitted test_args on cp314/cp314t; pull_request sets skip_slow_jobs=true so a {debug} commit is needed for fork PR CI to build and test riscv64."
+        }
+      ],
+      "contribution_id": "python-cffi--cffi/645",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "2eb149e3dfde5a430951f6aa7eefdd27986d16632101047cd556d1a05653725f",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1ce50867d4ed5a1d5244a00a085b14638fccb25670b67df48ed94619e81b8db8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, tests/CI validation, simplicity/scope/security/conventions) on series digest 1ce50867d4ed5a1d5244a00a085b14638fccb25670b67df48ed94619e81b8db8. All 3 reviewers verified the diff, dynamatrix compatibility, commit_rules compliance, and {debug} containment, and returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Aligned the riscv64 manylinux matrix in .github/workflows/ci.yaml with ppc64le and s390x (dropping cp39, adding cp315 and cp315t, adding test_args on cp314-cp315t, aligning omit expressions) in commit c21b243, and added {debug} commit f71a0b5 to run all 8 riscv64 rows on the fork development PR. Validated CPython 3.15.2 riscv64 build and src/c tests locally (227 passed) and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 build and pytest src/c on CPython 3.15.2 with static libffi 3.4.6",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5f... exited 0 (227 passed, 3 skipped; log sha256 0492a4344f9099ffd7bb3e41c48ad7095f7d86ba3902a24ebe18dbfe5412ff85).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and dynamatrix filtering for clean and {debug} commits",
+          "evidence": "yaml.safe_load and matrix_yaml_to_json.py confirmed 8 riscv64 rows (cp310-cp315t) under schedule/dispatch on c21b243 and under PR env on f71a0b5, with ppc64le/s390x unchanged.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Skipped because ci.yaml linux job uses cibuildwheel with nested Docker containers and setup-qemu-action (Docker-in-Docker not supported in sandbox).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "python-cffi--cffi/645@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151912113"
+    }
+  },
+  "digests": {
+    "report": "86d64692ac576753049be286f6864a33852bfb356a888da023c325c9584e4a17"
+  },
+  "evidence_id": "report-python-cffi--cffi--645-r1-51151912113",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Aligned the riscv64 manylinux matrix in .github/workflows/ci.yaml with ppc64le and s390x (dropping cp39, adding cp315 and cp315t, adding test_args on cp314-cp315t, aligning omit expressions) in commit c21b243, and added {debug} commit f71a0b5 to run all 8 riscv64 rows on the fork development PR. Validated CPython 3.15.2 riscv64 build and src/c tests locally (227 passed) and passed a 1-round 3-reviewer review loop cleanly."
+}

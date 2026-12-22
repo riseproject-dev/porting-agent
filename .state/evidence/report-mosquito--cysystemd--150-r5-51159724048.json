@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T20:44:43.322967+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "artifact": {
+      "artifact_id": 17592602245,
+      "run_id": "51159724048"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml"
+    ],
+    "head_after": "296877893a10566c88f25b5db1c680617f871cc0",
+    "head_before": "ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662",
+    "patch": {
+      "base": "ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662",
+      "head": "296877893a10566c88f25b5db1c680617f871cc0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mosquito--cysystemd"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed cp38-cp38 from jobs.wheels-x86_64.strategy.matrix.python and jobs.wheels-aarch64.strategy.matrix.python in .github/workflows/publish.yml in a single {debug} commit appended on ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662, leaving the non-debug commit (1897aebb) and wheels-riscv64 untouched.",
+          "evidence": "Commit fc8f37024ce852cc5b1939b5503bb7321d2d883d (series.mbox sha256 b9cf9c5effdc5e6dda25ff1b93eafcafca44e0f4382f143fcf5a82ae691e5527); riscv64 YAML validation exit 0 (log sha256 a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87); riscv64 sdist build exit 0 (log sha256 190da9647fa959253115cac0a7637e38bf3805bc28753248587152e215cf2bf6); 3/3 reviewers OK.",
+          "lesson": "When unpinned manylinux images drop an EOL Python version and the owner chooses to keep the upstream series strictly scoped to riscv64, a minimal fork-only {debug} commit unblocks fork PR CI cleanly.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit dropping cp38-cp38 from x86_64 and aarch64 matrices"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended a fork-only {debug} commit removing cp38-cp38 from wheels-x86_64 and wheels-aarch64 in .github/workflows/publish.yml.",
+          "why": "Owner selected Option 1 on riseproject-dev/porting-agent#150 to resolve the pre-existing cp38-cp38 exit-127 failures in fork CI run 51069450890 without modifying the non-debug upstream series."
+        }
+      ],
+      "contribution_id": "mosquito--cysystemd/150",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "apt-get update returned exit 100 (403 Forbidden from sandbox proxy for ports.ubuntu.com; log sha256 c943c64eeb7866a0313034ec2b9c21dad43ee4e0f7806288f7446aa6e1a8ebe0); full wheel compilation is already proven on live fork CI run 51069450890 where all 6 wheels-riscv64 jobs passed.",
+          "what": "Local apt-get install of libsystemd-dev inside ubuntu-24.04-riscv container"
+        }
+      ],
+      "history_digest": "174667d5284f60fe1c26a87802d11091ee6a99e2111a6f77d6e98124ebbfdf2b",
+      "open_items": [
+        "During submission_rewrite, note the pre-existing cp38-cp38 manylinux_2_34 breakage for @mosquito in the upstream PR description as agreed in Option 1."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b9cf9c5effdc5e6dda25ff1b93eafcafca44e0f4382f143fcf5a82ae691e5527"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/validation, simplicity/scope/steering) on series.mbox (sha256 b9cf9c5effdc5e6dda25ff1b93eafcafca44e0f4382f143fcf5a82ae691e5527); all 3 returned Verdict: OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (fc8f3702) removing EOL cp38-cp38 from wheels-x86_64 and wheels-aarch64 in .github/workflows/publish.yml per the owner's Option 1 decision, verified YAML and sdist build on riscv64 in the reproduction image, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container YAML and matrix validation of .github/workflows/publish.yml",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image (log sha256 a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87); all three wheel jobs target cp39-cp314.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 container Cythonization and sdist build",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image (log sha256 190da9647fa959253115cac0a7637e38bf3805bc28753248587152e215cf2bf6); built dist/cysystemd-2.0.1.tar.gz.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork PR CI run of updated publish.yml",
+          "evidence": "Deferred to fork PR CI after trusted push of fc8f37024ce852cc5b1939b5503bb7321d2d883d.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:55:45.456914+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51159724048"
+    }
+  },
+  "digests": {
+    "report": "8815f71e1a610a1638c58f9064c8d515ac5cb1a60cd2467f94d18423569ba795"
+  },
+  "evidence_id": "report-mosquito--cysystemd--150-r5-51159724048",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (fc8f3702) removing EOL cp38-cp38 from wheels-x86_64 and wheels-aarch64 in .github/workflows/publish.yml per the owner's Option 1 decision, verified YAML and sdist build on riscv64 in the reproduction image, and passed a 3-reviewer review loop cleanly."
+}

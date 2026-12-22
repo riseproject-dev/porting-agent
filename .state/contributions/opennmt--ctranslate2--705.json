@@ -1,31 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T13:10:08.792721+00:00",
-    "dedupe_key": "opennmt--ctranslate2/705@g0.r1:development_patch",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T19:25:57.911738+00:00",
-    "reason_ids": [
-      "plan-opennmt--ctranslate2--705-r0"
-    ],
-    "requested_at": "2026-12-22T19:10:08.792721+00:00",
-    "revision": 1,
-    "task": "development_patch",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/OpenNMT/CTranslate2\n\n### Packages\n\nctranslate2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 95 (ctranslate2 4.9.4). The RISE index has riscv64 wheels up to 4.8.2.\n\n- Topology in `.github/workflows/ci.yml` (`build-python-wheels`, published to PyPI by `publish-python-wheels-on-pypi` in the same workflow): cibuildwheel on native runners, `auto64` on `ubuntu-22.04` and `aarch64` on `ubuntu-22.04-arm`, `manylinux_2_28` images, musllinux skipped. riscv64 would be a native `ubuntu-24.04-riscv` row on `manylinux_2_39`.\n- `python/tools/prepare_build_environment_linux.sh` (`CIBW_BEFORE_ALL_LINUX`) has two branches: `aarch64` builds OpenBLAS and configures with `-DWITH_OPENBLAS=ON -DWITH_RUY=ON`; everything else is treated as x86_64 (CUDA from the rhel8 x86_64 repo, oneDNN, `-msse4.1`). riscv64 needs its own branch, likely modelled on aarch64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ctranslate2.yml. Its one patch defines `_GNU_SOURCE` in the pinned cpuinfo under `third_party/ruy/third_party/cpuinfo`, so `syscall()` is declared on riscv64; it backports pytorch/cpuinfo commit 4e5be9e1, which a submodule bump of Ruy's cpuinfo would also bring in.\n- Open PR `#1914` (contributor `@little-creator`, 2025-08-20) adds RVV kernels for CPU dispatch; no maintainer review. It is about performance, not wheels.\n",
-      "description_digest": "ceda10c9d225bce9fb6b79645911110c994fe996e4a829aea090581b3e7b29a7",
-      "id": 7193009691,
-      "number": 705,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 0,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -55,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
+    "head_sha": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
     "name": "riseproject-upstreaming/OpenNMT--CTranslate2",
     "pr_number": 1,
     "repository_id": 1507559998
@@ -84,7 +64,8 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
-    17583942250
+    17583942250,
+    17591262402
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -92,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -113,7 +94,7 @@
     "number": 705,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/705"
   },
-  "updated_at": "2026-12-22T20:34:28.581240+00:00",
+  "updated_at": "2026-12-22T20:44:43.322967+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "767f1168f3439d4dfb171aa9487ff8284eb570c6",

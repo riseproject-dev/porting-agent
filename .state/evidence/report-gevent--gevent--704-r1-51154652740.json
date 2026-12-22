@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-22T20:44:43.322967+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "data": {
+    "artifact": {
+      "artifact_id": 17592571340,
+      "run_id": "51154652740"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      "scripts/releases/make-manylinux"
+    ],
+    "head_after": "57dd4a6251444503339e5335d35e256f29d6bb17",
+    "head_before": "08f09eda118b6ee050f93fe645711f5d7051c2ed",
+    "patch": {
+      "base": "08f09eda118b6ee050f93fe645711f5d7051c2ed",
+      "head": "57dd4a6251444503339e5335d35e256f29d6bb17",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gevent--gevent"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Guarded the Python variant loop in scripts/releases/make-manylinux with `[ -d \"$variant\" ] || continue` in a prerequisite commit, then added `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to `.github/workflows/ci.yml` without adding new jobs, third-party runners, or `{debug}` commits.",
+          "evidence": "Commits 452d6dfb and e638a755; riscv64 wheel build and `python -m gevent.tests.test__core` passed in ubuntu-24.04-riscv (exit 0, log sha256 dbee827086b6f362a3b12da7d26bea198db0fb2893c4ccbceaee4174bca5d362); 3-reviewer loop returned OK.",
+          "lesson": "Using `[ -d \"$variant\" ] || continue` avoids global `nullglob` side effects on later globs like `dist/gevent*.whl`.",
+          "outcome": "adopted",
+          "title": "Shared-host QEMU matrix extension plus make-manylinux glob guard"
+        },
+        {
+          "description": "Attempted to install libffi-dev via apt-get and cffi wheel via pypi.riseproject.dev inside the sandboxed ubuntu-24.04-riscv container to also smoke-test libuv and libev-cffi locally.",
+          "evidence": "apt-get update failed with 403 Forbidden from ports.ubuntu.com (exit 100, log sha256 79ad13201f3522dd91e83fe91a6e9714ef5c93a0479a8e3eddd158d9103dbd24); pip failed with 403 Forbidden from pypi.riseproject.dev and missing ffi.h (exit 1, log sha256 9cd7904703d80fcc7772c4d0b267709cef4ce95c4cd0b34c753f26b580bae3fc).",
+          "lesson": "gevent setup.py gracefully skips optional CFFI modules when cffi is absent, allowing full Cython/libev-cext wheel validation locally while CI tests all three backends in the PyPA images.",
+          "outcome": "failed",
+          "title": "Local CFFI backend build inside ubuntu-24.04-riscv reproduction container"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add `[ -d \"$variant\" ] || continue` guard in scripts/releases/make-manylinux (commit 452d6dfb).",
+          "why": "quay.io/pypa/manylinux_2_39_riscv64 ships CPython 3.11-3.15 without cp310, so the unguarded `/opt/python/cp{315,314,313,312,311,310}*` glob would pass a literal path under `set -e`."
+        },
+        {
+          "what": "Add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to `jobs.manylinux.strategy.matrix.image` in .github/workflows/ci.yml (commit e638a755).",
+          "why": "Extend the existing shared-host QEMU wheel matrix following aarch64, ppc64le, s390x, and musllinux_1_2_aarch64 so riscv64 wheels build, smoke-test, and publish on tags."
+        }
+      ],
+      "contribution_id": "gevent--gevent/704",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "HTTP 403 Forbidden on ports.ubuntu.com (exit 100) and pypi.riseproject.dev (exit 1, missing ffi.h); does not affect GitHub Actions CI where make-manylinux installs libffi-devel/libffi-dev.",
+          "what": "Sandbox egress proxy blocked ports.ubuntu.com and pypi.riseproject.dev when attempting to build optional cffi in ubuntu-24.04-riscv."
+        }
+      ],
+      "history_digest": "ee44aa547eb0b650d77da878625c60e984bbe2c480c85af1e1dd95a35ef1d3ce",
+      "open_items": [
+        "Verify GitHub Actions CI run on the development PR for both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 (including cffi/libuv/libev-cffi smoke tests, auditwheel repair, and wall-clock duration)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a759a560685012ec0beb2fd3066d6bcdf5f3f685ac2a18002b4d4f6c3e52b1e1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series a759a560685012ec0beb2fd3066d6bcdf5f3f685ac2a18002b4d4f6c3e52b1e1; all 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 manylinux and musllinux wheel builds to .github/workflows/ci.yml (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) following the existing QEMU topology, preceded by a missing-directory guard in scripts/releases/make-manylinux for images without cp310. Validated riscv64 wheel build and test__core in ubuntu-24.04-riscv and passed a clean 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build, install, import smoke checks, and gevent.tests.test__core in ubuntu-24.04-riscv",
+          "evidence": "docker run --platform linux/riscv64 (exit 0, log sha256 dbee827086b6f362a3b12da7d26bea198db0fb2893c4ccbceaee4174bca5d362): built cp312 linux_riscv64 wheel, 21 tests in test__core passed.",
+          "result": "passed"
+        },
+        {
+          "check": "make-manylinux syntax and missing-glob guard under set -e on riscv64",
+          "evidence": "docker run --platform linux/riscv64 (exit 0, log sha256 d21cdb9ca6ec67cda05aaa84b8acc4912efa26ab152f8495ff398f6f5ccebf75): bash -n and directory-guard test matched only existing dirs.",
+          "result": "passed"
+        },
+        {
+          "check": ".github/workflows/ci.yml YAML syntax and matrix list",
+          "evidence": "yaml.safe_load parsed all 8 matrix.image entries including manylinux_2_39_riscv64 and musllinux_1_2_riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "Full PyPA manylinux_2_39_riscv64 and musllinux_1_2_riscv64 CI jobs including CFFI backends",
+          "evidence": "Deferred to GitHub Actions CI on the fork development PR.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gevent--gevent/704@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154652740"
+    }
+  },
+  "digests": {
+    "report": "7a1ec0cbeed38addcb4d8142480d98186e88dd1330680cb73e06ad97f32e0492"
+  },
+  "evidence_id": "report-gevent--gevent--704-r1-51154652740",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 manylinux and musllinux wheel builds to .github/workflows/ci.yml (manylinux_2_39_riscv64 and musllinux_1_2_riscv64) following the existing QEMU topology, preceded by a missing-directory guard in scripts/releases/make-manylinux for images without cp310. Validated riscv64 wheel build and test__core in ubuntu-24.04-riscv and passed a clean 3-reviewer review loop."
+}

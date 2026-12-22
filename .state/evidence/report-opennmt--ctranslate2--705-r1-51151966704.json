@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-22T20:44:43.322967+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17591262402,
+      "run_id": "51151966704"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml",
+      "CMakeLists.txt",
+      "python/tests/requirements.txt",
+      "python/tools/prepare_build_environment_linux.sh",
+      "python/tools/prepare_test_environment.sh"
+    ],
+    "head_after": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+    "head_before": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
+    "patch": {
+      "base": "767f1168f3439d4dfb171aa9487ff8284eb570c6",
+      "head": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/OpenNMT--CTranslate2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Updated torch to 2.15.0 (matching tools/release-gates/requirements.txt), defined _GNU_SOURCE=1 privately on cpuinfo for Linux riscv64 in CMakeLists.txt, added ubuntu-24.04-riscv rows to build-and-test-cpp-arm64, build-python-wheels, and test-python-wheels, added riscv64 branches to prepare_build_environment_linux.sh and prepare_test_environment.sh, and lowered build-and-deploy-docs to contents: read in a {debug} commit.",
+          "evidence": "docker run --platform linux/riscv64 build + ctranslate2_test exited 0 (381 passed, 16 skipped, 0 failed; log sha256 7c37fa40c5a77b9d24c86d0477bcf1bef46e341c99cddbeca904b95adaf53536); YAML and bash -n checks exited 0; 3-reviewer review loop returned 2 OK and 1 OK with optional P2 note.",
+          "lesson": "Checking build-and-deploy-docs permissions caught a contents: write block on pull_request that would have caused the fork pipeline to disable ci.yml.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv rows with OpenBLAS 0.3.34 + Ruy and RISE index"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream git history, CI runs, PyPI/PyTorch/RISE wheel availability, and downstream riseproject-dev/python-wheels recipe.",
+          "why": "Validate the verified plan against current master (767f1168) and confirm wheel tags, CMake/OpenBLAS flags, and fork CI write-permission constraints before editing."
+        },
+        {
+          "what": "Created a 3-commit upstream series (PyTorch 2.15.0 test pin, cpuinfo _GNU_SOURCE=1 fix, riscv64 CI/build/test support) plus 1 {debug} commit lowering build-and-deploy-docs permissions to contents: read for fork CI.",
+          "why": "Follow commit_rules (max 3 non-debug commits, upgrades first, riscv64 last) and prevent the fork pipeline from disabling ci.yml due to contents: write on pull_request."
+        },
+        {
+          "what": "Built OpenBLAS 0.3.34 (TARGET=RISCV64_GENERIC) and CTranslate2 with Ruy and ran full ctranslate2_test inside the exact riscv64 reproduction image, then ran a 3-reviewer review loop.",
+          "why": "Verify native riscv64 compilation and C++ test execution before pushing to the fork development branch."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "8a5ce5e48df1ee643f195fb00ee04fe1a44126694f72bca1a4cd9dec07172fdf",
+      "open_items": [
+        "Verify full cibuildwheel manylinux_2_39_riscv64 wheel build and test-python-wheels pytest execution (including RISE index wheel resolution vs sdist) on fork CI once pushed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "The riscv64 elif branch in python/tools/prepare_build_environment_linux.sh repeats the 11-line OpenBLAS 0.3.34 build block from the aarch64 branch with TARGET=RISCV64_GENERIC instead of parameterizing a shared block.",
+            "resolution": "Deferred as optional style note: kept an explicit per-architecture elif branch per port-project principles so the existing aarch64 branch stays verbatim; can be factored if a reviewer prefers.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Duplicated OpenBLAS build block in prepare_build_environment_linux.sh"
+          }
+        ],
+        "round_digests": [
+          "dc8d68f6826662675dee3b62dbe18ba2ebf6d47b47f34d8da04a65e0c4fe0626"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel reviewers (correctness/regressions: OK; tests/CI coverage: OK; simplicity/scope/security/conventions: OK with 1 optional P2 note). Zero P0 or P1 findings; stopped with optional_only on the exact delivered series."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 C++ test, Python wheel build, and wheel test CI support for OpenNMT/CTranslate2 following the ubuntu-22.04-arm topology, validated OpenBLAS 0.3.34 + Ruy + ctranslate2_test (381 passed, 0 failed) in the riscv64 reproduction image, and passed a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "OpenBLAS 0.3.34 + CTranslate2 C++ build and full ctranslate2_test on linux/riscv64 reproduction image",
+          "evidence": "Exit 0; 397 tests ran, 381 passed, 16 GPU/fixture skipped, 0 failed (log sha256 7c37fa40c5a77b9d24c86d0477bcf1bef46e341c99cddbeca904b95adaf53536).",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and shell script syntax validation",
+          "evidence": "PyYAML safe_load on .github/workflows/ci.yml and bash -n on prepare_build_environment_linux.sh and prepare_test_environment.sh exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 wheel build and pytest wheel suite",
+          "evidence": "Requires nested Docker/cibuildwheel and RISE index access on the native ubuntu-24.04-riscv runner; deferred to fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151966704"
+    }
+  },
+  "digests": {
+    "report": "96e2f9f9d245ab5d26d0fe052525cd150403b968619fd3347886ae0f9cb6a304"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r1-51151966704",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 C++ test, Python wheel build, and wheel test CI support for OpenNMT/CTranslate2 following the ubuntu-22.04-arm topology, validated OpenBLAS 0.3.34 + Ruy + ctranslate2_test (381 passed, 0 failed) in the riscv64 reproduction image, and passed a 3-reviewer review loop."
+}

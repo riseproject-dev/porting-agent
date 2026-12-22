@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T20:44:43.322967+00:00",
+  "cause": {
+    "id": "branch:296877893a10",
+    "type": "observation"
+  },
+  "contribution_id": "mosquito--cysystemd/150",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "296877893a10566c88f25b5db1c680617f871cc0",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51164721568
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "revision": 6
+  }
+}
