@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T03:26:33.864721+00:00",
+  "cause": {
+    "id": "branch:106bb0dfeff0",
+    "type": "observation"
+  },
+  "contribution_id": "tktech--can_ada/97",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50962830405
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

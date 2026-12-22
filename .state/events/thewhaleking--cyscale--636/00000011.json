@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:26:33.864721+00:00",
+  "cause": {
+    "id": "50949025514",
+    "type": "result"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "branch_head": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+    "previous_head": "115729438819cf419d981a45f802a78fd07c9446",
+    "report_evidence_id": "report-thewhaleking--cyscale--636-r2-50949025514",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50962830405
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

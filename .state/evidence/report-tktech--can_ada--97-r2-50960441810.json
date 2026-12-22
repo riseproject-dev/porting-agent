@@ -1,0 +1,129 @@
+{
+  "collected_at": "2026-12-22T03:26:33.864721+00:00",
+  "contribution_id": "tktech--can_ada/97",
+  "data": {
+    "artifact": {
+      "artifact_id": 17507541341,
+      "run_id": "50960441810"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "head_before": "7410c5ef35d2923f97f9e18bde79de3205657441",
+    "patch": {
+      "base": "7410c5ef35d2923f97f9e18bde79de3205657441",
+      "head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/can_ada"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-26 from jobs.build.strategy.matrix.os and jobs.build_wheels.strategy.matrix.os in .github/workflows/ci.yml (commit d94b9909774385bb3d7d9296e7bbde749b5cce61), changing nothing else in that commit.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/can_ada/actions/runs/50920985163 cancelled all 7 build (macos-26, 3.9..3.15) jobs with cause no_runner; yaml.safe_load exit 0; 3/3 reviewers passed.",
+          "lesson": "Both build and build_wheels list macos-26, so removing macos-26 from both matrices prevents immediate no_runner cancellation once build_wheels runs.",
+          "outcome": "adopted",
+          "title": "Standalone {debug} commit removing macos-26 from build and build_wheels matrices"
+        },
+        {
+          "description": "Pinned jobs.sdist.runs-on to ubuntu-24.04 in .github/workflows/ci.yml (commit 106bb0dfeff0aaeae2f8723d2261c067ec90e4e8) so actions/setup-python@v7.1.0 finds Python 3.9 x64 and build_wheels (needs: [build, sdist]) executes.",
+          "evidence": "Job https://github.com/riseproject-upstreaming/can_ada/actions/runs/50920985163/job/157189393428 failed on Ubuntu 26.04 (Python 3.9 x64 not found); build (ubuntu-24.04, 3.9) passed in the same run; linux/riscv64 Docker build+pytest exit 0 (log sha256 c73f014a6be238602066c30113e9325cdef07cdd3858cd707d6527b05c21cec4); 3/3 reviewers passed.",
+          "lesson": "Pinning sdist to ubuntu-24.04 in a {debug} commit keeps all sdist tests active and preserves the strictly minimal 1-line non-debug riscv64 commit.",
+          "outcome": "adopted",
+          "title": "Standalone {debug} commit pinning jobs.sdist from ubuntu-latest to ubuntu-24.04"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all failures and cancellations in fork CI run 50920985163 and cross-checked upstream TkTech/can_ada workflow history and Actions runs.",
+          "why": "Identify why build_wheels (which builds and tests riscv64 wheels) was skipped and repair the blocking fork CI failures within scope."
+        },
+        {
+          "what": "Appended two standalone {debug} commits to .github/workflows/ci.yml disabling macos-26 runners on the fork and pinning jobs.sdist to ubuntu-24.04.",
+          "why": "Satisfy Rule 3 for no_runner cancellations and unblock jobs.sdist and jobs.build_wheels without weakening tests or widening the non-debug riscv64 diff."
+        }
+      ],
+      "contribution_id": "tktech--can_ada/97",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/can_ada/actions/runs/50920985163: sdist job 157189393428 failed with 'The version 3.9 with architecture x64 was not found for Ubuntu 26.04'; 7 macos-26 jobs cancelled with cause no_runner.",
+          "what": "Fork CI run 50920985163 failed on Creating source release (sdist) and cancelled all 7 build (macos-26, *) jobs, skipping build_wheels."
+        }
+      ],
+      "history_digest": "f7d6b5a548c09468de71efa7fd31e4340954e3ba7595ca1f53c06bb75edb7844",
+      "open_items": [
+        "Verify in fork CI after push that build, sdist, and build_wheels (especially ubuntu-24.04 cp39..cp315 QEMU manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel builds) pass within runner time limits.",
+        "Upstream submission note: stripping {debug} commits drops the sdist ubuntu-24.04 pin, so upstream TkTech/can_ada PR CI will hit the same Ubuntu 26.04 Python 3.9 error in sdist unless upstream fixes sdist first or the owner elects to include a non-debug sdist fix."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Because jobs.sdist uses ubuntu-latest (now Ubuntu 26.04) with Python 3.9 and jobs.build_wheels needs sdist, dropping commit 106bb0dfeff0aaeae2f8723d2261c067ec90e4e8 before upstream submission means TkTech/can_ada PR CI will hit the same sdist failure unless upstream updates sdist first.",
+            "resolution": "Deferred to upstream submission review: keeping the sdist pin in {debug} unblocks fork CI while keeping the planned non-debug diff strictly to the 1-line CIBW_ARCHS_LINUX change; noted in open_items and diagnosis.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Upstream PR CI risk when stripping {debug} sdist ubuntu-24.04 pin"
+          }
+        ],
+        "round_digests": [
+          "a8d2a38d0510e16b59b50baf0e7f650a64db417ae27c3dcddccfc7f0da50c529"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series a8d2a38d0510e16b59b50baf0e7f650a64db417ae27c3dcddccfc7f0da50c529 with 3 fresh read-only reviewers covering (1) correctness, CI dependency graph, and regressions, (2) tests, security, and CI coverage, and (3) scope, Rule 3 compliance, and commit structure. Reviewers returned 2 OK and 1 OK with notes (0 P0, 0 P1, 1 deferred P2 note on upstream sdist CI when {debug} commits are stripped)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/ci.yml on top of 7410c5ef35d2923f97f9e18bde79de3205657441: d94b9909774385bb3d7d9296e7bbde749b5cce61 removes macos-26 from build and build_wheels matrices (no_runner in run 50920985163), and 106bb0dfeff0aaeae2f8723d2261c067ec90e4e8 pins jobs.sdist to ubuntu-24.04 so Python 3.9 setup succeeds and build_wheels can run.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel and sdist build plus pytest in pinned Ubuntu 24.04 riscv64 image",
+          "evidence": "exit 0, uname -m=riscv64, built can_ada-3.1.0-cp312-cp312-linux_riscv64.whl and can_ada-3.1.0.tar.gz, pytest 12 passed / 1 skipped in 0.67s, log sha256 c73f014a6be238602066c30113e9325cdef07cdd3858cd707d6527b05c21cec4",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exit 0 after both commits",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on delivered series",
+          "evidence": "Round 1 on digest a8d2a38d0510e16b59b50baf0e7f650a64db417ae27c3dcddccfc7f0da50c529: 2 OK, 1 OK with notes (0 P0, 0 P1, 1 deferred P2)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions workflow execution on new head",
+          "evidence": "Runs asynchronously on riseproject-upstreaming/can_ada after trusted push of series.bundle",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "tktech--can_ada/97@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T02:54:37.346815+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50960441810"
+    }
+  },
+  "digests": {
+    "report": "9abb8467cc880213e7f70e451133e72eff4fe606db3ed1105fa49e6673d70e50"
+  },
+  "evidence_id": "report-tktech--can_ada--97-r2-50960441810",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/ci.yml on top of 7410c5ef35d2923f97f9e18bde79de3205657441: d94b9909774385bb3d7d9296e7bbde749b5cce61 removes macos-26 from build and build_wheels matrices (no_runner in run 50920985163), and 106bb0dfeff0aaeae2f8723d2261c067ec90e4e8 pins jobs.sdist to ubuntu-24.04 so Python 3.9 setup succeeds and build_wheels can run."
+}

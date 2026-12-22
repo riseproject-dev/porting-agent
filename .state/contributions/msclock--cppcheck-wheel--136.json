@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "architecture_correctness",
   "admission_override": null,
   "budget": {
@@ -57,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "head_ci_missing",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T03:26:33.864721+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-msclock--cppcheck-wheel--136-r0",
   "prerequisite_ids": [],
@@ -93,7 +99,7 @@
     "number": 136,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/136"
   },
-  "updated_at": "2026-12-22T01:26:14.971145+00:00",
+  "updated_at": "2026-12-22T03:26:33.864721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "09704ce90df950625b2530a133cc941047d37bb8",

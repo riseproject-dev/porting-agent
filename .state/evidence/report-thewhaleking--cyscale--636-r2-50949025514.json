@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-22T03:26:33.864721+00:00",
+  "contribution_id": "thewhaleking--cyscale/636",
+  "data": {
+    "artifact": {
+      "artifact_id": 17506731455,
+      "run_id": "50949025514"
+    },
+    "changed_files": [
+      ".github/workflows/deploypypi.yml"
+    ],
+    "head_after": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+    "head_before": "115729438819cf419d981a45f802a78fd07c9446",
+    "patch": {
+      "base": "115729438819cf419d981a45f802a78fd07c9446",
+      "head": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/thewhaleking--cyscale"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran python3 setup.py build_ext directly with Ubuntu 24.04 system setuptools 68.1.2.",
+          "evidence": "Exited 1 (log sha256 a238e9c67dca78ae9b20112aee3782abf922a60f2dc2306e02a3d2bc083fe5b3): ValueError: invalid pyproject.toml config: project.license (PEP 639 string license requires setuptools>=77.0.3).",
+          "lesson": "Use a venv with setuptools>=77.0.3 (matching PEP 517 build isolation in cibuildwheel).",
+          "outcome": "failed",
+          "title": "System setuptools 68.1.2 build in riscv64 image"
+        },
+        {
+          "description": "Installed pip, setuptools>=77.0.3, wheel, pytest, and base58>=2.0.1 in /tmp/venv, compiled all 8 extensions with -j4, built cyscale-0.8.1-cp312-cp312-linux_riscv64.whl, and ran pytest -v test/.",
+          "evidence": "Exited 0 (log sha256 49e44769e5a2204482b5a4f41b768aa77fe72a276b1284fc7f91dd187a7c2a81): cyscale-0.8.1-cp312-cp312-linux_riscv64.whl built cleanly and 465 passed, 16 subtests passed.",
+          "lesson": "All 8 C extensions compile cleanly on riscv64 and all build/test dependencies resolve as wheels from public PyPI.",
+          "outcome": "adopted",
+          "title": "Isolated venv build and pytest in riscv64 image"
+        },
+        {
+          "description": "Commit 1 upgrades actions/setup-python to v7.1.0 in build-wheels; Commit 2 adds ubuntu-24.04-riscv to matrix.os with conditional mirror to riseproject-dev/python-versions; Commit 3 ({debug}) adds pull_request trigger, gates approve-and-publish to workflow_dispatch, and guards Set version when inputs.version is empty.",
+          "evidence": "Commits f031f88580e659e2b6bc115a3398270cdf6ff14b, d48c5807200d4a5178249105891d53043872f925, ba5c413e8b619ee1bd36857efede5daccfecf2b4; YAML validated in riscv64 image (log sha256 31d8747f36c68ec545b26f4c340be9aff552ad350db76975fe345310b00f463f); 0 P0 review findings.",
+          "lesson": "Separating the setup-python upgrade, riscv64 matrix addition, and {debug} trigger satisfies Rules 3, 8, 9, and 10 cleanly.",
+          "outcome": "adopted",
+          "title": "Three-commit workflow series in .github/workflows/deploypypi.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Build cyscale wheel and run full pytest suite in the pinned linux/riscv64 reproduction image",
+          "why": "Verify native riscv64 compilation of all 8 Cython C extensions, dependency resolution from public PyPI, and test suite correctness."
+        },
+        {
+          "what": "Upgrade actions/setup-python to v7.1.0, add ubuntu-24.04-riscv with conditional mirror, and add a {debug} pull_request trigger in .github/workflows/deploypypi.yml",
+          "why": "Enable official riscv64 wheel builds matching the ubuntu-24.04-arm native-runner precedent while allowing fork PR CI to validate build-wheels safely."
+        }
+      ],
+      "contribution_id": "thewhaleking--cyscale/636",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Exit 1, log sha256 a238e9c67dca78ae9b20112aee3782abf922a60f2dc2306e02a3d2bc083fe5b3; resolved by using venv with setuptools>=77.0.3.",
+          "what": "Initial setup.py build using Ubuntu 24.04 system setuptools 68.1.2 failed PEP 639 license validation"
+        },
+        {
+          "evidence": "Exit 2, log sha256 0dc7fb45d695670922befdb10aa638dfe554ea8e198fb817d4d1c84a29044d4b; resolved by building --inplace before building wheel and running pytest.",
+          "what": "First wheel-installed pytest invocation shadowed site-packages with unbuilt /tmp/src/scalecodec"
+        }
+      ],
+      "history_digest": "ec2e10f199e09f04e7ef5e4068b285d1581393153331c47df8bc35f9de75f3cf",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Two reviewers noted that Set version runs bare python before actions/setup-python@v7.1.0 and is skipped on fork pull_request runs because of the {debug} inputs.version guard, asking to verify command -v python on ubuntu-24.04-riscv or reorder the steps.",
+            "resolution": "Verified /usr/bin/python (Python 3.12.3) exists in the pinned ubuntu-24.04-riscv image (log sha256 31d8747f36c68ec545b26f4c340be9aff552ad350db76975fe345310b00f463f); reordering Set version is unnecessary and omitted to keep the diff minimal.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Set version step invokes bare python before actions/setup-python in build-wheels"
+          }
+        ],
+        "round_digests": [
+          "59b5d15a85f6094e175cef534b06db3b8510437a338ad6c5e83bf580470898b2"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, CI/security, simplicity/scope/conventions) against series digest 59b5d15a85f6094e175cef534b06db3b8510437a338ad6c5e83bf580470898b2. Zero P0 findings. One P1 note asked to verify bare python exists before setup-python on ubuntu-24.04-riscv; verified /usr/bin/python (Python 3.12.3) is present in the pinned image, so no code change was required."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds (`ubuntu-24.04-riscv`) to `.github/workflows/deploypypi.yml` with `actions/setup-python@v7.1.0` and the `riseproject-dev/python-versions` mirror, plus a `{debug}` commit enabling safe `pull_request` validation on the fork. Verified full riscv64 wheel build and 465/465 passing pytest tests in the pinned reproduction image.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 wheel build and full pytest suite in pinned reproduction image",
+          "evidence": "Exit 0, log sha256 49e44769e5a2204482b5a4f41b768aa77fe72a276b1284fc7f91dd187a7c2a81: cyscale-0.8.1-cp312-cp312-linux_riscv64.whl built, 465 passed, 16 subtests passed.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 uname -m, bare python symlink (/usr/bin/python), and deploypypi.yml YAML validation",
+          "evidence": "Exit 0, log sha256 31d8747f36c68ec545b26f4c340be9aff552ad350db76975fe345310b00f463f: riscv64, /usr/bin/python (Python 3.12.3), workflow matrix verified.",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel Docker-in-Docker manylinux_2_39_riscv64 / musllinux_1_2_riscv64 container build",
+          "evidence": "Docker in Docker is unsupported in this sandbox; validated on fork GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "thewhaleking--cyscale/636@g0.r2:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T01:41:26.179794+00:00",
+      "revision": 2,
+      "task": "development_patch",
+      "worker_run_id": "50949025514"
+    }
+  },
+  "digests": {
+    "report": "21a5747bc9c38819e8f158ccd5ae871bbcdb64945979ca99c09795f23ed9cde8"
+  },
+  "evidence_id": "report-thewhaleking--cyscale--636-r2-50949025514",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds (`ubuntu-24.04-riscv`) to `.github/workflows/deploypypi.yml` with `actions/setup-python@v7.1.0` and the `riseproject-dev/python-versions` mirror, plus a `{debug}` commit enabling safe `pull_request` validation on the fork. Verified full riscv64 wheel build and 465/465 passing pytest tests in the pinned reproduction image."
+}

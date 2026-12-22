@@ -1,31 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-22T19:41:26.179794+00:00",
-    "dedupe_key": "thewhaleking--cyscale/636@g0.r2:development_patch",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T01:48:50.291692+00:00",
-    "reason_ids": [
-      "plan-thewhaleking--cyscale--636-r1"
-    ],
-    "requested_at": "2026-12-22T01:41:26.179794+00:00",
-    "revision": 2,
-    "task": "development_patch",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/thewhaleking/cyscale\n\n### Packages\n\ncyscale\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nSee #148 for reference",
-      "description_digest": "859d521829883bbb48128d259288b59350af74cc267829ea4c211141c036f31b",
-      "id": 7168652420,
-      "number": 636,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/636"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 0,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "ba5c413e8b619ee1bd36857efede5daccfecf2b4"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -55,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "115729438819cf419d981a45f802a78fd07c9446",
+    "head_sha": "ba5c413e8b619ee1bd36857efede5daccfecf2b4",
     "name": "riseproject-upstreaming/thewhaleking--cyscale",
     "pr_number": 1,
     "repository_id": 1506374441
@@ -84,7 +64,8 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
-    17499508134
+    17499508134,
+    17506731455
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -92,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -109,7 +90,7 @@
     "number": 636,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/636"
   },
-  "updated_at": "2026-12-22T03:18:35.898766+00:00",
+  "updated_at": "2026-12-22T03:26:33.864721+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "115729438819cf419d981a45f802a78fd07c9446",

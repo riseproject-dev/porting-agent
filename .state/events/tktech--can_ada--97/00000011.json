@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:26:33.864721+00:00",
+  "cause": {
+    "id": "50960441810",
+    "type": "result"
+  },
+  "contribution_id": "tktech--can_ada/97",
+  "details": {
+    "branch_head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "previous_head": "7410c5ef35d2923f97f9e18bde79de3205657441",
+    "report_evidence_id": "report-tktech--can_ada--97-r2-50960441810",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50962830405
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
