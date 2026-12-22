@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-22T17:41:39.383341+00:00",
+  "cause": {
+    "id": "ci-1506167345-51103828399-1",
+    "type": "observation"
+  },
+  "contribution_id": "stranger6667--css-inline/142",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "pypy (macos-15-intel, x86_64, 3.11)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "macos-x86_64"
+      }
+    ],
+    "evidence_id": "ci-1506167345-51103828399-1",
+    "from_state": "development.waiting_ci",
+    "head": "6b90f06744e62e0a01c6b620d8a6e645c4270018",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51125107488
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
