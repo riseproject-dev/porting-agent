@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T13:14:27.092772+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "artifact": {
+      "artifact_id": 17549078560,
+      "run_id": "51062465149"
+    },
+    "changed_files": [],
+    "head_after": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+    "head_before": "260680510e33fa1b11db6a57fe3ab707c2667523",
+    "patch": {
+      "base": "260680510e33fa1b11db6a57fe3ab707c2667523",
+      "head": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/msclock--cppcheck-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 6b6620258e565958904d5d77174500647323ce61 ({debug} ci: disable pass job on fork pull requests) changing only line 121 of .github/workflows/ci.yml from 'if: always()' to 'if: false', leaving pre-commit, wheels, codecov, and check-docs intact.",
+          "evidence": "riscv64 container check exited 0 (uname -m=riscv64, log sha256 0e203cbd10a344827d8764a021ac89b6bea78ac76ddfdafda08504c9d9c59e53); host check-jsonschema==0.38.2 (--builtin-schema vendor.github-workflows) and pretty-format-yaml==2.14.0 (--offset=2) exited 0; 3/3 reviewers returned OK.",
+          "lesson": "Workflows whose terminal aggregator job requests pull-requests: write on pull_request are disabled by the fork safety check unless that job is statically disabled with if: false in a {debug} commit.",
+          "outcome": "adopted",
+          "title": "Disable pass job in .github/workflows/ci.yml via fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a fork-only {debug} commit changing jobs.pass.if from always() to false in .github/workflows/ci.yml.",
+          "why": "Owner comment 7951365500 noted that the fork workflow check disables ci.yml because the pass job requests pull-requests: write on every pull request, preventing fork PR CI and wheel builds from running."
+        }
+      ],
+      "contribution_id": "msclock--cppcheck-wheel/136",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "docker run --platform linux/riscv64 pip install check-jsonschema==0.38.2 language-formatters-pre-commit-hooks==2.14.0 timed out at 180s; ran the same pinned versions natively on host Python instead (exit 0).",
+          "what": "Installing check-jsonschema and language-formatters-pre-commit-hooks via pip inside QEMU-emulated riscv64 container timed out after 180s."
+        }
+      ],
+      "history_digest": "9bb714b5fa823c9905c448bb87a49eadcce1e4d892d061877b3e4c6352a0928d",
+      "open_items": [
+        "Observe fork PR CI execution of ci.yml (pre-commit, manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels, codecov, check-docs) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0cdeb5a245dd48158546bc308d93e95b0853d69b611545bcaef2c86263b82d18"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents covering (1) correctness, regressions, and owner feedback compliance, (2) tests, pre-commit compliance, and workflow security, and (3) simplicity, scope, commit conventions, and history adherence. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit setting if: false on the pass job of .github/workflows/ci.yml as requested by owner feedback review-1506166839-1-7951365500 so fork PR CI enables ci.yml and runs the riscv64 wheel builds. Verified workflow YAML/schema and pre-commit formatting, and passed 1 round of 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container YAML and pyproject.toml validation (uname -m = riscv64, pass.if is False, pull_request trigger, riscv64 matrix/overrides)",
+          "evidence": "docker run --platform linux/riscv64 ubuntu-24.04-riscv exited 0 (log sha256 0e203cbd10a344827d8764a021ac89b6bea78ac76ddfdafda08504c9d9c59e53).",
+          "result": "passed"
+        },
+        {
+          "check": "Pre-commit workflow checks: check-jsonschema==0.38.2 vendor.github-workflows and pretty-format-yaml==2.14.0 --offset=2 on ci.yml and reuseable_cibuildwheel.yml",
+          "evidence": "Both commands exited 0 on fork/.github/workflows/ci.yml and fork/.github/workflows/reuseable_cibuildwheel.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork PR CI execution of ci.yml and cibuildwheel riscv64 wheel builds",
+          "evidence": "Runs on GitHub Actions after this push; Docker-in-Docker is not supported in the sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "msclock--cppcheck-wheel/136@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:39:14.723418+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51062465149"
+    }
+  },
+  "digests": {
+    "report": "5286689d5c9bcbbb305a9b18e172e7f87d3f65baa77fb34aff3b5097221cebba"
+  },
+  "evidence_id": "report-msclock--cppcheck-wheel--136-r3-51062465149",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit setting if: false on the pass job of .github/workflows/ci.yml as requested by owner feedback review-1506166839-1-7951365500 so fork PR CI enables ci.yml and runs the riscv64 wheel builds. Verified workflow YAML/schema and pre-commit formatting, and passed 1 round of 3-reviewer review loop cleanly."
+}

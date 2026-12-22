@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-22T13:14:27.092772+00:00",
+  "contribution_id": "tktech--can_ada/97",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "62f7ed9e54341f0c996fe04a226b4f26c1474574",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-e971f0b3dda792565906b002a95b8c94",
+        "path": ".state/evidence/history-e971f0b3dda792565906b002a95b8c94.json",
+        "sha256": "cc88d8527da9947672bc3bb924527e98955b291f8d9195dee5883e4551fe9f29"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`can-ada` 3.1.0 has zero runtime dependencies and zero reverse dependencies recorded in the project graph, with only optional test/benchmark extras and pure-Python/riscv64-ready build dependencies.\n\nComparison with the checkout (`pyproject.toml`):\n- Runtime dependencies: none in `pyproject.toml`. The four `directlyDependsOn` edges in the graph (`pytest`, `pytest-benchmark`, `ada-url`, `yarl`) all correspond to `[project.optional-dependencies].test` (`extra == \"test\"`), not runtime requirements.\n- Build dependencies: `pyproject.toml` declares `[build-system].requires = [\"scikit-build-core>=0.10\", \"nanobind>=2.0.0\"]`, which are omitted from the PyPI wheel metadata edges in the graph (a known limitation of PyPI wheel metadata, which records `Requires-Dist` rather than `build-system.requires`). Both are pure-Python (`py3-none-any`) on public PyPI, and CMake/Ninja both have `riscv64` wheels on public PyPI.\n- CI test dependencies: `.github/workflows/ci.yml` installs only `pytest` (not `pytest-benchmark`, `ada-url`, or `yarl`, which are only used for local `--runslow` benchmarks). `pytest` and all its transitive runtime dependencies (`iniconfig`, `packaging`, `pluggy`, `pygments`) are pure-Python (`py3-none-any`) on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/ci.yml` defines `build_wheels` with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`; appending `riscv64` enables `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds across `cp39`..`cp315`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` configures `CIBW_TEST_REQUIRES: pytest` and `CIBW_TEST_COMMAND: 'python -m pytest \"{project}/tests\"'` inside `build_wheels`, so adding `riscv64` to `CIBW_ARCHS_LINUX` automatically tests every built `riscv64` wheel under QEMU.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/ci.yml` uploads all `./wheelhouse/*.whl` files from `build_wheels` as `dist-${{ matrix.os }}-${{ matrix.py }}` and `upload_all` downloads `dist-*` and publishes to PyPI on `release` (`published`); no separate release workflow or repository exists.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `CMakeLists.txt` are architecture-neutral (`scikit-build-core>=0.10`, `nanobind>=2.0.0`, `CMAKE_CXX_STANDARD 20`) and already build a valid `linux_riscv64` wheel without modification.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` states only that binary wheels are available for most platforms without enumerating specific architectures; no other documentation files exist in the repository.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/binding.cpp` is portable `nanobind` C++20 code and vendored `src/ada.h` / `src/ada.cpp` (Ada 3.4.4) already compile cleanly on `riscv64` (including optional `#if defined(__riscv_v)` RVV guards) and pass all 12 pytest tests.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-tktech--can_ada--97-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-tktech--can_ada--97-r0.json",
+            "sha256": "6a811690e7654c6c29e00c932361af4d10c6f33594558ca405b0821865b7d31b"
+          },
+          "summary": "Completed upstream research and riscv64 Docker verification for TkTech/can_ada (can-ada 3.1.0). All build and test dependencies are available on public PyPI for riscv64, local linux/riscv64 build and pytest (12 passed, 1 skipped) succeeded without source changes, and .github/workflows/ci.yml already runs cibuildwheel@v4.3.5 with QEMU on ubuntu-24.04. Recommending develop (configuration_integration) scoped to .github/workflows/ci.yml to append riscv64 to CIBW_ARCHS_LINUX."
+        },
+        {
+          "evidence_id": "ci-1506167443-50963377665-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/ci.yml run 50963377665 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/tktech/can_ada\n\n### Packages\n\ncan-ada\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-can-ada.yml (cibuildwheel)\n- version analysed: 3.0.0 (no riscv64 wheel on pypi.org)\n- build requirements: `nanobind>=2.0.0`, `scikit-build-core>=0.10`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c0c1d670ef1801876eb14dae3a7f51b9558c540ee03282c0f515ca225432e38b",
+        "id": 6703673488,
+        "number": 97,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/97"
+      }
+    },
+    "contribution_id": "tktech--can_ada/97",
+    "dedupe_key": "tktech--can_ada/97@g0.r3:submission_rewrite",
+    "distributions": [
+      "can-ada"
+    ],
+    "expected_head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/TkTech--can_ada",
+    "fork_name": "TkTech--can_ada",
+    "fork_repository_id": 1506167443,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-tktech--can_ada--97-r0",
+      "ci-1506167443-50963377665-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 97,
+    "upstream": "TkTech/can_ada",
+    "upstream_facing": false,
+    "upstream_repository_id": 642394027
+  },
+  "digests": {
+    "task_id": "e971f0b3dda792565906b002a95b8c94343ce5c8d476f7a2a0d9ec4775e059de"
+  },
+  "evidence_id": "task-e971f0b3dda792565906b002a95b8c94",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task tktech--can_ada/97@g0.r3:submission_rewrite"
+}

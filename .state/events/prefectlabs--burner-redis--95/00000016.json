@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T13:14:27.092772+00:00",
+  "cause": {
+    "id": "prefectlabs--burner-redis/95@g0.r3:submission_rewrite",
+    "type": "tick"
+  },
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "handoff.preparing",
+    "task": "submission_rewrite",
+    "to_state": "handoff.preparing",
+    "verb": "request_submission_rewrite",
+    "work": "prefectlabs--burner-redis/95@g0.r3:submission_rewrite"
+  },
+  "from": {},
+  "kind": "request_submission_rewrite",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51066234456
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {}
+}

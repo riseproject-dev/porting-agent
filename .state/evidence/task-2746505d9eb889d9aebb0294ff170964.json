@@ -1,0 +1,177 @@
+{
+  "collected_at": "2026-12-22T13:14:27.092772+00:00",
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "2d4decba1d3129c0503ab1225bcd167b02ca84f3",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2746505d9eb889d9aebb0294ff170964",
+        "path": ".state/evidence/history-2746505d9eb889d9aebb0294ff170964.json",
+        "sha256": "c94a964c6034b0e56a18b9f569f4685c7ba2feb446f7facaf232a35c0d1565fe"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5017715374
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "is this really necessary?",
+                "commit_id": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+                "id": 5017715374,
+                "line": 62,
+                "path": ".github/workflows/release.yml",
+                "review_id": 6460604980,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-libomp/pull/1#discussion_r5017715374"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506165723-1-5017715374",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "is this really necessary?"
+        },
+        {
+          "evidence_id": "ci-1506165723-50989295819-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 50989295819 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-libomp` is not yet indexed in `project-graph`, while its build/runtime dependencies (`cmeel`, `lit`, and `cmake`) are indexed and fully available on public PyPI for `riscv64`.\n\nQuerying `project_graph_query` for `cmeel-libomp` (`core:packageName`, `core:identityName`, and PyPI identity URI) returned zero bindings, which is an omission in the graph snapshot (likely because `cmeel-libomp` was first published on 2026-01-17). Comparing against the checkout's `pyproject.toml` and PyPI metadata:\n- Build dependencies: `cmeel[build]` (which pulls `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, `wheel>=0.45.1`, and `tomli>=2.1.0` on Python <3.11) and `lit`.\n- Runtime dependency: `cmeel` (automatically added by the `cmeel` backend, confirmed in PyPI `requires_dist: ['cmeel', 'lit; extra == \"build\"']`).\n- Test dependencies in CI: `wheel`, `simple503` (and its 10 pure-Python transitive deps), `cmeel`, and `lit`.\n- `project-graph` confirms `cmake` is a direct dependency of `cmeel/0.62.0` and shows 25 `cmeel`-ecosystem reverse dependencies of `cmeel`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `ubuntu-24.04-riscv` to `jobs.wheel.strategy.matrix.os` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` in `.github/workflows/release.yml`. `CMakeLists.txt` requires no changes because LLVM 21.1.8 `openmp/` builds natively for `riscv64`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add `ubuntu-24.04-riscv` to `jobs.test-wheel.strategy.matrix.os` in `.github/workflows/release.yml`, and configure `mirror` on `actions/setup-python@v7` for `ubuntu-24.04-riscv` if needed so Python 3.13 installs cleanly before `simple503` indexing and `pip install` verification.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` in `.github/workflows/release.yml` already depends on `test-wheel`, merges all downloaded wheel artifacts, and publishes `dist/cmeel_libomp*.{whl,tar.gz}` to GitHub Releases and PyPI; it automatically picks up the new `riscv64` wheel.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` has no architecture filters or platform-specific build dependencies (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\", \"lit\"]`, `has-sitelib = false`, `run-tests = false`), and all dependencies are on public PyPI for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 5-line file with badges and a link to `https://openmp.llvm.org/`; it contains no supported-architecture list or platform matrix to update.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The repository contains no C/C++ or assembly source files; `CMakeLists.txt` fetches upstream LLVM 21.1.8 (`openmp/`), which already supports `riscv64` natively as verified by the downstream RISE wheel build.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-libomp--121-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-libomp--121-r0.json",
+            "sha256": "55ece69854060e44305af25b7889e0296286031954ab781bcd4a14c20586d998"
+          },
+          "summary": "Planned a bounded configuration_integration change to .github/workflows/release.yml to build, test, and publish Linux riscv64 manylinux_2_39 wheels for cmeel-libomp using the native ubuntu-24.04-riscv runner, matching the repository's existing native per-architecture runner topology (ubuntu-24.04, ubuntu-24.04-arm). All build, runtime, and test dependencies are available on public PyPI for riscv64 without an extra index, and upstream LLVM 21.1.8 openmp builds cleanly on riscv64 without source patches."
+        }
+      ],
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-libomp\n\n### Packages\n\ncmeel-libomp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-libomp.yml (cibuildwheel)\n- version analysed: 21.1.8 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`, `lit`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "2af8794a1df110ec1c333417e58aac725fa853e948678623cbfb89b7bd00a4fe",
+        "id": 6703741789,
+        "number": 121,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/121"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-libomp/121",
+    "dedupe_key": "cmake-wheel--cmeel-libomp/121@g0.r4:development_repair",
+    "distributions": [
+      "cmeel-libomp"
+    ],
+    "expected_head": "60d07539698c79090b7dc6970c03775f6952b499",
+    "feedback_evidence_ids": [
+      "review-1506165723-1-5017715374"
+    ],
+    "fork": "riseproject-upstreaming/cmake-wheel--cmeel-libomp",
+    "fork_name": "cmake-wheel--cmeel-libomp",
+    "fork_repository_id": 1506165723,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506165723-1-5017715374",
+      "ci-1506165723-50989295819-1",
+      "plan-cmake-wheel--cmeel-libomp--121-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 121,
+    "upstream": "cmake-wheel/cmeel-libomp",
+    "upstream_facing": false,
+    "upstream_repository_id": 1136238186
+  },
+  "digests": {
+    "task_id": "2746505d9eb889d9aebb0294ff1709643779d8b593d16f0fcd4bf79d5c681db1"
+  },
+  "evidence_id": "task-2746505d9eb889d9aebb0294ff170964",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cmake-wheel--cmeel-libomp/121@g0.r4:development_repair"
+}

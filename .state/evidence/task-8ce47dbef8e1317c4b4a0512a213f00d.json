@@ -1,0 +1,181 @@
+{
+  "collected_at": "2026-12-22T13:14:27.092772+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "f08b817fe43b3242ac9d14f5c463fc0f62e04f30",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:",
+          "pre-commit:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-8ce47dbef8e1317c4b4a0512a213f00d",
+        "path": ".state/evidence/history-8ce47dbef8e1317c4b4a0512a213f00d.json",
+        "sha256": "19d75896863253c7539892aecb299011fbebd6437fa95a2e908b876cf19fc8ca"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5017724806
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "is this really necessary?",
+                "commit_id": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+                "id": 5017724806,
+                "line": 66,
+                "path": ".github/workflows/release.yml",
+                "review_id": 6460617098,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-lapack/pull/1#discussion_r5017724806"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506165683-1-5017724806",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "is this really necessary?"
+        },
+        {
+          "evidence_id": "ci-1506165683-50965307053-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 50965307053 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-lapack` is absent from the project-graph database, while its direct build/runtime dependency `cmeel` is present as a PyPI `PackageIdentity` (with `py3-none-any` wheels) and upstream `lapack` 3.12.1 is present in Debian resolute with `riscv64` binaries (`liblapack.so.3`, `liblapack-dev`).\n\nCross-checking against the checkout's `pyproject.toml`, PyPI metadata, and `cmake-wheel/meta/distribution.gv`:\n- **Build dependencies** (`[build-system].requires` in `pyproject.toml`): `cmeel[build]`, which expands on PyPI (`cmeel` 0.62.0) to `cmeel`, `cmake>=3.31.2`, `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1`.\n- **Runtime dependencies** (auto-added by `cmeel` and confirmed in PyPI `requires_dist`): `cmeel`.\n- **Test dependencies** (`.github/workflows/release.yml` `test-wheel`): `wheel`, `simple503`, and `cmeel`.\n- **Reverse dependencies**: `cmake-wheel/meta/distribution.gv` shows `cmeel -> cmeel-lapack` with no other `cmeel-*` package currently depending on `cmeel-lapack`; the project graph likewise records no reverse dependencies because `cmeel-lapack` is not indexed there."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "The `wheel` job in `.github/workflows/release.yml` builds all platform wheels via `cibuildwheel`; adding `ubuntu-24.04-riscv` to `strategy.matrix.os` and setting `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` enables native riscv64 wheel builds.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test-wheel` job in `.github/workflows/release.yml` tests each built wheel on the matching runner; adding `ubuntu-24.04-riscv` to `strategy.matrix.os` (and configuring `actions/setup-python@v7` `mirror` if needed on the riscv64 runner) tests wheel installation and feeds into `check-macos-linux`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/release.yml` depends on `test-wheel` and downloads all uploaded wheelhouse artifacts (`merge-multiple: true`), automatically publishing the riscv64 wheel to GitHub Releases and PyPI on signed `v*` tags.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` is architecture-neutral (`build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `has-sitelib = false`, `run-tests = false`) and `.mergify.yml` gates only on `check-macos-linux` and `pre-commit.ci - pr`, so no packaging or Mergify metadata changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 5-line badge and link file without a platform or architecture matrix, and `cmeel` documentation lives in `cmake-wheel/cmeel`, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The `lapack` git submodule (`Reference-LAPACK/lapack` v3.12.1) is portable Fortran 90/C/C++ with no architecture-specific code paths; downstream `riseproject-dev/python-wheels` confirmed clean riscv64 compilation, and its RPATH patch is unnecessary for upstream `cmeel-lapack`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-lapack--120-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-lapack--120-r0.json",
+            "sha256": "f37727130377667da1ff16e8285e7c694589b861f58b1ed9829ae779154e295a"
+          },
+          "summary": "Planned develop (configuration_integration) for cmake-wheel/cmeel-lapack targeting .github/workflows/release.yml. All build and test dependencies are on public PyPI for linux/riscv64, downstream python-wheels already builds cmeel_lapack-3.12.1-2-py3-none-manylinux_2_39_riscv64.whl on ubuntu-24.04-riscv, and adding ubuntu-24.04-riscv plus CIBW_MANYLINUX_RISCV64_IMAGE follows the repository's native-per-architecture runner topology."
+        }
+      ],
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-lapack\n\n### Packages\n\ncmeel-lapack\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-lapack.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/cmeel-lapack\n- version analysed: 3.12.1 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "9aaf0da9c3b67c600440de4d969886f57cef011abd19993693ba90cbf22e8f6e",
+        "id": 6703739052,
+        "number": 120,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/120"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-lapack/120",
+    "dedupe_key": "cmake-wheel--cmeel-lapack/120@g0.r4:development_repair",
+    "distributions": [
+      "cmeel-lapack"
+    ],
+    "expected_head": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+    "feedback_evidence_ids": [
+      "review-1506165683-1-5017724806"
+    ],
+    "fork": "riseproject-upstreaming/cmake-wheel--cmeel-lapack",
+    "fork_name": "cmake-wheel--cmeel-lapack",
+    "fork_repository_id": 1506165683,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506165683-1-5017724806",
+      "ci-1506165683-50965307053-1",
+      "plan-cmake-wheel--cmeel-lapack--120-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 120,
+    "upstream": "cmake-wheel/cmeel-lapack",
+    "upstream_facing": false,
+    "upstream_repository_id": 629476326
+  },
+  "digests": {
+    "task_id": "8ce47dbef8e1317c4b4a0512a213f00dfa960e4b7d2055d915e449e2c8ea84a2"
+  },
+  "evidence_id": "task-8ce47dbef8e1317c4b4a0512a213f00d",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cmake-wheel--cmeel-lapack/120@g0.r4:development_repair"
+}

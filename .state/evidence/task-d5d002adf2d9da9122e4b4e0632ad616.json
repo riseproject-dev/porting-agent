@@ -1,0 +1,154 @@
+{
+  "collected_at": "2026-12-22T13:14:27.092772+00:00",
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/release.yml",
+      "README.md"
+    ],
+    "base_ref": "main",
+    "base_sha": "2680e6cc08b1cfc23b8871f9ee81cd0eb2871587",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "fix:",
+          "feat:",
+          "docs:",
+          "chore:",
+          "fix(release):",
+          "chore(release):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-d5d002adf2d9da9122e4b4e0632ad616",
+        "path": ".state/evidence/history-d5d002adf2d9da9122e4b4e0632ad616.json",
+        "sha256": "b6740cf03c95973bd5d1a861744c01f9534a793bce982bcb10c4ac5b721a929e"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All four direct Python dependencies recorded in the project graph are optional dev/build packages available for `riscv64` on public PyPI, with zero runtime dependencies. Comparing the graph against `pyproject.toml` confirms that `maturin`, `pytest`, `pytest-asyncio`, and `redis` are exclusively `[project.optional-dependencies].dev` (and `maturin>=1.0,<2.0` is `[build-system].requires`), while runtime `dependencies` is empty. The graph records one reverse dependency (`pydocket` `0.36.2`) and all 8 non-riscv64 wheels of `0.1.7`, matching PyPI exactly. Rust crate dependencies in `Cargo.toml` (`pyo3`, `pyo3-async-runtimes`, `tokio`, `parking_lot`, `bytes`, `thiserror`, `ordered-float`, `mlua` with vendored Lua 5.4, `sha1`, `serde`, `rmp-serde`) are not represented in the PyPI graph and were audited directly from `Cargo.toml` and `Cargo.lock`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                ".github/workflows/release.yml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Wheel builds are defined in the `build` jobs of `.github/workflows/ci.yml` (manylinux) and `.github/workflows/release.yml` (manylinux and musllinux_1_2) using `PyO3/maturin-action@v1` on `ubuntu-latest`.",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "No test workflow changes are required: existing Linux `test`, `integration-test`, `no-redis-smoke-test`, and `pydocket-compat` jobs run on `ubuntu-latest` (`x86_64`) without an `aarch64` test job precedent, and native `riscv64` pytest passes across Python 3.10-3.14 as proven by `riseproject-dev/python-wheels`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` automatically downloads all `wheels-*` artifacts via `actions/download-artifact@v4` (`merge-multiple: true`) and publishes them to both PyPI and GitHub Releases; adding the `riscv64` rows to its `build` matrix integrates `riscv64` end-to-end.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`maturin>=1.0,<2.0`, `pyo3/abi3-py310`) and `Cargo.toml` (`default = [\"vendored-lua\"]`) are already architecture-neutral and require no changes for `riscv64` wheels.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` explicitly lists pre-built wheel platforms as `Linux (x86_64, aarch64)` and should be updated to `Linux (x86_64, aarch64, riscv64)`.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected all files under `src/` and `python/`; the Rust codebase has no `target_arch` conditionals, no inline assembly, and no architecture-specific code, and vendored Lua 5.4 (`mlua/vendored`) already builds and runs cleanly on `riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-prefectlabs--burner-redis--95-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-prefectlabs--burner-redis--95-r0.json",
+            "sha256": "9f30df71300caf429e443a91d9f42c5e3d589cefafcb7551792c6b9fbf0ab68d"
+          },
+          "summary": "Planned configuration_integration development for prefectlabs/burner-redis: add riscv64 wheel builds on shared ubuntu-latest via PyO3/maturin-action@v1 cross-compilation in .github/workflows/ci.yml and .github/workflows/release.yml and update README.md, avoiding stale PR #8's third-party runner app and unrelated 3.14t changes."
+        },
+        {
+          "evidence_id": "ci-1506166983-50966327818-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/conda-smoke.yml run 50966327818 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/prefectlabs/burner-redis\n\n### Packages\n\nburner-redis\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-burner-redis.yml (cibuildwheel)\n- version analysed: 0.1.7 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`, `pytest-asyncio`, `redis`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "bbd6d85915574554a84c0e5e53e57ae06d825c3a9dcfe1447d8cc1e57334a5f1",
+        "id": 6703668058,
+        "number": 95,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/95"
+      }
+    },
+    "contribution_id": "prefectlabs--burner-redis/95",
+    "dedupe_key": "prefectlabs--burner-redis/95@g0.r3:submission_rewrite",
+    "distributions": [
+      "burner-redis"
+    ],
+    "expected_head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/prefectlabs--burner-redis",
+    "fork_name": "prefectlabs--burner-redis",
+    "fork_repository_id": 1506166983,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-prefectlabs--burner-redis--95-r0",
+      "ci-1506166983-50966327818-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 95,
+    "upstream": "prefectlabs/burner-redis",
+    "upstream_facing": false,
+    "upstream_repository_id": 1207818806
+  },
+  "digests": {
+    "task_id": "d5d002adf2d9da9122e4b4e0632ad61624acdcbcaac3d322489565f63e6ee5ae"
+  },
+  "evidence_id": "task-d5d002adf2d9da9122e4b4e0632ad616",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task prefectlabs--burner-redis/95@g0.r3:submission_rewrite"
+}

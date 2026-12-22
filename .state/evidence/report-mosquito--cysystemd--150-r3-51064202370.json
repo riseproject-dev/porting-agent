@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T13:14:27.092772+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551032183,
+      "run_id": "51064202370"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml"
+    ],
+    "head_after": "ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662",
+    "head_before": "0be24ef930b0d907e1fed53b966fd001c8f05d27",
+    "patch": {
+      "base": "0be24ef930b0d907e1fed53b966fd001c8f05d27",
+      "head": "ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mosquito--cysystemd"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit f4b33724e7dc4db6273d5ca05e1a440037213862 on top of 0be24ef930b0d907e1fed53b966fd001c8f05d27 changing only the four permissions: contents: write lines in .github/workflows/publish.yml to contents: read while leaving the non-debug commit (1897aebb) and release-gated steps/pypi job untouched.",
+          "evidence": "Verified in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (exit 0, log sha256 367a779ca4e03815e02f4d0d3ff7de74c96a7bb2e076ed7d087fdf9bce3c3de7) and passed 3-reviewer review loop with 0 findings.",
+          "lesson": "When adding a pull_request trigger in a {debug} commit to a release workflow whose build jobs declare contents: write, also lower those jobs to contents: read in {debug} so the fork check does not disable the workflow.",
+          "outcome": "adopted",
+          "title": "Append fork-only {debug} commit lowering job permissions to contents: read"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a fork-only {debug} commit lowering permissions from contents: write to contents: read on sdist, wheels-x86_64, wheels-aarch64, and wheels-riscv64 in .github/workflows/publish.yml.",
+          "why": "The fork check disabled publish.yml because those four jobs requested contents: write on pull_request events; command-authority comment 7951396208 requested this fork-only {debug} commit while keeping contents: write in the non-debug series."
+        }
+      ],
+      "contribution_id": "mosquito--cysystemd/150",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "71d145bbdefb3673a666e8a61756d12620f4d1dc0f10028bac7fd0ed1e82832c",
+      "open_items": [
+        "Observe live fork PR CI execution of publish.yml across sdist, wheels-x86_64, wheels-aarch64, and wheels-riscv64 (cp39-cp314) once f4b33724 is pushed."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ecab046e2e82f247a1f9fcb52fd9348def2c1923123c6861ef8d5ecd8afb79fa"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/CI readiness: OK; simplicity/scope/security/conventions: OK) on series.mbox (sha256 ecab046e2e82f247a1f9fcb52fd9348def2c1923123c6861ef8d5ecd8afb79fa) with 0 findings; stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (f4b33724) setting permissions: contents: read on sdist, wheels-x86_64, wheels-aarch64, and wheels-riscv64 in .github/workflows/publish.yml per command-authority feedback, verified on riscv64 in the reproduction image, and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Pre-edit riscv64 container check (uname -m, Python version, publish.yml YAML parse)",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image (log sha256 36987720370e552859ff6d186ac79793f8891c52a489cd636236bf8df9737e9b).",
+          "result": "passed"
+        },
+        {
+          "check": "Post-edit riscv64 container verification (uname -m == riscv64, publish.yml permissions check, Cythonization and sdist build)",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv image; built dist/cysystemd-2.0.1.tar.gz (log sha256 367a779ca4e03815e02f4d0d3ff7de74c96a7bb2e076ed7d087fdf9bce3c3de7).",
+          "result": "passed"
+        },
+        {
+          "check": "Full compiled wheel build with libsystemd-dev in local riscv64 container",
+          "evidence": "apt-get to ports.ubuntu.com returned 403 Forbidden from sandbox proxy; no C/Cython code changed and wheel builds run in manylinux_2_39_riscv64 on fork CI.",
+          "result": "not_run"
+        },
+        {
+          "check": "Live GitHub Actions run of publish.yml on fork development PR",
+          "evidence": "Deferred to fork PR CI after trusted push of f4b33724.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:46:58.938826+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51064202370"
+    }
+  },
+  "digests": {
+    "report": "5bcbd378062659e6765d12dea26991ed2cd6d6750d785eaa3bfa3a21d02098d6"
+  },
+  "evidence_id": "report-mosquito--cysystemd--150-r3-51064202370",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (f4b33724) setting permissions: contents: read on sdist, wheels-x86_64, wheels-aarch64, and wheels-riscv64 in .github/workflows/publish.yml per command-authority feedback, verified on riscv64 in the reproduction image, and passed a 3-reviewer review loop cleanly."
+}

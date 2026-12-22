@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T13:14:27.092772+00:00",
+  "cause": {
+    "id": "upstream-pr-5976865155",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--build-images/637",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "8c13535d16f71e56bbdf9fa08eec32cae9ea4ca6",
+    "pr_number": 135,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/Chia-Network/build-images/pull/135",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51066234456
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

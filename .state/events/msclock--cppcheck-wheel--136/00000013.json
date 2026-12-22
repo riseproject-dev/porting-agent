@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T13:14:27.092772+00:00",
+  "cause": {
+    "id": "51062465149",
+    "type": "result"
+  },
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "details": {
+    "branch_head": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+    "previous_head": "260680510e33fa1b11db6a57fe3ab707c2667523",
+    "report_evidence_id": "report-msclock--cppcheck-wheel--136-r3-51062465149",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51066234456
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
