@@ -1,0 +1,132 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f08b817fe43b3242ac9d14f5c463fc0f62e04f30",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "ba545f125f16c0e095e00d4040c40faa657c9863",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157227124133,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157227124311,
+        "name": "Build cp313 macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157227124470,
+        "name": "Build cp313 macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157227124613,
+        "name": "Build cp313 ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157227124688,
+        "name": "Build cp313 ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157227124816,
+        "name": "Build cp313 ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157231129926,
+        "name": "Test sdist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157319757716,
+        "name": "check-macos-linux",
+        "runner_labels": [
+          "Ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157319760283,
+        "name": "Test ${{ matrix.python }} ${{ matrix.os }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157319760932,
+        "name": "release",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cmeel-lapack",
+    "repository_id": 1506165683,
+    "run_attempt": 1,
+    "run_id": 50932202262,
+    "test_merge_sha": null,
+    "workflow_id": 462995175,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T03:10:29.637706+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "debug_present": false,
+  "evidence_id": "ci-1506165683-50932202262-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'check-macos-linux' failed (failure)",
+    "job 'Build cp313 macos-15' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 50932202262 attempt 1: failed"
+}

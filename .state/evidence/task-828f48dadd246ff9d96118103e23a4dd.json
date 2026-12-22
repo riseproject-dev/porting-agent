@@ -1,0 +1,149 @@
+{
+  "collected_at": "2026-12-22T03:10:29.637706+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "f2b993975a9a6ec37c84af85e904ca7b2d44bb20",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-828f48dadd246ff9d96118103e23a4dd",
+        "path": ".state/evidence/history-828f48dadd246ff9d96118103e23a4dd.json",
+        "sha256": "809c02d01d77b911b94986e0de96bc6ffbbe80a50353c10b2c6c0235b5456276"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506165801-50930802431-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'check-macos-linux' failed (failure)",
+            "job 'Build cp314 macos-15' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/release.yml run 50930802431 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-qpoases` is not indexed in `project-graph`, while its sole runtime/build backend `cmeel` is indexed with 25 `cmeel-*` and robotics reverse dependents.\n\nReconciling with `pyproject.toml`, `cmake-wheel/cmeel/pyproject.toml`, and PyPI metadata:\n- Runtime dependency: `cmeel` (`cmeel-0.62.0-py3-none-any.whl`; only requires `tomli>=2.1.0` on Python < 3.11).\n- Build dependencies (`cmeel[build]`): `cmeel`, `cmake>=3.31.2` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl` on public PyPI), `git-archive-all` (`git_archive_all-1.23.1-py2.py3-none-any.whl`), `packaging>=24.2` (`packaging-26.0-py3-none-any.whl`), `wheel>=0.45.1` (`wheel-0.46.3-py3-none-any.whl`).\n- CI test/tooling dependencies: `cibuildwheel` (`cibuildwheel-3.4.0-py3-none-any.whl`, with `patchelf` marker restricted to `x86_64|arm64|aarch64`), `simple503` (`simple503-0.4.0-py3-none-any.whl` and pure-Python transitive deps), and `build` (`build-1.4.0-py3-none-any.whl`).\n- No dependency requires `pypi.riseproject.dev`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`jobs.wheel` builds all platform wheels via `cibuildwheel` on `matrix.os`; adding `ubuntu-24.04-riscv` builds `cmeel_qpoases-*-py3-none-manylinux_2_39_riscv64.whl` using `cibuildwheel`'s default `manylinux_2_39_riscv64` image.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`jobs.test-wheel` indexes and installs each built wheel on `matrix.os` using `actions/setup-python@v7` and `simple503`; adding `ubuntu-24.04-riscv` and the RISE `python-versions` `mirror` tests the `riscv64` wheel natively and wires it into `check-macos-linux`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` downloads all `wheel` and `sdist` artifacts with `merge-multiple: true` and publishes `dist/cmeel_qpoases*.{whl,tar.gz}` to GitHub Releases and PyPI; no separate release-job edits are required once `ubuntu-24.04-riscv` is in `wheel` and `test-wheel`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` (`cmeel[build]`, `has-sitelib = false`, `-DBUILD_SHARED_LIBS=ON`) and `cmeel.patch` are architecture-independent and already produce a valid `cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl` in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 3-line description with no architecture support table or CI matrix documentation, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Upstream `coin-or/qpOASES` (submodule `680f18c8ef0018a120e1604b769f056e8368df97`) is portable standard C++ with zero architecture-specific assembly, SIMD intrinsics, or CPU conditionals, and compiles cleanly on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-qpoases--123-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-qpoases--123-r0.json",
+            "sha256": "2a344246abd53072d2e98510d94c0faeff92f51346f88ec8df92745c7a37addd"
+          },
+          "summary": "Planned develop (configuration_integration) for cmake-wheel/cmeel-qpoases scoped to .github/workflows/release.yml: add ubuntu-24.04-riscv to the native per-architecture wheel and test-wheel matrices with the riseproject-dev/python-versions mirror for actions/setup-python@v7. All build, runtime, and test dependencies are available on public PyPI for riscv64, and downstream python-wheels already builds cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl with no source changes."
+        }
+      ],
+      "requested_at": "2026-12-22T03:10:29.637706+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-qpoases\n\n### Packages\n\ncmeel-qpoases\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-qpoases.yml (cibuildwheel)\n- version analysed: 3.2.2 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "18520f9e525ef00ca4380bc9e9ae7e93d414bbe60a2da67581a38544c1270ad0",
+        "id": 6703747433,
+        "number": 123,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/123"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+    "dedupe_key": "cmake-wheel--cmeel-qpoases/123@g0.r2:development_repair",
+    "distributions": [
+      "cmeel-qpoases"
+    ],
+    "expected_head": "00a103061a2f562376dadd537152bc28ea3aebf3",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmeel-qpoases",
+    "fork_name": "cmeel-qpoases",
+    "fork_repository_id": 1506165801,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506165801-50930802431-1",
+      "plan-cmake-wheel--cmeel-qpoases--123-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 123,
+    "upstream": "cmake-wheel/cmeel-qpoases",
+    "upstream_facing": false,
+    "upstream_repository_id": 715486014
+  },
+  "digests": {
+    "task_id": "828f48dadd246ff9d96118103e23a4dd5412512a4e47bd4a010efdd2925b976e"
+  },
+  "evidence_id": "task-828f48dadd246ff9d96118103e23a4dd",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task cmake-wheel--cmeel-qpoases/123@g0.r2:development_repair"
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T03:10:29.637706+00:00",
+  "cause": {
+    "id": "50959180000",
+    "type": "result"
+  },
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should fork CI handle pre-existing non-riscv64 Linux wheel failures (`linux (ubuntu-latest, aarch64)` failing on `pyo3-ffi 0.29.2` + PyPy 3.12, plus `linux (ubuntu-latest, x86)` failing upstream) that cancel `linux (ubuntu-latest, riscv64)` via `fail-fast`?\n\nIn fork CI run https://github.com/riseproject-upstreaming/python-common-expression-language/actions/runs/50933683180 (head https://github.com/riseproject-upstreaming/python-common-expression-language/commit/835913e1cb4ed04502545d041b96751f454eb293), our 2-line `riscv64` matrix addition did not cause either failure:\n\n- `macos (macos-14, aarch64)` was cancelled (`unsupported_runner`; tracked in https://github.com/hardbyte/python-common-expression-language/pull/68). Rule 3 allows disabling `macos` in a `{debug}` commit.\n- `linux (ubuntu-latest, aarch64)` failed at `Build wheels`: `Cargo.lock` pins `pyo3-ffi 0.29.2`, which fails to compile for PyPy 3.12 in the updated `manylinux` image (`dictobject.rs:113` and `pyframe.rs:69` omit `c_int`/`_PyInterpreterFrame` under `PyPy` + `Py_3_12`; fixed in https://github.com/PyO3/pyo3/pull/6448). Default `fail-fast: true` then cancelled `linux (ubuntu-latest, riscv64)` and the other Linux targets.\n- In the newest upstream run https://github.com/hardbyte/python-common-expression-language/actions/runs/50445609991, `linux (ubuntu-latest, x86)` failed first and `aarch64` was cancelled, so Rule 3 does not cover disabling `aarch64` without approval. Updating `pyo3` in `Cargo.lock` is out of scope.\n\nOptions:\n1. Add a fork-only `{debug}` commit disabling `macos` and the broken non-riscv64 `linux` matrix rows so `linux (ubuntu-latest, riscv64)` validates cleanly.\n2. Park until upstream fixes `main` (`macos-14`, `x86`, and `pyo3` PyPy 3.12 support).\n\nRecommendation: Option 1, to validate `linux (ubuntu-latest, riscv64)` on the fork now without altering upstream `Cargo.lock` or non-riscv64 behavior in the clean series.",
+    "question_evidence_id": "question-hardbyte--python-common-expression-language--129-r2-50959180000",
+    "reason": "QUESTION FOR A HUMAN: How should fork CI handle pre-existing non-riscv64 Linux wheel failures (`linux (ubuntu-latest, aarch64)` failing on `pyo3-ffi 0.29.2` + PyPy 3.12, plus `linux (ubuntu-latest, x86)` failing upstream) that cancel `linux (ubuntu-latest, riscv64)` via `fail-fast`?\n\nIn fork CI run https://github.com/riseproject-upstreaming/python-common-expression-language/actions/runs/50933683180 (head https://github.com/riseproject-upstreaming/python-common-expression-language/commit/835913e1",
+    "report_evidence_id": "report-hardbyte--python-common-expression-language--129-r2-50959180000",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50960300388
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

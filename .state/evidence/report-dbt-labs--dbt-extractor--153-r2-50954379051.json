@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T03:10:29.637706+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "artifact": {
+      "artifact_id": 17505494782,
+      "run_id": "50954379051"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "d93ed480fdc3c1d4b2f40aeaefd97c8c2292e74d",
+    "head_before": "08acc18d6f8af21102547588d11258869276d2cb",
+    "patch": {
+      "base": "08acc18d6f8af21102547588d11258869276d2cb",
+      "head": "d93ed480fdc3c1d4b2f40aeaefd97c8c2292e74d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dbt-extractor"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote riscv64-dev on base_sha 322e4c59b2b7b5058f315fda27fa0a007f9088b2 with: (1) 746109da upgrading env.python-version to 3.12, (2) c8fd37da adding riscv64gc-unknown-linux-gnu to linux-cross, (3) a4dbf309 {debug} pull_request trigger + publish-test guard, (4) d93ed480 {debug} if: false on jobs.macos.",
+          "evidence": "Verified actions/python-versions versions-manifest.json includes Python 3.12 for Ubuntu 26.04 x64, Windows x64/x86, and macOS; cargo test --locked (62 tests, exit 0) and Python 3.12.3 pip wheel + py_extract_from_source() (cp39-abi3 wheel, exit 0) passed on linux/riscv64; 3 reviewers returned OK.",
+          "lesson": "ubuntu-latest now resolves to Ubuntu 26.04 without Python 3.9; upgrading env.python-version to 3.12 fixes all Linux jobs in 1 line while preserving cp39-abi3 wheels, and isolating macos if: false in a {debug} commit handles fork no_runner cleanly.",
+          "outcome": "adopted",
+          "title": "Upgrade env.python-version to 3.12 and disable macos in {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing Linux jobs and cancelled macos job in release.yml run 50924197407",
+          "why": "All 4 Linux wheel jobs failed at actions/setup-python with Python 3.9 not found on Ubuntu 26.04 (ubuntu-latest), cancelling linux-cross (riscv64gc-unknown-linux-gnu) via fail-fast, while macos was cancelled with cause no_runner."
+        },
+        {
+          "what": "Rewrite riscv64-dev from base_sha into 4 commits: Python 3.12 upgrade (Rule 9), riscv64 linux-cross target, {debug} PR trigger, and {debug} macos if: false (Rule 3)",
+          "why": "Keep version upgrade separate before the riscv64 commit, keep cp39-abi3 wheels intact via Cargo.toml abi3-py39, and isolate fork-only no_runner macos disablement in its own {debug} commit."
+        },
+        {
+          "what": "Run cargo test --locked and build/import cp39-abi3 wheel under Python 3.12.3 in the linux/riscv64 reproduction image",
+          "why": "Confirm Rust tests pass and Python 3.12 builds a working cp39-abi3-linux_riscv64 wheel."
+        }
+      ],
+      "contribution_id": "dbt-labs--dbt-extractor/153",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "5c4d25b5eb587689f495337aaa1ee3327da1d70cf0fc83ec8411c006a7150134",
+      "open_items": [
+        "Observe fork PR CI execution of .github/workflows/release.yml (especially linux-cross riscv64gc-unknown-linux-gnu and windows x64/x86 under Python 3.12) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "2b18e839cbb9fa70d8219c09ca90f440d33c33eaaf18d9f688108896fc5f8f8a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer subagents (correctness/regressions, tests/validation/CI, simplicity/scope/security/conventions) against series digest 2b18e839cbb9fa70d8219c09ca90f440d33c33eaaf18d9f688108896fc5f8f8a; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired release.yml fork CI run 50924197407 by upgrading env.python-version from 3.9 to 3.12 in a separate pre-riscv64 commit (Ubuntu 26.04 ubuntu-latest no longer has Python 3.9 in actions/python-versions) and disabling jobs.macos with if: false in a separate {debug} commit due to no_runner cancellation. Revalidated Rust tests and cp39-abi3 riscv64 wheel build under Python 3.12.3; 3 reviewers returned OK.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, rustc, cargo, python3)",
+          "evidence": "exit 0, log sha256 aa0ea9c426a31bb16e6df81d1eb773f77f1a04162636921c7968375d889549a4 (riscv64, rustc 1.100.1, Python 3.12.3)",
+          "result": "passed"
+        },
+        {
+          "check": "cargo test --locked on linux/riscv64",
+          "evidence": "exit 0, log sha256 6fa4167a466e5d0485e3611ad2b977364962d6e64df83d96e98ae35568488839 (27 lib + 27 bin + 8 integration tests passed)",
+          "result": "passed"
+        },
+        {
+          "check": "pip wheel + offline install + dbt_extractor.py_extract_from_source() under Python 3.12.3 on linux/riscv64",
+          "evidence": "exit 0, log sha256 b1456ccd5b55cac5cbe2faab1847c154a3b87e068bd74677d8f555f66500ef46 (built dbt_extractor-0.6.0-cp39-abi3-linux_riscv64.whl)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0; python-version=3.12, 6 linux-cross targets, macos.if=False",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions release.yml execution",
+          "evidence": "Will run automatically on development PR after trusted code pushes riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dbt-labs--dbt-extractor/153@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T02:14:54.390843+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50954379051"
+    }
+  },
+  "digests": {
+    "report": "055818a6ff7e02724e96336fe736a836633292db19140ec979ad154064204818"
+  },
+  "evidence_id": "report-dbt-labs--dbt-extractor--153-r2-50954379051",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired release.yml fork CI run 50924197407 by upgrading env.python-version from 3.9 to 3.12 in a separate pre-riscv64 commit (Ubuntu 26.04 ubuntu-latest no longer has Python 3.9 in actions/python-versions) and disabling jobs.macos with if: false in a separate {debug} commit due to no_runner cancellation. Revalidated Rust tests and cp39-abi3 riscv64 wheel build under Python 3.12.3; 3 reviewers returned OK."
+}

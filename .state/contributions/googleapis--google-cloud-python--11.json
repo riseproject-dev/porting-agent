@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1506166533-50925610283-1",
+    "head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "revision": 2
+  },
+  "last_ci_evidence_id": "ci-1506166533-50925610283-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T03:10:29.637706+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-googleapis--google-cloud-python--11-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -94,7 +104,7 @@
     "number": 11,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/11"
   },
-  "updated_at": "2026-12-21T23:34:25.092867+00:00",
+  "updated_at": "2026-12-22T03:10:29.637706+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "460cb7f1eb60917472c97ea826b26b8ebf6a020d",

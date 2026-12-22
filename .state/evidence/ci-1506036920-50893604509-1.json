@@ -1,0 +1,543 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095834763,
+        "name": "Check commit signing",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095834985,
+        "name": "Check - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095834995,
+        "name": "Lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835145,
+        "name": "Plot k=27 on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835159,
+        "name": "Check action Node runtime",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157095835328,
+        "name": "Wheel - macOS 3.11 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157095835348,
+        "name": "Wheel - macOS 3.13 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835351,
+        "name": "Wheel - Ubuntu 3.13 ARM",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157095835369,
+        "name": "Test (macOS ARM)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835377,
+        "name": "Wheel - macOS 3.11 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157095835415,
+        "name": "Wheel - macOS 3.12 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835446,
+        "name": "Wheel - Ubuntu 3.11 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835450,
+        "name": "Wheel - Ubuntu 3.12 ARM",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835460,
+        "name": "Wheel - Ubuntu 3.13 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835473,
+        "name": "Test (Ubuntu Intel)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835474,
+        "name": "Wheel - Ubuntu 3.11 ARM",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835478,
+        "name": "Wheel - macOS 3.13 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835489,
+        "name": "Wheel - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835497,
+        "name": "Wheel - Ubuntu 3.11 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835499,
+        "name": "Wheel - Ubuntu 3.13 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835504,
+        "name": "Wheel - Ubuntu 3.12 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835505,
+        "name": "ubuntu-latest 📦 Build 3.10",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157095835514,
+        "name": "Wheel - macOS 3.14 ARM",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835517,
+        "name": "Test (Windows Intel)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835524,
+        "name": "Test (macOS Intel)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835528,
+        "name": "Wheel - macOS 3.12 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835546,
+        "name": "Wheel - Ubuntu 3.14 ARM",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835554,
+        "name": "Wheel - Windows 3.14 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835555,
+        "name": "Wheel - Ubuntu 3.14 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835588,
+        "name": "Wheel - Ubuntu 3.14 RISC-V",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835592,
+        "name": "Wheel - Windows 3.13 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835595,
+        "name": "sdist - Ubuntu 3.12 Intel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835599,
+        "name": "Test (Ubuntu ARM)",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835604,
+        "name": "Wheel - Windows 3.12 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835612,
+        "name": "Wheel - macOS 3.14 Intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157095835662,
+        "name": "Wheel - Windows 3.11 Intel",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835691,
+        "name": "Run fuzzers",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095835775,
+        "name": "Plot k=27 on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095836255,
+        "name": "ubuntu-latest 📦 Build 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095836392,
+        "name": "TSAN ubuntu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157095836878,
+        "name": "Windows Latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095836910,
+        "name": "MacOS",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095836915,
+        "name": "ASAN ubuntu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095836925,
+        "name": "valgrind ubuntu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157095836968,
+        "name": "coverage",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157130637124,
+        "name": "Upload to Chia PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157145906234,
+        "name": "Build crate",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157158749224,
+        "name": "Upload to PyPI - ${{ matrix.os.name }} ${{ matrix.python.major-dot-minor }} ${{ matrix.arch.name }}",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/chiapos",
+    "repository_id": 1506036920,
+    "run_attempt": 1,
+    "run_id": 50893604509,
+    "test_merge_sha": null,
+    "workflow_id": 462861251,
+    "workflow_path": ".github/workflows/build-test-riscv64.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T03:10:29.637706+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "debug_present": false,
+  "evidence_id": "ci-1506036920-50893604509-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Wheel - Ubuntu 3.13 ARM' failed (failure)",
+    "job 'Wheel - macOS 3.11 Intel' failed (failure)",
+    "job 'Wheel - Ubuntu 3.11 Intel' failed (failure)",
+    "job 'Wheel - Ubuntu 3.12 ARM' failed (failure)",
+    "job 'Wheel - Ubuntu 3.11 ARM' failed (failure)",
+    "job 'Wheel - macOS 3.13 Intel' failed (failure)",
+    "job 'Wheel - Ubuntu 3.12 Intel' failed (failure)",
+    "job 'Wheel - Ubuntu 3.13 Intel' failed (failure)",
+    "job 'Wheel - macOS 3.12 Intel' failed (failure)",
+    "job 'Wheel - Ubuntu 3.14 ARM' failed (failure)",
+    "job 'Wheel - Windows 3.14 Intel' failed (failure)",
+    "job 'Wheel - Ubuntu 3.14 Intel' failed (failure)",
+    "job 'Wheel - Windows 3.13 Intel' failed (failure)",
+    "job 'Wheel - Windows 3.12 Intel' failed (failure)",
+    "job 'Wheel - macOS 3.14 Intel' failed (failure)",
+    "job 'Wheel - Windows 3.11 Intel' failed (failure)",
+    "job 'Check commit signing' failed (failure)",
+    "job 'Wheel - macOS 3.11 ARM' did not execute (cancelled)",
+    "job 'Wheel - macOS 3.13 ARM' did not execute (cancelled)",
+    "job 'Wheel - macOS 3.12 ARM' did not execute (cancelled)",
+    "job 'Wheel - macOS 3.14 ARM' did not execute (cancelled)",
+    "job 'Test (macOS ARM)' did not execute (cancelled)",
+    "job 'Windows Latest' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build-test-riscv64.yml run 50893604509 attempt 1: failed"
+}

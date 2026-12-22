@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T03:10:29.637706+00:00",
+  "cause": {
+    "id": "ci-1506166913-50935684054-1",
+    "type": "observation"
+  },
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50960300388
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

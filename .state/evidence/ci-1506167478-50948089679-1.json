@@ -1,0 +1,118 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "63c6e5eb39306ba5307de879495e434040e5450e",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "aa57cac3ae0966045afbbc2ffd288d14bf12e4e7",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280453736,
+        "name": "Wheels for Linux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280454011,
+        "name": "Wheels for Linux non-x86 (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280454055,
+        "name": "Source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280454093,
+        "name": "Wheels for Linux non-x86 (s390x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280454119,
+        "name": "Wheels for Linux non-x86 (aarch64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280454145,
+        "name": "Wheels for Windows",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157280454260,
+        "name": "Wheels for Linux non-x86 (ppc64le)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157280455299,
+        "name": "Wheels for OS X",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157324694624,
+        "name": "Publish to PyPI",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/clickhouse-cityhash",
+    "repository_id": 1506167478,
+    "run_attempt": 1,
+    "run_id": 50948089679,
+    "test_merge_sha": null,
+    "workflow_id": 463000134,
+    "workflow_path": ".github/workflows/actions.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T03:10:29.637706+00:00",
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "debug_present": false,
+  "evidence_id": "ci-1506167478-50948089679-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/actions.yml run 50948089679 attempt 1: passed"
+}

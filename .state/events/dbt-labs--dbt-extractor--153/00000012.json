@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T03:10:29.637706+00:00",
+  "cause": {
+    "id": "branch:d93ed480fdc3",
+    "type": "observation"
+  },
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d93ed480fdc3c1d4b2f40aeaefd97c8c2292e74d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50960300388
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

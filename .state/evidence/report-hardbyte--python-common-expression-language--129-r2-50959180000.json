@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-22T03:10:29.637706+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "artifact": {
+      "artifact_id": 17506436338,
+      "run_id": "50959180000"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should fork CI handle pre-existing non-riscv64 Linux wheel failures (`linux (ubuntu-latest, aarch64)` failing on `pyo3-ffi 0.29.2` + PyPy 3.12, plus `linux (ubuntu-latest, x86)` failing upstream) that cancel `linux (ubuntu-latest, riscv64)` via `fail-fast`?\n\nIn fork CI run https://github.com/riseproject-upstreaming/python-common-expression-language/actions/runs/50933683180 (head https://github.com/riseproject-upstreaming/python-common-expression-language/commit/835913e1cb4ed04502545d041b96751f454eb293), our 2-line `riscv64` matrix addition did not cause either failure:\n\n- `macos (macos-14, aarch64)` was cancelled (`unsupported_runner`; tracked in https://github.com/hardbyte/python-common-expression-language/pull/68). Rule 3 allows disabling `macos` in a `{debug}` commit.\n- `linux (ubuntu-latest, aarch64)` failed at `Build wheels`: `Cargo.lock` pins `pyo3-ffi 0.29.2`, which fails to compile for PyPy 3.12 in the updated `manylinux` image (`dictobject.rs:113` and `pyframe.rs:69` omit `c_int`/`_PyInterpreterFrame` under `PyPy` + `Py_3_12`; fixed in https://github.com/PyO3/pyo3/pull/6448). Default `fail-fast: true` then cancelled `linux (ubuntu-latest, riscv64)` and the other Linux targets.\n- In the newest upstream run https://github.com/hardbyte/python-common-expression-language/actions/runs/50445609991, `linux (ubuntu-latest, x86)` failed first and `aarch64` was cancelled, so Rule 3 does not cover disabling `aarch64` without approval. Updating `pyo3` in `Cargo.lock` is out of scope.\n\nOptions:\n1. Add a fork-only `{debug}` commit disabling `macos` and the broken non-riscv64 `linux` matrix rows so `linux (ubuntu-latest, riscv64)` validates cleanly.\n2. Park until upstream fixes `main` (`macos-14`, `x86`, and `pyo3` PyPy 3.12 support).\n\nRecommendation: Option 1, to validate `linux (ubuntu-latest, riscv64)` on the fork now without altering upstream `Cargo.lock` or non-riscv64 behavior in the clean series.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "835913e1cb4ed04502545d041b96751f454eb293",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing non-riscv64 failure in linux (ubuntu-latest, aarch64): pyo3-ffi 0.29.2 pinned in Cargo.lock fails to compile for PyPy 3.12 in the updated manylinux image, cancelling linux (ubuntu-latest, riscv64) via fail-fast.",
+          "Pre-existing upstream failure in linux (ubuntu-latest, x86) in upstream run 50445609991 and retired macos-14 runner in macos (macos-14, aarch64)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should fork CI handle pre-existing non-riscv64 Linux wheel failures (`linux (ubuntu-latest, aarch64)` failing on `pyo3-ffi 0.29.2` + PyPy 3.12, plus `linux (ubuntu-latest, x86)` failing upstream) that cancel `linux (ubuntu-latest, riscv64)` via `fail-fast`?\n\nIn fork CI run https://github.com/riseproject-upstreaming/python-common-expression-language/actions/runs/50933683180 (head https://github.com/riseproject-upstreaming/python-common-expression-language/commit/835913e1cb4ed04502545d041b96751f454eb293), our 2-line `riscv64` matrix addition did not cause either failure:\n\n- `macos (macos-14, aarch64)` was cancelled (`unsupported_runner`; tracked in https://github.com/hardbyte/python-common-expression-language/pull/68). Rule 3 allows disabling `macos` in a `{debug}` commit.\n- `linux (ubuntu-latest, aarch64)` failed at `Build wheels`: `Cargo.lock` pins `pyo3-ffi 0.29.2`, which fails to compile for PyPy 3.12 in the updated `manylinux` image (`dictobject.rs:113` and `pyframe.rs:69` omit `c_int`/`_PyInterpreterFrame` under `PyPy` + `Py_3_12`; fixed in https://github.com/PyO3/pyo3/pull/6448). Default `fail-fast: true` then cancelled `linux (ubuntu-latest, riscv64)` and the other Linux targets.\n- In the newest upstream run https://github.com/hardbyte/python-common-expression-language/actions/runs/50445609991, `linux (ubuntu-latest, x86)` failed first and `aarch64` was cancelled, so Rule 3 does not cover disabling `aarch64` without approval. Updating `pyo3` in `Cargo.lock` is out of scope.\n\nOptions:\n1. Add a fork-only `{debug}` commit disabling `macos` and the broken non-riscv64 `linux` matrix rows so `linux (ubuntu-latest, riscv64)` validates cleanly.\n2. Park until upstream fixes `main` (`macos-14`, `x86`, and `pyo3` PyPy 3.12 support).\n\nRecommendation: Option 1, to validate `linux (ubuntu-latest, riscv64)` on the fork now without altering upstream `Cargo.lock` or non-riscv64 behavior in the clean series.",
+        "expected_head": "835913e1cb4ed04502545d041b96751f454eb293",
+        "failure_cluster": "upstream_linux_pyo3_pypy312_and_retired_macos14",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code edit, patch series, or new container reproduction was run because resolving the pre-existing linux (ubuntu-latest, aarch64) pyo3-ffi 0.29.2 + PyPy 3.12 failure requires a human decision on fork-only {debug} disabling vs waiting for upstream."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run 50933683180 jobs and failing log for linux (ubuntu-latest, aarch64) in .state/evidence/ci-1506166609-50933683180-1.json and .state/evidence/cilog-ci-1506166609-50933683180-1.json.",
+          "Verified pyo3-ffi v0.29.2 source at PyO3/pyo3 tag v0.29.2 (pyo3-ffi/src/cpython/dictobject.rs:10-11,111-113 and pyframe.rs:7-8,68-75) confirming E0425 triggers specifically when PyPy and Py_3_12 are both enabled; confirmed fix is in PyO3/pyo3#6448.",
+          "Inspected upstream CI runs 50445609991, 42340853522, 41170344116, and 35019646145, plus open upstream PRs #68 and #69."
+        ]
+      }
+    },
+    "question_evidence_id": "question-hardbyte--python-common-expression-language--129-r2-50959180000",
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected cilog-ci-1506166609-50933683180-1, PyO3/pyo3 v0.29.2 dictobject.rs and pyframe.rs, PyO3/pyo3#6448, and recent upstream CI runs (50445609991, 42340853522, 41170344116, 35019646145) and PRs (#68, #69).",
+          "evidence": "cilog-ci-1506166609-50933683180-1 shows E0425 on c_int (dictobject.rs:113) and _PyInterpreterFrame (pyframe.rs:69) during cargo rustc with pyo3-config-aarch64-unknown-linux-gnu-3.12.txt. In PyO3 v0.29.2 both definitions are gated by not(PyPy) while callers are gated only by Py_3_12, proving PyPy 3.12 in the manylinux image broke pyo3-ffi 0.29.2 (fixed in PyO3/pyo3#6448).",
+          "lesson": "The failure is pre-existing and unrelated to riscv64, but because upstream run 50445609991 failed on linux x86 first (cancelling aarch64), Rule 3 does not cover disabling aarch64 autonomously; human clarification is required.",
+          "outcome": "adopted",
+          "title": "Verify root cause of linux (ubuntu-latest, aarch64) failure against PyO3 v0.29.2 and upstream CI"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing fork CI run 50933683180 on head 835913e1cb4ed04502545d041b96751f454eb293",
+          "why": "Identify whether our 2-line riscv64 matrix addition caused the failures or if they are pre-existing upstream/infrastructure issues."
+        },
+        {
+          "what": "Cross-check upstream CI runs and PyO3 v0.29.2 source against Rule 3 debug-commit exceptions",
+          "why": "Determine whether disabling the failing non-riscv64 jobs is permitted autonomously under Rule 3 or requires human clarification."
+        }
+      ],
+      "contribution_id": "hardbyte--python-common-expression-language/129",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "ci-1506166609-50933683180-1: macos (macos-14, aarch64) cancelled (unsupported_runner); linux (ubuntu-latest, aarch64) failed at Build wheels with pyo3-ffi 0.29.2 E0425 under PyPy 3.12; linux (ubuntu-latest, riscv64) cancelled by fail-fast.",
+          "what": "Fork CI run 50933683180 failed on linux (ubuntu-latest, aarch64) and cancelled macos (macos-14, aarch64) and sibling linux jobs including riscv64"
+        }
+      ],
+      "history_digest": "0a1639e36f98672b23b9ebb8d1094ed2106d514c01deabcbd027e7b7b3bd86b6",
+      "open_items": [
+        "Awaiting human decision on whether to disable broken non-riscv64 linux matrix rows (alongside macos) in a fork-only {debug} commit so linux (ubuntu-latest, riscv64) can validate on the fork, or park until upstream fixes main."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50933683180 failures as pre-existing non-riscv64 issues (retired macos-14 runner and pyo3-ffi 0.29.2 failing to compile for PyPy 3.12 on linux aarch64, which cancelled linux riscv64 via fail-fast). Delivered needs_clarification asking a human whether to disable the broken non-riscv64 matrix rows in a fork-only {debug} commit or wait for upstream.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 50933683180 job statuses and failure log inspection",
+          "evidence": "Confirmed all test/lint/sdist/windows/macos-x86_64 jobs passed; only macos-14 (unsupported_runner) and linux aarch64 (pyo3-ffi 0.29.2 + PyPy 3.12) failed.",
+          "result": "passed"
+        },
+        {
+          "check": "PyO3 v0.29.2 source verification of E0425 errors",
+          "evidence": "Verified PyO3/pyo3@v0.29.2 dictobject.rs:10-11,111-113 and pyframe.rs:7-8,68-75 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream CI runs comparison for Rule 3 applicability",
+          "evidence": "Upstream run 50445609991 (2026-12-19) failed on linux (ubuntu-latest, x86) and cancelled aarch64/x86_64/armv7/s390x/ppc64le; macos (macos-14, aarch64) was cancelled.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "hardbyte--python-common-expression-language/129@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T02:47:35.029659+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50959180000"
+    }
+  },
+  "digests": {
+    "report": "fd4cfbf0a62dcb3e9cad44158b2d7a1585dcd63b7be1aff59e2c160de0eea918"
+  },
+  "evidence_id": "report-hardbyte--python-common-expression-language--129-r2-50959180000",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50933683180 failures as pre-existing non-riscv64 issues (retired macos-14 runner and pyo3-ffi 0.29.2 failing to compile for PyPy 3.12 on linux aarch64, which cancelled linux riscv64 via fail-fast). Delivered needs_clarification asking a human whether to disable the broken non-riscv64 matrix rows in a fork-only {debug} commit or wait for upstream."
+}
