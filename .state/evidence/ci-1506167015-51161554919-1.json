@@ -1,0 +1,118 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "7b3628b87684b4f0ad2cd89460f2e80e4515ec59",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "9282e4818637dd8a254756cbffcf476e578c85e0",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007873204,
+        "name": "test_hypothesis_integration",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007873642,
+        "name": "build_documentation",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007873717,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007874146,
+        "name": "Build wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007874189,
+        "name": "Build wheels on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007874366,
+        "name": "Build wheels on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007874400,
+        "name": "Build wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158007874776,
+        "name": "Build Pyodide wheel",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158100184029,
+        "name": "upload_pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/pschanely--CrossHair",
+    "repository_id": 1506167015,
+    "run_attempt": 1,
+    "run_id": 51161554919,
+    "test_merge_sha": null,
+    "workflow_id": 462998788,
+    "workflow_path": ".github/workflows/test_hypothesis_integration.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T23:10:55.756429+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "debug_present": false,
+  "evidence_id": "ci-1506167015-51161554919-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test_hypothesis_integration.yml run 51161554919 attempt 1: passed"
+}

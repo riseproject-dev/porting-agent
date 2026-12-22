@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T23:10:55.756429+00:00",
+  "contribution_id": "pycqa--isort/672",
+  "data": {
+    "artifact": {
+      "artifact_id": 17603403203,
+      "run_id": "51154614376"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "d0990601b660bb2f867b0bfe3c41f7d3cd5c1059",
+    "head_before": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",
+    "patch": {
+      "base": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",
+      "head": "d0990601b660bb2f867b0bfe3c41f7d3cd5c1059",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/PyCQA--isort"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added - os: ubuntu-24.04-riscv / runs-on: ubuntu-24.04-riscv to build_wheels in commit 38a590c, and removed pull_request.types: [labeled] plus added fail-fast: false in {debug} commit 508dbcc. Left continuous-integration.yml unchanged per plan due to uv.lock dev-dependency gaps.",
+          "evidence": "Local linux/riscv64 mypyc wheel build produced isort-10.0.0b4-cp312-cp312-linux_riscv64.whl (39 .so files, _IS_COMPILED == True) and passed pytest tests/unit (998 passed, 6 skipped, log sha256 12f682221e509bf335a340074a20d083e18d831dd9f721ceffeb7ce1e1e58b85); YAML check passed (log sha256 f041995918c8b2f8916ea805a011eb71320d3be4d87140acbcc5475ed2468d54).",
+          "lesson": "Copying /workspace to /tmp/src with a read-only bind mount prevents hatch-mypyc in-place .so outputs from dirtying the checkout, and adding /tmp/test-venv/bin to PATH is required for CLI subprocess tests.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv row in build.yml with fork {debug} trigger commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv row to build_wheels in .github/workflows/build.yml",
+          "why": "Match the native-runner-per-architecture topology established by PyCQA/isort#2758 (windows-11-arm) so cibuildwheel builds manylinux_2_39_riscv64 and musllinux_1_2_riscv64 mypyc wheels."
+        },
+        {
+          "what": "Add {debug} commit removing pull_request types: [labeled] and setting fail-fast: false on build_wheels",
+          "why": "Allow the Build workflow to trigger automatically on the fork development PR and keep ubuntu-24.04-riscv running if another runner leg fails."
+        },
+        {
+          "what": "Build mypyc-compiled riscv64 wheel and run pytest tests/unit inside the linux/riscv64 reproduction image",
+          "why": "Verify compilation, compiled extension loading (_IS_COMPILED == True), and unit test behavior on linux/riscv64 before pushing."
+        }
+      ],
+      "contribution_id": "pycqa--isort/672",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "af5b4f3d89c90459b7aa1f7f7113a2ec72de561a53cc078e97512d567954da2e",
+      "open_items": [
+        "Observe fork Build workflow run on ubuntu-24.04-riscv to measure total duration for all 14 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels and confirm whether manylinux/musllinux splitting is needed."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "build.yml sets no CIBW_TEST_COMMAND and continuous-integration.yml has no riscv64 row, so fork CI validates wheel build/repair across all 14 ABIs without running an import/_IS_COMPILED check inside cibuildwheel.",
+            "resolution": "Deferred to keep commit 1 identical to upstream convention and measure clean 14-wheel build duration on ubuntu-24.04-riscv first; runtime _IS_COMPILED and 998 unit tests passed locally on linux/riscv64.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "No runtime smoke test against cibuildwheel-built riscv64 wheels in fork CI"
+          }
+        ],
+        "round_digests": [
+          "f0e67ad994eb5414d46e420c45eae049a01ca013c000fbde8f041513e99919f5"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation: OK with 1 P2 note; simplicity/scope/security/conventions: OK) on series digest f0e67ad994eb5414d46e420c45eae049a01ca013c000fbde8f041513e99919f5. No P0 or P1 findings; 1 optional P2 note deferred."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added an ubuntu-24.04-riscv row to build_wheels in .github/workflows/build.yml following the windows-11-arm precedent (#2758), plus a {debug} commit enabling pull_request execution and fail-fast: false on the fork. Verified mypyc wheel build and 998 unit tests on linux/riscv64.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 mypyc wheel build and pytest tests/unit",
+          "evidence": "Built isort-10.0.0b4-cp312-cp312-linux_riscv64.whl (1.8M, 39 .so files), verified _IS_COMPILED == True from site-packages, pytest tests/unit: 998 passed, 6 skipped (exit 0, log sha256 12f682221e509bf335a340074a20d083e18d831dd9f721ceffeb7ce1e1e58b85).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 uname -m and .github/workflows/build.yml YAML/matrix validation",
+          "evidence": "Confirmed uname -m == riscv64 and build_wheels matrix has 6 rows including ubuntu-24.04-riscv (exit 0, log sha256 f041995918c8b2f8916ea805a011eb71320d3be4d87140acbcc5475ed2468d54).",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel 14-wheel CI run on ubuntu-24.04-riscv",
+          "evidence": "Deferred to fork development PR Build workflow run triggered by the {debug} commit.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pycqa--isort/672@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154614376"
+    }
+  },
+  "digests": {
+    "report": "1b52c13240ce4c94b283971dd58186c897b9e627d9357f506abb68012fedeeb8"
+  },
+  "evidence_id": "report-pycqa--isort--672-r1-51154614376",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added an ubuntu-24.04-riscv row to build_wheels in .github/workflows/build.yml following the windows-11-arm precedent (#2758), plus a {debug} commit enabling pull_request execution and fail-fast: false on the fork. Verified mypyc wheel build and 998 unit tests on linux/riscv64."
+}

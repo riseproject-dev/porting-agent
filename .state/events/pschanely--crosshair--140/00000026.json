@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T23:10:55.756429+00:00",
+  "cause": {
+    "id": "ci-1506167015-51161554919-1",
+    "type": "observation"
+  },
+  "contribution_id": "pschanely--crosshair/140",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "9282e4818637dd8a254756cbffcf476e578c85e0",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51194423967
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

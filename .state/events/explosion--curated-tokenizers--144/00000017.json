@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-22T23:10:55.756429+00:00",
+  "cause": {
+    "id": "ci-1506166459-51084190461-1",
+    "type": "observation"
+  },
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Run tests (macos-latest, 3.12)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests (macos-latest, 3.9)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Run tests (macos-latest, 3.14)"
+      },
+      {
+        "cause": "unknown",
+        "name": "Build wheels on ubuntu-24.04-riscv (debug)"
+      }
+    ],
+    "evidence_id": "ci-1506166459-51084190461-1",
+    "from_state": "development.waiting_ci",
+    "head": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51194423967
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

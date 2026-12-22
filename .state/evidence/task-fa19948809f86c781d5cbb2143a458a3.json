@@ -1,0 +1,159 @@
+{
+  "collected_at": "2026-12-22T23:10:55.756429+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/cibuildwheel.yml",
+      ".github/workflows/test.yml",
+      "pyproject.toml",
+      "requirements.txt"
+    ],
+    "base_ref": "main",
+    "base_sha": "e11413cfb56ddf1c42cc6c003d1e1f3b6a3e7993",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 3,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:",
+          "bbpe:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-fa19948809f86c781d5cbb2143a458a3",
+        "path": ".state/evidence/history-fa19948809f86c781d5cbb2143a458a3.json",
+        "sha256": "7f103ae8c386b18becf904cf0b60376117e21dbf238544854efd2d4da0b9a7c0"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506166459-51084190461-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Run tests (macos-latest, 3.12)' did not execute (cancelled)",
+            "job 'Run tests (macos-latest, 3.9)' did not execute (cancelled)",
+            "job 'Run tests (macos-latest, 3.14)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/cibuildwheel.yml run 51084190461 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`curated-tokenizers` 2.0.1 has a single runtime dependency (`regex`) and three direct reverse dependents (`curated-transformers`, `spacy-curated-transformers`, `altk-evolve-core`).\n\n- **Runtime dependencies**: The project graph records `regex` as the sole direct and transitive runtime dependency, matching `setup.cfg` (`regex >= 2022`). `regex` 2026.12.19 publishes native `manylinux` and `musllinux` `riscv64` wheels on public PyPI for `cp311`-`cp315t`.\n- **Build and dev dependencies (omitted from PyPI runtime graph)**: `pyproject.toml` requires `setuptools` and `cython>=3.0,<3.4` (`setuptools.build_meta`), and `requirements.txt` adds `wheel`, `pytest>=5.2.0`, and `mypy>=1.5.0,<1.6.0; platform_machine != \"aarch64\"`. All of these publish pure-Python `py3-none-any` wheels on public PyPI.\n- **Vendored native sources**: The checkout vendors `google/sentencepiece` at commit `518c57c335534d495d40d95d70199e28b4c8ce2a` (v0.1.98) as a git submodule compiled directly into `_spp`; this is not an external PyPI dependency.\n- **Reverse dependencies**: `curated-transformers` 2.0.1, `spacy-curated-transformers` 2.1.2, and `altk-evolve-core` 1.10.0 depend directly on `curated-tokenizers`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/cibuildwheel.yml",
+                ".github/workflows/test.yml",
+                "pyproject.toml",
+                "requirements.txt"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/cibuildwheel.yml` invokes `explosion/gha-cibuildwheel` and must pass `os-matrix` including `ubuntu-24.04-riscv`. `pyproject.toml` is the default `cibuildwheel` config file (`{package}/pyproject.toml`) and may need `[tool.cibuildwheel]` settings if any `riscv64` Python or `musllinux` target requires adjustment.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/test.yml` runs push/PR sdist build, `mypy`, and `pytest --pyargs curated_tokenizers` and should add `ubuntu-24.04-riscv` runner coverage. `requirements.txt` contains an `aarch64` environment marker on `mypy` and may need adjustment if `mypy` fails on `riscv64`.",
+                  "paths": [
+                    ".github/workflows/test.yml",
+                    "requirements.txt"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/cibuildwheel.yml` is the tag-triggered release workflow (`release-v*` / `prerelease-v*`) that builds all release wheels via `explosion/gha-cibuildwheel` and attaches them to the draft GitHub Release.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `setup.cfg`, and `MANIFEST.in` are architecture-neutral: `setup.py` uses portable C++17 flags (`--std=c++17`, `-pthread`, `-DHAVE_PTHREAD=1`) for non-MSVC compilers, `setup.cfg` has no architecture-specific classifiers or dependencies, and `MANIFEST.in` packages all required C++/Cython and `sentencepiece` files.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains no supported-architecture or wheel platform matrix, so no documentation updates are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Static inspection of `curated_tokenizers/*.pyx`, `*.pxd`, `*.cc`, `*.hh`, and `config.h` plus RISE's unpatched `riseproject-dev/python-wheels` v2.0.1 build on `ubuntu-24.04-riscv` confirm the native C++17/Cython code and vendored `sentencepiece` submodule require no `riscv64` source modifications.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-explosion--curated-tokenizers--144-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-explosion--curated-tokenizers--144-r0.json",
+            "sha256": "365b1614011e292f2a499fdd62317ee6ebc516b47ca7231b0c7e427930c95b5a"
+          },
+          "summary": "Planned configuration_integration contribution for explosion/curated-tokenizers: PyPI v2.0.1 lacks riscv64 wheels, all build/runtime/test dependencies are available on public PyPI for riscv64, native C++17/Cython sources are architecture-neutral, and explosion/gha-cibuildwheel already supports native per-architecture runners via its os-matrix input with pypa/cibuildwheel v4.3.3."
+        }
+      ],
+      "requested_at": "2026-12-22T23:10:55.756429+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/explosion/curated-tokenizers\n\n### Packages\n\ncurated-tokenizers\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-curated-tokenizers.yml (cibuildwheel)\n- version analysed: 2.0.1 (no riscv64 wheel on pypi.org)\n- build requirements: `cython<3.2,>=3.0`, `setuptools`\n- runtime dependencies: `regex>=2022`\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "96fbdb76dc9c9cf62b617747695bd3aa9e0dd78bd553dac8e714a03c6f23fdcb",
+        "id": 6703806440,
+        "number": 144,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/144"
+      }
+    },
+    "contribution_id": "explosion--curated-tokenizers/144",
+    "dedupe_key": "explosion--curated-tokenizers/144@g0.r4:development_repair",
+    "distributions": [
+      "curated-tokenizers"
+    ],
+    "expected_head": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/explosion--curated-tokenizers",
+    "fork_name": "explosion--curated-tokenizers",
+    "fork_repository_id": 1506166459,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506166459-51084190461-1",
+      "plan-explosion--curated-tokenizers--144-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 144,
+    "upstream": "explosion/curated-tokenizers",
+    "upstream_facing": false,
+    "upstream_repository_id": 512000476
+  },
+  "digests": {
+    "task_id": "fa19948809f86c781d5cbb2143a458a33ac55e7de6c95ecb6e101393a01e1087"
+  },
+  "evidence_id": "task-fa19948809f86c781d5cbb2143a458a3",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task explosion--curated-tokenizers/144@g0.r4:development_repair"
+}

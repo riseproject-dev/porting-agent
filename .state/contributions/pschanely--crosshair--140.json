@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 6,
-    "failed_tasks": 2,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1506167015-51161554919-1",
+    "head": "9282e4818637dd8a254756cbffcf476e578c85e0",
+    "revision": 7
+  },
+  "last_ci_evidence_id": "ci-1506167015-51161554919-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T23:10:55.756429+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-pschanely--crosshair--140-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -98,7 +108,7 @@
     "number": 140,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/140"
   },
-  "updated_at": "2026-12-22T20:34:28.581240+00:00",
+  "updated_at": "2026-12-22T23:10:55.756429+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7b3628b87684b4f0ad2cd89460f2e80e4515ec59",
