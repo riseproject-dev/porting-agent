@@ -359,6 +359,8 @@ class TestWorkerGate(unittest.TestCase):
         injected = mbox()
         injected = injected.replace(b"+new", b"+pull_request_target: {}")
         cases.append((task(), proposal(injected), injected, "forbidden workflow"))
+        dumped = mbox().replace(b"+new", b"+  env: {ALL: ${{ toJSON(secrets) }}}")
+        cases.append((task(), proposal(dumped), dumped, "forbidden workflow"))
         for task_value, proposal_value, patch, error in cases:
             proposal_value["patch_digest"] = hashlib.sha256(patch).hexdigest()
             with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:
@@ -366,6 +368,21 @@ class TestWorkerGate(unittest.TestCase):
                 path.write_bytes(patch)
                 with self.assertRaisesRegex(worker_gate.WorkerGateError, error):
                     worker_gate.validate(task_value, proposal_value, path)
+
+    def test_gate_leaves_secret_names_to_the_publisher(self):
+        # The gate has no base tree: a `secrets.NAME` reference is checked per
+        # name by the publisher, any other use of the context is refused here.
+        for line in ("TWINE_PASSWORD: ${{ secrets.TWINE_PASSWORD }}",
+                     "TWINE_USERNAME: ${{secrets.TWINE_USERNAME}}",
+                     "GH: ${{ secrets.GITHUB_TOKEN }}", "secrets = load()"):
+            with self.subTest(line):
+                self.assertIsNone(worker_gate.forbidden_addition(line))
+        for line in ("ALL: ${{ toJSON(secrets) }}", "X: ${{ secrets['TWINE_PASSWORD'] }}",
+                     'X: ${{ secrets["TWINE_PASSWORD"] }}', "X: ${{ secrets }}",
+                     "X: ${{ secrets.* }}", "    secrets: inherit",
+                     "permissions: write-all", "on: pull_request_target"):
+            with self.subTest(line):
+                self.assertIsNotNone(worker_gate.forbidden_addition(line))
 
     def test_reproduction_digest_architecture_and_evidence_are_required(self):
         patch = mbox()

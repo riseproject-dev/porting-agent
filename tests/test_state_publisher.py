@@ -257,6 +257,66 @@ class TestPublisherValidation(unittest.TestCase):
                 c = commit_files(self.repo, {".github/workflows/wheels.yml": "on: [push]\n" + content})
                 self.assertTrue(any(what in p for p in self.validate(c).problems), what)
 
+    PUBLISH = ("on: [push]\njobs:\n  unix:\n    steps:\n      - run: twine upload dist/*\n"
+               "        env:\n          TWINE_USERNAME: ${{ secrets.TWINE_USERNAME }}\n"
+               "          TWINE_PASSWORD: ${{secrets.TWINE_PASSWORD}}\n")
+
+    def secret_base(self):
+        """A base whose workflow references two secrets, and the validation
+        of a candidate against it."""
+        base = commit_files(self.repo, {".github/workflows/wheels.yml": self.PUBLISH},
+                            msg="publish")
+
+        def check(files, msg="ci: publish riscv64", **kw):
+            c = commit_files(self.repo, files, msg=msg)
+            sc = publisher.Scope(**{**self.scope.__dict__, **kw})
+            return publisher.validate_update(self.repo, base=base, expected_head=base,
+                                             candidate=c, scope=sc).problems
+        return base, check
+
+    def test_secret_reuse_is_per_file_and_per_name(self):
+        base, check = self.secret_base()
+        riscv = ("  riscv64:\n    steps:\n      - run: twine upload dist/*\n"
+                 "        env:\n          TWINE_USERNAME: ${{ secrets.twine_username }}\n"
+                 "          TWINE_PASSWORD: ${{ secrets.TWINE_PASSWORD }}\n"
+                 "          GH: ${{ secrets.GITHUB_TOKEN }}\n")
+        self.assertEqual(check({".github/workflows/wheels.yml": self.PUBLISH + riscv}), [])
+        for added, what in [
+            ("          PYPI: ${{ secrets.PYPI_TOKEN }}\n", "PYPI_TOKEN"),
+            ("          ALL: ${{ toJSON(secrets) }}\n", "toJSON(secrets)"),
+            ("          X: ${{ secrets['TWINE_PASSWORD'] }}\n", "secrets['TWINE_PASSWORD']"),
+            ("          X: ${{ secrets[\"TWINE_PASSWORD\"] }}\n", "secrets[\"TWINE_PASSWORD\"]"),
+            ("          X: ${{ secrets.* }}\n", "secrets.*"),
+            ("  call:\n    uses: ./.github/workflows/x.yml\n    secrets: inherit\n",
+             "secrets:inherit"),
+        ]:
+            with self.subTest(what):
+                git(self.repo, "reset", "-q", "--hard", base)
+                problems = check({".github/workflows/wheels.yml": self.PUBLISH + riscv + added})
+                self.assertTrue(any("new secret reference" in p and what in p for p in problems),
+                                problems)
+        # A secret of another workflow file is a new name in this one, and a
+        # new workflow file has no secret to reuse.
+        for path in (".github/workflows/new.yml",):
+            git(self.repo, "reset", "-q", "--hard", base)
+            problems = check({path: self.PUBLISH})
+            self.assertTrue(any(p.startswith(path) and "TWINE_USERNAME" in p for p in problems),
+                            problems)
+        git(self.repo, "reset", "-q", "--hard", base)
+        self.assertEqual(check({".github/workflows/new.yml":
+                                "on: [push]\nenv:\n  T: ${{ secrets.GITHUB_TOKEN }}\n"}), [])
+
+    def test_debug_commit_adds_no_secret_reference(self):
+        base, check = self.secret_base()
+        scope = {"allowed_globs": ["src/*"], "debug_workflows": True}
+        again = "      - env: {T: ${{ secrets.TWINE_PASSWORD }}}\n"
+        problems = check({".github/workflows/wheels.yml": self.PUBLISH + again},
+                         msg="{debug} run on the fork", **scope)
+        self.assertTrue(any("{debug}" in p and "TWINE_PASSWORD" in p for p in problems), problems)
+        git(self.repo, "reset", "-q", "--hard", base)
+        self.assertEqual(check({".github/workflows/wheels.yml": self.PUBLISH + "# fork\n"},
+                               msg="{debug} run on the fork", **scope), [])
+
     def test_credentialless_fork_does_not_reject_oidc_or_publish_syntax(self):
         content = ("on: [push]\npermissions:\n  id-token: write\nsteps:\n"
                    "  - uses: pypa/gh-action-pypi-publish@release/v1\n"

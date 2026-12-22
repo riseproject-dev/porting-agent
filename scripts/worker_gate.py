@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from pipeline import commit_rules, schemas, worker_report
+from pipeline import commit_rules, publisher, schemas, worker_report
 from pipeline.common import DEBUG_WORKFLOW_GLOBS, validate_scope_paths
 from pipeline.tasks import WRITE_TASKS
 from scripts import review_loop, review_response
@@ -21,9 +21,25 @@ MAX_MBOX_BYTES = 4 * 1024 * 1024
 MAX_QUESTION = 4000
 FORBIDDEN_PATCH_TEXT = (
     "pull_request_target",
-    "${{ secrets.",
     "permissions: write-all",
 )
+
+
+def forbidden_addition(additions: str) -> str | None:
+    """What the added lines of a series (without their ``+``) hold that no
+    patch may add, or None. A ``secrets.NAME`` reference passes here: the gate has no base tree, and
+    the check of the pushed commits (``publisher.secret_problems``) admits a
+    name only where the same workflow file references it at the base. Any
+    other use of the ``secrets`` context (an index, ``secrets.*``,
+    ``toJSON(secrets)``, ``secrets: inherit``) is refused, line by line."""
+    for value in FORBIDDEN_PATCH_TEXT:
+        if value in additions:
+            return value
+    for line in additions.splitlines():
+        _names, other = publisher.secret_references(line)
+        if other:
+            return "a use of the secrets context other than secrets.NAME"
+    return None
 
 
 class WorkerGateError(ValueError):
@@ -279,11 +295,12 @@ def validate(task: dict, proposal: dict, mbox_path: Path, report_path: Path | No
         if task.get("upstream_facing") and "{debug}" in text:
             raise WorkerGateError("debug commit is forbidden on an upstream-facing branch")
         additions = "\n".join(
-            line for line in text.splitlines()
+            line[1:] for line in text.splitlines()
             if line.startswith("+") and not line.startswith("+++")
         )
-        if any(value in additions for value in FORBIDDEN_PATCH_TEXT):
-            raise WorkerGateError("patch adds forbidden workflow content")
+        forbidden = forbidden_addition(additions)
+        if forbidden:
+            raise WorkerGateError(f"patch adds forbidden workflow content: {forbidden}")
         # Attribution trailers: the worker commits under the App's identity,
         # and the gate has no approved commits to compare with, so every
         # ``*-by:`` trailer of the series must name the App.

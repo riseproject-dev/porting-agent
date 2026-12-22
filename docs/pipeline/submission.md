@@ -46,7 +46,7 @@ An uncredentialed rewrite task reshapes the non-debug commits of the approved `r
 
 Trusted code checks the rewrite without a token:
 
-- every commit of the series, and that the final tree is the same;
+- every commit of the series, and that the final tree is the same; each commit is validated against the base like a development push, workflow content included, so a workflow file references only secret names it references at the base (see [The push]({{ '/pipeline/development/' | relative_url }}#the-push));
 - the attribution trailers;
 - the measurable commit rules;
 - the template sections;

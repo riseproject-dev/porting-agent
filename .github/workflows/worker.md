@@ -970,7 +970,7 @@ Then launch fresh `reviewer` children in parallel, with `cwd: "./fork"`, each
 with a distinct angle taken from the change: always correctness and regressions
 (Linux riscv64, without breaking other architectures), tests and validation (CI
 coverage included), and simplicity (scope, the plan's path coverage and
-precedent); add security (no new secret, no `pull_request_target`, no
+precedent); add security (no new secret name, no `pull_request_target`, no
 interpolated event text, no weakened pinning), performance, or the project's
 conventions and the owner's items of the history when the change touches them, and
 for a rewrite the commit messages and pull request text against the template.
@@ -1273,9 +1273,15 @@ push, on the pushed commits: a review loop that left a P0 finding open, a
 missing reproduction, a commit that breaks the commit rules, anything outside
 `allowed_paths` (except a `.github/workflows/*` file that only `{debug}`
 commits change, see Rule 3), any `{debug}` commit when `upstream_facing` is true, any
-`pull_request_target`, new secret, or interpolation of untrusted event text into
+`pull_request_target`, new secret name, or interpolation of untrusted event text into
 scripts sends the contribution back to repair from the head you pushed, and the
-next task reads why (`check` of your report in its history). `patches.mbox`
+next task reads why (`check` of your report in its history). A patch may reuse a
+secret that the same workflow file already references at the base, as
+`secrets.NAME` in an expression, for the same purpose as its existing steps (a riscv64
+publish step that mirrors the aarch64 one passes the same `TWINE_USERNAME` and
+`TWINE_PASSWORD`); it never introduces a secret name the file does not already
+reference, never adds one to a new workflow file, and never uses the `secrets`
+context any other way (`secrets['NAME']`, `toJSON(secrets)`, `secrets: inherit`). `patches.mbox`
 must be the unedited `git format-patch --stdout` of the very commits of
 `series.bundle`: a series whose messages or diffs differ from the pushed
 commits is rejected the same way. For a repair backed by review feedback of the command authority,
@@ -1404,7 +1410,8 @@ the same.
 3. Temporary fork-only changes that let CI run on the fork (for example
    removing `if: github.repository == 'owner/repo'`) go in a separate commit
    whose subject starts with `{debug}`. Never when `upstream_facing` is true.
-   Debug commits enable validation only, never publication or secrets.
+   Debug commits enable validation only, never publication or secrets: a
+   `{debug}` commit adds no secret reference, not even one the file already has.
    A `{debug}` commit changes only `.github/workflows/*` files. Any other
    change (build or test configuration such as `pyproject.toml`, a CI script,
    a test) goes in a non-debug commit, or not at all: the clean head drops the

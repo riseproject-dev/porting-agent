@@ -19,6 +19,7 @@ import fnmatch
 import os
 import re
 import subprocess
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -51,10 +52,60 @@ FORBIDDEN_WORKFLOW = [
     (re.compile(r"^\s*pull_request_target\s*:", re.M), "pull_request_target trigger"),
     (re.compile(r"\bpull_request_target\b"), "pull_request_target trigger"),
     (re.compile(r"permissions\s*:\s*write-all"), "permissions: write-all"),
-    (re.compile(r"\$\{\{\s*secrets\.(?!GITHUB_TOKEN\b)"), "new secret reference"),
     (re.compile(r"\$\{\{\s*github\.event\.(issue|comment|review|pull_request)\.(title|body)"),
      "interpolation of untrusted event text"),
 ]
+
+# The secrets of a workflow are checked per name (``secret_problems``): an
+# expression ``${{ ... }}`` names a secret only as ``secrets.NAME``. Context
+# names are case-insensitive in GitHub Actions, and so are secret names.
+_EXPRESSION = re.compile(r"\$\{\{(.*?)(?:\}\}|\Z)", re.S)
+_SECRETS_WORD = re.compile(r"(?<![\w.-])secrets(?![\w-])", re.I)
+_SECRET_NAME = re.compile(r"\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)(?![\w-])")
+_SECRETS_INHERIT = re.compile(r"^[ \t]*secrets[ \t]*:[ \t]*inherit\b", re.I | re.M)
+
+
+def secret_references(text: str) -> tuple[Counter, Counter]:
+    """The secrets ``text`` references: the count of each ``secrets.NAME`` in
+    an expression, by upper-cased name and without ``GITHUB_TOKEN``, and the
+    count of each other use of the ``secrets`` context (an index such as
+    ``secrets['X']``, ``secrets.*``, ``toJSON(secrets)``, a bare ``secrets``,
+    ``secrets: inherit``), by its expression with white space removed."""
+    names: Counter = Counter()
+    other: Counter = Counter()
+    for expr in _EXPRESSION.finditer(text):
+        body = expr.group(1)
+        for word in _SECRETS_WORD.finditer(body):
+            name = _SECRET_NAME.match(body, word.end())
+            if name is None:
+                other["".join(body.split())] += 1
+            elif name.group(1).upper() != "GITHUB_TOKEN":
+                names[name.group(1).upper()] += 1
+    for _ in _SECRETS_INHERIT.finditer(text):
+        other["secrets:inherit"] += 1
+    return names, other
+
+
+def secret_problems(new: str, old: str, *, debug_only: bool = False) -> list[str]:
+    """Why the workflow blob ``new`` may not replace ``old`` (empty for a new
+    file) for its secrets: a secret name ``old`` does not reference, or a use
+    of the ``secrets`` context other than ``secrets.NAME`` that ``old`` does
+    not hold as many times. A file that only ``{debug}`` commits change
+    (``debug_only``) may reference no secret more often than ``old``."""
+    new_names, new_other = secret_references(new)
+    old_names, old_other = secret_references(old)
+    problems = []
+    added = sorted(set(new_names) - set(old_names))
+    if added:
+        problems.append("introduces new secret reference " + ", ".join(added[:5]))
+    elif debug_only and new_names - old_names:
+        problems.append("introduces new secret reference in a {debug} commit: "
+                        + ", ".join(sorted(new_names - old_names)[:5]))
+    unparsed = sorted(new_other - old_other)
+    if unparsed:
+        problems.append("introduces new secret reference that is not secrets.NAME: "
+                        + ", ".join(unparsed[:3]))
+    return problems
 
 
 def safe_env() -> dict[str, str]:
@@ -205,6 +256,8 @@ def validate_update(repo: Path, *, base: str, expected_head: str, candidate: str
             for pat, what in FORBIDDEN_WORKFLOW:
                 if pat.search(text) and not pat.search(old):
                     rep.problems.append(f"{path}: introduces {what}")
+            rep.problems.extend(f"{path}: {why}" for why in secret_problems(
+                text, old, debug_only=path in rep.debug_only))
     if len(rep.changed) > MAX_FILES:
         rep.problems.append(f"{len(rep.changed)} files exceeds {MAX_FILES}")
     if total > MAX_TOTAL_BYTES:
@@ -228,7 +281,8 @@ def debug_workflow_paths(repo: Path, base: str, head: str, workflow_globs: list[
     adjusts the fork's CI only (it disables the jobs that got no runner, say)
     and is dropped at submission, so the series that goes upstream never
     carries such a path. Workflow content is checked like any other
-    (``FORBIDDEN_WORKFLOW``)."""
+    (``FORBIDDEN_WORKFLOW``, ``secret_problems``), and such a file may
+    reference no secret more often than at ``base``."""
     touched: set[str] = set()
     for line in git(repo, "log", "--format=%H%x00%s", f"{base}..{head}").splitlines():
         sha, subject = line.split("\0", 1)
