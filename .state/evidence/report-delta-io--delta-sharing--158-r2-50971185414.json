@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-22T04:38:11.688146+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "artifact": {
+      "artifact_id": 17511682848,
+      "run_id": "50971185414"
+    },
+    "changed_files": [
+      ".github/workflows/build-kernel-wheels.yml"
+    ],
+    "head_after": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+    "head_before": "dc7bde86655fef904985c1edef15d04aef4126ac",
+    "patch": {
+      "base": "dc7bde86655fef904985c1edef15d04aef4126ac",
+      "head": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/delta-sharing"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.build.strategy.matrix.os in .github/workflows/build-kernel-wheels.yml in one {debug} commit (35908ecd0ac3c1da3560cf740fd674edab0750a8) appended to expected_head dc7bde86655fef904985c1edef15d04aef4126ac, leaving build-and-test.yml untouched.",
+          "evidence": "Fork run 50938636374 cancelled both macos-latest jobs with cause no_runner while all 5 other build jobs (including ubuntu-24.04-riscv, artifact sha256 584674e2659370b9929de08d64d7513150a318e64acb9ea579556d99498a396c) succeeded; riscv64 Docker validation exited 0 (log sha256 54ba0befd6c48729808d19e9cce10fea119889eb7a8999d8f67b9fb1039711d6); 3-reviewer loop returned 2 OK and 1 OK with P2 note.",
+          "lesson": "Removing macos-latest from the os list in a single {debug} commit eliminates both macOS matrix jobs cleanly and unblocks the merge job on the fork.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest in build-kernel-wheels.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI runs 50938636374 (build-kernel-wheels.yml) and 50938636360 (build-and-test.yml), artifacts, build/sbt-launch-lib.bash, and upstream build-and-test.yml run 50427188290 on main.",
+          "why": "Classify every cancelled and failed job in ci-1506166244-50938636374-1 against Rule 3 and confirm whether any failure was caused by our patch or already fails upstream."
+        },
+        {
+          "what": "Appended a single DCO-signed {debug} commit removing macos-latest from jobs.build.strategy.matrix.os in .github/workflows/build-kernel-wheels.yml.",
+          "why": "Follow Rule 3 for no_runner cancellations on hosted macos-* runners so build-kernel-wheels.yml and its merge job complete cleanly on the fork without altering the non-debug commit."
+        },
+        {
+          "what": "Validated the updated workflow YAML and matrix expansion inside the linux/riscv64 reproduction image and ran a 1-round 3-reviewer review loop.",
+          "why": "Confirm riscv64 job preservation, matrix correctness, scope hygiene, and security compliance before delivering the repair."
+        }
+      ],
+      "contribution_id": "delta-io--delta-sharing/158",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50938636374 (jobs 157248845210 and 157248845587 queued >3h with no runner; merge job 157353093181 skipped).",
+          "what": "build (macos-latest, 3.10, x86_64) and build (macos-latest, 3.10, arm64) cancelled with cause no_runner in build-kernel-wheels.yml run 50938636374."
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50938636360 (exit 255 downloading build/sbt-launch-1.9.9.jar from repo1.maven.org at 01:55Z/02:02Z; sibling jobs scala-2_13 and python 3.11 passed minutes later; upstream run 50427188290 passed that step on both jobs).",
+          "what": "build-and-test-client-scala-2_12 and python (3.10) failed at Resolve OpenSharing test server in build-and-test.yml run 50938636360."
+        }
+      ],
+      "history_digest": "05ae723ca256842a818a9915a1f25bd1dae8a14ac221de55327c4cdd43c9a9ad",
+      "open_items": [
+        "Observe live fork CI after push to confirm build-kernel-wheels.yml merge job succeeds and build-and-test.yml transient Maven Central sbt-launch-1.9.9.jar download errors clear."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "build-and-test-client-scala-2_12 and python (3.10) in .github/workflows/build-and-test.yml failed transiently downloading sbt-launch-1.9.9.jar from repo1.maven.org; build-and-test.yml triggers on all PRs and is outside allowed_paths.",
+            "resolution": "Deferred: documented both transient failures in proposal diagnosis and report open_items; no edit to build-and-test.yml is needed or permitted unless the error persists on the next fork run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Out-of-scope build-and-test.yml sbt-launch-1.9.9.jar download failures remain reachable on fork PR"
+          }
+        ],
+        "round_digests": [
+          "e33d62d1efb362ecd074fe810f2da55c19e239820860208205454ac4ad18cfd3"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/security) on series e33d62d1efb362ecd074fe810f2da55c19e239820860208205454ac4ad18cfd3. Reviewers 1 and 3 returned OK with no findings; Reviewer 2 returned OK with one P2 note on out-of-scope transient build-and-test.yml failures, documented in diagnosis and open_items. Zero P0/P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing macos-latest from .github/workflows/build-kernel-wheels.yml after both macOS matrix jobs were cancelled with cause no_runner in run 50938636374 (while ubuntu-24.04-riscv and all 4 non-macOS x86_64 jobs passed); documented the two transient Maven Central sbt-launch-1.9.9.jar download failures in build-and-test.yml run 50938636360 as unrelated.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker reproduction image YAML and matrix validation",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 54ba0befd6c48729808d19e9cce10fea119889eb7a8999d8f67b9fb1039711d6): arch=riscv64, 5 matrix jobs, zero macos-* entries, ubuntu-24.04-riscv preserved.",
+          "result": "passed"
+        },
+        {
+          "check": "Prior native riscv64 wheel build and smoke test on GitHub Actions",
+          "evidence": "Fork run 50938636374 job 157248845513 build (ubuntu-24.04-riscv, 3.12, riscv64) succeeded and uploaded wheel-ubuntu-24.04-riscv-riscv64 (11.89 MB).",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI re-run after appending {debug} commit",
+          "evidence": "Runs automatically on fork PR #1 after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "delta-io--delta-sharing/158@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T04:07:38.228396+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50971185414"
+    }
+  },
+  "digests": {
+    "report": "346f8e7575b308cf8f53878174c3a6e2dece40b6180d68c7e3dbfcdaf603dd15"
+  },
+  "evidence_id": "report-delta-io--delta-sharing--158-r2-50971185414",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing macos-latest from .github/workflows/build-kernel-wheels.yml after both macOS matrix jobs were cancelled with cause no_runner in run 50938636374 (while ubuntu-24.04-riscv and all 4 non-macOS x86_64 jobs passed); documented the two transient Maven Central sbt-launch-1.9.9.jar download failures in build-and-test.yml run 50938636360 as unrelated."
+}

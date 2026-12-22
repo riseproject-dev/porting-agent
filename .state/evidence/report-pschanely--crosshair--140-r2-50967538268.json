@@ -1,0 +1,95 @@
+{
+  "collected_at": "2026-12-22T04:38:11.688146+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "artifact": {
+      "artifact_id": 17510984688,
+      "run_id": "50967538268"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml"
+    ],
+    "head_after": "e8f83cf132be29adc00e661e02015cc5eda67bde",
+    "head_before": "17c90cac58870defabb6152fe1b17e49fd69ac42",
+    "patch": {
+      "base": "17c90cac58870defabb6152fe1b17e49fd69ac42",
+      "head": "e8f83cf132be29adc00e661e02015cc5eda67bde",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/CrossHair"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-26 from matrix.os in .github/workflows/build_wheels.yml in commit e8f83cf132be29adc00e661e02015cc5eda67bde ({debug} Disable macos-26 runner on fork), leaving ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-2022, and the non-debug commit 17c90ca intact.",
+          "evidence": "Docker linux/riscv64 YAML validation, wheel build (crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl), and pytest crosshair -m smoke -v (13 passed, 2 skipped) exited 0 (log sha256 67e1c51a4860fb1d508a779a93f87de83278ae39e984b70d1d9734fde217e102); 3/3 reviewers returned OK.",
+          "lesson": "Upgrading pip in its own step before installing build/pytest/hypothesis avoids pip 24.0 falling back to building hypothesis from sdist under QEMU.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit removing macos-26 from build_wheels.yml matrix"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a single fork-only {debug} commit removing macos-26 from jobs.build_wheels.strategy.matrix.os in .github/workflows/build_wheels.yml.",
+          "why": "CI evidence ci-1506167015-50929482157-1 showed zero failing jobs and one cancelled job (Build wheels on macos-26, cause no_runner in run 50929482133). Rule 3 requires disabling no_runner macos-* matrix entries in a {debug} commit on the fork."
+        }
+      ],
+      "contribution_id": "pschanely--crosshair/140",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "7eb47c8ff89da483a96988adfb6cdf21d9e7cd771ffe4fc03b70e962614de568",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "be165ef9cc794cf634197f34be24f3ca62532c7663820ba72f384a44589417a6"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering (1) correctness and regressions, (2) tests, validation, and workflow security, and (3) simplicity, scope, and commit conventions. All 3 reviewers returned OK with 0 findings on series be165ef9cc794cf634197f34be24f3ca62532c7663820ba72f384a44589417a6."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling macos-26 in .github/workflows/build_wheels.yml after Build wheels on macos-26 was cancelled with no_runner in run 50929482133 while all other jobs (including ubuntu-24.04-riscv) passed. Validated YAML, wheel build, and smoke tests in the riscv64 Docker image and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix.os validation of .github/workflows/build_wheels.yml in linux/riscv64 Docker image",
+          "evidence": "yaml.safe_load confirmed matrix.os is ['ubuntu-24.04', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'windows-2022'] (exit 0, log sha256 67e1c51a4860fb1d508a779a93f87de83278ae39e984b70d1d9734fde217e102).",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 wheel build and pytest crosshair -m smoke -v (Python 3.12.3, public PyPI wheels)",
+          "evidence": "Built crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl, installed with z3-solver 5.5.0.0 manylinux_2_38_riscv64 wheel, and passed 13 smoke tests (2 skipped, exit 0, log sha256 67e1c51a4860fb1d508a779a93f87de83278ae39e984b70d1d9734fde217e102).",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel matrix on GitHub Actions fork PR",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork GitHub Actions CI upon push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pschanely--crosshair/140@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:43:35.963654+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50967538268"
+    }
+  },
+  "digests": {
+    "report": "2ad5e13605c6fb9facbeeeb5ef37489ff8dba790b7afa6668e27626aed133836"
+  },
+  "evidence_id": "report-pschanely--crosshair--140-r2-50967538268",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling macos-26 in .github/workflows/build_wheels.yml after Build wheels on macos-26 was cancelled with no_runner in run 50929482133 while all other jobs (including ubuntu-24.04-riscv) passed. Validated YAML, wheel build, and smoke tests in the riscv64 Docker image and passed a 3-reviewer review loop cleanly."
+}

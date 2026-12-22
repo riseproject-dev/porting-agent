@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T04:38:11.688146+00:00",
+  "cause": {
+    "id": "branch:35908ecd0ac3",
+    "type": "observation"
+  },
+  "contribution_id": "delta-io--delta-sharing/158",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50973544832
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
