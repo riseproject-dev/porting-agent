@@ -134,7 +134,7 @@ The package is one marked tracking-issue comment containing the reviewed title, 
 
 ### The migration job
 
-`python -m pipeline migrate` runs pending migrations before a tick, validates their staged state, and commits their state changes with removal of the migration files. If migration fails, the tick does not run; the workflow token is never a fallback for an App token.
+`python -m pipeline migrate` runs pending migrations before a tick, validates their staged state, and commits their state changes with removal of the migration files, then pushes that commit as a tick pushes its state commit (`--push`). If migration fails, the tick does not run; the workflow token is never a fallback for an App token.
 
 ### The history keeps its names
 

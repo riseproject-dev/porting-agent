@@ -126,7 +126,7 @@ jobs:
         id: pending
         run: echo "pending=$(uv run --locked python -m pipeline migrate --pending)" >> "$GITHUB_OUTPUT"
       # Minted once, when a one-shot migration is pending: the migration
-      # reads GitHub with it (read only), and the push below pushes with it.
+      # reads GitHub with it (read only) and pushes its commit with it.
       # A failed mint fails the job; no other token is ever used.
       - name: Mint the control App token
         id: control-token
@@ -142,7 +142,12 @@ jobs:
           permission-issues: read
       # The migrations and their commit (`python -m pipeline migrate`): the
       # state they wrote and the removal of the one-shot migrations that ran,
-      # as one validated commit in the checkout. It does not push.
+      # as one validated commit, pushed as a fast-forward of main with the
+      # control App token (`--push`). When main moved while the job ran, the
+      # commit is rebased on its tip; when that tip moved the state, the
+      # commit is dropped and the step fails. The push starts the next run
+      # of this workflow. Under a read-only policy nothing is committed, so
+      # nothing is pushed.
       - name: Migrate the committed state
         id: migrate
         env:
@@ -152,22 +157,9 @@ jobs:
           APP_SLUG: ${{ steps.control-token.outputs.app-slug }}
         run: |
           set -euo pipefail
-          uv run --locked python -m pipeline migrate --report migration.json
-          echo "migrated=$(jq -r '.migrated' migration.json)" >> "$GITHUB_OUTPUT"
-      # The migration commit, pushed as a fast-forward of main with the
-      # control App token (`python -m pipeline push`), replayed on the tip
-      # when main moved while the job ran. The push starts the next run of
-      # this workflow.
-      - name: Push the migration commit
-        if: steps.policy.outputs.read_only == 'false' && steps.migrate.outputs.migrated == 'true'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          sha=$(jq -r '.state_commit // empty' migration.json)
-          [ -n "$sha" ] || { echo "the migration made no commit" >&2; exit 1; }
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m pipeline push "$sha"
+          uv run --locked python -m pipeline migrate --push --report migration.json
+          echo "migrated=$(jq -r '.migrated' migration.json)" >> "$GITHUB_OUTPUT"
 
   tick:
     needs: migrate
@@ -241,7 +233,15 @@ jobs:
       # provisions forks and makes the effects that are due, folds what it
       # read into the state, projects the committed state onto the tracking
       # issues and launches the runs of the committed tasks, and makes one
-      # validated state-only commit in the checkout. It does not push.
+      # validated state-only commit. It pushes that commit as a fast-forward
+      # of main with the control App token (`--push`). When another commit
+      # landed on main while the tick ran and left `.state` as the tick read
+      # it, the commit is rebased on the new tip and pushed again; when the
+      # tip moved the state, the commit is dropped and the next tick
+      # computes it again. The push starts the next run of this workflow
+      # (`.state/**`), which projects the state onto the tracking issues and
+      # launches the runs of its tasks; the chain stops at the first tick
+      # that commits nothing.
       - name: Tick
         env:
           GH_TOKEN: ${{ steps.control-token.outputs.token }}
@@ -257,13 +257,16 @@ jobs:
           # its place.
           RISEPROJECT_UPSTREAMING_APP_CLIENT_ID: ${{ steps.policy.outputs.read_only == 'false' && vars.RISEPROJECT_UPSTREAMING_APP_CLIENT_ID || '' }}
           RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY: ${{ steps.policy.outputs.read_only == 'false' && secrets.RISEPROJECT_UPSTREAMING_APP_PRIVATE_KEY || '' }}
-        run: >-
-          uv run --locked python -m pipeline tick
-          --http-cache "${{ runner.temp }}/porting-http-cache/http-cache.sqlite"
-          --report report.json
-          --log controller.log
-          --verbose
-          ${{ case(github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR, '--manual', '') }}
+        run: |
+          set -euo pipefail
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          uv run --locked python -m pipeline tick \
+            --push \
+            --http-cache "${{ runner.temp }}/porting-http-cache/http-cache.sqlite" \
+            --report report.json \
+            --log controller.log \
+            --verbose \
+            ${{ case(github.event_name == 'workflow_dispatch' && github.triggering_actor != env.PORTING_APP_ACTOR, '--manual', '') }}
       # Saved whenever the tick ran, also after it failed: the entries it
       # revalidated are kept for the next run, and every entry is checked
       # again when the file is opened (collect._prune).
@@ -273,24 +276,6 @@ jobs:
         with:
           path: ${{ runner.temp }}/porting-http-cache
           key: porting-http-cache-${{ github.run_id }}-${{ github.run_attempt }}
-      # The state commit of the tick (`state_commit` in the report), pushed
-      # as a fast-forward of main with the control App token (`python -m
-      # pipeline push`). When another commit landed on main while the tick
-      # ran and left `.state` as the tick read it, the commit is replayed on
-      # the new tip and pushed again. The push
-      # starts the next run of this workflow (`.state/**`), which projects
-      # the state onto the tracking issues and launches the runs of its
-      # tasks; the chain stops at the first tick that commits nothing.
-      - name: Push the state commit
-        if: steps.policy.outputs.read_only == 'false'
-        env:
-          GH_TOKEN: ${{ steps.control-token.outputs.token }}
-        run: |
-          set -euo pipefail
-          sha=$(jq -r '.state_commit // empty' report.json)
-          [ -n "$sha" ] || exit 0
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          uv run --locked python -m pipeline push "$sha"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
