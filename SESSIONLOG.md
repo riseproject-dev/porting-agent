@@ -457,3 +457,4 @@ One bullet per commit, oldest first: what changed and how.
 - The triage prompt now ends with a look back that proposes changes to itself and to the pipeline-troubleshooting skill from what the session learned.
 - Rewrites the pipeline documentation around stage outcomes and invariants, replacing detailed internal mechanics with links to the state machine, security documentation, schemas, and operational references.
 - Condenses the operations and security documentation to operational guarantees, trust boundaries, and recovery actions, with detailed behavior linked to its authoritative source.
+- Shortened the generated lifecycle table and decisions pages to compact indexes that retain stable state anchors and decision titles, with `pipeline/lifecycle.py` named as the authority.

@@ -683,7 +683,7 @@ class TestLifecycleTable(unittest.TestCase):
             {f"exhaust_{name}" for name in lc.BUDGETS})
         self.assertEqual(set(lc.BUDGETS),
                          {"task_total", "failed_tasks", "test_reruns", "github_failures"})
-        self.assertIn("starts again the counter named in `pending_human_action.counter`",
+        self.assertIn("The authoritative lifecycle definition is `pipeline/lifecycle.py`.",
                       gen.render_table(POLICY))
 
     def test_every_exhaustion_into_a_human_wait_names_its_counter(self):
@@ -1413,13 +1413,14 @@ class TestDiagrams(unittest.TestCase):
         for d in OPEN_ITEMS:
             self.assertGreaterEqual(len(d.options), 2, d.title)
         page = gen.render_decisions()
+        self.assertIn("Current lifecycle behavior is authoritative only in `pipeline/lifecycle.py`.", page)
         for number, d in enumerate(DECISIONS, 1):
-            self.assertIn(f"### {number}. {d.title}", page)
+            self.assertIn(f"- {number}. {d.title}", page)
         for number, d in enumerate(SETTLED_OPEN_ITEMS, 1):
-            self.assertIn(f"### O{number}. {d.title}", page)
+            self.assertIn(f"- O{number}. {d.title}", page)
         for number, d in enumerate(OPEN_ITEMS, len(SETTLED_OPEN_ITEMS) + 1):
-            self.assertIn(f"### O{number}. {d.title}", page)
-        open_section = page.split("## Open items", 1)[1].split("## Settled decisions", 1)[0]
+            self.assertIn(f"- O{number}. {d.title}", page)
+        open_section = page.split("## Open items", 1)[1].split("## Settled decision index", 1)[0]
         self.assertEqual("No item is open." in open_section, not OPEN_ITEMS)
         with mock.patch.object(gen, "OPEN_ITEMS", ()):
             self.assertIn("No item is open.", gen.render_decisions())
