@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-22T21:31:06.166521+00:00",
+  "contribution_id": "matplotlib--matplotlib/661",
+  "data": {
+    "artifact": {
+      "artifact_id": 17594776668,
+      "run_id": "51151931031"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+    "head_before": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "patch": {
+      "base": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+      "head": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/matplotlib--matplotlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv/riscv64 next to ubuntu-24.04-arm, added an if: matrix.os == 'ubuntu-24.04-riscv' actions/setup-python@v7.1.0 step for Python 3.14 (pip 26.2.2 in toolcache), and added [[tool.cibuildwheel.overrides]] select = '*-*_riscv64' with PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY=true.",
+          "evidence": "cibuildwheel==4.4.0 --print-build-identifiers --platform linux --archs riscv64 returned all 12 identifiers (exit 0, log sha256 dd46e64b6e30716c730ebf5aa99ce9d784108adadb129b4e00b8975dad4c9e97); full riscv64 wheel built and passed ci/check_wheel_licenses.py (exit 0, log sha256 84da617e3844b5ec34676f78dfa918834977b5254e269c7eee009bed458a28ef); 3-reviewer loop passed with 0 P0/P1.",
+          "lesson": "pypa/cibuildwheel@v4.4.0 skips internal setup-python on RISCV64 and falls back to system python3 (pip 24.0), so setting up toolcache Python 3.14 on ubuntu-24.04-riscv avoids an immediate host pip >= 26.2 failure.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row + setup-python 3.14 + RISE test-environment override"
+        },
+        {
+          "description": "Attempted python -m build --wheel directly in the sandbox reproduction container without pre-populating subprojects/freetype-2.14.3.",
+          "evidence": "download.savannah.nongnu.org and downloads.sourceforge.net returned HTTP 403 from the sandbox egress proxy (exit 1, log sha256 ab84eff972b45d278121de88d28b7187bf65dd32bb730812ab5e3d0c66eb9344); pre-populating freetype-2.14.3 from github.com/freetype/freetype VER-2-14-3 with the repo's two patches succeeded.",
+          "lesson": "Sandbox egress allows github.com and PyPI but blocks savannah/sourceforge; pre-populating FreeType from its official GitHub mirror in a temporary clone outside ./fork enables full local riscv64 builds.",
+          "outcome": "abandoned",
+          "title": "Local wheel build with default Savannah/SourceForge FreeType download"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv row and riscv64-only Python 3.14 setup to .github/workflows/cibuildwheel.yml, and *-*_riscv64 test-environment override to pyproject.toml",
+          "why": "Follow the verified plan (plan-matplotlib--matplotlib--661-r0) and ubuntu-24.04-arm precedent while ensuring pypa/cibuildwheel@v4.4.0 gets host pip >= 26.2 and wheel tests resolve numpy, pillow, and contourpy wheels."
+        },
+        {
+          "what": "Add two {debug} commits lifting cibuildwheel.yml fork/label guards and creating a local v3.11.0 tag on untagged fork checkouts",
+          "why": "Enable cibuildwheel.yml to run on the fork development PR and prevent setuptools_scm from generating a 0.1.0.dev* version that fails ci/check_version_number.py."
+        },
+        {
+          "what": "Reproduce cibuildwheel configuration and full native riscv64 wheel build + license check in the ubuntu-24.04-riscv container",
+          "why": "Verify native riscv64 compilation of all bundled subprojects and C/C++17 extensions and validate pyproject.toml and workflow changes before pushing."
+        }
+      ],
+      "contribution_id": "matplotlib--matplotlib/661",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "d4ad15119ca232175f313cf6116aa1e797c2ea01b6f1eb19ff0f4d4736199f0f",
+      "open_items": [
+        "Fork CI on ubuntu-24.04-riscv must verify whether cp315/cp315t and musllinux_1_2_riscv64 wheel test phases succeed when pip falls back to source builds for numpy, pillow, and contourpy (not yet published on PyPI or RISE index for those targets)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Neither PyPI nor the RISE index currently provides cp315/cp315t riscv64 wheels for numpy, pillow, or contourpy (or musllinux_1_2_riscv64 for contourpy), so cibuildwheel test-command may fall back to sdist builds on those targets.",
+            "resolution": "Deferred to fork CI observation; no preemptive skips added, consistent with plan.json required_changes.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Untested cp315/cp315t and musllinux_riscv64 test-dependency source fallback"
+          }
+        ],
+        "round_digests": [
+          "2e75e879bc460e8145d1da9ed6d5387a81544968003b8e8d2574cf1e035a4c79"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK with notes; tests/validation/security: OK with notes; simplicity/scope/conventions: OK) against series digest 2e75e879bc460e8145d1da9ed6d5387a81544968003b8e8d2574cf1e035a4c79. Zero P0 and zero P1 findings; one P2 note deferred to fork CI observation."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 wheel builds on ubuntu-24.04-riscv in .github/workflows/cibuildwheel.yml (with riscv64-only Python 3.14 setup for cibuildwheel v4.4.0 pip >= 26.2 compatibility) and a *-*_riscv64 test-environment override in pyproject.toml pointing at the RISE index, plus two {debug} commits for fork CI validation.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "cibuildwheel 4.4.0 riscv64 build identifiers, Python 3.14 pip 26.2.2, and pyproject.toml override check in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, log sha256 dd46e64b6e30716c730ebf5aa99ce9d784108adadb129b4e00b8975dad4c9e97; printed 12 identifiers (cp312-cp315t manylinux_riscv64 and musllinux_riscv64)",
+          "result": "passed"
+        },
+        {
+          "check": "Native riscv64 wheel build (bundled FreeType 2.14.3, HarfBuzz 14.1.0, libraqm 0.10.5, SheenBidi 3.0.0, Qhull 8.0.2, agg24-svn, 8 C/C++17 extensions) and ci/check_wheel_licenses.py",
+          "evidence": "exit 0, log sha256 84da617e3844b5ec34676f78dfa918834977b5254e269c7eee009bed458a28ef; built matplotlib-3.12.0.dev1+gb9cb68ae7-cp314-cp314-linux_riscv64.whl (12 MB)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, .yamllint.yml line-length/whitespace rules, and TOML syntax",
+          "evidence": "PyYAML safe_load and Python tomllib.load exited 0; all lines <= 120 chars with no trailing spaces",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel container wheel tests with RISE index resolution (cp312-cp315t manylinux/musllinux)",
+          "evidence": "Docker-in-Docker is unsupported in the sandbox and pypi.riseproject.dev is outside the sandbox egress allowlist; deferred to fork CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "matplotlib--matplotlib/661@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151931031"
+    }
+  },
+  "digests": {
+    "report": "da9451c552830377c30f83b6c4563534c6bb4a8447c72c8f0d973e22ea9f3253"
+  },
+  "evidence_id": "report-matplotlib--matplotlib--661-r1-51151931031",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 wheel builds on ubuntu-24.04-riscv in .github/workflows/cibuildwheel.yml (with riscv64-only Python 3.14 setup for cibuildwheel v4.4.0 pip >= 26.2 compatibility) and a *-*_riscv64 test-environment override in pyproject.toml pointing at the RISE index, plus two {debug} commits for fork CI validation."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T21:31:06.166521+00:00",
+  "cause": {
+    "id": "51159728136",
+    "type": "result"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "branch_head": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+    "previous_head": "5700267017d2d24ecdd148335355aed506dde1ba",
+    "report_evidence_id": "report-shibatch--sleef--640-r3-51159728136",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51173864171
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

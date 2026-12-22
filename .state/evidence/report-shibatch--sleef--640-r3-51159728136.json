@@ -1,0 +1,133 @@
+{
+  "collected_at": "2026-12-22T21:31:06.166521+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "artifact": {
+      "artifact_id": 17597165745,
+      "run_id": "51159728136"
+    },
+    "changed_files": [],
+    "head_after": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+    "head_before": "5700267017d2d24ecdd148335355aed506dde1ba",
+    "patch": {
+      "base": "5700267017d2d24ecdd148335355aed506dde1ba",
+      "head": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/shibatch--sleef"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added four single-concern {debug} commits under .github/workflows/: job-level if: false on build-macos/test-macos and build-msys2/test-msys2 (preserving non-empty matrices), cp -r . ~/project/sleef in build-nested, and a read-only pull_request workflow build-and-test-riscv.yml on ubuntu-24.04-riscv (gcc-14 + clang-18) with runtime RVV 1.0 + Zba/Zbb/Zbs probe, qemu-riscv64-static fallback, and LastTest.log skip detection.",
+          "evidence": "All 5 workflow files parsed cleanly with yaml.safe_load; GCC 14 configure/build/tester3rvvm1 passed in ubuntu-24.04-riscv (log sha256 563f5d67a41df47accb0b3dd6ebdacf58ee20bd29b44fb9a88560210607542ba); probe emitted vsetivli/sh1add/clz/bseti with GCC 14 and Clang 18; Round 2 review passed with 0 P0/P1.",
+          "lesson": "SLEEF's main_checkfeature.c exits 0 with stdout '0' on SIGILL, so a CI workflow must probe RVV + Zba/Zbb/Zbs without constant folding and verify LastTest.log to prevent silent test skips.",
+          "outcome": "adopted",
+          "title": "Job-level if: false for macos-14 and MSYS2, direct checkout copy for build-nested, and ubuntu-24.04-riscv RVV workflow"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Implemented all four {debug} workflow adjustments requested by the owner in issue #640 comment 7965570337 on top of 5700267017d2d24ecdd148335355aed506dde1ba.",
+          "why": "Resolve all 4 failing/cancelled fork CI jobs (build-macos-14-aarch64, build-msys2-clang64-{lto,nlto}, build-nested) and exercise the RVVM1/RVVM2 changes in CI on ubuntu-24.04-riscv."
+        },
+        {
+          "what": "Validated workflow YAML, GCC 14 RVV build/test, and the RVV 1.0 + Zba/Zbb/Zbs probe and LastTest.log verifier in the ubuntu-24.04-riscv reproduction container, then ran a 2-round subagent review loop.",
+          "why": "Ensure the fork workflows are syntactically valid, secure, free of silent SIGILL test skips, and ready for fork CI."
+        }
+      ],
+      "contribution_id": "shibatch--sleef/640",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "8b6eaf41e91f131fb1416ef205a6c2acc0f13107ec329bef7a4afbefd9f80821",
+      "open_items": [
+        "Observe fork CI on head 14017854ef75e3c8fc089975be014aa2daee86ac to confirm build-nested passes and build-and-test-riscv64-{gcc-14,clang-18} pass on ubuntu-24.04-riscv."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In Round 1, __builtin_clz(1) was constant-folded at -O2 (omitting Zba/Zbb/Zbs runtime checks) and ctest did not pass --no-tests=error or inspect LastTest.log for main_checkfeature.c printing '0' and exiting 0 on SIGILL.",
+            "resolution": "Replaced probe with inline asm executing sh1add/clz/bseti alongside __riscv_vsetvl_e32m1(4), added --no-tests=error, and added verify_rvv_tests checking LastTest.log for all 6 RVV tests. Confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "RVV hardware probe constant-folded Zbb check and ctest lacked main_checkfeature.c silent-skip guard"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer 3 noted the Round 1 probe only executed vsetvl while the commit message and log claimed RVV 1.0 + Zba/Zbb/Zbs.",
+            "resolution": "Resolved together with the Round 1 P1 fix; probe now executes RVV 1.0 + Zba + Zbb + Zbs instructions at runtime. Confirmed resolved by Round 2 Reviewer 3.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 4 message claimed Zba/Zbb/Zbs runtime probe before probe executed those instructions"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Round 2 Reviewer 2 noted AVL=4 equals MinVLMAX for e32m1 under zvl128b; non-blocking because clang-18 disassembly verified vsetivli (0xcd027557) emission and verify_rvv_tests catches any SIGILL skip.",
+            "resolution": "Deferred as optional note; verified clang-18 emits vsetivli and LastTest.log verification already guards against silent skips.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Theoretical LLVM folding of __riscv_vsetvl_e32m1(4) under zvl128b"
+          }
+        ],
+        "round_digests": [
+          "8823a9a65e58781f426956dfd929d444e7cbe3913b7cca737c6790ea2aaa5abd",
+          "0ceb359537ba2873ebdc93bb56997119df291606393bc8e4706f8ed89569d74a"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2-round independent review with 3 fresh reviewers per round (correctness, security/tests, simplicity/owner alignment). Round 1 flagged 1 P1 (constant-folded probe and missing LastTest.log silent-skip guard) and 1 related P2; both were fixed in commit 1401785 and confirmed resolved in Round 2 (2 OK, 1 OK with non-blocking P2 note)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended 4 fork-only {debug} workflow commits per owner Option 1 decision: disabled macos-14 and pre-existing failing MSYS2 jobs, fixed build-nested checkout directory copy, and added a pull_request riscv64 RVV build-and-test workflow on ubuntu-24.04-riscv.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML validation of all 5 workflows in fork/.github/workflows/*.yml",
+          "evidence": "python3 yaml.safe_load succeeded on all 5 files with expected job keys.",
+          "result": "passed"
+        },
+        {
+          "check": "GCC 14 configure, build, and ctest (tester3rvvm1) in ubuntu-24.04-riscv container",
+          "evidence": "uname -m = riscv64; 1/1 Test #3: tester3rvvm1 Passed (79.96s); exit 0; log sha256 563f5d67a41df47accb0b3dd6ebdacf58ee20bd29b44fb9a88560210607542ba.",
+          "result": "passed"
+        },
+        {
+          "check": "RVV 1.0 + Zba/Zbb/Zbs inline-asm probe with gcc-14 and clang-18",
+          "evidence": "Both gcc-14 and clang-18 compiled and exited 0; disassembly confirmed vsetivli, sh1add, clz, and bseti emission.",
+          "result": "passed"
+        },
+        {
+          "check": "verify_rvv_tests LastTest.log checker against pass and SIGILL-skip mock logs",
+          "evidence": "Exited 0 on valid 6-test LastTest.log (including empty tester3 output) and exited 1 with AssertionError on '0' skip output.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "shibatch--sleef/640@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:55:45.456914+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51159728136"
+    }
+  },
+  "digests": {
+    "report": "76e538f5b5a3bc223673196c39db9f4205bebbf18fb651cb1a035ff6aa0b380b"
+  },
+  "evidence_id": "report-shibatch--sleef--640-r3-51159728136",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended 4 fork-only {debug} workflow commits per owner Option 1 decision: disabled macos-14 and pre-existing failing MSYS2 jobs, fixed build-nested checkout directory copy, and added a pull_request riscv64 RVV build-and-test workflow on ubuntu-24.04-riscv."
+}

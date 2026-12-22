@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T21:31:06.166521+00:00",
+  "cause": {
+    "id": "51151931031",
+    "type": "result"
+  },
+  "contribution_id": "matplotlib--matplotlib/661",
+  "details": {
+    "branch_head": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+    "previous_head": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "report_evidence_id": "report-matplotlib--matplotlib--661-r1-51151931031",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51173864171
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
