@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T18:39:51.213207+00:00",
+  "cause": {
+    "id": "tick-r5",
+    "type": "tick"
+  },
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "details": {
+    "cluster": "Build wheels on ubuntu-latest/pyodide",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51138184465
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

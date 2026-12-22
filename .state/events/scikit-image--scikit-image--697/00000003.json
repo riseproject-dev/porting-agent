@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T18:39:51.213207+00:00",
+  "cause": {
+    "id": "provision-r0-2",
+    "type": "tick"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "fork": "riseproject-upstreaming/scikit-image--scikit-image",
+    "from_state": "queued.provisioning",
+    "head": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51138184465
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

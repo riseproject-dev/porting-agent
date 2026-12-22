@@ -1,0 +1,124 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "7623d6cfa2712462880fa63a4d0f0b5f775d1a83",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "5700267017d2d24ecdd148335355aed506dde1ba",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157902145284,
+        "name": "build-msys2-clang64-lto",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157902145659,
+        "name": "build-macos-14-aarch64",
+        "runner_labels": [
+          "macos-14"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157902145954,
+        "name": "build-native",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157902146002,
+        "name": "build-submodule",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157902146127,
+        "name": "build-msys2-clang64-nlto",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157902146579,
+        "name": "build-nested",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157912022712,
+        "name": "examples-native",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157912955492,
+        "name": "test-msys2-${{ matrix.sys }}-${{ matrix.lto }}",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157929496688,
+        "name": "test-${{ matrix.os }}-${{ matrix.arch }}",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/shibatch--sleef",
+    "repository_id": 1507211919,
+    "run_attempt": 1,
+    "run_id": 51131215246,
+    "test_merge_sha": null,
+    "workflow_id": 463994597,
+    "workflow_path": ".github/workflows/build-as-subproject.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T18:39:51.213207+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "debug_present": false,
+  "evidence_id": "ci-1507211919-51131215246-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'build-nested' failed (failure)",
+    "job 'build-msys2-clang64-lto' failed (failure)",
+    "job 'build-msys2-clang64-nlto' failed (failure)",
+    "job 'build-macos-14-aarch64' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build-as-subproject.yml run 51131215246 attempt 1: failed"
+}

@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T18:39:51.213207+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "artifact": {
+      "artifact_id": 17580355547,
+      "run_id": "51129904084"
+    },
+    "changed_files": [
+      ".github/workflows/python-release.yml"
+    ],
+    "head_after": "2a60c79ef5ff26fa5d5474a1464c9d2649c406c3",
+    "head_before": "6b90f06744e62e0a01c6b620d8a6e645c4270018",
+    "patch": {
+      "base": "6b90f06744e62e0a01c6b620d8a6e645c4270018",
+      "head": "2a60c79ef5ff26fa5d5474a1464c9d2649c406c3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Stranger6667--css-inline"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `if: false` to `jobs.macos-x86_64` and removed `macos-15-intel` (and its `exclude:` block) from `jobs.pypy.strategy.matrix` in `.github/workflows/python-release.yml`, amending Commit 3/3 (`dd3a5c153e15912bf2aa9b2a66f6042ea9d2b847`) so all fork macOS `no_runner` disables live in one `{debug}` commit.",
+          "evidence": "`yaml.safe_load` and `yamllint` passed (exit 0); cross-built `css_inline-1.0.0-cp311-abi3-manylinux_2_31_riscv64.whl` (exit 0, log sha256 `bc86c57e17fe1626e97ee5e45c1b215caad77b024c9f643fa1240329ae5e7d6b`); passed 278/278 pytest tests in `ubuntu-24.04-riscv` (exit 0, 96.44s, log sha256 `9eed2277bfdcc3df152e313e816795737d491747ad5a6046fc961eebb495782f`); 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "When disabling GitHub-hosted macOS runners on a fork after `no_runner` cancellations, audit every PR-triggered workflow for both `macos-15` and `macos-15-intel` entries at once so no remaining macOS leg cancels on the next push.",
+          "outcome": "adopted",
+          "title": "Merge `macos-15-intel` disables into the fork-only macOS `{debug}` commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable `macos-x86_64` and `pypy (macos-15-intel, x86_64, 3.11)` in `.github/workflows/python-release.yml` by amending the fork-only `{debug}` macOS runner commit (`dd3a5c15`) while keeping Commit 1/3 (`cf77fc7c`) and Commit 2/3 (`85c03dbe`) unchanged.",
+          "why": "CI evidence `ci-1506167345-51103828399-1` showed every non-macOS job in `build.yml` (run 51103828372) and `python-release.yml` (run 51103828314) passed, and only those two `macos-15-intel` jobs cancelled with `cause: no_runner` on the fork."
+        }
+      ],
+      "contribution_id": "stranger6667--css-inline/142",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "36b56aecd91dfea6dbc2dfdc62b9b56913c6e5bc8dbb7ea79c8786d4b6240335",
+      "open_items": [
+        "Confirm fork PR CI passes all jobs in `python-release.yml` and `build.yml` (including `Pre-commit checks` with `prettier`) with no remaining `no_runner` cancellations."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "678f07ecbbfb214b3f6a18fad32edf93e5054fe4bfec1da8d88b81782d0306dc"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series `678f07ecbbfb214b3f6a18fad32edf93e5054fe4bfec1da8d88b81782d0306dc`. All 3 returned Verdict: OK with 0 findings, confirming both `no_runner` `macos-15-intel` jobs are disabled, no active `macos-*` runners remain on PR-triggered workflows, non-debug commit `cf77fc7c` is untouched, and all scope, commit, and security rules hold."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Disabled the two remaining `macos-15-intel` jobs in `.github/workflows/python-release.yml` (`macos-x86_64` via `if: false` and `pypy` `macos-15-intel` matrix entry plus its obsolete `exclude:`) that cancelled with `no_runner` in run 51103828314, merging them into the existing fork-only macOS `{debug}` commit (`dd3a5c153e15912bf2aa9b2a66f6042ea9d2b847`). Verified YAML syntax, `yamllint`, riscv64 wheel build and 278/278 pytest tests in `ubuntu-24.04-riscv`, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax (`yaml.safe_load`) and `yamllint -c fork/.yamllint fork/.github/workflows/python-release.yml`",
+          "evidence": "exit 0, 0 warnings/errors",
+          "result": "passed"
+        },
+        {
+          "check": "Cross-build `manylinux_2_31_riscv64` wheel in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`",
+          "evidence": "exit 0; built `css_inline-1.0.0-cp311-abi3-manylinux_2_31_riscv64.whl`; log sha256 `bc86c57e17fe1626e97ee5e45c1b215caad77b024c9f643fa1240329ae5e7d6b`",
+          "result": "passed"
+        },
+        {
+          "check": "Install built wheel and run `pytest tests-py -v` in `ubuntu-24.04-riscv` (`uname -m` = `riscv64`)",
+          "evidence": "exit 0; 278 passed in 96.44s; log sha256 `9eed2277bfdcc3df152e313e816795737d491747ad5a6046fc961eebb495782f`",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier formatting check",
+          "evidence": "`prettier` not installed in sandbox; runs in `build.yml` `Pre-commit checks` on fork PR CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "stranger6667--css-inline/142@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T17:41:39.383341+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51129904084"
+    }
+  },
+  "digests": {
+    "report": "775b82b513e22f127798859e826d953c3f36ae2afd9099031086902e9f313ec8"
+  },
+  "evidence_id": "report-stranger6667--css-inline--142-r5-51129904084",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disabled the two remaining `macos-15-intel` jobs in `.github/workflows/python-release.yml` (`macos-x86_64` via `if: false` and `pypy` `macos-15-intel` matrix entry plus its obsolete `exclude:`) that cancelled with `no_runner` in run 51103828314, merging them into the existing fork-only macOS `{debug}` commit (`dd3a5c153e15912bf2aa9b2a66f6042ea9d2b847`). Verified YAML syntax, `yamllint`, riscv64 wheel build and 278/278 pytest tests in `ubuntu-24.04-riscv`, and passed a 3-reviewer independent review loop cleanly."
+}

@@ -1,17 +1,35 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:39:51.213207+00:00",
+    "dedupe_key": "scikit-image--scikit-image/697@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:39:51.213207+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/scikit-image/scikit-image\n\n### Packages\n\nscikit-image\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 81 (scikit-image 0.26.0). The RISE index has riscv64 wheels for 0.26.0.\n\n- Open PR `#8374` \"Build manylinux RISC-V wheels\" by maintainer `@stefanv` (MEMBER, 2026-10-29), approved by `@matthew-brett` (2026-10-30), not merged. It adds a `build_wheel_linux_riscv64` job to `.github/workflows/wheels-recipe.yaml` on `ubuntu-24.04-riscv` (cp314 on PRs; cp313, cp314, cp314t on `main`), sets `PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/` because numpy, scipy and pillow have no riscv64 wheels on PyPI, and limits riscv64 tests to the `test` extra. Start from this PR, not a new one.\n- Topology: `wheels-recipe.yaml` builds Linux natively on `ubuntu-latest` and `ubuntu-22.04-arm` (manylinux and musllinux), called from `wheels-test-and-release.yaml` and `nightly-wheel-build.yaml`. The PR's riscv64 job is manylinux only.\n- Old open issue `#6468` (2022, Debian riscv64 build): a scipy LAPACK work-array error during test collection, not a scikit-image build problem.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-image.yml (one patch, dropping the removed `cpython-freethreading` enable group; not riscv64-specific).\n",
+      "description_digest": "ac4d01201685ceaf6c4c0cbd816e73d45ca3d1f6b3c2d8f68e95b73ce4e4e7fa",
+      "id": 7192998153,
+      "number": 697,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/697"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
-      "at": "2026-12-22T18:11:06.523294+00:00",
-      "count": 1,
+      "at": null,
+      "count": 0,
       "reads": 0,
       "repository": 0,
-      "since": "2026-12-22T18:11:06.523294+00:00"
+      "since": null
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
@@ -33,7 +51,13 @@
     "scikit-image"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
+    "name": "riseproject-upstreaming/scikit-image--scikit-image",
+    "pr_number": null,
+    "repository_id": 1507561135
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 697,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/697"
   },
-  "updated_at": "2026-12-22T18:11:06.523294+00:00",
+  "updated_at": "2026-12-22T18:39:51.213207+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
