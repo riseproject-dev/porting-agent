@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-22T16:59:08.366436+00:00",
+  "cause": {
+    "id": "ci-1506166839-51083039515-1",
+    "type": "observation"
+  },
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "wheels / macos-15-intel, x86_64, macos wheels"
+      },
+      {
+        "cause": "no_runner",
+        "name": "wheels / macos-15, arm64, macos wheels"
+      }
+    ],
+    "evidence_id": "ci-1506166839-51083039515-1",
+    "from_state": "development.waiting_ci",
+    "head": "b6e9681ccac37a6672be3d87dbb31e4d7f5fb469",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51115958047
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

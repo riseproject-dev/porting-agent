@@ -1,0 +1,140 @@
+{
+  "collected_at": "2026-12-22T16:59:08.366436+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17570447971,
+      "run_id": "51108682584"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+    "head_before": "3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1",
+    "patch": {
+      "base": "3c74b387f7e7d8e3d2fd04a2c775c99d8fdbd2a1",
+      "head": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/rapidfuzz--CyDifflib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev on f91239d8 with: (1) 2af11697 fixing rf_add_library (${ARGV}->${ARGN}) in src/cydifflib/CMakeLists.txt; (2) 7ebffa82 upgrading pypa/cibuildwheel@v2.23.2 to v3.4.1 in build_wheels_linux (with CIBW_ENABLE='pypy pypy-eol') and build_wheels_pyodide; (3) 29a4302a adding riscv64 to build_wheels_linux; (4) 689f87e7 {debug} setting if: false on build_wheels_macos.",
+          "evidence": "Pinned linux/riscv64 container sdist+wheel+pytest exit 0 (29 passed, log sha256 32bed4fc40bb77020be47983a4ea36f6899524ad01c02d56ca3b58e8aa2feaf9); PyYAML check exit 0; Round 2 review 3/3 Verdict OK (mbox sha256 4ea9439932154ec4d8a796543d3a48ec53803346d7d2cbfcd241dba4bb2d110e).",
+          "lesson": "Upgrading both build_wheels_linux (with CIBW_ENABLE='pypy pypy-eol') and build_wheels_pyodide to pypa/cibuildwheel@v3.4.1 resolves v2.23.2 bitrot (manylinux2014_i686 DNS and Pyodide 404) while simplifying the riscv64 commit.",
+          "outcome": "adopted",
+          "title": "4-commit rewrite upgrading cibuildwheel to v3.4.1 in Linux and Pyodide jobs plus {debug} macOS disable"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all failing and cancelled jobs in fork CI run 51069460862 and cross-checked upstream rapidfuzz/CyDifflib runs (49905968799), PR #9, sibling rapidfuzz/RapidFuzz releasebuild.yml, and pypa/cibuildwheel@v3.4.1 sources.",
+          "why": "Confirm root causes of the ubuntu-latest/auto/* DNS failures, build_wheels_pyodide HTTP 404, and macos-13/macos-14 unsupported_runner cancellations before editing."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha (f91239d8) into 4 atomic commits following owner steering, Rule 3, and Rule 9 commit splitting.",
+          "why": "Keep the CMake 4.5 fix, cibuildwheel v3.4.1 upgrade, riscv64 enablement, and fork-only {debug} macOS disablement cleanly separated."
+        },
+        {
+          "what": "Reproduced sdist generation, riscv64 wheel compilation, and pytest (29 passed) inside the pinned linux/riscv64 container and ran 2 rounds of independent review.",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review loop requirements before delivering the series."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "subagent tool returned error: 'Forked subagent context requires a persisted parent session.' Applied the commit-message-only fix directly and verified identical tree with git diff --exit-code.",
+          "what": "Forked worker subagent launch (context: 'fork') failed during Round 1 fix pass."
+        }
+      ],
+      "history_digest": "e0b51457a72576f13b219514951888b2ea6faa0c736354fb129b589540500440",
+      "open_items": [
+        "Observe fork CI on pushed head 689f87e7c1feab12b99fa48a4c71229982bd0a63 to confirm build_wheels_linux (auto, aarch64, ppc64le, s390x, riscv64, including pp39-pp311) and build_wheels_pyodide all pass under pypa/cibuildwheel@v3.4.1."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Upgrading build_wheels_linux to pypa/cibuildwheel@v3.4.1 makes arch: auto 64-bit-only (dropping Linux i686 wheels), which Commit 2's message did not mention.",
+            "resolution": "Amended Commit 2 (7ebffa82) commit message to explicitly disclose that cibuildwheel v3 makes arch: auto 64-bit-only (dropping Linux i686 wheels and avoiding broken manylinux2014_i686); confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Commit 2 did not disclose dropping Linux i686 under arch: auto in cibuildwheel v3"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "cibuildwheel v3.4.1 changes the default Linux image from manylinux2014 to manylinux_2_28, which Commit 2's message did not mention.",
+            "resolution": "Amended Commit 2 (7ebffa82) commit message to explicitly note the manylinux2014 to manylinux_2_28 default image shift (matching rapidfuzz/RapidFuzz); confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 2 did not note the manylinux2014 to manylinux_2_28 baseline shift"
+          }
+        ],
+        "round_digests": [
+          "6577a2047dbb50d08060d05684e542f34a63e7adf634775290873138c194d464",
+          "4ea9439932154ec4d8a796543d3a48ec53803346d7d2cbfcd241dba4bb2d110e"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (mbox 6577a204) returned 1 P1 and 1 P2 (0 P0) asking Commit 2 to disclose cibuildwheel v3's 64-bit-only arch: auto (i686 drop) and manylinux_2_28 baseline shift. Amended Commit 2's message with identical tree (mbox 4ea94399). Round 2 across 3 fresh reviewers returned 3/3 Verdict OK with 0 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-rapidfuzz--cydifflib--146-r1-50916693702 (abandoned global cibuildwheel v3.4.1 upgrade in build_wheels_linux)",
+          "new_evidence": "Fork CI run https://github.com/riseproject-upstreaming/rapidfuzz--CyDifflib/actions/runs/51069460862 proved pypa/cibuildwheel@v2.23.2 fails all 8 ubuntu-latest/auto/* jobs (DNS failure inside manylinux2014_i686:2025.03.23-1) and build_wheels_pyodide (HTTP 404 on pyodide-cross-build-environments.json), while all 5 riscv64 jobs passed under v3.4.1. Adding CIBW_ENABLE='pypy pypy-eol' resolves Worker r1's P0 PyPy finding."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Repaired the 11 non-passing jobs in fork CI run 51069460862 via a 4-commit branch rewrite from base_sha: preserved the prerequisite CMake 4.5 fix in src/cydifflib/CMakeLists.txt (Commit 1), upgraded pypa/cibuildwheel from v2.23.2 to v3.4.1 in build_wheels_linux (with CIBW_ENABLE='pypy pypy-eol') and build_wheels_pyodide to fix the manylinux2014_i686 DNS failures and Pyodide 404 (Commit 2), added riscv64 to build_wheels_linux cleanly (Commit 3), and added a Rule 3 {debug} commit disabling unsupported_runner macos-13/macos-14 jobs on the fork (Commit 4). Verified sdist+wheel+pytest (29 passed) in the pinned linux/riscv64 container and passed Round 2 review (3/3 OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Mandatory linux/riscv64 container sdist build, wheel compilation, and pytest",
+          "evidence": "exit 0, uname -m=riscv64, built cydifflib-1.2.0-cp312-cp312-linux_riscv64.whl, 29 passed in 13.50s, log sha256 32bed4fc40bb77020be47983a4ea36f6899524ad01c02d56ca3b58e8aa2feaf9",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check (.github/workflows/build.yml)",
+          "evidence": "python3 yaml.safe_load exit 0; all 6 expected jobs parsed cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Tree identity across Commit 2 message amendment",
+          "evidence": "git diff --exit-code 97c5c9d 689f87e7 exit 0 (identical tree 3b061fa013c97a1c1a81926697e77afebbda48be)",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions cibuildwheel matrix and Pyodide jobs",
+          "evidence": "Not run locally via gh act; will be validated by fork CI on push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:06:25.399115+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51108682584"
+    }
+  },
+  "digests": {
+    "report": "a95e9117e6f9a468224a2ec420cf7d6def98cb9ff64eb2c29c23fa7a1e9ffb38"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r4-51108682584",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired the 11 non-passing jobs in fork CI run 51069460862 via a 4-commit branch rewrite from base_sha: preserved the prerequisite CMake 4.5 fix in src/cydifflib/CMakeLists.txt (Commit 1), upgraded pypa/cibuildwheel from v2.23.2 to v3.4.1 in build_wheels_linux (with CIBW_ENABLE='pypy pypy-eol') and build_wheels_pyodide to fix the manylinux2014_i686 DNS failures and Pyodide 404 (Commit 2), added riscv64 to build_wheels_linux cleanly (Commit 3), and added a Rule 3 {debug} commit disabling unsupported_runner macos-13/macos-14 jobs on the fork (Commit 4). Verified sdist+wheel+pytest (29 passed) in the pinned linux/riscv64 container and passed Round 2 review (3/3 OK)."
+}
