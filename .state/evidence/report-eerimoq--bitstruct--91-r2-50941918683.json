@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T01:26:14.971145+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "artifact": {
+      "artifact_id": 17499174390,
+      "run_id": "50941918683"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: May we add a fork-only `{debug}` commit disabling `test (3.9)` in `.github/workflows/pythonpackage.yml` alongside the `{debug}` commit disabling `macos-*` in `.github/workflows/release.yml`, so fork CI can pass on `riseproject-upstreaming/bitstruct#1`?\n\nOn https://github.com/riseproject-upstreaming/bitstruct/commit/247c83fb28f5b0c76a88a59aab4d85ca6fed5a31:\n- `Build wheels on ubuntu-24.04-riscv` passed (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189012044), with all other non-macOS wheel/sdist jobs green.\n- `Build wheels on macos-15` was cancelled (`no_runner`, https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189011799); Rule 3 allows a `{debug}` commit removing `macos-*` in `.github/workflows/release.yml`.\n- `test (3.9)` failed at `Set up Python 3.9` (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877748/job/157189012579) because `ubuntu-latest` moved to `ubuntu-26.04` (no Python 3.9 build). The unmodified base https://github.com/eerimoq/bitstruct/commit/d72675d079abf9d59dc1dfb16ef331073e037c8c fails identically on the fork (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50893054317/job/157093961495), but upstream's last completed `master` run (https://github.com/eerimoq/bitstruct/actions/runs/39952573462, 2026-10-23) predated `ubuntu-26.04` and passed, so Rule 3 bars disabling `test (3.9)` without approval.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit removing `'3.9'` from `.github/workflows/pythonpackage.yml` (plus the Rule 3 `{debug}` commit removing `macos-*` from `.github/workflows/release.yml`); neither goes upstream.\n2. Wait for `eerimoq/bitstruct` to fix `pythonpackage.yml` on `master` and rebase.\n3. Expand `allowed_paths` to fix `.github/workflows/pythonpackage.yml` directly (unrelated to riscv64).\n\nRecommendation: Option 1, keeping the upstream series riscv64-only while unblocking fork CI.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "247c83fb28f5b0c76a88a59aab4d85ca6fed5a31",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "test (3.9) in .github/workflows/pythonpackage.yml fails on ubuntu-latest (ubuntu-26.04) because actions/python-versions has no Python 3.9 build for Ubuntu 26.04; upstream's newest completed master run (39952573462, 2026-10-23) passed prior to the runner image rollout, so Rule 3 does not authorize disabling test (3.9) without human approval."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: May we add a fork-only `{debug}` commit disabling `test (3.9)` in `.github/workflows/pythonpackage.yml` alongside the `{debug}` commit disabling `macos-*` in `.github/workflows/release.yml`, so fork CI can pass on `riseproject-upstreaming/bitstruct#1`?\n\nOn https://github.com/riseproject-upstreaming/bitstruct/commit/247c83fb28f5b0c76a88a59aab4d85ca6fed5a31:\n- `Build wheels on ubuntu-24.04-riscv` passed (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189012044), with all other non-macOS wheel/sdist jobs green.\n- `Build wheels on macos-15` was cancelled (`no_runner`, https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189011799); Rule 3 allows a `{debug}` commit removing `macos-*` in `.github/workflows/release.yml`.\n- `test (3.9)` failed at `Set up Python 3.9` (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877748/job/157189012579) because `ubuntu-latest` moved to `ubuntu-26.04` (no Python 3.9 build). The unmodified base https://github.com/eerimoq/bitstruct/commit/d72675d079abf9d59dc1dfb16ef331073e037c8c fails identically on the fork (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50893054317/job/157093961495), but upstream's last completed `master` run (https://github.com/eerimoq/bitstruct/actions/runs/39952573462, 2026-10-23) predated `ubuntu-26.04` and passed, so Rule 3 bars disabling `test (3.9)` without approval.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit removing `'3.9'` from `.github/workflows/pythonpackage.yml` (plus the Rule 3 `{debug}` commit removing `macos-*` from `.github/workflows/release.yml`); neither goes upstream.\n2. Wait for `eerimoq/bitstruct` to fix `pythonpackage.yml` on `master` and rebase.\n3. Expand `allowed_paths` to fix `.github/workflows/pythonpackage.yml` directly (unrelated to riscv64).\n\nRecommendation: Option 1, keeping the upstream series riscv64-only while unblocking fork CI.",
+        "expected_head": "247c83fb28f5b0c76a88a59aab4d85ca6fed5a31",
+        "failure_cluster": "upstream_ubuntu2604_python39_missing",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push a repair commit because fixing only the macos-15 no_runner cancellation would still leave fork CI failing on test (3.9), which requires human authorization to disable in a {debug} commit."
+        ],
+        "validation_performed": [
+          "Inspected fork CI runs 50920877807 (Build & Release), 50920877748 (Python package on PR head), and 50893054317 (Python package on unmodified upstream base d72675d079abf9d59dc1dfb16ef331073e037c8c).",
+          "Inspected upstream eerimoq/bitstruct pythonpackage.yml runs including 39952573462 (2026-10-23, passed on master before ubuntu-26.04 rollout) and open PR runs.",
+          "Verified linux/riscv64 build and 51/51 pytest tests pass in the reproduction container (exit 0, log sha256 f1d64956a1d239405bbd8996c56cd86a6b55a35468a7602a5b54a374d3e9eb31)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-eerimoq--bitstruct--91-r2-50941918683",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified macos-15 was cancelled with no_runner in run 50920877807 (Rule 3 allows disabling all macos-* rows in release.yml). Checked test (3.9) failure in run 50920877748, fork base run 50893054317 (d72675d0), and upstream master run 39952573462 (2026-10-23).",
+          "evidence": "Build wheels on ubuntu-24.04-riscv succeeded (job 157189012044). Fork base run 50893054317 failed identically on test (3.9) at Set up Python 3.9 on ubuntu-26.04, while upstream run 39952573462 passed before the ubuntu-26.04 rollout.",
+          "lesson": "When a pre-existing hosted-runner breakage reproduces on the unmodified base on the fork but upstream's newest completed run predates the runner rollout and passed, Rule 3 requires human authorization before disabling the job in a {debug} commit.",
+          "outcome": "adopted",
+          "title": "Check Rule 3 exceptions for macos-15 cancellation and test (3.9) failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose both CI issues in ci-1506166386-50920877807-1 (cancelled Build wheels on macos-15 and failing test (3.9)) and check upstream eerimoq/bitstruct workflow runs against Rule 3 and Rule 5.",
+          "why": "Determine whether both failures can be resolved within scope and Rule 3 exceptions without weakening tests or pushing a patch that still fails CI."
+        }
+      ],
+      "contribution_id": "eerimoq--bitstruct/91",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Run 50920877748 job 157189012579 and unmodified base run 50893054317 job 157093961495: ubuntu-latest resolved to ubuntu-26.04 (20261214.36.1) and actions/setup-python@v7 failed with 'The version 3.9 with architecture x64 was not found for Ubuntu 26.04.'",
+          "what": "test (3.9) in .github/workflows/pythonpackage.yml failed at Set up Python 3.9"
+        },
+        {
+          "evidence": "Run 50920877807 job 157189011799 cancelled with cause=no_runner and runner_labels=['macos-15'].",
+          "what": "Build wheels on macos-15 in .github/workflows/release.yml was cancelled (no_runner)"
+        }
+      ],
+      "history_digest": "fa3bfe537e5bba4f48417166c672e967e1536aea1e6d45d32025e2f028199600",
+      "open_items": [
+        "Await human decision on whether to add a fork-only {debug} commit disabling test (3.9) in .github/workflows/pythonpackage.yml alongside the Rule 3 {debug} commit disabling macos-* rows in .github/workflows/release.yml."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed CI failure ci-1506166386-50920877807-1 on head 247c83fb28f5b0c76a88a59aab4d85ca6fed5a31. Build wheels on ubuntu-24.04-riscv passed; Build wheels on macos-15 was cancelled (no_runner, fixable under Rule 3); test (3.9) in pythonpackage.yml failed because ubuntu-latest moved to ubuntu-26.04 without Python 3.9. Requested human clarification to authorize a {debug} commit disabling test (3.9) on the fork.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Local linux/riscv64 wheel build and pytest suite in reproduction container",
+          "evidence": "exit_status=0, uname -m=riscv64, 51/51 tests passed in 0.78s, log_sha256=f1d64956a1d239405bbd8996c56cd86a6b55a35468a7602a5b54a374d3e9eb31",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI Build wheels on ubuntu-24.04-riscv (run 50920877807 job 157189012044)",
+          "evidence": "Completed with conclusion=success on rise-riscv-runner-pr3ypm1iq for head 247c83fb28f5b0c76a88a59aab4d85ca6fed5a31.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream pythonpackage.yml newest completed run on master (39952573462)",
+          "evidence": "Completed 2026-10-23 with conclusion=success (all 12 jobs including test (3.9) passed prior to ubuntu-26.04 rollout).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T00:54:39.077737+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50941918683"
+    }
+  },
+  "digests": {
+    "report": "9d7eb6023ea4ff872bde26990cc5adefadd89144c0fbe592616368821752ee84"
+  },
+  "evidence_id": "report-eerimoq--bitstruct--91-r2-50941918683",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed CI failure ci-1506166386-50920877807-1 on head 247c83fb28f5b0c76a88a59aab4d85ca6fed5a31. Build wheels on ubuntu-24.04-riscv passed; Build wheels on macos-15 was cancelled (no_runner, fixable under Rule 3); test (3.9) in pythonpackage.yml failed because ubuntu-latest moved to ubuntu-26.04 without Python 3.9. Requested human clarification to authorize a {debug} commit disabling test (3.9) on the fork."
+}

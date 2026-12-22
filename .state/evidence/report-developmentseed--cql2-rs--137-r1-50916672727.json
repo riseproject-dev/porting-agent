@@ -1,0 +1,127 @@
+{
+  "collected_at": "2026-12-22T01:26:14.971145+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "artifact": {
+      "artifact_id": 17499761101,
+      "run_id": "50916672727"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml",
+      "CHANGELOG.md"
+    ],
+    "head_after": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+    "head_before": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
+    "patch": {
+      "base": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
+      "head": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cql2-rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `- riscv64` to `jobs.linux.strategy.matrix.target` and `jobs.musllinux.strategy.matrix.target` in `.github/workflows/pypi.yml` and added a concise `### Added` bullet under `## [Unreleased]` in `CHANGELOG.md` in one Conventional Commit (`cbdd3a25e569237708567f4e82450546a66724fd`). Added a separate `{debug}` commit (`7d959cf45a655988af9cf6e085fc9c5e76fb5df1`) enabling `pull_request:` on `pypi.yml`.",
+          "evidence": "Verified PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b src/index.ts supports riscv64 for both auto and musllinux_1_2; YAML validated; riscv64 container build and 26/26 pytest + CLI smoke test exited 0 (log sha256 a915a749d577f596a3d92661f48b3c76fd18b61ad35607d4d034833581f1d99d); 3/3 reviewers OK.",
+          "lesson": "Upgrading pip inside the Ubuntu 24.04 riscv64 container before installing maturin avoids pip 24.0 falling back to building maturin from sdist, because pip 26.3.1 recognizes the public PyPI maturin manylinux_2_31_riscv64 wheel.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to shared ubuntu-latest maturin-action matrices + CHANGELOG.md + {debug} PR trigger"
+        },
+        {
+          "description": "First reproduction attempt installed maturin with Ubuntu 24.04's system pip 24.0, which downloaded maturin-1.16.0.tar.gz and timed out at 1800s compiling maturin from source. Second attempt upgraded pip to 26.3.1 (getting the maturin wheel) and compiled cql2 with CARGO_PROFILE_DEV_DEBUG=0, reaching sqlparser v0.64.0 before timing out at 2400s.",
+          "evidence": "Timed out at 1800s (sdist maturin build) and 2400s (QEMU Rust compile reached 140+/145 crates); succeeded in 36m17s with 3600s wall limit.",
+          "lesson": "Cold Rust compilation of 145 crates under QEMU user-mode emulation on 4 vCPUs takes ~36 minutes with CARGO_PROFILE_DEV_DEBUG=0; always upgrade pip first and allow 3600s.",
+          "outcome": "abandoned",
+          "title": "Initial riscv64 container reproduction with system pip 24.0 and default debuginfo"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 to .github/workflows/pypi.yml linux and musllinux target matrices and record in CHANGELOG.md",
+          "why": "Implement the verified plan (plan-developmentseed--cql2-rs--137-r0) using the existing ubuntu-latest PyO3/maturin-action v1.51.0 cross-compilation topology and meet series_requirements (changelog-unreleased)."
+        },
+        {
+          "what": "Add a separate {debug} commit adding pull_request trigger to .github/workflows/pypi.yml",
+          "why": "Upstream pypi.yml only triggers on cql2-v* tags and workflow_dispatch; a fork-only pull_request trigger lets development PR CI validate the linux and musllinux riscv64 wheel builds while keeping the release job skipped."
+        },
+        {
+          "what": "Build and test cql2 Python wheel directly in the linux/riscv64 reproduction image",
+          "why": "Verify native riscv64 wheel compilation (PyO3 abi3-py310 + maturin) and full python/tests pytest suite plus CLI smoke test before delivery."
+        }
+      ],
+      "contribution_id": "developmentseed--cql2-rs/137",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "System pip 24.0 downloaded maturin-1.16.0.tar.gz instead of maturin-1.16.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl; resolved by upgrading pip to 26.3.1.",
+          "what": "First riscv64 container reproduction timed out at 1800s building maturin from sdist"
+        },
+        {
+          "evidence": "Compiled through geo v0.34.0 and sqlparser v0.64.0; resolved by increasing timeout to 3600s (completed in 36m17s, exit 0).",
+          "what": "Second riscv64 container reproduction timed out at 2400s during cold Rust compilation"
+        }
+      ],
+      "history_digest": "f0b220d53e8b5f7a9a6ef0ee75bed793cbdfe72746b5543760fdc724d44a5698",
+      "open_items": [
+        "Fork PR CI validation of .github/workflows/pypi.yml (manylinux_2_31-cross:riscv64 and rust-musl-cross:riscv64gc-musl) will execute after push via the {debug} pull_request trigger."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d02c65e7aa2c4dd3afd88f4801f661facce3128f6982a6143f5613c4e911495c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series.mbox (d02c65e7aa2c4dd3afd88f4801f661facce3128f6982a6143f5613c4e911495c). All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added riscv64 to the Linux manylinux and musllinux wheel matrices in .github/workflows/pypi.yml and documented the addition under ## [Unreleased] in CHANGELOG.md, plus a separate {debug} commit adding a pull_request trigger to pypi.yml for fork CI validation. Verified wheel build, installation, 26/26 pytest tests, and CLI smoke test directly in the linux/riscv64 reproduction container, and passed 1 clean round of 3 independent reviewers.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build, install, pytest (26/26), and CLI smoke test",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff... exited 0; built cql2-0.6.1-cp310-abi3-manylinux_2_34_riscv64.whl; 26 passed in 1.65s; log sha256 a915a749d577f596a3d92661f48b3c76fd18b61ad35607d4d034833581f1d99d.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and matrix validation of .github/workflows/pypi.yml",
+          "evidence": "python3 yaml.safe_load confirmed linux (7 targets incl. riscv64), musllinux (5 targets incl. riscv64), and on triggers ['pull_request', 'push', 'workflow_dispatch'].",
+          "result": "passed"
+        },
+        {
+          "check": "Verify PyO3/maturin-action v1.51.0 riscv64 container mappings",
+          "evidence": "Read PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b src/index.ts confirming auto -> manylinux_2_31-cross:riscv64 and musllinux_1_2 -> rust-musl-cross:riscv64gc-musl.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (Round 1, 3 reviewers)",
+          "evidence": "3 parallel reviewer children reviewed series.mbox (sha256 d02c65e7aa2c4dd3afd88f4801f661facce3128f6982a6143f5613c4e911495c); all 3 returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "developmentseed--cql2-rs/137@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916672727"
+    }
+  },
+  "digests": {
+    "report": "cce9f64e2f92c5c801ae7ef5cf146459c2730c84cb163200df04454642466b58"
+  },
+  "evidence_id": "report-developmentseed--cql2-rs--137-r1-50916672727",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added riscv64 to the Linux manylinux and musllinux wheel matrices in .github/workflows/pypi.yml and documented the addition under ## [Unreleased] in CHANGELOG.md, plus a separate {debug} commit adding a pull_request trigger to pypi.yml for fork CI validation. Verified wheel build, installation, 26/26 pytest tests, and CLI smoke test directly in the linux/riscv64 reproduction container, and passed 1 clean round of 3 independent reviewers."
+}

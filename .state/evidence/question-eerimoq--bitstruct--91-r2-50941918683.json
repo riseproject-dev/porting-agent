@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T01:26:14.971145+00:00",
+  "contribution_id": "eerimoq--bitstruct/91",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: May we add a fork-only `{debug}` commit disabling `test (3.9)` in `.github/workflows/pythonpackage.yml` alongside the `{debug}` commit disabling `macos-*` in `.github/workflows/release.yml`, so fork CI can pass on `riseproject-upstreaming/bitstruct#1`?\n\nOn https://github.com/riseproject-upstreaming/bitstruct/commit/247c83fb28f5b0c76a88a59aab4d85ca6fed5a31:\n- `Build wheels on ubuntu-24.04-riscv` passed (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189012044), with all other non-macOS wheel/sdist jobs green.\n- `Build wheels on macos-15` was cancelled (`no_runner`, https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189011799); Rule 3 allows a `{debug}` commit removing `macos-*` in `.github/workflows/release.yml`.\n- `test (3.9)` failed at `Set up Python 3.9` (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877748/job/157189012579) because `ubuntu-latest` moved to `ubuntu-26.04` (no Python 3.9 build). The unmodified base https://github.com/eerimoq/bitstruct/commit/d72675d079abf9d59dc1dfb16ef331073e037c8c fails identically on the fork (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50893054317/job/157093961495), but upstream's last completed `master` run (https://github.com/eerimoq/bitstruct/actions/runs/39952573462, 2026-10-23) predated `ubuntu-26.04` and passed, so Rule 3 bars disabling `test (3.9)` without approval.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit removing `'3.9'` from `.github/workflows/pythonpackage.yml` (plus the Rule 3 `{debug}` commit removing `macos-*` from `.github/workflows/release.yml`); neither goes upstream.\n2. Wait for `eerimoq/bitstruct` to fix `pythonpackage.yml` on `master` and rebase.\n3. Expand `allowed_paths` to fix `.github/workflows/pythonpackage.yml` directly (unrelated to riscv64).\n\nRecommendation: Option 1, keeping the upstream series riscv64-only while unblocking fork CI.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "eerimoq--bitstruct/91@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50941918683"
+    }
+  },
+  "evidence_id": "question-eerimoq--bitstruct--91-r2-50941918683",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: May we add a fork-only `{debug}` commit disabling `test (3.9)` in `.github/workflows/pythonpackage.yml` alongside the `{debug}` commit disabling `macos-*` in `.github/workflows/release.yml`, so fork CI can pass on `riseproject-upstreaming/bitstruct#1`?\n\nOn https://github.com/riseproject-upstreaming/bitstruct/commit/247c83fb28f5b0c76a88a59aab4d85ca6fed5a31:\n- `Build wheels on ubuntu-24.04-riscv` passed (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189012044), with all other non-macOS wheel/sdist jobs green.\n- `Build wheels on macos-15` was cancelled (`no_runner`, https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877807/job/157189011799); Rule 3 allows a `{debug}` commit removing `macos-*` in `.github/workflows/release.yml`.\n- `test (3.9)` failed at `Set up Python 3.9` (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50920877748/job/157189012579) because `ubuntu-latest` moved to `ubuntu-26.04` (no Python 3.9 build). The unmodified base https://github.com/eerimoq/bitstruct/commit/d72675d079abf9d59dc1dfb16ef331073e037c8c fails identically on the fork (https://github.com/riseproject-upstreaming/bitstruct/actions/runs/50893054317/job/157093961495), but upstream's last completed `master` run (https://github.com/eerimoq/bitstruct/actions/runs/39952573462, 2026-10-23) predated `ubuntu-26.04` and passed, so Rule 3 bars disabling `test (3.9)` without approval.\n\nOptions:\n1. Authorize a fork-only `{debug}` commit removing `'3.9'` from `.github/workflows/pythonpackage.yml` (plus the Rule 3 `{debug}` commit removing `macos-*` from `.github/workflows/release.yml`); neither goes upstream.\n2. Wait for `eerimoq/bitstruct` to fix `pythonpackage.yml` on `master` and rebase.\n3. Expand `allowed_paths` to fix `.github/workflows/pythonpackage.yml` directly (unrelated to riscv64).\n\nRecommendation: Option 1, keeping the upstream series riscv64-only while unblocking fork CI."
+}

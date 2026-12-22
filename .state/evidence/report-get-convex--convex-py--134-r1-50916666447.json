@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-22T01:26:14.971145+00:00",
+  "contribution_id": "get-convex--convex-py/134",
+  "data": {
+    "artifact": {
+      "artifact_id": 17498751606,
+      "run_id": "50916666447"
+    },
+    "changed_files": [
+      ".github/workflows/python-client-build.yml"
+    ],
+    "head_after": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+    "head_before": "fc7a3e65a6feb42579ae804030b9fc029df00ec4",
+    "patch": {
+      "base": "fc7a3e65a6feb42579ae804030b9fc029df00ec4",
+      "head": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/convex-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended `- runner: ubuntu-22.04` / `target: riscv64` to `jobs.linux.strategy.matrix.platform` without changing action pins, timeouts, or `musllinux`.",
+          "evidence": "Verified `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` maps `target: riscv64` (`manylinux: auto`) to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`; YAML validated; 3-reviewer loop passed.",
+          "lesson": "Pinned `maturin-action` v1.51.0 already supports `target: riscv64` on `ubuntu-22.04`, requiring only a 2-line matrix addition.",
+          "outcome": "adopted",
+          "title": "Add riscv64 to linux cross-compilation matrix in python-client-build.yml"
+        },
+        {
+          "description": "Attempted `maturin build --release` (default `native-tls-vendored`) and `maturin build` (dev + `native-tls-vendored`) inside QEMU `linux/riscv64`.",
+          "evidence": "Timed out at 1500s (`--release` + `openssl-src`) and 2400s (dev + `openssl-src`) while compiling OpenSSL 3.6.3 C sources under QEMU user-mode emulation.",
+          "lesson": "Building OpenSSL 3.6.3 from source under QEMU riscv64 exceeds local timeouts; use `--no-default-features --features native-tls,pyo3/extension-module` with system `libssl-dev` locally while CI cross-compiles natively.",
+          "outcome": "abandoned",
+          "title": "Direct riscv64 container build with vendored openssl-src / release profile under QEMU"
+        },
+        {
+          "description": "Built `convex-0.8.1-cp39-abi3-manylinux_2_38_riscv64.whl` using `maturin==1.16.0` (`--no-default-features --features native-tls,pyo3/extension-module`), installed with `--only-binary=:all:`, smoke-tested `ConvexClient`, and ran `pytest --pyargs convex _convex --doctest-modules`.",
+          "evidence": "Exit 0, log SHA-256 `e3a8f61d0469cfbc04520fa59cba2d315a4843c9cd6a6146d2c4bc3ea8d8d25b` (22m41s build, 4/4 doctests passed, all dependencies installed as wheels from public PyPI).",
+          "lesson": "System `pip` 24.0 in Ubuntu 24.04 must be upgraded first to recognize `manylinux_2_31_riscv64` wheel tags; pytest must run with `--pyargs` outside the source tree so `python/_convex/` does not shadow the installed wheel.",
+          "outcome": "adopted",
+          "title": "Direct riscv64 container build and test with dev profile + native-tls"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched workflow history, upstream issues/PRs/runs, and pinned PyO3/maturin-action riscv64 support, then added `{runner: ubuntu-22.04, target: riscv64}` to `.github/workflows/python-client-build.yml`.",
+          "why": "Follow the verified plan and existing `s390x`/`ppc64le` cross-compilation topology in `convex/convex-py`."
+        },
+        {
+          "what": "Built, installed, smoke-tested, and ran doctests on `convex` inside the pinned `ubuntu-24.04-riscv` container.",
+          "why": "Verify native `riscv64` compilation, public PyPI wheel availability for all build/runtime/test dependencies, and runtime correctness."
+        }
+      ],
+      "contribution_id": "get-convex--convex-py/134",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Timed out at 1500s (release + openssl-src), 2400s (dev + openssl-src), and 1200s (release + native-tls); resolved by dev profile + `native-tls` finishing in 22m41s (exit 0).",
+          "what": "Initial QEMU riscv64 container builds with vendored `openssl-src` or `--release` timed out under emulation."
+        }
+      ],
+      "history_digest": "184e7f8cc27010475f352b322a83726c46286d420850c189d9d4bbc74b20a8ff",
+      "open_items": [
+        "Verify on fork CI that `linux (ubuntu-22.04, riscv64)` succeeds for both `cp39-abi3` and `Build free-threaded wheels` (`-i python3.14t`) within `timeout-minutes: 10`.",
+        "Observe whether pre-existing `windows-large-runner` jobs in `jobs.windows` are cancelled as `unsupported_runner` on the fork (if so, handle via `{debug}` commit per Rule 3 in a follow-up repair)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "jobs.windows uses custom runner label windows-large-runner (lines 136, 139) which may not exist on riseproject-upstreaming/convex-py; linux (ubuntu-22.04, riscv64) does not depend on windows.",
+            "resolution": "Deferred per Rule 3: do not pre-emptively modify windows before fork CI runs; if fork CI cancels those jobs with unsupported_runner/no_runner, disable them in a {debug} commit during repair.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing custom windows-large-runner label may queue or cancel on the fork"
+          }
+        ],
+        "round_digests": [
+          "1260f90fe2af6f7cb18b409c06de50dd684633ee616c8cffeabd6b5171a768b4"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series 1260f90fe2af6f7cb18b409c06de50dd684633ee616c8cffeabd6b5171a768b4 with 3 fresh independent reviewers (correctness/regressions: OK; tests/validation/CI: OK with notes; simplicity/scope/security/conventions: OK). Zero P0 or P1 findings; 1 deferred P2 note on pre-existing windows-large-runner."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added `{runner: ubuntu-22.04, target: riscv64}` to `jobs.linux.strategy.matrix.platform` in `.github/workflows/python-client-build.yml`, matching `s390x` and `ppc64le` cross-compilation via the already-pinned `PyO3/maturin-action` (`v1.51.0`). Verified wheel build, binary-only PyPI dependency resolution, import, and doctests directly on `linux/riscv64`, and completed a 3-reviewer review loop with zero P0/P1 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and linux matrix targets check",
+          "evidence": "python3 yaml.safe_load confirmed linux targets: ['x86_64', 'x86', 'aarch64', 'armv7', 's390x', 'ppc64le', 'riscv64'].",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container environment check (uname -m == riscv64)",
+          "evidence": "Exit 0, log SHA-256 bda42d1c3bd074dc4a1334a5339e05cdfa9bceaf20a0684d035414be29f46873.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, public PyPI binary-only install, import smoke test, and doctests",
+          "evidence": "Exit 0, log SHA-256 e3a8f61d0469cfbc04520fa59cba2d315a4843c9cd6a6146d2c4bc3ea8d8d25b; built convex-0.8.1-cp39-abi3-manylinux_2_38_riscv64.whl, 4/4 doctests passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run for linux (ubuntu-22.04, riscv64)",
+          "evidence": "Runs after trusted push of series.bundle to riseproject-upstreaming/convex-py riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "get-convex--convex-py/134@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916666447"
+    }
+  },
+  "digests": {
+    "report": "1cd2b61db5ba2aa042ef8cf6f6cc32b0f3d1b4653ac5541c282f132db5dd29aa"
+  },
+  "evidence_id": "report-get-convex--convex-py--134-r1-50916666447",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added `{runner: ubuntu-22.04, target: riscv64}` to `jobs.linux.strategy.matrix.platform` in `.github/workflows/python-client-build.yml`, matching `s390x` and `ppc64le` cross-compilation via the already-pinned `PyO3/maturin-action` (`v1.51.0`). Verified wheel build, binary-only PyPI dependency resolution, import, and doctests directly on `linux/riscv64`, and completed a 3-reviewer review loop with zero P0/P1 findings."
+}

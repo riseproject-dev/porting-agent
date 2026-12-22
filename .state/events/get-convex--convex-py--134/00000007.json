@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T01:26:14.971145+00:00",
+  "cause": {
+    "id": "50916666447",
+    "type": "result"
+  },
+  "contribution_id": "get-convex--convex-py/134",
+  "details": {
+    "branch_head": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+    "previous_head": "fc7a3e65a6feb42579ae804030b9fc029df00ec4",
+    "report_evidence_id": "report-get-convex--convex-py--134-r1-50916666447",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50944023357
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
