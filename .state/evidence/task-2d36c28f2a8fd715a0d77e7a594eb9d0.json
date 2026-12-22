@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-22T19:42:52.547319+00:00",
+  "contribution_id": "fastavro--fastavro/700",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build_linux.yml",
+      "publish.sh"
+    ],
+    "base_ref": "master",
+    "base_sha": "39f0391d4c688aa780e55f49c441111f5becbffc",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2d36c28f2a8fd715a0d77e7a594eb9d0",
+        "path": ".state/evidence/history-2d36c28f2a8fd715a0d77e7a594eb9d0.json",
+        "sha256": "8d89c09724e49aa3c028cc2db1248dee5cf49217722008a5587dd1b1464189d8"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`fastavro` 1.14.0 has zero mandatory runtime dependencies, three optional codec dependencies (`backports-zstd`, `cramjam`, `lz4`), and 35 direct reverse dependents in the graph including `apache-beam`, `apache-flink`, `confluent-kafka`, `pulsar-client`, and `google-cloud-bigquery-storage`. The project graph records `backports-zstd`, `cramjam`, and `lz4` as `core:directlyDependsOn` without distinguishing optional extras; cross-checking `setup.py` and PyPI `requires_dist` confirms all three are strictly optional (`codecs`, `snappy`, `zstandard`, `lz4` extras). Likewise, the graph's transitive edges (`numpy`, `pytest`, `sphinx`, etc.) are all optional dev/test extras of `cramjam` and `lz4`, and build-system dependencies (`setuptools`, `wheel`, `Cython` from `pyproject.toml`) are omitted from the graph. All build-system dependencies are available as `py3-none-any` wheels on public PyPI, so there are no dependency blockers to building `fastavro` wheels on `linux/riscv64`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build_linux.yml",
+                "publish.sh"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `riscv64` to `jobs.build-wheels.strategy.matrix.qemu` after `aarch64`. `pypa/cibuildwheel@v4.4.0` and `docker/setup-qemu-action@v4` are already current, and `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}` plus `CIBW_BUILD: \"cp${{ matrix.py }}-${{ matrix.libc }}*\"` already parameterize the build cleanly.",
+                  "paths": [
+                    ".github/workflows/build_linux.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "No changes needed. `jobs.test` runs on `ubuntu-24.04` (x86_64) only, and `build-wheels` does not configure `CIBW_TEST_COMMAND` for `aarch64`. Following the `aarch64` precedent, no riscv64 test job is added.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` in `.github/workflows/build_linux.yml` already collects `linux-wheels-*` and uploads `./dist/*linux*.whl` to the GitHub Release. `publish.sh` explicitly enumerates every wheel platform tag in two `OSes` lists (standard `311..315` and free-threaded `314t`) to download from GitHub Releases and upload to PyPI, so both lists must add `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (verified against actual CI artifact names).",
+                  "paths": [
+                    ".github/workflows/build_linux.yml",
+                    "publish.sh"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No changes needed. `pyproject.toml` (`[tool.cibuildwheel]` has only `skip = \"pp*\"`) and `setup.py` contain no architecture restrictions, and all build-system requirements (`setuptools`, `wheel`, `Cython`) resolve as `py3-none-any` wheels from public PyPI.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No changes needed. Neither `README.md` nor `docs/` lists supported CPU architectures, and recent wheel-addition PRs (`#871`, `#928`) did not modify `README.md` or `ChangeLog`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No changes needed. All six Cython modules (`_read.pyx`, `_write.pyx`, `_schema.pyx`, `_validation.pyx`, `_logical_readers.pyx`, `_logical_writers.pyx`) are portable Cython/C with no architecture-specific assembly or intrinsics, and compiled cleanly on `linux/riscv64` in Docker.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-fastavro--fastavro--700-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-fastavro--fastavro--700-r0.json",
+            "sha256": "e4dcbd44f9d7d05398dbc4865fa87197860d5aecba982c2d2e9fef62b8798341"
+          },
+          "summary": "Planned `develop` (configuration_integration) for `fastavro/fastavro`: add `riscv64` to `jobs.build-wheels.strategy.matrix.qemu` in `.github/workflows/build_linux.yml` (matching the existing QEMU `aarch64` precedent on `pypa/cibuildwheel@v4.4.0`) and add the matching `riscv64` manylinux/musllinux platform tags to both `OSes` lists in `publish.sh` so PyPI uploads include the new wheels."
+        }
+      ],
+      "requested_at": "2026-12-22T19:42:52.547319+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/fastavro/fastavro\n\n### Packages\n\nfastavro\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 85 (fastavro 1.14.0). The RISE index has riscv64 wheels up to 1.13.1.\n\n- Topology in `.github/workflows/build_linux.yml`: one job on `ubuntu-latest` with `docker/setup-qemu-action`, matrix `qemu: [x86_64, aarch64]` x `libc: [manylinux, musllinux]` x Python, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`. aarch64 is emulated, so riscv64 would join the `qemu` list on the same x86_64 host, on `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastavro.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "c9b8fb82e76f555647944b859e03af4344235858c256eeff59989b9f66e56b8f",
+        "id": 7193002615,
+        "number": 700,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
+      }
+    },
+    "contribution_id": "fastavro--fastavro/700",
+    "dedupe_key": "fastavro--fastavro/700@g0.r1:development_patch",
+    "distributions": [
+      "fastavro"
+    ],
+    "expected_head": "39f0391d4c688aa780e55f49c441111f5becbffc",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/fastavro--fastavro",
+    "fork_name": "fastavro--fastavro",
+    "fork_repository_id": 1507558160,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-fastavro--fastavro--700-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 700,
+    "upstream": "fastavro/fastavro",
+    "upstream_facing": false,
+    "upstream_repository_id": 3845895
+  },
+  "digests": {
+    "task_id": "2d36c28f2a8fd715a0d77e7a594eb9d0389f036d9ef3d9accf62898a82052f83"
+  },
+  "evidence_id": "task-2d36c28f2a8fd715a0d77e7a594eb9d0",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task fastavro--fastavro/700@g0.r1:development_patch"
+}

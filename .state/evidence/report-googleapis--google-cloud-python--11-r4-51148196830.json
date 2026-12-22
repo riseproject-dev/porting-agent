@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T19:42:52.547319+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "artifact": {
+      "artifact_id": 17586852910,
+      "run_id": "51148196830"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- Owner clarification after retract-pr: In https://github.com/riseproject-dev/porting-agent/issues/11 (conversation seq 24 and 25), `@luhenry` answered the revision-3 needs_clarification question by selecting Option 2 (keep https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/commit/53a69883e5fd712aedd8b4dccb098691b7f8e265 as-is and proceed to re-submit) and resumed with `/upstreaming resume revision=3 reason=\"Keep the series as is and submit again\"`. No code, workflow, or metadata change was requested.\n- Plan coverage (plan-googleapis--google-cloud-python--11-r0): Existing commit 53a69883e5fd712aedd8b4dccb098691b7f8e265 on `riscv64-dev` already implements all 5 planned paths (`packages/google-crc32c/scripts/manylinux/build.sh`, `packages/google-crc32c/scripts/manylinux/build_on_centos.sh`, `packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh`, `packages/google-crc32c/README.md`, and `.github/workflows/google-crc32c-riscv64-wheels.yml`), passed its 3-reviewer loop cleanly (`report-googleapis--google-cloud-python--11-r1-50916568131`), and passed fork PR CI in https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/actions/runs/50925610283 (`build-riscv64-wheels`).\n- Local riscv64 verification on unchanged head 53a69883e5fd712aedd8b4dccb098691b7f8e265: Verified directly in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` (`uname -m` = `riscv64`). Shell syntax (`bash -n`) and workflow YAML parsing passed (exit 0), and building `google/crc32c` + `google-crc32c` C extension wheel (`CRC32C_PURE_PYTHON=0`) + `scripts/check_crc32c_extension.py` + `pytest` passed (`184 passed, 4 skipped`, exit 0).\n- Outcome: Delivering `no_change` (`operation: none`) to keep `53a69883e5fd712aedd8b4dccb098691b7f8e265` unchanged so the contribution can proceed to re-submission.",
+        "expected_head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Did not run gh act locally; full multi-CPython (3.11-3.15) quay.io/pypa/manylinux_2_39_riscv64 wheel matrix was already verified on fork PR CI in run 50925610283 on unchanged head 53a69883e5fd712aedd8b4dccb098691b7f8e265."
+        ],
+        "validation_performed": [
+          "Read /tmp/gh-aw/agent/history.json and confirmed owner @luhenry selected Option 2 (keep 53a69883e5fd712aedd8b4dccb098691b7f8e265 as-is and proceed to re-submit) in riseproject-dev/porting-agent#11.",
+          "Verified ./fork is clean at expected_head 53a69883e5fd712aedd8b4dccb098691b7f8e265 covering all 5 paths of plan-googleapis--google-cloud-python--11-r0.",
+          "Ran bash -n and workflow YAML validation in linux/riscv64 Docker (exit 0, log sha256 00aa187952a0e2f409747d76b5b3f3ae1ea2fd60fb3cddca267cff1d38e45a7c).",
+          "Built google/crc32c C++ library and google-crc32c C extension wheel (CRC32C_PURE_PYTHON=0), ran scripts/check_crc32c_extension.py, and ran pytest (184 passed, 4 skipped) in linux/riscv64 Docker (exit 0, log sha256 08ac9ce415dfa3bbe067d62802ab9fa031a2e81ecb3e0c0aed30e74e59cd9b50)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Followed owner @luhenry's explicit instruction in riseproject-dev/porting-agent#11 (seq 24-25) to keep commit 53a69883e5fd712aedd8b4dccb098691b7f8e265 as-is and proceed to re-submission, after re-verifying the build and test suite directly in the linux/riscv64 reproduction image.",
+          "evidence": "history.json seq 24-25; ./fork clean at 53a69883e5fd712aedd8b4dccb098691b7f8e265; CI run 50925610283 passed; linux/riscv64 Docker syntax/YAML check exit 0 (log sha256 00aa187952a0e2f409747d76b5b3f3ae1ea2fd60fb3cddca267cff1d38e45a7c) and C extension wheel build + pytest 184 passed, 4 skipped, exit 0 (log sha256 08ac9ce415dfa3bbe067d62802ab9fa031a2e81ecb3e0c0aed30e74e59cd9b50).",
+          "lesson": "When the owner answers a clarification request by instructing to keep the already-passing head unchanged, deliver no_change with fresh linux/riscv64 Docker reproduction evidence.",
+          "outcome": "adopted",
+          "title": "Honor owner Option 2 decision with verified no_change Result"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, and git state of ./fork at expected_head 53a69883e5fd712aedd8b4dccb098691b7f8e265",
+          "why": "Check the owner's response to the revision-3 needs_clarification question and confirm the branch already satisfies plan-googleapis--google-cloud-python--11-r0"
+        },
+        {
+          "what": "Re-ran shell/YAML validation and full google/crc32c + google-crc32c C extension wheel build and pytest in linux/riscv64 Docker",
+          "why": "Satisfy mandatory riscv64 reproduction for the no_change Result and confirm the unchanged head builds and passes tests on riscv64"
+        }
+      ],
+      "contribution_id": "googleapis--google-cloud-python/11",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "f5fa7694d6296debd5f4c46c9e76642f74ee0162169b3cbbf7d248b763665e0b",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Kept existing riscv64-dev head 53a69883e5fd712aedd8b4dccb098691b7f8e265 unchanged (outcome: no_change, operation: none) per owner @luhenry's clarification selecting Option 2 to keep the series as-is and re-submit. Re-verified shell syntax, workflow YAML, C++ libcrc32c build, CRC32C_PURE_PYTHON=0 wheel build, C extension check, and 184 passing pytest tests directly in linux/riscv64 Docker.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Owner clarification and branch state verification",
+          "evidence": "history.json seq 24-25 (@luhenry selected Option 2: keep 53a69883e5fd712aedd8b4dccb098691b7f8e265 as-is); git -C fork rev-parse HEAD == 53a69883e5fd712aedd8b4dccb098691b7f8e265.",
+          "result": "passed"
+        },
+        {
+          "check": "Shell syntax (bash -n) and workflow YAML validation in linux/riscv64 Docker",
+          "evidence": "exit 0, uname -m = riscv64, log sha256 00aa187952a0e2f409747d76b5b3f3ae1ea2fd60fb3cddca267cff1d38e45a7c",
+          "result": "passed"
+        },
+        {
+          "check": "CMake build of google/crc32c, CRC32C_PURE_PYTHON=0 wheel build, check_crc32c_extension.py, and pytest in linux/riscv64 Docker",
+          "evidence": "exit 0, _crc32c.cpython-312-riscv64-linux-gnu.so loaded, 184 passed, 4 skipped; log sha256 08ac9ce415dfa3bbe067d62802ab9fa031a2e81ecb3e0c0aed30e74e59cd9b50",
+          "result": "passed"
+        },
+        {
+          "check": "Local gh act workflow execution",
+          "evidence": "Fork PR CI run 50925610283 already passed on unchanged head 53a69883e5fd712aedd8b4dccb098691b7f8e265.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "googleapis--google-cloud-python/11@g0.r4:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:56:11.003068+00:00",
+      "revision": 4,
+      "task": "development_patch",
+      "worker_run_id": "51148196830"
+    }
+  },
+  "digests": {
+    "report": "0e71d77cd29eff4d289cc50472486b7f7724f2687009501791b23533e34757c8"
+  },
+  "evidence_id": "report-googleapis--google-cloud-python--11-r4-51148196830",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Kept existing riscv64-dev head 53a69883e5fd712aedd8b4dccb098691b7f8e265 unchanged (outcome: no_change, operation: none) per owner @luhenry's clarification selecting Option 2 to keep the series as-is and re-submit. Re-verified shell syntax, workflow YAML, C++ libcrc32c build, CRC32C_PURE_PYTHON=0 wheel build, C extension check, and 184 passing pytest tests directly in linux/riscv64 Docker."
+}

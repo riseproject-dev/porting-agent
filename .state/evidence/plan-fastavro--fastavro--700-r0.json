@@ -1,0 +1,683 @@
+{
+  "collected_at": "2026-12-22T19:42:52.547319+00:00",
+  "contribution_id": "fastavro--fastavro/700",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7.1.1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "svenstaro/upload-release-action",
+              "version": "v2"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        py:\n          - 311\n          - 312\n          - 313\n          - 314\n          - 314t\n          - 315\n        qemu:\n          - x86_64\n          - aarch64\n        libc:\n          - \"manylinux\"\n          - \"musllinux\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/build_linux.yml",
+          "proposed_change": "--- a/.github/workflows/build_linux.yml\n+++ b/.github/workflows/build_linux.yml\n@@ -64,6 +64,7 @@ jobs:\n         qemu:\n           - x86_64\n           - aarch64\n+          - riscv64\n         libc:\n           - \"manylinux\"\n           - \"musllinux\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: enable Windows 3.14t free-threaded tests and wheels",
+          "Build and test CPython 3.15 wheels",
+          "Add Windows ARM64 support in CI",
+          "publish the windows arm wheels",
+          "update cibuildwheel and remove the cpython-freethreading option"
+        ],
+        "observations": "Commit titles are concise imperative sentences (median 44 chars, p90 63 chars, 119/120 without trailing periods). Prefixes such as `ci:` or `feat:` appear occasionally (10/120) and are optional; both capitalized (76/120) and lowercase (34/120) starts are accepted. `Signed-off-by:` is not required (present on 50/120, mainly Dependabot commits). Single-commit PRs are the norm for CI/wheel additions (`#861`, `#871`, `#928`).",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "dd5dbe9d03ea..39f0391d4c68 (120 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured the last 120 non-merge commits (`39f0391d4c68..dd5dbe9d03ea`) on `master`, plus recent commits touching `.github/workflows/build_linux.yml` and `publish.sh`.",
+            "url": "https://github.com/fastavro/fastavro/commits/39f0391d4c688aa780e55f49c441111f5becbffc"
+          }
+        ],
+        "title_lengths": {
+          "max": 88,
+          "median": 44,
+          "p90": 63
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "States that `fastavro` is in maintenance mode, bugs/features typically start as GitHub issues for discussion, PRs are welcome from all, and tests must pass for a PR to be considered. Documents `pip install -r developer_requirements.txt` and `./run-tests.sh`.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/README.md#contributing"
+          }
+        ],
+        "instructions": [
+          "Ensure all CI tests and wheel builds pass before submitting the pull request.",
+          "Keep the contribution minimal and easy to review given the repository is in maintenance mode.",
+          "Note in the PR description that `fastavro` releases via `publish.sh` and confirm both `.github/workflows/build_linux.yml` and `publish.sh` are updated together."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No standalone `CONTRIBUTING.md` exists; contributing instructions live in the `# Contributing` section of `README.md`.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/README.md#contributing"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "fastavro/.github (organization default repository)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in root, `.github/`, `docs/`, or `fastavro/.github` (404 Not Found).",
+            "url": "https://github.com/fastavro/fastavro/tree/39f0391d4c688aa780e55f49c441111f5becbffc/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal and aligned with existing `aarch64` precedent in `.github/workflows/build_linux.yml`.",
+          "Update both `OSes` blocks in `publish.sh` to match the exact `manylinux` and `musllinux` wheel filenames produced by `cibuildwheel`.",
+          "Verify all new matrix cells pass on fork CI and report build duration and artifact filenames in the PR description."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_linux.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal diffs that extend the existing cibuildwheel matrix, clean green CI runs across all Python versions and architectures, and no unnecessary changes outside the requested platform.",
+                "login": "scottbelden",
+                "review_urls": [
+                  "https://github.com/fastavro/fastavro/pull/861",
+                  "https://github.com/fastavro/fastavro/pull/903",
+                  "https://github.com/fastavro/fastavro/pull/939"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "publish.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects `publish.sh` `OSes` lists (both standard and free-threaded blocks) to match the exact wheel filenames uploaded to GitHub Releases by `build_linux.yml` so `make publish` succeeds without 404s.",
+                "login": "scottbelden",
+                "review_urls": [
+                  "https://github.com/fastavro/fastavro/pull/928",
+                  "https://github.com/fastavro/fastavro/pull/861"
+                ],
+                "role": "Primary maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching .github/workflows/build_linux.yml and publish.sh (#861, #871, #902, #903, #928, #939)"
+        ],
+        "sources": [
+          {
+            "finding": "`@scottbelden` merged PR `#928` touching CI workflow and `publish.sh` with verified fork CI results.",
+            "url": "https://github.com/fastavro/fastavro/pull/928"
+          },
+          {
+            "finding": "`@scottbelden` merged PR `#871` adding Windows ARM64 CI support and noted he would cut a release for the new wheels.",
+            "url": "https://github.com/fastavro/fastavro/pull/871"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "fastavro--fastavro/700",
+    "dependency_graph": {
+      "assessment": "`fastavro` 1.14.0 has zero mandatory runtime dependencies, three optional codec dependencies (`backports-zstd`, `cramjam`, `lz4`), and 35 direct reverse dependents in the graph including `apache-beam`, `apache-flink`, `confluent-kafka`, `pulsar-client`, and `google-cloud-bigquery-storage`. The project graph records `backports-zstd`, `cramjam`, and `lz4` as `core:directlyDependsOn` without distinguishing optional extras; cross-checking `setup.py` and PyPI `requires_dist` confirms all three are strictly optional (`codecs`, `snappy`, `zstandard`, `lz4` extras). Likewise, the graph's transitive edges (`numpy`, `pytest`, `sphinx`, etc.) are all optional dev/test extras of `cramjam` and `lz4`, and build-system dependencies (`setuptools`, `wheel`, `Cython` from `pyproject.toml`) are omitted from the graph. All build-system dependencies are available as `py3-none-any` wheels on public PyPI, so there are no dependency blockers to building `fastavro` wheels on `linux/riscv64`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/fastavro",
+      "query": {
+        "binaries_1_14_0": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?arch (COUNT(DISTINCT ?bin) AS ?cnt) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/fastavro/1.14.0> core:producedBinary ?bin . OPTIONAL { ?bin core:targetArchitecture ?arch } } GROUP BY ?arch",
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?depTarget WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/fastavro/1.14.0> core:hasDependency ?dep . ?dep core:dependencyTarget ?depTarget } ORDER BY ?depTarget",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?p (COUNT(DISTINCT ?s) AS ?cnt) WHERE { ?s ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/fastavro> . } GROUP BY ?p",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?direct ?directVer ?transDep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/fastavro/1.14.0> core:directlyDependsOn ?direct . ?directVer core:isVersionOf ?direct . ?directVer core:directlyDependsOn ?transDep . } LIMIT 50"
+      },
+      "result": {
+        "binaries_1_14_0_by_arch": {
+          "aarch64": 23,
+          "riscv64": 0,
+          "x86_64": 23
+        },
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/backports-zstd",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cramjam",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/lz4"
+        ],
+        "reverse_dependencies_count": 35,
+        "reverse_dependencies_sample": [
+          "acryl-datahub",
+          "airbyte-cdk",
+          "apache-airflow-providers-apache-hdfs",
+          "apache-airflow-providers-common-ai",
+          "apache-beam",
+          "apache-flink",
+          "aws-glue-schema-registry",
+          "cohere",
+          "confluent-avro",
+          "confluent-kafka",
+          "cudf-cu12",
+          "dataclasses-avroschema",
+          "google-cloud-bigquery-storage",
+          "openmetadata-ingestion",
+          "pulsar-client",
+          "quixstreams"
+        ],
+        "transitive_dependencies_sample": [
+          "cramjam -> numpy, pytest, pytest-xdist, pytest-benchmark, hypothesis, black, cramjam-pure-rust (all extras)",
+          "lz4 -> pytest, pytest-cov, psutil, sphinx, sphinx_bootstrap_theme, flake8 (all extras)"
+        ],
+        "version": "1.14.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`fastavro` is a Python Avro serialization library with six Cython C extensions and no mandatory runtime dependencies.",
+      "PyPI 1.14.0 ships `x86_64` and `aarch64` manylinux and musllinux wheels, with no `riscv64` wheels.",
+      "Decision: `develop` under `configuration_integration` by adding `riscv64` to `.github/workflows/build_linux.yml` and `publish.sh`.",
+      "The existing QEMU-based `build-wheels` job uses `pypa/cibuildwheel@v4.4.0` and builds all six Cython extensions cleanly on `linux/riscv64`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Scott Belden (`@scottbelden`)",
+        "role": "Primary maintainer and release owner (`setup.py` maintainer, merges PRs and runs `publish.sh` to upload releases to PyPI).",
+        "sources": [
+          "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/setup.py",
+          "https://github.com/fastavro/fastavro/pull/928",
+          "https://github.com/fastavro/fastavro/pull/871",
+          "https://github.com/fastavro/fastavro/issues/817"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local and CI tests run `./run-tests.sh` (or `./freethreading-run-tests.sh` for `3.14t`), which executes `flake8`, `mypy`, `check-manifest`, `python setup.py build_ext --inplace`, `pip install -e .`, and `python -m pytest --cov=fastavro`. In `.github/workflows/build_linux.yml`, `jobs.test` runs on `ubuntu-24.04` (x86_64) across CPython `3.11` through `3.15`, `3.14t`, and `pypy-3.11`. `jobs.build-wheels` (`needs: test`) runs on `ubuntu-latest` with `docker/setup-qemu-action@v4`, cythonizes sources via `make clean && make all`, and builds wheels with `pypa/cibuildwheel@v4.4.0` without running a `CIBW_TEST_COMMAND` inside the wheel containers. `jobs.release` (`needs: build-wheels`) downloads `linux-wheels-*` artifacts and uploads `./dist/*linux*.whl` to the GitHub Release on tag creation. Finally, `publish.sh` downloads wheels by explicit filename from the GitHub Release and runs `twine upload` to PyPI.",
+      "build_systems": [
+        "setuptools",
+        "Cython",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/fastavro/1.14.0/json: release 1.14.0 publishes 42 files (1 sdist and 41 wheels covering macOS universal2, Windows amd64/arm64, manylinux x86_64/aarch64, and musllinux x86_64/aarch64 across cp311, cp312, cp313, cp314, cp314t, cp315) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "fastavro",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/fastavro/"
+        },
+        {
+          "evidence": "Verified via GitHub Releases API for tag 1.14.0 (published 2026-12-02): release assets are uploaded by build_linux.yml, build_mac.yml, and build_windows.yml and contain only x86_64 and aarch64 Linux wheels.",
+          "kind": "github_release",
+          "name": "fastavro/fastavro releases",
+          "riscv64": "absent",
+          "url": "https://github.com/fastavro/fastavro/releases/tag/1.14.0"
+        },
+        {
+          "evidence": "Verified via conda-forge/fastavro-feedstock conda-forge.yml: providers configure linux_aarch64, linux_ppc64le, win, and osx_arm64, with no linux_riscv64 provider.",
+          "kind": "distribution_package",
+          "name": "conda-forge fastavro",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/fastavro-feedstock"
+        }
+      ],
+      "riscv64_toolchain": "Standard CPython 3.11-3.15 (including 3.14t) and GCC are available in `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, which `pypa/cibuildwheel@v4.4.0` selects automatically when `CIBW_ARCHS_LINUX=riscv64` is set. All build backend requirements (`setuptools`, `wheel`, `Cython`) publish pure-Python (`py3-none-any`) wheels on public PyPI. Verified locally in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` that `setuptools`, `wheel`, and `Cython 3.3.2` install as pure-Python wheels and all six Cython extensions compile and import cleanly with `riscv64-linux-gnu-gcc`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build_linux.yml",
+        "publish.sh"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the single-commit patch on `riscv64-dev` in `riseproject-upstreaming/fastavro--fastavro` touching `.github/workflows/build_linux.yml` and `publish.sh`.",
+        "Confirm all `build-wheels` cells pass on fork CI, record build durations and exact wheel filenames, and verify `publish.sh` filenames match the built artifacts.",
+        "Open the upstream PR to `fastavro/fastavro` explaining the QEMU `aarch64`-matching change, build times, and `publish.sh` alignment."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Add `riscv64` to `jobs.build-wheels.strategy.matrix.qemu` after `aarch64`. `pypa/cibuildwheel@v4.4.0` and `docker/setup-qemu-action@v4` are already current, and `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}` plus `CIBW_BUILD: \"cp${{ matrix.py }}-${{ matrix.libc }}*\"` already parameterize the build cleanly.",
+          "paths": [
+            ".github/workflows/build_linux.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "No changes needed. `jobs.test` runs on `ubuntu-24.04` (x86_64) only, and `build-wheels` does not configure `CIBW_TEST_COMMAND` for `aarch64`. Following the `aarch64` precedent, no riscv64 test job is added.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`jobs.release` in `.github/workflows/build_linux.yml` already collects `linux-wheels-*` and uploads `./dist/*linux*.whl` to the GitHub Release. `publish.sh` explicitly enumerates every wheel platform tag in two `OSes` lists (standard `311..315` and free-threaded `314t`) to download from GitHub Releases and upload to PyPI, so both lists must add `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (verified against actual CI artifact names).",
+          "paths": [
+            ".github/workflows/build_linux.yml",
+            "publish.sh"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "No changes needed. `pyproject.toml` (`[tool.cibuildwheel]` has only `skip = \"pp*\"`) and `setup.py` contain no architecture restrictions, and all build-system requirements (`setuptools`, `wheel`, `Cython`) resolve as `py3-none-any` wheels from public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "No changes needed. Neither `README.md` nor `docs/` lists supported CPU architectures, and recent wheel-addition PRs (`#871`, `#928`) did not modify `README.md` or `ChangeLog`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No changes needed. All six Cython modules (`_read.pyx`, `_write.pyx`, `_schema.pyx`, `_validation.pyx`, `_logical_readers.pyx`, `_logical_writers.pyx`) are portable Cython/C with no architecture-specific assembly or intrinsics, and compiled cleanly on `linux/riscv64` in Docker.",
+          "paths": []
+        }
+      ],
+      "rationale": "A small, bounded `configuration_integration` patch can add official `linux/riscv64` wheel builds and PyPI release support to `fastavro/fastavro`:\n\n- **Topology and precedent:** `.github/workflows/build_linux.yml` builds `x86_64` and `aarch64` wheels on a shared `ubuntu-latest` host using `docker/setup-qemu-action@v4` and `pypa/cibuildwheel@v4.4.0`, with `qemu: [x86_64, aarch64]`, `libc: [manylinux, musllinux]`, `py: [311, 312, 313, 314, 314t, 315]`, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`, and `CIBW_BUILD: \"cp${{ matrix.py }}-${{ matrix.libc }}*\"`. Following the `aarch64` precedent, adding `- riscv64` under `qemu:` builds both `manylinux` (`quay.io/pypa/manylinux_2_39_riscv64`) and `musllinux` (`quay.io/pypa/musllinux_1_2_riscv64`) wheels on the same GitHub-hosted runner without introducing any third-party runner or extra job. Because `build-wheels` does not run tests inside cibuildwheel (matching `aarch64`), `cp314t` is not subject to QEMU multi-threaded test hangs.\n- **Release graph:** `jobs.release` in `.github/workflows/build_linux.yml` already downloads `pattern: linux-wheels-*` and uploads `./dist/*linux*.whl` to the GitHub Release on tag creation. However, PyPI publishing is performed by `publish.sh`, which explicitly `wget`s each wheel filename from the GitHub Release for every OS tag in its two `OSes` lists (standard `311..315` builds and free-threaded `314t` builds). Both `OSes` lists in `publish.sh` must add the exact `riscv64` wheel tags produced by `cibuildwheel` (expected: `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, to be verified directly from the fork CI artifact filenames before finalizing).\n- **Dependencies and riscv64 verification:** `fastavro` has zero mandatory runtime dependencies and its build-system dependencies (`setuptools`, `wheel`, `Cython`) all publish `py3-none-any` wheels on public PyPI, so no `PIP_EXTRA_INDEX_URL` is needed. Local verification in the `linux/riscv64` reproduction container confirmed all six Cython extensions compile and import cleanly with `riscv64-linux-gnu-gcc`.\n- **Risks:** Adding `riscv64` adds 12 matrix jobs (`6` Python versions x `2` libc variants) to `build-wheels` under QEMU; each job builds only 1 wheel (6 Cython extensions), so wall time should remain well under GitHub's 6-hour limit, and should be measured on fork CI and disclosed in the upstream PR. Also verify whether `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` include all six CPython targets (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`); if `musllinux_1_2_riscv64` or `manylinux_2_39_riscv64` omits any target (such as `cp315` or `cp314t`), exclude only the unavailable cell in `matrix.exclude` and mirror it in `publish.sh`.",
+      "required_changes": [
+        "Add `- riscv64` after `- aarch64` under `jobs.build-wheels.strategy.matrix.qemu` in `.github/workflows/build_linux.yml`.",
+        "Verify all 12 new `riscv64` wheel jobs (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315` x `manylinux`, `musllinux`) pass on fork CI and inspect the exact uploaded wheel filenames.",
+        "Add the exact verified `riscv64` manylinux and musllinux platform tags to both `OSes` lists (standard and free-threaded) in `publish.sh`, and run `bash -n publish.sh`."
+      ],
+      "why": [
+        "`fastavro` 1.14.0 publishes `x86_64` and `aarch64` Linux wheels on PyPI via QEMU + `pypa/cibuildwheel@v4.4.0`, with no `riscv64` wheels.",
+        "Adding `riscv64` requires only a 1-line matrix addition in `.github/workflows/build_linux.yml` and matching `OSes` entries in `publish.sh`.",
+        "All build dependencies (`setuptools`, `wheel`, `Cython`) resolve as pure-Python wheels from public PyPI, and all six Cython extensions compile cleanly on `linux/riscv64`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for official fastavro blog posts or release announcements regarding architecture support or riscv64."
+        },
+        "findings": "No official `fastavro` blog or external announcement channel exists; release history is recorded in `ChangeLog` and GitHub Releases.",
+        "justification": "Verified via web search and repository metadata that `fastavro` has no official blog; release announcements are tracked only in `ChangeLog` and GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search 'fastavro blog OR announcement riscv OR riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Project release notes are maintained solely in the repository's `ChangeLog` file rather than a project blog.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/ChangeLog"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 workflow files in .github/workflows/, recent Actions runs on master (runs 50635106178, 50859846896, 51097518755, 51107638657), git history of build_linux.yml and publish.sh, and verified riscv64 compilation in Docker."
+        },
+        "findings": "Baseline CI on `master` (`39f0391d4c688aa780e55f49c441111f5becbffc`) is green (run `51097518755`, 19m 28s). `.github/workflows/build_linux.yml` uses `ubuntu-24.04` for `test` (explicitly pinned in commit `9ded9ae` because `lz4` failed to build on `ubuntu-26.04`) and `ubuntu-latest` with `docker/setup-qemu-action@v4` and `pypa/cibuildwheel@v4.4.0` for `build-wheels`. There are no fork guards preventing `test` or `build-wheels` from running on a fork. In Docker (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), installing `setuptools`, `wheel`, and `Cython` from public PyPI resolved pure-Python wheels (`setuptools-84.2.1-py3-none-any.whl`, `wheel-0.48.0-py3-none-any.whl`, `cython-3.3.2-py3-none-any.whl`), and `CFLAGS=\"-O0\" python setup.py build_ext --inplace -j4` compiled all six Cython extensions cleanly on `linux/riscv64` and imported `fastavro._read.cpython-312-riscv64-linux-gnu.so` (version `1.14.0`).",
+        "queries": [
+          "github-authenticated actions_list list_workflows and list_workflow_runs for build_linux.yml",
+          "git -C fork log --oneline --follow -n 20 -- .github/workflows/build_linux.yml",
+          "git -C fork log --oneline --follow -n 20 -- publish.sh",
+          "docker run --rm --platform linux/riscv64 --user 0:0 -v $PWD/fork:/workspace:ro ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (build_ext + import)"
+        ],
+        "sources": [
+          {
+            "finding": "Shared-host QEMU topology: `build-wheels` runs on `ubuntu-latest` with `docker/setup-qemu-action@v4`, `pypa/cibuildwheel@v4.4.0`, matrix `py: [311, 312, 313, 314, 314t, 315]`, `qemu: [x86_64, aarch64]`, `libc: [manylinux, musllinux]`, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`, `CIBW_BUILD: cp${{ matrix.py }}-${{ matrix.libc }}*`. No `github.repository` fork guard blocks `test` or `build-wheels`.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/.github/workflows/build_linux.yml"
+          },
+          {
+            "finding": "Scheduled `build_linux.yml` run on `master` (`39f0391d4c688aa780e55f49c441111f5becbffc`) completed green in 19m 28s, confirming baseline CI is healthy.",
+            "url": "https://github.com/fastavro/fastavro/actions/runs/51097518755"
+          },
+          {
+            "finding": "Release upload script downloads wheels by explicit filename from GitHub Releases for both standard (`311..315`) and free-threaded (`314t`) `OSes` lists, then runs `twine upload`. Must be updated alongside `build_linux.yml` or `riscv64` wheels will not reach PyPI.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/publish.sh"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read README.md, setup.py, pyproject.toml, Makefile, docs/index.rst, listed all files under docs/, and fetched fastavro.readthedocs.io."
+        },
+        "findings": "Neither `README.md` nor `docs/` (published at `https://fastavro.readthedocs.io/en/latest/`) enumerates supported CPU architectures. `README.md` documents the exact release procedure (`make tag`, wait for GitHub Release artifacts, `make publish` which executes `./publish.sh`) and notes that `fastavro` is in maintenance mode.",
+        "highlights": [
+          "`README.md` documents the two-step release process (`make tag` for GitHub Release artifacts, then `make publish` running `publish.sh` to upload to PyPI).",
+          "Neither `README.md` nor `docs/` lists supported CPU architectures, so no documentation edits are needed."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup.py, fork/pyproject.toml, fork/Makefile, fork/docs/index.rst",
+          "grep -rnEi 'arch|aarch64|arm64|riscv|manylinux|musllinux' fork/docs/ fork/README.md",
+          "pi-web-access fetch_content https://fastavro.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents maintenance mode, supported Python versions, installation from PyPI and conda-forge, contributing guidelines (discuss on issue, tests must pass), and the release process (`make tag`, wait for GitHub release artifacts, `make publish`). Does not list CPU architectures.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/README.md"
+          },
+          {
+            "finding": "Sphinx documentation covers API usage, logical types, CLI, and codecs; it contains no architecture support matrix or platform-specific installation table.",
+            "url": "https://fastavro.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for 'fastavro'."
+        },
+        "findings": "No ecosystem report exists for `fastavro` in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `projects.yml` with zero matches for `fastavro`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6572 lines, case-insensitive search for fastavro)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains no entry matching `fastavro`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full search of 6,572 lines returned 0 matches for `fastavro`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md contact links and searched the web for fastavro mailing lists, Google Groups, Discourse, or forums."
+        },
+        "findings": "No project mailing list, Discourse forum, or community chat exists for `fastavro`; all project discussion happens on GitHub Issues and PRs.",
+        "justification": "Verified via `README.md` Contact/Contributing sections and web search that `fastavro` maintains no mailing list, forum, or chat channel; all discussions occur on GitHub.",
+        "queries": [
+          "pi-web-access web_search 'fastavro mailing list OR google group OR discourse OR forum'",
+          "Read fork/README.md Contact and Contributing sections"
+        ],
+        "sources": [
+          {
+            "finding": "Lists only GitHub Issues and maintainer email for contact; no mailing list, forum, or chat channel exists.",
+            "url": "https://github.com/fastavro/fastavro/blob/39f0391d4c688aa780e55f49c441111f5becbffc/README.md"
+          },
+          {
+            "finding": "Web search returned only an external 2019 Apache Avro mailing list thread mentioning `fastavro`, confirming `fastavro` itself has no mailing list.",
+            "url": "https://lists.apache.org/thread/gkt4wznmoxxfo39p4x2c4bnng5wv6fvx"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read PR conversations, reviews, and diffs for recent CI/wheel/release PRs (#824, #861, #871, #902, #903, #928, #940) and direct maintainer commits."
+        },
+        "findings": "Scott Belden (`@scottbelden`) is the sole active maintainer and release owner. He merges small, well-verified CI and wheel PRs quickly (often within 24 hours) without formal GitHub review approvals, provided all CI checks pass and `publish.sh` stays aligned with the wheels built by CI.",
+        "highlights": [
+          "Scott Belden (`@scottbelden`) is the sole active maintainer and release owner, merging clean wheel/CI PRs (`#861`, `#871`, `#928`) quickly.",
+          "Wheel-addition PRs should update both the CI workflow and `publish.sh` together and show green fork CI runs."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get/get_comments/get_reviews/get_files on #928, #902, #903, #871, #861, #824, #940",
+          "git -C fork log -n 20 --oneline -- .github/workflows/build_linux.yml publish.sh"
+        ],
+        "sources": [
+          {
+            "finding": "`@scottbelden` merged `@dianatofficial`'s minimal 2-file PR updating `.github/workflows/build_windows.yml` and `publish.sh` within 15 hours after fork CI verification, without requesting changelog or doc updates.",
+            "url": "https://github.com/fastavro/fastavro/pull/928"
+          },
+          {
+            "finding": "`@scottbelden` merged `@Harishmcw`'s Windows ARM64 CI PR with 'Thanks! I'll probably try to create a new release so that these wheels are available.' and later updated `publish.sh` in commit `d5828fb`.",
+            "url": "https://github.com/fastavro/fastavro/pull/871"
+          },
+          {
+            "finding": "`@scottbelden` merged `@billy-doyle`'s Python 3.14 wheel PR within 18 hours with 'Thanks for this!'.",
+            "url": "https://github.com/fastavro/fastavro/pull/861"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 1.14.0 release files, GitHub Release 1.14.0, RISE index wheels, conda-forge feedstock config, and PyPI/RISE availability of all build and optional runtime dependencies."
+        },
+        "findings": "PyPI `1.14.0` has no `riscv64` wheels. All build-time dependencies (`setuptools`, `wheel`, `Cython`) resolve as pure-Python `py3-none-any` wheels from public PyPI, and `fastavro` has zero mandatory runtime dependencies. Optional codec extras on public PyPI: `cramjam 2.15.1` publishes `manylinux_2_34_riscv64.manylinux_2_39_riscv64` wheels for `cp311`-`cp315` and `cp314t`/`cp315t`; `backports.zstd 1.9.0` publishes both `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp310`-`cp313`; `lz4 4.4.5` lacks public PyPI `riscv64` wheels (RISE index has `cp312`-`cp314` manylinux wheels), but none of these optional extras are installed during `build-wheels`. No `PIP_EXTRA_INDEX_URL` or `PIP_PREFER_BINARY` configuration is needed.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/fastavro/1.14.0/json and https://pypi.riseproject.dev/simple/fastavro/",
+          "Fetch PyPI JSON for Cython, setuptools, wheel, cramjam, lz4, backports.zstd and RISE index for cython, cramjam, lz4, backports-zstd",
+          "github-authenticated get_release_by_tag fastavro/fastavro 1.14.0",
+          "github-authenticated get_file_contents conda-forge/fastavro-feedstock conda-forge.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.14.0` publishes 42 files (sdist + 41 wheels for macOS universal2, Windows amd64/arm64, manylinux x86_64/aarch64, musllinux x86_64/aarch64 across cp311-cp315 and cp314t) and 0 riscv64 wheels.",
+            "url": "https://pypi.org/pypi/fastavro/1.14.0/json"
+          },
+          {
+            "finding": "RISE index publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `1.12.2` (cp312-cp314, cp314t) and `1.13.0`/`1.13.1` (cp314t only), confirming the auditwheel tag `manylinux_2_31_riscv64.manylinux_2_39_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/fastavro/"
+          },
+          {
+            "finding": "Build dependencies `Cython 3.3.2`, `setuptools 84.2.1`, and `wheel 0.48.0` all publish `py3-none-any` wheels on public PyPI, so `build-wheels` needs no `PIP_EXTRA_INDEX_URL`.",
+            "url": "https://pypi.org/pypi/Cython/json"
+          },
+          {
+            "finding": "conda-forge feedstock builds for `linux_aarch64`, `linux_ppc64le`, `win`, and `osx_arm64` via `rattler-build`, with no `linux_riscv64` target.",
+            "url": "https://github.com/conda-forge/fastavro-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, verified 0 comments on issue #700, read full task history (2 authority items, 0 prior plans/attempts), and inspected the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#700` has no comments beyond the initial description by `@luhenry` and no earlier planning or development attempts in history. The downstream recipe in `riseproject-dev/python-wheels` confirms `fastavro` builds cleanly on `manylinux_2_39_riscv64` with zero source patches.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read get and get_comments on riseproject-dev/porting-agent#700",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-fastavro.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Authority tracking issue by `@luhenry` requesting upstream riscv64 support for `fastavro/fastavro` (PyPI rank 85, version 1.14.0), noting shared-host QEMU topology in `.github/workflows/build_linux.yml` and linking the downstream recipe.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `fastavro` manylinux_riscv64 wheels with cibuildwheel and no source patches; it installs Rust only because it runs pytest with `cramjam` inside the wheel container, which upstream does not do.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastavro.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in fastavro/fastavro for RISC-V terms (0 results), searched architecture/wheel issues (5 results, read #479, #616, #678), and reviewed recent open issues including maintainer status issue #817."
+        },
+        "findings": "No prior `riscv64` issues exist in `fastavro/fastavro`. Historical wheel issues (`#479`, `#616`, `#678`) show `@scottbelden` has consistently accepted new Linux wheel architectures (`aarch64`) and libc variants (`musllinux`) when integrated cleanly into GitHub Actions via `cibuildwheel` and QEMU. Issue `#817` notes maintenance mode, meaning clean, minimal, low-maintenance PRs are strongly preferred.",
+        "queries": [
+          "github-authenticated search_issues repo:fastavro/fastavro query:'riscv riscv64 rv64'",
+          "github-authenticated search_issues repo:fastavro/fastavro query:'aarch64 arm64 manylinux musllinux wheel'",
+          "github-authenticated list_issues repo:fastavro/fastavro state:OPEN perPage:30",
+          "github-authenticated issue_read get/get_comments on #817, #678, #616, #479"
+        ],
+        "sources": [
+          {
+            "finding": "Zero open or closed issues mention `riscv`, `riscv64`, or `rv64` in `fastavro/fastavro`.",
+            "url": "https://github.com/fastavro/fastavro/issues?q=is%3Aissue+riscv"
+          },
+          {
+            "finding": "Maintainer `@scottbelden` noted the repository is in maintenance mode with limited time, focusing on Python version updates, security fixes, and simple fixes/PRs, and later thanked contributors for PR `#824` adding Python 3.13 wheels.",
+            "url": "https://github.com/fastavro/fastavro/issues/817"
+          },
+          {
+            "finding": "In June 2022, `@scottbelden` migrated `aarch64` wheel builds off unreliable Travis CI onto GitHub Actions using QEMU and `cibuildwheel`, establishing the current shared-host QEMU architecture precedent.",
+            "url": "https://github.com/fastavro/fastavro/issues/616"
+          },
+          {
+            "finding": "In March 2023, `@scottbelden` added `musllinux` wheels for `x86_64` and `aarch64` via `cibuildwheel` in the same Linux workflow.",
+            "url": "https://github.com/fastavro/fastavro/issues/678"
+          },
+          {
+            "finding": "Original 2020 issue requesting Linux `aarch64` wheels; `@scottbelden` was receptive and added them to PyPI releases.",
+            "url": "https://github.com/fastavro/fastavro/issues/479"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for RISC-V terms (only 3 Dependabot cibuildwheel bumps mentioning riscv64 in changelogs: #849, #850, #907), searched architecture/wheel PRs, and inspected recent merged PRs #861, #871, #902, #903, #928, #939, #940."
+        },
+        "findings": "There are no prior `riscv64` pull requests in `fastavro/fastavro` (only Dependabot `cibuildwheel` updates `#849`, `#850`, and `#907` mention `riscv64` in upstream release notes). Recent wheel-expansion PRs (`#871`, `#902`, `#928`) show that `@scottbelden` merges clean CI and `publish.sh` PRs quickly when verified on fork CI.",
+        "queries": [
+          "github-authenticated search_pull_requests repo:fastavro/fastavro query:'riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests repo:fastavro/fastavro query:'aarch64 OR arm64 OR manylinux OR musllinux OR cibuildwheel'",
+          "github-authenticated search_pull_requests repo:fastavro/fastavro query:'windows-11-arm OR win_arm64 OR aarch64 OR musllinux'",
+          "github-authenticated list_pull_requests repo:fastavro/fastavro state:all sort:updated perPage:30"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@dianatofficial` enabling Windows `3.14t` tests and wheels updated both `.github/workflows/build_windows.yml` and `publish.sh`, verified on fork CI, and was merged by `@scottbelden` with 'Thanks!'.",
+            "url": "https://github.com/fastavro/fastavro/pull/928"
+          },
+          {
+            "finding": "Merged PR by `@Harishmcw` adding Windows ARM64 (`windows-11-arm`) to `.github/workflows/build_windows.yml`; `@scottbelden` merged it promptly and followed up with commit `d5828fb` updating `publish.sh`.",
+            "url": "https://github.com/fastavro/fastavro/pull/871"
+          },
+          {
+            "finding": "PR by `@Filimoa` adding CPython 3.15 support switched `CIBW_BUILD` in `.github/workflows/build_linux.yml` to exact `cp${{ matrix.py }}-${{ matrix.libc }}*` and updated `publish.sh`, `setup.py`, and `README.md`.",
+            "url": "https://github.com/fastavro/fastavro/pull/902"
+          },
+          {
+            "finding": "Dependabot PR merged by `@scottbelden` on 2026-12-15 bumping `pypa/cibuildwheel` from `4.3.5` to `4.4.0` in `.github/workflows/build_linux.yml`, so no cibuildwheel upgrade is needed for `riscv64`.",
+            "url": "https://github.com/fastavro/fastavro/pull/939"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified project homepage in setup.py/PyPI points to GitHub and documentation website is hosted at fastavro.readthedocs.io."
+        },
+        "findings": "The project has no standalone marketing website beyond its GitHub repository (`https://github.com/fastavro/fastavro`) and Read the Docs documentation (`https://fastavro.readthedocs.io/en/latest/`), neither of which mentions `riscv64` or architecture-specific policies.",
+        "queries": [
+          "pi-web-access fetch_content https://fastavro.readthedocs.io/en/latest/",
+          "pi-web-access web_search 'fastavro readthedocs documentation'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs site built from `docs/` in the repository; lists features and API reference without architecture tables or platform announcements.",
+            "url": "https://fastavro.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`fastavro` is a high-performance Python implementation of Apache Avro with six Cython-generated C extensions (`_read`, `_write`, `_schema`, `_validation`, `_logical_readers`, `_logical_writers`) and zero mandatory runtime dependencies. PyPI release `1.14.0` publishes `manylinux` and `musllinux` wheels for `x86_64` and `aarch64` across CPython `3.11`, `3.12`, `3.13`, `3.14`, `3.14t`, and `3.15`, plus macOS universal2 and Windows `amd64`/`arm64` wheels, but no `riscv64` wheels. Upstream has no prior `riscv64` issues or pull requests. In `.github/workflows/build_linux.yml`, the `build-wheels` job runs on `ubuntu-latest` with `docker/setup-qemu-action@v4` and `pypa/cibuildwheel@v4.4.0`, using a matrix over `py`, `qemu: [x86_64, aarch64]`, and `libc: [manylinux, musllinux]`, and uploads built wheels to the GitHub Release on tag creation. Maintainer Scott Belden (`@scottbelden`) then runs `publish.sh` locally to download each explicitly enumerated wheel filename from the GitHub Release and upload it to PyPI with `twine`. All build dependencies (`setuptools`, `wheel`, `Cython`) resolve as pure-Python wheels from public PyPI on `linux/riscv64`, and all six Cython extensions compiled and imported cleanly in a `linux/riscv64` container. Recommending `develop` (`configuration_integration`) to add `riscv64` to `jobs.build-wheels.strategy.matrix.qemu` in `.github/workflows/build_linux.yml` and to both `OSes` lists in `publish.sh`.",
+    "tracking_issue_description_digest": "c9b8fb82e76f555647944b859e03af4344235858c256eeff59989b9f66e56b8f"
+  },
+  "digests": {
+    "artifact": "sha256:fa0ce9a62d37dc5ee30e05826a0fdc9a615082a31b838429d114d428539dd211"
+  },
+  "evidence_id": "plan-fastavro--fastavro--700-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (configuration_integration) for `fastavro/fastavro`: add `riscv64` to `jobs.build-wheels.strategy.matrix.qemu` in `.github/workflows/build_linux.yml` (matching the existing QEMU `aarch64` precedent on `pypa/cibuildwheel@v4.4.0`) and add the matching `riscv64` manylinux/musllinux platform tags to both `OSes` lists in `publish.sh` so PyPI uploads include the new wheels."
+}

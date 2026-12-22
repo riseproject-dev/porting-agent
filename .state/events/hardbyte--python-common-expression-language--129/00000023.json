@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-22T19:42:52.547319+00:00",
+  "cause": {
+    "id": "comment-7965078999",
+    "type": "command"
+  },
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "development.waiting_human",
+    "restarted": {
+      "count": 3,
+      "counter": "failed_tasks"
+    },
+    "to_state": "development.fix_needed",
+    "verb": "resume_development"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 5
+  },
+  "kind": "resume_development",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51151751637
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 6
+  }
+}
