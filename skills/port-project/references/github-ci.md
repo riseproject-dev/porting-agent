@@ -65,7 +65,7 @@ inferring from a container. As observed:
   pip in its own step before installing wheels (see the Python guide).
 - `apt-get` does not assume yes as GitHub-hosted runners do: pass `-y`.
 - No static riscv64 Node.js is published, so JavaScript actions that run inside a riscv64
-  container need care (see [../languages/other.md](../languages/other.md)).
+  container need care (see [containers.md](containers.md#javascript-actions-in-a-riscv64-container)).
 
 ## A runner gap is a runner bug
 

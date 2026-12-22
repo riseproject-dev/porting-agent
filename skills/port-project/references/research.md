@@ -55,7 +55,8 @@ snippets, and say what you verified and what you infer.
   linux/riscv64 in its ecosystem's registry: what to check per language is in the language
   files ([Python](../languages/python/GUIDE.md), [Rust](../languages/rust.md),
   [Go](../languages/go.md), [C and C++](../languages/c-cpp.md), [Java](../languages/java.md),
-  [JavaScript and containers](../languages/other.md)).
+  [JavaScript](../languages/javascript.md)), and every base image as
+  [containers.md](containers.md) says.
 - Distinguish build, runtime, test and optional dependencies where the data supports it.
 - RISE keeps reports on the riscv64 state of many projects in
   `riseproject-dev/sw-ecosystem` (`project-reports/` and `projects.yml`): read the full report

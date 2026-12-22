@@ -99,6 +99,7 @@ Language-agnostic, one level deep:
 | [references/build-systems.md](references/build-systems.md) | Adding riscv64 to a build: architecture lists, target triples, autotools, CMake, Meson, Bazel, cross or native, toolchain minimums |
 | [references/github-ci.md](references/github-ci.md) | Choosing runners (QEMU, cross, `ubuntu-24.04-riscv`), setting up toolchains, timeouts and build time |
 | [references/testing.md](references/testing.md) | Deciding which tests riscv64 runs, triaging a failure or a flake, recording evidence |
+| [references/containers.md](references/containers.md) | The project builds or runs in container images: riscv64 manifests, buildx platforms, builder images |
 | [references/releasing.md](references/releasing.md) | The change touches a release or publish workflow, a registry, or release artifacts |
 | [references/commits-and-series.md](references/commits-and-series.md) | Splitting and ordering commits, writing their messages |
 | [references/upstream-engagement.md](references/upstream-engagement.md) | Writing the PR description, answering maintainers, handling a refusal |
@@ -114,7 +115,7 @@ By language:
 | Go | [languages/go.md](languages/go.md) |
 | C and C++ | [languages/c-cpp.md](languages/c-cpp.md) |
 | Java and the JVM | [languages/java.md](languages/java.md) |
-| JavaScript and other ecosystems | [languages/other.md](languages/other.md) |
+| JavaScript and Node.js | [languages/javascript.md](languages/javascript.md) |
 
 A project often has several: a Python package with a Rust or C++ core reads the Python
 guide and the file of its native language.

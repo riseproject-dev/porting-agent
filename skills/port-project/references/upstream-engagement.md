@@ -16,12 +16,13 @@ description:
 - Why riscv64: Python, and the ecosystem, now support linux/riscv64; users installing the project
   on riscv64 get a source build today, which is slow and needs a compiler and the native
   dependencies.
-- Why this project: it is among the most downloaded packages of its ecosystem, or a dependency of
-  one, and is on the RISE dashboard of riscv64 support (https://pypi.riseproject.dev/dashboard/
-  for Python). Link the RISE background (for example
-  https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/). A maintainer who
-  found these links on their own said "it would have been nice to have these links in the PR
-  description already".
+- Why this project, with the links that show it. A maintainer who found these links on their own
+  said "it would have been nice to have these links in the PR description already".
+  - Python: it is among the most downloaded packages on PyPI, or a dependency of one, and is on
+    the RISE dashboard of riscv64 wheels (https://pypi.riseproject.dev/dashboard/). Link the RISE
+    background (https://riseproject.dev/2026/08/24/python-now-officially-supports-risc-v/).
+  - Any other project: link where it stands on the RISE roadmap (https://riseproject.dev/roadmap/
+    and https://riseproject-dev.github.io/sw-ecosystem/roadmap/).
 - Be honest about demand: say when you know of no user of the project on riscv64. A maintainer who
   thinks they were misled about a use case closes the PR; one told plainly can still say yes.
 
