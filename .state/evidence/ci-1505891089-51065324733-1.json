@@ -1,0 +1,426 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "1c1227f6b3bad20b9dcb28dc41d1a76e097e0d16",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "a953065c6a68b002f6e03adbc0356392e573261b",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671816848,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817117,
+        "name": "Lint Commit Messages",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671817434,
+        "name": "benchmark",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817468,
+        "name": "test (3.11, windows-latest, use_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817494,
+        "name": "test (3.13, windows-latest, use_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817546,
+        "name": "test (3.12, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817562,
+        "name": "test (3.12, windows-latest, skip_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817569,
+        "name": "test (3.12, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817573,
+        "name": "test (3.12, windows-latest, use_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817585,
+        "name": "test (3.13, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817586,
+        "name": "test (3.12, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817587,
+        "name": "test (3.11, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817614,
+        "name": "test (3.13, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817622,
+        "name": "test (3.13, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817638,
+        "name": "test (3.11, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817643,
+        "name": "test (3.14, windows-latest, use_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817663,
+        "name": "test (3.13, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817673,
+        "name": "test (3.14, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817696,
+        "name": "test (3.11, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817701,
+        "name": "test (3.12, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817723,
+        "name": "test (3.14t, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817731,
+        "name": "test (3.14, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817740,
+        "name": "test (3.14t, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817754,
+        "name": "test (3.14, windows-latest, skip_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671817776,
+        "name": "test (3.11, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817814,
+        "name": "test (3.11, windows-latest, skip_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817831,
+        "name": "test (3.14t, windows-latest, use_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817906,
+        "name": "test (3.14t, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817926,
+        "name": "test (3.13, windows-latest, skip_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671817933,
+        "name": "test (3.14, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671818038,
+        "name": "test (3.14t, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671825291,
+        "name": "test (3.14t, windows-latest, skip_cython)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671828131,
+        "name": "test (3.14, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157835061954,
+        "name": "release-dry-run",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157835063074,
+        "name": "release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157835063972,
+        "name": "Wheels for ${{ matrix.os }} (${{ (((matrix.musl == 'musllinux') && 'musllinux') || 'manylinux') }}) ${{ matrix.qemu }} ${{ matrix.pyver }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157835067316,
+        "name": "upload_pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/Bluetooth-Devices--convertertools",
+    "repository_id": 1505891089,
+    "run_attempt": 1,
+    "run_id": 51065324733,
+    "test_merge_sha": null,
+    "workflow_id": 462724686,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T16:41:24.584766+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "debug_present": false,
+  "evidence_id": "ci-1505891089-51065324733-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'benchmark' failed (failure)",
+    "job 'test (3.12, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.13, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.13, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.14, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.11, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.12, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.14t, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.14t, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.11, macOS-latest, skip_cython)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51065324733 attempt 1: failed"
+}

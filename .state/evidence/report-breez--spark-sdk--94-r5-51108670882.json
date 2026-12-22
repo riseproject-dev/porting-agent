@@ -1,0 +1,92 @@
+{
+  "collected_at": "2026-12-22T16:41:24.584766+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "artifact": {
+      "artifact_id": 17568802373,
+      "run_id": "51108670882"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f581be4871ab7c69b9c1eda44f37f2e367f1f860",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of constraints for upstream_revision on https://github.com/breez/spark-sdk/pull/1537 (head f581be4871ab7c69b9c1eda44f37f2e367f1f860):\n\n1. `review-1003233658-1537-7958254366`: Conversation comment 7958254366 by `roeierez` (MEMBER) at https://github.com/breez/spark-sdk/pull/1537#issuecomment-7958254366 reads `@claude review full`.\n   - Action: No code change required.\n   - Verification: Confirmed in `./fork/.github/workflows/claude-code-review.yml` that `issue_comment` comments starting with `@claude review` from `OWNER`/`MEMBER`/`COLLABORATOR` trigger the `Claude Code Review` workflow. Confirmed via GitHub API that the comment received an `eyes` reaction from the workflow and queued https://github.com/breez/spark-sdk/actions/runs/51106148718. Confirmed https://github.com/breez/spark-sdk/pull/1537 has 0 reviews, 0 review threads, and no other comments.\n\n2. `ci-1505910938-50937415158-1`: Fork CI `.github/workflows/ci.yaml` run 50937415158 attempt 1 passed.\n   - Action: No CI failure to repair.\n   - Verification: Confirmed passing status in task context and history.\n\n3. `plan-breez--spark-sdk--94-r0`: Verified plan for `breez/spark-sdk` (`breez-sdk-spark`).\n   - Action: No changes needed; branch `riscv64` remains at clean approved head `f581be4871ab7c69b9c1eda44f37f2e367f1f860`.",
+        "expected_head": "f581be4871ab7c69b9c1eda44f37f2e367f1f860",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full Rust cross-compilation and review loop were not rerun because no code change was requested or made (outcome: no_change)."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR https://github.com/breez/spark-sdk/pull/1537 comments, reviews, review threads, check runs, and Actions workflow runs via github-authenticated.",
+          "Verified .github/workflows/claude-code-review.yml in ./fork matches `@claude review full` as a bot review trigger (queued run https://github.com/breez/spark-sdk/actions/runs/51106148718).",
+          "Verified linux/riscv64 reproduction container (`uname -m` -> riscv64, Python 3.12.3, HEAD f581be4871ab7c69b9c1eda44f37f2e367f1f860, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified via GitHub API and .github/workflows/claude-code-review.yml that comment 7958254366 triggered Claude Code Review (run 51106148718) and that no reviews, review threads, other comments, or CI failures exist on breez/spark-sdk#1537.",
+          "evidence": "PR https://github.com/breez/spark-sdk/pull/1537 has 1 comment (7958254366 with eyes reaction), 0 reviews, 0 review threads; workflow run https://github.com/breez/spark-sdk/actions/runs/51106148718 queued; riscv64 container check exit 0 (log sha256 1d65e057c5e3298c7eda120c5d06d1c5cf3b72aed2a9b73e83c325102b4f13ca).",
+          "lesson": "Maintainer bot commands like `@claude review full` trigger upstream automated reviews and require no branch changes until actual review feedback is posted.",
+          "outcome": "adopted",
+          "title": "Classify `@claude review full` as a bot workflow trigger and deliver no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect feedback comment 7958254366, upstream PR breez/spark-sdk#1537 state, and repository workflows.",
+          "why": "Determine whether upstream maintainer roeierez requested any code changes or asked a question requiring a revision to branch riscv64."
+        }
+      ],
+      "contribution_id": "breez--spark-sdk/94",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "a4fdd8f27a3dd7489ea245113a787e7a3b364294ff11120cf878b859feb10b67",
+      "open_items": [
+        "Await completion of upstream Claude Code Review run https://github.com/breez/spark-sdk/actions/runs/51106148718 and upstream CI runs on https://github.com/breez/spark-sdk/pull/1537 for any future actionable feedback."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "No change needed: upstream maintainer comment 7958254366 (`@claude review full`) on breez/spark-sdk#1537 is a workflow trigger for Claude Code Review (run 51106148718), not a code change request. No reviews, inline comments, or CI failures exist.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "GitHub API inspection of breez/spark-sdk#1537 comments, reviews, review threads, and Actions runs",
+          "evidence": "1 comment (7958254366), 0 reviews, 0 review threads; Claude Code Review run 51106148718 queued.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 reproduction container environment and HEAD verification",
+          "evidence": "docker run --platform linux/riscv64 exit 0 (riscv64, Python 3.12.3, HEAD f581be4871ab7c69b9c1eda44f37f2e367f1f860, log sha256 1d65e057c5e3298c7eda120c5d06d1c5cf3b72aed2a9b73e83c325102b4f13ca).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "breez--spark-sdk/94@g0.r5:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:06:25.399115+00:00",
+      "revision": 5,
+      "task": "upstream_revision",
+      "worker_run_id": "51108670882"
+    }
+  },
+  "digests": {
+    "report": "6832b06bf7a122c0c5ecaee98d775f45837c24d594e9b0e1c8dc756e8a68b886"
+  },
+  "evidence_id": "report-breez--spark-sdk--94-r5-51108670882",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "No change needed: upstream maintainer comment 7958254366 (`@claude review full`) on breez/spark-sdk#1537 is a workflow trigger for Claude Code Review (run 51106148718), not a code change request. No reviews, inline comments, or CI failures exist."
+}

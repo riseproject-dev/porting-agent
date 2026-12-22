@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T16:41:24.584766+00:00",
+  "cause": {
+    "id": "51108670882",
+    "type": "result"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of constraints for upstream_revision on https://github.com/breez/spark-sdk/pull/1537 (head f581be4871ab7c69b9c1eda44f37f2e367f1f860):\n\n1. `review-1003233658-1537-7958254366`: Conversation comment 7958254366 by `roeierez` (MEMBER) at https://github.com/breez/spark-sdk/pull/1537#issuecomment-7958254366 reads `@claude review full`.\n   - Action: No code change required.\n   - Verification: Confirmed in `./fork/.github/workflows/claude-code-review.yml` that `issue_comment` comments starting ",
+    "report_evidence_id": "report-breez--spark-sdk--94-r5-51108670882",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51112040727
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

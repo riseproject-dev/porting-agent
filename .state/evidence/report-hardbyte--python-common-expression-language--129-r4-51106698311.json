@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-22T16:41:24.584766+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "artifact": {
+      "artifact_id": 17568128383,
+      "run_id": "51106698311"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "86bb42123de84f28e80eb55f4c198e5c42def591",
+    "head_before": "17ded9d25fd51620e935ea558c72a48dbdb8ae84",
+    "patch": {
+      "base": "17ded9d25fd51620e935ea558c72a48dbdb8ae84",
+      "head": "86bb42123de84f28e80eb55f4c198e5c42def591",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hardbyte--python-common-expression-language"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 5932394235c16edeb7b9fd68f2affb92d682259c on top of 17ded9d25fd51620e935ea558c72a48dbdb8ae84 removing armv7, s390x, and ppc64le from jobs.linux.strategy.matrix.platform in .github/workflows/ci.yml, leaving only riscv64 on ubuntu-latest while keeping Cargo.lock and non-debug commit 835913e1 untouched.",
+          "evidence": "Series mbox sha256 a39fd45bffbb28a96264debaf83be735836a0e1837f4387ec5385fdeab2515e3; YAML validation passed in ubuntu-24.04-riscv (exit 0, log sha256 a33fb0a23f4a330f5debea7bda70e5c8fb95432c1a926da4abba19ae4e69d390); 3 parallel reviewers returned OK, OK, OK with notes (0 P0, 0 P1, 1 P2).",
+          "lesson": "Under maturin --find-interpreter cross-compilation without PYO3_CROSS_LIB_DIR, TargetPythonAbi::lookup_target synthesizes PyPy 3.12 regardless of /opt/python, hitting the pinned pyo3-ffi 0.29.2 bug on all cross Linux targets.",
+          "outcome": "adopted",
+          "title": "Disable remaining non-riscv64 linux matrix rows in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed why linux (ubuntu-latest, s390x) hit pyo3-ffi 0.29.2 + PyPy 3.12 in fork run 51073840730",
+          "why": "r3 had assumed only x86_64, x86, and aarch64 carried PyPy 3.12 from pypa/manylinux; inspecting PyO3/maturin showed discover_cross_sysconfig synthesizes PyPy 3.12 for all cross-compiled Linux targets."
+        },
+        {
+          "what": "Appended a fork-only {debug} commit removing armv7, s390x, and ppc64le from jobs.linux.strategy.matrix.platform",
+          "why": "Follow owner steering in tracking issue #129 (seq 13-14) to disable broken non-riscv64 Linux rows on the fork without modifying Cargo.lock so linux (ubuntu-latest, riscv64) runs to completion."
+        },
+        {
+          "what": "Validated .github/workflows/ci.yml in the exact linux/riscv64 reproduction container and ran a 3-reviewer review loop",
+          "why": "Confirm valid YAML, macos.if == False, linux targets == ['riscv64'], and zero P0/P1 review findings before delivery."
+        }
+      ],
+      "contribution_id": "hardbyte--python-common-expression-language/129",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "62c4987f06c11a06bf9e9c28dd15436226042d9f5cfabc301ab90874cd31884c",
+      "open_items": [
+        "Observe fork CI on head 5932394235c16edeb7b9fd68f2affb92d682259c to confirm whether linux (ubuntu-latest, riscv64) builds and uploads wheels-linux-riscv64 cleanly.",
+        "If linux (ubuntu-latest, riscv64) itself hits the same PyPy 3.12 pyo3-ffi 0.29.2 error under maturin discover_cross_sysconfig, ask the owner again via needs_clarification instead of modifying Cargo.lock (per seq 13 steering)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "The second bullet of commit 59323942 parenthetically cites upstream run 50445609991 right after stating armv7 and ppc64le hit the pyo3-ffi 0.29.2 issue, though upstream run 50445609991 failed on x86 and cancelled the other Linux rows via fail-fast.",
+            "resolution": "Deferred because this is a fork-only {debug} commit stripped before upstream submission and satisfies the requirement to cite the upstream run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Slightly imprecise upstream-run wording in fork-only {debug} commit body"
+          }
+        ],
+        "round_digests": [
+          "a39fd45bffbb28a96264debaf83be735836a0e1837f4387ec5385fdeab2515e3"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions/steering against series sha256 a39fd45bffbb28a96264debaf83be735836a0e1837f4387ec5385fdeab2515e3. Verdicts: OK, OK, OK with notes (0 P0, 0 P1, 1 P2 deferred)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing the remaining broken non-riscv64 Linux wheel targets (armv7, s390x, ppc64le) from jobs.linux.strategy.matrix.platform in .github/workflows/ci.yml after s390x failed on pyo3-ffi 0.29.2 + PyPy 3.12 in fork run 51073840730 and cancelled riscv64 via fail-fast.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix validation in linux/riscv64 reproduction container",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv (uname -m = riscv64); macos.if=False; linux targets=['riscv64']; log sha256 a33fb0a23f4a330f5debea7bda70e5c8fb95432c1a926da4abba19ae4e69d390.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run of PyO3/maturin-action@v1 for riscv64",
+          "evidence": "Runs on GitHub Actions after series push; gh act was not run.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hardbyte--python-common-expression-language/129@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:53:57.555566+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51106698311"
+    }
+  },
+  "digests": {
+    "report": "168ef0b7b1daac967f5426eea3d7d0cffa0e2e8bc22cbc0660c0bffc3c89c71e"
+  },
+  "evidence_id": "report-hardbyte--python-common-expression-language--129-r4-51106698311",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing the remaining broken non-riscv64 Linux wheel targets (armv7, s390x, ppc64le) from jobs.linux.strategy.matrix.platform in .github/workflows/ci.yml after s390x failed on pyo3-ffi 0.29.2 + PyPy 3.12 in fork run 51073840730 and cancelled riscv64 via fail-fast."
+}
