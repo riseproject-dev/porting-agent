@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T13:52:41.197907+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-henriquegemignani--py-dolphin-memory-engine--160-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -123,12 +117,24 @@
     "number": 160,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/160"
   },
-  "updated_at": "2026-12-22T13:52:41.197907+00:00",
+  "updated_at": "2026-12-22T14:54:58.755290+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
     "full_name": "randovania/py-dolphin-memory-engine",
     "repository_id": 263442411
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166640,
+    "head_sha": "6edc1b03fe90849630f5c78415fa873818b5eb11",
+    "id": 5979177005,
+    "number": 244,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/randovania/py-dolphin-memory-engine/pull/244"
+  }
 }

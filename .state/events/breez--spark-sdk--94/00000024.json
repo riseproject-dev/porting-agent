@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T14:54:58.755290+00:00",
+  "cause": {
+    "id": "upstream-pr-5979141610",
+    "type": "observation"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "f581be4871ab7c69b9c1eda44f37f2e367f1f860",
+    "pr_number": 1537,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/breez/spark-sdk/pull/1537",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51086863524
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

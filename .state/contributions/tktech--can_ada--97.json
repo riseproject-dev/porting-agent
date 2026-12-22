@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T14:18:46.505439+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-tktech--can_ada--97-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -121,12 +115,24 @@
     "number": 97,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/97"
   },
-  "updated_at": "2026-12-22T14:18:46.505439+00:00",
+  "updated_at": "2026-12-22T14:54:58.755290+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "62f7ed9e54341f0c996fe04a226b4f26c1474574",
     "full_name": "TkTech/can_ada",
     "repository_id": 642394027
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506167443,
+    "head_sha": "122d3a62258914604a0f45f64f88ad669864002c",
+    "id": 5979144815,
+    "number": 16,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/TkTech/can_ada/pull/16"
+  }
 }

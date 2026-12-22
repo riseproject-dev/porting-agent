@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T14:18:46.505439+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-breez--spark-sdk--94-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -125,12 +119,24 @@
     "number": 94,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/94"
   },
-  "updated_at": "2026-12-22T14:18:46.505439+00:00",
+  "updated_at": "2026-12-22T14:54:58.755290+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "1d34e096b2b0cae503a6b6779de4c8aa40962539",
     "full_name": "breez/spark-sdk",
     "repository_id": 1003233658
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1505910938,
+    "head_sha": "f581be4871ab7c69b9c1eda44f37f2e367f1f860",
+    "id": 5979141610,
+    "number": 1537,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/breez/spark-sdk/pull/1537"
+  }
 }

@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T14:54:58.755290+00:00",
+  "cause": {
+    "id": "development-pr-1-1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "type": "tick"
+  },
+  "contribution_id": "cohere-ai--melody/128",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/go-lib-release.yml",
+      ".github/workflows/lint-pr.yml",
+      ".github/workflows/python-build-wheels.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51086863524
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {}
+}
