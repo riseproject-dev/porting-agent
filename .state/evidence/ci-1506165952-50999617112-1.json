@@ -17,36 +17,6 @@
         "status": "completed"
       },
       {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157449298596,
-        "name": "Build distribution on ubuntu-latest (riscv64)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157449299013,
-        "name": "Build distribution on windows-2022 (amd64)",
-        "runner_labels": [
-          "windows-2022"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157449299636,
-        "name": "Build distribution on ubuntu-latest (x86_64)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
         "conclusion": "skipped",
         "executed": false,
         "job_id": 157449300835,
@@ -61,16 +31,6 @@
         "name": "Python ${{ matrix.python-version }}",
         "runner_labels": [
           "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "skipped",
-        "executed": false,
-        "job_id": 157449302040,
-        "name": "Check for a final release tag",
-        "runner_labels": [
-          "ubuntu-latest"
         ],
         "status": "completed"
       },
@@ -243,147 +203,29 @@
         "status": "completed"
       },
       {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487567400,
-        "name": "Regression Tests / Generate a list of environments to run tests against",
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157509420885,
+        "name": "Check for a final release tag",
         "runner_labels": [
           "ubuntu-latest"
         ],
         "status": "completed"
       },
       {
-        "conclusion": "skipped",
-        "executed": false,
-        "job_id": 157487571356,
-        "name": "Regression Tests",
-        "runner_labels": [],
-        "status": "completed"
-      },
-      {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157487802408,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.11",
+        "job_id": 157509421980,
+        "name": "Build distribution on ubuntu-latest (x86_64)",
         "runner_labels": [
-          "ubuntu-22.04"
+          "ubuntu-latest"
         ],
         "status": "completed"
       },
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157487802454,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.10",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802469,
-        "name": "Regression Tests / clang|nvc|r1.23.0|vhdl|ubuntu-22.04|3.9",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802484,
-        "name": "Regression Tests / verilator|v5.052|verilog|ubuntu-22.04|3.10",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802485,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.9",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802490,
-        "name": "Regression Tests / msvc|icarus|v13_0|verilog|windows-latest|3.11",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802495,
-        "name": "Regression Tests / mingw|icarus|v13_0|verilog|windows-latest|3.11",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802499,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.14",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802506,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.12",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802534,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|windows-latest|3.11",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802535,
-        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.13",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157487802536,
-        "name": "Regression Tests / nvc|r1.20.0|vhdl|ubuntu-22.04|3.15",
-        "runner_labels": [
-          "ubuntu-22.04"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 157487802578,
+        "job_id": 157509422771,
         "name": "Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9",
         "runner_labels": [
           "ubuntu-22.04"
@@ -393,7 +235,105 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157487802629,
+        "job_id": 157509423238,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.12",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509423405,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.14",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509423447,
+        "name": "Regression Tests / Generate a list of environments to run tests against",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157509423696,
+        "name": "Regression Tests",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509424088,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.9",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509424541,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.11",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509424597,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.13",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509424718,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|windows-latest|3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509424892,
+        "name": "Regression Tests / clang|nvc|r1.23.0|vhdl|ubuntu-22.04|3.9",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509424947,
+        "name": "Regression Tests / nvc|r1.23.0|vhdl|ubuntu-22.04|3.10",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509425244,
         "name": "Regression Tests / icarus|v13_0|verilog|ubuntu-22.04|3.9",
         "runner_labels": [
           "ubuntu-22.04"
@@ -401,9 +341,69 @@
         "status": "completed"
       },
       {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509425358,
+        "name": "Regression Tests / verilator|v5.052|verilog|ubuntu-22.04|3.10",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509425360,
+        "name": "Regression Tests / nvc|r1.20.0|vhdl|ubuntu-22.04|3.15",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509425646,
+        "name": "Regression Tests / mingw|icarus|v13_0|verilog|windows-latest|3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509426520,
+        "name": "Regression Tests / msvc|icarus|v13_0|verilog|windows-latest|3.11",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509512076,
+        "name": "Build distribution on ubuntu-latest (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157509530938,
+        "name": "Build distribution on windows-2022 (amd64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
         "conclusion": "skipped",
         "executed": false,
-        "job_id": 157492191326,
+        "job_id": 157512256148,
         "name": "Deploy to pypi.org",
         "runner_labels": [
           "ubuntu-latest"
@@ -413,7 +413,7 @@
       {
         "conclusion": "skipped",
         "executed": false,
-        "job_id": 157492191716,
+        "job_id": 157512256730,
         "name": "Backport release notes to master",
         "runner_labels": [],
         "status": "completed"
@@ -421,7 +421,7 @@
       {
         "conclusion": "skipped",
         "executed": false,
-        "job_id": 157492192245,
+        "job_id": 157512257602,
         "name": "Publish GitHub Release",
         "runner_labels": [
           "ubuntu-latest"
@@ -438,16 +438,13 @@
     "workflow_path": ".github/workflows/build-test-dev.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-22T08:38:52.647325+00:00",
+  "collected_at": "2026-12-22T09:08:53.003113+00:00",
   "contribution_id": "cocotb--cocotb/127",
   "debug_present": false,
   "evidence_id": "ci-1506165952-50999617112-1",
   "kind": "ci",
-  "limitations": [
-    "see problems",
-    "job 'Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9' failed (failure)"
-  ],
+  "limitations": [],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
-  "summary": ".github/workflows/build-test-dev.yml run 50999617112 attempt 1: failed"
+  "summary": ".github/workflows/build-test-dev.yml run 50999617112 attempt 1: passed"
 }

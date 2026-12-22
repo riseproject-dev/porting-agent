@@ -1,0 +1,98 @@
+{
+  "collected_at": "2026-12-22T09:08:53.003113+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "artifact": {
+      "artifact_id": 17529453251,
+      "run_id": "51015465806"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist:\n- [ci-1506165952-50999617112-1] Job 'Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9' failed in Release run https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617108 (head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e). Root cause is a transient pre-existing artifact download race not caused by the riscv64 patch: no code or workflow change is needed; trusted code should rerun the failed job.\n\nEvidence:\n1. Failure details (cilog-ci-1506165952-50999617112-1): In 'Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9', release_test(source='wheel', ...) passed (43 passed, 26 skipped). Immediately afterward, release_test(source='sdist', ...) failed when running `uv pip install dist/cocotb-2.2.0.dev0+rfdca3670.tar.gz` with:\n   `Invalid tar file: at byte 2921984: invalid tar identity: found [39, 111, 117, 87, 109, 111, 0, 111]`.\n2. Why this is unrelated to the riscv64 series: Pre-existing upstream .github/workflows/build-test-release.yml (at base_sha 7a25a1ace5826f730648d42be6310a7acee65e49) runs `nox -s release_build` (wheels + sdist) on both ubuntu-latest and windows-2022, so both `cocotb-dist-ubuntu-latest-x86_64` (artifact 17523040344) and `cocotb-dist-windows-2022-amd64` (artifact 17522727046) contain `cocotb-2.2.0.dev0+rfdca3670.tar.gz`. Our riscv64 job (`cocotb-dist-ubuntu-latest-riscv64`, artifact 17526247367) runs `nox -s release_build_wheel` and uploads no sdist. In .github/workflows/regression-tests.yml, `actions/download-artifact@v8.0.2` with `merge-multiple: true` extracts matching artifacts concurrently into `dist/`, intermittently corrupting the identically named `.tar.gz` file when two extractions overlap.\n3. Proof of transience and healthy riscv64 build: In the same Release run https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617108, 'Build distribution on ubuntu-latest (riscv64)' succeeded (building all manylinux_2_39_riscv64 wheels and passing container smoke tests), both x86_64 and windows-2022 builds succee [truncated: 699 more characters]",
+        "expected_head": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+        "failure_cluster": "transient_artifact_merge_sdist_corruption",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not rerun GitHub Actions CI directly (trusted code reruns failed jobs for no_change outcomes).",
+          "Did not run gh act (not needed because no workflow file was modified)."
+        ],
+        "validation_performed": [
+          "Inspected Release run https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617108 jobs and artifacts, CI run https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617112, and upstream Release runs https://github.com/cocotb/cocotb/actions/runs/50989685247 and https://github.com/cocotb/cocotb/actions/runs/50730032026.",
+          "Verified pyproject.toml, .github/workflows/build-test-release.yml, and .github/workflows/regression-tests.yml on head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e inside ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (uname -m == riscv64, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected cilog-ci-1506165952-50999617112-1, Release run 50999617108 jobs and artifacts, CI run 50999617112, upstream Release runs 50989685247 and 50730032026, and workflow definitions in .github/workflows/build-test-release.yml and regression-tests.yml. Confirmed the failure is an intermittent concurrent write corruption of dist/cocotb-2.2.0.dev0+rfdca3670.tar.gz under actions/download-artifact merge-multiple: true from pre-existing x86_64 and windows-2022 sdist uploads, while the riscv64 build and 13/14 release_test jobs succeeded.",
+          "evidence": "Release run https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617108: Build distribution on ubuntu-latest (riscv64) succeeded; 13/14 Regression Tests jobs passed both wheel and sdist; ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9 passed wheel (43 passed, 26 skipped) and failed only on sdist tar identity at byte 2921984. Docker riscv64 check passed (exit 0, log sha256 a559c2a0d7afcce7eeb436f6f199fc0b0fec986a263231363226c90217fcbfbf).",
+          "lesson": "Delivering no_change triggers a targeted rerun of the failed job without modifying non-riscv64 release behavior or invalidating the passing riscv64 build.",
+          "outcome": "adopted",
+          "title": "Classify sdist extraction failure as transient unrelated CI flake (no_change)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose the failure of job 'Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9' in Release run 50999617108 (ci-1506165952-50999617112-1).",
+          "why": "Determine whether the failure was caused by the riscv64 series on head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e or is a transient/pre-existing CI issue."
+        }
+      ],
+      "contribution_id": "cocotb--cocotb/127",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1506165952-50999617112-1 (https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617108): uv pip install failed with 'Invalid tar file: at byte 2921984: invalid tar identity: found [39, 111, 117, 87, 109, 111, 0, 111]'.",
+          "what": "release_test(source='sdist', sim='ghdl', toplevel_lang='vhdl', gpi_interface='vpi') failed to extract dist/cocotb-2.2.0.dev0+rfdca3670.tar.gz"
+        }
+      ],
+      "history_digest": "0dcd8e6bf06dde132243926e97c09d6ca484351dec680ce9a388ef3a4b50a952",
+      "open_items": [
+        "Observe rerun of 'Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9' in Release run https://github.com/riseproject-upstreaming/cocotb/actions/runs/50999617108 on head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole failing job ('Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9') in Release run 50999617108 on head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e as a transient sdist tar corruption during concurrent actions/download-artifact merge-multiple extraction, unrelated to the riscv64 patch. Delivered outcome no_change so trusted code reruns the failed job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect fork Release run 50999617108 jobs, artifacts, and failing log alongside upstream Release runs 50989685247 and 50730032026",
+          "evidence": "Confirmed riscv64 job uploaded wheel-only artifact 17526247367, 13/14 release_test jobs succeeded on the same artifacts, and ghdl job passed on upstream master and in fork CI run 50999617112.",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv Docker validation of pyproject.toml, build-test-release.yml, and regression-tests.yml on head 8bf622dc",
+          "evidence": "Exit 0; uname -m == riscv64; log sha256 a559c2a0d7afcce7eeb436f6f199fc0b0fec986a263231363226c90217fcbfbf.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "cocotb--cocotb/127@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T08:38:52.647325+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51015465806"
+    }
+  },
+  "digests": {
+    "report": "daf5be835a9c107a718be86d29b5a61932f9ca9858b69fa099f2667652d9c3f7"
+  },
+  "evidence_id": "report-cocotb--cocotb--127-r5-51015465806",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole failing job ('Regression Tests / ghdl|v5.1.1|vhdl|ubuntu-22.04|3.9') in Release run 50999617108 on head 8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e as a transient sdist tar corruption during concurrent actions/download-artifact merge-multiple extraction, unrelated to the riscv64 patch. Delivered outcome no_change so trusted code reruns the failed job."
+}

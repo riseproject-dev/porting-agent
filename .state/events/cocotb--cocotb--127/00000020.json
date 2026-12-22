@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-22T09:08:53.003113+00:00",
+  "cause": {
+    "id": "51015465806",
+    "type": "result"
+  },
+  "contribution_id": "cocotb--cocotb/127",
+  "details": {
+    "charged": [
+      "test_reruns",
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "reason": "the failed jobs are rerun on the exact head",
+    "report_evidence_id": "report-cocotb--cocotb--127-r5-51015465806",
+    "rerun": {
+      "runs": [
+        {
+          "from_attempt": 1,
+          "run_attempt": 2,
+          "run_id": 50999617108
+        }
+      ],
+      "status": "rerun"
+    },
+    "result_status": "no_change",
+    "to_state": "development.waiting_ci",
+    "verb": "request_ci_rerun"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "request_ci_rerun",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51017811298
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
