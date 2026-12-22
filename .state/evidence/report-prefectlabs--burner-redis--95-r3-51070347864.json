@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "data": {
+    "artifact": {
+      "artifact_id": 17553960877,
+      "run_id": "51070347864"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12"
+      },
+      "series": {
+        "bytes": 2406,
+        "sha256": "e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9",
+        "text": "From b611913886dc8d54975d71471cd453f3c62f6011 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 23:25:23 +0000\nSubject: [PATCH] ci: build Linux riscv64 wheels\n\nAdd riscv64 targets to the Linux wheel build matrices in ci.yml and\nrelease.yml using the existing ubuntu-latest + PyO3/maturin-action@v1\ncross-compilation setup (manylinux auto and musllinux_1_2), and list\nriscv64 under Linux pre-built wheels in README.md.\n---\n .github/workflows/ci.yml      | 2 ++\n .github/workflows/release.yml | 6 ++++++\n README.md                     | 2 +-\n 3 files changed, 9 insertions(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex 8b3b298..efa2784 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -83,6 +83,8 @@ jobs:\n             target: x86_64\n           - os: ubuntu-latest\n             target: aarch64\n+          - os: ubuntu-latest\n+            target: riscv64\n           - os: macos-15-intel\n             target: x86_64\n           - os: macos-15\ndiff --git a/.github/workflows/release.yml b/.github/workflows/release.yml\nindex 206102c..0edd6a7 100644\n--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -119,12 +119,18 @@ jobs:\n           - os: ubuntu-latest\n             target: aarch64\n             manylinux: auto\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: auto\n           - os: ubuntu-latest\n             target: x86_64\n             manylinux: musllinux_1_2\n           - os: ubuntu-latest\n             target: aarch64\n             manylinux: musllinux_1_2\n+          - os: ubuntu-latest\n+            target: riscv64\n+            manylinux: musllinux_1_2\n           - os: macos-15-intel\n             target: x86_64\n             manylinux: auto\ndiff --git a/README.md b/README.md\nindex 0fed637..8fccb45 100644\n--- a/README.md\n+++ b/README.md\n@@ -12,7 +12,7 @@ Built to back [docket](https://github.com/chrisguidry/docket) and self-hosted [P\n pip install burner-redis\n ```\n \n-Requires Python 3.10+. Pre-built wheels available for Linux (x86_64, aarch64), macOS (x86_64, arm64), and Windows (x86_64, arm64).\n+Requires Python 3.10+. Pre-built wheels available for Linux (x86_64, aarch64, riscv64), macOS (x86_64, arm64), and Windows (x86_64, arm64).\n \n ## Quick start\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 2680e6cc08b1cfc23b8871f9ee81cd0eb2871587, cherry-picked e69a3d264f8bebe522031db3791134b64fd72b94 (producing b611913886dc8d54975d71471cd453f3c62f6011 with identical tree 3c175f13305e5301b3d8392af618496753b23cbd), verified absence of PR template/CONTRIBUTING docs in ./fork and recent upstream PR style, and refined the Verification section of text.md after Round 1 review.",
+          "evidence": "git rev-parse rewrite^{tree} == e69a3d2^{tree} (3c175f13305e5301b3d8392af618496753b23cbd); patches.mbox sha256 e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9; text_digest 5bcb16cb6ee8c0735f5ac3c7887d1df938ce54943629a509836b11c909f59c17; Round 2 returned 3x OK with notes (0 P0, 0 P1).",
+          "lesson": "Independent review caught subtle factual wording inaccuracies in the PR verification bullets (QEMU dev-profile vs native, and workflow/run separation) before upstream submission.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto rewrite branch and draft concise PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits of base_sha..expected_head onto branch rewrite from base_sha",
+          "why": "Drop the fork-only {debug} commit (ea1da16f) while keeping the exact approved non-debug tree (3c175f13305e5301b3d8392af618496753b23cbd) and verified commit message."
+        },
+        {
+          "what": "Draft upstream PR title and description and validate both series and text through a 2-round 3-reviewer loop",
+          "why": "Meet all project commit conventions, reviewer expectations, and factual verification accuracy requirements."
+        }
+      ],
+      "contribution_id": "prefectlabs--burner-redis/95",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "b6740cf03c95973bd5d1a861744c01f9534a793bce982bcb10c4ac5b721a929e",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md labeled the ubuntu-24.04 linux/riscv64 container test run as Native linux/riscv64 build and tests, whereas history.json records it ran under QEMU user-mode emulation with a dev-profile build.",
+            "resolution": "Reworded bullet to specify linux/riscv64 container build and tests (QEMU user-mode) and dev-profile wheel build; confirmed resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "QEMU-emulated dev-profile container run mislabeled as Native linux/riscv64"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md grouped compatibility jobs under ci.yml run 50966327744 and described run 50926897245 as on the unmodified workflow.",
+            "resolution": "Scoped the ci.yml bullet to ci.yml jobs, listed pydocket compatibility, Docket test suite (Windows), and Conda Smoke separately with their run URLs, and clarified run 50926897245; confirmed resolved by Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Conflated ci.yml with pydocket-compat.yml and unclear wording for run 50926897245"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Run 50926897245 executed on commit e69a3d264f8b, while cherry-picked commit b611913886dc has the identical parent, tree, diff, author, and message with a newer committer timestamp.",
+            "resolution": "Deferred as an optional P2 note; both commits have identical content and tree 3c175f13305e5301b3d8392af618496753b23cbd.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Minor wording precision: exact commit vs exact diff/tree for run 50926897245"
+          }
+        ],
+        "round_digests": [
+          "e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9",
+          "e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 rounds with 3 fresh read-only reviewers per round on series.mbox (sha256 e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9) and text.md. Round 1 returned 0 findings on series.mbox and 2 P1 factual wording findings on text.md; both were fixed in text.md (final text_digest 5bcb16cb6ee8c0735f5ac3c7887d1df938ce54943629a509836b11c909f59c17) and confirmed resolved in Round 2 (0 P0, 0 P1, 1 deferred P2).",
+        "text_digest": "5bcb16cb6ee8c0735f5ac3c7887d1df938ce54943629a509836b11c909f59c17"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for prefectlabs/burner-redis: rebuilt the single non-debug commit on base_sha (dropping the fork-only macOS {debug} commit) with an identical tree and compliant ci: commit message, authored the PR title and description matching project conventions and reviewer expectations, and completed a 2-round independent review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between branch rewrite and approved non-debug commit e69a3d264f8b",
+          "evidence": "Both resolve to tree 3c175f13305e5301b3d8392af618496753b23cbd; fork-only {debug} commit ea1da16fdf0d omitted.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream repo template, CONTRIBUTING, and recent PR convention check",
+          "evidence": "Verified ./fork root and .github/ have no PR template or CONTRIBUTING docs; inspected upstream PRs #1-#15 and reviews on #7 and #15 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI runs for ea1da16fdf0d and e69a3d264f8b",
+          "evidence": "github-authenticated actions_list confirmed passing runs 50966327744 (ci.yml), 50966327776 (pydocket-compat.yml), 50966327751 (docket-windows.yml), 50966327818 (conda-smoke.yml).",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent 3-reviewer loop on series.mbox and text.md",
+          "evidence": "Round 1 raised 2 P1 findings on text.md (0 on series.mbox); Round 2 confirmed both fixed with 0 P0, 0 P1, and 1 deferred P2 wording note.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "prefectlabs--burner-redis/95@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51070347864"
+    }
+  },
+  "digests": {
+    "report": "6cbb2ead52b2b1b2f7ed46d249064e77e1e2e23612472acf38e4844e4c934237"
+  },
+  "evidence_id": "report-prefectlabs--burner-redis--95-r3-51070347864",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for prefectlabs/burner-redis: rebuilt the single non-debug commit on base_sha (dropping the fork-only macOS {debug} commit) with an identical tree and compliant ci: commit message, authored the PR title and description matching project conventions and reviewer expectations, and completed a 2-round independent review loop."
+}

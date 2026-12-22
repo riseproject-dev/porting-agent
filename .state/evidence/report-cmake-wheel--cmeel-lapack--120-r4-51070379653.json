@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "data": {
+    "artifact": {
+      "artifact_id": 17552063205,
+      "run_id": "51070379653"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "ee05c4f27215bbe1d3b6a50437075397a8d56905",
+    "head_before": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+    "patch": {
+      "base": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+      "head": "ee05c4f27215bbe1d3b6a50437075397a8d56905",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-lapack"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed mirror from actions/setup-python@v7 in jobs.test-wheel while keeping ubuntu-24.04-riscv in wheel and test-wheel matrices and CIBW_MANYLINUX_RISCV64_IMAGE in a single non-debug commit (3735269d53034f666111a2563ade1080ebd6deb8), followed by the fork-only {debug} commit (d1f2f261e5516f86148eadf4f686e7ced1551489).",
+          "evidence": "Python 3.13.18 is preinstalled in /opt/hostedtoolcache/Python/3.13.18/riscv64 with riscv64.complete (log sha256 526cc6493fea466ae85f8ccbae016648e83bda14f1ab28f1b3af3a25d8d0dbdb); wheel/simple503/cmeel installed as binary wheels on riscv64 Python 3.13.18 (log sha256 4b7f3bec44b780e1a05524ce37f46b1bc641c4b687cfba97ec4e98d79d54fd8d); sibling cmeel-qhull run 50174381986 passed Test cp313 ubuntu-24.04-riscv without mirror; 3 reviewers returned OK.",
+          "lesson": "ubuntu-24.04-riscv preinstalls CPython 3.10-3.15 in /opt/hostedtoolcache/Python, so actions/setup-python@v7 resolves 3.13 locally without needing a mirror input.",
+          "outcome": "adopted",
+          "title": "Rewrite series from base_sha without actions/setup-python mirror input"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read history.json, plan.json, fork CI run 50965307053, sibling PR cmake-wheel/cmeel-qhull#28 (run 50174381986), and inspected /opt/hostedtoolcache/Python in the pinned ubuntu-24.04-riscv image.",
+          "why": "Determine whether actions/setup-python@v7 requires the mirror input to resolve Python 3.13 on ubuntu-24.04-riscv as asked in review comment 5017724806."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha f08b817fe43b3242ac9d14f5c463fc0f62e04f30 with 1 non-debug commit omitting mirror and 1 {debug} commit disabling macos-* runners on the fork.",
+          "why": "Remove the unnecessary mirror input while complying with commit_rules max_commits: 1 and preserving the fork-only macOS no_runner workaround."
+        },
+        {
+          "what": "Validated workflow YAML/pre-commit rules and Python 3.13.18 toolcache wheel installs in the pinned linux/riscv64 image, then ran 1 round of 3 parallel reviewer subagents.",
+          "why": "Verify correctness, formatting, public PyPI wheel resolution, and independent review sign-off before delivering the rewritten series."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-lapack/120",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "19d75896863253c7539892aecb299011fbebd6437fa95a2e908b876cf19fc8ca",
+      "open_items": [
+        "Observe fork CI on the pushed head d1f2f261e5516f86148eadf4f686e7ced1551489 to confirm Test cp313 ubuntu-24.04-riscv passes on the hosted runner without mirror."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1dd3e004e650c0e3f1f11211892137a910b282003b20fb5206ffb51102c56209"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (1dd3e004e650c0e3f1f11211892137a910b282003b20fb5206ffb51102c56209). All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review comment 5017724806 by removing the unnecessary actions/setup-python@v7 mirror input from test-wheel in .github/workflows/release.yml. Rewrote the series from base_sha (1 non-debug commit plus 1 fork-only {debug} commit) to satisfy max_commits: 1, verified preinstalled toolcache Python 3.13.18 and binary wheel installs in the linux/riscv64 image, and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 toolcache Python 3.13.18 check and .github/workflows/release.yml YAML/pre-commit validation",
+          "evidence": "exit 0; log sha256 526cc6493fea466ae85f8ccbae016648e83bda14f1ab28f1b3af3a25d8d0dbdb",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Python 3.13.18 binary-only wheel installation of wheel, simple503, and cmeel from public PyPI",
+          "evidence": "exit 0; log sha256 4b7f3bec44b780e1a05524ce37f46b1bc641c4b687cfba97ec4e98d79d54fd8d",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI Test cp313 ubuntu-24.04-riscv without mirror",
+          "evidence": "Will execute on the fork development PR once trusted code pushes d1f2f261e5516f86148eadf4f686e7ced1551489",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-lapack/120@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070379653"
+    }
+  },
+  "digests": {
+    "report": "4f242ba41bd0a3daae90be54c47543fc82a115450795d08ffa66d1011f1deb8f"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-lapack--120-r4-51070379653",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review comment 5017724806 by removing the unnecessary actions/setup-python@v7 mirror input from test-wheel in .github/workflows/release.yml. Rewrote the series from base_sha (1 non-debug commit plus 1 fork-only {debug} commit) to satisfy max_commits: 1, verified preinstalled toolcache Python 3.13.18 and binary wheel installs in the linux/riscv64 image, and passed 1 round of 3-reviewer independent review cleanly."
+}

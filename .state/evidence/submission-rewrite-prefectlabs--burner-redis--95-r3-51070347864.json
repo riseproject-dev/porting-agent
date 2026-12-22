@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "data": {
+    "approved_head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "artifact": {
+      "artifact_id": 17553960877,
+      "expires_at": "2027-01-21T13:47:05Z",
+      "run_id": "51070347864"
+    },
+    "base_sha": "2680e6cc08b1cfc23b8871f9ee81cd0eb2871587",
+    "body": "## Summary\n\nAdd Linux `riscv64` pre-built wheel targets to CI and release workflows using the existing `ubuntu-latest` + `PyO3/maturin-action@v1` cross-compilation setup, and document `riscv64` in `README.md`.\n\n- **`.github/workflows/ci.yml`**: Add `os: ubuntu-latest` / `target: riscv64` to the `build` job matrix alongside `x86_64` and `aarch64`.\n- **`.github/workflows/release.yml`**: Add `os: ubuntu-latest` / `target: riscv64` for both `manylinux: auto` and `manylinux: musllinux_1_2` in the `build` job matrix, keeping it aligned with `ci.yml` and the existing Linux targets. The existing `actions/download-artifact@v4` (`merge-multiple: true`) step automatically picks up the new wheels for PyPI and GitHub Releases.\n- **`README.md`**: Add `riscv64` to the list of Linux pre-built wheel platforms.\n\nThis keeps the existing cross-compilation topology on `ubuntu-latest` (no third-party runner GitHub App required) and makes no Rust, Python, or unrelated workflow changes.\n\n## Verification\n\n- **GitHub Actions CI (`.github/workflows/ci.yml`)**: `build (ubuntu-latest, riscv64)` and all Linux `test` (Python 3.10-3.14), `integration-test`, `build` (`x86_64`, `aarch64`), `sdist`, and `no-redis-smoke-test` jobs passed in fork CI run [50966327744](https://github.com/riseproject-upstreaming/prefectlabs--burner-redis/actions/runs/50966327744) (and also passed on this PR's exact commit in run [50926897245](https://github.com/riseproject-upstreaming/prefectlabs--burner-redis/actions/runs/50926897245), where only the fork's `macos-15` runner was unavailable).\n- **Other fork workflows**: `pydocket compatibility` ([50966327776](https://github.com/riseproject-upstreaming/prefectlabs--burner-redis/actions/runs/50966327776)), `Docket test suite (Windows)` ([50966327751](https://github.com/riseproject-upstreaming/prefectlabs--burner-redis/actions/runs/50966327751)), and `Conda Smoke` ([50966327818](https://github.com/riseproject-upstreaming/prefectlabs--burner-redis/actions/runs/50966327818)) also passed on the fork.\n- **`linux/riscv64` container build and tests (QEMU user-mode)**: Built a dev-profile `cp310-abi3` `linux_riscv64` wheel and ran the full test suite inside an `ubuntu-24.04` `linux/riscv64` container (`pytest`: 573 passed, 1 skipped; `pytest -m integration`: 30 passed, 1 skipped; no-redis import smoke test: passed).\n- **Release `musllinux_1_2` note**: `.github/workflows/release.yml` only triggers on `v*` tags, so the `musllinux_1_2` row (using `PyO3/maturin-action@v1`'s `rust-musl-cross:riscv64gc-musl` container) was not executed by PR CI and mirrors the existing `x86_64` and `aarch64` release entries.",
+    "candidate_tree": "4c687bedb17d8025c6d9db0a7ffe61593ba849c1",
+    "clean_tree": "3c175f13305e5301b3d8392af618496753b23cbd",
+    "commits": [
+      {
+        "message": "ci: build Linux riscv64 wheels\n\nAdd riscv64 targets to the Linux wheel build matrices in ci.yml and\nrelease.yml using the existing ubuntu-latest + PyO3/maturin-action@v1\ncross-compilation setup (manylinux auto and musllinux_1_2), and list\nriscv64 under Linux pre-built wheels in README.md.",
+        "tree": "3c175f13305e5301b3d8392af618496753b23cbd"
+      }
+    ],
+    "head": "428c3a6fde737ec8eaa531601ab1245cf15044c9",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9",
+    "text_digest": "5bcb16cb6ee8c0735f5ac3c7887d1df938ce54943629a509836b11c909f59c17",
+    "title": "ci: build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "e27382663fd170da96674bfb5186d6bb168de51be431a05589a32b0b29ee80e9"
+  },
+  "evidence_id": "submission-rewrite-prefectlabs--burner-redis--95-r3-51070347864",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

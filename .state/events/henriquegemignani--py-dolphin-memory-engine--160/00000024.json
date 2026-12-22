@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T13:52:41.197907+00:00",
+  "cause": {
+    "id": "package-comment-7953663514",
+    "type": "tick"
+  },
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "6edc1b03fe90849630f5c78415fa873818b5eb11",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/160#issuecomment-7953663514",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51074257635
+  },
+  "schema_version": 1,
+  "sequence": 24,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

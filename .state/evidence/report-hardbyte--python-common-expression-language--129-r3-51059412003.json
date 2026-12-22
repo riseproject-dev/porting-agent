@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551484227,
+      "run_id": "51059412003"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "17ded9d25fd51620e935ea558c72a48dbdb8ae84",
+    "head_before": "835913e1cb4ed04502545d041b96751f454eb293",
+    "patch": {
+      "base": "835913e1cb4ed04502545d041b96751f454eb293",
+      "head": "17ded9d25fd51620e935ea558c72a48dbdb8ae84",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hardbyte--python-common-expression-language"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (fed8bc35) sets if: false on jobs.macos. Commit 2 (185823d3) removes x86_64, x86, and aarch64 from jobs.linux.strategy.matrix.platform, keeping armv7, s390x, ppc64le, and riscv64. Both commits cite upstream run 50445609991 and fork run 50933683180 and leave Cargo.lock and non-debug commit 835913e1 untouched.",
+          "evidence": "Series mbox sha256 d5276f3c9ef8b4a50d909094356b9d69fe72951b48736c737ecc8a37267b78a2; YAML validation passed in ubuntu-24.04-riscv (exit 0, log sha256 cfa7d5ffef846a683d372f579a7a68a818727ffbdde8272c52681ead3024327c); 3-reviewer parallel review loop returned Verdict: OK with 0 findings.",
+          "lesson": "Checking pypa/manylinux python_versions.json showed PyPy 3.12 is packaged for x86_64, aarch64, and i686 only, allowing armv7, s390x, ppc64le, and riscv64 to stay enabled.",
+          "outcome": "adopted",
+          "title": "Two separate fork-only {debug} commits on .github/workflows/ci.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable jobs.macos on the fork with if: false in a dedicated {debug} commit",
+          "why": "macos (macos-14, aarch64) was cancelled with unsupported_runner in fork run 50933683180 and upstream run 50445609991; Rule 3 and owner steering require disabling all macos-* rows without leaving an empty matrix."
+        },
+        {
+          "what": "Remove x86_64, x86, and aarch64 from jobs.linux.strategy.matrix.platform in a dedicated {debug} commit",
+          "why": "x86 fails upstream (run 50445609991), aarch64 failed in fork run 50933683180 on pyo3-ffi 0.29.2 + PyPy 3.12, and x86_64 ships the same PyPy 3.12 in pypa/manylinux; removing them prevents fail-fast from cancelling linux (ubuntu-latest, riscv64)."
+        },
+        {
+          "what": "Validate workflow YAML and matrix configuration in the exact linux/riscv64 reproduction container",
+          "why": "Confirm .github/workflows/ci.yml parses cleanly and retains armv7, s390x, ppc64le, and riscv64 while disabling macos."
+        }
+      ],
+      "contribution_id": "hardbyte--python-common-expression-language/129",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "docker run timed out at 1800s while compiling antlr4rust v0.5.2 under QEMU user-mode emulation. No Rust or Python source files changed since commit 835913e1, which already passed native riscv64 build and 565 pytest tests in r1.",
+          "what": "From-scratch native maturin --release wheel build inside QEMU riscv64 container timed out"
+        }
+      ],
+      "history_digest": "7c30fb232cf8efd9650b56041d38e434fd873e87ade4ffa54642511613e3464f",
+      "open_items": [
+        "Observe fork CI on head 185823d3a8bbf1a6e695ca6c910a5158d7090a76 to confirm linux (ubuntu-latest, riscv64) builds and uploads wheels-linux-riscv64 cleanly.",
+        "If linux (ubuntu-latest, riscv64) unexpectedly hits the PyPy 3.12 pyo3-ffi 0.29.2 error, ask the owner again instead of modifying Cargo.lock (per seq 13 steering)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d5276f3c9ef8b4a50d909094356b9d69fe72951b48736c737ecc8a37267b78a2"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions/steering against series sha256 d5276f3c9ef8b4a50d909094356b9d69fe72951b48736c737ecc8a37267b78a2. All 3 returned Verdict: OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/ci.yml per owner steering in tracking issue #129: disabled jobs.macos (if: false) for the retired macos-14 runner and removed broken non-riscv64 linux wheel targets (x86_64, x86, aarch64) so linux (ubuntu-latest, riscv64) validates cleanly in fork CI.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and matrix validation in linux/riscv64 reproduction container",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv (uname -m = riscv64); macos.if=False; linux targets=['armv7', 's390x', 'ppc64le', 'riscv64']; log sha256 cfa7d5ffef846a683d372f579a7a68a818727ffbdde8272c52681ead3024327c.",
+          "result": "passed"
+        },
+        {
+          "check": "From-scratch native maturin --release build in QEMU riscv64 container",
+          "evidence": "Timed out at 1800s compiling antlr4rust; source tree unchanged from r1 commit 835913e1 (validated in r1).",
+          "result": "failed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run of PyO3/maturin-action@v1 for riscv64",
+          "evidence": "Runs on GitHub Actions after series push; gh act was not run.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hardbyte--python-common-expression-language/129@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:23:07.842734+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51059412003"
+    }
+  },
+  "digests": {
+    "report": "08c14e5f3f7543dcc57e2282f169828d2c6f4b4c31f356fe82861c6cbe46c7a4"
+  },
+  "evidence_id": "report-hardbyte--python-common-expression-language--129-r3-51059412003",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/ci.yml per owner steering in tracking issue #129: disabled jobs.macos (if: false) for the retired macos-14 runner and removed broken non-riscv64 linux wheel targets (x86_64, x86, aarch64) so linux (ubuntu-latest, riscv64) validates cleanly in fork CI."
+}

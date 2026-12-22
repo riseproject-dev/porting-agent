@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T13:52:41.197907+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "fork": "riseproject-upstreaming/shibatch--sleef",
+    "from_state": "queued.provisioning",
+    "head": "7623d6cfa2712462880fa63a4d0f0b5f775d1a83",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51074257635
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

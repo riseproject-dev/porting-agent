@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T13:52:41.197907+00:00",
+  "cause": {
+    "id": "ci-1506166839-51069470944-1",
+    "type": "observation"
+  },
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "details": {
+    "evidence_id": "ci-1506166839-51069470944-1",
+    "from_state": "development.waiting_ci",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_failure"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51074257635
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

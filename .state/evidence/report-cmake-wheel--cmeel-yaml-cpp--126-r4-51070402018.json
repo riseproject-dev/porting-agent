@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+  "data": {
+    "artifact": {
+      "artifact_id": 17554260374,
+      "run_id": "51070402018"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "640a38ce0c9186f7b6af03d7dedabb49654a0bf9",
+    "head_before": "2591fc730e9987eabef9f6707a37a1a91cf298aa",
+    "patch": {
+      "base": "2591fc730e9987eabef9f6707a37a1a91cf298aa",
+      "head": "640a38ce0c9186f7b6af03d7dedabb49654a0bf9",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-yaml-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that ubuntu-24.04-riscv pre-installs Python 3.11-3.15 in /opt/hostedtoolcache/Python (riseproject-dev/riscv-runner Dockerfile.ubuntu) and actions/setup-python@v7 checks local toolcache first when check-latest is false. Rewrote commit f3f95e3b72687f995ba0f941778eae5d2d49653c without mirror and layered {debug} commit 4d65172fb83541526027ebc49164e3966209f439 on top.",
+          "evidence": "cmd1.log sha256 4120c04e849ff12fb0f20d863cc03869fe86e58d038b441eaf2eeb563debeb1f (exit 0); cmd2.log sha256 0f8fa79f99234a475336dd9256a1fea1dd3caa8a6071fdca0d6d63c7ed27c36d (exit 0); fork CI run 50955957195 setup-python took 1s; 3/3 reviewers OK on series sha256 ced9a9b7e3572bcd3d2412b07ecd5beeda48026add85762e49f121d8aa7a9da4.",
+          "lesson": "When ubuntu-24.04-riscv already pre-caches the requested CPython minor version and check-latest is false, actions/setup-python@v7 does not need a custom mirror input.",
+          "outcome": "adopted",
+          "title": "Remove actions/setup-python mirror input and rewrite series on base_sha"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify whether actions/setup-python@v7 needs the mirror input on ubuntu-24.04-riscv for python-version 3.13",
+          "why": "Owner @luhenry submitted a CHANGES_REQUESTED review (comment 5017698658) asking whether the mirror line on .github/workflows/release.yml:62 is really necessary"
+        },
+        {
+          "what": "Rewrite riscv64-dev on base_sha a0005cadf232e70ec55cb03d26ac3cbd7fdbad1d removing mirror from the non-debug commit and preserving the {debug} macOS runner commit",
+          "why": "Keep the upstream commit minimal and its commit message accurate while preserving fork CI compatibility"
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "4530c8a75ebd6a754e714f1b2de176683f9633d5a9ba1c89e99776c29aeaaa4d",
+      "open_items": [
+        "Observe fork PR CI on head 4d65172fb83541526027ebc49164e3966209f439 to confirm Test cp313 ubuntu-24.04-riscv passes without the mirror input."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ced9a9b7e3572bcd3d2412b07ecd5beeda48026add85762e49f121d8aa7a9da4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions/security, tests/validation/CI coverage, simplicity/scope/conventions/owner feedback) on series sha256 ced9a9b7e3572bcd3d2412b07ecd5beeda48026add85762e49f121d8aa7a9da4 (commits f3f95e3b7268 and 4d65172fb835). All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Removed the unnecessary actions/setup-python@v7 mirror input in .github/workflows/release.yml in response to @luhenry's CHANGES_REQUESTED review comment 5017698658, rewriting the series cleanly on base_sha while keeping the fork-only {debug} commit disabling macos-* runners. Verified Python 3.13 toolcache resolution, wheel build, and local simple503 installation in the linux/riscv64 reproduction image and passed 1 review round with 3 independent reviewers.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 toolcache Python 3.13.18 presence and .github/workflows/release.yml YAML validation",
+          "evidence": "docker run --platform linux/riscv64 exit 0, log sha256 4120c04e849ff12fb0f20d863cc03869fe86e58d038b441eaf2eeb563debeb1f",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 cmeel-yaml-cpp wheel build, simple503 indexing, and local wheelhouse installation with pre-cached Python 3.13.18",
+          "evidence": "docker run --platform linux/riscv64 exit 0, built cmeel_yaml_cpp-0.8.0-0-py3-none-manylinux_2_39_riscv64.whl, log sha256 0f8fa79f99234a475336dd9256a1fea1dd3caa8a6071fdca0d6d63c7ed27c36d",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 on series sha256 ced9a9b7e3572bcd3d2412b07ecd5beeda48026add85762e49f121d8aa7a9da4: all 3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-yaml-cpp/126@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070402018"
+    }
+  },
+  "digests": {
+    "report": "8f06b96ec4996a8820fc04d3ad649aa9f5737ce9e8f5040c33816c25551b9fa9"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-yaml-cpp--126-r4-51070402018",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Removed the unnecessary actions/setup-python@v7 mirror input in .github/workflows/release.yml in response to @luhenry's CHANGES_REQUESTED review comment 5017698658, rewriting the series cleanly on base_sha while keeping the fork-only {debug} commit disabling macos-* runners. Verified Python 3.13 toolcache resolution, wheel build, and local simple503 installation in the linux/riscv64 reproduction image and passed 1 review round with 3 independent reviewers."
+}

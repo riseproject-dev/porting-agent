@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "cmake-wheel--cmeel-glpk/118",
+  "data": {
+    "artifact": {
+      "artifact_id": 17553284879,
+      "run_id": "51070371677"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "CMakeLists.txt"
+    ],
+    "head_after": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c",
+    "head_before": "1620b35637418dc21843e913591ce7ed537ae693",
+    "patch": {
+      "base": "1620b35637418dc21843e913591ce7ed537ae693",
+      "head": "c247fe88757d6f4c371c913de4f6cd55df1f8e7c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-glpk"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed commit 7d377b6 (actions/setup-python@v7 bump) and the mirror input in .github/workflows/release.yml because ubuntu-24.04-riscv pre-installs Python 3.13.18 in /opt/hostedtoolcache/Python/3.13.18/riscv64; added a 2-line comment above GLPK_PATCH_COMMAND in CMakeLists.txt; re-applied the fork-only {debug} commit disabling macOS runners.",
+          "evidence": "Docker riscv64 checks exited 0 (log sha256 554c800331ceedb50c2fd10862425cfcf024ec3813b970cf62434fdf263d3eb3 and ca702909fb792094f19a79ab96e91c4295353562ba0759d63bf5d61ede172e9e); cmake-format==0.6.13 zero diff; 3/3 independent reviewers returned OK / OK with notes (0 P0, 0 P1, 1 P2).",
+          "lesson": "actions/setup-python@v6 resolves pre-cached CPython 3.13.18 directly from /opt/hostedtoolcache/Python on ubuntu-24.04-riscv without check-latest or a mirror input, keeping upstream workflow diffs minimal.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha dropping setup-python@v7/mirror and documenting GLPK_PATCH_COMMAND"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified whether actions/setup-python@v7 and the RISE mirror input are needed on ubuntu-24.04-riscv for cp313 by inspecting riseproject-dev/riscv-runner docker-bake.hcl, actions/setup-python@v6 source, run 50937730714 job timings, and /opt/hostedtoolcache/Python in the riscv64 Docker image.",
+          "why": "Answer and act on @luhenry's review comment 5017733679 ('is this really necessary?')."
+        },
+        {
+          "what": "Rewrote the series on base_sha (25bd2af) with two commits: 161003f (add linux riscv64 support, keeping actions/setup-python@v6 without mirror and adding a 2-line explanatory comment above GLPK_PATCH_COMMAND in CMakeLists.txt) and 089098b ({debug} disable macos runners on fork).",
+          "why": "Resolve review comments 5017733679 and 5017744448 cleanly without leaving a bump-then-revert commit in history, while preserving the fork macOS no_runner workaround."
+        },
+        {
+          "what": "Validated CMake riscv64 and non-riscv64 configure, toolcache presence, YAML/matrix assertions, and cmake-format==0.6.13, then ran a 3-reviewer independent review loop.",
+          "why": "Confirm correctness, non-regression, and pre-commit/policy compliance before delivering the rewritten series."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-glpk/118",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "666d85ec27ab86458fdb139d0dbad9b24e49482fef80f962a1e8a1a3e34aa93c",
+      "open_items": [
+        "Fork PR CI on head 089098b4635fb63de8e054866e2b73408b974ce5 must confirm Test cp313 ubuntu-24.04-riscv passes with actions/setup-python@v6 and no mirror input."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Prior run 50937730714 ran with actions/setup-python@v7 and the RISE mirror; reverting to @v6 without mirror directly addresses review comment 5017733679 and is supported by local toolcache evidence, but has not yet executed on the hosted runner.",
+            "resolution": "Deferred to fork PR CI on head 089098b4635fb63de8e054866e2b73408b974ce5; will reintroduce @v7 + mirror only if Test cp313 ubuntu-24.04-riscv fails.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Confirm actions/setup-python@v6 without mirror on ubuntu-24.04-riscv in fork PR CI"
+          }
+        ],
+        "round_digests": [
+          "675d150e7334a9956177b80c4c475f6a1606dbab61fb6ff87811674d6d6e498d"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/pre-commit, simplicity/scope/security/conventions) on series digest 675d150e7334a9956177b80c4c475f6a1606dbab61fb6ff87811674d6d6e498d. Two returned OK with 0 findings and one returned OK with notes (1 P2 deferred to fork PR CI); 0 P0 and 0 P1 findings. Series delivered unchanged."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed both @luhenry review comments on PR #1 by rewriting the series cleanly on base_sha: removed the unnecessary actions/setup-python@v7 bump and mirror input (since ubuntu-24.04-riscv pre-caches CPython 3.13.18 in /opt/hostedtoolcache/Python), added a concise two-line comment explaining GLPK_PATCH_COMMAND in CMakeLists.txt, and preserved the fork-only {debug} commit disabling macOS runners.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Riscv64 toolcache check and CMake PATCH_COMMAND configure in ubuntu-24.04-riscv Docker image",
+          "evidence": "exit 0, log sha256 554c800331ceedb50c2fd10862425cfcf024ec3813b970cf62434fdf263d3eb3; Python 3.13.18 + riscv64.complete present; config.guess/config.sub -> riscv64-unknown-linux-gnu.",
+          "result": "passed"
+        },
+        {
+          "check": "Non-riscv64 CMake guard (-DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=x86_64) and release.yml YAML/matrix assertions",
+          "evidence": "exit 0, log sha256 ca702909fb792094f19a79ab96e91c4295353562ba0759d63bf5d61ede172e9e; emitted 'No patch step for glpk' and verified setup-python@v6 without mirror.",
+          "result": "passed"
+        },
+        {
+          "check": "cmake-format==0.6.13 and LF/EOF/trailing-whitespace checks",
+          "evidence": "diff -u against cmake-format 0.6.13 exited 0; hygiene assertions passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork PR CI run of Test cp313 ubuntu-24.04-riscv with actions/setup-python@v6 without mirror",
+          "evidence": "Deferred to fork PR CI after push of head 089098b4635fb63de8e054866e2b73408b974ce5.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-glpk/118@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070371677"
+    }
+  },
+  "digests": {
+    "report": "b2cd2d4fd238a8e03a0a6582c0660f03a28dad214ce8c49cd6fa2148acae6095"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-glpk--118-r4-51070371677",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed both @luhenry review comments on PR #1 by rewriting the series cleanly on base_sha: removed the unnecessary actions/setup-python@v7 bump and mirror input (since ubuntu-24.04-riscv pre-caches CPython 3.13.18 in /opt/hostedtoolcache/Python), added a concise two-line comment explaining GLPK_PATCH_COMMAND in CMakeLists.txt, and preserved the fork-only {debug} commit disabling macOS runners."
+}

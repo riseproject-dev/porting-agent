@@ -1,0 +1,79 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "09704ce90df950625b2530a133cc941047d37bb8",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "7e0fc5d48d927a2de26119c93283e9db9699e79c",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157686057670,
+        "name": "pre-commit",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157712361557,
+        "name": "codecov",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157712362330,
+        "name": "wheels",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157712363357,
+        "name": "pass",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157712363360,
+        "name": "check-docs",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/msclock--cppcheck-wheel",
+    "repository_id": 1506166839,
+    "run_attempt": 1,
+    "run_id": 51069470944,
+    "test_merge_sha": null,
+    "workflow_id": 462998314,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "debug_present": false,
+  "evidence_id": "ci-1506166839-51069470944-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'pre-commit' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51069470944 attempt 1: failed"
+}

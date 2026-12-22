@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T13:52:41.197907+00:00",
+  "cause": {
+    "id": "51070347864",
+    "type": "result"
+  },
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "details": {
+    "evidence_id": "submission-rewrite-prefectlabs--burner-redis--95-r3-51070347864",
+    "from_state": "handoff.preparing",
+    "head": "428c3a6fde737ec8eaa531601ab1245cf15044c9",
+    "reasons": [],
+    "report_evidence_id": "report-prefectlabs--burner-redis--95-r3-51070347864",
+    "to_state": "handoff.preparing",
+    "verb": "accept_submission_rewrite",
+    "verdict": "pass"
+  },
+  "from": {},
+  "kind": "accept_submission_rewrite",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51074257635
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {}
+}

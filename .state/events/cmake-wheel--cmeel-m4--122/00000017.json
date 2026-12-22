@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-22T13:52:41.197907+00:00",
+  "cause": {
+    "id": "run-result_unusable",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-m4/122",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "failure_class": "infrastructure",
+    "from_state": "development.agent_running",
+    "reason": "the series could not be signed: POST /repos/riseproject-upstreaming/cmake-wheel--cmeel-m4/git/trees: Remote end closed connection without response",
+    "report_evidence_id": "report-cmake-wheel--cmeel-m4--122-r4-51070388256",
+    "result_status": "push_failed",
+    "run_state": "result_unusable",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "why": "the series could not be signed: POST /repos/riseproject-upstreaming/cmake-wheel--cmeel-m4/git/trees: Remote end closed connection without response",
+    "work": "cmake-wheel--cmeel-m4/122@g0.r4:development_repair"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51074257635
+  },
+  "schema_version": 1,
+  "sequence": 17,
+  "to": {
+    "revision": 5
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T13:52:41.197907+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "data": {
+    "artifact": {
+      "artifact_id": 17554875562,
+      "run_id": "51070392828"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "47c51f051fd433bb4b34a05d8f703ae4f08e2565",
+    "head_before": "2e137296e86ef38bad729b49164455b016ca97a5",
+    "patch": {
+      "base": "2e137296e86ef38bad729b49164455b016ca97a5",
+      "head": "47c51f051fd433bb4b34a05d8f703ae4f08e2565",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-qpoases"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed the conditional mirror input from actions/setup-python@v7 in jobs.test-wheel of .github/workflows/release.yml and updated the first commit message accordingly (29516ed023acc9812e4c3f2a4e0ee2ab287f8f95), followed by the preserved {debug} commit disabling macos-* runners on fork CI (b94e50d511f3afdcf3243274e1d36397d0e8c6a3).",
+          "evidence": "riseproject-dev/python-versions README, riseproject-dev/riscv-runner/runner/images/versions-map.json, and weiji14/cog3pio#98 confirm Python 3.11-3.15 (including 3.14) are pre-installed on ubuntu-24.04-riscv; PyYAML validation passed; riscv64 docker reproduction exited 0 (log sha256 872a28682f0c573f87391b1259ed1eb0c713ffae69738dcaec23eed508645e39); 3 reviewers returned OK.",
+          "lesson": "When a workflow only requests Python versions pre-installed on ubuntu-24.04-riscv (3.11-3.15) with default check-latest: false, actions/setup-python@v7 resolves them from the local toolcache without needing a custom mirror input.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha without setup-python mirror input"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Research whether actions/setup-python@v7 requires the riseproject-dev/python-versions mirror input for Python 3.14 on ubuntu-24.04-riscv",
+          "why": "Answer and address owner @luhenry's review comment 5017711229 ('is this really necessary?') with verified facts before deciding whether to keep or remove the line."
+        },
+        {
+          "what": "Rewrite riscv64-dev on base_sha into two clean commits: the upstreamable riscv64 matrix commit without the setup-python mirror line, followed by the fork-only {debug} macOS commit",
+          "why": "Remove the unnecessary mirror input cleanly so the upstream commit is minimal (2 lines) and has no debug-before-non-debug ordering issues."
+        },
+        {
+          "what": "Reproduce linux/riscv64 wheel build, simple503 indexing, pip installation, and libqpOASES.so CDLL load in the pinned ubuntu-24.04-riscv reproduction image",
+          "why": "Satisfy mandatory riscv64 reproduction and verify the package builds and loads cleanly on linux/riscv64."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "d9ab0992130e210e862a64f498702394e48ebd6eddfe2786492622d20153096c",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "46ac9f9428296823e6ab9371f44370724699421abc164278421a40a352e33e56"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed patches.mbox (46ac9f9428296823e6ab9371f44370724699421abc164278421a40a352e33e56) with three independent read-only reviewers covering correctness/regressions, tests/CI validation coverage, and simplicity/scope/security/conventions. All three returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed @luhenry's review comment 5017711229 asking whether the setup-python mirror input is necessary on ubuntu-24.04-riscv. Verified that ubuntu-24.04-riscv pre-installs Python 3.11-3.15 (including 3.14) in the toolcache, rewrote riscv64-dev cleanly on base_sha without the mirror input (keeping the fork-only {debug} macOS commit), verified the riscv64 wheel build/install/CDLL load in the reproduction image, and passed a 3-reviewer review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML syntax, LF line endings, EOF newline, matrix alignment, and mirror removal check on fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + assertions exited 0; net diff vs 2e137296e86ef38bad729b49164455b016ca97a5 removes only the mirror line.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct linux/riscv64 wheel build, simple503 indexing, pip install, and ctypes.CDLL load in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 872a28682f0c573f87391b1259ed1eb0c713ffae69738dcaec23eed508645e39); built cmeel_qpoases-3.2.2-1-py3-none-manylinux_2_39_riscv64.whl and loaded libqpOASES.so.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on patches.mbox",
+          "evidence": "Round 1 (digest 46ac9f9428296823e6ab9371f44370724699421abc164278421a40a352e33e56): 3 fresh reviewer subagents all returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow execution",
+          "evidence": "Optional; direct riscv64 build/install passed in the reproduction image and fork PR CI validates actions/setup-python@v7 on live ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-qpoases/123@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070392828"
+    }
+  },
+  "digests": {
+    "report": "0a4ae8ec58484c1f2fce552fae340d2907c369393030f252c3e0809f854b1f7f"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-qpoases--123-r4-51070392828",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed @luhenry's review comment 5017711229 asking whether the setup-python mirror input is necessary on ubuntu-24.04-riscv. Verified that ubuntu-24.04-riscv pre-installs Python 3.11-3.15 (including 3.14) in the toolcache, rewrote riscv64-dev cleanly on base_sha without the mirror input (keeping the fork-only {debug} macOS commit), verified the riscv64 wheel build/install/CDLL load in the reproduction image, and passed a 3-reviewer review loop with 0 findings."
+}
