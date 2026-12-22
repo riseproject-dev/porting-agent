@@ -1,0 +1,58 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "d9acde8ccefa32353e6fac348d370a24be261b4c",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "6d7024292b01dca781830adfa8a61404fb84302f",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157600055530,
+        "name": "Test (macos-latest, arm64-macos)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157600056004,
+        "name": "Test (windows-latest, x86_64-windows)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157600056491,
+        "name": "Test (ubuntu-latest, x86_64-linux)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "bytecodealliance/componentize-py",
+    "repository_id": 620555136,
+    "run_attempt": 1,
+    "run_id": 51044298839,
+    "test_merge_sha": null,
+    "workflow_id": 56967371,
+    "workflow_path": ".github/workflows/test.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T11:51:15.920537+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "debug_present": false,
+  "evidence_id": "ci-620555136-51044298839-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test.yaml run 51044298839 attempt 1: passed"
+}
