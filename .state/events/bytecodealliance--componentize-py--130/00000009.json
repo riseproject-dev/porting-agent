@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T01:02:47.579358+00:00",
+  "cause": {
+    "id": "branch:d41aa59bc686",
+    "type": "observation"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d41aa59bc68691e86e7701ceb8c1110791a41897",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50940421945
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "revision": 3
+  }
+}

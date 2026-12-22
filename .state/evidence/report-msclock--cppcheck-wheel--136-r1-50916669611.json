@@ -1,0 +1,113 @@
+{
+  "collected_at": "2026-12-22T01:02:47.579358+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "artifact": {
+      "artifact_id": 17496929170,
+      "run_id": "50916669611"
+    },
+    "changed_files": [
+      ".github/workflows/reuseable_cibuildwheel.yml",
+      "cmake/vcpkg/ports/pcre/portfile.cmake",
+      "pyproject.toml"
+    ],
+    "head_after": "260680510e33fa1b11db6a57fe3ab707c2667523",
+    "head_before": "09704ce90df950625b2530a133cc941047d37bb8",
+    "patch": {
+      "base": "09704ce90df950625b2530a133cc941047d37bb8",
+      "head": "260680510e33fa1b11db6a57fe3ab707c2667523",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cppcheck-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added riscv64 to IS_PCRE_SUPPORT_JIT NO in cmake/vcpkg/ports/pcre/portfile.cmake, added riscv64 to VCPKG_FORCE_SYSTEM_BINARIES override and scoped *manylinux_riscv64 LDFLAGS=-Wl,-Ttext-segment=0x200000 override plus dnf fallback in pyproject.toml, added riscv64 to reuseable_cibuildwheel.yml matrix.arch and matrix.qemu_arch, and added a {debug} commit to trigger riscv64 on PR CI.",
+          "evidence": "In ubuntu-24.04-riscv container: vcpkg-tool bootstrapped natively, cppcheck:riscv64-linux@2.22.0 compiled, scikit-build-core built/installed the wheel, and pytest -ra tests passed (docker wait exit 0, log sha256 905268cb80bc7bfcf5eb58f441ee1a3e35dd0bee892ffac6c88b3b19613d5722); CMake triplet & pyproject check passed (exit 0, sha256 a48185dcac865fc3cc289a29bcfa9a39711428bda0a0e9eaab4a17d2640c9fc8); validate-pyproject, pretty-format-yaml --offset=2, and check-jsonschema passed; 3/3 reviewers returned OK.",
+          "lesson": "cibuildwheel overrides replace the environment dict rather than merging, so the *manylinux_riscv64 override must repeat VCPKG_FORCE_SYSTEM_BINARIES=1 alongside LDFLAGS.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-24.04 QEMU matrix + PCRE JIT disable + cibuildwheel overrides"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable PCRE 8.45 JIT on riscv64, add riscv64 cibuildwheel overrides (VCPKG_FORCE_SYSTEM_BINARIES=1 and manylinux_riscv64 LDFLAGS=-Wl,-Ttext-segment=0x200000) plus dnf fallback in pyproject.toml, and add riscv64 to the shared ubuntu-24.04 QEMU matrix in reuseable_cibuildwheel.yml.",
+          "why": "Follows plan-msclock--cppcheck-wheel--136-r0 and existing upstream architecture precedent (#18, #42, #44, #193) to build, test, and publish manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels."
+        },
+        {
+          "what": "Add a separate {debug} commit on .github/workflows/reuseable_cibuildwheel.yml enabling matrix.arch == 'riscv64' when inputs.extra is false.",
+          "why": "ci.yml calls reuseable_cibuildwheel.yml with auto: true, extra: false on pull_request; this ensures fork PR CI builds and tests both manylinux and musllinux riscv64 wheels without running other QEMU architectures."
+        }
+      ],
+      "contribution_id": "msclock--cppcheck-wheel/136",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "First run failed downloading https://curl.se/download/curl-7.55.1.tar.gz (curl exit 60, log sha256 7daff3a01a6bcf90d49300702e836e7068e92e7a58bb52ad26c581861ea772a0). Using GitHub curl-7.55.1 tarball bootstrapped vcpkg-tool, then failed downloading pcre-8.45.zip from sourceforge.net (curl exit 60, log sha256 814846d4fec58487ac1b5a5dea0cce1891b3cd0d3fd9824b613ce2b9bb78af17). Both hosts are reachable in GitHub Actions CI.",
+          "what": "Unmodified vcpkg-tool bootstrap and pcre-8.45.zip download failed in the sandbox container due to egress allowlist blocking curl.se and sourceforge.net."
+        }
+      ],
+      "history_digest": "250a3148108271dfd1ff32f21310b37572ea797c57e318a53dec66d6ce14291a",
+      "open_items": [
+        "Verify full manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel builds including SourceForge-hosted PCRE 8.45 in fork PR CI."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "e30b1084bd14984479ec2af82e3d0a574d46ab44d2bfea8bd96a50282b0fa9ea"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents covering (1) correctness and regressions on Linux riscv64, (2) tests, fork PR CI coverage, pre-commit compliance, and workflow security, and (3) simplicity, scope, commit conventions, and plan adherence. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 (manylinux and musllinux) wheel support in cmake/vcpkg/ports/pcre/portfile.cmake, pyproject.toml, and .github/workflows/reuseable_cibuildwheel.yml, plus a fork-only {debug} commit to run riscv64 wheel builds on pull_request CI. Verified cppcheck 2.22.0 build, wheel install, and pytest on linux/riscv64, passed pre-commit schema/YAML checks, and passed 1 round of 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 native build, wheel install, and pytest -ra tests (cppcheck 2.22.0, isolated copy without SourceForge pcre)",
+          "evidence": "docker run --platform linux/riscv64 ubuntu-24.04-riscv container exited 0 (docker wait exit 0; partial stdout log sha256 905268cb80bc7bfcf5eb58f441ee1a3e35dd0bee892ffac6c88b3b19613d5722).",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 CMake host triplet detection (riscv64-linux), PCRE JIT exclusion regex, and pyproject.toml overrides",
+          "evidence": "docker run --platform linux/riscv64 ubuntu-24.04-riscv exit 0 (log sha256 a48185dcac865fc3cc289a29bcfa9a39711428bda0a0e9eaab4a17d2640c9fc8).",
+          "result": "passed"
+        },
+        {
+          "check": "Pre-commit config checks: validate-pyproject, pretty-format-yaml --offset=2, check-jsonschema vendor.github-workflows",
+          "evidence": "All three passed with exit 0 on both non-debug commit e5bc2ad and HEAD 2606805.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 and musllinux_1_2_riscv64 builds with PCRE 8.45",
+          "evidence": "Docker-in-Docker is not supported and sourceforge.net is blocked in the sandbox; will run in fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "msclock--cppcheck-wheel/136@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916669611"
+    }
+  },
+  "digests": {
+    "report": "b289400b8bf96966050e0ef03f50679cb6c7acc27270ae92d45dcde2269399df"
+  },
+  "evidence_id": "report-msclock--cppcheck-wheel--136-r1-50916669611",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 (manylinux and musllinux) wheel support in cmake/vcpkg/ports/pcre/portfile.cmake, pyproject.toml, and .github/workflows/reuseable_cibuildwheel.yml, plus a fork-only {debug} commit to run riscv64 wheel builds on pull_request CI. Verified cppcheck 2.22.0 build, wheel install, and pytest on linux/riscv64, passed pre-commit schema/YAML checks, and passed 1 round of 3-reviewer review loop cleanly."
+}
