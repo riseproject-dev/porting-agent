@@ -77,6 +77,9 @@ class TestTheLiveWorkflow(unittest.TestCase):
         self.assertIn("job testpypi writes contents", problem(text))
 
 
+PR_AND_PUSH = frozenset({"pull_request", "push"})
+
+
 class TestTheRule(unittest.TestCase):
     def test_privileged_triggers_are_never_enabled(self):
         for on in ("pull_request_target:", "workflow_run:\n    workflows: [CI]"):
@@ -129,13 +132,100 @@ class TestTheRule(unittest.TestCase):
         for condition in gated:
             with self.subTest(condition=condition):
                 self.assertTrue(provisioning.job_gated(condition))
-        for condition in ("github.event_name == 'push'", "github.ref == 'refs/heads/main'",
-                          "startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'",
+        for condition in ("github.event_name == 'push'",
+                          "startsWith(github.ref, 'refs/tags/') || github.ref_name == 'riscv64'",
                           "!startsWith(github.ref, 'refs/tags/')", "always()", None, "",
                           "github.event.pull_request.merged == true",
                           "${{ github.event_name == 'release' }} && ${{ x }}"):
             with self.subTest(condition=condition):
                 self.assertFalse(provisioning.job_gated(condition))
+
+    def test_a_named_branch_the_pipeline_cannot_push_is_a_gate(self):
+        """On a `pull_request` event `github.ref_name` is `<n>/merge` and
+        `github.ref` is `refs/pull/<n>/merge`, and the pipeline pushes only
+        `riscv64` branches, so a test that the ref is `main` is false on all
+        of them."""
+        for condition in ("github.ref_name == 'main'", "'main' == github.ref_name",
+                          "${{ github.ref == 'refs/heads/master' }}",
+                          "github.event.ref == 'refs/heads/main'",
+                          "'refs/heads/main' == github.ref", "GitHub.Ref_Name == 'main'",
+                          "github.event_name == 'push' && github.ref_name == 'main'",
+                          "(github.ref_name == 'main') || startsWith(github.ref, 'refs/tags/')",
+                          "github.ref == 'refs/heads/main' || github.ref_name == 'release/1.x'"):
+            with self.subTest(condition=condition):
+                self.assertTrue(provisioning.job_gated(condition, fires=PR_AND_PUSH))
+                self.assertTrue(provisioning.job_gated(condition, fires=frozenset({"pull_request"})))
+                # A schedule or a comment runs on the fork's default branch.
+                for other in ("schedule", "issue_comment", "issues", "repository_dispatch"):
+                    self.assertFalse(provisioning.job_gated(condition, fires=PR_AND_PUSH | {other}))
+                self.assertFalse(provisioning.job_gated(condition))
+        for condition in ("github.ref_name == 'riscv64'", "github.ref_name == 'riscv64-dev'",
+                          "github.ref_name == 'RISCV64-dev'", "github.ref == 'refs/heads/riscv64'",
+                          "github.event.ref == 'refs/heads/riscv64-other'",
+                          "github.ref_name == 'riscv64-x'", "github.ref_name == 'main*'",
+                          "github.ref == 'refs/heads/**'", "github.ref_name == '12/merge'",
+                          "github.ref_name == ''", "github.ref == 'refs/heads/'",
+                          "github.ref_name != 'main'", "github.ref != 'refs/heads/main'",
+                          "!(github.ref_name == 'main')", "github.head_ref == 'main'",
+                          "github.base_ref == 'main'", "contains(github.ref, 'main')",
+                          "startsWith(github.ref, 'refs/heads/main')",
+                          "github.ref_name == 'main' || always()",
+                          "github.ref_name == 'main' || github.ref_name == 'riscv64'"):
+            with self.subTest(condition=condition):
+                self.assertFalse(provisioning.job_gated(condition, fires=PR_AND_PUSH))
+
+    def test_a_release_job_on_the_default_branch_leaves_the_ci_running(self):
+        """The `ci.yml` of `Bluetooth-Devices/cached-ipaddress` and
+        `convertertools`: its `release` job writes contents on `main` only."""
+        text = ("on:\n  push:\n    branches: [main]\n  pull_request:\n"
+                "jobs:\n  test: {runs-on: x, steps: []}\n"
+                "  release:\n    needs: [test]\n    runs-on: x\n"
+                "    if: github.ref_name == 'main'\n"
+                "    permissions: {contents: write, id-token: write}\n    steps: []\n")
+        self.assertIsNone(problem(text))
+        self.assertIn("job release writes contents",
+                      problem(text.replace("'main'", "'riscv64-dev'")))
+        for other in ("  schedule:\n    - cron: '0 0 * * *'\n", "  issue_comment:\n"):
+            with self.subTest(other=other):
+                self.assertIn("job release writes contents and is not gated",
+                              problem(text.replace("  pull_request:\n", "  pull_request:\n" + other)))
+        # A dispatch is a gate, and the pipeline's own dispatch is on `riscv64`.
+        dispatched = text.replace("  pull_request:\n", "  pull_request:\n  workflow_dispatch:\n")
+        self.assertIsNone(problem(dispatched))
+        self.assertIsNone(handoff.dispatch_refusal(dispatched))
+
+    def test_another_repository_owner_is_a_gate(self):
+        """Every workflow the pipeline causes runs in a fork of the fork
+        organization, so a test of another owner is false on all of them."""
+        for condition in ("github.repository_owner == 'ssciwr'", "'ssciwr' == github.repository_owner",
+                          "github.repository == 'ssciwr/clang-tidy-wheel'",
+                          "'ssciwr/clang-tidy-wheel' == github.repository",
+                          "github.event_name == 'push' && github.repository_owner == 'ssciwr'"):
+            with self.subTest(condition=condition):
+                self.assertTrue(provisioning.job_gated(condition))
+        for condition in ("github.repository_owner == 'riseproject-upstreaming'",
+                          "github.repository_owner == 'RISEProject-Upstreaming'",
+                          "'riseproject-upstreaming/clang-tidy-wheel' == github.repository",
+                          "github.repository == 'RiseProject-Upstreaming/clang-tidy-wheel'",
+                          "github.repository_owner != 'ssciwr'",
+                          "github.repository != 'ssciwr/clang-tidy-wheel'",
+                          "github.repository == 'ssciwr'", "github.repository_owner == ''",
+                          "!(github.repository_owner == 'ssciwr')",
+                          "github.repository_owner == 'ssciwr' || always()"):
+            with self.subTest(condition=condition):
+                self.assertFalse(provisioning.job_gated(condition))
+
+    def test_an_upstream_only_publisher_leaves_the_ci_running(self):
+        """The `release.yml` of `ssciwr/clang-tidy-wheel`: its `upload_pypi`
+        job writes contents in the upstream repository only."""
+        text = ("on:\n  push:\n    branches: [main]\n  pull_request:\n  workflow_dispatch:\n"
+                "jobs:\n  build-wheels: {runs-on: x, steps: []}\n"
+                "  upload_pypi:\n    needs: [build-wheels]\n    runs-on: x\n"
+                "    if: github.repository_owner == 'ssciwr'\n"
+                "    permissions: {id-token: write, contents: write}\n    steps: []\n")
+        self.assertIsNone(problem(text))
+        self.assertIn("job upload_pypi writes contents",
+                      problem(text.replace("'ssciwr'", "'riseproject-upstreaming'")))
 
     def test_not_a_pull_request_is_a_gate_only_when_nothing_else_fires(self):
         """A tag-pushed publisher whose series adds `pull_request` and keeps

@@ -1447,8 +1447,13 @@ the same.
    the CI of the development PR. The pipeline disables a whole workflow on the
    fork, with its riscv64 jobs, when `pull_request` can start a job that has a
    write permission other than `id-token` (such as `contents: write`, its own or
-   the workflow's default). An `if:` on the steps is no gate, and neither is one
-   on the repository owner or a branch. So the `{debug}` commit that adds the
+   the workflow's default). An `if:` on the steps is no gate. A job `if:` that
+   holds only on one named branch other than a `riscv64` one
+   (`github.ref_name == 'main'`, in a workflow with no trigger but
+   `pull_request`, `push` and gated ones; `schedule` runs on the default
+   branch) or only in another owner's repository
+   (`github.repository_owner == 'upstream'`) is one; a `!=` or `startsWith`
+   test of a branch is not. Otherwise the `{debug}` commit that adds the
    trigger also makes each such job safe: `contents: read` for a job that builds
    or tests, with its release steps gated to the release event, and for a job
    that only publishes, an `if:` that holds only on that event or on tags.

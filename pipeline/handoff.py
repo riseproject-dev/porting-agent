@@ -996,8 +996,10 @@ def dispatch_refusal(text: str) -> str | None:
     """Why the pipeline does not dispatch a workflow file, read as data, on
     the fork, or ``None``: a job that writes and that a dispatch with no
     inputs would run (``provisioning.dispatch_problem``: only a release or a
-    tag gates it, and a bare test of a boolean input that defaults to false,
-    since the dispatch passes none). `workflow_dispatch` gates the writing
+    tag gates it, a bare test of a boolean input that defaults to false,
+    since the dispatch passes none, and a test of a named branch other than
+    `riscv64` or of another owner, since it dispatches on `riscv64` in the
+    fork). `workflow_dispatch` gates the writing
     jobs of a workflow the pipeline enables because this dispatch is the
     pipeline's only one, and it refuses them."""
     import yaml

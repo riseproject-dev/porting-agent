@@ -501,6 +501,33 @@ _EVENT_IS = re.compile(r"""github\.event_name\s*==\s*'([a-z_]+)'|'([a-z_]+)'\s*=
 _EVENT_IS_NOT = re.compile(r"""github\.event_name\s*!=\s*'([a-z_]+)'|'([a-z_]+)'\s*!=\s*github\.event_name""")
 _INPUT = re.compile(r"""(?:github\.event\.)?inputs\.([a-z0-9_-]+)""")
 _REF_TYPE_TAG = re.compile(r"""github\.ref_type\s*==\s*'tag'|'tag'\s*==\s*github\.ref_type""")
+# An equality test that the ref is one named branch, read lowercased:
+# `github.ref_name == '<b>'`, or `github.ref` (`github.event.ref`) against
+# `refs/heads/<b>`, in either order.
+_BRANCH_IS = re.compile(r"""github\.ref_name\s*==\s*'([^']*)'|'([^']*)'\s*==\s*github\.ref_name"""
+                        r"""|github\.(?:event\.)?ref\s*==\s*'refs/heads/([^']*)'"""
+                        r"""|'refs/heads/([^']*)'\s*==\s*github\.(?:event\.)?ref""")
+# An equality test of the repository's owner, or of the repository itself.
+_OWNER_IS = re.compile(r"""github\.repository_owner\s*==\s*'([^']*)'|'([^']*)'\s*==\s*github\.repository_owner"""
+                       r"""|github\.repository\s*==\s*'([^'/]*)/[^'/]+'|'([^'/]*)/[^'/]+'\s*==\s*github\.repository""")
+
+
+# The events whose ref, when the pipeline causes them, is never a branch of
+# the project: a `pull_request` (`refs/pull/<n>/merge`), a push of its own
+# `riscv64` branches, and, among ``pipeline_events`` only when it is no gate
+# (``dispatch_problem``), the handoff's dispatch on `riscv64`. Any other
+# event (`schedule`, `issue_comment`, ...) runs on the default branch.
+BRANCH_GATE_EVENTS = frozenset({"pull_request", "push", "workflow_dispatch"})
+
+
+def _not_a_pipeline_branch(name: str) -> bool:
+    """Whether ``name``, a literal branch name read lowercased, is none the
+    events the pipeline causes ever have as `github.ref_name`: not a branch
+    it pushes (all start with `riscv64`, ``_pattern_may_match``), not the
+    `<n>/merge` of a `pull_request`, and with no glob character, which an
+    equality test does not expand but which is refused all the same."""
+    return bool(name) and not re.search(r"[*?\[\]+!\s]", name) \
+        and not _pattern_may_match(name) and not re.fullmatch(r"[0-9]+/merge", name)
 
 
 def _split_top(expr: str, op: str) -> list[str]:
@@ -571,7 +598,28 @@ def _gated(expr: str, gates=GATE_EVENTS, inputs=frozenset(), fires=frozenset()) 
     ``gates``, a bare test of one of ``inputs`` (``false_inputs``), or
     `false`; or a test that `github.event_name` is not the one event of
     ``fires`` (``pipeline_events``), the only trigger of the workflow the
-    pipeline can fire. Anything else is not a gate."""
+    pipeline can fire; or an equality test that the ref is one named branch
+    the pipeline cannot push (`github.ref_name == 'main'`, `github.ref` or
+    `github.event.ref` `== 'refs/heads/main'`, ``_not_a_pipeline_branch``);
+    or an equality test that the repository's owner is not the fork
+    organization (`github.repository_owner == 'o'`, `github.repository ==
+    'o/r'`). Anything else is not a gate.
+
+    The branch test is false on every event the pipeline causes: on a
+    `pull_request` event `github.ref` is `refs/pull/<n>/merge`,
+    `github.ref_name` is `<n>/merge` and `github.event.ref` is empty, so
+    neither equals a branch; on a push or a dispatch of `riscv64-dev` or
+    `riscv64` they name that branch, which ``_pattern_may_match`` refuses.
+    Any other trigger the pipeline may cause (`schedule`, `issue_comment`)
+    runs on the fork's default branch, where the test may hold, so the
+    branch test gates only when ``fires`` is not empty and within
+    ``BRANCH_GATE_EVENTS``.
+    GitHub compares strings ignoring case, and the atom is read lowercased,
+    so `'RISCV64'` is refused too. A `!=` test, a prefix test
+    (`startsWith(github.ref, 'refs/heads/main')`) and a test of
+    `github.head_ref` or `github.base_ref` (the PR's branches) are no gate.
+    The owner test is false because every workflow the pipeline causes runs
+    in a fork of ``FORK_ORG``, which GitHub compares ignoring case too."""
     expr = _strip_parens(expr)
     terms = _split_top(expr, "||")
     if len(terms) > 1:
@@ -586,6 +634,14 @@ def _gated(expr: str, gates=GATE_EVENTS, inputs=frozenset(), fires=frozenset()) 
         return False
     if _TAG_REF.fullmatch(atom) or _REF_TYPE_TAG.fullmatch(atom):
         return True
+    branch = _BRANCH_IS.fullmatch(atom)
+    if branch:
+        return bool(fires) and fires <= BRANCH_GATE_EVENTS \
+            and _not_a_pipeline_branch(next(g for g in branch.groups() if g is not None))
+    owner = _OWNER_IS.fullmatch(atom)
+    if owner:
+        name = next(g for g in owner.groups() if g is not None)
+        return bool(name) and name != FORK_ORG.lower()
     named = _INPUT.fullmatch(atom)
     if named:
         return named.group(1) in inputs
@@ -645,7 +701,10 @@ def workflow_problem(workflow: dict, text: str, gates=GATE_EVENTS) -> str | None
     `workflow_dispatch` input that defaults to false is a gate too
     (``false_inputs``), and so is `github.event_name != 'pull_request'` when
     `pull_request` is the only trigger those events can fire
-    (``pipeline_events``). A job's `environment:` is no gate: GitHub creates an
+    (``pipeline_events``), and so is an equality test that the ref is one
+    named branch the pipeline cannot push, when those events are only
+    `pull_request` and `push`, or that the repository's owner is
+    not the fork organization. A job's `environment:` is no gate: GitHub creates an
     environment that the fork does not configure, with no protection rule,
     when a job first names it. ``gates`` are the events counted as gates."""
     events = triggers(workflow)
