@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T06:05:14.181986+00:00",
+  "cause": {
+    "id": "ci-1506166244-50973465134-1",
+    "type": "observation"
+  },
+  "contribution_id": "delta-io--delta-sharing/158",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50986616431
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

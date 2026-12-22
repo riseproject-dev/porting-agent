@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T06:05:14.181986+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "artifact": {
+      "artifact_id": 17517295425,
+      "run_id": "50985006216"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "## Repair checklist\n\n- [x] **CI failure (`ci-1506166244-50973465134-1` / job `python (3.10)` in `.github/workflows/build-and-test.yml`)**: Transient external download failure unrelated to the patch; no code change needed (trusted code reruns the failed job).\n  - **Exact failure**: In fork run `https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50973465124` (job `https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50973465124/job/157364215882`, aggregated into evidence `ci-1506166244-50973465134-1` alongside skipped `.github/workflows/reviewer-bot.yml` run `https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50973465134`), `python (3.10)` failed at step 7 (`Resolve OpenSharing test server`: `./build/sbt opensharingTestServer/update opensharingTestServer/compile`), exiting 255 in ~140ms with `Our attempt to download sbt locally to build/sbt-launch-1.9.9.jar failed` while `build/sbt-launch-lib.bash` ran `curl --fail --location --silent` against `https://repo1.maven.org/maven2/org/scala-sbt/sbt-launch/1.9.9/sbt-launch-1.9.9.jar`.\n  - **Proof unrelated to the patch**: `git diff --name-only 9561151848bd1e7a20b0dd185d284d67d13ba918 HEAD` modifies only `.github/workflows/build-kernel-wheels.yml`. Neither `.github/workflows/build-and-test.yml`, `build/sbt-launch-lib.bash`, `project/build.properties`, nor any Python/Scala/Rust source is touched.\n  - **Proof transient**: On the same commit `35908ecd0ac3c1da3560cf740fd674edab0750a8` in the same run `50973465124`, all three sibling jobs running the identical `./build/sbt` launcher download (`build-and-test-client-scala-2_12`, `build-and-test-client-scala-2_13`, and `python (3.11)`) succeeded. Notably, `build-and-test-client-scala-2_12` hit the same `sbt-launch-1.9.9.jar` download error in the previous run (`https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50938636360`) and passed on this run.\n  - **Rule 3 classification**: Not a cancelled job (`cancelled [truncated: 1343 more characters]",
+        "expected_head": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not rebuild the Rust wheel locally in QEMU (no changes were made; native ubuntu-24.04-riscv CI job 157364216241 and merge job 157391223414 already succeeded on head 35908ecd0ac3c1da3560cf740fd674edab0750a8).",
+          "Did not rerun fork CI directly (trusted code reruns failed jobs on outcome: no_change)."
+        ],
+        "validation_performed": [
+          "Inspected fork CI runs 50973465124 (build-and-test.yml), 50973465101 (build-kernel-wheels.yml PR), 50973459072 (build-kernel-wheels.yml push), and 50973465134 (reviewer-bot.yml) on head 35908ecd0ac3c1da3560cf740fd674edab0750a8 via github-authenticated.",
+          "Inspected newest upstream main run 50427188290 (build-and-test.yml on base 9561151848bd1e7a20b0dd185d284d67d13ba918) and fork build/sbt-launch-lib.bash and .github/workflows/build-and-test.yml.",
+          "Validated .github/workflows/build-kernel-wheels.yml YAML structure, riscv64 matrix row, and exact changed-file delta against base_sha inside the linux/riscv64 reproduction image (exit 0, log sha256 2d23eb5ff76003393d9ac09f7c270e7869d023e1b8ba2b825a8733870cc70e73)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Left head 35908ecd0ac3c1da3560cf740fd674edab0750a8 unchanged and returned outcome no_change (operation none) so trusted code reruns the failed python (3.10) job in build-and-test.yml.",
+          "evidence": "Fork run 50973465124 job 157364215882 exited 255 in 140ms fetching sbt-launch-1.9.9.jar from repo1.maven.org while sibling jobs scala-2_12, scala-2_13, and python (3.11) succeeded on the same commit; build-kernel-wheels.yml run 50973465101 passed all 6 jobs including ubuntu-24.04-riscv and merge; riscv64 Docker check exited 0 (log sha256 2d23eb5ff76003393d9ac09f7c270e7869d023e1b8ba2b825a8733870cc70e73).",
+          "lesson": "Transient Maven Central download failures in an untouched workflow do not warrant modifying out-of-scope workflows or disabling jobs that pass upstream at that step; no_change lets trusted code rerun the job.",
+          "outcome": "adopted",
+          "title": "Return outcome no_change for transient sbt-launch download failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected all fork CI runs on head 35908ecd0ac3c1da3560cf740fd674edab0750a8 (50973465124, 50973465101, 50973459072, 50973465134), the failing job log, build/sbt-launch-lib.bash, and upstream build-and-test.yml run 50427188290 on main.",
+          "why": "Determine whether python (3.10) failing at Resolve OpenSharing test server is caused by the series, qualifies for a Rule 3 {debug} disable, or is a transient external failure warranting outcome no_change."
+        },
+        {
+          "what": "Ran a validation check in the linux/riscv64 reproduction image verifying workflow YAML, riscv64 matrix preservation, and that base_sha..HEAD changes only .github/workflows/build-kernel-wheels.yml.",
+          "why": "Satisfy mandatory riscv64 reproduction validation for a no_change Result and confirm the branch state is clean and intact."
+        }
+      ],
+      "contribution_id": "delta-io--delta-sharing/158",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/delta-sharing/actions/runs/50973465124/job/157364215882 (exit 255 after 140ms; sibling jobs build-and-test-client-scala-2_12, build-and-test-client-scala-2_13, and python (3.11) all passed on the same commit).",
+          "what": "python (3.10) failed at step 7 (Resolve OpenSharing test server) downloading build/sbt-launch-1.9.9.jar from repo1.maven.org in build-and-test.yml run 50973465124."
+        }
+      ],
+      "history_digest": "2099bcd3b2e97c1d27e130eb792070a6e46eaac9ae17090bca9d724c911dcc25",
+      "open_items": [
+        "Observe trusted rerun of python (3.10) in .github/workflows/build-and-test.yml on head 35908ecd0ac3c1da3560cf740fd674edab0750a8."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed python (3.10) failure in build-and-test.yml run 50973465124 as a transient Maven Central download error for sbt-launch-1.9.9.jar unrelated to our series (which only edits build-kernel-wheels.yml, where all jobs including ubuntu-24.04-riscv and merge passed). Returning outcome no_change so trusted code reruns the failed job.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "build-kernel-wheels.yml PR and push runs on head 35908ecd0ac3c1da3560cf740fd674edab0750a8",
+          "evidence": "Runs 50973465101 (PR) and 50973459072 (push) both succeeded, including build (ubuntu-24.04-riscv, 3.12, riscv64) and merge.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 reproduction image workflow YAML and diff scope check",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 2d23eb5ff76003393d9ac09f7c270e7869d023e1b8ba2b825a8733870cc70e73): arch=riscv64, workflow_yaml_ok, changed_files=.github/workflows/build-kernel-wheels.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "Rerun of python (3.10) in build-and-test.yml",
+          "evidence": "Trusted code reruns failed jobs upon accepting outcome no_change.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "delta-io--delta-sharing/158@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T05:38:42.263550+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50985006216"
+    }
+  },
+  "digests": {
+    "report": "6100aa3b301deea5ac03acd3b49fb8666f204bc7c46ba0346b63579f066e74bb"
+  },
+  "evidence_id": "report-delta-io--delta-sharing--158-r3-50985006216",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed python (3.10) failure in build-and-test.yml run 50973465124 as a transient Maven Central download error for sbt-launch-1.9.9.jar unrelated to our series (which only edits build-kernel-wheels.yml, where all jobs including ubuntu-24.04-riscv and merge passed). Returning outcome no_change so trusted code reruns the failed job."
+}

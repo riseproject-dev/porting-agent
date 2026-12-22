@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T06:05:14.181986+00:00",
+  "cause": {
+    "id": "50983933090",
+    "type": "result"
+  },
+  "contribution_id": "scoder--acora/59",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: Upstream maintainer `@scoder` (repository owner) commented on https://github.com/scoder/acora/pull/26#issuecomment-7938424628 asking how `acora` was selected from the Python wheels dependency graph and stating they consider `acora` no longer relevant and would rather archive the project than add more wheels. How should we proceed with https://github.com/scoder/acora/pull/26 and https://github.com/riseproject-dev/porting-agent/issues/59?\n\nFacts from the upstream comment and planning record:\n- No code or CI changes were requested on https://github.com/scoder/acora/pull/26; the current series at https://github.com/riseproject-upstreaming/acora/commit/ee3864ab42ee56a1e4cb31bfbdbfb93d2c171d5c already passed fork CI in https://github.com/riseproject-upstreaming/acora/actions/runs/50804911785.\n- In https://github.com/riseproject-dev/porting-agent/issues/59, `acora` was queued from the `riseproject-dev/python-wheels` snapshot (`build-acora.yml` / Ubuntu `python3-acora`). The planning dependency-graph query (`plan-scoder--acora--59-r0`) recorded zero reverse dependencies for `python3-acora` and `acora`.\n- In an upstream revision, the pipeline posts nothing upstream; a human must reply on https://github.com/scoder/acora/pull/26.\n\nOptions:\n1. Reply to `@scoder` on https://github.com/scoder/acora/pull/26 acknowledging their feedback and explaining the `riseproject-dev/python-wheels` origin, close the PR, and abandon/park https://github.com/riseproject-dev/porting-agent/issues/59.\n2. Reply to `@scoder` on https://github.com/scoder/acora/pull/26 with any downstream justification for keeping the PR open, and resume https://github.com/riseproject-dev/porting-agent/issues/59 if the maintainer agrees to proceed or requests specific changes.\n\nRecommendation: Option 1, since the repository owner explicitly prefers archiving `acora` over adding new wheel builds and the package graph records no reverse dependencies.",
+    "question_evidence_id": "question-scoder--acora--59-r9-50983933090",
+    "reason": "QUESTION FOR A HUMAN: Upstream maintainer `@scoder` (repository owner) commented on https://github.com/scoder/acora/pull/26#issuecomment-7938424628 asking how `acora` was selected from the Python wheels dependency graph and stating they consider `acora` no longer relevant and would rather archive the project than add more wheels. How should we proceed with https://github.com/scoder/acora/pull/26 and https://github.com/riseproject-dev/porting-agent/issues/59?\n\nFacts from the upstream comment and ",
+    "report_evidence_id": "report-scoder--acora--59-r9-50983933090",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50986616431
+  },
+  "schema_version": 1,
+  "sequence": 36,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
