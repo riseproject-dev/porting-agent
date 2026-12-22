@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T00:23:22.401150+00:00",
+  "cause": {
+    "id": "comment-7931608209",
+    "type": "command"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "queued.waiting_human",
+    "to_state": "queued.idle",
+    "verb": "resume_provisioning"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 0
+  },
+  "kind": "resume_provisioning",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50934273687
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {
+    "activity": "idle",
+    "revision": 1
+  }
+}

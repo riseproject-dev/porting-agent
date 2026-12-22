@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T00:23:22.401150+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "data": {
+    "artifact": {
+      "artifact_id": 17494961023,
+      "run_id": "50916655512"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "835913e1cb4ed04502545d041b96751f454eb293",
+    "head_before": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",
+    "patch": {
+      "base": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",
+      "head": "835913e1cb4ed04502545d041b96751f454eb293",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/python-common-expression-language"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added - runner: ubuntu-latest and target: riscv64 after ppc64le in jobs.linux.strategy.matrix.platform. Left docs/getting-started/installation.md untouched because it omits other secondary Linux CI targets (x86, armv7, s390x, ppc64le). Added no {debug} commit because ci.yml already runs on pull_request without repository guards.",
+          "evidence": "Commit 835913e1cb4ed04502545d041b96751f454eb293 (mbox sha256 b8202b6eb17e19450c1eaa9a07749efda6926aaa0ec189144236620c77095c27). Verified PyO3/maturin-action maps target: riscv64 to riscv64gc-unknown-linux-gnu via ghcr.io/rust-cross/manylinux_2_31-cross:riscv64. Native riscv64 reproduction built common_expression_language-0.10.0-cp312-cp312-manylinux_2_34_riscv64.whl and passed 565 pytest tests (exit 0 with -k 'not TestFunctionPerformance', log sha256 db89e2a722b84fc9c07878d0adb17562b37d4b1d3514f577596940a46f328211).",
+          "lesson": "Minimal 2-line matrix addition matches existing Linux targets, flows automatically into release wheels-*, and needs no source patches or RISE extra index.",
+          "outcome": "adopted",
+          "title": "Add target: riscv64 to shared ubuntu-latest linux matrix in .github/workflows/ci.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add Linux riscv64 wheel build to .github/workflows/ci.yml linux job matrix",
+          "why": "Follow the verified plan and existing shared ubuntu-latest PyO3/maturin-action@v1 cross-compilation topology so riscv64 wheels are built in CI and collected by the release job."
+        },
+        {
+          "what": "Build and test common-expression-language natively inside the exact linux/riscv64 reproduction container",
+          "why": "Verify that the Rust/PyO3 extension compiles for rv64gc, resolves all build/runtime/test dependencies as wheels from public PyPI without extra indexes, and passes the test suite on riscv64."
+        }
+      ],
+      "contribution_id": "hardbyte--python-common-expression-language/129",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Exit 1 (log sha256 471b2f5b6f40853472277e2c9c73d44b7ad5b0bf282d4d9bdac3cee12e651911): 565 passed, 3 skipped, 5 xfailed, 3 failed (432.9 us vs <300 us, 6.4 ms vs <1.5 ms, 51.9 ms vs <20 ms under QEMU emulation). All functional assertions passed.",
+          "what": "Full unmodified pytest run under QEMU riscv64 emulation failed 3 wall-clock microbenchmark assertions in tests/test_functions.py::TestFunctionPerformance"
+        }
+      ],
+      "history_digest": "775c3836b2791a854bb20044a6922cc3c3377539d1c4617f1ba0624d65e352d4",
+      "open_items": [
+        "Verify linux (ubuntu-latest, riscv64) builds and uploads wheels-linux-riscv64 cleanly in fork CI on GitHub Actions.",
+        "Watch for pre-existing upstream CI failures on main (macos-14 runner retirement tracked in upstream PR #68, and linux x86 vault.centos.org resolution observed in upstream run 50445609991) if they recur in fork CI."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b8202b6eb17e19450c1eaa9a07749efda6926aaa0ec189144236620c77095c27"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel across correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series sha256 b8202b6eb17e19450c1eaa9a07749efda6926aaa0ec189144236620c77095c27. All 3 returned Verdict: OK with 0 findings (0 P0, 0 P1, 0 P2)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added target: riscv64 on ubuntu-latest to jobs.linux.strategy.matrix.platform in .github/workflows/ci.yml, validated the release wheel build and 565 functional pytest tests natively in the linux/riscv64 reproduction image, and passed a 1-round parallel review loop with 0 findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and linux matrix verification of .github/workflows/ci.yml",
+          "evidence": "python3 PyYAML parsed .github/workflows/ci.yml and confirmed {'runner': 'ubuntu-latest', 'target': 'riscv64'} in jobs.linux.strategy.matrix.platform.",
+          "result": "passed"
+        },
+        {
+          "check": "Native linux/riscv64 wheel build, public PyPI wheel dependency check, smoke tests, and pytest (-k 'not TestFunctionPerformance')",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv container (uname -m = riscv64); built common_expression_language-0.10.0-cp312-cp312-manylinux_2_34_riscv64.whl; 565 passed, 3 skipped, 3 deselected, 5 xfailed; log sha256 db89e2a722b84fc9c07878d0adb17562b37d4b1d3514f577596940a46f328211.",
+          "result": "passed"
+        },
+        {
+          "check": "Native linux/riscv64 unmodified pytest run (including wall-clock microbenchmarks under QEMU)",
+          "evidence": "Exit 1: 565 passed, 3 skipped, 5 xfailed, 3 failed in tests/test_functions.py::TestFunctionPerformance due to QEMU user-mode timing overhead; log sha256 471b2f5b6f40853472277e2c9c73d44b7ad5b0bf282d4d9bdac3cee12e651911.",
+          "result": "failed"
+        },
+        {
+          "check": "Fork CI execution of PyO3/maturin-action@v1 with ghcr.io/rust-cross/manylinux_2_31-cross:riscv64",
+          "evidence": "Runs on GitHub Actions after series push; gh act was not run.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hardbyte--python-common-expression-language/129@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916655512"
+    }
+  },
+  "digests": {
+    "report": "603e0ae803e697343096ba09ef637781cbfe20dbf99122a62953ee75a9be14d8"
+  },
+  "evidence_id": "report-hardbyte--python-common-expression-language--129-r1-50916655512",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added target: riscv64 on ubuntu-latest to jobs.linux.strategy.matrix.platform in .github/workflows/ci.yml, validated the release wheel build and 565 functional pytest tests natively in the linux/riscv64 reproduction image, and passed a 1-round parallel review loop with 0 findings."
+}

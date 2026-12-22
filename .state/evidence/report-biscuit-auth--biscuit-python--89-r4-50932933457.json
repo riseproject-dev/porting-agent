@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T00:23:22.401150+00:00",
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "data": {
+    "artifact": {
+      "artifact_id": 17496085303,
+      "run_id": "50932933457"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Upstream PR eclipse-biscuit/biscuit-python#73 (https://github.com/eclipse-biscuit/biscuit-python/pull/73) is already green overall, but the advisory `licenses` job failed on an external ClearlyDefined HTTP 503. How would you like to proceed?\n\nFacts on head https://github.com/eclipse-biscuit/biscuit-python/commit/445b1da3a4c298d4da0f3e5d3df8529b1dec36d2:\n- `.github/workflows/distribute.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453285): all 18 build jobs passed, including `linux (ubuntu-22.04, riscv64)` and `musllinux (ubuntu-22.04, riscv64)`.\n- `.github/workflows/test.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380): overall conclusion is `success` and `test` passed. Only `licenses` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005) failed at `Check dependency licenses` with `Error response from ClearlyDefined 503` (exit 127).\n- `jobs.licenses` has `continue-on-error: true` (added in https://github.com/eclipse-biscuit/biscuit-python/commit/8967abb37d80bbb9057a244663196083cf3db9d1) and already fails at the same step on `main` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327).\n- Our series only edits `.github/workflows/distribute.yml`, there are no review comments, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave eclipse-biscuit/biscuit-python#73 unchanged for upstream review/merge (upstream CI already succeeded overall).\n2. Ask an upstream maintainer to re-run `licenses` on https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380 once ClearlyDefined recovers.\n\nRecommendation: Option 1, since all builds (including riscv64) and tests passed and `licenses` is advisory (`continue-on-error: true`) and already failing on `main`. Use Option 2 only if a clean `licenses` job is required.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "445b1da3a4c298d4da0f3e5d3df8529b1dec36d2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream CI job `licenses` in https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005 failed on an external ClearlyDefined HTTP 503 error; `jobs.licenses` has `continue-on-error: true`, already fails on upstream `main` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327), is unrelated to the riscv64 patch, and cannot be disabled with a `{debug}` commit on the upstream-facing `riscv64` branch."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Upstream PR eclipse-biscuit/biscuit-python#73 (https://github.com/eclipse-biscuit/biscuit-python/pull/73) is already green overall, but the advisory `licenses` job failed on an external ClearlyDefined HTTP 503. How would you like to proceed?\n\nFacts on head https://github.com/eclipse-biscuit/biscuit-python/commit/445b1da3a4c298d4da0f3e5d3df8529b1dec36d2:\n- `.github/workflows/distribute.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453285): all 18 build jobs passed, including `linux (ubuntu-22.04, riscv64)` and `musllinux (ubuntu-22.04, riscv64)`.\n- `.github/workflows/test.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380): overall conclusion is `success` and `test` passed. Only `licenses` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005) failed at `Check dependency licenses` with `Error response from ClearlyDefined 503` (exit 127).\n- `jobs.licenses` has `continue-on-error: true` (added in https://github.com/eclipse-biscuit/biscuit-python/commit/8967abb37d80bbb9057a244663196083cf3db9d1) and already fails at the same step on `main` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327).\n- Our series only edits `.github/workflows/distribute.yml`, there are no review comments, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave eclipse-biscuit/biscuit-python#73 unchanged for upstream review/merge (upstream CI already succeeded overall).\n2. Ask an upstream maintainer to re-run `licenses` on https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380 once ClearlyDefined recovers.\n\nRecommendation: Option 1, since all builds (including riscv64) and tests passed and `licenses` is advisory (`continue-on-error: true`) and already failing on `main`. Use Option 2 only if a clean `licenses` job is required.",
+        "expected_head": "445b1da3a4c298d4da0f3e5d3df8529b1dec36d2",
+        "failure_cluster": "upstream_advisory_clearlydefined_503",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not re-run upstream CI on eclipse-biscuit/biscuit-python (worker holds no upstream credentials).",
+          "Did not run gh act (no workflow changes made)."
+        ],
+        "validation_performed": [
+          "Inspected upstream PR eclipse-biscuit/biscuit-python#73 (https://github.com/eclipse-biscuit/biscuit-python/pull/73) check runs, comments, and reviews: 0 review comments, 0 reviews, all 18 distribute.yml jobs passed (including linux/musllinux riscv64), test.yml run 50926453380 concluded success with test passing and advisory continue-on-error licenses failing on ClearlyDefined 503.",
+          "Verified upstream main test.yml run 50649895512 (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512) also fails in jobs.licenses at Check dependency licenses while concluding success overall.",
+          "Verified .github/workflows/test.yml (jobs.licenses.continue-on-error == True) and .github/workflows/distribute.yml (riscv64 present in linux and musllinux matrices) inside ubuntu-24.04-riscv container (uname -m == riscv64, exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-biscuit-auth--biscuit-python--89-r4-50932933457",
+    "report": {
+      "approaches": [
+        {
+          "description": "Because `upstream_facing` is true (`{debug}` commits forbidden), our patch only edits `.github/workflows/distribute.yml`, all 18 wheel builds and `test` passed, and `jobs.licenses` is an advisory `continue-on-error: true` job that failed on ClearlyDefined HTTP 503 (and already fails on `main`), deliver `needs_clarification` with `operation: none` and options for the human owner.",
+          "evidence": "Upstream run https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380 concluded success (job 157217479005 failed with ClearlyDefined 503); main run https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512 job 156288845327 failed at the same step; ubuntu-24.04-riscv check exited 0 (log SHA-256 a827f355dfa698536c1e2b944f78c7eaabec98f2421ad06a18f3515b3a6eb1ce).",
+          "lesson": "On an upstream-facing PR where an advisory `continue-on-error: true` job fails due to an external service error already present on upstream `main`, do not modify upstream workflow files; escalate to the human owner with `needs_clarification`.",
+          "outcome": "adopted",
+          "title": "Escalate unrelated upstream advisory `licenses` failure via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json, plan.json, and ci-633956952-50926453380-2.json (including failing job log cilog-ci-633956952-50926453380-2).",
+          "why": "Identify the exact reason for the upstream_revision trigger and verify whether any maintainer feedback or riscv64 failure exists."
+        },
+        {
+          "what": "Queried eclipse-biscuit/biscuit-python#73 comments, reviews, check runs, and recent test.yml workflow runs via github-authenticated MCP tools, and inspected git log of .github/workflows/test.yml.",
+          "why": "Confirm upstream CI status, check whether `licenses` already fails on `main`, and verify upstream maintainer intent for `jobs.licenses`."
+        },
+        {
+          "what": "Validated .github/workflows/test.yml and .github/workflows/distribute.yml inside the pinned ubuntu-24.04-riscv container.",
+          "why": "Confirm `uname -m == riscv64`, `jobs.licenses.continue-on-error == True`, and that riscv64 targets remain intact in distribute.yml."
+        }
+      ],
+      "contribution_id": "biscuit-auth--biscuit-python/89",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005 (cilog-ci-633956952-50926453380-2); same step also fails on upstream `main` in https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327.",
+          "what": "Upstream job `licenses` failed at step `Check dependency licenses` with `Error response from ClearlyDefined 503` (exit code 127)."
+        }
+      ],
+      "history_digest": "25469ea3c49e9ef9d84af28bb8f573baba24368d9786d4c3f131dca902311968",
+      "open_items": [
+        "Human decision needed on whether to leave eclipse-biscuit/biscuit-python#73 unchanged for upstream review/merge or ask an upstream maintainer to re-run `licenses` once ClearlyDefined recovers."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "No code change needed: upstream PR eclipse-biscuit/biscuit-python#73 passed all 18 wheel/sdist build jobs (including linux/musllinux riscv64) and `test`, and workflow `test.yml` run 50926453380 concluded `success`; only the advisory `continue-on-error: true` `licenses` job failed on an external ClearlyDefined HTTP 503, matching upstream `main` run 50649895512. Requested human clarification.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #73 check runs and comments",
+          "evidence": "0 comments/reviews; distribute.yml run 50926453285 passed all 18 build jobs (including linux/musllinux riscv64); test.yml run 50926453380 concluded success with `test` passing and advisory `licenses` failing on ClearlyDefined 503.",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv container workflow verification",
+          "evidence": "uname -m == riscv64, jobs.licenses.continue-on-error == True, riscv64 present in linux and musllinux matrices (exit 0, log SHA-256 a827f355dfa698536c1e2b944f78c7eaabec98f2421ad06a18f3515b3a6eb1ce).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "biscuit-auth--biscuit-python/89@g0.r4:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:58:11.088860+00:00",
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "50932933457"
+    }
+  },
+  "digests": {
+    "report": "11f1f486c384259f85c64e0af90f2c58d3490905f9e069473ac15a5a2eab547b"
+  },
+  "evidence_id": "report-biscuit-auth--biscuit-python--89-r4-50932933457",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "No code change needed: upstream PR eclipse-biscuit/biscuit-python#73 passed all 18 wheel/sdist build jobs (including linux/musllinux riscv64) and `test`, and workflow `test.yml` run 50926453380 concluded `success`; only the advisory `continue-on-error: true` `licenses` job failed on an external ClearlyDefined HTTP 503, matching upstream `main` run 50649895512. Requested human clarification."
+}

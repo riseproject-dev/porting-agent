@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T00:23:22.401150+00:00",
+  "cause": {
+    "id": "branch:e51cceb52888",
+    "type": "observation"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e51cceb5288820d0fd224dac441aeb4304432e27",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50934273687
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

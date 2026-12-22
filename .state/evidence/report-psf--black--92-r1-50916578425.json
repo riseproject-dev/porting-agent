@@ -1,0 +1,164 @@
+{
+  "collected_at": "2026-12-22T00:23:22.401150+00:00",
+  "contribution_id": "psf--black/92",
+  "data": {
+    "artifact": {
+      "artifact_id": 17492989235,
+      "run_id": "50916578425"
+    },
+    "changed_files": [
+      ".github/workflows/pypi_upload.yml",
+      "CHANGES.md",
+      "docs/faq.md",
+      "pyproject.toml"
+    ],
+    "head_after": "e51cceb5288820d0fd224dac441aeb4304432e27",
+    "head_before": "c518f0f3ee40638905451910a193891d7d969e77",
+    "patch": {
+      "base": "c518f0f3ee40638905451910a193891d7d969e77",
+      "head": "e51cceb5288820d0fd224dac441aeb4304432e27",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/black"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added linux --archs riscv64 mapped to ubuntu-24.04-riscv in both full and partial matrix generators of .github/workflows/pypi_upload.yml, set actions/setup-python mirror and CIBW_TEST_ENVIRONMENT (PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true) only when matrix.os == 'ubuntu-24.04-riscv', and updated docs/faq.md, pyproject.toml, and CHANGES.md.",
+          "evidence": "cibuildwheel 4.4.0 matrix check exit 0 (log sha256 4fddc2c5fc65b3a17d2f078fddc8b7fc91696d1a3998daa0878f2e676950ab31); full riscv64 pytest 881 passed, 4 skipped exit 0 (log sha256 bce6d6e6d968385a42127ef3d8efbbbbc715c6dd0eb3f49b76387764306004c5); final check exit 0 (log sha256 8e66bcfb9b64170eaaf83c8edde81c8145e00557cb7d45e35dd52c068a12fe1e); prettier@3.9.10 --check exit 0.",
+          "lesson": "Matches upstream windows-11-arm/ubuntu-24.04-arm topology, satisfies Rule 2 and Rule 10, and keeps non-riscv64 jobs unchanged.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with RISE setup-python mirror and scoped CIBW_TEST_ENVIRONMENT"
+        },
+        {
+          "description": "Attempted to install clang via apt-get and then compile all mypyc C extensions with gcc -O3 inside the local QEMU riscv64 container.",
+          "evidence": "apt-get returned 403 Forbidden from sandbox egress proxy (log sha256 22dea8b6bd99618ecc1de62bdc97f8c834efadff2e1859b4e094247b4140386f); gcc -O3 mypyc compilation timed out after 1800s under QEMU emulation.",
+          "lesson": "Full mypyc C compilation under QEMU exceeds local wall-time bounds; native ubuntu-24.04-riscv CI with manylinux_2_39_riscv64 (which has yum + clang) is the proper validation environment.",
+          "outcome": "inconclusive",
+          "title": "Local QEMU mypyc C-extension compilation with HATCH_BUILD_HOOKS_ENABLE=1"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched psf/black CI history, PRs #4814, #4773, #5616, riseproject-dev/python-versions manifest, and pypi.riseproject.dev simple index for riscv64 wheel availability.",
+          "why": "Confirm upstream native-per-architecture runner topology, CPython 3.15 availability on RISE mirror, and whether any build or test dependencies fall back to sdist on riscv64."
+        },
+        {
+          "what": "Added linux --archs riscv64 on ubuntu-24.04-riscv to full and partial matrices in .github/workflows/pypi_upload.yml, configured actions/setup-python mirror and CIBW_TEST_ENVIRONMENT for riscv64 only, and updated docs/faq.md, pyproject.toml, and CHANGES.md.",
+          "why": "Enable native riscv64 mypyc wheel builds, tests, and PyPI publication while keeping non-riscv64 runners untouched and satisfying changelog.yml, zizmor.yml, and lint.yml."
+        },
+        {
+          "what": "Validated build, test suite (881 passed, 4 skipped), cibuildwheel matrix generation, option parsing, YAML/TOML syntax, and Prettier v3.9.10 formatting.",
+          "why": "Verify riscv64 compatibility and CI linter compliance before delivery."
+        }
+      ],
+      "contribution_id": "psf--black/92",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "ports.ubuntu.com returned 403 Forbidden through sandbox egress proxy (exit 100, log sha256 22dea8b6bd99618ecc1de62bdc97f8c834efadff2e1859b4e094247b4140386f).",
+          "what": "apt-get install clang failed in local riscv64 container"
+        },
+        {
+          "evidence": "HATCH_BUILD_HOOKS_ENABLE=1 MYPYC_OPT_LEVEL=3 CC=gcc pip wheel timed out during Preparing metadata / mypyc C compilation under QEMU emulation.",
+          "what": "Local QEMU mypyc C-extension build timed out at 1800s"
+        }
+      ],
+      "history_digest": "b94bdcea6400198da50b929c5c5d1ba8474f79ef1b7fb7d3552a2cf749eae69c",
+      "open_items": [
+        "Verify full mypyc wheel build and pytest execution natively on ubuntu-24.04-riscv in fork CI (and diagnose if the downstream black 26.12.0 failure in riseproject-dev/python-wheels run 49297417135 reproduces on main).",
+        "Update CHANGES.md entry PR reference from (#1) to the actual upstream psf/black PR number when opening the upstream PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Plain YAML scalars for mirror (line 90) and CIBW_TEST_ENVIRONMENT (line 97) exceeded Prettier's printWidth: 88, which would fail .github/workflows/lint.yml.",
+            "resolution": "Formatted with prettier@3.9.10, verified yaml.safe_load preserves exact expressions and prettier --check exits 0; all 3 Round 2 reviewers confirmed fixed.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Prettier printWidth violation in .github/workflows/pypi_upload.yml"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Lines 128-129 in docs/faq.md totalled 88 characters when joined, so Prettier (proseWrap: always, printWidth: 88) would reflow them and fail .github/workflows/lint.yml.",
+            "resolution": "Formatted with prettier@3.9.10 (joined versions. onto line 128) and verified prettier --check exits 0; all 3 Round 2 reviewers confirmed fixed.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Prettier proseWrap violation in docs/faq.md"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "CHANGES.md:51 ends with (#1) so .github/workflows/changelog.yml passes on fork development PR #1, but must be updated to the upstream PR number when opening the upstream PR.",
+            "resolution": "Deferred to upstream PR submission; recorded in open_items.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "CHANGES.md uses fork PR number (#1)"
+          }
+        ],
+        "round_digests": [
+          "d5bdba7143e1129c7ebc9002c698a43b9306b2e12014238c386eb9abb1615379",
+          "fd16d37e9f19aa30998e57beed096d8577ae908c0bbee8430fe5d65843cfe0fc"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "2 review rounds with 3 fresh read-only reviewers per round (correctness/security, tests/CI, simplicity/conventions). Round 1 caught two P0 Prettier v3.9.10 formatting violations in .github/workflows/pypi_upload.yml and docs/faq.md that would have failed lint.yml; both were fixed with prettier@3.9.10 and confirmed closed by all 3 reviewers in Round 2 (verdicts: OK, OK with notes, OK with notes), leaving only non-blocking P2 notes."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 mypyc wheel builds and tests on ubuntu-24.04-riscv in .github/workflows/pypi_upload.yml (with RISE setup-python mirror and CIBW_TEST_ENVIRONMENT for psutil), updated docs/faq.md, pyproject.toml, and CHANGES.md, verified in riscv64 container and passed 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Full pytest suite on linux/riscv64 (wheel install with [d,jupyter] and tests group)",
+          "evidence": "881 passed, 4 skipped in 805.08s (exit 0, log sha256 bce6d6e6d968385a42127ef3d8efbbbbc715c6dd0eb3f49b76387764306004c5).",
+          "result": "passed"
+        },
+        {
+          "check": "Final committed-tree build, cibuildwheel identifiers, TOML parse, and pytest smoke on linux/riscv64",
+          "evidence": "Exit 0, cp311-cp315 manylinux_riscv64 identifiers, 2 passed smoke tests (log sha256 8e66bcfb9b64170eaaf83c8edde81c8145e00557cb7d45e35dd52c068a12fe1e).",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier v3.9.10 formatting check matching .github/workflows/lint.yml",
+          "evidence": "npx --yes prettier@3.9.10 --check .github/workflows/pypi_upload.yml docs/faq.md CHANGES.md exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML safe_load and changelog.yml PR #1 regex check",
+          "evidence": "yaml.safe_load parsed mirror and CIBW_TEST_ENVIRONMENT expressions identically; grep -P matched CHANGES.md line 51 (exit 0).",
+          "result": "passed"
+        },
+        {
+          "check": "Native manylinux_2_39_riscv64 mypyc wheel build",
+          "evidence": "Deferred to fork CI on native ubuntu-24.04-riscv because QEMU -O3 mypyc compilation timed out at 1800s.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "psf--black/92@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916578425"
+    }
+  },
+  "digests": {
+    "report": "299a65357346ff67b1e5701140eaf40b952a703c6c93b3f0b26dcf021f3b95bb"
+  },
+  "evidence_id": "report-psf--black--92-r1-50916578425",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 mypyc wheel builds and tests on ubuntu-24.04-riscv in .github/workflows/pypi_upload.yml (with RISE setup-python mirror and CIBW_TEST_ENVIRONMENT for psutil), updated docs/faq.md, pyproject.toml, and CHANGES.md, verified in riscv64 container and passed 2-round review loop."
+}

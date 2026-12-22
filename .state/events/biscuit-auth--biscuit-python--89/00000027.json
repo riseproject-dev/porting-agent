@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T00:23:22.401150+00:00",
+  "cause": {
+    "id": "50932933457",
+    "type": "result"
+  },
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "question": "QUESTION FOR A HUMAN: Upstream PR eclipse-biscuit/biscuit-python#73 (https://github.com/eclipse-biscuit/biscuit-python/pull/73) is already green overall, but the advisory `licenses` job failed on an external ClearlyDefined HTTP 503. How would you like to proceed?\n\nFacts on head https://github.com/eclipse-biscuit/biscuit-python/commit/445b1da3a4c298d4da0f3e5d3df8529b1dec36d2:\n- `.github/workflows/distribute.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453285): all 18 build jobs passed, including `linux (ubuntu-22.04, riscv64)` and `musllinux (ubuntu-22.04, riscv64)`.\n- `.github/workflows/test.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380): overall conclusion is `success` and `test` passed. Only `licenses` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380/job/157217479005) failed at `Check dependency licenses` with `Error response from ClearlyDefined 503` (exit 127).\n- `jobs.licenses` has `continue-on-error: true` (added in https://github.com/eclipse-biscuit/biscuit-python/commit/8967abb37d80bbb9057a244663196083cf3db9d1) and already fails at the same step on `main` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50649895512/job/156288845327).\n- Our series only edits `.github/workflows/distribute.yml`, there are no review comments, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave eclipse-biscuit/biscuit-python#73 unchanged for upstream review/merge (upstream CI already succeeded overall).\n2. Ask an upstream maintainer to re-run `licenses` on https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453380 once ClearlyDefined recovers.\n\nRecommendation: Option 1, since all builds (including riscv64) and tests passed and `licenses` is advisory (`continue-on-error: true`) and already failing on `main`. Use Option 2 only if a clean `licenses` job is required.",
+    "question_evidence_id": "question-biscuit-auth--biscuit-python--89-r4-50932933457",
+    "reason": "QUESTION FOR A HUMAN: Upstream PR eclipse-biscuit/biscuit-python#73 (https://github.com/eclipse-biscuit/biscuit-python/pull/73) is already green overall, but the advisory `licenses` job failed on an external ClearlyDefined HTTP 503. How would you like to proceed?\n\nFacts on head https://github.com/eclipse-biscuit/biscuit-python/commit/445b1da3a4c298d4da0f3e5d3df8529b1dec36d2:\n- `.github/workflows/distribute.yml` (https://github.com/eclipse-biscuit/biscuit-python/actions/runs/50926453285): all 18 ",
+    "report_evidence_id": "report-biscuit-auth--biscuit-python--89-r4-50932933457",
+    "result_status": "needs_clarification",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50934273687
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

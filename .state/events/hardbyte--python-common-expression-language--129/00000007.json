@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T00:23:22.401150+00:00",
+  "cause": {
+    "id": "50916655512",
+    "type": "result"
+  },
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "details": {
+    "branch_head": "835913e1cb4ed04502545d041b96751f454eb293",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "835913e1cb4ed04502545d041b96751f454eb293",
+    "previous_head": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",
+    "report_evidence_id": "report-hardbyte--python-common-expression-language--129-r1-50916655512",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50934273687
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

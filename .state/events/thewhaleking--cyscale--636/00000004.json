@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T00:23:22.401150+00:00",
+  "cause": {
+    "id": "tick-r1",
+    "type": "tick"
+  },
+  "contribution_id": "thewhaleking--cyscale/636",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50934273687
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "provisioning"
+  }
+}

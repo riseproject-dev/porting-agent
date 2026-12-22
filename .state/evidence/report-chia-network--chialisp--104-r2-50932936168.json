@@ -1,0 +1,114 @@
+{
+  "collected_at": "2026-12-22T00:23:22.401150+00:00",
+  "contribution_id": "chia-network--chialisp/104",
+  "data": {
+    "artifact": {
+      "artifact_id": 17493514266,
+      "run_id": "50932936168"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` job on `riseproject-upstreaming/chialisp#1`, given that worker commits are unsigned and all 31 other CI jobs (including native riscv64 builds/tests) already passed?\n\nAt commit https://github.com/riseproject-upstreaming/chialisp/commit/47fd3941671e5c0b1573457d4abae37618b94083, `.github/workflows/build-riscv.yml` (https://github.com/riseproject-upstreaming/chialisp/actions/runs/50913430916) and all other build/test workflows succeeded. The only failure is `Check commit signing` (https://github.com/riseproject-upstreaming/chialisp/actions/runs/50913430893), which runs `chia-network/actions/check-commit-signing@main` and rejects unsigned commits. Because upstream `Chia-Network/chialisp` passes this workflow on `main` (https://github.com/Chia-Network/chialisp/actions/runs/50154610870), Rules 3 and 5 forbid disabling it without human approval, and the worker has no signing key.\n\nAlso note: `worker_gate` flagged `47fd3941671e5c0b1573457d4abae37618b94083` for adding `secrets.CHIA_AWS_ACCOUNT_ID` (optional S3 dev upload copied from `build-arm64-wheels.yml`) in `.github/workflows/build-riscv.yml`.\n\nOptions:\n1. Approve disabling `.github/workflows/check-commit-signing.yml` on the fork (via a `{debug}` commit or fork Actions settings) so fork CI passes; if pushing another patch, also confirm dropping the optional S3 dev upload (`secrets.CHIA_AWS_ACCOUNT_ID`) for `worker_gate`, and have the human submitter sign commits for upstream submission.\n2. Sign commit `47fd3941671e5c0b1573457d4abae37618b94083` and submit upstream outside the worker sandbox, since all build/test jobs already passed.\n\nRecommendation: Option 1 to complete automated fork CI and `submission_rewrite` (with the optional S3 dev upload removed), or Option 2 to sign and submit the already-validated change directly.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "47fd3941671e5c0b1573457d4abae37618b94083",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "`.github/workflows/check-commit-signing.yml` (`Check commit signing`, run 50913430893) requires cryptographic GPG/SSH signatures on all PR commits, which an uncredentialed worker cannot produce; the workflow passes upstream on `Chia-Network/chialisp` `main` (run 50154610870) and cannot be disabled by a worker without human decision.",
+          "Previous `worker_gate` check on `47fd3941671e5c0b1573457d4abae37618b94083` flagged `secrets.CHIA_AWS_ACCOUNT_ID` added in `.github/workflows/build-riscv.yml` as forbidden workflow content."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` job on `riseproject-upstreaming/chialisp#1`, given that worker commits are unsigned and all 31 other CI jobs (including native riscv64 builds/tests) already passed?\n\nAt commit https://github.com/riseproject-upstreaming/chialisp/commit/47fd3941671e5c0b1573457d4abae37618b94083, `.github/workflows/build-riscv.yml` (https://github.com/riseproject-upstreaming/chialisp/actions/runs/50913430916) and all other build/test workflows succeeded. The only failure is `Check commit signing` (https://github.com/riseproject-upstreaming/chialisp/actions/runs/50913430893), which runs `chia-network/actions/check-commit-signing@main` and rejects unsigned commits. Because upstream `Chia-Network/chialisp` passes this workflow on `main` (https://github.com/Chia-Network/chialisp/actions/runs/50154610870), Rules 3 and 5 forbid disabling it without human approval, and the worker has no signing key.\n\nAlso note: `worker_gate` flagged `47fd3941671e5c0b1573457d4abae37618b94083` for adding `secrets.CHIA_AWS_ACCOUNT_ID` (optional S3 dev upload copied from `build-arm64-wheels.yml`) in `.github/workflows/build-riscv.yml`.\n\nOptions:\n1. Approve disabling `.github/workflows/check-commit-signing.yml` on the fork (via a `{debug}` commit or fork Actions settings) so fork CI passes; if pushing another patch, also confirm dropping the optional S3 dev upload (`secrets.CHIA_AWS_ACCOUNT_ID`) for `worker_gate`, and have the human submitter sign commits for upstream submission.\n2. Sign commit `47fd3941671e5c0b1573457d4abae37618b94083` and submit upstream outside the worker sandbox, since all build/test jobs already passed.\n\nRecommendation: Option 1 to complete automated fork CI and `submission_rewrite` (with the optional S3 dev upload removed), or Option 2 to sign and submit the already-validated change directly.",
+        "expected_head": "47fd3941671e5c0b1573457d4abae37618b94083",
+        "failure_cluster": "Check commit signing",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code or workflow changes were made; full wheel rebuild was not re-run because commit `47fd3941671e5c0b1573457d4abae37618b94083` already passed native riscv64 CI in run 50913430916."
+        ],
+        "validation_performed": [
+          "Verified linux/riscv64 reproduction container environment (`uname -m` == `riscv64`).",
+          "Inspected CI evidence `ci-1506015759-50913431261-1` and fork workflow runs on `riseproject-upstreaming/chialisp#1`: all 31 non-signing jobs including `build-riscv.yml` (run 50913430916) passed; only `check-commit-signing.yml` (run 50913430893) failed due to unsigned worker commit `47fd3941671e5c0b1573457d4abae37618b94083`.",
+          "Verified via GitHub Actions API that `check-commit-signing.yml` passes upstream on `Chia-Network/chialisp` `main` (e.g., run 50154610870) and PRs (e.g., run 50844057824)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-chia-network--chialisp--104-r2-50932936168",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified from run 50913430893 logs that `chia-network/actions/check-commit-signing@main` failed solely because commit `47fd3941671e5c0b1573457d4abae37618b94083` is unsigned. Confirmed all 31 other CI jobs including `build-riscv.yml` (run 50913430916) passed, and that `check-commit-signing.yml` passes upstream on `Chia-Network/chialisp` `main` (run 50154610870). Requested human decision instead of forging a signature or disabling an upstream-passing check without approval.",
+          "evidence": "Fork runs 50913430893 (failure: UNSIGNED `47fd3941671e5c0b1573457d4abae37618b94083`) and 50913430916 (success on `ubuntu-24.04-riscv`); upstream run 50154610870 (success); container `uname -m` exit 0 (sha256 `94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059`).",
+          "lesson": "Cryptographic commit-signing checks that pass upstream cannot be satisfied by an uncredentialed worker and require a human decision on fork handling and upstream signing.",
+          "outcome": "adopted",
+          "title": "Diagnose `Check commit signing` failure and escalate via `needs_clarification`"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected `history.json`, CI evidence `ci-1506015759-50913431261-1`, fork workflow runs on `riseproject-upstreaming/chialisp#1`, and upstream `Chia-Network/chialisp` `check-commit-signing.yml` runs.",
+          "why": "Determine the root cause of the `Check commit signing` failure and whether it can be repaired within worker scope and Rules 3 and 5."
+        }
+      ],
+      "contribution_id": "chia-network--chialisp/104",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chialisp/actions/runs/50913430893 reported `UNSIGNED: 47fd3941671e5c0b1573457d4abae37618b94083|riseproject-upstreaming[bot]|...`.",
+          "what": "Fork CI job `Check commit signing` failed on unsigned commit `47fd3941671e5c0b1573457d4abae37618b94083`."
+        }
+      ],
+      "history_digest": "4b276282575f722a6ff96a22e56cd62c1a3a16cc773c5db24780ddfedfb2c488",
+      "open_items": [
+        "Human decision needed on disabling `check-commit-signing.yml` on the fork vs. signing and submitting commit `47fd3941671e5c0b1573457d4abae37618b94083` directly.",
+        "If another patch is pushed, confirm whether to remove the optional S3 dev upload steps referencing `secrets.CHIA_AWS_ACCOUNT_ID` in `.github/workflows/build-riscv.yml` so `worker_gate` accepts the patch.",
+        "Upstream maintainers must re-enable `.github/workflows/build-riscv.yml` in GitHub Actions settings after merge (currently `disabled_manually` upstream)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the sole fork CI failure (`Check commit signing` in run 50913430893) as unsigned worker commit `47fd3941671e5c0b1573457d4abae37618b94083`; all 31 other jobs including `build-riscv.yml` (run 50913430916) passed. Escalated via `needs_clarification` for a human decision.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction image architecture check (`uname -m`)",
+          "evidence": "Exit 0, output `riscv64`, log sha256 `94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059`.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI status across all workflows on `47fd3941671e5c0b1573457d4abae37618b94083`",
+          "evidence": "8 of 9 workflows passed (including `build-riscv.yml` run 50913430916 on `ubuntu-24.04-riscv`), 1 skipped (`dependency-review.yml`), only `check-commit-signing.yml` (run 50913430893) failed.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream `check-commit-signing.yml` status on `Chia-Network/chialisp`",
+          "evidence": "Latest `push` on `main` (run 50154610870) and PRs (run 50844057824) conclude `success`.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "chia-network--chialisp/104@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:58:11.088860+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50932936168"
+    }
+  },
+  "digests": {
+    "report": "1d1227a9256b5b382e567881eb89f7947d549b547d01546e8043458b48707fdd"
+  },
+  "evidence_id": "report-chia-network--chialisp--104-r2-50932936168",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the sole fork CI failure (`Check commit signing` in run 50913430893) as unsigned worker commit `47fd3941671e5c0b1573457d4abae37618b94083`; all 31 other jobs including `build-riscv.yml` (run 50913430916) passed. Escalated via `needs_clarification` for a human decision."
+}
