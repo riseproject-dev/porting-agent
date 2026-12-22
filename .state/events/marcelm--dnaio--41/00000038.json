@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T11:35:38.594961+00:00",
+  "cause": {
+    "id": "marcelm--dnaio/41@g0.r12:upstream_revision",
+    "type": "tick"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "upstream_review.fix_needed",
+    "task": "upstream_revision",
+    "to_state": "upstream_review.agent_running",
+    "verb": "request_review_revision",
+    "work": "marcelm--dnaio/41@g0.r12:upstream_revision"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_review_revision",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51046154147
+  },
+  "schema_version": 1,
+  "sequence": 38,
+  "to": {
+    "activity": "agent_running"
+  }
+}

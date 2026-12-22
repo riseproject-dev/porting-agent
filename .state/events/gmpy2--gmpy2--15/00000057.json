@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T11:35:38.594961+00:00",
+  "cause": {
+    "id": "review-32288304-739-7948835074",
+    "type": "observation"
+  },
+  "contribution_id": "gmpy2--gmpy2/15",
+  "details": {
+    "evidence_id": "review-32288304-739-7948835074",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_actionable_review"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 16
+  },
+  "kind": "record_actionable_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51046154147
+  },
+  "schema_version": 1,
+  "sequence": 57,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 17
+  }
+}

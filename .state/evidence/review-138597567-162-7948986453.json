@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T11:35:38.594961+00:00",
+  "contribution_id": "marcelm--dnaio/41",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7948986453
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "Thanks @marcelm! Good point, I added both links to the description. On build times: the wheels can also build natively on the free [RISC-V GitHub Runners](https://ci.riseproject.dev/), which avoids QEMU, but that needs the app installed on the repository, so I kept QEMU to start with. Happy to switch if you'd prefer. No rush, enjoy the holidays!",
+        "commit_id": "090079614a39303719a1ae795b8b8c35c2230a0c",
+        "created_at": "2026-12-22T11:29:25Z",
+        "id": 7948986453,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/marcelm/dnaio/pull/162#issuecomment-7948986453",
+        "version": "2026-12-22T11:29:25Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "090079614a39303719a1ae795b8b8c35c2230a0c"
+  },
+  "evidence_id": "review-138597567-162-7948986453",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Thanks @marcelm! Good point, I added both links to the description. On build times: the wheels can also build natively on the free [RISC-V GitHub Runners](https://ci.riseproject.dev/), which avoids QEMU, but that needs the app installed on the repository, so I kept QEMU to start with. Happy to switch if you'd prefer. No rush, enjoy the holidays!"
+}
