@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "artifact": {
+      "artifact_id": 17565695707,
+      "run_id": "51096953705"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "54cd9e3c4dc610deb32b94682f73a8d0afc4edf0",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "54cd9e3c4dc610deb32b94682f73a8d0afc4edf0"
+      },
+      "series": {
+        "bytes": 2093,
+        "sha256": "6924d42f4b26b8b14c332a9e45236e1ed0870990d5e27432a47dd77ce7cb62de",
+        "text": "From 77fa4d5f50ad1e9f8fef9e0f5c5b4ba6d49c5231 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 01:14:20 +0000\nSubject: [PATCH] ci: build riscv64 Python wheels\n\nAdd riscv64 to the Linux manylinux and musllinux wheel build matrices\nin .github/workflows/pypi.yml and record the addition in CHANGELOG.md\nunder ## [Unreleased].\n\nThe pinned PyO3/maturin-action v1.51.0 already supports target: riscv64\nfor both manylinux: auto and musllinux_1_2 on ubuntu-latest, and the\nrelease job already globs wheels-*/* for attestation and PyPI upload.\n---\n .github/workflows/pypi.yml | 2 ++\n CHANGELOG.md               | 1 +\n 2 files changed, 3 insertions(+)\n\ndiff --git a/.github/workflows/pypi.yml b/.github/workflows/pypi.yml\nindex af46432..2a7a929 100644\n--- a/.github/workflows/pypi.yml\n+++ b/.github/workflows/pypi.yml\n@@ -25,6 +25,7 @@ jobs:\n           - armv7\n           - s390x\n           - ppc64le\n+          - riscv64\n     steps:\n       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v6\n       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n@@ -55,6 +56,7 @@ jobs:\n           - x86\n           - aarch64\n           - armv7\n+          - riscv64\n     steps:\n       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v6\n       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\ndiff --git a/CHANGELOG.md b/CHANGELOG.md\nindex b376a8c..ec7e3e8 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),\n - Python: `Expr.to_ducksql`. (`python/src/lib.rs`)\n - CLI: `--output-format ducksql`. (`cli/src/lib.rs`)\n - Python: a dict given to `Expr` can hold a `datetime`, read as a timestamp in UTC, and a `date`. A `datetime` without a timezone is UTC, as CQL2 timestamps are. (`python/src/lib.rs`)\n+- Python: build `riscv64` Linux wheels (manylinux and musllinux). (`.github/workflows/pypi.yml`)\n \n ### Fixed\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha bbd10c6be0fd225a9351b5773daa0fa812e7f3b6, cherry-picked the single non-debug commit cbdd3a25e569237708567f4e82450546a66724fd (dropping the 3 fork-only {debug} commits), amended the commit message to mention CHANGELOG.md without any #-leading line, and wrote a concise PR description verified against fork CI runs 51062142610 and 51062142692.",
+          "evidence": "Tree OID 088163d3eb495f6877b81f63b9d9e23094f08b19 matches cbdd3a25e569237708567f4e82450546a66724fd^{tree}; git diff exit 0; Round 2 review loop 3/3 OK (series.mbox sha256 6924d42f4b26b8b14c332a9e45236e1ed0870990d5e27432a47dd77ce7cb62de).",
+          "lesson": "Rewrapping commit body lines avoids leading '#' characters that git interactive rebase strips, and separating pypi.yml from ci.yml keeps verification claims exact.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked non-debug commit with Conventional Commit message and concise PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commit on base_sha and write upstream PR text",
+          "why": "Prepare the approved riscv64-dev series for upstream submission following CONTRIBUTING.md, RELEASING.md, and recorded reviewer expectations."
+        },
+        {
+          "what": "Run 2 rounds of independent 3-reviewer review loop",
+          "why": "Verify commit conventions, attribution, tree equivalence, PR text accuracy, scope, security, and series requirements before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "developmentseed--cql2-rs/137",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "f34c0790b7a3c25575d20e58eba55a5324a09cc9ba075aa38cd89f8e62c4c0a4",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 12 grouped ci.yml run 51062142692 inside the riscv64 wheel build parenthetical even though ci.yml runs x86_64 checks only.",
+            "resolution": "Separated pypi.yml run 51062142610 (linux and musllinux riscv64 wheel builds) from ci.yml run 51062142692; Round 2 confirmed resolved.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "PR verification bullet conflated ci.yml with riscv64 wheel builds"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "history.json only recorded ci.yml run 51062142692 on head 54cd9e3c4dc6, so reviewer requested direct GitHub Actions confirmation of pypi.yml run 51062142610.",
+            "resolution": "Confirmed directly via github-authenticated actions_list on head 54cd9e3c4dc6 (linux (riscv64) job 157660919725 and musllinux (riscv64) job 157660919982 both passed); Round 2 returned OK.",
+            "round": 1,
+            "severity": "P1",
+            "status": "withdrawn",
+            "title": "pypi.yml run 51062142610 was not present in history.json"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Line 3 of the Round 1 commit body began with '#', which git strips under default commentChar during interactive rebase or amend.",
+            "resolution": "Rewrapped the first paragraph so line 3 starts with 'under ## [Unreleased].'; Round 2 confirmed no body line starts with '#'.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit body line started with '#' (## [Unreleased])"
+          }
+        ],
+        "round_digests": [
+          "c7735397a963b434c788efcbefb9a6c1a9aec3924caf3fe44ecd771a4192497d",
+          "6924d42f4b26b8b14c332a9e45236e1ed0870990d5e27432a47dd77ce7cb62de"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh parallel reviewers each. Round 1 had 0 P0, 2 P1, and 1 P2 findings on PR verification wording, direct CI run confirmation, and a '#'-leading commit body line. After fixing the commit body wrap and PR text, Round 2 returned 3/3 OK with 0 findings on the delivered series.mbox and text.md.",
+        "text_digest": "5fe48a0d08330dec69cc9fca6e3ca3ed87b7b480c5cf1e471b0507cef8718793"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared clean upstream submission for developmentseed/cql2-rs on branch rewrite from base_sha: dropped all 3 fork-only {debug} commits, preserved the single non-debug commit tree identically (OID 088163d3eb495f6877b81f63b9d9e23094f08b19) with a Conventional Commit message wrapped at 72 chars, wrote a concise PR title and body, and passed 2 review rounds (Round 2: 3/3 reviewers OK, 0 findings).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence against approved non-debug commit",
+          "evidence": "git -C fork rev-parse rewrite^{tree} and cbdd3a25e569237708567f4e82450546a66724fd^{tree} both equal 088163d3eb495f6877b81f63b9d9e23094f08b19; git diff --exit-code exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI verification of pypi.yml and ci.yml on expected_head",
+          "evidence": "Verified via github-authenticated: pypi.yml run 51062142610 passed linux (riscv64) (job 157660919725) and musllinux (riscv64) (job 157660919982); ci.yml run 51062142692 passed.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (2 rounds, 3 reviewers each)",
+          "evidence": "Round 1 raised 2 P1 and 1 P2 notes; after fixing commit body wrap and PR verification wording, Round 2 returned 3/3 OK with 0 findings on final series.mbox and text.md.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "developmentseed--cql2-rs/137@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51096953705"
+    }
+  },
+  "digests": {
+    "report": "131cda6d5898e5bad54c7a2e3a9edcdd35a60a1dc4965eb05e2c327837ef879d"
+  },
+  "evidence_id": "report-developmentseed--cql2-rs--137-r4-51096953705",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared clean upstream submission for developmentseed/cql2-rs on branch rewrite from base_sha: dropped all 3 fork-only {debug} commits, preserved the single non-debug commit tree identically (OID 088163d3eb495f6877b81f63b9d9e23094f08b19) with a Conventional Commit message wrapped at 72 chars, wrote a concise PR title and body, and passed 2 review rounds (Round 2: 3/3 reviewers OK, 0 findings)."
+}

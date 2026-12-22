@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "artifact": {
+      "artifact_id": 17563093174,
+      "run_id": "51096997899"
+    },
+    "changed_files": [
+      ".github/workflows/build-kernel-wheels.yml"
+    ],
+    "head_after": "7d3a6f54f5976d33687340a90a35d2785e8e156d",
+    "head_before": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+    "patch": {
+      "base": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+      "head": "7d3a6f54f5976d33687340a90a35d2785e8e156d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/delta-io--delta-sharing"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset ./fork to base_sha (9561151848bd1e7a20b0dd185d284d67d13ba918), created 1 non-debug commit (bafdc1e3f38b9a4fcd6b28b811c08b8d2b0450e4) adding the ubuntu-24.04-riscv include row and Build wheel step only (updated commit message, DCO Signed-off-by, Rule 8 attribution), and re-applied the fork-only {debug} commit (9052cb6819d7920894c96d91eb98b0d7070f3be7) disabling macos-latest.",
+          "evidence": "linux/riscv64 Docker validation exited 0 (log sha256 ffc561e3c14e90172122f887890827ee24038844cf58f5095e2a452bc1f315e8); net diff vs expected_head removes only the Test wheel step; 3/3 fresh reviewers returned OK with 0 findings on series digest 75c6da7860b4141e111529bb41e2d2365d59991966649323df7dd79f182b54a9.",
+          "lesson": "Using rewrite keeps non-debug commit count at 1 (max_commits=1) and avoids stale 'and smoke-test' wording in the commit message.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha without Test wheel step"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite the branch from base_sha to remove the Test wheel (riscv64 Linux Ubuntu 24.04) step from .github/workflows/build-kernel-wheels.yml while preserving the Build wheel step and the fork-only {debug} macos-latest commit.",
+          "why": "Address authority review comment 5019291161 ('Remove this testing, no other platform do it.') while satisfying commit_rules.max_commits=1 for non-debug commits and keeping fork CI green."
+        }
+      ],
+      "contribution_id": "delta-io--delta-sharing/158",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "6f2863434a552185bf4d2e344437b4868a888848bf098efe6a218494018c9843",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "75c6da7860b4141e111529bb41e2d2365d59991966649323df7dd79f182b54a9"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewers (correctness/regressions, feedback/validation, simplicity/scope/security/conventions) against series digest 75c6da7860b4141e111529bb41e2d2365d59991966649323df7dd79f182b54a9. All 3 returned OK with zero findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Removed the Test wheel (riscv64 Linux Ubuntu 24.04) step from .github/workflows/build-kernel-wheels.yml per owner review comment 5019291161, rewriting the series from base_sha to keep 1 non-debug commit and preserve the fork-only {debug} macos-latest disablement. Verified YAML/matrix in the riscv64 reproduction image and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker reproduction image YAML, matrix, and toolchain validation",
+          "evidence": "docker run --rm --platform linux/riscv64 exited 0 (log sha256 ffc561e3c14e90172122f887890827ee24038844cf58f5095e2a452bc1f315e8): uname=riscv64, Python 3.12.3, rustc 1.100.1, workflow_yaml_ok, 11 steps, Test wheel absent, Build wheel and Upload wheels present.",
+          "result": "passed"
+        },
+        {
+          "check": "Net diff against expected_head (35908ecd0ac3c1da3560cf740fd674edab0750a8)",
+          "evidence": "git diff --name-only --no-renames returned only .github/workflows/build-kernel-wheels.yml; diff removes solely the 22-line Test wheel (riscv64 Linux Ubuntu 24.04) step.",
+          "result": "passed"
+        },
+        {
+          "check": "3-reviewer independent review loop",
+          "evidence": "Round 1 on series digest 75c6da7860b4141e111529bb41e2d2365d59991966649323df7dd79f182b54a9: correctness, feedback/validation, and simplicity/security/conventions reviewers all returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI workflow run after push",
+          "evidence": "Runs automatically on riseproject-upstreaming/delta-io--delta-sharing PR #1 after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "delta-io--delta-sharing/158@g0.r4.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51096997899"
+    }
+  },
+  "digests": {
+    "report": "50a489fbd6b0c00f752129bf7973d4b6adb2f01b2dd998ce2a070e951977e9bf"
+  },
+  "evidence_id": "report-delta-io--delta-sharing--158-r4-51096997899",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Removed the Test wheel (riscv64 Linux Ubuntu 24.04) step from .github/workflows/build-kernel-wheels.yml per owner review comment 5019291161, rewriting the series from base_sha to keep 1 non-debug commit and preserve the fork-only {debug} macos-latest disablement. Verified YAML/matrix in the riscv64 reproduction image and passed a 1-round 3-reviewer review loop cleanly."
+}

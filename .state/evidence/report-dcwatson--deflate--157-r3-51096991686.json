@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "dcwatson--deflate/157",
+  "data": {
+    "artifact": {
+      "artifact_id": 17563103164,
+      "run_id": "51096991686"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "c3831feb409cb36a20e6a9305347b90163c451fc",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "c3831feb409cb36a20e6a9305347b90163c451fc"
+      },
+      "series": {
+        "bytes": 2349,
+        "sha256": "146de9667399389f468c8f6e20ce2bfb52cd1689c0e92eae27f005d490b6c262",
+        "text": "From b8964c37b10a44f79521f606f589cc1524209131 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:51:13 +0000\nSubject: [PATCH 1/2] Bump pypa/cibuildwheel to v4.3.5\n\npypa/cibuildwheel v4.1.0 unconditionally runs actions/setup-python,\nwhich has no prebuilt Python binaries for native linux/riscv64 runners.\nv4.3.5 skips actions/setup-python outside X64/ARM64 and falls back to\nthe runner's system python3 while remaining compatible with Ubuntu\n24.04's system pip (unlike v4.4.0, which requires pip 26.2+ on the\nhost), and pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images.\n---\n .github/workflows/build.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex 4928c26..0b94113 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -24,7 +24,7 @@ jobs:\n         uses: astral-sh/setup-uv@v8.2.0\n \n       - name: Build wheels\n-        uses: pypa/cibuildwheel@v4.1.0\n+        uses: pypa/cibuildwheel@v4.3.5\n \n       - uses: actions/upload-artifact@v7\n         with:\n-- \n2.56.1\n\n\nFrom 8e855d75be623b396f7f3a480ab74baab2983dfc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:51:21 +0000\nSubject: [PATCH 2/2] Build Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the native-runner matrix in\n.github/workflows/build.yml, matching the existing ubuntu-24.04-arm\nprecedent, to build and test manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 wheels on RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/\n---\n .github/workflows/build.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex 0b94113..b1178af 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -13,7 +13,7 @@ jobs:\n     timeout-minutes: 30\n     strategy:\n       matrix:\n-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-15-intel, macos-14]\n+        os: [ubuntu-latest, ubuntu-24.04-arm, ubuntu-24.04-riscv, windows-latest, windows-11-arm, macos-15-intel, macos-14]\n \n     steps:\n       - uses: actions/checkout@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt commits 6d4cb82a ('Bump pypa/cibuildwheel to v4.3.5') and 0a9906b9 ('Build Linux riscv64 wheels') on base_sha 009771737430 without squashing or editing code, preserving exact intermediate and final trees while dropping both {debug} commits, and wrote a concise PR description matching dcwatson/deflate's style.",
+          "evidence": "Tree hashes match approved non-debug commits exactly (HEAD~1^{tree}=3a5e82b171b20f31916a785ada83dee548efe356, HEAD^{tree}=5dc81308965c0205456f912fc9507764e90d29dc); series sha256=146de9667399389f468c8f6e20ce2bfb52cd1689c0e92eae27f005d490b6c262; text_digest=f2dfe2a4598c745fc037e20e5b947e7ad7993e37002dc1e2170d2b0d55e0ab74; all 3 Round 1 reviewers returned Verdict: OK.",
+          "lesson": "Preserving the 2-commit split (upgrade commit + riscv64 matrix commit) satisfies max_commits=2, Rule 8, Rule 9, and exact tree equivalence without unnecessary squashing.",
+          "outcome": "adopted",
+          "title": "Keep 2 non-debug commits on branch rewrite with concise upstream PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified plan contribution_guidelines, repository files, git log, and recent merged PRs (#48, #52, #62) in dcwatson/deflate.",
+          "why": "Confirm commit conventions, absence of PR template/CONTRIBUTING docs, and reviewer expectations before reshaping the series."
+        },
+        {
+          "what": "Cherry-picked the two non-debug commits (6d4cb82a, 0a9906b9) onto base_sha 009771737430 on new branch rewrite in ./fork, omitting both {debug} commits (71f897c5, c3831feb).",
+          "why": "Produce a clean upstream series matching the approved non-debug trees and commit_rules (max_commits=2, separate upgrade commit per Rule 9)."
+        },
+        {
+          "what": "Wrote the upstream PR title and description to /tmp/gh-aw/agent/review-loop/text.md and ran a 3-reviewer independent review loop on series.mbox and text.md.",
+          "why": "Verify commit conventions, PR text accuracy/hygiene, tree equivalence, and absence of unmet project expectations before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "dcwatson--deflate/157",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "a663e8ea13119bb80ac8e3138625b8b9ae0f92bfb46ce7021ee189ded82c16f6",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "146de9667399389f468c8f6e20ce2bfb52cd1689c0e92eae27f005d490b6c262"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering commit conventions/attribution, PR title/description against guidelines and history, and tree equivalence/scope/security/expectations on series sha256 146de9667399389f468c8f6e20ce2bfb52cd1689c0e92eae27f005d490b6c262 and text sha256 f2dfe2a4598c745fc037e20e5b947e7ad7993e37002dc1e2170d2b0d55e0ab74. All 3 reviewers returned Verdict: OK with 0 findings.",
+        "text_digest": "f2dfe2a4598c745fc037e20e5b947e7ad7993e37002dc1e2170d2b0d55e0ab74"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for dcwatson/deflate from approved head c3831feb409c. Cherry-picked the 2 non-debug commits onto base_sha 009771737430 on branch rewrite (dropping both fork-only {debug} commits), drafted the upstream PR title and description, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite branch against approved non-debug commits",
+          "evidence": "git rev-parse confirmed HEAD~1^{tree} == 6d4cb82a^{tree} (3a5e82b1...) and HEAD^{tree} == 0a9906b9^{tree} (5dc81308...); both {debug} commits omitted.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution compliance",
+          "evidence": "2 commits (<= max_commits 2), titles 32 and 26 chars (<= 72), no trailing period, honest attribution, RISC-V GitHub Runners [1] reference present.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (Round 1)",
+          "evidence": "All 3 fresh reviewers (commit conventions/attribution, PR text/guidelines, tree equivalence/scope/expectations) returned Verdict: OK with 0 findings on series 146de9667399 and text f2dfe2a4598c.",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation of proposal.json and report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json well under 32 KiB.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "dcwatson--deflate/157@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51096991686"
+    }
+  },
+  "digests": {
+    "report": "cbde5467033726c69c5fb49992cbb35c7a01bbda09ed9cb931c6b3c48d0961f3"
+  },
+  "evidence_id": "report-dcwatson--deflate--157-r3-51096991686",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for dcwatson/deflate from approved head c3831feb409c. Cherry-picked the 2 non-debug commits onto base_sha 009771737430 on branch rewrite (dropping both fork-only {debug} commits), drafted the upstream PR title and description, and passed a 3-reviewer independent review loop cleanly."
+}

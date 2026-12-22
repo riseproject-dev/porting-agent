@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: What change should be made to the `riscv64-dev` series after the submission package for `5c43b06de78098e73121d4155b99ccddefaaddf1` was retracted?\n\nThe retract command in https://github.com/riseproject-dev/porting-agent/issues/11#issuecomment-7955976357 returned this contribution to development with no feedback comment on `riseproject-dev/porting-agent#11` or `riseproject-upstreaming/googleapis--google-cloud-python#1`. The current head https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/commit/53a69883e5fd712aedd8b4dccb098691b7f8e265 already implements all 5 paths of the verified plan (`build.sh`, `build_on_centos.sh`, `publish_python_wheel.sh`, `README.md`, and `.github/workflows/google-crc32c-riscv64-wheels.yml`), passed its 3-reviewer loop cleanly, and passed CI in https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/actions/runs/50925610283 (`build-riscv64-wheels`).\n\nOptions:\n1. Tell us what to change in the series (for example, adjusting or removing `.github/workflows/google-crc32c-riscv64-wheels.yml`, changing the `manylinux` scripts or `README.md`, or adjusting the commit message or PR description) and resume so the next worker applies it.\n2. Keep https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/commit/53a69883e5fd712aedd8b4dccb098691b7f8e265 as-is and proceed to re-submit (if only the submission rewrite text needs an edit, note what to change in the PR title/body).\n3. Park or retire this contribution (for example, if waiting on upstream `googleapis/google-cloud-python#16559` or `googleapis/google-cloud-python#16517`).\n\nRecommendation: Option 1 if there is a specific code, workflow, or metadata change you noticed before opening the upstream PR; otherwise Option 2 if the series itself is already what you want.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "googleapis--google-cloud-python/11@g0.r3:development_patch",
+      "generation": 0,
+      "revision": 3,
+      "task": "development_patch",
+      "worker_run_id": "51096934341"
+    }
+  },
+  "evidence_id": "question-googleapis--google-cloud-python--11-r3-51096934341",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: What change should be made to the `riscv64-dev` series after the submission package for `5c43b06de78098e73121d4155b99ccddefaaddf1` was retracted?\n\nThe retract command in https://github.com/riseproject-dev/porting-agent/issues/11#issuecomment-7955976357 returned this contribution to development with no feedback comment on `riseproject-dev/porting-agent#11` or `riseproject-upstreaming/googleapis--google-cloud-python#1`. The current head https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/commit/53a69883e5fd712aedd8b4dccb098691b7f8e265 already implements all 5 paths of the verified plan (`build.sh`, `build_on_centos.sh`, `publish_python_wheel.sh`, `README.md`, and `.github/workflows/google-crc32c-riscv64-wheels.yml`), passed its 3-reviewer loop cleanly, and passed CI in https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/actions/runs/50925610283 (`build-riscv64-wheels`).\n\nOptions:\n1. Tell us what to change in the series (for example, adjusting or removing `.github/workflows/google-crc32c-riscv64-wheels.yml`, changing the `manylinux` scripts or `README.md`, or adjusting the commit message or PR description) and resume so the next worker applies it.\n2. Keep https://github.com/riseproject-upstreaming/googleapis--google-cloud-python/commit/53a69883e5fd712aedd8b4dccb098691b7f8e265 as-is and proceed to re-submit (if only the submission rewrite text needs an edit, note what to change in the PR title/body).\n3. Park or retire this contribution (for example, if waiting on upstream `googleapis/google-cloud-python#16559` or `googleapis/google-cloud-python#16517`).\n\nRecommendation: Option 1 if there is a specific code, workflow, or metadata change you noticed before opening the upstream PR; otherwise Option 2 if the series itself is already what you want."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T15:44:10.803439+00:00",
+  "cause": {
+    "id": "51096997899",
+    "type": "result"
+  },
+  "contribution_id": "delta-io--delta-sharing/158",
+  "details": {
+    "branch_head": "7d3a6f54f5976d33687340a90a35d2785e8e156d",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "7d3a6f54f5976d33687340a90a35d2785e8e156d",
+    "previous_head": "35908ecd0ac3c1da3560cf740fd674edab0750a8",
+    "report_evidence_id": "report-delta-io--delta-sharing--158-r4-51096997899",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51098103727
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "dcwatson--deflate/157",
+  "data": {
+    "approved_head": "c3831feb409cb36a20e6a9305347b90163c451fc",
+    "artifact": {
+      "artifact_id": 17563103164,
+      "expires_at": "2027-01-21T15:43:42Z",
+      "run_id": "51096991686"
+    },
+    "base_sha": "009771737430efe37be54a25fc9b22bebbcba247",
+    "body": "Add Linux `riscv64` wheel builds to `.github/workflows/build.yml` using the native `ubuntu-24.04-riscv` runner from [RISC-V GitHub Runners](https://ci.riseproject.dev/), matching the existing `ubuntu-24.04-arm` matrix entry.\n\n### Changes\n\n- **Bump `pypa/cibuildwheel` from `v4.1.0` to `v4.3.5`**: `v4.1.0` unconditionally runs `actions/setup-python`, which has no prebuilt binaries for native `linux/riscv64` runners. `v4.3.5` skips `actions/setup-python` outside X64/ARM64 to use the runner's system Python while remaining compatible with Ubuntu 24.04's system `pip`, and pins `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.\n- **Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.os`**: Builds and tests `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels alongside the existing native architecture runners.\n\n### Verification\n\n- No changes to `src/_deflate.c`, bundled `libdeflate`, or `pyproject.toml` were needed; all build and test dependencies resolve from PyPI.\n- Tested in a fork CI run where `cibuildwheel` built the `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on `ubuntu-24.04-riscv` and ran `pytest {package}/tests` inside each container, and `.github/workflows/ci.yml` (`ruff` and `pytest`) passed.",
+    "candidate_tree": "f98c1dc19671e28b1fc0d5762a492f2384e417ad",
+    "clean_tree": "5dc81308965c0205456f912fc9507764e90d29dc",
+    "commits": [
+      {
+        "message": "Bump pypa/cibuildwheel to v4.3.5\n\npypa/cibuildwheel v4.1.0 unconditionally runs actions/setup-python,\nwhich has no prebuilt Python binaries for native linux/riscv64 runners.\nv4.3.5 skips actions/setup-python outside X64/ARM64 and falls back to\nthe runner's system python3 while remaining compatible with Ubuntu\n24.04's system pip (unlike v4.4.0, which requires pip 26.2+ on the\nhost), and pins manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images.",
+        "tree": "3a5e82b171b20f31916a785ada83dee548efe356"
+      },
+      {
+        "message": "Build Linux riscv64 wheels\n\nAdd ubuntu-24.04-riscv to the native-runner matrix in\n.github/workflows/build.yml, matching the existing ubuntu-24.04-arm\nprecedent, to build and test manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 wheels on RISC-V GitHub Runners [1].\n\n[1]: https://ci.riseproject.dev/",
+        "tree": "5dc81308965c0205456f912fc9507764e90d29dc"
+      }
+    ],
+    "head": "b51dd177ac6d38ee54d8d2e8ef77e729307f3671",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "146de9667399389f468c8f6e20ce2bfb52cd1689c0e92eae27f005d490b6c262",
+    "text_digest": "f2dfe2a4598c745fc037e20e5b947e7ad7993e37002dc1e2170d2b0d55e0ab74",
+    "title": "Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "146de9667399389f468c8f6e20ce2bfb52cd1689c0e92eae27f005d490b6c262"
+  },
+  "evidence_id": "submission-rewrite-dcwatson--deflate--157-r3-51096991686",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

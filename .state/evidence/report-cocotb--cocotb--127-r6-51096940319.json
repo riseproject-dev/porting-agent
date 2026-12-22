@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "artifact": {
+      "artifact_id": 17563693130,
+      "run_id": "51096940319"
+    },
+    "changed_files": [
+      ".github/workflows/build-test-release.yml"
+    ],
+    "head_after": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8",
+    "head_before": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+    "patch": {
+      "base": "8bf622dc8bcbb9a00a7a5e1ebb60fb3c8c50391e",
+      "head": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cocotb--cocotb"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt the series from base_sha 7a25a1ace5: committed `Add Linux riscv64 release wheels` (0a9a6b94) without any change to `test_release_licensed`, cherry-picked the 4 existing `{debug}` commits (15f93563, c6b686b7, 11a341d4, 2ecb9a63), and added `{debug} Disable test_release_licensed on fork` (64603f88) setting `if: false` on `test_release_licensed`.",
+          "evidence": "Direct riscv64 Docker validation passed (exit 0, uname -m == riscv64, log sha256 9ed285d41f82cc0697dcc17e2f06d68493f1bdb5a0494df1ef3a4624914dbd3b). Net diff vs expected_head 8bf622dc touches only `.github/workflows/build-test-release.yml`. Round 1 review loop (3 fresh reviewers on series.mbox sha256 52f27b2019e6ff1d06df588c45c2d8824dd57462b1c8dd9aa988291327dcd54b) returned OK with 0 findings.",
+          "lesson": "Keeping fork-only runner guards strictly inside `{debug}` commits keeps the upstream-facing non-debug commit minimal and faithful to owner review while keeping fork PR CI green.",
+          "outcome": "adopted",
+          "title": "Rewrite series to remove test_release_licensed guard from non-debug commit and disable it in a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove `if: github.repository == 'cocotb/cocotb'` from `test_release_licensed` in the non-debug commit and isolate fork-only disablement (`if: false`) to a `{debug}` commit via a rewrite on base_sha.",
+          "why": "Owner `@luhenry` requested \"Remove that.\" on line 105 (`if: github.repository == 'cocotb/cocotb'`) of non-debug commit 01ac9993 (`review-1506165952-1-5019426470`), while fork PR runs of `build-test-release.yml` still need `test_release_licensed` disabled because `ci-licensed` requires unavailable `self-hosted` / `cocotb-private-ubuntu-22.04` runners."
+        }
+      ],
+      "contribution_id": "cocotb--cocotb/127",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "a3e0e7b3130dcbfa5185dadd3615804ffeea90ad2bd4886056cc07f739013278",
+      "open_items": [
+        "Observe fork PR CI on pushed head 64603f880034b57f26ac1ea2ed1efb7bbb6778a5 to confirm `build-test-release.yml` and `build-test-dev.yml` pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "52f27b2019e6ff1d06df588c45c2d8824dd57462b1c8dd9aa988291327dcd54b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (sha256 52f27b2019e6ff1d06df588c45c2d8824dd57462b1c8dd9aa988291327dcd54b). All 3 reviewers returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series on base_sha 7a25a1ace5 to address @luhenry's review comment (review-1506165952-1-5019426470): removed `if: github.repository == 'cocotb/cocotb'` from `test_release_licensed` in non-debug commit 0a9a6b94 (`Add Linux riscv64 release wheels`) so upstream `test_release_licensed` is untouched, preserved the 4 existing `{debug}` commits, and added `{debug}` commit 64603f88 (`{debug} Disable test_release_licensed on fork`) setting `if: false` so fork PR CI does not queue unavailable self-hosted runners.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv Docker validation of pyproject.toml, build-test-release.yml, regression-tests.yml, and newsfragment",
+          "evidence": "Exit 0; uname -m == riscv64; verified `test_release_licensed.if is False` at HEAD and absent in non-debug commit 0a9a6b94; log sha256 9ed285d41f82cc0697dcc17e2f06d68493f1bdb5a0494df1ef3a4624914dbd3b.",
+          "result": "passed"
+        },
+        {
+          "check": "Round 1 independent review loop (3 reviewers: correctness/regressions, tests/security, simplicity/conventions)",
+          "evidence": "All 3 reviewers returned verdict OK with 0 findings on series.mbox sha256 52f27b2019e6ff1d06df588c45c2d8824dd57462b1c8dd9aa988291327dcd54b.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on rewritten head 64603f880034b57f26ac1ea2ed1efb7bbb6778a5",
+          "evidence": "Will run automatically on the fork development PR after trusted code pushes `series.bundle`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cocotb--cocotb/127@g0.r6.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51096940319"
+    }
+  },
+  "digests": {
+    "report": "ead573d596039710bff094e633d9c6789b3a93ab5dd42d97439121a64ce08ae1"
+  },
+  "evidence_id": "report-cocotb--cocotb--127-r6-51096940319",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series on base_sha 7a25a1ace5 to address @luhenry's review comment (review-1506165952-1-5019426470): removed `if: github.repository == 'cocotb/cocotb'` from `test_release_licensed` in non-debug commit 0a9a6b94 (`Add Linux riscv64 release wheels`) so upstream `test_release_licensed` is untouched, preserved the 4 existing `{debug}` commits, and added `{debug}` commit 64603f88 (`{debug} Disable test_release_licensed on fork`) setting `if: false` so fork PR CI does not queue unavailable self-hosted runners."
+}

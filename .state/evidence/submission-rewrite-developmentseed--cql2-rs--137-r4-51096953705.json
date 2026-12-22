@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:44:10.803439+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "approved_head": "54cd9e3c4dc610deb32b94682f73a8d0afc4edf0",
+    "artifact": {
+      "artifact_id": 17565695707,
+      "expires_at": "2027-01-21T15:47:09Z",
+      "run_id": "51096953705"
+    },
+    "base_sha": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
+    "body": "Add `riscv64` to the Linux `manylinux` and `musllinux` wheel build matrices in `.github/workflows/pypi.yml`, and record the addition under `## [Unreleased]` in `CHANGELOG.md`.\n\n### Summary of changes\n\n- `.github/workflows/pypi.yml`: add `- riscv64` to `jobs.linux.strategy.matrix.target` (`manylinux: auto`) and `jobs.musllinux.strategy.matrix.target` (`manylinux: musllinux_1_2`). The pinned `PyO3/maturin-action` v1.51.0 already supports `target: riscv64` on `ubuntu-latest` for both targets, all existing SHA-pinned actions remain unchanged, and `jobs.release` already globs `wheels-*/*` for provenance attestation and PyPI upload.\n- `CHANGELOG.md`: add an entry under `## [Unreleased]` -> `### Added`.\n\n### Verification\n\n- Verified both `linux (riscv64)` and `musllinux (riscv64)` wheel builds in fork CI (`pypi.yml` [run 51062142610](https://github.com/riseproject-upstreaming/developmentseed--cql2-rs/actions/runs/51062142610)); `ci.yml` also passed ([run 51062142692](https://github.com/riseproject-upstreaming/developmentseed--cql2-rs/actions/runs/51062142692)).\n- Built and installed the `riscv64` Python wheel in a `linux/riscv64` container and ran the Python test suite (`pytest`: 26/26 passed).",
+    "candidate_tree": "e43bd16f6759865f752eeb50296f3b17574d573c",
+    "clean_tree": "088163d3eb495f6877b81f63b9d9e23094f08b19",
+    "commits": [
+      {
+        "message": "ci: build riscv64 Python wheels\n\nAdd riscv64 to the Linux manylinux and musllinux wheel build matrices\nin .github/workflows/pypi.yml and record the addition in CHANGELOG.md\nunder ## [Unreleased].\n\nThe pinned PyO3/maturin-action v1.51.0 already supports target: riscv64\nfor both manylinux: auto and musllinux_1_2 on ubuntu-latest, and the\nrelease job already globs wheels-*/* for attestation and PyPI upload.",
+        "tree": "088163d3eb495f6877b81f63b9d9e23094f08b19"
+      }
+    ],
+    "head": "ab5a992449d492ebf69acd9e67790fcaf04ee40c",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6924d42f4b26b8b14c332a9e45236e1ed0870990d5e27432a47dd77ce7cb62de",
+    "text_digest": "5fe48a0d08330dec69cc9fca6e3ca3ed87b7b480c5cf1e471b0507cef8718793",
+    "title": "ci: build riscv64 Python wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6924d42f4b26b8b14c332a9e45236e1ed0870990d5e27432a47dd77ce7cb62de"
+  },
+  "evidence_id": "submission-rewrite-developmentseed--cql2-rs--137-r4-51096953705",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}
