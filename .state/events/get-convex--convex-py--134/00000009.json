@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-22T03:35:20.205835+00:00",
+  "cause": {
+    "id": "ci-1506166489-50943758078-1",
+    "type": "observation"
+  },
+  "contribution_id": "get-convex--convex-py/134",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "macos (macos-latest, aarch64)"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "windows (windows-large-runner, x64, x64)"
+      },
+      {
+        "cause": "unsupported_runner",
+        "name": "windows (windows-large-runner, x86, x86)"
+      }
+    ],
+    "evidence_id": "ci-1506166489-50943758078-1",
+    "from_state": "development.waiting_ci",
+    "head": "0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50963533959
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

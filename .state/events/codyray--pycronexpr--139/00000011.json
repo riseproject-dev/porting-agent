@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:35:20.205835+00:00",
+  "cause": {
+    "id": "50960448680",
+    "type": "result"
+  },
+  "contribution_id": "codyray--pycronexpr/139",
+  "details": {
+    "branch_head": "1d971005f96aa61730d20e9e6cd887640d2f3daa",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "1d971005f96aa61730d20e9e6cd887640d2f3daa",
+    "previous_head": "5fd7f1eea73f945d860285ded34964677e886520",
+    "report_evidence_id": "report-codyray--pycronexpr--139-r2-50960448680",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50963533959
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

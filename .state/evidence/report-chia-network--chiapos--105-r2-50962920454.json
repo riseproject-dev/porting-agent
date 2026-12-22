@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-22T03:35:20.205835+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "artifact": {
+      "artifact_id": 17507532821,
+      "run_id": "50962920454"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiapos#1`, given that all four riscv64 wheel jobs already passed?\n\nFacts on `https://github.com/riseproject-upstreaming/chiapos/commit/6484ace181da8e63c35d8cca7557df00e5315b2c`:\n- All 4 riscv64 jobs (`Wheel - Ubuntu 3.11-3.14 RISC-V`) in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604329` succeeded and uploaded `packages-Ubuntu-3.1{1,2,3,4}-RISC-V`.\n- `Check commit signing` failed in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604413` because `riseproject-upstreaming[bot]` commits are unsigned. It passes upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435757`), so worker rules forbid disabling it via `{debug}` without approval, and the worker has no signing key.\n- All other failures are unrelated and covered by Rule 3 `{debug}` commits: `macos-15` `no_runner` in `build-wheels.yml` and `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604411` (`rust.yml`), 16 non-riscv64 wheel jobs failing upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435739`), and `Windows Latest` 6h timeout in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604374` (upstream: `https://github.com/Chia-Network/chiapos/actions/runs/50841435680`).\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` (with Rule 3 `{debug}` commits for the `macos-15` and upstream-failing jobs) so fork CI goes green; `{debug}` commits are dropped and the final commit is signed at upstream submission.\n2. Accept the passing riscv64 CI evidence as-is and sign at upstream submission.\n3. Park until the pipeline can sign fork commits.\n\nRecommendation: Option 1 (or Option 2 to proceed directly to signed upstream submission).",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          ".github/workflows/check-commit-signing.yml (run 50893604413) fails because chia-network/actions/check-commit-signing@main requires GPG/SSH commit signatures, while commits pushed from series.bundle by riseproject-upstreaming[bot] are unsigned. The workflow passes upstream (run 50841435757), so disabling it requires owner authorization."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiapos#1`, given that all four riscv64 wheel jobs already passed?\n\nFacts on `https://github.com/riseproject-upstreaming/chiapos/commit/6484ace181da8e63c35d8cca7557df00e5315b2c`:\n- All 4 riscv64 jobs (`Wheel - Ubuntu 3.11-3.14 RISC-V`) in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604329` succeeded and uploaded `packages-Ubuntu-3.1{1,2,3,4}-RISC-V`.\n- `Check commit signing` failed in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604413` because `riseproject-upstreaming[bot]` commits are unsigned. It passes upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435757`), so worker rules forbid disabling it via `{debug}` without approval, and the worker has no signing key.\n- All other failures are unrelated and covered by Rule 3 `{debug}` commits: `macos-15` `no_runner` in `build-wheels.yml` and `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604411` (`rust.yml`), 16 non-riscv64 wheel jobs failing upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435739`), and `Windows Latest` 6h timeout in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604374` (upstream: `https://github.com/Chia-Network/chiapos/actions/runs/50841435680`).\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` (with Rule 3 `{debug}` commits for the `macos-15` and upstream-failing jobs) so fork CI goes green; `{debug}` commits are dropped and the final commit is signed at upstream submission.\n2. Accept the passing riscv64 CI evidence as-is and sign at upstream submission.\n3. Park until the pipeline can sign fork commits.\n\nRecommendation: Option 1 (or Option 2 to proceed directly to signed upstream submission).",
+        "expected_head": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Did not push Rule 3 {debug} commits for build-wheels.yml, rust.yml, and build-test-cplusplus.yml yet because check-commit-signing.yml would still fail CI until the owner decides how to handle unsigned fork commits."
+        ],
+        "validation_performed": [
+          "Inspected all 8 fork CI workflow runs on head 6484ace181da8e63c35d8cca7557df00e5315b2c and verified all 4 Wheel - Ubuntu 3.11-3.14 RISC-V jobs succeeded and uploaded packages-Ubuntu-3.1{1,2,3,4}-RISC-V artifacts in run 50893604329.",
+          "Cross-checked newest upstream Chia-Network/chiapos runs against main: build-wheels.yml run 50841435739, build-test-cplusplus.yml run 50841435680, check-commit-signing.yml run 50841435757, and rust.yml run 50841435599.",
+          "Inspected Chia-Network/actions check-commit-signing/action.yml confirming git verify-commit requires a GPG or SSH signature on every commit."
+        ]
+      }
+    },
+    "question_evidence_id": "question-chia-network--chiapos--105-r2-50962920454",
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected all jobs and artifacts of fork runs 50893604329, 50893604411, 50893604374, and 50893604413, compared against upstream Chia-Network/chiapos runs 50841435739, 50841435680, and 50841435757, and inspected Chia-Network/actions check-commit-signing/action.yml.",
+          "evidence": "All 4 Wheel - Ubuntu 3.11-3.14 RISC-V jobs passed in run 50893604329 with artifacts packages-Ubuntu-3.1{1,2,3,4}-RISC-V. Check commit signing failed in run 50893604413 on unsigned bot commit 6484ace181da8e63c35d8cca7557df00e5315b2c while passing upstream in run 50841435757. All 16 non-riscv64 wheel jobs fail identically upstream in run 50841435739, macos-15 jobs cancelled with no_runner, and Windows Latest in build-test-cplusplus.yml timed out after 6h identically upstream in run 50841435680.",
+          "lesson": "Pushing Rule 3 {debug} commits without resolving check-commit-signing.yml would still fail CI on unsigned bot commits; asking the owner via needs_clarification avoids wasting a repair attempt.",
+          "outcome": "adopted",
+          "title": "Classify fork CI failures against upstream runs and worker rules before pushing {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed all 8 fork CI workflow runs and cross-checked newest upstream Chia-Network/chiapos runs on main for every failing or cancelled job.",
+          "why": "Determine which failures are caused by the riscv64 patch, which are covered by Rule 3 {debug} commits, and which require a human decision."
+        }
+      ],
+      "contribution_id": "chia-network--chiapos/105",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604413 failed with UNSIGNED: 6484ace181da8e63c35d8cca7557df00e5315b2c; upstream passes in https://github.com/Chia-Network/chiapos/actions/runs/50841435757",
+          "what": "Check commit signing failed on fork PR because commits pushed by riseproject-upstreaming[bot] are unsigned"
+        },
+        {
+          "evidence": "Fork run 50893604329 and upstream run 50841435739 both fail at Build and test (pipx 1.22.0 /opt/pipx and /usr/local/Cellar permissions) on Ubuntu Intel/ARM and macOS Intel, and at Get Windows Bladebit Harvester Artifact on Windows Intel",
+          "what": "16 non-riscv64 build-wheels.yml jobs failed on fork identically to upstream main"
+        },
+        {
+          "evidence": "macos-15 no_runner in build-wheels.yml (50893604329) and rust.yml (50893604411); Windows Latest cancelled after 6h in build-test-cplusplus.yml (fork 50893604374 and upstream 50841435680)",
+          "what": "macos-15 jobs cancelled with no_runner and Windows Latest C++ job timed out after 6h"
+        }
+      ],
+      "history_digest": "a7d94ce44d5fd51b62499ccaa8b64fb42f75ff67ccb0f1cdaec15b0c3ebe866b",
+      "open_items": [
+        "Owner decision needed on whether to disable check-commit-signing.yml via a fork-only {debug} commit alongside Rule 3 {debug} commits for build-wheels.yml, rust.yml, and build-test-cplusplus.yml, accept current riscv64 CI evidence for signed upstream submission, or park."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed all fork CI failures on head 6484ace181da8e63c35d8cca7557df00e5315b2c. All 4 riscv64 wheel jobs (Python 3.11-3.14) passed and uploaded wheel artifacts. Every other failure is either check-commit-signing.yml rejecting unsigned bot commits (passes upstream, requires owner decision) or Rule 3 no_runner/upstream-failing jobs. Requested human clarification.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork build-wheels.yml riscv64 jobs and artifacts",
+          "evidence": "Run 50893604329: Wheel - Ubuntu 3.11/3.12/3.13/3.14 RISC-V all succeeded and uploaded packages-Ubuntu-3.1{1,2,3,4}-RISC-V.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream comparison for failing/cancelled jobs",
+          "evidence": "Verified upstream runs 50841435739 (build-wheels), 50841435680 (build-test-cplusplus), and 50841435757 (check-commit-signing).",
+          "result": "passed"
+        },
+        {
+          "check": "Check commit signing action implementation",
+          "evidence": "Read Chia-Network/actions check-commit-signing/action.yml confirming git verify-commit requires GPG or SSH signature.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "chia-network--chiapos/105@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:10:29.637706+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50962920454"
+    }
+  },
+  "digests": {
+    "report": "700261970f8557f371c60ec8436d6bdec010bd5a8e8f927e501b94b9540e0fb7"
+  },
+  "evidence_id": "report-chia-network--chiapos--105-r2-50962920454",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed all fork CI failures on head 6484ace181da8e63c35d8cca7557df00e5315b2c. All 4 riscv64 wheel jobs (Python 3.11-3.14) passed and uploaded wheel artifacts. Every other failure is either check-commit-signing.yml rejecting unsigned bot commits (passes upstream, requires owner decision) or Rule 3 no_runner/upstream-failing jobs. Requested human clarification."
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T03:35:20.205835+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiapos#1`, given that all four riscv64 wheel jobs already passed?\n\nFacts on `https://github.com/riseproject-upstreaming/chiapos/commit/6484ace181da8e63c35d8cca7557df00e5315b2c`:\n- All 4 riscv64 jobs (`Wheel - Ubuntu 3.11-3.14 RISC-V`) in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604329` succeeded and uploaded `packages-Ubuntu-3.1{1,2,3,4}-RISC-V`.\n- `Check commit signing` failed in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604413` because `riseproject-upstreaming[bot]` commits are unsigned. It passes upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435757`), so worker rules forbid disabling it via `{debug}` without approval, and the worker has no signing key.\n- All other failures are unrelated and covered by Rule 3 `{debug}` commits: `macos-15` `no_runner` in `build-wheels.yml` and `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604411` (`rust.yml`), 16 non-riscv64 wheel jobs failing upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435739`), and `Windows Latest` 6h timeout in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604374` (upstream: `https://github.com/Chia-Network/chiapos/actions/runs/50841435680`).\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` (with Rule 3 `{debug}` commits for the `macos-15` and upstream-failing jobs) so fork CI goes green; `{debug}` commits are dropped and the final commit is signed at upstream submission.\n2. Accept the passing riscv64 CI evidence as-is and sign at upstream submission.\n3. Park until the pipeline can sign fork commits.\n\nRecommendation: Option 1 (or Option 2 to proceed directly to signed upstream submission).",
+    "source": "result",
+    "work": {
+      "dedupe_key": "chia-network--chiapos/105@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50962920454"
+    }
+  },
+  "evidence_id": "question-chia-network--chiapos--105-r2-50962920454",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the failing `Check commit signing` workflow (`.github/workflows/check-commit-signing.yml`) on `riseproject-upstreaming/chiapos#1`, given that all four riscv64 wheel jobs already passed?\n\nFacts on `https://github.com/riseproject-upstreaming/chiapos/commit/6484ace181da8e63c35d8cca7557df00e5315b2c`:\n- All 4 riscv64 jobs (`Wheel - Ubuntu 3.11-3.14 RISC-V`) in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604329` succeeded and uploaded `packages-Ubuntu-3.1{1,2,3,4}-RISC-V`.\n- `Check commit signing` failed in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604413` because `riseproject-upstreaming[bot]` commits are unsigned. It passes upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435757`), so worker rules forbid disabling it via `{debug}` without approval, and the worker has no signing key.\n- All other failures are unrelated and covered by Rule 3 `{debug}` commits: `macos-15` `no_runner` in `build-wheels.yml` and `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604411` (`rust.yml`), 16 non-riscv64 wheel jobs failing upstream (`https://github.com/Chia-Network/chiapos/actions/runs/50841435739`), and `Windows Latest` 6h timeout in `https://github.com/riseproject-upstreaming/chiapos/actions/runs/50893604374` (upstream: `https://github.com/Chia-Network/chiapos/actions/runs/50841435680`).\n\nOptions:\n1. Authorize a fork-only `{debug}` commit disabling `check-commit-signing.yml` (with Rule 3 `{debug}` commits for the `macos-15` and upstream-failing jobs) so fork CI goes green; `{debug}` commits are dropped and the final commit is signed at upstream submission.\n2. Accept the passing riscv64 CI evidence as-is and sign at upstream submission.\n3. Park until the pipeline can sign fork commits.\n\nRecommendation: Option 1 (or Option 2 to proceed directly to signed upstream submission)."
+}

@@ -1,0 +1,310 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "bbd10c6be0fd225a9351b5773daa0fa812e7f3b6",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265986506,
+        "name": "windows (x86)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265986755,
+        "name": "WASM (web)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157265986857,
+        "name": "linux (x86)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157265986948,
+        "name": "macos (macos-latest, aarch64)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265986965,
+        "name": "macos (macos-15-intel, x86_64)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157265987030,
+        "name": "linux (armv7)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987056,
+        "name": "musllinux (armv7)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157265987066,
+        "name": "linux (s390x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157265987068,
+        "name": "linux (aarch64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987073,
+        "name": "musllinux (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987103,
+        "name": "windows (x64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157265987117,
+        "name": "linux (ppc64le)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987121,
+        "name": "Test",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987131,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987143,
+        "name": "musllinux (aarch64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157265987146,
+        "name": "linux (riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987171,
+        "name": "Test Python (3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987188,
+        "name": "Clippy",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987228,
+        "name": "musllinux (x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987287,
+        "name": "WASM (Node.js)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157265987310,
+        "name": "linux (x86_64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987372,
+        "name": "Test Python (3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987444,
+        "name": "Test Python (3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987465,
+        "name": "Test Python (3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987521,
+        "name": "musllinux (x86)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157265987591,
+        "name": "Test Python (3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157336848706,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cql2-rs",
+    "repository_id": 1506166286,
+    "run_attempt": 1,
+    "run_id": 50943742870,
+    "test_merge_sha": null,
+    "workflow_id": 462996821,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T03:35:20.205835+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "debug_present": false,
+  "evidence_id": "ci-1506166286-50943742870-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'linux (x86)' failed (failure)",
+    "job 'macos (macos-latest, aarch64)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 50943742870 attempt 1: failed"
+}

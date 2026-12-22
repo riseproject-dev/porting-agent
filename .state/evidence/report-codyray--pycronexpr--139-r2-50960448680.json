@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T03:35:20.205835+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "artifact": {
+      "artifact_id": 17506504948,
+      "run_id": "50960448680"
+    },
+    "changed_files": [
+      ".github/workflows/deploy.yaml"
+    ],
+    "head_after": "1d971005f96aa61730d20e9e6cd887640d2f3daa",
+    "head_before": "5fd7f1eea73f945d860285ded34964677e886520",
+    "patch": {
+      "base": "5fd7f1eea73f945d860285ded34964677e886520",
+      "head": "1d971005f96aa61730d20e9e6cd887640d2f3daa",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pycronexpr"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Downgraded pypa/cibuildwheel from v4.4.0 to v4.3.5 (pre-#3032, no pip 26.2+ constraints requirement), added CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON to CIBW_ENVIRONMENT so pybind11 3.1.0 uses CMake FindPython instead of FindPythonLibsNew.cmake, and added a separate {debug} commit removing macos-13 and macos-14 from matrix.os.",
+          "evidence": "Local linux/riscv64 Docker build passed (exit 0, log sha256 cc4fa4a5c4c88aa7c594841e63c519651e96a2daecebbb444b127beac2e6fc84) with '-- Found Python' and built/tested cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl; YAML parsed cleanly; 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "cibuildwheel@v4.4.0 needs pip>=26.2 on non-X64/ARM64 runners; v4.3.5 works with Ubuntu 24.04 pip 24.0. CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON enables FindPython without editing CMakeLists.txt.",
+          "outcome": "adopted",
+          "title": "Pin pypa/cibuildwheel@v4.3.5, pass CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON, and add fork-only {debug} macOS runner removal"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote series on base_sha (e39f8f5): commit 8e59c39 updates deploy.yaml to pypa/cibuildwheel@v4.3.5 and adds CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON; {debug} commit 1d97100 removes macos-13 and macos-14 from matrix.os.",
+          "why": "Fixes the ubuntu-24.04-riscv pip 24.0 --require-hashes failure in cibuildwheel v4.4.0, fixes the windows-latest cp314t-win32 LNK1104 python314.lib failure caused by deprecated FindPythonLibsNew.cmake, and handles the unsupported_runner macos-13/macos-14 cancellations per Rule 3 while keeping max_commits=1 for non-debug commits."
+        }
+      ],
+      "contribution_id": "codyray--pycronexpr/139",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "46a620ef735f66e80eab1f59668235da920519e349cd7c57cfd22933de55bd8b",
+      "open_items": [
+        "Verify live fork CI run of .github/workflows/deploy.yaml on ubuntu-latest, ubuntu-24.04-riscv, and windows-latest (including cp314t-win32)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "47bf48bbb5caadc595ea518bcb21fd63a48d39e9cc626a5fa354ba62ba6f0676"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/security/conventions) on series.mbox (sha256 47bf48bbb5caadc595ea518bcb21fd63a48d39e9cc626a5fa354ba62ba6f0676). All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired all failures from fork CI run 50924187784 via a 2-commit rewrite on base_sha: Commit 1 (8e59c39) switches pypa/cibuildwheel from v4.4.0 to v4.3.5 (compatible with Ubuntu 24.04 system pip 24.0 on ubuntu-24.04-riscv) and adds CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON to CIBW_ENVIRONMENT (fixing Windows cp314t-win32 LNK1104 python314.lib); Commit 2 (1d97100, {debug}) disables unsupported macos-13 and macos-14 runners on the fork. Verified in linux/riscv64 Docker and passed 1 round of 3-reviewer review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and smoke test with CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON",
+          "evidence": "docker run --platform linux/riscv64 ... exit 0; CMake used FindPython (-- Found Python), built cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl, and passed _ccronexpr/next_fire/prev_fire/ValueError checks (log sha256 cc4fa4a5c4c88aa7c594841e63c519651e96a2daecebbb444b127beac2e6fc84).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/deploy.yaml on both commits",
+          "evidence": "python3 yaml.safe_load confirmed matrix.os, uses: pypa/cibuildwheel@v4.3.5, CIBW_ENVIRONMENT, and CIBW_TEST_COMMAND for both Commit 1 and Commit 2.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution on windows-latest and ubuntu-24.04-riscv",
+          "evidence": "Executes on the fork development PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "codyray--pycronexpr/139@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T02:54:37.346815+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50960448680"
+    }
+  },
+  "digests": {
+    "report": "2259d9eff009d0592fa166345b3273178b8226587294896c47362a3f64697e48"
+  },
+  "evidence_id": "report-codyray--pycronexpr--139-r2-50960448680",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired all failures from fork CI run 50924187784 via a 2-commit rewrite on base_sha: Commit 1 (8e59c39) switches pypa/cibuildwheel from v4.4.0 to v4.3.5 (compatible with Ubuntu 24.04 system pip 24.0 on ubuntu-24.04-riscv) and adds CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON to CIBW_ENVIRONMENT (fixing Windows cp314t-win32 LNK1104 python314.lib); Commit 2 (1d97100, {debug}) disables unsupported macos-13 and macos-14 runners on the fork. Verified in linux/riscv64 Docker and passed 1 round of 3-reviewer review cleanly."
+}
