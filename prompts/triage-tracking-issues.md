@@ -101,3 +101,12 @@ When every issue has been through, show:
 - A table of every issue handled: the plain URL, what was decided, and what was posted or run.
 - A fresh check of the ledger: which of the commands posted this session the controller has applied, and which issues came back needing me.
 - The later list, grouped into pipeline work, deeper analysis, and follow-ups. Offer to write a short, self-contained prompt for any item, to run in a separate session.
+
+## 7. Look back
+
+Last, look back over the session and propose changes to two files, so the next session starts from what this one learned:
+
+- `prompts/triage-tracking-issues.md`, for how to run the triage: which issues to bring to me, what to check before asking, how I answered and what I corrected.
+- `skills/pipeline-troubleshooting/SKILL.md`, for how the pipeline behaves: what blocked a contribution, how it was unblocked, what a command really does in a state. Follow the skill's own rules for maintaining it.
+
+Show me each proposed change, with the reason for it. Make the ones I approve in one commit, following `AGENTS.md`, and push to `main` only when I approve.
