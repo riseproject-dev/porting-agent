@@ -1,0 +1,44 @@
+{
+  "collected_at": "2026-12-22T15:23:20.758457+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "comment_ids": [
+      5019565945
+    ],
+    "comments": [
+      {
+        "author_association": "NONE",
+        "body": "Merge into `build-wheels`, you can use a matrix for each version:\n```\n      matrix:\n        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-2025, windows-11-arm, macos-26]\n      include:\n        - os: ubuntu-26.04-riscv\n          only: cp311\n        - os: ubuntu-26.04-riscv\n          only: cp312\n        - os: ubuntu-26.04-riscv\n          only: cp313\n        - os: ubuntu-26.04-riscv\n          only: cp314\n        - os: ubuntu-26.04-riscv\n          only: cp314t\n        - os: ubuntu-26.04-riscv\n          only: cp315\n        - os: ubuntu-26.04-riscv\n          only: cp315t\n```\n\nAnd you MUST use QEMU per https://github.com/PyYoshi/cChardet/pull/185",
+        "commit_id": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+        "id": 5019565945,
+        "intent": "repair",
+        "line": 66,
+        "path": ".github/workflows/build.yaml",
+        "review_id": 6463003683,
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/PyYoshi--cChardet/pull/1#discussion_r5019565945",
+        "version": "2026-12-22T15:31:14Z"
+      }
+    ],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd"
+  },
+  "evidence_id": "review-1506167139-1-5019565945",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Merge into `build-wheels`, you can use a matrix for each version:\n```\n      matrix:\n        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-2025, windows-11-arm, macos-26]\n      include:\n        - os: ubuntu-26.04-riscv\n          only: cp311\n        - os: ubuntu-26.04-riscv\n          only: cp312\n        - os: ubuntu-26.04-riscv\n          only: cp313\n        - os: ubuntu-26.04-riscv\n          only: cp314\n        - os: ubuntu-26.04-riscv\n          only: cp314t\n        - os: ubuntu-26.04-riscv\n          only: cp315\n        - os: ubuntu-26.04-riscv\n          only: cp315t\n```\n\nAnd you MUST use QEMU per https://github.com/PyYoshi/cChardet/pull/185"
+}

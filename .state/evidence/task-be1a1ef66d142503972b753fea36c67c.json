@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-22T15:23:20.758457+00:00",
+  "contribution_id": "escherba--python-cityhash/108",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/publish.yml",
+      "README.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "28696ac34bd3c2c1c98d406216adddc5aee1eb66",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-be1a1ef66d142503972b753fea36c67c",
+        "path": ".state/evidence/history-be1a1ef66d142503972b753fea36c67c.json",
+        "sha256": "e7131b7932d48dbe349a2577b24440555baf85a043ae9eed60f6df50c89ca1a8"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cityhash` 0.4.10 has zero runtime dependencies and zero recorded reverse-dependency edges in `project-graph`, matching `setup.py` and `pyproject.toml`.\n\n- Runtime dependencies: none in either `project-graph` or `setup.py` (`install_requires` is absent).\n- Build dependencies (from `pyproject.toml`, not modeled as runtime edges in `project-graph`): `Cython`, `py-cpuinfo`, `setuptools`, `wheel`, all available as `py3-none-any` wheels on public PyPI.\n- Test dependencies (from `pyproject.toml` `[tool.cibuildwheel]` and `.github/workflows/publish.yml`): `pytest` (plus pure-Python transitive deps `iniconfig`, `packaging`, `pluggy`, `pygments`), all available as `py3-none-any` wheels on public PyPI.\n- Reverse dependencies: SPARQL queries against `<https://packagegraph.github.io/d/pkg/pypi/index/any/cityhash>` returned 0 non-version edges (packagegraph indexes package metadata and wheels without reverse-dependency edges for this package)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/publish.yml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/publish.yml` controls the `cibuildwheel` wheel-build matrix, QEMU platforms, host Python version, and `cibuildwheel` action version. `setup.py` and `pyproject.toml` require no changes because `setup.py` already checks `TARGET_ARCH == \"x86_64\"` for SSE4.2/AES/`cityhashcrc`.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/publish.yml` runs `CIBW_TEST_COMMAND: 'pytest -s {project}/tests'` inside each built `manylinux_riscv64` container. `tests/test_cityhash.py`, `tests/test_farmhash.py`, and `tests/test_cityhashcrc.py` require no changes (37 passed, 4 skipped on `linux/riscv64`). `.github/workflows/build.yml` is PR-only x64 verification and should not be modified per `#95`.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/publish.yml` downloads all `cibw-*` artifacts and uploads them via `pypa/gh-action-pypi-publish@release/v1`, so `manylinux_riscv64` wheels built in `build_wheels` are automatically included in PyPI releases with no changes to the `publish` job.",
+                  "paths": [
+                    ".github/workflows/publish.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `pyproject.toml`, and `MANIFEST.in` already package portable C++/Cython sources and set `python_requires='>=3.6'` without architecture restrictions; no packaging metadata changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` (`### Distribution`) enumerates the distributed wheel platforms (`windows-amd64`, `ubuntu-x86`, `linux-x86_64`, `linux-aarch64`, and `macosx-x86_64`) and should add `linux-riscv64`.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/city.cc`, `src/farm.cc`, `src/cityhash.pyx`, and `src/farmhash.pyx` compile cleanly on `linux/riscv64` using portable little-endian C++ paths (`#ifdef __SSE4_2__`, `#ifdef __AES__`, and `#if defined(__x86_64__)` are cleanly inactive on riscv64), verified in the `linux/riscv64` Docker container.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "Upgrading `pypa/cibuildwheel` from `v2.23.3` to `v3.4.1` drops EOL Python 3.6 and 3.7 wheel builds; note this tradeoff clearly in the PR description (while highlighting that it also unlocks Python 3.14 wheels requested in `#100`).",
+                "Running `cibuildwheel` for `x86_64`, `aarch64`, and `riscv64` under QEMU on one `ubuntu-24.04` job increases Linux job duration, though `cityhash` compiles only two small C++ extensions (`city.cc` and `farm.cc`) so total runtime should stay well within GitHub Actions limits.",
+                "`publish.yml` is `workflow_dispatch`-only, so the `publish` job will fail on a fork without PyPI credentials while `build_wheels` and `build_sdist` verify wheel creation and testing."
+              ]
+            }
+          },
+          "evidence_id": "plan-escherba--python-cityhash--108-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-escherba--python-cityhash--108-r0.json",
+            "sha256": "0f179f971b4973be848ee57be6e2168a4cbe3e27cd490d775e97d38214ed0aa5"
+          },
+          "summary": "Completed upstream research and linux/riscv64 Docker verification for escherba/python-cityhash (cityhash 0.4.10). Source compiles cleanly with riscv64-linux-gnu-g++ and passes 37/37 applicable pytest tests (4 x86-64 CRC tests skipped) using public PyPI pure-Python wheels only. Recommended decision: develop (configuration_integration) scoped to .github/workflows/publish.yml and README.md to upgrade cibuildwheel to v3.4.1 and add manylinux_riscv64 on the existing shared ubuntu-24.04 + QEMU path."
+        },
+        {
+          "evidence_id": "ci-1506166418-50962697137-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/build.yml run 50962697137 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/escherba/python-cityhash\n\n### Packages\n\ncityhash\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cityhash.yml (cibuildwheel)\n- version analysed: 0.4.10 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython`, `py-cpuinfo`, `setuptools`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "2c4e25ca031c147554f02488129b14592e63192255c7b95b689b23413d07e2ac",
+        "id": 6703703845,
+        "number": 108,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/108"
+      }
+    },
+    "contribution_id": "escherba--python-cityhash/108",
+    "dedupe_key": "escherba--python-cityhash/108@g0.r3:submission_rewrite",
+    "distributions": [
+      "cityhash"
+    ],
+    "expected_head": "1a07397323566bb104bdb15a0d583e75d1be1990",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/escherba--python-cityhash",
+    "fork_name": "escherba--python-cityhash",
+    "fork_repository_id": 1506166418,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-escherba--python-cityhash--108-r0",
+      "ci-1506166418-50962697137-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "submission_rewrite",
+    "tracking_issue": 108,
+    "upstream": "escherba/python-cityhash",
+    "upstream_facing": false,
+    "upstream_repository_id": 15666556
+  },
+  "digests": {
+    "task_id": "be1a1ef66d142503972b753fea36c67c9ac744875f4fe4c0f7b207c3a6e6d99b"
+  },
+  "evidence_id": "task-be1a1ef66d142503972b753fea36c67c",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task escherba--python-cityhash/108@g0.r3:submission_rewrite"
+}

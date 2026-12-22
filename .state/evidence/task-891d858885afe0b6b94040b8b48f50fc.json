@@ -1,0 +1,204 @@
+{
+  "collected_at": "2026-12-22T15:23:20.758457+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build.yaml",
+      ".github/workflows/riscv64.yml",
+      "pyproject.toml",
+      "README.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "8078fc98b7f43c369b5917e4652be9aef1404d8a",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "feat:",
+          "fix:",
+          "chore:",
+          "docs:",
+          "test:",
+          "perf:",
+          "refactor:",
+          "release:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-891d858885afe0b6b94040b8b48f50fc",
+        "path": ".state/evidence/history-891d858885afe0b6b94040b8b48f50fc.json",
+        "sha256": "b3a801842b0ff1ab396f658d454623eaef55cc5cd715a92e5ce4307da4a82669"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5019565945
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Merge into `build-wheels`, you can use a matrix for each version:\n```\n      matrix:\n        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-2025, windows-11-arm, macos-26]\n      include:\n        - os: ubuntu-26.04-riscv\n          only: cp311\n        - os: ubuntu-26.04-riscv\n          only: cp312\n        - os: ubuntu-26.04-riscv\n          only: cp313\n        - os: ubuntu-26.04-riscv\n          only: cp314\n        - os: ubuntu-26.04-riscv\n          only: cp314t\n        - os: ubuntu-26.04-riscv\n          only: cp315\n        - os: ubuntu-26.04-riscv\n          only: cp315t\n```\n\nAnd you MUST use QEMU per https://github.com/PyYoshi/cChardet/pull/185",
+                "commit_id": "7c86102862bb21599ef7e00c0292a37e3d393a55",
+                "id": 5019565945,
+                "line": 66,
+                "path": ".github/workflows/build.yaml",
+                "review_id": 6463003683,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/PyYoshi--cChardet/pull/1#discussion_r5019565945"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1506167139-1-5019565945",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Merge into `build-wheels`, you can use a matrix for each version:\n```\n      matrix:\n        os: [ubuntu-26.04, ubuntu-26.04-arm, windows-2025, windows-11-arm, macos-26]\n      include:\n        - os: ubuntu-26.04-riscv\n          only: cp311\n        - os: ubuntu-26.04-riscv\n          only: cp312\n        - os: ubuntu-26.04-riscv\n          only: cp313\n        - os: ubuntu-26.04-riscv\n          only: cp314\n        - os: ubuntu-26.04-riscv\n          only: cp314t\n        - os: ubuntu-26.04-riscv\n          only: cp315\n        - os: ubuntu-26.04-riscv\n          only: cp315t\n```\n\nAnd you MUST use QEMU per https://github.com/PyYoshi/cChardet/pull/185"
+        },
+        {
+          "evidence_id": "ci-1506167139-50982589435-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/build.yaml run 50982589435 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cchardet` 2.5.0 has zero runtime dependencies in the package graph, confirming its level-0 status, and 6 direct reverse dependencies (`beautifulsoup4`, `discord-py`, `discord-py-self`, `datapackage`, `tabulator`, `dataflows-tabulator`).\n\nComparing the graph against the checkout's `pyproject.toml`: runtime dependencies match (none). Build-time dependencies (`setuptools>=77`, `Cython>=3.2.9,<3.4`) and cibuildwheel test dependencies (`pytest>=9.2.0`, `chardet>=7.7.0`) are not represented as runtime edges in the PyPI graph, and all four are confirmed available on public PyPI as pure-Python (`py3-none-any`) wheels (with `chardet` additionally shipping `riscv64` wheels)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build.yaml",
+                ".github/workflows/riscv64.yml",
+                "pyproject.toml",
+                "README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build.yaml` builds all release wheels via `pypa/cibuildwheel@v4.4.0` and needs a `build-wheels-riscv64` job on `ubuntu-26.04` with `docker/setup-qemu-action` (`platforms: riscv64`) targeting `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` `manylinux_riscv64` wheels. `pyproject.toml` holds `[tool.cibuildwheel]` settings in case any version-specific cibuildwheel adjustment is needed.",
+                  "paths": [
+                    ".github/workflows/build.yaml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`pyproject.toml` already configures `[[tool.cibuildwheel.overrides]]` (`select = \"*-musllinux_* *-manylinux_riscv64\"`) to run `tools/wheel_smoke.py` and `python -m pytest -p no:cacheprovider tests` on every `manylinux_riscv64` wheel. `.github/workflows/riscv64.yml` currently runs test-only `cp315-manylinux_riscv64` and should be updated or retired so CI does not duplicate work once `build.yaml` builds and tests all `manylinux_riscv64` wheels.",
+                  "paths": [
+                    ".github/workflows/riscv64.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/build.yaml` already downloads all artifacts with `pattern: \"*\"` and publishes them to PyPI via `pypa/gh-action-pypi-publish`; adding `build-wheels-riscv64` to `publish.needs` and uploading `wheels-riscv64-*` artifacts ensures all `manylinux_riscv64` wheels publish automatically on `v*` tags.",
+                  "paths": [
+                    ".github/workflows/build.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines `[build-system]` (`setuptools>=77`, `Cython>=3.2.9,<3.4`) and `[tool.cibuildwheel]` configuration; `setup.py` and `MANIFEST.in` are architecture-neutral and need no changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` `## Support Platforms` currently lists `Linux x86_64, aarch64` and should be updated to include `riscv64`, matching `@PyYoshi`'s explicit review request on `#184`.",
+                  "paths": [
+                    "README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No native source changes are needed: `src/cchardet/_cchardet.pyx` and `src/ext/uchardet` are portable Cython and C++11 with zero architecture-specific macros, assembly, or SIMD intrinsics, and already compile and pass all 31 pytest tests on `manylinux_riscv64` in upstream CI run `49485358852`.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "PyPA's `manylinux_2_39_riscv64` image may not include CPython 3.11 (RISE's downstream builds start at `cp312`); the worker must verify which of `cp311`-`cp315t` cibuildwheel 4.4.0 provides on `manylinux_riscv64` and align the matrix accordingly.",
+                "QEMU emulation adds ~5-6 minutes per wheel job; parallelizing by Python version keeps wall time under `Wheels / windows-2025` (~10 minutes) while staying on free GitHub-hosted `ubuntu-26.04` runners.",
+                "Maintainer `@PyYoshi` may prefer running the full 7-wheel riscv64 matrix only on `v*` tags / `master` pushes / `workflow_dispatch` (keeping `.github/workflows/riscv64.yml` for PR smoke coverage) to limit PR CI compute; the PR description should note this option clearly."
+              ]
+            }
+          },
+          "evidence_id": "plan-pyyoshi--cchardet--101-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-pyyoshi--cchardet--101-r0.json",
+            "sha256": "a8c7b709691f692ed1f3daba45096b0718f617fbfc4ea78f4e363b5c5e717d54"
+          },
+          "summary": "Planned develop (configuration_integration) for PyYoshi/cChardet: latest PyPI release 2.5.0 has 63 wheels and zero riscv64 wheels, while upstream already proved cp315-manylinux_riscv64 passes all 31 pytest tests under QEMU on ubuntu-26.04 (#185) and explicitly declined third-party native runner Apps. Recommended adding a parallelized GitHub-hosted ubuntu-26.04 + QEMU manylinux_riscv64 wheel build job to .github/workflows/build.yaml wired into publish.needs, coordinating .github/workflows/riscv64.yml, and listing riscv64 under Support Platforms in README.md."
+        }
+      ],
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/PyYoshi/cChardet\n\n### Packages\n\ncchardet\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cchardet.yml (cibuildwheel)\n- version analysed: 2.4.0 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython<3.4,>=3.2.9`, `setuptools>=77`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "eb035318da3a08d5b4d31bacfa03261a28b2cb66e8aafdca4204c74c8c2cef0a",
+        "id": 6703684349,
+        "number": 101,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/101"
+      }
+    },
+    "contribution_id": "pyyoshi--cchardet/101",
+    "dedupe_key": "pyyoshi--cchardet/101@g0.r5:development_repair",
+    "distributions": [
+      "cchardet"
+    ],
+    "expected_head": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+    "feedback_evidence_ids": [
+      "review-1506167139-1-5019565945"
+    ],
+    "fork": "riseproject-upstreaming/PyYoshi--cChardet",
+    "fork_name": "PyYoshi--cChardet",
+    "fork_repository_id": 1506167139,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1506167139-1-5019565945",
+      "ci-1506167139-50982589435-1",
+      "plan-pyyoshi--cchardet--101-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 101,
+    "upstream": "PyYoshi/cChardet",
+    "upstream_facing": false,
+    "upstream_repository_id": 4721228
+  },
+  "digests": {
+    "task_id": "891d858885afe0b6b94040b8b48f50fce9b434df9c076ff331b85e04b6d5b278"
+  },
+  "evidence_id": "task-891d858885afe0b6b94040b8b48f50fc",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task pyyoshi--cchardet/101@g0.r5:development_repair"
+}

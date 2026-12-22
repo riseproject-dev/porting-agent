@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T15:23:20.758457+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17562580203,
+      "run_id": "51091312153"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of task constraints and live verification:\n- `review-32288304-739-7955319884` (https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7955319884): Owner `@luhenry` posted a status update to `@skirpichev` reporting that commit `a34ff1b657b4c0b8c2dd5b598c3657e53054793f` was pushed (skipping musllinux on riscv64 in `pyproject.toml` and passing `--disable-assembly` to GMP on riscv64 in `scripts/cibw_before_all.sh`), noting that upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/51057027104 is awaiting maintainer approval, and stating they will compare test times once it runs. Verified live via `github-authenticated` on https://github.com/gmpy2/gmpy2/pull/739: comment 7955319884 is the latest of 8 comments (no newer maintainer comments), there are 0 inline review threads, only the earlier dismissed empty review 6450604919, PR head is `a34ff1b657b4c0b8c2dd5b598c3657e53054793f`, and CI run 51057027104 has `conclusion: action_required`. No code change is requested.\n- `ci-1498177417-49890908256-1`: Passing fork CI baseline run (`.github/workflows/ci.yml` run 49890908256 attempt 1). No CI failure to repair.\n- `plan-gmpy2--gmpy2--15-r0`: Verified plan (`configuration_integration`) for `gmpy2/gmpy2`. Confirmed `./fork` on branch `riscv64` at `a34ff1b657b4c0b8c2dd5b598c3657e53054793f` is clean and already has `skip = \"*-musllinux_riscv64\"` in `pyproject.toml`, `--disable-assembly` for `riscv64` in `scripts/cibw_before_all.sh`, and `ubuntu-24.04-riscv` with the temporary `pypi.riseproject.dev/simple` index and `numpy/numpy#30216` comment in `.github/workflows/wheels.yml`.",
+        "expected_head": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full wheel build and test suite in the riscv64 container was not re-run because no files were modified (outcome: no_change, operation: none) and commit a34ff1b657b4c0b8c2dd5b598c3657e53054793f was already validated in revision 17.",
+          "Independent review loop was not run because no patch or series was produced (operation: none)."
+        ],
+        "validation_performed": [
+          "Read task (/tmp/gh-aw/agent/task.json), full history (/tmp/gh-aw/agent/history.json), and verified plan (/tmp/gh-aw/agent/plan.json).",
+          "Verified live via github-authenticated that https://github.com/gmpy2/gmpy2/pull/739 has no comments after 7955319884 (8 total), 0 review threads, only dismissed empty review 6450604919, head a34ff1b657b4c0b8c2dd5b598c3657e53054793f, and CI run https://github.com/gmpy2/gmpy2/actions/runs/51057027104 in conclusion action_required.",
+          "Verified ./fork is clean on branch riscv64 at expected_head a34ff1b657b4c0b8c2dd5b598c3657e53054793f with commits d65bbd1, 6ca2b31, and a34ff1b.",
+          "Ran direct riscv64 container verification in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 confirming uname -m == riscv64, valid bash syntax for scripts/cibw_before_all.sh, skip = *-musllinux_riscv64 in pyproject.toml, --disable-assembly on riscv64, and expected wheels.yml settings (exit 0, log SHA-256 1f1dfe406811d039d959e60b585f73506d1a6b8711fd96b25ca442ac57ba0901)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Comment 7955319884 is the owner's own status update referencing commit a34ff1b657b4c0b8c2dd5b598c3657e53054793f and awaiting maintainer approval of CI run 51057027104. No new maintainer feedback or CI failure exists, so no files were modified.",
+          "evidence": "https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7955319884; https://github.com/gmpy2/gmpy2/actions/runs/51057027104 (action_required); direct riscv64 container check exit 0 (log sha256 1f1dfe406811d039d959e60b585f73506d1a6b8711fd96b25ca442ac57ba0901).",
+          "lesson": "When upstream_revision is triggered solely by an owner status comment requesting no code changes, verify live PR state and deliver no_change with operation none and riscv64 container verification.",
+          "outcome": "adopted",
+          "title": "Keep branch unchanged and deliver no_change with operation none"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task (/tmp/gh-aw/agent/task.json), full history (/tmp/gh-aw/agent/history.json), verified plan (/tmp/gh-aw/agent/plan.json), and live comments, reviews, and workflow runs on gmpy2/gmpy2#739 via github-authenticated.",
+          "why": "Verify whether comment 7955319884 or any subsequent activity on gmpy2/gmpy2#739 requests a code change or reports a CI failure."
+        },
+        {
+          "what": "Ran direct riscv64 container verification of pyproject.toml, scripts/cibw_before_all.sh, and .github/workflows/wheels.yml at a34ff1b657b4c0b8c2dd5b598c3657e53054793f in the pinned ubuntu-24.04-riscv image.",
+          "why": "Confirm the unchanged branch is intact and valid on riscv64 and satisfy the mandatory riscv64 reproduction gate."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 19,
+      "failures": [],
+      "history_digest": "db202040180596b93b9c06724038e0c751fcc18d173a4801de10d12f0e1c75fc",
+      "open_items": [
+        "Await maintainer approval of upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/51057027104 and compare ubuntu-24.04-riscv test times once it completes on https://github.com/gmpy2/gmpy2/pull/739."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change with operation none for upstream PR gmpy2/gmpy2#739: the triggering feedback (comment 7955319884) is owner @luhenry's own status update reporting commit a34ff1b657b4c0b8c2dd5b598c3657e53054793f and noting that upstream CI run 51057027104 is awaiting maintainer approval. No code change was requested.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Live upstream PR gmpy2/gmpy2#739 comments, reviews, and workflow runs via github-authenticated",
+          "evidence": "8 comments (latest 7955319884 by @luhenry), 0 review threads, 1 dismissed empty review (6450604919), run 51057027104 conclusion action_required.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork checkout cleanliness and head check",
+          "evidence": "./fork is clean on branch riscv64 at expected_head a34ff1b657b4c0b8c2dd5b598c3657e53054793f.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 container verification of pyproject.toml, scripts/cibw_before_all.sh, and .github/workflows/wheels.yml",
+          "evidence": "docker run --platform linux/riscv64 on ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0 (log sha256 1f1dfe406811d039d959e60b585f73506d1a6b8711fd96b25ca442ac57ba0901).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r19:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T14:45:50.060771+00:00",
+      "revision": 19,
+      "task": "upstream_revision",
+      "worker_run_id": "51091312153"
+    }
+  },
+  "digests": {
+    "report": "b5b45df068136777d4e31af8313592703fb56c7aec852c7620de260e8522c693"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r19-51091312153",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change with operation none for upstream PR gmpy2/gmpy2#739: the triggering feedback (comment 7955319884) is owner @luhenry's own status update reporting commit a34ff1b657b4c0b8c2dd5b598c3657e53054793f and noting that upstream CI run 51057027104 is awaiting maintainer approval. No code change was requested."
+}

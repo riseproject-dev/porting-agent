@@ -1,0 +1,154 @@
+{
+  "collected_at": "2026-12-22T15:23:20.758457+00:00",
+  "contribution_id": "lmmx--comrak/132",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/CI.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "3019b40cf2eef851730385146f68f4d62d23a881",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "feat:",
+          "fix:",
+          "chore:",
+          "docs:",
+          "test:",
+          "build:",
+          "style:",
+          "perf:",
+          "ci:",
+          "fix(ci):",
+          "feat(ci):",
+          "test(ci):",
+          "chore(release):",
+          "chore(pre-commit):",
+          "build(deps):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-c43e1450feb0adf9b95fb06b62642bfe",
+        "path": ".state/evidence/history-c43e1450feb0adf9b95fb06b62642bfe.json",
+        "sha256": "30b4126a9b93b478bd122835adbe3c8b418e16f08f084e9fc1859268b0116c93"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`comrak` (`0.0.16`) has zero runtime dependencies and is a direct dependency of `readme-renderer` (`46.0`).\n\nComparing the project graph with the checkout (`pyproject.toml` and `Cargo.lock`) confirms full consistency:\n- Runtime dependencies: none in both the project graph and `pyproject.toml`.\n- Build dependencies (`pyproject.toml`): `maturin>=1.13,<2.0` (plus `patchelf>=0.17.2.4` in `[dependency-groups].build`); both publish `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheels on public PyPI.\n- Test dependencies (`pyproject.toml`): `pytest>=8.4.0`, published as a pure-Python `py3-none-any` wheel on public PyPI.\n- Rust dependencies (`Cargo.lock`): 35 pure-Rust crates (`comrak` `0.54.0`, `pyo3` `0.29.0`), with zero C/C++ `-sys` crates.\n- Reverse dependency: `readme-renderer` `46.0` depends directly on `comrak`, making upstream `riscv64` wheels immediately valuable for PyPI/twine rendering pipelines."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/CI.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/CI.yml` defines the `linux` manylinux wheel build matrix on `ubuntu-22.04` using `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`). Adding `- runner: ubuntu-22.04` and `target: riscv64` builds `manylinux_2_31_riscv64` wheels via `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+                  "paths": [
+                    ".github/workflows/CI.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/test.yml` runs `pytest` on `ubuntu-latest` (`x86_64`) across CPython and PyPy versions with no architecture matrix, and `CI.yml` does not run tests on any non-x86_64 Linux target (`aarch64`, `armv7`, `s390x`, `ppc64le`). No test workflow file requires modification.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/CI.yml` already downloads `wheels-*/*` and uploads all artifacts to PyPI via Trusted Publishing, and `.github/workflows/deploy.yml` only bumps version and pushes a `py-*` tag. No additional release workflow files need changes beyond the `linux` matrix in `.github/workflows/CI.yml`.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `Cargo.toml` are architecture-independent (`maturin>=1.13,<2.0`, `pyo3` `0.29.0` with `abi3`/`abi3t`/`experimental-inspect`, `comrak` `0.54.0`) and need no changes for `riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` and `DEVELOPMENT.md` do not enumerate supported CPU architectures or wheel platforms, so no documentation changes are required.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/lib.rs` and `src/options.rs` are pure Rust PyO3 bindings with no `target_arch`, `cfg`, assembly, or `unsafe` blocks, and `Cargo.lock` contains 35 pure-Rust crates with zero `-sys` or C dependencies.",
+                  "paths": []
+                }
+              ],
+              "risks": "- `--generate-stubs` and `--find-interpreter` inside `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` must be verified end-to-end in fork CI (expected to succeed since maturin extracts stubs statically from the built `.so` and `s390x`/`ppc64le` already pass).\n- `check-commit` in `.github/workflows/CI.yml` skips wheel builds on standard pushes and PRs from non-`lmmx` authors; fork validation must use `workflow_dispatch` and leave `check-commit` unchanged in the final commit.\n- Open PR `#91` by `@threexc` already targets `riscv64` in `.github/workflows/CI.yml`; human coordination is required before opening or updating an upstream PR.\n- `ubuntu-22.04` is used by all 6 existing `linux` rows in `CI.yml`; migrating runner OS versions is out of scope for this patch."
+            }
+          },
+          "evidence_id": "plan-lmmx--comrak--132-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-lmmx--comrak--132-r0.json",
+            "sha256": "69f594d27f200e5bb874ab67dcc55138f83cd34210ef896e6501a131a732404d"
+          },
+          "summary": "Planned riscv64 wheel support for lmmx/comrak (PyPI comrak 0.0.16 lacks riscv64 wheels). Recommended decision: develop (configuration_integration) adding a 2-line ubuntu-22.04 / target: riscv64 row to the linux matrix in .github/workflows/CI.yml, leveraging the already-pinned PyO3/maturin-action v1.51.0 cross-compilation container (ghcr.io/rust-cross/manylinux_2_31-cross:riscv64) to match s390x/ppc64le and avoid requiring third-party runner app installation as in open PR #91."
+        },
+        {
+          "evidence_id": "ci-1506166763-50926885006-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/test.yml run 50926885006 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/lmmx/comrak\n\n### Packages\n\ncomrak\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-comrak.yml (cibuildwheel)\n- version analysed: 0.0.16 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.13`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "0d5de96b11cff9aa141089b1b68910dcb4c87db5dba264d286ead20728603b3c",
+        "id": 6703772718,
+        "number": 132,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/132"
+      }
+    },
+    "contribution_id": "lmmx--comrak/132",
+    "dedupe_key": "lmmx--comrak/132@g0.r2:submission_rewrite",
+    "distributions": [
+      "comrak"
+    ],
+    "expected_head": "d82c80ab7195c8fbb978932336798afc96540b06",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/lmmx--comrak",
+    "fork_name": "lmmx--comrak",
+    "fork_repository_id": 1506166763,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-lmmx--comrak--132-r0",
+      "ci-1506166763-50926885006-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "submission_rewrite",
+    "tracking_issue": 132,
+    "upstream": "lmmx/comrak",
+    "upstream_facing": false,
+    "upstream_repository_id": 933051678
+  },
+  "digests": {
+    "task_id": "c43e1450feb0adf9b95fb06b62642bfef82bc080e1ee998d18cb77a2f7e431de"
+  },
+  "evidence_id": "task-c43e1450feb0adf9b95fb06b62642bfe",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task lmmx--comrak/132@g0.r2:submission_rewrite"
+}
