@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T16:49:27.311935+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-escherba--python-cityhash--108-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -122,12 +116,24 @@
     "number": 108,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/108"
   },
-  "updated_at": "2026-12-22T16:49:27.311935+00:00",
+  "updated_at": "2026-12-22T17:16:20.704682+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "28696ac34bd3c2c1c98d406216adddc5aee1eb66",
     "full_name": "escherba/python-cityhash",
     "repository_id": 15666556
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166418,
+    "head_sha": "fd982f4477849fdc65467cfca16c05d286ebe35f",
+    "id": 5982092946,
+    "number": 101,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/escherba/python-cityhash/pull/101"
+  }
 }
