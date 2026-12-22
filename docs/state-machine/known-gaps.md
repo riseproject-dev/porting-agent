@@ -70,7 +70,7 @@ The [Lifecycle Table]({{ '/state-machine/table/' | relative_url }}) is the sourc
 - **Where:** `worker.md` ("Suspend workflow commands around untrusted agent output" and its post-step); the "Execute Pi CLI" step of every agent job.
 - **Today:** the Actions runner scopes `::stop-commands::` to the step that writes it (each step's handler creates its own `ActionCommandManager`), so the worker's pair suspends commands only in its own pre-agent step and post-step, not in the agent step between them. A line of the agent's output that starts with `::` can still issue a workflow command in the agent step: an annotation, a mask, a log group, a problem matcher, or an output of that step, which no job reads; the runner keeps `set-env` and `add-path` disabled. gh-aw's later steps that print agent logs suspend commands within themselves.
 - **Table:** not a row of the table.
-- **Required:** suspend workflow commands inside the agent step itself (around Pi's output), which gh-aw v1.4.12 does not offer, and remove the worker's pair, which protects nothing.
+- **Required:** suspend workflow commands inside the agent step itself (around Pi's output), which gh-aw v1.5.4 does not offer, and remove the worker's pair, which protects nothing.
 
 ## An accepted Result whose report cannot be stored pauses the contribution
 

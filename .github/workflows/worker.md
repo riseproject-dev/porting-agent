@@ -39,6 +39,12 @@ engine:
   # paths, which the proxy appends to this publisher path. Vertex accepts the
   # `cloud-platform` token the proxy mints; the Gemini API does not.
   env:
+    # AWF masks GitHub tokens and JWTs in the agent's output and stops the
+    # agent on a match. Public JWTs, such as the signed links a review bot
+    # puts in pull request comments, stopped every run that read them:
+    # with this, a JWT is masked and the run goes on; a GitHub token still
+    # stops it. AWF reads it from the environment of the step.
+    AWF_JWT_MASK_ONLY: "1"
     GEMINI_API_BASE_URL: https://aiplatform.googleapis.com/v1/projects/rise-porting-agent/locations/global/publishers/google
     # Replaces gh-aw's `github-actions[bot]` commit identity with the App's.
     GIT_AUTHOR_NAME: riseproject-upstreaming[bot]

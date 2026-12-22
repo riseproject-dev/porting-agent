@@ -97,6 +97,10 @@ The planner and the worker read the task a trusted pre-agent step resolved with 
 
 An agent finishes in one of two ways: it uploads `porting-out` with one `upload_artifact` call (`{"path": "porting-out"}`, an artifact named `porting-out`), or it stages `report_incomplete` and uploads nothing. The trusted job after it (the planner's `record`, the worker's `publish`) runs only when the safe outputs succeeded and reported exactly one upload. It resolves the Result with `python -m scripts.run_result`, which requires exactly one unexpired artifact named exactly `porting-out` of this run at attempt 1, downloads it by id, and verifies its SHA-256 digest from the Actions API. The content of the artifact is still the agent's and untrusted: `plan_gate`, `worker_gate` and the `fork_publish` preflight check it again.
 
+## Credentials in the agent's output
+
+AWF reads the agent container's stdout and stderr, which carry every tool result Pi prints, and masks two shapes in the job log: GitHub tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`) and JWTs. A GitHub token also stops the agent container, and the run fails with exit code 143 after the line `Suspected credential disclosure detected in agent output; stopping the agent container`. A JWT is masked and the run goes on: both workflows set `AWF_JWT_MASK_ONLY: "1"` in `engine.env`, because public pull request comments hold JWTs that are no credential (the signed links of a review bot), and a stop on them failed every task that read those comments. The agent container holds no JWT credential: the GitHub OIDC request token is in the API proxy only. The masking covers the job log, not the artifacts of the run (`agent`, `usage`), which keep the agent's output as it was.
+
 ## Known gaps
 
 The remaining sandbox gaps, the accepted risk of the push of a worker run, and the self-reported review loop are listed under [Accepted risks and open gaps]({{ '/security/' | relative_url }}#accepted-risks-and-open-gaps). The worker's `::stop-commands::` pair covers only its own pre-agent step and post-step, so it protects nothing in the agent step.

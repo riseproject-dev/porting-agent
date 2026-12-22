@@ -5,4 +5,4 @@ module riseproject.dev/porting-agent/dependency-monitor
 
 go 1.25.0
 
-require github.com/github/gh-aw v1.4.12
+require github.com/github/gh-aw v1.5.4

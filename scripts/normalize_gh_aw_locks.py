@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""Apply the reviewed ASCII-only normalization to gh-aw v1.4.12 lock output."""
+"""Apply the reviewed ASCII-only normalization to gh-aw v1.5.4 lock output."""
 
 from __future__ import annotations
 
