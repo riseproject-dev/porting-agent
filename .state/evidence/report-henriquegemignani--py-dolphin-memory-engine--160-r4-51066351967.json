@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T13:24:03.626343+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "data": {
+    "artifact": {
+      "artifact_id": 17552125565,
+      "run_id": "51066351967"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "3c738942f4881ee7c61df6f9cf7273d120df797a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "3c738942f4881ee7c61df6f9cf7273d120df797a"
+      },
+      "series": {
+        "bytes": 1419,
+        "sha256": "6cdc26f98595b329c4d73597b00828e8231ac3f3cd66593c8d36be1809e16b9e",
+        "text": "From 57590026fa531b43461054273aecd1d23a131585 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:51:55 +0000\nSubject: [PATCH] Build Linux riscv64 wheels\n\nAdd riscv64 to CIBW_ARCHS_LINUX in generate-wheels-matrix and configure\nQEMU binfmt emulation in build-wheels for riscv64 builds so cibuildwheel\nbuilds and tests cp39-manylinux_riscv64 wheels on ubuntu-latest.\n---\n .github/workflows/python.yml | 10 ++++++++--\n 1 file changed, 8 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/python.yml b/.github/workflows/python.yml\nindex 3f4fac5..ea91542 100644\n--- a/.github/workflows/python.yml\n+++ b/.github/workflows/python.yml\n@@ -38,7 +38,7 @@ jobs:\n           echo \"include=$MATRIX\" >> $GITHUB_OUTPUT          \n     env:\n       CIBW_BUILD: cp39-*\n-      CIBW_ARCHS_LINUX: x86_64\n+      CIBW_ARCHS_LINUX: x86_64 riscv64\n       CIBW_ARCHS_MACOS: arm64 x86_64\n       CIBW_ARCHS_WINDOWS: AMD64\n       CIBW_SKIP: pp* *musllinux* cp*t*\n@@ -73,7 +73,13 @@ jobs:\n         with:\n           fetch-depth: 0\n           submodules: 'recursive'\n-  \n+\n+      - name: Set up QEMU\n+        if: contains(matrix.only, 'riscv64')\n+        uses: docker/setup-qemu-action@v4\n+        with:\n+          platforms: riscv64\n+\n       - uses: pypa/cibuildwheel@v4.3.5\n         with:\n           only: ${{ matrix.only }}\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at c7467fab1201ba041e3fd77f48cd97c0ff0582ba, cherry-picked non-debug commit 04d0b90e7892c9abe3bd3881ded1d7d47028c2dd (omitting {debug} commits 082fb019f9a5 and 3c738942f488), kept riscv64 checked out at expected_head, and drafted a concise PR title and description.",
+          "evidence": "Tree SHA a66b18fa552253a2b6e66c1e8cc3a34d4c85ce56 matches non-debug commit 04d0b90e7892 with empty git diff; series.mbox sha256 6cdc26f98595b329c4d73597b00828e8231ac3f3cd66593c8d36be1809e16b9e; all 3 reviewers returned OK with 0 findings.",
+          "lesson": "The single non-debug commit already satisfied all observed upstream commit conventions and reviewer expectations, requiring no code or commit-structure changes.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect task, history, plan contribution guidelines, upstream PRs, and approved commit range base_sha..expected_head",
+          "why": "Confirm commit conventions, absence of a PR template or CONTRIBUTING doc, reviewer expectations, and non-debug vs {debug} commits."
+        },
+        {
+          "what": "Rebuild non-debug commit 04d0b90e7892 on base_sha c7467fab1201 on branch rewrite and draft upstream PR title/body",
+          "why": "Produce an upstream-ready series without fork-only {debug} commits and with an identical final tree."
+        },
+        {
+          "what": "Run 1-round independent 3-reviewer review loop on series.mbox and text.md",
+          "why": "Independently verify commit conventions, attribution, tree fidelity, PR text accuracy, scope, and security."
+        }
+      ],
+      "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "43fb043677ec4e637f4e6dc796e2d6bfa94a37800d6e69fee6d348729bf725fd",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "6cdc26f98595b329c4d73597b00828e8231ac3f3cd66593c8d36be1809e16b9e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers covering commit conventions/attribution/tree fidelity, PR title/description/guidelines/expectations, and scope/security/plan alignment on series.mbox and text.md. All 3 returned OK with 0 findings.",
+        "text_digest": "0f0368c129e4d90157973046736092f1995c7a035a04d27ac9fef8133c82b04e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for randovania/py-dolphin-memory-engine on branch rewrite from base_sha c7467fab1201, preserving the single non-debug commit (Build Linux riscv64 wheels) with identical tree a66b18fa5522, dropping both fork-only {debug} commits, and drafting the upstream PR title and description. Passed a 1-round, 3-reviewer independent review cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree fidelity between rewrite branch and approved non-debug commit",
+          "evidence": "git rev-parse 04d0b90e7892^{tree} == git rev-parse rewrite^{tree} == a66b18fa552253a2b6e66c1e8cc3a34d4c85ce56; git diff 04d0b90e7892 rewrite empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit conventions and attribution check",
+          "evidence": "Single commit 'Build Linux riscv64 wheels' (26 chars, uppercase, no trailing period, no AI mentions, author matches checkout config).",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template and contributing guidelines check",
+          "evidence": "Confirmed no PR template or CONTRIBUTING file in ./fork or plan.json; reviewed randovania/py-dolphin-memory-engine PRs #190 and #201 via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (commit conventions/tree fidelity, PR text/guidelines, scope/security/plan alignment) returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "henriquegemignani--py-dolphin-memory-engine/160@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:54:46.457232+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51066351967"
+    }
+  },
+  "digests": {
+    "report": "a85014942da9088ef4f6f294aa65970c364dc29e966879aa291e5b9c6a6cb700"
+  },
+  "evidence_id": "report-henriquegemignani--py-dolphin-memory-engine--160-r4-51066351967",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for randovania/py-dolphin-memory-engine on branch rewrite from base_sha c7467fab1201, preserving the single non-debug commit (Build Linux riscv64 wheels) with identical tree a66b18fa5522, dropping both fork-only {debug} commits, and drafting the upstream PR title and description. Passed a 1-round, 3-reviewer independent review cleanly."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T13:24:03.626343+00:00",
+  "cause": {
+    "id": "51064206984",
+    "type": "result"
+  },
+  "contribution_id": "docling-project--docling-nlp/156",
+  "details": {
+    "branch_head": "8dd290c6d869d3c0019fec0dcd24fc335ad0886d",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "8dd290c6d869d3c0019fec0dcd24fc335ad0886d",
+    "previous_head": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "report_evidence_id": "report-docling-project--docling-nlp--156-r3-51064206984",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51068272533
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

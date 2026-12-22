@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T13:24:03.626343+00:00",
+  "contribution_id": "henriquegemignani--py-dolphin-memory-engine/160",
+  "data": {
+    "approved_head": "3c738942f4881ee7c61df6f9cf7273d120df797a",
+    "artifact": {
+      "artifact_id": 17552125565,
+      "expires_at": "2027-01-21T13:23:54Z",
+      "run_id": "51066351967"
+    },
+    "base_sha": "c7467fab1201ba041e3fd77f48cd97c0ff0582ba",
+    "body": "Add Linux `riscv64` wheel builds to `.github/workflows/python.yml`, following the existing `generate-wheels-matrix` and `build-wheels` (`cibuildwheel`) limited-API (`cp39-abi3`) workflow structure:\n\n- Add `riscv64` to `CIBW_ARCHS_LINUX` in `generate-wheels-matrix` so `cibuildwheel` generates the `cp39-manylinux_riscv64` build identifier on `ubuntu-latest`.\n- Add a conditional `docker/setup-qemu-action@v4` step (`platforms: riscv64`, `if: contains(matrix.only, 'riscv64')`) in `build-wheels` so `cibuildwheel` builds and tests the `cp39-abi3` `manylinux_2_39_riscv64` wheel under QEMU without affecting existing x86_64, macOS, or Windows jobs.\n\nAll build and test dependencies are available on PyPI for `riscv64`, and the existing `pypi` job (`pattern: python-package-*`) will pick up the `python-package-cp39-manylinux_riscv64` artifact automatically.\n\n### Testing\n- Built and tested the `cp39-abi3` wheel directly on `linux/riscv64` (`pip install .` and `pytest tests/` passed).\n- Verified the `Build cp39-manylinux_riscv64` job (including `CIBW_TEST_COMMAND: pytest {project}/tests`) in GitHub Actions CI.\n",
+    "candidate_tree": "a17305f4b0952d2630d4e18c39e26a25e4fca507",
+    "clean_tree": "a66b18fa552253a2b6e66c1e8cc3a34d4c85ce56",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 wheels\n\nAdd riscv64 to CIBW_ARCHS_LINUX in generate-wheels-matrix and configure\nQEMU binfmt emulation in build-wheels for riscv64 builds so cibuildwheel\nbuilds and tests cp39-manylinux_riscv64 wheels on ubuntu-latest.",
+        "tree": "a66b18fa552253a2b6e66c1e8cc3a34d4c85ce56"
+      }
+    ],
+    "head": "69d73358339685bfd81f852ff747cde97a59c59a",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "6cdc26f98595b329c4d73597b00828e8231ac3f3cd66593c8d36be1809e16b9e",
+    "text_digest": "0f0368c129e4d90157973046736092f1995c7a035a04d27ac9fef8133c82b04e",
+    "title": "Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "6cdc26f98595b329c4d73597b00828e8231ac3f3cd66593c8d36be1809e16b9e"
+  },
+  "evidence_id": "submission-rewrite-henriquegemignani--py-dolphin-memory-engine--160-r4-51066351967",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

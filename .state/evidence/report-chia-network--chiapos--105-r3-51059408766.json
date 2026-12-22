@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T13:24:03.626343+00:00",
+  "contribution_id": "chia-network--chiapos/105",
+  "data": {
+    "artifact": {
+      "artifact_id": 17550958063,
+      "run_id": "51059408766"
+    },
+    "changed_files": [
+      ".github/workflows/build-wheels.yml"
+    ],
+    "head_after": "1fbfc2467fa19e63fffa67fb0e8ce8e510e1ff15",
+    "head_before": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+    "patch": {
+      "base": "6484ace181da8e63c35d8cca7557df00e5315b2c",
+      "head": "1fbfc2467fa19e63fffa67fb0e8ce8e510e1ff15",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--chiapos"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha, cherry-picked 6484ace as commit 1 (2739387), then added: (2) ef74d32 disabling macos-* matrix rows in build-wheels.yml and rust.yml (no_runner on macos-15); (3) be9edfd disabling the 16 upstream-failing non-riscv64 wheel jobs in build-wheels.yml; (4) 2f6ee63 setting if: false on jobs.windows in build-test-cplusplus.yml. Kept check-commit-signing.yml untouched.",
+          "evidence": "YAML/TOML checks passed; linux/riscv64 Docker build produced chiapos-0.1.dev376-cp312-cp312-linux_riscv64.whl and passed pytest (container exit 0, log sha256 4af299125ffa5c7fbcd35cfc77a7f336e3b38ed80927ad0eeabcaa5d5ec7a57f); Round 1 review loop passed (2 OK, 1 OK with 1 deferred P2 note).",
+          "lesson": "Rewriting from base_sha cleanly ensures every commit on the PR is signed by the push job while keeping {debug} workflow disables isolated from the clean upstream commit.",
+          "outcome": "adopted",
+          "title": "Rewrite from base_sha with three focused Rule 3 {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev from base_sha (254dc99bfc28) preserving the clean riscv64 commit (6484ace) and adding three Rule 3 {debug} commits for build-wheels.yml, rust.yml, and build-test-cplusplus.yml while keeping check-commit-signing.yml enabled.",
+          "why": "Owner @luhenry instructed rewriting from base_sha so GitHub's Git Data API signs every commit for check-commit-signing.yml, alongside Rule 3 {debug} commits for macos-15 no_runner and pre-existing upstream failures."
+        }
+      ],
+      "contribution_id": "chia-network--chiapos/105",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "199cf4c07639fae66c34d7677ffca88d057ef5fca243fde7e1ea00fcecd9284b",
+      "open_items": [
+        "Confirm all 8 fork CI workflows (including Check commit signing, build-wheels.yml with 4 riscv64 jobs + upload, rust.yml with build_crate, and build-test-cplusplus.yml) pass on the pushed signed head."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Removing the macOS os entry from build-wheels.yml and rust.yml disables both macos-15 ARM and macos-15-intel jobs per Rule 3, but Patch 2/4's bullet list names only the macos-15 ARM jobs (not Test (macOS Intel) or Wheel - macOS 3.11-3.14 Intel).",
+            "resolution": "Deferred: Patch 2/4 is a fork-only {debug} commit dropped before upstream submission, its prose states all macos-* matrix rows are disabled, and Patch 3/4 notes the macOS Intel wheel jobs.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Patch 2/4 commit message omits macos-15-intel job names"
+          }
+        ],
+        "round_digests": [
+          "6a23646cffe9a66904ad253e6445d080b19841af623dbe327f8b768013b27135"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Ran 1 review round with 3 fresh reviewers covering correctness/regressions, CI coverage/Rule 3 compliance, and scope/security/commit conventions/owner steering. Returned 2 OK and 1 OK with notes (1 optional P2 note on a fork-only {debug} commit message; 0 P0 and 0 P1 findings). Stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev from base_sha (254dc99bfc28) per owner steering so GitHub signs all delivered commits while keeping check-commit-signing.yml enabled, and added three Rule 3 {debug} commits disabling macos-* no_runner matrix rows in build-wheels.yml and rust.yml, the 16 upstream-failing non-riscv64 wheel jobs in build-wheels.yml, and the upstream-failing Windows Latest job in build-test-cplusplus.yml. Verified riscv64 wheel build and pytest in Docker and cleared a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream vs fork CI comparison via GitHub API",
+          "evidence": "Confirmed upstream Chia-Network/chiapos runs 50841435739 (16 non-riscv64 wheel jobs fail) and 50841435680 (Windows Latest cancelled at 6h) match fork runs 50893604329 and 50893604374.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML and TOML syntax validation",
+          "evidence": "python3 yaml.safe_load passed on build-wheels.yml, rust.yml, build-test-cplusplus.yml, check-commit-signing.yml; tomllib verified *-manylinux_riscv64 override in Docker (exit 0, sha256 92c3f92e0a5593660b8102d09c3950ae946cdc2b38722184f214de8a496d5778).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker environment check",
+          "evidence": "uname -m == riscv64, Python 3.12.3, CMake 3.28.3, g++ 13.3.0 (exit 0, sha256 65b6b0f13b52b99b4ab67fb4b554b20799555b7e27e38f20269b90887dbdeac7).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and pytest -v tests",
+          "evidence": "Built chiapos-0.1.dev376-cp312-cp312-linux_riscv64.whl with CP_USE_GREEN_REAPER=0 and passed pytest -v tests in pinned ubuntu-24.04-riscv image (container exit 0, sha256 4af299125ffa5c7fbcd35cfc77a7f336e3b38ed80927ad0eeabcaa5d5ec7a57f).",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI on rewritten signed head",
+          "evidence": "Runs automatically on fork PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiapos/105@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:23:07.842734+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51059408766"
+    }
+  },
+  "digests": {
+    "report": "efd81a3f3864886a948272fac486d15c5ee4ad8394b4b0b80277f3400603d160"
+  },
+  "evidence_id": "report-chia-network--chiapos--105-r3-51059408766",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev from base_sha (254dc99bfc28) per owner steering so GitHub signs all delivered commits while keeping check-commit-signing.yml enabled, and added three Rule 3 {debug} commits disabling macos-* no_runner matrix rows in build-wheels.yml and rust.yml, the 16 upstream-failing non-riscv64 wheel jobs in build-wheels.yml, and the upstream-failing Windows Latest job in build-test-cplusplus.yml. Verified riscv64 wheel build and pytest in Docker and cleared a 3-reviewer review loop."
+}

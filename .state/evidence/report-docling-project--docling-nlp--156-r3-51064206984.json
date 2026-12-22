@@ -1,0 +1,118 @@
+{
+  "collected_at": "2026-12-22T13:24:03.626343+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "artifact": {
+      "artifact_id": 17550417987,
+      "run_id": "51064206984"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "8dd290c6d869d3c0019fec0dcd24fc335ad0886d",
+    "head_before": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+    "patch": {
+      "base": "a010024a9315fe6a3e38dab1924b71ee277a751c",
+      "head": "8dd290c6d869d3c0019fec0dcd24fc335ad0886d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/docling-project--docling-nlp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended one fork-only {debug} commit on top of expected_head a010024a9315fe6a3e38dab1924b71ee277a751c setting contents: read in ci.yml (build-wheels) and wheels.yml (publish-packages) and setting code-checks/build-wheels if: to github.event_name == 'pull_request' in ci.yml, while keeping id-token: write and leaving non-debug commits untouched.",
+          "evidence": "linux/riscv64 container YAML/permissions/conditions check passed (exit 0, log sha256 5831c6b8ab82bdde58c4264d6454df12fa48b3d61a596a0e3296ab1d2dc1db39); Round 2 review loop 3/3 OK verdicts confirming Round 1 P0 resolved.",
+          "lesson": "When a workflow like ci.yml is disabled at push time and later re-enabled via PR close/reopen, upstream job guards that skip same-repo pull_request events must also be adjusted in the {debug} commit so the reopened PR actually executes CI.",
+          "outcome": "adopted",
+          "title": "Single appended {debug} commit lowering contents to read and gating ci.yml on pull_request"
+        },
+        {
+          "description": "Lowered contents: write to contents: read in ci.yml and wheels.yml without modifying jobs.code-checks.if or jobs.build-wheels.if in ci.yml.",
+          "evidence": "Round 1 reviewer 1 flagged P0: because ci.yml is disabled at push time, no push run exists and the reopened same-fork PR #1 evaluates head.repo.full_name != github.repository as false, skipping all jobs.",
+          "lesson": "Always check job-level if: conditions against same-fork pull_request events when re-enabling a previously disabled workflow.",
+          "outcome": "abandoned",
+          "title": "Initial {debug} commit changing only contents: read without adjusting ci.yml job if: guards"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Lowered contents: write to contents: read in .github/workflows/ci.yml (build-wheels) and .github/workflows/wheels.yml (publish-packages) in a fork-only {debug} commit",
+          "why": "Address owner feedback 7951427261 so the fork safety check re-enables ci.yml and GitHub Actions accepts the caller/callee permission hierarchy"
+        },
+        {
+          "what": "Updated jobs.code-checks.if and jobs.build-wheels.if in .github/workflows/ci.yml to github.event_name == 'pull_request' in the same {debug} commit",
+          "why": "Resolve Round 1 P0 finding that same-fork PR reopened events would otherwise skip both jobs after ci.yml is re-enabled"
+        },
+        {
+          "what": "Validated workflow YAML, job conditions, and permissions in the linux/riscv64 reproduction image and completed 2-round review loop",
+          "why": "Verify syntactic and semantic correctness on riscv64 and close all P0 findings before delivery"
+        }
+      ],
+      "contribution_id": "docling-project--docling-nlp/156",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "5cf0b9b928ad5cbd09e2f7ccafbb39498bb0e7d7c12a768eab9e9da207b982ce",
+      "open_items": [
+        "Fork CI run on development PR #1 will validate live checks.yml and wheels.yml execution (including ubuntu-24.04-riscv manylinux_2_39_riscv64 wheels for Python 3.11-3.14) once ci.yml is re-enabled after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "jobs.code-checks.if and jobs.build-wheels.if in .github/workflows/ci.yml evaluate to false on same-fork pull_request (reopened) events, and no push run exists because ci.yml is disabled at push time.",
+            "resolution": "Updated both job if: conditions in the {debug} commit to github.event_name == 'pull_request'; confirmed resolved by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "ci.yml job if: guards skip same-fork pull_request runs when ci.yml is re-enabled"
+          }
+        ],
+        "round_digests": [
+          "cd37f4ed78d5835b32717f00c74276c9fbca6fe64a40b3f8aaf5bca4d48cc6ec",
+          "47b905f7ecbd853bf5a147dda8ecff1fc49d12f8aaa816df16f4aeb186e3c362"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh reviewers per round. Round 1 flagged P0 that ci.yml job if: guards would skip same-fork PR runs after re-enablement; amended the {debug} commit to gate both jobs on pull_request, and Round 2 confirmed the P0 resolved with 3/3 OK verdicts and zero open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit (31b9230359a2906c982dd689aa7964ca9efc902c) on top of expected_head a010024a9315fe6a3e38dab1924b71ee277a751c that lowers contents: write to contents: read in jobs.build-wheels (.github/workflows/ci.yml) and jobs.publish-packages (.github/workflows/wheels.yml) per owner feedback 7951427261, and updates ci.yml job if: conditions to github.event_name == 'pull_request' so fork PR CI executes when ci.yml is re-enabled and PR #1 is reopened. Non-debug commits remain untouched.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container YAML, permissions, and job if: validation for ci.yml and wheels.yml",
+          "evidence": "uname -m = riscv64, exit 0, log sha256 5831c6b8ab82bdde58c4264d6454df12fa48b3d61a596a0e3296ab1d2dc1db39",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution on development PR #1",
+          "evidence": "Requires push of series.bundle and controller re-enablement of ci.yml",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "docling-project--docling-nlp/156@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:46:58.938826+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51064206984"
+    }
+  },
+  "digests": {
+    "report": "0a6f912e6b5178d1ed086ec46d2f1279602dc62f21f34596e8c997868f0985a1"
+  },
+  "evidence_id": "report-docling-project--docling-nlp--156-r3-51064206984",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit (31b9230359a2906c982dd689aa7964ca9efc902c) on top of expected_head a010024a9315fe6a3e38dab1924b71ee277a751c that lowers contents: write to contents: read in jobs.build-wheels (.github/workflows/ci.yml) and jobs.publish-packages (.github/workflows/wheels.yml) per owner feedback 7951427261, and updates ci.yml job if: conditions to github.event_name == 'pull_request' so fork PR CI executes when ci.yml is re-enabled and PR #1 is reopened. Non-debug commits remain untouched."
+}

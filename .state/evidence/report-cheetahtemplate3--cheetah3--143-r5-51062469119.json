@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-22T13:24:03.626343+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551546768,
+      "run_id": "51062469119"
+    },
+    "changed_files": [
+      ".github/workflows/test-publish.yaml",
+      "devscripts/CI/ghactions-release"
+    ],
+    "head_after": "3976fce6ca15a107fb096739b706717698ec778c",
+    "head_before": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+    "patch": {
+      "base": "f6c8d6e9800e73c6da8de034bae0f6e29b943112",
+      "head": "3976fce6ca15a107fb096739b706717698ec778c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/CheetahTemplate3--cheetah3"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed NO_UPLOAD from devscripts/CI/ghactions-release, placed Build and publish wheel on Linux/riscv64 right after Linux/aarch64 with refs/tags/, TWINE_USERNAME/TWINE_PASSWORD, and conda create python=$PY_VER gcc_linux-riscv64 cryptography, and added a fork-only {debug} commit dropping refs/tags/, prepending /tmp/fake-bin/twine to PATH for devscripts/CI/ghactions-release, and testing the repaired wheel.",
+          "evidence": "ubuntu-24.04-riscv Docker run (repro-py314.log sha256 d2418d99010cf2a624242702d996a2020ec382475bae617913b8e31ebe4ec286, exit 0) installed twine 5.1.1 and auditwheel 6.8.2, produced ct3-3.4.1a1-cp314-cp314-manylinux_2_31_riscv64.whl, skipped upload via /tmp/fake-bin/twine, verified C_VERSION, and ran 595 NameMapper tests OK in 1.198s.",
+          "lesson": "Installing cryptography from conda-forge lets unmodified ghactions-release install twine<6 on riscv64 without compiling Rust/C, and a PATH-stubbed twine in a {debug} commit tests PR wheels safely.",
+          "outcome": "adopted",
+          "title": "Mirror Linux/aarch64 after it with conda-forge cryptography and stub twine in tip {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote the series from base_sha 832fabdef3d337e692e1d3a22d9630d3d02a2d91 implementing Option 2 (clean commits for ghactions-release and test-publish.yaml + docs/news.rst, plus two tip {debug} commits for macos-latest and PR riscv64 testing).",
+          "why": "Address review comments 5008934580 and 5008942252 from @luhenry and follow the owner's Option 2 decision on https://github.com/riseproject-dev/porting-agent/issues/143#issuecomment-7951206127."
+        },
+        {
+          "what": "Reproduced the full Miniforge3 + conda cryptography + devscripts/CI/ghactions-release (with PATH-stubbed twine) + auditwheel>=6 + NameMapper test flow inside ubuntu-24.04-riscv Docker.",
+          "why": "Verify that twine<6 installs cleanly with conda-forge cryptography on linux/riscv64, wheel repair produces manylinux_2_31_riscv64, and the C extension passes all tests."
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "Exit 100 (sha256 27edda989690d84350c21b162885ddab07543034fa83a7c069550dec1bf13814); ubuntu-24.04-riscv image already includes curl and patchelf, so re-running without apt-get succeeded with exit 0.",
+          "what": "Initial Docker test ran apt-get update against http://ports.ubuntu.com/ubuntu-ports which returned 403 Forbidden from the sandbox proxy."
+        }
+      ],
+      "history_digest": "80aedc5ed29b362bfa130cd4e6adea64c88475465770187f13eda771ae5e5da0",
+      "open_items": [
+        "Observe fork PR CI on rewritten head 90ade3427d049783f696848316df82610d3c5079 to confirm all 22 Linux and Windows jobs (including Linux/riscv64 on Python 3.14 and 3.15) pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Patch 4/4 ({debug}) removes startsWith(github.ref, 'refs/tags/') from the Linux/riscv64 step while leaving TWINE_USERNAME/TWINE_PASSWORD in with.env.",
+            "resolution": "Deferred as optional defense-in-depth: Patch 4/4 is fork-only (stripped before upstreaming), the fork has no PyPI secrets, and twine is stubbed on PATH.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork-only {debug} commit leaves TWINE_* env bindings when dropping refs/tags/"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Local Docker verification ran Python 3.14 end-to-end; Python 3.15 with cryptography + twine<6 was checked via conda-forge repodata only.",
+            "resolution": "Deferred: conda-forge/linux-riscv64 repodata confirmed cryptography 51.0.1 and cffi 2.1.1 for py315, and fork PR CI executes both Python 3.14 and 3.15.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Python 3.15 path with conda-forge cryptography + twine<6 not locally executed"
+          }
+        ],
+        "round_digests": [
+          "bb6f610f3a2ab3880f07fa030552ad058f357cccb10b3510ba5de59b5cf22a0b"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions/feedback) on series SHA-256 bb6f610f3a2ab3880f07fa030552ad058f357cccb10b3510ba5de59b5cf22a0b: 2 OK, 1 OK with 2 optional P2 notes, 0 P0 and 0 P1 findings. Stopped with optional_only."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-cheetahtemplate3--cheetah3--143-r1-50867754324 and report-cheetahtemplate3--cheetah3--143-r4-50918420680",
+          "new_evidence": "Owner decision in https://github.com/riseproject-dev/porting-agent/issues/143#issuecomment-7951206127 selected Option 2 and confirmed worker_gate now allows reusing secrets (TWINE_USERNAME/TWINE_PASSWORD) already referenced in the same workflow file since f6f2c54f."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Rewrote the series from base_sha following the owner's Option 2 decision on issue #143 to address both development PR review comments: removed NO_UPLOAD from devscripts/CI/ghactions-release, moved Build and publish wheel on Linux/riscv64 after Linux/aarch64 mirroring its refs/tags/ and TWINE_* publish flow with conda-forge cryptography, and added a fork-only {debug} commit to build and test the riscv64 wheel on PR CI with twine stubbed. Verified end-to-end in ubuntu-24.04-riscv Docker for Python 3.14; 1-round 3-reviewer loop finished with 0 P0 and 0 P1 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker architecture and shell syntax check (uname -m && sh -n devscripts/CI/ghactions-release)",
+          "evidence": "exit 0, riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker end-to-end Miniforge3 Python 3.14 build, auditwheel>=6 repair, twine 5.1.1 install (stubbed upload), and NameMapper + test_abs_import tests",
+          "evidence": "exit 0, ct3-3.4.1a1-cp314-cp314-manylinux_2_31_riscv64.whl, 595 tests OK in 1.198s, log sha256 d2418d99010cf2a624242702d996a2020ec382475bae617913b8e31ebe4ec286",
+          "result": "passed"
+        },
+        {
+          "check": "conda-forge/linux-riscv64 repodata and PyPI wheel availability for cryptography, cffi, nh3, twine, auditwheel",
+          "evidence": "cryptography 51.0.1 and cffi 2.1.1 present for py314 and py315 on conda-forge/linux-riscv64; nh3 0.3.8 has manylinux_2_31_riscv64 wheels on PyPI",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML parse of .github/workflows/test-publish.yaml at clean commit 45eeae73 and tip 90ade342",
+          "evidence": "exit 0, 14 steps with Linux/riscv64 immediately after Linux/aarch64",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:39:14.723418+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51062469119"
+    }
+  },
+  "digests": {
+    "report": "fedaa2dc930c70a09b11812cbb18a5d9fb448f94a7b65f77de4e33f74835203d"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r5-51062469119",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series from base_sha following the owner's Option 2 decision on issue #143 to address both development PR review comments: removed NO_UPLOAD from devscripts/CI/ghactions-release, moved Build and publish wheel on Linux/riscv64 after Linux/aarch64 mirroring its refs/tags/ and TWINE_* publish flow with conda-forge cryptography, and added a fork-only {debug} commit to build and test the riscv64 wheel on PR CI with twine stubbed. Verified end-to-end in ubuntu-24.04-riscv Docker for Python 3.14; 1-round 3-reviewer loop finished with 0 P0 and 0 P1 findings."
+}
