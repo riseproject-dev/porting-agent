@@ -1,0 +1,112 @@
+{
+  "collected_at": "2026-12-22T03:43:35.963654+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "data": {
+    "artifact": {
+      "artifact_id": 17507697697,
+      "run_id": "50960451945"
+    },
+    "changed_files": [
+      ".github/workflows/test.yml",
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "1976bd586fef6e242811c315e064d283bae13c05",
+    "head_before": "12eb6b9ffd9570d5ca57aa66c91eea4dce78fefc",
+    "patch": {
+      "base": "12eb6b9ffd9570d5ca57aa66c91eea4dce78fefc",
+      "head": "1976bd586fef6e242811c315e064d283bae13c05",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cyksuid"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt on base_sha 7fdeeb48 with Commit 1 fixing all cibuildwheel 4.4.0 incompatibilities (tools/wheel-requirements.txt, pyproject.toml, and removing pp39-manylinux* in wheels.yml), Commit 2 adding manylinux-riscv64 and musllinux-riscv64, and Commit 3 ({debug}) disabling the 8 unsupported_runner rows across wheels.yml and test.yml.",
+          "evidence": "Native riscv64 wheel build + 33/33 pytest pass and cibuildwheel 4.4.0 --print-build-identifiers pass across all 6 active matrix rows (exit 0, log sha256 2d17f661bbabe7a61c8cfb75edc9d0c9c5a09b09be13492bef9f5899ff8b1a7b); YAML syntax OK; 3/3 independent reviewers passed.",
+          "lesson": "With cibuildwheel >= 3.0.0, even selectors masked by CIBW_SKIP (such as pp39-manylinux* when pp* is skipped) fail validation if their interpreter group is disabled and must be removed in the upgrade commit.",
+          "outcome": "adopted",
+          "title": "Rewrite series with upgrade-commit selector fix plus fork-only {debug} runner cleanup"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Fold the removal of the disabled pp39-manylinux* selector in .github/workflows/wheels.yml into Commit 1 (af1db1b4, cibuildwheel 4.4.0 / cython 3.3.2 upgrade) and keep Commit 2 (8a990fb8) strictly riscv64-only.",
+          "why": "CI run 50925646891 failed on manylinux-x86_64-2_28 because cibuildwheel 4.4.0 rejects pp39-manylinux* when PyPy is disabled (and CIBW_SKIP already skips pp*); placing this fix in Commit 1 preserves Rule 9 separation."
+        },
+        {
+          "what": "Add a fork-only {debug} commit (1976bd58) removing the 8 unsupported_runner matrix entries across .github/workflows/wheels.yml (macos-12, macos-14, windows-2019) and .github/workflows/test.yml (macos-13, macos-14, ubuntu-20.04).",
+          "why": "Rule 3 requires disabling unsupported_runner jobs in a separate {debug} commit on the fork so fork CI can pass without altering non-debug commits."
+        }
+      ],
+      "contribution_id": "timonwong--cyksuid/147",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "5e03cac26749eb3d21732e170e93d2552dc6523c234cbe3c77a02fd68b16cc94",
+      "open_items": [
+        "Note in upstream PR description that .circleci/config.yml (outside allowed_paths) shares tools/wheel-requirements.txt, where cibuildwheel >= 3.0.0 requires Python >= 3.11 and ignores CIBW_PRERELEASE_PYTHONS=1."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": ".circleci/config.yml (outside allowed_paths) installs tools/wheel-requirements.txt on ubuntu-2204:2023.07.1 and sets CIBW_PRERELEASE_PYTHONS=1; cibuildwheel >= 3.0.0 requires Python >= 3.11 and ignores CIBW_PRERELEASE_PYTHONS.",
+            "resolution": "Deferred as outside allowed_paths; recorded in open_items to note in the upstream PR description.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Out-of-scope .circleci/config.yml shares tools/wheel-requirements.txt with cibuildwheel==4.4.0"
+          }
+        ],
+        "round_digests": [
+          "5152580d44a6a75522d840ebe74573ffcedab218e94ba5bca8d223b6901a2aab"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "One review round ran with three fresh independent reviewers (correctness/regressions, tests/CI coverage, scope/security/conventions) on series digest 5152580d44a6a75522d840ebe74573ffcedab218e94ba5bca8d223b6901a2aab. Two returned OK with no findings and one returned OK with notes (1 deferred P2 on out-of-scope .circleci/config.yml); zero P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series to remove the rejected pp39-manylinux* selector from manylinux-x86_64-2_28 in Commit 1 (cibuildwheel 4.4.0 upgrade), kept the riscv64 wheel rows in Commit 2, and added a fork-only {debug} Commit 3 disabling the 8 unsupported_runner matrix rows from CI run 50925646891.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Native linux/riscv64 wheel build and pytest with cibuildwheel==4.4.0 and cython==3.3.2",
+          "evidence": "exit 0, uname -m == riscv64, built cyksuid-2.1.0-cp312-cp312-linux_riscv64.whl, 33/33 pytest passed in 0.62s, log sha256 2d17f661bbabe7a61c8cfb75edc9d0c9c5a09b09be13492bef9f5899ff8b1a7b",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel 4.4.0 --print-build-identifiers for manylinux-x86_64-2_28 (cp31*-manylinux*) and all other active matrix rows",
+          "evidence": "exit 0 across all 6 matrix rows (manylinux-x86_64-2_28 cp310-cp315t, manylinux-x86_64, manylinux-riscv64, musllinux, musllinux-riscv64, win_arm64), log sha256 2d17f661bbabe7a61c8cfb75edc9d0c9c5a09b09be13492bef9f5899ff8b1a7b",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/wheels.yml and .github/workflows/test.yml",
+          "evidence": "python3 yaml.safe_load exited 0 (YAML OK)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "timonwong--cyksuid/147@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T02:54:37.346815+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50960451945"
+    }
+  },
+  "digests": {
+    "report": "9ea04ef5ba4c013eafe82ac46193dbf84a632ef00813a02e7fb63736f56b571c"
+  },
+  "evidence_id": "report-timonwong--cyksuid--147-r2-50960451945",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series to remove the rejected pp39-manylinux* selector from manylinux-x86_64-2_28 in Commit 1 (cibuildwheel 4.4.0 upgrade), kept the riscv64 wheel rows in Commit 2, and added a fork-only {debug} Commit 3 disabling the 8 unsupported_runner matrix rows from CI run 50925646891."
+}

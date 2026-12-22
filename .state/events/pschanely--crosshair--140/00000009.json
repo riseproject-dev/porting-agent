@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:43:35.963654+00:00",
+  "cause": {
+    "id": "ci-1506167015-50929482157-1",
+    "type": "observation"
+  },
+  "contribution_id": "pschanely--crosshair/140",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build wheels on macos-26"
+      }
+    ],
+    "evidence_id": "ci-1506167015-50929482157-1",
+    "from_state": "development.waiting_ci",
+    "head": "17c90cac58870defabb6152fe1b17e49fd69ac42",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50965434256
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

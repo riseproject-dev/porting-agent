@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T03:43:35.963654+00:00",
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "data": {
+    "artifact": {
+      "artifact_id": 17507662970,
+      "run_id": "50962926194"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+    "head_before": "ba545f125f16c0e095e00d4040c40faa657c9863",
+    "patch": {
+      "base": "ba545f125f16c0e095e00d4040c40faa657c9863",
+      "head": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-lapack"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 67b1be1556c618ce1b34f161786bf103d0cd9d01 ({debug} disable macos runners on fork) on top of ba545f125f16c0e095e00d4040c40faa657c9863 removing macos-15-intel and macos-15 from both wheel and test-wheel os matrices in .github/workflows/release.yml while leaving all Linux runners and upstream non-debug commit intact.",
+          "evidence": "Run 50932202262 succeeded on Build cp313 ubuntu-24.04-riscv, ubuntu-24.04, ubuntu-24.04-arm, sdist, and Test sdist; only Build cp313 macos-15 was cancelled (no_runner). Container check exited 0 (log sha256 140b70ca4c7072d0651dbfab75887a3d4c6dd3b1db53d351bcae64b6a73b2744). All 3 reviewers returned OK.",
+          "lesson": "When a macos-* matrix job is cancelled with no_runner, removing all macos-* entries from both the build matrix and its dependent test-wheel matrix in a {debug} commit prevents artifact mismatches and unblocks fork CI.",
+          "outcome": "adopted",
+          "title": "Disable GitHub-hosted macos-* runners in wheel and test-wheel via a {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected history.json, ci-1506165683-50932202262-1.json, and all 10 jobs of fork CI run 50932202262 via github-authenticated.",
+          "why": "Identify why check-macos-linux failed and confirm whether the riscv64 wheel build or any Linux job had any defect."
+        },
+        {
+          "what": "Appended a fork-only {debug} commit removing macos-15-intel and macos-15 from jobs.wheel and jobs.test-wheel matrices in .github/workflows/release.yml.",
+          "why": "Follow Rule 3 for no_runner cancellation of GitHub-hosted macos-* runners so wheel completes, test-wheel runs on all Linux runners including ubuntu-24.04-riscv, and check-macos-linux can pass."
+        },
+        {
+          "what": "Validated .github/workflows/release.yml formatting/YAML and test-wheel public PyPI binary wheel dependencies in the pinned linux/riscv64 container, then ran a 3-reviewer parallel review loop.",
+          "why": "Confirm no syntax, pre-commit, dependency, or scope issues before delivering the repair."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-lapack/120",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "921e1a3e54aa09804b9b5de1326e0d8928548a907215b91918072688f8c494ef",
+      "open_items": [
+        "Observe fork CI on commit 67b1be1556c618ce1b34f161786bf103d0cd9d01 to confirm Test cp313 ubuntu-24.04-riscv and check-macos-linux pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "23da11e4bfd7cfcf56dbce1374b9af2b1cd682b39adfed9bea4701c9a952860e"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (23da11e4bfd7cfcf56dbce1374b9af2b1cd682b39adfed9bea4701c9a952860e). All 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI failure in run 50932202262 caused by GitHub cancelling 'Build cp313 macos-15' (no_runner), which skipped test-wheel and failed check-macos-linux. Appended a single {debug} commit removing macos-15-intel and macos-15 from the wheel and test-wheel matrices in .github/workflows/release.yml, validated YAML and test-wheel dependencies on linux/riscv64, and passed a 3-reviewer independent review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 YAML syntax, pre-commit formatting, matrix consistency, and public PyPI binary wheel install of test-wheel deps (wheel, simple503, cmeel)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; uname -m = riscv64; log sha256 140b70ca4c7072d0651dbfab75887a3d4c6dd3b1db53d351bcae64b6a73b2744",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify porting-out/series.bundle and exact patches.mbox digest match",
+          "evidence": "bundle ok for ba545f125f16c0e095e00d4040c40faa657c9863..67b1be1556c618ce1b34f161786bf103d0cd9d01; patches.mbox sha256 23da11e4bfd7cfcf56dbce1374b9af2b1cd682b39adfed9bea4701c9a952860e",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of test-wheel (ubuntu-24.04, ubuntu-24.04-arm, ubuntu-24.04-riscv) and check-macos-linux",
+          "evidence": "Deferred to fork GitHub Actions after push of commit 67b1be1556c618ce1b34f161786bf103d0cd9d01",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-lapack/120@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:10:29.637706+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50962926194"
+    }
+  },
+  "digests": {
+    "report": "86200aedfd46c798065657dd767132404434fc129dbc9291bb1911fa67b60cf0"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-lapack--120-r2-50962926194",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI failure in run 50932202262 caused by GitHub cancelling 'Build cp313 macos-15' (no_runner), which skipped test-wheel and failed check-macos-linux. Appended a single {debug} commit removing macos-15-intel and macos-15 from the wheel and test-wheel matrices in .github/workflows/release.yml, validated YAML and test-wheel dependencies on linux/riscv64, and passed a 3-reviewer independent review loop with 0 findings."
+}

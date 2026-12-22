@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T03:43:35.963654+00:00",
+  "cause": {
+    "id": "branch:67b1be1556c6",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-lapack/120",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "67b1be1556c618ce1b34f161786bf103d0cd9d01",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50965434256
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
