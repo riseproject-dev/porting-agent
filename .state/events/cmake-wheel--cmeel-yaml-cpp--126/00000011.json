@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T02:39:26.183777+00:00",
+  "cause": {
+    "id": "50953172295",
+    "type": "result"
+  },
+  "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+  "details": {
+    "branch_head": "2591fc730e9987eabef9f6707a37a1a91cf298aa",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "2591fc730e9987eabef9f6707a37a1a91cf298aa",
+    "previous_head": "0967bbcb79b54b99d7508e624b0c3bd2174ad26c",
+    "report_evidence_id": "report-cmake-wheel--cmeel-yaml-cpp--126-r2-50953172295",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50954916589
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

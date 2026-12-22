@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T02:39:26.183777+00:00",
+  "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+  "data": {
+    "artifact": {
+      "artifact_id": 17504791205,
+      "run_id": "50953172295"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "2591fc730e9987eabef9f6707a37a1a91cf298aa",
+    "head_before": "0967bbcb79b54b99d7508e624b0c3bd2174ad26c",
+    "patch": {
+      "base": "0967bbcb79b54b99d7508e624b0c3bd2174ad26c",
+      "head": "2591fc730e9987eabef9f6707a37a1a91cf298aa",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-yaml-cpp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 2591fc730e9987eabef9f6707a37a1a91cf298aa ({debug} disable macos-* runners on fork) on top of 0967bbcb79b54b99d7508e624b0c3bd2174ad26c, removing macos-15-intel and macos-15 from jobs.wheel.strategy.matrix.os and jobs.test-wheel.strategy.matrix.os in .github/workflows/release.yml while preserving all Linux/riscv64 jobs and leaving the non-debug upstream commit untouched.",
+          "evidence": "Run 50924177753 job 157200078815 cancelled with no_runner; Build cp313 ubuntu-24.04-riscv (job 157200078827) succeeded; linux/riscv64 container reproduction exit 0 (log sha256 bc5299b48f2c09ea455069fb239dc597b1e83c52d8726f1f4c2bf7ac64fee09a); 3/3 reviewers returned OK.",
+          "lesson": "Disabling all macos-* entries in both dependent matrices (wheel and test-wheel) in a single {debug} commit unblocks test-wheel and check-macos-linux on the fork without affecting the upstream clean tree.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit removing macos-* entries from wheel and test-wheel matrices"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing fork CI run 50924177753 on head 0967bbcb79b54b99d7508e624b0c3bd2174ad26c and append a Rule 3 {debug} commit disabling macos-* matrix entries on the fork.",
+          "why": "Build cp313 macos-15 was cancelled with cause no_runner, which skipped test-wheel (including Test cp313 ubuntu-24.04-riscv) and failed check-macos-linux while all Linux and sdist jobs passed."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-yaml-cpp/126",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "576bd26bfcd6c753b28e4e9125d832f39f74646b93494b676aa31ad38e9d1d1d",
+      "open_items": [
+        "Observe fork PR CI on head 2591fc730e9987eabef9f6707a37a1a91cf298aa to confirm wheel, test-wheel (including Test cp313 ubuntu-24.04-riscv), sdist, test-sdist, and check-macos-linux all pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b62bd1a9d66b4ca7e396ce03853ef74722c7eb5a3db39d53168e1aa124d0de08"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions/security, tests/CI coverage, simplicity/scope/Rule 3) on commit 2591fc730e9987eabef9f6707a37a1a91cf298aa (series sha256 b62bd1a9d66b4ca7e396ce03853ef74722c7eb5a3db39d53168e1aa124d0de08). All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit 2591fc730e9987eabef9f6707a37a1a91cf298aa disabling macos-15-intel and macos-15 in jobs.wheel and jobs.test-wheel matrices of .github/workflows/release.yml after Build cp313 macos-15 was cancelled with cause no_runner in run 50924177753, skipping test-wheel and failing check-macos-linux. Verified linux/riscv64 wheel build and install in the reproduction image and passed 1 review round with 3 independent reviewers.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and pre-commit whitespace/newline checks on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load passed; LF-only line endings, single trailing newline, zero trailing whitespace; wheel and test-wheel os matrices aligned.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, simple503 indexing, pip install, and readelf verification",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 bc5299b48f2c09ea455069fb239dc597b1e83c52d8726f1f4c2bf7ac64fee09a); libyaml-cpp.so.0.8.0 ELF64 RISC-V.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI on head 2591fc730e9987eabef9f6707a37a1a91cf298aa",
+          "evidence": "Runs automatically on fork PR after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-yaml-cpp/126@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T02:07:01.695131+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50953172295"
+    }
+  },
+  "digests": {
+    "report": "3b0e2a2d70b6293a8400cc32d1fc27bbc8725afc97526679311ab39746710258"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-yaml-cpp--126-r2-50953172295",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit 2591fc730e9987eabef9f6707a37a1a91cf298aa disabling macos-15-intel and macos-15 in jobs.wheel and jobs.test-wheel matrices of .github/workflows/release.yml after Build cp313 macos-15 was cancelled with cause no_runner in run 50924177753, skipping test-wheel and failing check-macos-linux. Verified linux/riscv64 wheel build and install in the reproduction image and passed 1 review round with 3 independent reviewers."
+}
