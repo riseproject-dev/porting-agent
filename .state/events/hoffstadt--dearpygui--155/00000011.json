@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-22T00:54:39.077737+00:00",
+  "cause": {
+    "id": "50936741256",
+    "type": "result"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "charged": [
+      "failed_tasks"
+    ],
+    "evidence_id": "submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256",
+    "from_state": "handoff.preparing",
+    "reasons": [
+      "check: the description has no section '**Description:**' of the pull request template",
+      "check: the description has no section '**Concerning Areas:**' of the pull request template"
+    ],
+    "report_evidence_id": "report-hoffstadt--dearpygui--155-r2-50936741256",
+    "to_state": "development.fix_needed",
+    "verb": "reject_submission_rewrite",
+    "verdict": "fail"
+  },
+  "from": {
+    "activity": "preparing",
+    "phase": "handoff",
+    "revision": 2
+  },
+  "kind": "reject_submission_rewrite",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50939166295
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "fix_needed",
+    "phase": "development",
+    "revision": 3
+  }
+}

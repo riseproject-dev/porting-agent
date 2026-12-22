@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-22T00:54:39.077737+00:00",
+  "contribution_id": "delta-io--delta-sharing/158",
+  "data": {
+    "artifact": {
+      "artifact_id": 17495617946,
+      "run_id": "50916717506"
+    },
+    "changed_files": [
+      ".github/workflows/build-kernel-wheels.yml"
+    ],
+    "head_after": "dc7bde86655fef904985c1edef15d04aef4126ac",
+    "head_before": "9561151848bd1e7a20b0dd185d284d67d13ba918",
+    "patch": {
+      "base": "9561151848bd1e7a20b0dd185d284d67d13ba918",
+      "head": "dc7bde86655fef904985c1edef15d04aef4126ac",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/delta-sharing"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added an include entry {os: ubuntu-24.04-riscv, python-version: \"3.12\", arch: riscv64} plus Build wheel and Test wheel steps in .github/workflows/build-kernel-wheels.yml, preserving SHA-pinned actions and permissions: read-all.",
+          "evidence": "Built delta_kernel_rust_sharing_wrapper-0.3.4-cp310-abi3-manylinux_2_39_riscv64.whl and passed smoke test in riscv64 Docker image (exit 0, log sha256 8bf505823c1e9cb3f4fdeb4bcb7b3e758cbbb69a825545bd8e36b02e44dc91e4); uv sync resolved maturin==1.12.6 riscv64 wheel from PyPI (exit 0, log sha256 78a59e0a44d7a59b12bc7f2c768a425522e951cbf7cb259c21125ae068f03afb).",
+          "lesson": "Using Python 3.12 on ubuntu-24.04-riscv uses the preinstalled system CPython 3.12.3 directly while pyo3 abi3-py310 still produces a cp310-abi3 wheel.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix include row with Python 3.12 and uv/maturin"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched workflow history, astral-sh/setup-uv v10.4.2 riscv64 behavior, and PyPI riscv64 wheel availability for dev dependencies.",
+          "why": "Confirm runner topology, action compatibility, Python version selection, and whether an external PyPI index is needed before editing."
+        },
+        {
+          "what": "Built delta-kernel-rust-sharing-wrapper 0.3.4 wheel and ran import/Table/PythonInterface smoke test in the riscv64 Docker reproduction image.",
+          "why": "Verify native Rust compilation (aws-lc-sys 0.46.0, ring 0.17.14, zstd-sys 2.0.16, delta_kernel 0.22.0, pyo3 0.26.0) and cp310-abi3 wheel generation on linux/riscv64."
+        },
+        {
+          "what": "Added ubuntu-24.04-riscv include row, build step, and smoke-test step to .github/workflows/build-kernel-wheels.yml in one DCO-signed commit and ran the review loop.",
+          "why": "Deliver the minimal planned configuration_integration patch following upstream conventions."
+        }
+      ],
+      "contribution_id": "delta-io--delta-sharing/158",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "fa0f6e252f2d66d751004de591458ca27b2344ecee74982f489589a1d89db0b5",
+      "open_items": [
+        "Verify live GitHub Actions execution of build-kernel-wheels.yml on the fork PR (astral-sh/setup-uv on ubuntu-24.04-riscv and the merge job producing all-wheels)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 2 flagged that python/.python-version (3.11) would override matrix.python-version (3.12) assuming astral-sh/setup-uv does not export UV_PYTHON.",
+            "resolution": "Deferred: verified astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 src/setup-uv.ts:257-262 calls core.exportVariable('UV_PYTHON', inputs.pythonVersion), so UV_PYTHON is already exported for all matrix rows.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "Claimed python/.python-version overrides matrix.python-version in uv sync"
+          }
+        ],
+        "round_digests": [
+          "a6dda7d2eacd9aa8d341198d451f49d18e337a4034353e0ffbc7f671318fd6de"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness, tests/CI, simplicity/security) on series a6dda7d2eacd9aa8d341198d451f49d18e337a4034353e0ffbc7f671318fd6de. Reviewers 1 and 3 returned OK with no findings; Reviewer 2 raised one P1 based on an incorrect assumption about astral-sh/setup-uv not exporting UV_PYTHON, triaged as deferred with source proof. Zero P0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a native ubuntu-24.04-riscv matrix row, maturin wheel build step, and uv-based smoke-test step to .github/workflows/build-kernel-wheels.yml; verified full riscv64 wheel build and import smoke test in the reproduction image and completed a 1-round 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax validation of .github/workflows/build-kernel-wheels.yml",
+          "evidence": "python3 yaml.safe_load parsed build and merge jobs with include [{'os': 'ubuntu-24.04-riscv', 'python-version': '3.12', 'arch': 'riscv64'}]",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 uv sync --frozen --only-group dev resolution",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 78a59e0a44d7a59b12bc7f2c768a425522e951cbf7cb259c21125ae068f03afb); installed 21 packages including maturin 1.12.6",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 maturin build --release and wheel smoke test",
+          "evidence": "docker run --rm --platform linux/riscv64 exited 0 (log sha256 8bf505823c1e9cb3f4fdeb4bcb7b3e758cbbb69a825545bd8e36b02e44dc91e4); built cp310-abi3-manylinux_2_39_riscv64.whl and printed delta_kernel_rust_sharing_wrapper OK",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions workflow execution on fork",
+          "evidence": "Runs automatically after trusted push to riseproject-upstreaming/delta-sharing riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "delta-io--delta-sharing/158@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916717506"
+    }
+  },
+  "digests": {
+    "report": "fc519593e2cd79682bce3bfa9271cfbf913646ba9dd4682afc046e3cf891afa9"
+  },
+  "evidence_id": "report-delta-io--delta-sharing--158-r1-50916717506",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a native ubuntu-24.04-riscv matrix row, maturin wheel build step, and uv-based smoke-test step to .github/workflows/build-kernel-wheels.yml; verified full riscv64 wheel build and import smoke test in the reproduction image and completed a 1-round 3-reviewer review loop."
+}

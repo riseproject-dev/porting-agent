@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T00:54:39.077737+00:00",
+  "cause": {
+    "id": "ci-1506166763-50926885006-1",
+    "type": "observation"
+  },
+  "contribution_id": "lmmx--comrak/132",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d82c80ab7195c8fbb978932336798afc96540b06",
+    "revision": 2,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50939166295
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "collected_at": "2026-12-22T00:54:39.077737+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "approved_head": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "artifact": {
+      "artifact_id": 17496822189,
+      "expires_at": "2027-01-21T00:50:07Z",
+      "run_id": "50936741256"
+    },
+    "base_sha": "4ce7337c64935fa752d3b025c674b5934a83d42b",
+    "reasons": [
+      "check: the description has no section '**Description:**' of the pull request template",
+      "check: the description has no section '**Concerning Areas:**' of the pull request template"
+    ],
+    "verdict": "fail"
+  },
+  "digests": {
+    "series": "bcdb208a9a33db2890306a6c6435221c1f710c5b2e6639b41b89ec1dab36fcce"
+  },
+  "evidence_id": "submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite did not pass:\n- check: the description has no section '**Description:**' of the pull request template\n- check: the description has no section '**Concerning Areas:**' of the pull request template"
+}
