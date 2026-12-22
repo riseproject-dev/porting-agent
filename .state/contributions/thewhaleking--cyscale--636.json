@@ -1,27 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T00:46:12.882353+00:00",
-    "dedupe_key": "thewhaleking--cyscale/636@g0.r3:development_repair",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T06:54:11.164696+00:00",
-    "reason_ids": [
-      "ci-1506374441-50962375121-1",
-      "plan-thewhaleking--cyscale--636-r1"
-    ],
-    "requested_at": "2026-12-22T06:46:12.882353+00:00",
-    "revision": 3,
-    "task": "development_repair",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/thewhaleking/cyscale\n\n### Packages\n\ncyscale\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nSee #148 for reference",
-      "description_digest": "859d521829883bbb48128d259288b59350af74cc267829ea4c211141c036f31b",
-      "id": 7168652420,
-      "number": 636,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/636"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -78,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "answer_question",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T07:12:03.952979+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-thewhaleking--cyscale--636-r1",
   "prerequisite_ids": [],
@@ -86,7 +71,8 @@
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
     17499508134,
-    17506731455
+    17506731455,
+    17521246695
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -111,7 +97,7 @@
     "number": 636,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/636"
   },
-  "updated_at": "2026-12-22T06:54:11.164696+00:00",
+  "updated_at": "2026-12-22T07:12:03.952979+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "115729438819cf419d981a45f802a78fd07c9446",
