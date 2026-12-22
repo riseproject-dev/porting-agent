@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "macpython--statsmodels-wheels/710",
+  "created_at": "2026-12-22T20:07:16.126815+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "statsmodels"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "macpython--statsmodels-wheels",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/MacPython/statsmodels-wheels\n\n### Packages\n\nstatsmodels\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 70 (statsmodels 0.15.0). The RISE index has riscv64 wheels for 0.15.0.\n\n- Release wheels are not built here: they come from https://github.com/MacPython/statsmodels-wheels (`.github/workflows/build-wheels.yml`), where Linux aarch64 builds natively on `ubuntu-24.04-arm` with `CIBW_ARCHS_LINUX: native`, and musllinux only for x86_64. riscv64 would be a native `ubuntu-24.04-riscv` row there, manylinux. That repo's `CIBW_TEST_SKIP` still skips tests on aarch64, ppc64le and s390x as \"emulated\". This repo's `cron-test.yml` is only a scheduled x86_64 and Windows ARM64 test.\n- statsmodels has an AI policy (https://www.statsmodels.org/devel/dev/ai-policy.html): `.github/workflows/ai-policy-check.yml` fails a PR whose description lacks the AI Disclosure checkboxes from the PR template, ticked and filled in.\n- Downstream patch for 0.15.0: `0001-BUG-use-eigh-for-the-symmetric-matrix-in-_design_kno.patch`, a real riscv64 finding: `np.linalg.eig` returns complex eigenvalues with OpenBLAS's `riscv64_generic` kernels and fails 13 tests in `stats/tests/test_knockoff.py`; `eigh` fixes it on every platform. Marked \"not yet submitted\". 0.14.6 also carried a `compat.scipy.apply_where` fix.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-statsmodels.yml.\n- Only prior riscv64 thread: `#9193` (2024, a 0.13.2 source build failing on RISC-V), closed by `@bashtage` (MEMBER) as a build-setup problem.\n",
+    "description_digest": "60db493661eab6db54a734f3edb125d90d77108cab3437628db59cbdbbf74aab",
+    "id": 7195885269,
+    "notes": "Rank 70 (statsmodels 0.15.0). The RISE index has riscv64 wheels for 0.15.0.\n\n- Release wheels are not built here: they come from https://github.com/MacPython/statsmodels-wheels (`.github/workflows/build-wheels.yml`), where Linux aarch64 builds natively on `ubuntu-24.04-arm` with `CIBW_ARCHS_LINUX: native`, and musllinux only for x86_64. riscv64 would be a native `ubuntu-24.04-riscv` row there, manylinux. That repo's `CIBW_TEST_SKIP` still skips tests on aarch64, ppc64le and s390x as \"emulated\". This repo's `cron-test.yml` is only a scheduled x86_64 and Windows ARM64 test.\n- statsmodels has an AI policy (https://www.statsmodels.org/devel/dev/ai-policy.html): `.github/workflows/ai-policy-check.yml` fails a PR whose description lacks the AI Disclosure checkboxes from the PR template, ticked and filled in.\n- Downstream patch for 0.15.0: `0001-BUG-use-eigh-for-the-symmetric-matrix-in-_design_kno.patch`, a real riscv64 finding: `np.linalg.eig` returns complex eigenvalues with OpenBLAS's `riscv64_generic` kernels and fails 13 tests in `stats/tests/test_knockoff.py`; `eigh` fixes it on every platform. Marked \"not yet submitted\". 0.14.6 also carried a `compat.scipy.apply_where` fix.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-statsmodels.yml.\n- Only prior riscv64 thread: `#9193` (2024, a 0.13.2 source build failing on RISC-V), closed by `@bashtage` (MEMBER) as a build-setup problem.",
+    "number": 710,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/710"
+  },
+  "updated_at": "2026-12-22T20:07:16.126815+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "86650cb4fd448b135661751f06fc36286d8a8f58",
+    "full_name": "MacPython/statsmodels-wheels",
+    "repository_id": 25606429
+  },
+  "upstream_pr": null
+}

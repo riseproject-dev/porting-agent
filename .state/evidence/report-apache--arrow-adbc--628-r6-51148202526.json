@@ -1,0 +1,124 @@
+{
+  "collected_at": "2026-12-22T20:07:16.126815+00:00",
+  "contribution_id": "apache--arrow-adbc/628",
+  "data": {
+    "artifact": {
+      "artifact_id": 17587858420,
+      "run_id": "51148202526"
+    },
+    "changed_files": [
+      ".github/workflows/packaging.yml",
+      "ci/docker/python-wheel-manylinux.dockerfile",
+      "ci/scripts/install_vcpkg.sh"
+    ],
+    "head_after": "ed157ef5828ea07e56b0a0e86d5aae3d67394919",
+    "head_before": "0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+    "patch": {
+      "base": "0716c7d1e5f449197e4244849ace8bb6e3cbd9cf",
+      "head": "ed157ef5828ea07e56b0a0e86d5aae3d67394919",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/apache--arrow-adbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote the branch from base_sha fbc46e8b6db8cad682533a548c0f5c16041a4638: folded perl-core (OpenSSL NOTES-PERL.md requirement on RPM distros) and the idempotent ports/openssl/unix/portfile.cmake riscv64 -> linux64-riscv64 patch into the non-debug commit ed20c6f, re-applied the two existing {debug} commits, and appended one {debug} commit disabling all macos-* runners in native-unix.yml and packaging.yml (and csharp via if: false because IsPackagingPipeline=true requires the macOS .dylib).",
+          "evidence": "Verified in linux/riscv64 reproduction container (vcpkg patch + OpenSSL 3.6.2 linux64-riscv64 Configure/compile exit 0, log sha256 c65cfbd4234f9444df95b2a2988fad7a1905314d0320082ffeb8188eb9101a56; libadbc_driver_manager.so CMake+Ninja build + GLIBC<=2.39 + C smoke test exit 0, log sha256 7b125f57f99713374c3d9df597e9e0fa35f819edc7c5a400eeca08f327ea5f7f), YAML/bash checks, and 2-round independent review (all 3 reviewers OK in Round 2).",
+          "lesson": "Reproducing OpenSSL Configure caught that exit 2 on AlmaLinux 10 was missing perl-core (FindBin.pm) alongside vcpkg's missing riscv64 -> linux64-riscv64 mapping; review also caught csharp's .dylib pack dependency on macOS go-binaries.",
+          "outcome": "adopted",
+          "title": "Install perl-core and patch vcpkg OpenSSL unix portfile for linux64-riscv64, plus {debug} macOS runner disable"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed Python riscv64 manylinux failure (vcpkg openssl:riscv64-linux-static-release@3.6.2 Configure exit 2) and 6 cancelled macOS jobs (cause: no_runner) in ci-1499840871-51067451228-1.",
+          "why": "Resolve all deterministic CI failures in fork PR runs 51067451153 (packaging.yml) and 51067451030 (native-unix.yml) in one clean rewrite from base_sha."
+        },
+        {
+          "what": "Added perl-core in python-wheel-manylinux.dockerfile and patched vcpkg ports/openssl/unix/portfile.cmake for linux64-riscv64 in install_vcpkg.sh (folded into ed20c6f), and appended {debug} commit 48f747c disabling macOS runners and csharp in native-unix.yml and packaging.yml.",
+          "why": "Ensure OpenSSL 3.6.2 configures and compiles as 64-bit linux64-riscv64 on AlmaLinux 10 manylinux_2_39 and eliminate no_runner macOS cancellations without breaking downstream PR jobs."
+        }
+      ],
+      "contribution_id": "apache--arrow-adbc/628",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "exit 1, log sha256 2b0374413320f66542417b80004131e5ba0297322ddad1cf4494c2c270d29c32 (sandbox egress limitation only; vcpkg bootstrap already succeeded on ubuntu-24.04-riscv in fork CI run 51067451153; verified portfile patch and OpenSSL 3.6.2 linux64-riscv64 directly via GitHub sources)",
+          "what": "Full install_vcpkg.sh bootstrap-vcpkg.sh inside the local sandbox container failed downloading curl-7.55.1.tar.gz from curl.se (HTTP 403 from egress proxy)."
+        }
+      ],
+      "history_digest": "fd7c697d68e306da5d2b66f7cd075868ffd1af497a541c4d0d6a808caece6af4",
+      "open_items": [
+        "Observe Python riscv64 manylinux (packaging.yml) building all 9 vcpkg packages (including openssl, libpq, sqlite3), relocating wheels, and passing Python 3.12-3.14 wheel tests on ubuntu-24.04-riscv in fork PR CI."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Removing macos-15-intel from go-binaries omits libadbc_driver_flightsql.dylib, which Apache.Arrow.Adbc.Drivers.Interop.FlightSql.csproj unconditionally requires when IsPackagingPipeline=true on Linux.",
+            "resolution": "Added if: false to the csharp job in packaging.yml (matching python-macos) and restored cp *.dylib ../ in Copy Go binaries; confirmed resolved with zero blast radius by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Disabling macOS go-binaries breaks csharp job dotnet pack in packaging.yml"
+          }
+        ],
+        "round_digests": [
+          "623c0800b8371130c8e440901f94daeff1478aea744d6dc17e1d0480013f4454",
+          "8299d8c48b192f2bd4cf238f3622b9e0e0be2b3cbe79ba80861c276e936e8f00"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh reviewers per round. Round 1 identified 1 P0 finding in the {debug} macOS-disable commit (csharp dotnet pack requires macOS .dylib when IsPackagingPipeline=true). Fixed by adding if: false to csharp in packaging.yml and restoring Copy Go binaries. Round 2 confirmed the P0 resolved with all 3 reviewers returning Verdict: OK and zero open findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired the vcpkg OpenSSL 3.6.2 Configure failure on linux/riscv64 manylinux_2_39 by installing perl-core in python-wheel-manylinux.dockerfile and patching vcpkg ports/openssl/unix/portfile.cmake to select linux64-riscv64 in install_vcpkg.sh, and disabled the 6 no_runner macOS CI jobs (plus dependent csharp packaging job) in a {debug} commit.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 vcpkg portfile patch + OpenSSL 3.6.2 linux64-riscv64 Configure and object compilation",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; log sha256 c65cfbd4234f9444df95b2a2988fad7a1905314d0320082ffeb8188eb9101a56",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 CMake+Ninja build of libadbc_driver_manager.so, setup_build_vars riscv64, GLIBC <= 2.39, and C smoke test",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702; log sha256 7b125f57f99713374c3d9df597e9e0fa35f819edc7c5a400eeca08f327ea5f7f",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check on modified workflows/compose.yaml and bash -n on modified ci/scripts/*.sh",
+          "evidence": "exit 0 on all 5 YAML files and 5 shell scripts",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end fork PR CI on ubuntu-24.04-riscv",
+          "evidence": "Runs on fork PR after push; sandbox egress blocks curl.se and mirrors.rockylinux.org",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--arrow-adbc/628@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:56:11.003068+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51148202526"
+    }
+  },
+  "digests": {
+    "report": "fc35ed5cb6f5b560f43be80b6465347777dfdbb79ac6367f8605b2a059a91356"
+  },
+  "evidence_id": "report-apache--arrow-adbc--628-r6-51148202526",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired the vcpkg OpenSSL 3.6.2 Configure failure on linux/riscv64 manylinux_2_39 by installing perl-core in python-wheel-manylinux.dockerfile and patching vcpkg ports/openssl/unix/portfile.cmake to select linux64-riscv64 in install_vcpkg.sh, and disabled the 6 no_runner macOS CI jobs (plus dependent csharp packaging job) in a {debug} commit."
+}

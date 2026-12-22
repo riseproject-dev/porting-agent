@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -80,14 +80,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T19:55:45.456914+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-dulwich--dulwich--161-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -126,12 +120,24 @@
     "number": 161,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/161"
   },
-  "updated_at": "2026-12-22T19:55:45.456914+00:00",
+  "updated_at": "2026-12-22T20:07:16.126815+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",
     "full_name": "jelmer/dulwich",
     "repository_id": 156187
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "main",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506166340,
+    "head_sha": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
+    "id": 5985520045,
+    "number": 2641,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/jelmer/dulwich/pull/2641"
+  }
 }

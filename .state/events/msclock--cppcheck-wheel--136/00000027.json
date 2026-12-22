@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T20:07:16.126815+00:00",
+  "cause": {
+    "id": "upstream-branch-2a94f3449eb5a7326f344ee6b3d9b50cf325b888",
+    "type": "tick"
+  },
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml, .github/workflows/reuseable_cibuildwheel.yml",
+    "from_state": "handoff.preparing",
+    "head": "2a94f3449eb5a7326f344ee6b3d9b50cf325b888",
+    "series_head": "c0e18f1709ee4dd23a70d31138f1b1a379ebe4f9",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51157175619
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

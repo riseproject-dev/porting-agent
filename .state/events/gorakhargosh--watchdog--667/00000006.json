@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T20:07:16.126815+00:00",
+  "cause": {
+    "id": "tick-r1",
+    "type": "tick"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51157175619
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "provisioning"
+  }
+}

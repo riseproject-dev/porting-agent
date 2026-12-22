@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T20:07:16.126815+00:00",
+  "cause": {
+    "id": "development-pr-1-917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "type": "tick"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "adopted": false,
+    "disabled_workflows": [
+      ".github/workflows/msvc.yml",
+      ".github/workflows/sca.yml"
+    ],
+    "from_state": "development.agent_running",
+    "head": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "pr_number": 1,
+    "to_state": "development.agent_running",
+    "verb": "open_development_pr"
+  },
+  "from": {},
+  "kind": "open_development_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51157175619
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {}
+}

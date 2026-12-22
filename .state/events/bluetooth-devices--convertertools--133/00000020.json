@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T20:07:16.126815+00:00",
+  "cause": {
+    "id": "upstream-branch-8016d62daafc4cdd0efe79ada4364fcff2df029a",
+    "type": "tick"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "8016d62daafc4cdd0efe79ada4364fcff2df029a",
+    "series_head": "f3a6a84eb473b3bf7e4ae265a546703adf29ab1d",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51157175619
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

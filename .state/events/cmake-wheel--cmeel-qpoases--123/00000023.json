@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T20:07:16.126815+00:00",
+  "cause": {
+    "id": "upstream-branch-a19b18fda0a85737aadbce633a97d823f3e0947c",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/release.yml",
+    "from_state": "handoff.preparing",
+    "head": "a19b18fda0a85737aadbce633a97d823f3e0947c",
+    "series_head": "643bc3ae61a2d6f1130cdf190c4c7ecb34fdc437",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51157175619
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}

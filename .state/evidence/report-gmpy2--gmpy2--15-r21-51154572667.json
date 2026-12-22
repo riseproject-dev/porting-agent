@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T20:07:16.126815+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17589061233,
+      "run_id": "51154572667"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of task constraints and live verification:\n- `review-32288304-739-7963813498` (https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7963813498): Owner `@luhenry` posted an update to maintainer `@skirpichev` reporting that upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/51057027104 on commit `a34ff1b657b4c0b8c2dd5b598c3657e53054793f` passed (bringing the riscv64 wheel job from 2h16m down to 65 minutes by skipping musllinux, with `--disable-assembly` showing no measurable timing difference) and asking whether to keep or revert `--disable-assembly` and whether to split the riscv64 job per Python version. Owner `@luhenry` also posted `/upstreaming resume revision=19` on https://github.com/riseproject-dev/porting-agent/issues/15 explaining this status. Verified live via `github-authenticated` on https://github.com/gmpy2/gmpy2/pull/739: comment 7963813498 is the latest of 9 conversation comments (no reply from `@skirpichev` yet), there are 0 review comments, only the earlier dismissed empty review 6450604919, PR head is `a34ff1b657b4c0b8c2dd5b598c3657e53054793f`, and all 11 jobs of upstream CI run 51057027104 (attempt 2, including `wheels / Build wheel on ubuntu-24.04-riscv` and `wheels / merge`) completed with `conclusion: success`. No code change is requested.\n- `ci-1498177417-49890908256-1`: Passing fork CI baseline run (`.github/workflows/ci.yml` run 49890908256 attempt 1). No CI failure to repair.\n- `plan-gmpy2--gmpy2--15-r0`: Verified plan (`configuration_integration`) for `gmpy2/gmpy2`. Confirmed `./fork` on branch `riscv64` at `a34ff1b657b4c0b8c2dd5b598c3657e53054793f` is clean with commits `d65bbd1`, `6ca2b31`, and `a34ff1b` intact (`skip = \"*-musllinux_riscv64\"` in `pyproject.toml`, `--disable-assembly` for `riscv64` in `scripts/cibw_before_all.sh`, and `ubuntu-24.04-riscv` with the temporary `pypi.riseproject.dev/simple` index and `numpy/numpy#30216` comment in `.github/workflows/wheels.yml`).",
+        "expected_head": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full wheel build and test suite in the riscv64 container was not re-run because no files were modified (outcome: no_change, operation: none) and upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/51057027104 already passed on commit a34ff1b657b4c0b8c2dd5b598c3657e53054793f.",
+          "Independent review loop was not run because no patch or series was produced (operation: none)."
+        ],
+        "validation_performed": [
+          "Read task (/tmp/gh-aw/agent/task.json), full history (/tmp/gh-aw/agent/history.json), and verified plan (/tmp/gh-aw/agent/plan.json).",
+          "Verified live via github-authenticated that https://github.com/gmpy2/gmpy2/pull/739 has no comments after 7963813498 (9 total), 0 review comments, only dismissed empty review 6450604919, head a34ff1b657b4c0b8c2dd5b598c3657e53054793f, and upstream CI run https://github.com/gmpy2/gmpy2/actions/runs/51057027104 (attempt 2) completed with all 11 jobs passing.",
+          "Verified ./fork is clean on branch riscv64 at expected_head a34ff1b657b4c0b8c2dd5b598c3657e53054793f with commits d65bbd1, 6ca2b31, and a34ff1b.",
+          "Ran direct riscv64 container verification in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 confirming uname -m == riscv64, valid bash syntax for scripts/cibw_before_all.sh, skip = *-musllinux_riscv64 in pyproject.toml, --disable-assembly on riscv64, and expected wheels.yml settings (exit 0, log SHA-256 eefc00c99c6d6273bd4ea4a4499f535592dea55bb0e2482b286eeaaa09f61058)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Comment 7963813498 is owner @luhenry's own status update and question to @skirpichev after upstream CI run 51057027104 passed on a34ff1b657b4c0b8c2dd5b598c3657e53054793f. No maintainer reply or CI failure exists, so no files were modified.",
+          "evidence": "https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7963813498; https://github.com/gmpy2/gmpy2/actions/runs/51057027104 (11/11 jobs success); direct riscv64 container check exit 0 (log sha256 eefc00c99c6d6273bd4ea4a4499f535592dea55bb0e2482b286eeaaa09f61058).",
+          "lesson": "When upstream_revision is triggered solely by an owner status/question comment to a maintainer with no maintainer reply yet, verify live PR and CI state and deliver no_change with operation none and riscv64 container verification.",
+          "outcome": "adopted",
+          "title": "Keep branch unchanged and deliver no_change with operation none"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task (/tmp/gh-aw/agent/task.json), full history (/tmp/gh-aw/agent/history.json), verified plan (/tmp/gh-aw/agent/plan.json), and live comments, reviews, and workflow run 51057027104 on gmpy2/gmpy2#739 via github-authenticated.",
+          "why": "Verify whether comment 7963813498 or any subsequent activity on gmpy2/gmpy2#739 requests a code change or reports a CI failure."
+        },
+        {
+          "what": "Ran direct riscv64 container verification of pyproject.toml, scripts/cibw_before_all.sh, and .github/workflows/wheels.yml at a34ff1b657b4c0b8c2dd5b598c3657e53054793f in the pinned ubuntu-24.04-riscv image.",
+          "why": "Confirm the unchanged branch is intact and valid on riscv64 and satisfy the mandatory riscv64 reproduction gate."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 21,
+      "failures": [],
+      "history_digest": "9d8d38369bf8a34004b0ed4822bb513c62b470124d417a3801ce5d2c7a172cb4",
+      "open_items": [
+        "Await maintainer @skirpichev's reply on https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7963813498 regarding whether to keep or revert --disable-assembly and whether to split the riscv64 job per Python version."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change with operation none for upstream PR gmpy2/gmpy2#739: the triggering feedback (comment 7963813498) is owner @luhenry's own update to @skirpichev reporting passing CI run 51057027104 and asking whether to keep --disable-assembly or split the riscv64 job. No maintainer reply or code change request exists yet.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Live upstream PR gmpy2/gmpy2#739 comments, reviews, and workflow run 51057027104 via github-authenticated",
+          "evidence": "9 comments (latest 7963813498 by @luhenry), 0 review comments, 1 dismissed empty review (6450604919), run 51057027104 attempt 2 all 11 jobs success.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork checkout cleanliness and head check",
+          "evidence": "./fork is clean on branch riscv64 at expected_head a34ff1b657b4c0b8c2dd5b598c3657e53054793f.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 container verification of pyproject.toml, scripts/cibw_before_all.sh, and .github/workflows/wheels.yml",
+          "evidence": "docker run --platform linux/riscv64 on ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0 (log sha256 eefc00c99c6d6273bd4ea4a4499f535592dea55bb0e2482b286eeaaa09f61058).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r21:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 21,
+      "task": "upstream_revision",
+      "worker_run_id": "51154572667"
+    }
+  },
+  "digests": {
+    "report": "848d69ca10c303db85586af4c0a42edd30f54a862072c25cc9597e25700195b3"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r21-51154572667",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change with operation none for upstream PR gmpy2/gmpy2#739: the triggering feedback (comment 7963813498) is owner @luhenry's own update to @skirpichev reporting passing CI run 51057027104 and asking whether to keep --disable-assembly or split the riscv64 job. No maintainer reply or code change request exists yet."
+}

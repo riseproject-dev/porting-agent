@@ -1,0 +1,831 @@
+{
+  "collected_at": "2026-12-22T20:07:16.126815+00:00",
+  "contribution_id": "shapely--shapely/676",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "docker/setup-buildx-action",
+              "sha": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+              "version": "v4.4.1"
+            },
+            {
+              "name": "docker/build-push-action",
+              "sha": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+              "version": "v7.4.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "c00fd09edf27d24e38c7ca523f71e198115bee93",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "scientific-python/upload-nightly-action",
+              "sha": "5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0",
+              "version": "0.6.6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 12,
+          "matrix_excerpt": "        include:\n          - os: ubuntu-latest\n            baseimage: manylinux_2_28_x86_64\n            cibw_build: \"*manylinux_x86_64\"\n            arch: x86_64\n          - os: ubuntu-latest\n            baseimage: musllinux_1_2_x86_64\n            cibw_build: \"*musllinux_x86_64\"\n            arch: x86_64\n          - os: ubuntu-24.04-arm\n            baseimage: manylinux_2_28_aarch64\n            cibw_build: \"*manylinux_aarch64\"\n            arch: aarch64\n          - os: ubuntu-24.04-arm\n            baseimage: musllinux_1_2_aarch64\n            cibw_build: \"*musllinux_aarch64\"\n            arch: aarch64",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "           - os: ubuntu-24.04-arm\n             baseimage: musllinux_1_2_aarch64\n             cibw_build: \"*musllinux_aarch64\"\n             arch: aarch64\n+          - os: ubuntu-24.04-riscv\n+            baseimage: manylinux_2_39_riscv64\n+            cibw_build: \"*manylinux_riscv64\"\n+            arch: riscv64\n+          - os: ubuntu-24.04-riscv\n+            baseimage: musllinux_1_2_riscv64\n+            cibw_build: \"*musllinux_riscv64\"\n+            arch: riscv64\n ...\n           CIBW_MANYLINUX_AARCH64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n           CIBW_MUSLLINUX_AARCH64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}\n+          # Temporary until numpy publishes riscv64 wheels on PyPI (https://github.com/numpy/numpy/issues/30216)\n+          CIBW_ENVIRONMENT: ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}\n+          CIBW_TEST_ENVIRONMENT: ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python (build_sdist job only)",
+            "pypa/cibuildwheel (manylinux/musllinux containers in build_wheels_linux)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "BLD: build linux aarch64 wheels on github actions (#2204)",
+          "BLD: use manylinux_2_28 for x86_64 and aarch64 (#2363)",
+          "CI: address zizmor security audit on github actions workflows (#2544)",
+          "CI: pin github actions versions to exact hash with gha-update (#2538)",
+          "CI/RLS: update wheel builds to use GEOS 3.14.1 (#2501)"
+        ],
+        "observations": "Shapely squash-merges PRs onto `main` (98 of 100 commits end with `(#N)`). Maintainers consistently use short uppercase category prefixes (`BLD:`, `CI:`, `CI/RLS:`) for wheel and workflow changes, lowercase imperative descriptions after the prefix (67% lowercase, 28% uppercase), and no trailing period (0/100). `Signed-off-by:` is not required (only 19/100, primarily dependabot). For a riscv64 wheel PR, a title like `BLD: build linux riscv64 wheels on github actions` or `CI: add linux riscv64 wheel builds` matches `#2204` and `#2363`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "BLD:",
+            "CI/RLS:",
+            "MAINT:",
+            "BUG:",
+            "ENH:",
+            "TST:",
+            "DOC:",
+            "CLN:",
+            "DEPR:",
+            "PERF:",
+            "RLS:",
+            "build(deps):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9~99..d2ae6305a5e88adfe0815aa4d212a488e7266dd9 (non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `main` (through `d2ae6305`): median title length 63, p90 89, max 123; 87/100 use short uppercase category prefixes (`CI:`, `BLD:`, `CI/RLS:`, `MAINT:`, `BUG:`, `CLN:`, `ENH:`, `TST:`, `DOC:`) or dependabot `build(deps):`; 0/100 end with a period; 98/100 include `(#N)` from GitHub squash-merge.",
+            "url": "https://github.com/shapely/shapely/commits/d2ae6305a5e88adfe0815aa4d212a488e7266dd9"
+          }
+        ],
+        "title_lengths": {
+          "max": 123,
+          "median": 63,
+          "p90": 89
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires adherence to the Code of Conduct, recommends discussing new features on an issue first, requires human-authored attribution and ownership, forbids tagging or pinging maintainers, and asks contributors to match codebase style and keep PRs small.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/installation.rst",
+            "summary": "Documents local meson-python editable builds, custom GEOS discovery via `-Csetup-args=\"-Dcmake_prefix_path=...\"`, and running the test suite with `pytest --pyargs shapely.tests`.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/docs/installation.rst"
+          }
+        ],
+        "instructions": [
+          "All contributions are subject to CODE_OF_CONDUCT.md.",
+          "Contributions must be attributed to human authors exclusively; submit only changes you understand and can debug.",
+          "Match the style and conventions used in the rest of the codebase, including PR titles and descriptions.",
+          "Keep PRs small and focused to make review easy; avoid verbose comments or unnecessary test cases.",
+          "Never tag or ping maintainers in PRs or comments.",
+          "Discuss non-trivial new features on an issue to gather consensus when appropriate.",
+          "Run `pytest --pyargs shapely.tests` to test Shapely and follow pre-commit checks."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "docs/installation.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Full contributor guidelines including Code of Conduct, issue-first discussion for new features, small focused PRs, style matching, human-only attribution, and no maintainer pinging.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents running tests with `pytest --pyargs shapely.tests` and local development installation with `pip install --group dev` and `pip install --no-build-isolation -e .`.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/docs/installation.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "shapely/.github (org-level repository)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/` (`pre-commit.yml`, `release.yml`, `tests.yml`); no PR template exists at root, `.github/`, `docs/`, or `shapely/.github` (404).",
+            "url": "https://github.com/shapely/shapely/tree/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the workflow diff minimal and follow standard PyPA `cibuildwheel` conventions (`#2204`, `#2307`, `#2496`).",
+          "Keep all GitHub Actions pinned to full 40-character commit SHAs with version comments and ensure `zizmor` security checks pass (`#2538`, `#2544`).",
+          "Ensure `numpy` resolves as a binary wheel rather than compiling from source during wheel build and test (`#2204`, `#2363`).",
+          "Verify all `riscv64` wheels build and pass `pytest --pyargs shapely.tests` inside `cibuildwheel` on CI.",
+          "Clearly document in the PR description that `ubuntu-24.04-riscv` is a third-party runner requiring the RISE RISC-V Runners GitHub App, and offer QEMU on `ubuntu-latest` as an alternative."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, standard `cibuildwheel` workflow changes, SHA-pinned actions, `zizmor` compliance (least-privilege permissions and no cache poisoning on releases), and clear rationale for any non-standard configuration.",
+                "login": "jorisvandenbossche",
+                "review_urls": [
+                  "https://github.com/shapely/shapely/pull/2204#pullrequestreview-2557327198",
+                  "https://github.com/shapely/shapely/pull/2544#pullrequestreview-5663941610"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects wheels to be built and tested via `cibuildwheel` with binary `numpy` wheels (avoiding slow source builds of `numpy`), SPEC 8 / `zizmor` compliance, and small focused diffs.",
+                "login": "mwtoews",
+                "review_urls": [
+                  "https://github.com/shapely/shapely/pull/2204#pullrequestreview-2557287939",
+                  "https://github.com/shapely/shapely/pull/2307#pullrequestreview-3307982679",
+                  "https://github.com/shapely/shapely/pull/2544#pullrequestreview-5706334664"
+                ],
+                "role": "Core maintainer"
+              },
+              {
+                "expectations": "Expects Shapely to follow established PyPA and NumPy packaging conventions rather than custom release machinery (`#2496`).",
+                "login": "sgillies",
+                "review_urls": [
+                  "https://github.com/shapely/shapely/pull/2538#pullrequestreview-5549892264",
+                  "https://github.com/shapely/shapely/pull/2544#pullrequestreview-6307420263"
+                ],
+                "role": "Creator and core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "ci/Dockerfile",
+            "reviewers": [
+              {
+                "expectations": "Keeps `ci/Dockerfile` minimal and free of unnecessary image-specific workarounds; GEOS tests run via `ctest --output-on-failure` during image build.",
+                "login": "mwtoews",
+                "review_urls": [
+                  "https://github.com/shapely/shapely/pull/2363#pullrequestreview-3580180450"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keeps `[tool.cibuildwheel]` clean and portable across all Linux, macOS, and Windows targets.",
+                "login": "jorisvandenbossche",
+                "review_urls": [
+                  "https://github.com/shapely/shapely/pull/2204#pullrequestreview-2557327198"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/release.yml, ci/Dockerfile, pyproject.toml",
+          "PR reviews on #2204, #2307, #2363, #2496, #2538, #2544"
+        ],
+        "sources": [
+          {
+            "finding": "`@jorisvandenbossche` authored and `@mwtoews` reviewed Linux `aarch64` wheel enablement in `.github/workflows/release.yml`.",
+            "url": "https://github.com/shapely/shapely/pull/2204"
+          },
+          {
+            "finding": "`@mwtoews` authored and `@jorisvandenbossche` commented on `manylinux_2_28` and `ci/Dockerfile` updates.",
+            "url": "https://github.com/shapely/shapely/pull/2363"
+          },
+          {
+            "finding": "`@jorisvandenbossche` and `@sgillies` reviewed and rejected oversized release-workflow customization.",
+            "url": "https://github.com/shapely/shapely/pull/2496"
+          },
+          {
+            "finding": "`@jorisvandenbossche`, `@mwtoews`, and `@sgillies` reviewed `zizmor` security compliance in `.github/workflows/release.yml`.",
+            "url": "https://github.com/shapely/shapely/pull/2544"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "shapely--shapely/676",
+    "dependency_graph": {
+      "assessment": "Shapely has a minimal dependency graph (only `numpy` at runtime on PyPI, plus `GEOS` at the native layer) and high downstream impact with 163 direct PyPI reverse dependencies.\n\n- Comparing `project_graph_query` against `./fork/pyproject.toml`: the PyPI graph accurately records `numpy` as the sole direct runtime dependency (`numpy>=1.26`) and omits PEP 517 build-system dependencies (`Cython`, `meson-python`, `meson`, `ninja`, `numpy`) and test dependencies (`pytest`), which were audited directly from `pyproject.toml`.\n- The Debian/Ubuntu graph confirms `python3-shapely` (`2.1.2-1ubuntu2`) is already built on `riscv64` against `libgeos-c1t64` and `python3-numpy`, confirming native C/C++ portability.\n- On PyPI, `numpy` has no `riscv64` wheels (`numpy/numpy#30216`), making `https://pypi.riseproject.dev/simple` necessary in `riscv64` wheel build/test environments until `numpy` publishes official `riscv64` wheels.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/shapely",
+      "query": {
+        "sparql_debian_riscv64": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?pkgVer ?dep WHERE { ?pkgVer core:isVersionOf <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-shapely> . ?pkgVer core:directlyDependsOn ?dep . } LIMIT 50",
+        "sparql_direct": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/shapely/2.2.0> core:directlyDependsOn ?dep . }",
+        "sparql_reverse_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/shapely> core:isDirectDependencyOf ?rev . }"
+      },
+      "result": {
+        "debian_resolute_riscv64": {
+          "direct_dependencies": [
+            "libc6",
+            "libgeos-c1t64",
+            "python3",
+            "python3-matplotlib",
+            "python3-numpy",
+            "python3-numpy2-abi0"
+          ],
+          "package": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-shapely/2.1.2-1ubuntu2"
+        },
+        "pypi_direct_runtime_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+        ],
+        "pypi_reverse_dependency_count": 163,
+        "pypi_reverse_dependency_sample": [
+          "apache-superset/6.1.0",
+          "bigframes/2.55.0",
+          "crawl4ai/0.9.6",
+          "fiona/1.10.1",
+          "geoalchemy2/0.21.0",
+          "ibis-framework/12.0.0",
+          "leafmap/0.64.8",
+          "libpysal/4.15.1",
+          "movingpandas/0.23.0",
+          "pandera/0.37.1",
+          "polars-st/0.11.0",
+          "torchgeo/0.10.1",
+          "trimesh/5.2.5"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 1,
+    "highlights": [
+      "Shapely is a Python/C/Cython library wrapping GEOS (`meson-python`), shipping Linux `x86_64`/`aarch64` wheels on PyPI (`2.2.0`) but no `riscv64` wheels.",
+      "No upstream `riscv64` issues or PRs exist; `riseproject-dev/python-wheels` already builds `shapely` `2.2.0` (`manylinux_2_39_riscv64`) with zero patches.",
+      "Decision: `develop` (`configuration_integration`), adding `ubuntu-24.04-riscv` rows to `.github/workflows/release.yml` following `ubuntu-24.04-arm`.",
+      "Public PyPI lacks `numpy` `riscv64` wheels, so `riscv64` build/test envs need `https://pypi.riseproject.dev/simple` until `numpy/numpy#30216` lands.",
+      "Next step: validate `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel jobs on the fork, then prepare a minimal upstream PR."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Joris Van den Bossche (`@jorisvandenbossche`)",
+        "role": "Core maintainer and primary merger of CI, release, and packaging PRs (`#2204`, `#2538`, `#2544`, `#2591`).",
+        "sources": [
+          "https://github.com/shapely/shapely/pull/2204",
+          "https://github.com/shapely/shapely/pull/2538",
+          "https://github.com/shapely/shapely/pull/2544"
+        ]
+      },
+      {
+        "name": "Mike Taves (`@mwtoews`)",
+        "role": "Core maintainer and reviewer of wheel builds, Dockerfiles, and `pyproject.toml` (`#2089`, `#2307`, `#2363`, `#2544`).",
+        "sources": [
+          "https://github.com/shapely/shapely/pull/2307",
+          "https://github.com/shapely/shapely/pull/2363",
+          "https://github.com/shapely/shapely/pull/2544"
+        ]
+      },
+      {
+        "name": "Sean Gillies (`@sgillies`)",
+        "role": "Project creator and core maintainer; reviews release policy, security hardening, and C extension changes (`#2496`, `#2538`, `#2544`).",
+        "sources": [
+          "https://github.com/shapely/shapely/pull/2496",
+          "https://github.com/shapely/shapely/pull/2538",
+          "https://github.com/shapely/shapely/pull/2544"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "- Build backend: `meson-python>=0.15.0,!=0.22.0` (`mesonpy`) defined in `pyproject.toml` and `meson.build`, compiling C11 (`src/shapely/lib/`) and Cython (`_geometry_helpers.pyx`, `_geos.pyx`) against GEOS >=3.11 and NumPy >=1.26.\n- Local / CI test workflow (`.github/workflows/tests.yml`): installs GEOS via `ci/install_geos.sh`, builds editable install with `pip install --verbose --no-build-isolation -Csetup-args=\"-Dcmake_prefix_path=${GEOS_INSTALL}\" --editable .`, and runs `pytest --pyargs shapely.tests -r a --cov`.\n- Wheel build and test workflow (`.github/workflows/release.yml`, job `build_wheels_linux`): builds a custom GEOS `3.14.1` container image via `docker/build-push-action` using `ci/Dockerfile` (which also runs `ctest --output-on-failure` on GEOS), then runs `pypa/cibuildwheel@v4.4.0` with `[tool.cibuildwheel] test-requires = \"pytest\"` and `test-command = \"pytest --pyargs shapely.tests\"`.",
+      "build_systems": [
+        "meson-python",
+        "meson",
+        "ninja",
+        "cmake (GEOS in ci/Dockerfile)",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "Cython"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for shapely 2.2.0 lists 64 files (1 sdist + 63 wheels across manylinux_2_28 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS x86_64/arm64, Windows x86/AMD64/ARM64 for cp311-cp315 and cp314t/cp315t) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "shapely",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/shapely/"
+        },
+        {
+          "evidence": ".github/workflows/release.yml publish job creates a draft GitHub Release attaching only the sdist (dist/shapely-*.tar.gz); binary wheels are published to PyPI.",
+          "kind": "github_release",
+          "name": "shapely/shapely GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/shapely/shapely/releases"
+        },
+        {
+          "evidence": ".github/workflows/release.yml nightly_upload job uploads all release-* artifacts from build_wheels_linux and build_wheels_mac_win, which currently cover x86_64, aarch64, macOS, and Windows only.",
+          "kind": "other",
+          "name": "Scientific Python Nightly Wheels (Anaconda Cloud)",
+          "riscv64": "absent",
+          "url": "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple/shapely/"
+        },
+        {
+          "evidence": "conda-forge.yml configures linux_64, linux_aarch64, linux_ppc64le, osx_64, osx_arm64, win_64, and win_arm64; linux_riscv64 is not configured.",
+          "kind": "distribution_package",
+          "name": "conda-forge shapely-feedstock",
+          "riscv64": "absent",
+          "url": "https://github.com/conda-forge/shapely-feedstock"
+        },
+        {
+          "evidence": "project_graph_query confirms debian/resolute/riscv64/python3-shapely/2.1.2-1ubuntu2 is built and published for riscv64 depending on libgeos-c1t64 and python3-numpy.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu python3-shapely",
+          "riscv64": "published",
+          "url": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-shapely"
+        },
+        {
+          "evidence": "Downstream riseproject-dev/python-wheels publishes manylinux_2_39_riscv64 wheels for shapely 2.1.2 and 2.2.0 (cp312, cp313, cp314, cp314t); not an official upstream PyPI channel.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/shapely/"
+        }
+      ],
+      "riscv64_toolchain": "- C/C++: GCC and CMake inside `quay.io/pypa/manylinux_2_39_riscv64:2026.10.26-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.10.26-1` compile GEOS `3.14.1` and Shapely's portable C11/Cython extensions with `rv64gc` baseline flags; no architecture-specific assembly or intrinsics exist in `src/shapely/`.\n- Python: `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` containers provide CPython `3.12` through `3.15` (including free-threaded `3.14t` and `3.15t`) for `pypa/cibuildwheel@v4.4.0`. On the host `ubuntu-24.04-riscv` runner, note that system `pip` is `24.0`; verify whether `pypa/cibuildwheel@v4.4.0` runs cleanly on the host or requires `pip` upgrade."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml",
+        "ci/Dockerfile",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/release.yml` change on the fork branch `riscv64-dev`.",
+        "Run fork CI to verify both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` GEOS builds, wheel builds (`cp312`-`cp315t`), `numpy` wheel resolution from the RISE index, and `pytest --pyargs shapely.tests`.",
+        "Check `zizmor` compatibility and confirm `pypa/cibuildwheel@v4.4.0` works cleanly on `ubuntu-24.04-riscv`.",
+        "Prepare a minimal upstream PR with the RISE RISC-V Runners app disclosure and QEMU alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/release.yml` (`build_wheels_linux`) needs two `ubuntu-24.04-riscv` matrix entries (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), `CIBW_MANYLINUX_RISCV64_IMAGE`, `CIBW_MUSLLINUX_RISCV64_IMAGE`, and `riscv64`-scoped `CIBW_ENVIRONMENT` with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`. `ci/Dockerfile` already builds GEOS `3.14.1` unmodified on `manylinux_2_39_riscv64` in `riseproject-dev/python-wheels`, and is included in `allowed_paths` in case `musllinux_1_2_riscv64` requires a minor adjustment.",
+          "paths": [
+            ".github/workflows/release.yml",
+            "ci/Dockerfile"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`cibuildwheel` runs `[tool.cibuildwheel] test-command = \"pytest --pyargs shapely.tests\"` on every built `riscv64` wheel, requiring `CIBW_TEST_ENVIRONMENT` with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` on `riscv64` rows in `.github/workflows/release.yml` so `numpy` installs as a wheel. `.github/workflows/tests.yml` does not run on `aarch64`, so per architecture parity no `riscv64` job is added there.",
+          "paths": [
+            ".github/workflows/release.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "Both `nightly_upload` and `publish` in `.github/workflows/release.yml` download `pattern: release-*` (`merge-multiple: true`), so `release-linux-manylinux_2_39_riscv64` and `release-linux-musllinux_1_2_riscv64` artifacts flow automatically to nightly Anaconda Cloud uploads and PyPI trusted publishing on tag pushes.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`[tool.cibuildwheel] skip = [\"*_i686\", \"*_ppc64le\", \"*_s390x\"]` in `pyproject.toml` does not skip `riscv64`; `pyproject.toml` is included in `allowed_paths` only in case a `[[tool.cibuildwheel.overrides]]` entry is needed for `riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.rst`, `docs/installation.rst`, and `CHANGES.txt` do not enumerate supported Linux CPU architectures, and prior architecture PRs (`#2204`, `#2307`, `#2363`) did not modify documentation or changelog files.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/shapely/lib/` (C11) and `src/shapely/*.pyx` (Cython) contain no architecture-specific `#ifdef`, assembly, or intrinsics; `riseproject-dev/python-wheels` builds `shapely` `2.2.0` on `manylinux_2_39_riscv64` with zero patches, and Debian/Ubuntu already ships `python3-shapely` on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Shapely (`shapely/shapely`) is a high-impact geospatial library (163 direct PyPI reverse dependencies) whose latest PyPI release (`2.2.0`) ships 63 binary wheels across Linux `x86_64`/`aarch64`, macOS, and Windows, but zero `riscv64` wheels. There are no upstream `riscv64` issues or PRs and no maintainer opposition to additional Linux architectures.\n\n### Release graph and architecture precedent\n\n- `.github/workflows/release.yml` builds all Linux wheels in `build_wheels_linux` using a **native runner per architecture** topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, added in `#2204`).\n- Each row builds `<baseimage>_geos:<GEOS_VERSION>` (`3.14.1`) from `ci/Dockerfile` using `quay.io/pypa/${{ matrix.baseimage }}:${{ env.basetag }}` (`basetag: 2026.10.26-1`) and runs `pypa/cibuildwheel@v4.4.0` with `CIBW_ARCHS`, `CIBW_BUILD`, and per-arch custom image environment variables.\n- Both `quay.io/pypa/manylinux_2_39_riscv64:2026.10.26-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.10.26-1` exist on Quay.io with the exact `basetag` already used in `release.yml`.\n- Downstream `nightly_upload` (guarded by `github.repository == 'shapely/shapely' && github.ref == 'refs/heads/main'`) and `publish` (tag pushes to PyPI via trusted publishing) both download `pattern: release-*`, so `release-linux-manylinux_2_39_riscv64` and `release-linux-musllinux_1_2_riscv64` are automatically published without modifying those jobs.\n\n### Build/test dependencies and RISE index\n\n- On `main` (`requires-python = \">=3.12\"`), `pypa/cibuildwheel@v4.4.0` builds `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n- Public PyPI already ships compatible wheels for `Cython` (`3.3.2`, pure-Python), `meson` (`1.13.1`, pure-Python), `meson-python` (`0.22.1`, pure-Python), `pytest` (`9.2.0`, pure-Python), `ninja` (`1.13.2`, `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`), and `patchelf` (`0.19.3.0`, `manylinux_2_31_riscv64.musllinux_1_1_riscv64`).\n- Public PyPI lacks `numpy` `riscv64` wheels (`numpy/numpy#30216`), whereas `https://pypi.riseproject.dev/simple` provides all 12 `numpy` `2.5.5` wheels (`cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).\n- Propagating `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` into `CIBW_ENVIRONMENT` and `CIBW_TEST_ENVIRONMENT` on the `riscv64` rows only keeps `x86_64` and `aarch64` rows untouched and prevents compiling `numpy` from source.\n\n### Risks and mitigations\n\n- **Third-party runner and SPEC 8 security posture**: `ubuntu-24.04-riscv` is a third-party runner (`https://ci.riseproject.dev/`) requiring the RISE RISC-V Runners GitHub App, and Shapely maintainers recently hardened workflows with action SHA pinning (`#2538`) and `zizmor` (`#2544`). The upstream PR must transparently disclose the app requirement, explain build times, and offer QEMU on `ubuntu-latest` as an alternative if maintainers prefer not to use a third-party runner in `release.yml`.\n- **Host `pip` 24.0 with `pypa/cibuildwheel@v4.4.0`**: `build_wheels_linux` invokes `pypa/cibuildwheel@v4.4.0` without `actions/setup-python`; verify on `ubuntu-24.04-riscv` in CI whether host `pip` 24.0 causes any issue with `pypa/cibuildwheel@v4.4.0`.\n- **Job wall time**: Building GEOS `3.14.1` (plus `ctest`) and 6 wheels (`cp312`-`cp315t`) on `ubuntu-24.04-riscv` will take longer than on `ubuntu-24.04-arm` (plan for ~60-120 minutes per job, well within GitHub's 6-hour limit); measure on fork CI and set a scoped timeout only if needed.",
+      "required_changes": [
+        "Add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` rows on `ubuntu-24.04-riscv` to `build_wheels_linux` in `.github/workflows/release.yml`.",
+        "Add `CIBW_MANYLINUX_RISCV64_IMAGE` and `CIBW_MUSLLINUX_RISCV64_IMAGE` to the `Build wheels` step in `.github/workflows/release.yml`.",
+        "Scope `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `riscv64` in `CIBW_ENVIRONMENT` and `CIBW_TEST_ENVIRONMENT` with a comment referencing `numpy/numpy#30216`."
+      ],
+      "why": [
+        "PyPI `shapely` `2.2.0` ships Linux `x86_64` and `aarch64` wheels (`manylinux` and `musllinux`) but no `riscv64` wheels.",
+        "`.github/workflows/release.yml` uses a native-runner-per-arch topology (`ubuntu-24.04-arm`), so `ubuntu-24.04-riscv` rows fit directly with `manylinux_2_39_riscv64:2026.10.26-1` and `musllinux_1_2_riscv64:2026.10.26-1`.",
+        "Downstream `riseproject-dev/python-wheels` already builds `shapely` `2.2.0` on `ubuntu-24.04-riscv` with upstream `ci/Dockerfile` and zero source patches.",
+        "All build/test dependencies resolve as wheels on `riscv64` when `https://pypi.riseproject.dev/simple` supplies `numpy` `2.5.5` wheels (`numpy/numpy#30216`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository links (pyproject.toml, README.rst, docs/) for an official Shapely project blog."
+        },
+        "findings": "- Shapely does not maintain a project blog; release notes are published in `docs/release/2.x.rst` and GitHub Releases.",
+        "justification": "Verified via `pyproject.toml`, `README.rst`, and web search that the Shapely project has no official blog; release announcements live in `docs/release/` and GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search(query='shapely python blog announcement release riscv64')",
+          "pi-web-access web_search(query='\"shapely\" blog release notes announcement')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Documentation (`https://shapely.readthedocs.io/`) and Repository (`https://github.com/shapely/shapely`); no blog exists.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all three workflows in .github/workflows/ (release.yml, tests.yml, pre-commit.yml), ci/Dockerfile, pyproject.toml, full git history of ppc64le skip and last 20 commits on release.yml, plus last 10 upstream release.yml runs."
+        },
+        "findings": "- `release.yml` uses a native-runner-per-arch topology in `build_wheels_linux` with no fork guard on the wheel build jobs (`nightly_upload` has `if: github.repository == 'shapely/shapely' && github.ref == 'refs/heads/main'`, and `publish` runs only on tag pushes).\n- `release.yml` triggers on `pull_request` whenever `.github/workflows/release.yml`, `ci/*`, `**meson.build`, or `pyproject.toml` changes, so a development PR automatically exercises all wheel builds.\n- `tests.yml` does not run on `aarch64` (only `ubuntu-latest`, `ubuntu-22.04`, `macos-latest`, `macos-15-intel`, `windows-latest`), so `riscv64` does not need a job in `tests.yml`.\n- Both `quay.io/pypa/manylinux_2_39_riscv64:2026.10.26-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.10.26-1` exist with the exact `basetag` already pinned in `release.yml`.",
+        "queries": [
+          "git log -n 20 --oneline -- .github/workflows/release.yml",
+          "git log -S ppc64le -p -- pyproject.toml",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=shapely, repo=shapely, resource_id=release.yml, perPage=10)",
+          "read ./fork/.github/workflows/release.yml, ./fork/.github/workflows/tests.yml, ./fork/ci/Dockerfile, ./fork/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Native-runner-per-arch topology in `build_wheels_linux`: `ubuntu-latest` for `x86_64` and `ubuntu-24.04-arm` for `aarch64`, building `<baseimage>_geos:<GEOS_VERSION>` (`3.14.1`) from `ci/Dockerfile` with `basetag: 2026.10.26-1`, then running `pypa/cibuildwheel@v4.4.0`.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest upstream `release.yml` run on `main` (`d2ae6305`) succeeded in ~13 minutes across all jobs.",
+            "url": "https://github.com/shapely/shapely/actions/runs/50784595479"
+          },
+          {
+            "finding": "`[tool.cibuildwheel] skip = [\"*_i686\", \"*_ppc64le\", \"*_s390x\"]` was introduced when `pyproject.toml` was created in `#2246`; it does not exclude `riscv64` and reflects architectures never built in Shapely's native matrix rather than a policy against new architectures.",
+            "url": "https://github.com/shapely/shapely/commit/5b4195ea938b36c03e3b3d88b029dd17754d6c99"
+          },
+          {
+            "finding": "Verified `quay.io/pypa/manylinux_2_39_riscv64:2026.10.26-1` exists (digest `sha256:7c353f5e76199618437ec0c187cb7d6bb1777d85f2c13d95636b1a55a6b2ca72`), matching `release.yml`'s `basetag`.",
+            "url": "https://quay.io/api/v1/repository/pypa/manylinux_2_39_riscv64/tag/?specificTag=2026.10.26-1"
+          },
+          {
+            "finding": "Verified `quay.io/pypa/musllinux_1_2_riscv64:2026.10.26-1` exists (digest `sha256:c1ecafb83d4442f542877a469c53e45e1bbd4c32aef4d8f81fd009a8fcd6ad97`), matching `release.yml`'s `basetag`.",
+            "url": "https://quay.io/api/v1/repository/pypa/musllinux_1_2_riscv64/tag/?specificTag=2026.10.26-1"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read CONTRIBUTING.md, README.rst, docs/installation.rst, and listed all files under .github/ and docs/."
+        },
+        "findings": "- `CONTRIBUTING.md` enforces human ownership, small well-scoped PRs, matching repository style, and opening an issue for consensus on non-trivial changes.\n- `README.rst` and `docs/installation.rst` do not list supported CPU architectures, so no documentation edit is needed for `riscv64`.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires human ownership, small focused PRs, matching repo style, and consensus on an issue for new features.",
+          "`README.rst` and `docs/installation.rst` describe Linux/macOS/Windows wheels generically without per-architecture lists, so no doc change is required."
+        ],
+        "queries": [
+          "read ./fork/CONTRIBUTING.md, ./fork/README.rst, ./fork/docs/installation.rst",
+          "find ./fork/.github ./fork/docs -maxdepth 3 -type f"
+        ],
+        "sources": [
+          {
+            "finding": "States Code of Conduct, recommends opening an issue for consensus before large changes, requires human attribution and ownership, forbids tagging maintainers, and asks contributors to match repo style and keep PRs small.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents binary wheels on PyPI for Linux, macOS, and Windows without enumerating CPU architectures; documents local meson-python editable build and `pytest --pyargs shapely.tests`.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/docs/installation.rst"
+          },
+          {
+            "finding": "Documents Shapely 2.3 requirements (Python >=3.12, GEOS >=3.11, NumPy >=1.26) and points support questions to GIS StackExchange (`shapely` tag) and bug reports to GitHub Issues.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed the entire project-reports/ directory and searched the full projects.yml (182,762 bytes) in riseproject-dev/sw-ecosystem for shapely and geos."
+        },
+        "findings": "- No ecosystem report exists for `shapely` in `riseproject-dev/sw-ecosystem` (`project-reports/` has no matching file and `projects.yml` has no `shapely` entry; only `GEOS` is listed in `projects.yml`).",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and reading `projects.yml` in full that no report exists for `shapely/shapely`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains no report for `shapely` or `geos`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "`projects.yml` contains no entry for `shapely` (`shapely/shapely`); it lists only the C++ dependency `GEOS` (`https://github.com/libgeos/geos`).",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched for active Shapely mailing lists, OSGeo Discourse categories, and historical gispython archives."
+        },
+        "findings": "- Shapely has no active mailing list; the historical `community@lists.gispython.org` list is obsolete, and `README.rst` directs users to GIS StackExchange and GitHub Issues.\n- No `riscv64` discussions appear on the historical list or OSGeo Discourse.",
+        "queries": [
+          "pi-web-access web_search(query='shapely mailing list discourse forum osgeo')",
+          "pi-web-access web_search(query='shapely python mailing list archive')"
+        ],
+        "sources": [
+          {
+            "finding": "Historical `community@lists.gispython.org` mailing list archive (2013-era Shapely 1.x threads); superseded by GitHub Issues and GIS StackExchange as documented in `README.rst`.",
+            "url": "https://www.mail-archive.com/community@lists.gispython.org/index.html"
+          },
+          {
+            "finding": "Support section directs usage questions to GIS StackExchange (`shapely` tag) and bugs/development to GitHub Issues; no active mailing list is listed.",
+            "url": "https://github.com/shapely/shapely/blob/d2ae6305a5e88adfe0815aa4d212a488e7266dd9/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full reviews, comments, and inline review threads on 8 wheel/CI/security PRs in shapely/shapely spanning 2024-2026."
+        },
+        "findings": "- Core maintainers `@jorisvandenbossche`, `@mwtoews`, and `@sgillies` actively review and merge all CI and wheel release changes.\n- They strongly favor minimal, standard `cibuildwheel` + PyPA configurations (`#2204`, `#2307`, `#2496`) and expect `numpy` binary wheels rather than slow source builds (`#2204`, `#2363`).\n- They recently hardened workflows with action SHA pinning (`#2538`) and `zizmor` (`#2544`), so introducing a third-party runner (`ubuntu-24.04-riscv`) in `release.yml` must be transparently explained in the PR with QEMU on `ubuntu-latest` offered as an alternative.",
+        "highlights": [
+          "`@jorisvandenbossche`, `@mwtoews`, and `@sgillies` prefer minimal, standard `cibuildwheel` changes and reject large custom release scripts (`#2496`).",
+          "Maintainers explicitly avoid compiling `numpy` from source in `release.yml` (`#2204`, `#2363`) and enforce SHA-pinned actions and `zizmor` security audits (`#2538`, `#2544`).",
+          "Because `ubuntu-24.04-riscv` is a third-party runner in a SPEC-8-hardened release workflow, the upstream PR should disclose the RISE app requirement and offer QEMU as an alternative."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get/get_reviews/get_comments/get_review_comments) on shapely/shapely PRs #2089, #2204, #2307, #2363, #2496, #2538, #2544, #2591"
+        ],
+        "sources": [
+          {
+            "finding": "`@mwtoews` and `@jorisvandenbossche` enabled `musllinux_aarch64` alongside `manylinux_aarch64` in `#2204` specifically because `numpy` binary wheels were available.",
+            "url": "https://github.com/shapely/shapely/pull/2204#discussion_r1919192820"
+          },
+          {
+            "finding": "`@mwtoews` highlighted avoiding building `numpy` from source in `release.yml` and noted `--prefer-binary` behavior in pip.",
+            "url": "https://github.com/shapely/shapely/pull/2363#issuecomment-3643397466"
+          },
+          {
+            "finding": "`@sgillies` and `@jorisvandenbossche` rejected a large custom release-hardening PR, stating Shapely prefers small changes following standard PyPA/NumPy practices.",
+            "url": "https://github.com/shapely/shapely/pull/2496#issuecomment-5511237961"
+          },
+          {
+            "finding": "`@mwtoews`, `@jorisvandenbossche`, and `@sgillies` enforced `zizmor` security checks, SHA-pinned actions, and cache-poisoning protection on release workflows (SPEC 8).",
+            "url": "https://github.com/shapely/shapely/pull/2544#pullrequestreview-5706334664"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited shapely's PyPI release (2.2.0), GitHub Releases, conda-forge feedstock, RISE simple index, and all direct and transitive build/test dependencies on both public PyPI and https://pypi.riseproject.dev/simple."
+        },
+        "findings": "- Shapely builds and publishes its PyPI wheels directly from `.github/workflows/release.yml` (no separate wheels repository).\n- PyPI `2.2.0` has 0 `riscv64` wheels.\n- Dependency audit for `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` on `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`: `Cython`, `meson`, `meson-python`, `pytest` are pure-Python on PyPI; `ninja` and `patchelf` ship `manylinux` and `musllinux` `riscv64` wheels on public PyPI; only `numpy` lacks public PyPI `riscv64` wheels (`numpy/numpy#30216`) and has complete `2.5.5` wheels on `https://pypi.riseproject.dev/simple`.",
+        "queries": [
+          "fetch https://pypi.org/pypi/shapely/json",
+          "fetch https://pypi.riseproject.dev/simple/shapely/",
+          "fetch https://pypi.org/pypi/{numpy,Cython,ninja,patchelf,meson,meson-python,pytest}/json",
+          "fetch https://pypi.riseproject.dev/simple/{numpy,cython}/",
+          "github-authenticated get_file_contents(owner=conda-forge, repo=shapely-feedstock, path=conda-forge.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `2.2.0` has 64 files (sdist + 63 wheels) with 0 `riscv64` wheels; `project_urls` links `https://github.com/shapely/shapely`.",
+            "url": "https://pypi.org/pypi/shapely/json"
+          },
+          {
+            "finding": "Public PyPI `numpy` `2.5.5` has 0 `riscv64` wheels, whereas RISE index has all 12 `numpy` `2.5.5` wheels (`cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "`ninja` `1.13.2` on public PyPI publishes both `py3-none-manylinux_2_31_riscv64.whl` and `py3-none-musllinux_1_2_riscv64.whl`; `patchelf` `0.19.3.0` publishes `py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl`; `Cython` `3.3.2`, `meson` `1.13.1`, `meson-python` `0.22.1`, and `pytest` `9.2.0` publish pure-Python `py3-none-any.whl`.",
+            "url": "https://pypi.org/pypi/ninja/json"
+          },
+          {
+            "finding": "conda-forge builds `linux_64`, `linux_aarch64`, `linux_ppc64le`, `osx_64`, `osx_arm64`, `win_64`, `win_arm64`; no `linux_riscv64`.",
+            "url": "https://github.com/conda-forge/shapely-feedstock/blob/main/conda-forge.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (4 conversation items, 0 prior plans, 0 prior attempts), verified 0 comments on issue #676, and read the linked downstream build-shapely.yml workflow."
+        },
+        "findings": "- Tracking issue `riseproject-dev/porting-agent#676` is a fresh generation-0 planning task with no comments, no prior plans, and no prior worker attempts.\n- The owner (`@luhenry`) pointed out the native-runner-per-arch topology in `.github/workflows/release.yml`, asked to check the history of `*_ppc64le`/`*_s390x` in `[tool.cibuildwheel] skip`, and linked the patch-free downstream recipe in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json",
+          "read /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=676)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-shapely.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority true) notes Rank 48 (shapely 2.2.0), native-runner-per-arch topology in `.github/workflows/release.yml`, `[tool.cibuildwheel] skip` excluding ppc64le/s390x, and no upstream riscv64 issue or PR.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/676"
+          },
+          {
+            "finding": "Downstream RISE workflow builds shapely 2.2.0 on `ubuntu-24.04-riscv` using upstream `ci/Dockerfile` with `manylinux_2_39_riscv64`, `CIBW_MANYLINUX_RISCV64_IMAGE`, and `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/` with zero source patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-shapely.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in shapely/shapely across riscv/riscv64/rv64, risc-v, ppc64le/s390x, loong64/loongarch, and aarch64/arm64/wheels queries; every query returned total_count <= 4 (single page, complete)."
+        },
+        "findings": "- Zero upstream issues in `shapely/shapely` mention `riscv`, `riscv64`, `rv64`, `risc-v`, `loong64`, or `loongarch`.\n- Architecture wheel requests (`#1015`, `#1504`, `#2296`) show maintainers consistently add new wheel architectures once standard GitHub Actions runner and `cibuildwheel` support exists.",
+        "queries": [
+          "github-authenticated search_issues(owner=shapely, repo=shapely, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=shapely, repo=shapely, query='risc-v')",
+          "github-authenticated search_issues(owner=shapely, repo=shapely, query='ppc64le s390x')",
+          "github-authenticated search_issues(owner=shapely, repo=shapely, query='loong64 loongarch')",
+          "github-authenticated search_issues(owner=shapely, repo=shapely, query='ppc64le s390x aarch64 arm64 wheels architecture')"
+        ],
+        "sources": [
+          {
+            "finding": "Windows ARM64 wheel request (`#2296`), closed when native `windows-11-arm` runner support was merged in `#2307`.",
+            "url": "https://github.com/shapely/shapely/issues/2296"
+          },
+          {
+            "finding": "Linux `aarch64` wheel issue (`#1504`) showing long-standing user demand and maintainer willingness to ship Linux non-x86 wheels once CI supports them cleanly.",
+            "url": "https://github.com/shapely/shapely/issues/1504"
+          },
+          {
+            "finding": "Big-endian `s390x` WKB test failure (`#1102`), fixed in `#1635`; `riscv64` is little-endian and unaffected.",
+            "url": "https://github.com/shapely/shapely/issues/1102"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in shapely/shapely for riscv/riscv64/rv64 (3 results, all cibuildwheel dependabot bumps mentioning riscv64 in release notes), risc-v/loong64 (0 results), and architecture/wheel PRs (45 total, read the 8 most relevant PRs in full)."
+        },
+        "findings": "- No upstream PR has proposed `riscv64` support; the 3 PR search hits (`#2316`, `#2536`, `#2541`) are `pypa/cibuildwheel` bumps whose upstream release notes mentioned `riscv64`.\n- Architecture enablement PRs (`#2204`, `#2307`, `#2363`) follow a clear pattern: small, focused matrix additions on native runners using standard `pypa/cibuildwheel` and PyPA images.\n- Recent security hardening (`#2538`, `#2544`) means all actions must remain pinned to full commit SHAs with version comments and pass `zizmor` checks.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=shapely, repo=shapely, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=shapely, repo=shapely, query='\"risc-v\" OR loong64 OR loongarch')",
+          "github-authenticated search_pull_requests(owner=shapely, repo=shapely, query='aarch64 OR arm64 OR ppc64le OR s390x OR musllinux OR ubuntu-24.04-arm')"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#2204` by `@jorisvandenbossche` moved Linux `aarch64` wheel builds to native `ubuntu-24.04-arm` runners in `.github/workflows/release.yml` (both manylinux and musllinux).",
+            "url": "https://github.com/shapely/shapely/pull/2204"
+          },
+          {
+            "finding": "Merged PR `#2363` by `@mwtoews` upgraded Linux `x86_64` and `aarch64` wheel base images to `manylinux_2_28` so `numpy` wheels resolve instead of building from source.",
+            "url": "https://github.com/shapely/shapely/pull/2363"
+          },
+          {
+            "finding": "Merged PR `#2307` added native `windows-11-arm` wheel builds; approved by `@mwtoews` as a small, focused runner addition.",
+            "url": "https://github.com/shapely/shapely/pull/2307"
+          },
+          {
+            "finding": "Closed unmerged PR `#2496` attempting a 4000-line Windows ARM64 release rewrite; `@jorisvandenbossche` and `@sgillies` rejected the over-engineering and stated Shapely follows standard PyPA/NumPy practices.",
+            "url": "https://github.com/shapely/shapely/pull/2496"
+          },
+          {
+            "finding": "Merged PR `#2538` pinned all GitHub Actions in `.github/workflows/` to full 40-character commit SHAs using `gha-update`.",
+            "url": "https://github.com/shapely/shapely/pull/2538"
+          },
+          {
+            "finding": "Merged PR `#2544` applied `zizmor` security audit fixes (least-privilege permissions, cache-poisoning guards on releases) toward SPEC 8.",
+            "url": "https://github.com/shapely/shapely/pull/2544"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official documentation site linked from pyproject.toml and README.rst (shapely.readthedocs.io) and searched it for platform/architecture documentation."
+        },
+        "findings": "- Shapely's official website is `https://shapely.readthedocs.io/`, generated directly from the repository's `docs/` tree.\n- It contains no architecture-specific exclusions or `riscv64` statements beyond what is in `docs/installation.rst`.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://shapely.readthedocs.io/en/stable/', mode='readable')",
+          "pi-web-access web_search(query='site:shapely.readthedocs.io supported platforms architecture')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs site built directly from `docs/` in `shapely/shapely` (currently serving Shapely 2.2.0 docs); contains no separate platform policy or riscv64 discussion.",
+            "url": "https://shapely.readthedocs.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Shapely (`shapely/shapely`) is a Python package with C11 and Cython extensions wrapping the C++ GEOS geometry library, built with `meson-python` and requiring Python >=3.12 and NumPy >=1.26 on `main` (`2.3.0.dev0`). Its latest PyPI release (`2.2.0`) publishes 63 binary wheels across Linux (`x86_64` and `aarch64`, both `manylinux_2_28` and `musllinux_1_2`), macOS, and Windows, with no `riscv64` wheels.\n\nThe Linux wheel workflow (`.github/workflows/release.yml`, job `build_wheels_linux`) uses a native-runner-per-architecture topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`): each matrix row builds a GEOS `3.14.1` Docker image from `ci/Dockerfile` on top of `quay.io/pypa/${{ matrix.baseimage }}:${{ env.basetag }}` (`basetag: 2026.10.26-1`) and runs `pypa/cibuildwheel` (`v4.4.0`) with `CIBW_ARCHS`, `CIBW_BUILD`, and per-arch custom image variables. Both `quay.io/pypa/manylinux_2_39_riscv64:2026.10.26-1` and `quay.io/pypa/musllinux_1_2_riscv64:2026.10.26-1` exist on Quay.io, and `riseproject-dev/python-wheels` already builds `shapely` `2.2.0` on `ubuntu-24.04-riscv` using upstream `ci/Dockerfile` with no source patches.\n\nEvery build and test dependency (`Cython`, `meson`, `meson-python`, `ninja`, `patchelf`, `pytest`) has pure-Python or `riscv64` wheels on public PyPI except `numpy`, which has complete `cp312`-`cp315t` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels on `https://pypi.riseproject.dev/simple` (`numpy` `2.5.5`). Extending `build_wheels_linux` with two `ubuntu-24.04-riscv` rows and scoping the RISE extra index to `riscv64` is a clean, bounded `configuration_integration` change.",
+    "tracking_issue_description_digest": "86e665862e835a5733520294dde4e6d52b8436e2e533dbfc13dc32fb74900d5d"
+  },
+  "digests": {
+    "artifact": "sha256:d7bb65f0c1e1239408771ae8410d1bb16f8bc0b62c4b86283ea253068498a310"
+  },
+  "evidence_id": "plan-shapely--shapely--676-r1",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 Linux wheel support for shapely/shapely (decision: develop, admission_class: configuration_integration). PyPI 2.2.0 ships Linux x86_64 and aarch64 wheels but no riscv64 wheels; .github/workflows/release.yml uses a native-runner-per-arch topology (ubuntu-24.04-arm precedent) with basetag 2026.10.26-1 (verified present on Quay.io for both manylinux_2_39_riscv64 and musllinux_1_2_riscv64). Downstream riseproject-dev/python-wheels already builds shapely 2.2.0 on ubuntu-24.04-riscv using upstream ci/Dockerfile with zero patches. All build/test dependencies are available as wheels on public PyPI except numpy, which has complete 2.5.5 wheels for cp312-cp315t (manylinux and musllinux) on https://pypi.riseproject.dev/simple."
+}
