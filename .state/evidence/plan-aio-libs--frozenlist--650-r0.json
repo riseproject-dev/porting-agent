@@ -1,0 +1,955 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "aio-libs--frozenlist/650",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "re-actors/cache-python-deps",
+              "version": "release/v1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "re-actors/checkout-python-sdist",
+              "version": "release/v2"
+            },
+            {
+              "name": "py-actions/py-dependency-install",
+              "version": "v4"
+            },
+            {
+              "name": "test-summary/action",
+              "version": "v2.6"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7"
+            },
+            {
+              "name": "re-actors/alls-green",
+              "version": "release/v1"
+            },
+            {
+              "name": "aio-libs/create-release",
+              "version": "v1.6.6"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "sigstore/gh-action-sigstore-python",
+              "version": "v3.5.0"
+            },
+            {
+              "name": "softprops/action-gh-release",
+              "version": "v3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci-cd.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/reusable-cibuildwheel.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel@v4.4.0"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: add riscv64 wheels (#741)",
+          "ci: fall back to plain build frontend for odd-arch wheels (#771)",
+          "ci: build aarch64 and armv7l wheels on native ARM runners (#774)",
+          "Make the cibuildwheel config standalone (#905)",
+          "Pass the line tracing macro through CPPFLAGS (#850)"
+        ],
+        "observations": "PRs are squash-merged into a single commit on `master` with `(#<pr>)` appended to the subject. 90 of the last 100 commits are Dependabot bumps (`Build(deps):` / `Build(deps-dev):` with `Signed-off-by:`), while human commits use concise imperative titles without trailing periods, sometimes with a `ci:` prefix (e.g., `#741`, `#771`, `#774`) and often without a prefix (e.g., `#905`, `#886`, `#850`). Human commits do not require `Signed-off-by:`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "Build(deps):",
+            "Build(deps-dev):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "68d8be6..4719288 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits (`68d8be6..4719288`) on `master` plus the last 20 commits touching `.github/workflows/ci-cd.yml`.",
+            "url": "https://github.com/aio-libs/frozenlist/commits/4719288471c295cbc0a5faeaaa1f0c73a1480fa5"
+          }
+        ],
+        "title_lengths": {
+          "max": 81,
+          "median": 55,
+          "p90": 74
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing/guidelines.rst",
+            "summary": "Explains Sphinx and MyST documentation authoring (`make doc`) and incorporates the Towncrier changelog guide from `CHANGES/README.rst`.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/docs/contributing/guidelines.rst"
+          },
+          {
+            "path": "CHANGES/README.rst",
+            "summary": "Specifies Towncrier news fragment naming (`<pr_number>.<category>.rst`), allowed categories (`bugfix`, `feature`, `deprecation`, `breaking`, `doc`, `packaging`, `contrib`, `misc`), past-tense wording, and `:user:` signature style.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/CHANGES/README.rst"
+          },
+          {
+            "path": "aio-libs/.github/CONTRIBUTING.md",
+            "summary": "Organization-level contributing guidelines requiring adherence to the Code of Conduct, concise reviewed changes, and human-authored communication in issues, PRs, and changelogs.",
+            "url": "https://github.com/aio-libs/.github/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Add a Towncrier news fragment under `CHANGES/<issue_or_pr_num>.<category>.rst` written in past tense using reStructuredText (use `packaging` for wheel/distribution changes and `contrib` for CI/developer tooling).",
+          "Update `docs/spelling_wordlist.txt` if new technical terms are introduced into docs or changelog fragments (checked by Sphinx spelling).",
+          "Ensure YAML workflow edits conform to `.yamllint` and `actionlint` (`reusable-linters.yml`).",
+          "Keep PR descriptions and changelog text concise and human-written per `aio-libs/.github/CONTRIBUTING.md`.",
+          "Follow the Code of Conduct (`CODE_OF_CONDUCT.md`); no CLA or DCO is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing/guidelines.rst",
+          "docs/contributing/release_guide.rst",
+          "CHANGES/README.rst",
+          "aio-libs/.github/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Describes building Sphinx documentation (`make doc`) and includes `CHANGES/README.rst`.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/docs/contributing/guidelines.rst"
+          },
+          {
+            "finding": "Documents Towncrier news fragments (`CHANGES/<pr_number>.<category>.rst`), past-tense user-facing wording, reStructuredText syntax, and optional `-- by :user:`handle`` attribution.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/CHANGES/README.rst"
+          },
+          {
+            "finding": "Documents maintainer release steps using `towncrier build` and `v*` tags.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/docs/contributing/release_guide.rst"
+          },
+          {
+            "finding": "Organization-wide contributing guide covering Code of Conduct, human-authored communication, and concise PRs.",
+            "url": "https://github.com/aio-libs/.github/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "aio-libs/.github/PULL_REQUEST_TEMPLATE.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository-level PR template defining 5 sections and a 5-item checklist including `CONTRIBUTORS.txt` and `CHANGES/<num>.<category>.rst`.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Organization default PR template (overridden by the repository's `.github/PULL_REQUEST_TEMPLATE.md`).",
+            "url": "https://github.com/aio-libs/.github/blob/master/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "I think the code is well written",
+              "Unit tests for the changes exist",
+              "Documentation reflects the changes",
+              "If you provide code modifications, please add yourself to `CONTRIBUTORS.txt`",
+              "Add a new news fragment into the `CHANGES/` folder"
+            ],
+            "content": "## What do these changes do?\n## Are there changes in behavior for the user?\n## Is it a substantial burden for the maintainers to support this?\n## Related issue number\n## Checklist\n- [ ] I think the code is well written\n- [ ] Unit tests for the changes exist\n- [ ] Documentation reflects the changes\n- [ ] If you provide code modifications, please add yourself to `CONTRIBUTORS.txt`\n- [ ] Add a new news fragment into the `CHANGES/` folder (`<issue_or_pr_num>.<category>.rst`, categories: bugfix, feature, deprecation, breaking, doc, packaging, contrib, misc)",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "## What do these changes do?",
+              "## Are there changes in behavior for the user?",
+              "## Is it a substantial burden for the maintainers to support this?",
+              "## Related issue number",
+              "## Checklist"
+            ],
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Include a `CHANGES/<num>.packaging.rst` (or `.contrib.rst`) Towncrier fragment and symlink related issue/PR numbers.",
+          "Keep workflow YAML compliant with `.yamllint` and `actionlint`.",
+          "Do not introduce unvetted third-party build runners into the release publishing path."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci-cd.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects accurate Towncrier fragment categories (`packaging` for wheel-building changes), symlinks for related issues/PRs, clean yamllint/actionlint conformance, and minimal focused workflow diffs.",
+                "login": "webknjaz",
+                "review_urls": [
+                  "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4228843996",
+                  "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4236690764",
+                  "https://github.com/aio-libs/frozenlist/pull/886#pullrequestreview-5709660086",
+                  "https://github.com/aio-libs/frozenlist/pull/905#pullrequestreview-6420742517"
+                ],
+                "role": "Core maintainer and primary reviewer for CI/CD and packaging changes"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "aio-libs/.github/CODEOWNERS",
+          "Recent PRs touching .github/workflows/ci-cd.yml (#741, #771, #774, #886, #905)"
+        ],
+        "sources": [
+          {
+            "finding": "`@webknjaz` reviewed `.github/workflows/ci-cd.yml` and `CHANGES/741.packaging.rst` on `#741`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4228843996"
+          },
+          {
+            "finding": "`@webknjaz` approved `.github/workflows/ci-cd.yml` and `.cibuildwheel.toml` changes on `#905`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/905#pullrequestreview-6420742517"
+          },
+          {
+            "finding": "`@webknjaz` reviewed `.github/workflows/ci-cd.yml` yamllint cleanup on `#886`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/886#pullrequestreview-5709660086"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "aio-libs--frozenlist/650",
+    "dependency_graph": {
+      "assessment": "`frozenlist` has zero runtime dependencies and 13 direct reverse dependencies in the project graph, including `aiohttp`, `salt`, `aiosignal`, and `ccxt`.\n\nThis matches `pyproject.toml` (no `[project].dependencies`). Build-time dependencies (`setuptools>=77.0`, `tomli` on Python `<3.11`, and `Cython>=3.1.1` pinned to `cython==3.3.2` in `requirements/cython.txt`) and test dependencies (`coverage==7.16.2`, `expandvars==1.1.2`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `setuptools==84.2.1`) are not modeled as runtime edges in the graph; all were audited against public PyPI and verified in a `linux/riscv64` container to install purely from public PyPI wheels (`py3-none-any` or `manylinux_2_31_riscv64.manylinux_2_39_riscv64` / `musllinux_1_2_riscv64` for `coverage`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/frozenlist",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?kind ?target WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/frozenlist/1.8.0> core:directlyDependsOn ?target .\n    BIND(\"direct_dep\" AS ?kind)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/frozenlist/1.8.0> core:directlyDependsOn+ ?target .\n    BIND(\"transitive_dep\" AS ?kind)\n  } UNION {\n    ?target core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/frozenlist> .\n    BIND(\"reverse_dep\" AS ?kind)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "kind",
+            "target"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiohttp/3.14.5"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/salt/3008.6"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/galaxy/26.1.2"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pycardano/0.19.2"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiosignal/1.4.0"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aiorecollect/2023.12.0"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/gpt-researcher/0.17.0"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aionotion/2025.2.0"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aioguardian/2026.1.1"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyairvisual/2023.12.0"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/ccxt/4.5.98"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/eth-brownie/1.22.2"
+              }
+            },
+            {
+              "kind": {
+                "type": "literal",
+                "value": "reverse_dep"
+              },
+              "target": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/aider-chat/0.86.2"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`frozenlist` is a Cython/C++ Python library (`MutableSequence`) with zero runtime dependencies and wide downstream use (`aiohttp`, `salt`, `aiosignal`).",
+      "Upstream `master` already builds and publishes `riscv64` manylinux and musllinux wheels via `#741` (merged 2026-05-06 by `@webknjaz`).",
+      "PyPI `1.8.0` (2025-10-06) lacks `riscv64` wheels only because no release has been cut since `#741` merged; the RISE index ships `1.8.0` `riscv64` wheels.",
+      "Local `linux/riscv64` build and tests (`115/115` passed, `1m26s` wheel build) confirm `master` works cleanly with zero code or CI changes needed.",
+      "Decision: park with no upstream patch; wait for upstream to cut the next release tag (which triggers `build-wheels-for-odd-archs` and `deploy`)."
+    ],
+    "history": [
+      {
+        "decision": "Merged on 2026-05-06 by `@webknjaz` (commit `1fefb14c`). Added `riscv64` to the `qemu` matrix of `build-wheels-for-odd-archs` in `.github/workflows/ci-cd.yml` for both manylinux and musllinux wheels, added `CHANGES/741.packaging.rst` with symlinks `744.packaging.rst` and `745.packaging.rst`, and closed `#744`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4228843996",
+          "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4236690764"
+        ],
+        "reviewers": [
+          "@webknjaz"
+        ],
+        "url": "https://github.com/aio-libs/frozenlist/pull/741"
+      },
+      {
+        "decision": "Issue filed by `@gounthar` requesting `linux_riscv64` wheels on PyPI; closed as completed by `@webknjaz` on 2026-05-06 when `#741` merged.",
+        "outcome": "accepted",
+        "review_urls": [],
+        "reviewers": [
+          "@webknjaz"
+        ],
+        "url": "https://github.com/aio-libs/frozenlist/issues/744"
+      },
+      {
+        "decision": "Duplicate PR by `@gounthar` adding `riscv64` to `build-wheels-for-odd-archs`; closed unmerged on 2026-03-19 in favor of `#741`, with `@gounthar` credited as co-author on `#741`.",
+        "outcome": "superseded",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/aio-libs/frozenlist/pull/745"
+      },
+      {
+        "decision": "Open PR by `@threexc` (2026-09-17) proposing to move `riscv64` wheel builds from QEMU on `ubuntu-latest` to native `ubuntu-24.04-riscv` runners. No maintainer has responded; `greptile-apps[bot]` flagged it as introducing an external runner into the release publishing path.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/aio-libs/frozenlist/pull/852#pullrequestreview-5240572917"
+        ],
+        "reviewers": [
+          "@greptile-apps[bot]"
+        ],
+        "url": "https://github.com/aio-libs/frozenlist/pull/852"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Sviatoslav Sydorenko (`@webknjaz`)",
+        "role": "Core maintainer and primary reviewer/merger for CI/CD, packaging, and releases (reviewed and merged `#741`, `#886`, `#905`).",
+        "sources": [
+          "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4236690764",
+          "https://github.com/aio-libs/frozenlist/pull/905#pullrequestreview-6420742517"
+        ]
+      },
+      {
+        "name": "J. Nick Koston (`@bdraco`)",
+        "role": "Core maintainer and release manager (cut `v1.8.0`, authored and merged `#771` and `#774` for odd-arch wheel builds).",
+        "sources": [
+          "https://github.com/aio-libs/frozenlist/pull/771",
+          "https://github.com/aio-libs/frozenlist/pull/774",
+          "https://github.com/aio-libs/frozenlist/issues/683#issuecomment-3463978352"
+        ]
+      },
+      {
+        "name": "Vizonex (`@Vizonex`)",
+        "role": "Organization member active on Python version support and pickling PRs (`#717`, `#888`, `#890`).",
+        "sources": [
+          "https://github.com/aio-libs/frozenlist/issues/879#issuecomment-6531146438"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdist are built through the in-tree PEP 517 backend (`packaging/pep517_backend/hooks.py` wrapping `setuptools.build_meta`), which compiles `frozenlist/_frozenlist.pyx` with Cython (`requirements/cython.txt`: `cython==3.3.2`) into a C++ extension. In `.github/workflows/ci-cd.yml`, `build-pure-python-dists` builds the sdist and pure-Python wheel (`python -Im build --config-setting=pure-python=true`), `build-wheels-for-tested-arches` builds x86_64/i686/macOS/Windows wheels via `reusable-cibuildwheel.yml` (`pypa/cibuildwheel@v4.4.0`), `test` installs the built wheel and runs `python -Im pytest -v --cov-report xml` across Python `3.10`-`3.14t` and `pypy-3.10`, and on tag pushes (`v*`) `build-wheels-for-odd-archs` builds `aarch64`, `ppc64le`, `s390x`, `armv7l`, and `riscv64` manylinux and musllinux wheels before `deploy` publishes all artifacts to PyPI and GitHub Releases.",
+      "build_systems": [
+        "setuptools",
+        "in-tree PEP 517 backend (packaging/pep517_backend)",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest PyPI release `1.8.0` (2025-10-06) ships compiled wheels for `x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, `s390x` (manylinux and musllinux), macOS, and Windows, plus `frozenlist-1.8.0-py3-none-any.whl` and `frozenlist-1.8.0.tar.gz`, with no `riscv64` wheel yet because no release has been cut since `#741` merged on 2026-05-06.",
+          "kind": "pypi",
+          "name": "frozenlist",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/frozenlist/"
+        },
+        {
+          "evidence": "Latest GitHub Release is `v1.8.0` (2025-10-06), which predates `#741`. Future `v*` tag releases upload all wheels and Sigstore signatures produced by `build-wheels-for-odd-archs` (including `riscv64`) via `softprops/action-gh-release@v3`.",
+          "kind": "github_release",
+          "name": "aio-libs/frozenlist Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/aio-libs/frozenlist/releases"
+        },
+        {
+          "evidence": "Publishes 10 `riscv64` wheels for `frozenlist` `1.8.0`: `cp311`, `cp312`, `cp313`, `cp314`, and `cp314t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/frozenlist/"
+        }
+      ],
+      "riscv64_toolchain": "Standard CPython (`3.10`-`3.14t`) with Cython (`3.3.2`, pure-Python `py3-none-any` wheel on PyPI) and GCC/G++ (`rv64gc` baseline) inside `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` (selected automatically by `pypa/cibuildwheel@v4.4.0`). All build and test dependencies (`setuptools==84.2.1`, `cython==3.3.2`, `tomli`, `expandvars==1.1.2`, `pytest==9.2.0`, `pytest-cov==7.1.0`, `coverage==7.16.2`) are available as `py3-none-any` or `manylinux_2_31_riscv64.manylinux_2_39_riscv64` / `musllinux_1_2_riscv64` wheels on public PyPI; no RISE extra index is required."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Wait for upstream maintainers (`@webknjaz` or `@bdraco`) to cut the next release tag (`v1.8.1` or `v1.9.0`), which will automatically build and publish `riscv64` manylinux and musllinux wheels to PyPI.",
+        "Keep using the RISE index (`https://pypi.riseproject.dev/simple/frozenlist/`) for `frozenlist` `1.8.0` `riscv64` wheels in the meantime.",
+        "Once the next release lands on PyPI with `riscv64` wheels, close `riseproject-dev/porting-agent#650`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci-cd.yml` (`build-wheels-for-odd-archs`), `.github/workflows/reusable-cibuildwheel.yml`, `.cibuildwheel.toml`, and `packaging/pep517_backend/` already configure `riscv64` manylinux and musllinux wheel builds under `docker/setup-qemu-action@v4` and `pypa/cibuildwheel@v4.4.0` with `CIBW_BUILD_FRONTEND=build`. No build changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "The `test` job in `.github/workflows/ci-cd.yml` runs on `ubuntu-latest`, `macos-latest`, `windows-latest`, and `windows-11-arm` (none of `aarch64`, `ppc64le`, `s390x`, or `armv7l` run Linux test jobs). Local `linux/riscv64` verification passed all `115/115` tests (`tests/test_frozenlist.py`, `tests/test_pep517_backend.py`) with 100% coverage; no test changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "On `v*` tag pushes, `pre-deploy` triggers `build-wheels-for-odd-archs` (which includes `riscv64` manylinux and musllinux) and `deploy` downloads all `python-package-distributions*` artifacts, publishes to PyPI, signs with Sigstore, and uploads to GitHub Releases. No release workflow changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `MANIFEST.in`, `.cibuildwheel.toml`, and `requirements/cython.txt` require no changes for `riscv64`; all build dependencies (`setuptools>=77.0`, `cython==3.3.2`, `tomli`) resolve as public PyPI wheels.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`CHANGES/741.packaging.rst` (with symlinks `744.packaging.rst` and `745.packaging.rst`) already documents `riscv64` wheel support for the next release, and `docs/spelling_wordlist.txt` was updated in `#741`. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`frozenlist/_frozenlist.pyx` is portable Cython/C++ (`libcpp.atomic`) with no architecture-specific assembly, intrinsics, or platform dispatch; it compiles and passes all tests cleanly on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Official `riscv64` wheel support is already complete on `aio-libs/frozenlist` `master` (`47192884`) and requires no further upstream patch:\n\n- **Already merged and wired to release:** PR `#741` (merged 2026-05-06 by `@webknjaz`, closing `#744`) added `riscv64` to `strategy.matrix.qemu` in `build-wheels-for-odd-archs` in `.github/workflows/ci-cd.yml` for both manylinux (`tag: ''`) and musllinux (`tag: musllinux`), alongside `ppc64le` and `s390x`. PR `#771` set `CIBW_BUILD_FRONTEND=build` for odd-arch containers that lack `uv`, and `reusable-cibuildwheel.yml` uses `docker/setup-qemu-action@v4` (`platforms: all`) and `pypa/cibuildwheel@v4.4.0` (which automatically targets `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). The `deploy` job downloads all artifacts from `build-wheels-for-odd-archs`, publishes them to PyPI via `pypa/gh-action-pypi-publish@release/v1`, signs them with Sigstore, and attaches them to the GitHub Release.\n- **Verified on `linux/riscv64`:** Running the build and test suite in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` built `frozenlist-1.8.1.dev0-cp312-cp312-linux_riscv64.whl` in `1m26s` (meaning 4-5 Python ABIs per manylinux/musllinux job take ~7-8 minutes, well inside `timeout-minutes: 25`), resolved every build and test dependency as wheels from public PyPI (zero sdists, no RISE extra index needed), and passed all `115/115` tests in `10.06s` with 100% coverage.\n- **Why not `close`:** PyPI's latest release `1.8.0` (2025-10-06) predates `#741` and ships compiled wheels for other architectures plus a pure-Python fallback, with no `riscv64` wheel on PyPI yet. Under pipeline rules, unreleased work on `master` cannot be closed.\n- **Why not `develop` (and why not replicate `#852`):** Open PR `#852` by `@threexc` proposes moving `riscv64` to native `ubuntu-24.04-riscv` runners, but has had no maintainer response since 2026-09-17 and was flagged by `greptile-apps[bot]` for introducing an external runner into the release publishing path. Following the project's existing shared-host QEMU topology (`ppc64le`/`s390x`) works cleanly and avoids third-party runner objections. There is no bug, missing dependency, or packaging gap left to fix.",
+      "required_changes": [],
+      "why": [
+        "Upstream `master` already builds and publishes `riscv64` manylinux and musllinux wheels via `#741` (merged 2026-05-06 by `@webknjaz`).",
+        "Local `linux/riscv64` verification built the Cython/C++ wheel in `1m26s` from public PyPI wheels and passed all `115/115` tests, confirming the `25`-minute QEMU job budget is ample.",
+        "PyPI `1.8.0` lacks `riscv64` wheels only because no release has been cut since `#741`; nothing remains to patch upstream, and `#852` already covers the unrequested native-runner option."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the complete aio-libs news/blog index at https://aio-libs.org/news/ and searched the web for blog posts mentioning frozenlist or riscv64."
+        },
+        "findings": "The `aio-libs` news/blog feed at `https://aio-libs.org/news/` contains three general organization posts and no `frozenlist` release announcements or `riscv64` policy statements.",
+        "queries": [
+          "pi-web-access fetch_content(https://aio-libs.org/news/)",
+          "pi-web-access web_search('\"aio-libs\" blog OR \"aiohttp\" blog frozenlist')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists all 3 organization blog posts (site launch 2026-02-18, introducing aiohttp, and security at aio-libs); none discuss `frozenlist` releases or `riscv64`.",
+            "url": "https://aio-libs.org/news/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 5 workflow files in .github/workflows/, git history of ci-cd.yml, recent upstream CI/CD runs on master, and verified compiled wheel build and full pytest suite in the linux/riscv64 reproduction container."
+        },
+        "findings": "The CI/CD pipeline on `master` (`47192884`) is green and already wired end-to-end for `riscv64` releases on `v*` tags: `build-wheels-for-odd-archs` runs `riscv64` manylinux and musllinux as two separate jobs on `ubuntu-latest` under `docker/setup-qemu-action@v4` and `pypa/cibuildwheel@v4.4.0` with `CIBW_BUILD_FRONTEND=build` and `timeout-minutes: 25`. In local verification using `docker run --rm --platform linux/riscv64` with the reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), building `frozenlist-1.8.1.dev0-cp312-cp312-linux_riscv64.whl` took `1m26s` using only public PyPI wheels, and `python -Im pytest -v` passed all `115/115` tests in `10.06s` with 100% coverage.",
+        "queries": [
+          "git -C fork log --follow -n 20 -- .github/workflows/ci-cd.yml",
+          "github-authenticated actions_list(owner=aio-libs, repo=frozenlist, method=list_workflows / list_workflow_runs resource_id=ci-cd.yml)",
+          "Local linux/riscv64 Docker build and pytest verification on master (47192884)"
+        ],
+        "sources": [
+          {
+            "finding": "`build-wheels-for-odd-archs` builds `aarch64`, `ppc64le`, `s390x`, `armv7l`, and `riscv64` for both `tag: ''` (manylinux) and `tag: musllinux` on tag pushes (`pre-deploy`), with `CIBW_BUILD_FRONTEND=build` and `timeout-minutes: 25`, then feeds `deploy` for PyPI and GitHub Release publishing. No fork guards exist.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/.github/workflows/ci-cd.yml"
+          },
+          {
+            "finding": "Uses `docker/setup-qemu-action@v4` (`platforms: all`) when `inputs.qemu` is true and `pypa/cibuildwheel@v4.4.0` (which supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), uploading `./wheelhouse/*.whl` under unique per-cell artifact names.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/.github/workflows/reusable-cibuildwheel.yml"
+          },
+          {
+            "finding": "Latest scheduled CI/CD run on `master` (`47192884`, 2026-12-22) succeeded; `build-wheels-for-odd-archs` only runs on `v*` tag pushes via `pre-deploy`.",
+            "url": "https://github.com/aio-libs/frozenlist/actions/runs/50988158384"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, Sphinx contributing and release guides, Towncrier changelog rules, build configuration, and organization-level contributing documentation."
+        },
+        "findings": "Repository and organization documentation describe Sphinx docs, Towncrier news fragments in `CHANGES/`, and the tag-triggered release pipeline. No platform support matrix in `README.rst` or `docs/` omits `riscv64`, and `CHANGES/741.packaging.rst` already documents `riscv64` wheel support for the next release.",
+        "highlights": [
+          "Releases are triggered by pushing a `v*` tag after running `towncrier build` and approving the `pypi` environment (`docs/contributing/release_guide.rst`).",
+          "`CHANGES/741.packaging.rst` (with symlinks for `#744` and `#745`) already documents `riscv64` wheel support for the next release."
+        ],
+        "queries": [
+          "Read fork/README.rst, fork/docs/contributing/guidelines.rst, fork/docs/contributing/release_guide.rst, fork/CHANGES/README.rst, fork/MANIFEST.in, fork/.cibuildwheel.toml, fork/pyproject.toml",
+          "github-authenticated get_file_contents(owner=aio-libs, repo=.github, path=CONTRIBUTING.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the automated tag-based release process: bump `frozenlist/__init__.py`, run `towncrier build`, tag `v<version>`, push tag, and approve the `pypi` deployment environment.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/docs/contributing/release_guide.rst"
+          },
+          {
+            "finding": "Already records the upcoming release changelog entry: 'Added support for building and shipping riscv64 wheels -- by :user:`justeph` and :user:`gounthar`.' with symlinks `744.packaging.rst` and `745.packaging.rst`.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/CHANGES/741.packaging.rst"
+          },
+          {
+            "finding": "Organization contributing guidelines establishing Code of Conduct, human-authored communication expectations for PRs and changelogs, and minimal focused changes.",
+            "url": "https://github.com/aio-libs/.github/blob/master/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1 for frozenlist."
+        },
+        "findings": "No project report or `projects.yml` entry exists for `aio-libs/frozenlist` in `riseproject-dev/sw-ecosystem` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching the full text of `projects.yml` at commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`; no matching report exists.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, perPage=1)"
+        ],
+        "sources": [
+          {
+            "finding": "Listing of all 584 files in `project-reports/` contains no report matching `frozenlist`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          },
+          {
+            "finding": "Full search of `projects.yml` found zero occurrences of `frozenlist`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository README, pyproject.toml URLs, aio-libs.org, and searched Google Groups and the web for any aio-libs or frozenlist mailing list."
+        },
+        "findings": "`aio-libs/frozenlist` does not operate a mailing list; project communication takes place on GitHub Issues and the `#aio-libs:matrix.org` / `#aio-libs-space:matrix.org` Matrix channels.",
+        "justification": "Verified from `pyproject.toml`, `README.rst`, `aio-libs.org`, and web searches that `aio-libs/frozenlist` has no mailing list and uses Matrix and GitHub Issues exclusively.",
+        "queries": [
+          "Read fork/README.rst and fork/pyproject.toml [project.urls]",
+          "pi-web-access web_search('site:aio-libs.org OR site:docs.aiohttp.org mailing list')",
+          "pi-web-access web_search('site:groups.google.com aio-libs OR aiohttp')"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists Matrix rooms (`#aio-libs:matrix.org`, `#aio-libs-space:matrix.org`) and GitHub Issues as the only communication channels; no mailing list is configured.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/pyproject.toml"
+          },
+          {
+            "finding": "Communication channels section lists only the Matrix Space `#aio-libs-space:matrix.org` (also accessible via Gitter) and the GitHub bug tracker.",
+            "url": "https://github.com/aio-libs/frozenlist/blob/4719288471c295cbc0a5faeaaa1f0c73a1480fa5/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments on riscv64 PRs (#741, #745, #852) and recent CI/packaging PRs (#771, #774, #886, #905)."
+        },
+        "findings": "Active maintainers `@webknjaz` and `@bdraco` already welcomed and merged `riscv64` QEMU wheel builds in `#741` and maintained the odd-arch matrix in `#771` and `#774`. `@webknjaz` pays close attention to Towncrier fragment categories (`packaging` for wheel/CI changes), symlinks for related issues/PRs, and proper contributor attribution. No maintainer has expressed interest in switching `riscv64` to third-party native runners in `#852`.",
+        "highlights": [
+          "`@webknjaz` reviewed, approved, and merged `#741` (QEMU `riscv64` wheels), requiring `.packaging.rst` Towncrier fragments and symlinks for related issues.",
+          "`@bdraco` maintained the odd-arch wheel matrix in `#771` (`CIBW_BUILD_FRONTEND=build`) and `#774` (native ARM runners), keeping `ppc64le`, `s390x`, and `riscv64` on QEMU.",
+          "Open PR `#852` (native `ubuntu-24.04-riscv` runners) has had no maintainer response since 2026-09-17 and drew a security warning from `greptile-apps[bot]`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews/get_review_comments/get_comments) on #741, #745, #771, #774, #852, #886, #905"
+        ],
+        "sources": [
+          {
+            "finding": "`@webknjaz` reviewed `#741`, requested changing the changelog fragment category from `.feature` to `.packaging`, symlinking `744.packaging.rst` and `745.packaging.rst` to `741.packaging.rst`, and crediting `@gounthar`, then approved and merged `#741`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/741#pullrequestreview-4228843996"
+          },
+          {
+            "finding": "No human maintainer has reviewed or commented on `#852` since 2026-09-17; `greptile-apps[bot]` flagged the third-party `ubuntu-24.04-riscv` runner as unsafe to merge in the release wheel publishing path.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/852#issuecomment-5720112684"
+          },
+          {
+            "finding": "`@webknjaz` actively reviews and approves CI/cibuildwheel maintenance PRs such as moving cibuildwheel config to `.cibuildwheel.toml`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/905#pullrequestreview-6420742517"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI release 1.8.0 artifacts, GitHub Releases, RISE PyPI simple index, and the riseproject-dev/python-wheels workflow."
+        },
+        "findings": "Upstream publishes directly from `.github/workflows/ci-cd.yml` to PyPI and GitHub Releases with no separate release repository. PyPI `1.8.0` lacks `riscv64` wheels only because it predates `#741`; the RISE index fills the gap for `1.8.0` until upstream tags the next release.",
+        "queries": [
+          "pi-web-access fetch_content(https://pypi.org/pypi/frozenlist/1.8.0/json)",
+          "pi-web-access fetch_content(https://pypi.riseproject.dev/simple/frozenlist/)",
+          "github-authenticated list_releases(owner=aio-libs, repo=frozenlist)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-frozenlist.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is `1.8.0` (2025-10-06), shipping compiled wheels for `x86_64`, `i686`, `aarch64`, `armv7l`, `ppc64le`, `s390x` (manylinux and musllinux), macOS, and Windows, plus `frozenlist-1.8.0-py3-none-any.whl` and `frozenlist-1.8.0.tar.gz`, with zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/frozenlist/1.8.0/json"
+          },
+          {
+            "finding": "RISE index publishes 10 `riscv64` wheels for `1.8.0` (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), plus earlier `1.5.0`-`1.7.0` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/frozenlist/"
+          },
+          {
+            "finding": "Latest upstream GitHub Release (`v1.8.0`, 2025-10-06); no separate release repository exists, as `.github/workflows/ci-cd.yml` publishes directly to PyPI and GitHub Releases.",
+            "url": "https://github.com/aio-libs/frozenlist/releases/tag/v1.8.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, work history (2 conversation items, 0 prior plans or attempts), and verified 0 additional comments on riseproject-dev/porting-agent#650."
+        },
+        "findings": "The owner (`@luhenry`) opened `riseproject-dev/porting-agent#650` specifically to verify whether anything remains to be done in `aio-libs/frozenlist` besides waiting for the next release after `#741` merged `riscv64` wheel building into `.github/workflows/ci-cd.yml`. There are no comments, no prior plans, and no prior worker attempts.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=650, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (`authority: true`) noting `frozenlist` 1.8.0 has RISE `riscv64` wheels, `#741` already merged `riscv64` into `build-wheels-for-odd-archs` on 2026-05-06, `#852` is open for native runners, and asking to check whether anything is left to do besides waiting for the next release. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/650"
+          },
+          {
+            "finding": "Downstream RISE wheel build workflow based on `v1.8.0` CI; builds sdist on `ubuntu-latest` and `riscv64` wheels for `1.8.0` with no riscv64-specific source patches.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-frozenlist.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 55 issues in aio-libs/frozenlist across open and closed states (single page, hasNextPage: false) and read every riscv64 and release-related issue in full."
+        },
+        "findings": "All 55 issues in `aio-libs/frozenlist` were enumerated (`hasNextPage: false`). The only `riscv64`-specific issue is `#744`, which was closed as completed when `#741` merged on 2026-05-06. Open release-related issues `#683` and `#879` show upstream has not yet cut a post-`1.8.0` release.",
+        "queries": [
+          "github-authenticated list_issues(owner=aio-libs, repo=frozenlist, perPage=100, orderBy=UPDATED_AT, direction=DESC)",
+          "github-authenticated issue_read(owner=aio-libs, repo=frozenlist, issue_number=744, method=get/get_comments)",
+          "github-authenticated issue_read(owner=aio-libs, repo=frozenlist, issue_number=683, method=get/get_comments)",
+          "github-authenticated issue_read(owner=aio-libs, repo=frozenlist, issue_number=879, method=get/get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Filed by `@gounthar` (2026-03-11) requesting `linux_riscv64` wheels on PyPI via `build-wheels-for-odd-archs`; closed as completed by `@webknjaz` on 2026-05-06 when `#741` merged.",
+            "url": "https://github.com/aio-libs/frozenlist/issues/744"
+          },
+          {
+            "finding": "Open issue tracking a new release with pickling fixes; reopened by `@webknjaz` on 2026-02-08 after pickling remained unresolved in `1.8.0`.",
+            "url": "https://github.com/aio-libs/frozenlist/issues/683"
+          },
+          {
+            "finding": "Open issue requesting CPython 3.15 wheels and test matrix support; `@Vizonex` opened `#888` on 2026-10-30.",
+            "url": "https://github.com/aio-libs/frozenlist/issues/879"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs for riscv64 and non-x86 architectures, listed all 11 open PRs, and read full details, diffs, comments, reviews, and check runs of #741, #745, #771, #774, and #852."
+        },
+        "findings": "Upstream already accepted and merged `riscv64` wheel building in `#741` (superseding `#745`). Subsequent maintenance PRs `#771` and `#774` kept `riscv64` working under QEMU alongside `ppc64le` and `s390x` with `CIBW_BUILD_FRONTEND=build`. Open PR `#852` attempts to move `riscv64` to `ubuntu-24.04-riscv`, has no maintainer engagement, and faces security scrutiny from automated review over third-party release runners.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=aio-libs, repo=frozenlist, state=open, perPage=50)",
+          "github-authenticated search_pull_requests(owner=aio-libs, repo=frozenlist, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=aio-libs, repo=frozenlist, query='aarch64 OR ppc64le OR s390x OR armv7l')",
+          "github-authenticated pull_request_read on #741, #745, #771, #774, #852, #886, #905"
+        ],
+        "sources": [
+          {
+            "finding": "Merged 2026-05-06 by `@webknjaz` (commit `1fefb14c`): added `riscv64` to `build-wheels-for-odd-archs` `qemu` matrix in `.github/workflows/ci-cd.yml`, added `CHANGES/741.packaging.rst` with symlinks `744.packaging.rst` and `745.packaging.rst`, and updated `docs/spelling_wordlist.txt`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/741"
+          },
+          {
+            "finding": "Opened by `@gounthar` (2026-03-12) to add `riscv64` to the `qemu` matrix; closed unmerged on 2026-03-19 in favor of `#741` (which was opened first), with `@gounthar` credited as co-author in `#741`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/745"
+          },
+          {
+            "finding": "Open PR by `@threexc` (2026-09-17) proposing to move `riscv64` from QEMU on `ubuntu-latest` to native `ubuntu-24.04-riscv` runners; no maintainer response; `greptile-apps[bot]` commented it is not safe to merge because an external build environment would supply release artifacts without independent verification.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/852"
+          },
+          {
+            "finding": "Merged 2026-05-19 by `@bdraco`: sets `CIBW_BUILD_FRONTEND=build` in `build-wheels-for-odd-archs` because odd-arch PyPA containers do not preinstall `uv`.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/771"
+          },
+          {
+            "finding": "Merged 2026-05-19 by `@bdraco`: moved `aarch64` (native) and `armv7l` (QEMU) to `ubuntu-24.04-arm` while leaving `ppc64le`, `s390x`, and `riscv64` on `ubuntu-latest` under QEMU.",
+            "url": "https://github.com/aio-libs/frozenlist/pull/774"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the project Read the Docs site and the aio-libs organization website, and searched for riscv64 mentions."
+        },
+        "findings": "The official `frozenlist` documentation site (`https://frozenlist.aio-libs.org/en/latest/`) already renders the unreleased draft changelog entry noting `riscv64` wheel support from `#741`, `#744`, and `#745`. The `aio-libs` website (`https://aio-libs.org/`) contains no conflicting platform or runner policies.",
+        "queries": [
+          "pi-web-access fetch_content(https://frozenlist.aio-libs.org/en/latest/)",
+          "pi-web-access fetch_content(https://aio-libs.org/)",
+          "pi-web-access web_search('aio-libs frozenlist riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs documentation for `frozenlist`; documents the `FrozenList` API and links the draft changelog at `https://frozenlist.aio-libs.org/en/latest/changes/`, which already lists `riscv64` wheel support under `v1.8.1.dev0 [UNRELEASED DRAFT]`.",
+            "url": "https://frozenlist.aio-libs.org/en/latest/"
+          },
+          {
+            "finding": "Official `aio-libs` organization website (launched February 2026) listing sponsorships, projects, and news; no `riscv64` policy restrictions.",
+            "url": "https://aio-libs.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`aio-libs/frozenlist` is a Python library with a Cython/C++ extension (`frozenlist/_frozenlist.pyx`) and pure-Python fallback. Official `riscv64` wheel building and release publishing are already implemented and merged on `master`: PR `#741` (merged 2026-05-06 by `@webknjaz`, closing `#744`) added `riscv64` to the `qemu` matrix of `build-wheels-for-odd-archs` in `.github/workflows/ci-cd.yml` for both manylinux and musllinux, alongside `ppc64le` and `s390x` under `docker/setup-qemu-action@v4` and `pypa/cibuildwheel@v4.4.0` with `CIBW_BUILD_FRONTEND=build` (from `#771`).\n\nPyPI currently shows `1.8.0` (released 2025-10-06) without `riscv64` wheels solely because upstream has not tagged a release since `#741` merged; meanwhile, the RISE index (`https://pypi.riseproject.dev/simple/frozenlist/`) provides `1.8.0` `riscv64` wheels for `cp311`-`cp314t` (manylinux and musllinux). Local verification in the `linux/riscv64` reproduction container on `master` (`47192884`) built the compiled C++ wheel in `1m26s` using only public PyPI wheels (`cython==3.3.2`, `setuptools==84.2.1`, `coverage==7.16.2`, `pytest==9.2.0`) and passed all `115/115` tests in `10.06s`, confirming that 4-5 wheels per QEMU job fit comfortably within the existing `25`-minute timeout.\n\nOpen PR `#852` by `@threexc` proposes switching `riscv64` to native `ubuntu-24.04-riscv` runners, but has received no maintainer response since 2026-09-17 and was flagged by `greptile-apps[bot]` for introducing an external runner into the release path. Because the existing QEMU release path on `master` is complete, verified, and matches the `ppc64le`/`s390x` precedent, nothing remains to patch upstream; this contribution should be parked until upstream cuts the next release.",
+    "tracking_issue_description_digest": "5d4a9aff66605ba0c994de9a73e817a6a3935660fd36560488a50668f3c2bcba"
+  },
+  "digests": {
+    "artifact": "sha256:3d05903610b80287aeb637a57297b0959e7290206cd0fad51266342808db6137"
+  },
+  "evidence_id": "plan-aio-libs--frozenlist--650-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking aio-libs/frozenlist (#650): riscv64 manylinux and musllinux wheel builds are already merged on master via #741 (2026-05-06) under QEMU alongside ppc64le and s390x, verified locally in a linux/riscv64 container (1m26s wheel build, 115/115 tests passed, all deps from public PyPI), and wired into the tag-triggered deploy job. PyPI 1.8.0 lacks riscv64 wheels only because no release has been cut since #741; no upstream patch is needed."
+}

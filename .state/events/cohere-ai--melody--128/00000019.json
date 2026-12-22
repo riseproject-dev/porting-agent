@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-d3dd2fb038f97882beb100a28bdec3e8b66ed664",
+    "type": "tick"
+  },
+  "contribution_id": "cohere-ai--melody/128",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python-build-wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "d3dd2fb038f97882beb100a28bdec3e8b66ed664",
+    "series_head": "7cd5f8f68bb840972b40cbb0887b0bf23e8d8d9b",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {}
+}

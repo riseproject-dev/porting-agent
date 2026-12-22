@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-518365a0c9259a6303f89a59adda2a1d964ce712",
+    "type": "tick"
+  },
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/test-publish.yaml",
+    "from_state": "handoff.preparing",
+    "head": "518365a0c9259a6303f89a59adda2a1d964ce712",
+    "series_head": "0ed9f06d0ae32d5986cd79c38ca3c71d8d766ce5",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}

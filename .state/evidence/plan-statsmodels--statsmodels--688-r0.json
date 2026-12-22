@@ -1,0 +1,808 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "statsmodels--statsmodels/688",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "c00fd09edf27d24e38c7ca523f71e198115bee93",
+              "version": "v4.4.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/cron-test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "CI: Add a Windows ARM64 job with Python 3.14 to the wheel builds",
+          "CI: Fail the wheel test jobs when a test fails",
+          "REF: Use the symmetric eigenvalue solver in the equi knockoff design",
+          "TST: Fix two genmod test tolerances that fail on macOS arm64",
+          "MAINT: Use dependency groups instead of requirements files"
+        ],
+        "observations": "All 200 sampled non-merge commits on `main` (except Dependabot PRs) use an uppercase prefix followed by a colon, a space, and a capitalized imperative sentence without a trailing period. 133 of 200 commits include a wrapped body (p90 line width 72 characters). Zero commits use `Signed-off-by:` trailers (no DCO or CLA is required). PRs are typically merged with merge commits (`Merge pull request #N ...`) rather than squashed, and release-note fragments are often added in a follow-up `DOC: Add release note` commit.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 80,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "BUG:",
+            "DOC:",
+            "TST:",
+            "ENH:",
+            "REF:",
+            "DEP:",
+            "CI:",
+            "MAINT:",
+            "PERF:",
+            "BLD:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 200,
+          "range": "55d113a20806..41c24057c6fe (200 most recent non-merge commits on main, plus recent .github/workflows/ commits)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled 200 recent non-merge commits on `main` (`55d113a20806..41c24057c6fe`): 100% use an uppercase 3-5 letter prefix (`BUG:`, `DOC:`, `TST:`, `ENH:`, `REF:`, `DEP:`, `CI:`, `MAINT:`) followed by a capitalized imperative title with no trailing period; median title length 58, p90 72, max 96.",
+            "url": "https://github.com/statsmodels/statsmodels/commits/main"
+          },
+          {
+            "finding": "Specifies commit subject lines under 80 characters with an optional blank line and wrapped body, following the informal prefix standard in `maintainer_notes.rst`.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/CONTRIBUTING.md"
+          }
+        ],
+        "title_lengths": {
+          "max": 96,
+          "median": 58,
+          "p90": 72
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Main contributing guide covering bug reports, single-feature branches, commit message formatting (<80 chars with prefix), mandatory tests, numpydoc docstrings, `ruff check .`, PR disclosure section, and release-note fragments.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/source/dev/maintainer_notes.rst",
+            "summary": "Maintainer workflow covering git rebasing/merging, sdist release procedure, and the canonical commit prefix list.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/source/dev/maintainer_notes.rst"
+          },
+          {
+            "path": "docs/upcoming_changes/README.rst",
+            "summary": "Specification for per-PR release-note fragments added after opening a PR so the PR number is known.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/upcoming_changes/README.rst"
+          }
+        ],
+        "instructions": [
+          "Use one branch per feature or bugfix.",
+          "Format commit subject lines under 80 characters with an uppercase prefix (`BUG:`, `ENH:`, `TST:`, `CI:`, `DOC:`, `MAINT:`, `REF:`, `DEP:`, `BLD:`, `PERF:`).",
+          "Run `ruff check .` from the repository root and ensure zero lint errors.",
+          "Include tests for code changes and run `pytest` locally on affected test files.",
+          "Keep the mandatory disclosure section from `.github/PULL_REQUEST_TEMPLATE.md` intact in every PR description with exactly one box ticked.",
+          "Add a release-note fragment `docs/upcoming_changes/<PR number>.<section>.rst` for user-facing changes (added after opening the PR when the PR number is known; not required for internal CI-only changes)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "docs/source/dev/index.rst",
+          "docs/source/dev/maintainer_notes.rst",
+          "docs/upcoming_changes/README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Defines branch hygiene, commit prefixes, `ruff check .`, pytest requirements, numpydoc docstrings, PR template disclosure section, and `docs/upcoming_changes/` release-note fragments.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Lists standard commit prefixes (`ENH:`, `BUG:`, `STY:`, `DOC:`, `CMP:`, `REL:`, `TST:`, `REF:`) and maintainer release workflow.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/source/dev/maintainer_notes.rst"
+          },
+          {
+            "finding": "Explains release-note fragment naming (`<pr number>.<key>.rst`) and validation with `python tools/releasing/collect_release_notes.py --check`.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/upcoming_changes/README.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "statsmodels/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Single PR template requiring a 4-item checklist and a mandatory disclosure section enforced by `.github/workflows/ai-policy-check.yml`.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "closes #xxxx",
+              "tests added / passed.",
+              "code/documentation is well formatted.",
+              "properly formatted commit message. See NumPy's guide.",
+              "Tick exactly one of the two disclosure checkboxes in the mandatory disclosure section and replace placeholders if applicable."
+            ],
+            "content": "Checklist (`closes #xxxx`, `tests added / passed.`, `code/documentation is well formatted.`, `properly formatted commit message`), followed by a mandatory disclosure section (`#### AI Disclosure`) with two mutually exclusive checkboxes enforced by `.github/workflows/ai-policy-check.yml`, and a `<details>` block of contributor notes on tests, `ruff check .`, and docstrings.",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "#### AI Disclosure"
+            ],
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `@bashtage` is the primary reviewer and merger for CI, build, and platform changes.",
+          "Keep CI footprint minimal and avoid adding advisory jobs that lack upstream PyPI wheels for `numpy`, `scipy`, and `pandas`.",
+          "Release wheel changes belong in `MacPython/statsmodels-wheels`, not `statsmodels/statsmodels`.",
+          "Every PR must satisfy `.github/workflows/ai-policy-check.yml` by retaining and completing the disclosure checkboxes from `.github/PULL_REQUEST_TEMPLATE.md`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/cron-test.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires clean `ruff` and pytest runs, minimal CI maintenance burden, upstream PyPI wheels for `numpy`/`scipy`/`pandas` before enabling a new platform, and strict compliance with `.github/PULL_REQUEST_TEMPLATE.md` disclosure checkboxes.",
+                "login": "bashtage",
+                "review_urls": [
+                  "https://github.com/statsmodels/statsmodels/pull/10685",
+                  "https://github.com/statsmodels/statsmodels/pull/10688",
+                  "https://github.com/statsmodels/statsmodels/pull/11451#issuecomment-7360645954"
+                ],
+                "role": "Lead maintainer and workflow/release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/ and recent PRs #10685, #10688, #11451, #11734"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@bashtage` reviews and merges workflow and platform PRs, emphasizing minimal CI footprint and clear motivation.",
+            "url": "https://github.com/statsmodels/statsmodels/pull/11451"
+          },
+          {
+            "finding": "`@bashtage` authored and merged `.github/workflows/cron-test.yml` changes, keeping new architecture jobs isolated from existing x86_64 rows and verifying PyPI dependency wheel availability.",
+            "url": "https://github.com/statsmodels/statsmodels/pull/10685"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "statsmodels--statsmodels/688",
+    "dependency_graph": {
+      "assessment": "`statsmodels` 0.15.0 has 107 direct reverse dependents in the package graph and depends on compiled scientific packages (`numpy`, `scipy`, `pandas`, `matplotlib`) that still lack public PyPI `riscv64` wheels. The package graph records 38 `core:dependsOn` targets for `statsmodels/0.15.0` without distinguishing build, runtime, optional, and PEP 735 dependency groups; cross-checking against `fork/pyproject.toml` classifies them as:\n\n- Build (`[build-system].requires` and `build` group): `meson-python`, `meson`, `ninja`, `cython>=3.0.13,<4`, `numpy>=2.0.0,<3`, `scipy>=1.14,<2`, `setuptools_scm>=9.2.0,<10`.\n- Runtime (`[project].dependencies`): `numpy>=2.0.0,<3`, `scipy>=1.14`, `pandas>=2.2.3`, `patsy>=0.5.6`, `packaging>=21.3`, `formulaic>=1.1.0`.\n- Optional (`[project.optional-dependencies]`): `polars>=1.0.0`.\n- Test/lint/doc (`[dependency-groups]`): `pytest*`, `coverage`, `matplotlib`, `seaborn`, `ruff`, `sphinx`, etc. Note that `fork/pyproject.toml` (`main`) also adds `pyarrow>=14.0.0` to the `test` group (not present in the 0.15.0 graph snapshot) and raises `requires-python` from `>=3.10` (0.15.0) to `>=3.11`.\n\nPublic PyPI lacks `linux/riscv64` wheels for `numpy`, `scipy`, `pandas`, `matplotlib`, `contourpy`, `pillow`, `pyarrow`, and `cvxopt`; all of these have `manylinux_2_39_riscv64` (or `2_38`/`2_39`) wheels on `https://pypi.riseproject.dev/simple/`.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/statsmodels",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT DISTINCT ?depType ?target WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/statsmodels/0.15.0> core:hasDependency ?bn .\n  ?bn core:dependencyType ?depType .\n  ?bn core:dependencyTarget ?target .\n} ORDER BY ?depType ?target",
+        "reverse_dependencies_query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT (COUNT(DISTINCT ?rev) AS ?count) WHERE {\n  <https://packagegraph.github.io/d/pkg/pypi/index/any/statsmodels> core:isDirectDependencyOf ?rev .\n}"
+      },
+      "result": {
+        "direct_dependencies_all_groups": [
+          "arviz",
+          "colorama",
+          "coverage",
+          "cython",
+          "formulaic",
+          "jinja2",
+          "joblib",
+          "jupyter",
+          "matplotlib",
+          "meson",
+          "meson-python",
+          "nbconvert",
+          "nbsphinx",
+          "ninja",
+          "notebook",
+          "numpy",
+          "numpydoc",
+          "packaging",
+          "pandas",
+          "pandas-datareader",
+          "patsy",
+          "pickleshare",
+          "polars",
+          "pydata-sphinx-theme",
+          "pymc",
+          "pytest",
+          "pytest-cov",
+          "pytest-randomly",
+          "pytest-run-parallel",
+          "pytest-xdist",
+          "pywinpty",
+          "pyyaml",
+          "ruff",
+          "scipy",
+          "seaborn",
+          "setuptools-scm",
+          "simplegeneric",
+          "sphinx"
+        ],
+        "reverse_direct_dependent_count": 107,
+        "reverse_direct_dependent_sample": [
+          "seaborn/0.13.2",
+          "darts/0.48.1",
+          "flaml/2.8.0",
+          "gensim/4.4.0",
+          "torch-geometric/2.8.1",
+          "ydata-profiling/4.18.4",
+          "causalml/0.18.0",
+          "aeon/1.7.0",
+          "pointpats/2.6.0",
+          "spreg/1.9.2"
+        ],
+        "version": "https://packagegraph.github.io/d/pkg/pypi/index/any/statsmodels/0.15.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`statsmodels` is a Python and Cython statistical modeling library built with `meson-python` and `meson`, requiring `numpy` and `scipy` at build time.",
+      "PyPI 0.15.0 ships 55 artifacts including Linux `aarch64` wheels, but zero `riscv64` wheels; `pypi.riseproject.dev` hosts `cp312` and `cp313` riscv64 wheels.",
+      "Official PyPI and nightly wheels are built in the separate `MacPython/statsmodels-wheels` repository, not in `statsmodels/statsmodels`.",
+      "The downstream riscv64 `_design_knockoff_equi` eigenvalue fix is already merged on `main` via commit `af6b3bc2c` using `np.linalg.eigvalsh`.",
+      "Decision: park `statsmodels/statsmodels`; release wheels live in `MacPython/statsmodels-wheels` and `numpy`, `scipy`, and `pandas` lack PyPI riscv64 wheels."
+    ],
+    "history": [
+      {
+        "decision": "User reported a 0.13.2 source build failure on RISC-V caused by Cython 3 / NumPy 2 build isolation. `@bashtage` explained that 0.13.2 requires `--no-build-isolation` with NumPy < 2 and Cython < 3 and closed the issue as a local build-setup problem, not a RISC-V defect.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/statsmodels/statsmodels/issues/9193#issuecomment-2036643906",
+          "https://github.com/statsmodels/statsmodels/issues/9193#issuecomment-2036644836",
+          "https://github.com/statsmodels/statsmodels/issues/9193#issuecomment-2036646652"
+        ],
+        "reviewers": [
+          "bashtage"
+        ],
+        "url": "https://github.com/statsmodels/statsmodels/issues/9193"
+      },
+      {
+        "decision": "Automated conda-forge `linux-riscv64` migration PR opened by `regro-cf-autotick-bot` on 2026-12-14 (requesting review from `@ocefpaf`, `@TomAugspurger`, `@bashtage`, `@croth1`). Closed unmerged by the bot on 2026-12-21 due to merge conflicts, pending automated re-issue.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/conda-forge/statsmodels-feedstock/pull/82#issuecomment-7914080233"
+        ],
+        "reviewers": [
+          "regro-cf-autotick-bot"
+        ],
+        "url": "https://github.com/conda-forge/statsmodels-feedstock/pull/82"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Kevin Sheppard (`@bashtage`)",
+        "role": "Lead active maintainer, commit reviewer, and release/wheel owner for both `statsmodels/statsmodels` and `MacPython/statsmodels-wheels`.",
+        "sources": [
+          "https://github.com/statsmodels/statsmodels/issues/7138#issuecomment-720399400",
+          "https://github.com/statsmodels/statsmodels/pull/10685",
+          "https://github.com/MacPython/statsmodels-wheels/pull/225"
+        ]
+      },
+      {
+        "name": "Josef Perktold (`@josef-pkt`)",
+        "role": "Core maintainer and organization owner of `statsmodels`.",
+        "sources": [
+          "https://github.com/MacPython/statsmodels-wheels/issues/162#issuecomment-2322910218",
+          "https://github.com/MacPython/statsmodels-wheels/issues/162#issuecomment-3422279871"
+        ]
+      },
+      {
+        "name": "Agriya Khetarpal (`@agriyakhetarpal`)",
+        "role": "Contributor and maintainer of the Pyodide/Emscripten wheel builds in both `statsmodels/statsmodels` and `MacPython/statsmodels-wheels`.",
+        "sources": [
+          "https://github.com/statsmodels/statsmodels/pull/11451",
+          "https://github.com/MacPython/statsmodels-wheels/pull/161"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`statsmodels` uses `meson-python` (`build-backend = 'mesonpy'`) with `meson.build` (`meson_version: '>= 1.9.0'`) to compile its Cython (`>=3.0.13,<4`) and C extensions against `numpy>=2.0.0,<3` and `scipy>=1.14,<2` (checking `scipy.linalg.cython_blas.blas_int` for ILP64 support) and links `-lm`.\n\n- Editable development install: `python -m pip install --group build && python -m pip install --no-build-isolation -e .`.\n- Wheel build: `pypa/cibuildwheel@v4.4.0` in `.github/workflows/cron-test.yml` (CI-only `cp314` on `ubuntu-latest` x86_64, `windows-latest`, `windows-11-arm`) and `pypa/cibuildwheel@v4.3` in `MacPython/statsmodels-wheels/.github/workflows/build-wheels.yml` (official nightly and release wheels).\n- Test suite: `python -c \"import statsmodels; statsmodels.test(['--skip-slow','-n','auto','--skip-examples'], exit=True)\"` in `cron-test.yml`, and full matrix runs across Linux, macOS, and Windows on Azure Pipelines (`azure-pipelines.yml`).\n- Lint: `ruff check .` via `.github/workflows/lint.yml` on every push and PR.",
+      "build_systems": [
+        "meson-python",
+        "meson",
+        "ninja",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for latest release `0.15.0` (published 2026-08-27) lists 55 files: 54 wheels covering `manylinux_2_27_x86_64.manylinux_2_28_x86_64`, `musllinux_1_2_x86_64`, `manylinux_2_27_aarch64.manylinux_2_28_aarch64`, `macosx_10_9/10_13/10_15_x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64`, and `pyemscripten_2025_0_wasm32` across `cp310`-`cp315t`, plus `statsmodels-0.15.0.tar.gz`. Zero `riscv64` wheels are published.",
+          "kind": "pypi",
+          "name": "statsmodels",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/statsmodels/"
+        },
+        {
+          "evidence": "Built and uploaded by `MacPython/statsmodels-wheels/.github/workflows/build-wheels.yml` on `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`, and `macos-15-intel`; no `riscv64` runner or target is configured.",
+          "kind": "other",
+          "name": "scientific-python-nightly-wheels (Anaconda.org)",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/scientific-python-nightly-wheels/statsmodels"
+        },
+        {
+          "evidence": "conda-forge publishes `linux-64`, `linux-aarch64`, `linux-ppc64le`, `osx-64`, `osx-arm64`, and `win-64` for `0.15.0`. Automated migration PR `conda-forge/statsmodels-feedstock#82` ('Support linux-riscv64 platform', opened 2026-12-14) was closed unmerged by `regro-cf-autotick-bot` on 2026-12-21 due to merge conflicts and awaits re-issue.",
+          "kind": "distribution_package",
+          "name": "conda-forge statsmodels",
+          "riscv64": "absent",
+          "url": "https://anaconda.org/conda-forge/statsmodels"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.15.0`, `v0.14.6`, etc.) are tag-only release notes without uploaded binary artifacts.",
+          "kind": "github_release",
+          "name": "statsmodels/statsmodels GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/statsmodels/statsmodels/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `statsmodels-0.15.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` and `statsmodels-0.15.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl` (plus `0.14.6` `cp312`/`cp313` wheels), built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/statsmodels/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11 through 3.15 (including free-threaded 3.14t and 3.15t), GCC, `meson`, `ninja`, `meson-python`, and `cython` all work on `linux/riscv64` inside `quay.io/pypa/manylinux_2_39_riscv64` (used by `cibuildwheel >= 3.1`). `riseproject-dev/python-wheels` already builds and tests `statsmodels` 0.14.6 and 0.15.0 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels natively on `ubuntu-24.04-riscv` using `PIP_ONLY_BINARY=numpy,scipy,pandas` against `https://pypi.riseproject.dev/simple`. On public PyPI, `ninja` (`1.13.2`) and `kiwisolver` (`1.5.1`) ship `riscv64` wheels and `meson-python`, `meson`, `setuptools-scm`, `cython` (pure wheel alongside compiled wheels), `patsy`, `packaging`, `formulaic`, and `seaborn` ship pure-Python wheels, but compiled build/runtime/test dependencies `numpy` (`2.5.5`), `scipy` (`1.18.1`), `pandas` (`3.1.2`), `matplotlib` (`3.11.2`), `contourpy` (`1.4.0`), `pillow` (`13.0.0`), `pyarrow` (`27.0.0`), and `cvxopt` (`1.3.3`) still have zero `riscv64` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Track public PyPI `linux/riscv64` wheel publication for `numpy`, `scipy`, and `pandas` (required by `@bashtage` before adding a new platform to `MacPython/statsmodels-wheels`).",
+        "Once `numpy`, `scipy`, and `pandas` ship public PyPI `riscv64` wheels (or if RISE chooses to propose `pypi.riseproject.dev` upstream), open a separate contribution targeting `MacPython/statsmodels-wheels` to add a native `ubuntu-24.04-riscv` manylinux row (mirroring `ubuntu-24.04-arm` in `MacPython/statsmodels-wheels/.github/workflows/build-wheels.yml`).",
+        "Continue serving `statsmodels` 0.15.0 `riscv64` wheels from `https://pypi.riseproject.dev/simple/statsmodels/` in the meantime; future `0.16+` releases will no longer need the `_design_knockoff_equi` downstream patch.",
+        "If the owner wants a CI-only `riscv64` smoke test in `statsmodels/statsmodels/.github/workflows/cron-test.yml` using `ubuntu-24.04-riscv` and `pypi.riseproject.dev`, restart this contribution with `refresh class=configuration_integration paths=.github/workflows/cron-test.yml`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`meson.build` and `pyproject.toml` (`meson-python`) are architecture-neutral and already build cleanly on `linux/riscv64` in `riseproject-dev/python-wheels`. `.github/workflows/cron-test.yml` is a CI-only `cp314` wheel check with no Linux `aarch64` precedent; no build change in `statsmodels/statsmodels` is needed.",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "Full tests run on Azure Pipelines (`azure-pipelines.yml`, x86_64/macOS/Windows) and `cron-test.yml` (`x86_64` and `windows-11-arm` only). `riseproject-dev/python-wheels` runs the full non-slow test suite on `ubuntu-24.04-riscv` (skipping only `test_seasonal_order and estimated` due to an OpenBLAS tolerance difference: `1.9e-3` vs `1e-4`). Because Linux `aarch64` is not tested in `cron-test.yml` or `MacPython/statsmodels-wheels`, no test workflow path in `statsmodels/statsmodels` is scoped.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "Official release and nightly wheels are built in the separate repository `MacPython/statsmodels-wheels` (`.github/workflows/build-wheels.yml`), not in `statsmodels/statsmodels`. No release workflow exists in `statsmodels/statsmodels`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` has no architecture restrictions or platform-specific wheel configuration (cibuildwheel configuration lives in `MacPython/statsmodels-wheels/.github/workflows/build-wheels.yml`).",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/source/install.rst` and `README.md` list Python versions (`3.11`-`3.15t`) and installation channels (conda-forge, PyPI, source) without a per-architecture platform table, so no documentation update is needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No architecture-specific C/Cython or assembly code exists in `statsmodels/statsmodels` (only `PYTHON_IMPL_WASM` and `PLATFORM_WIN_ARM64` checks in `statsmodels/compat/`). The downstream riscv64 `_design_knockoff_equi` eigenvalue fix is already merged on `main` in commit `af6b3bc2ca` (`np.linalg.eigvalsh`).",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking `statsmodels/statsmodels` is the right outcome because no bounded patch in `statsmodels/statsmodels` can advance official `riscv64` wheel releases today, and the one known riscv64 source bug is already fixed upstream.\n\n- **Release wheels live in a separate repository:** All official PyPI release wheels and nightly wheels are built in `MacPython/statsmodels-wheels` (`.github/workflows/build-wheels.yml`), not in `statsmodels/statsmodels`. `@bashtage` explicitly redirected Linux `aarch64` wheel requests (`#7138`) to `MacPython/statsmodels-wheels`, and `MacPython/statsmodels-wheels#162` confirms that even if migrated to the `statsmodels` org, wheel building will remain a separate repository. In `MacPython/statsmodels-wheels`, PR `MacPython/statsmodels-wheels#225` established a native-runner topology (`ubuntu-24.04-arm` with `CIBW_ARCHS_LINUX: native`, `manylinux` only, no `musllinux` outside x86_64, `CIBW_TEST_SKIP` skipping `aarch64`/`ppc64le`/`s390x`); a future `riscv64` port there would add a native `ubuntu-24.04-riscv` row (or QEMU if maintainers decline the third-party runner app).\n- **No Linux `aarch64` precedent in `statsmodels/statsmodels` CI:** `.github/workflows/cron-test.yml` only runs `cp314` smoke-test wheel builds on `ubuntu-latest` (`x86_64`), `windows-latest`, and `windows-11-arm`, and publishes nothing. Adding a `ubuntu-24.04-riscv` job here would go beyond what Linux `aarch64` gets, require installing the RISE runner app on `statsmodels`, and still require `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` for `numpy`, `scipy`, `pandas`, and `matplotlib`.\n- **Upstream PyPI dependency blocker:** On public PyPI, `numpy` (`2.5.5`), `scipy` (`1.18.1`), `pandas` (`3.1.2`), and `matplotlib` (`3.11.2`) still publish zero `linux/riscv64` wheels (only `https://pypi.riseproject.dev/simple` hosts them). In `#9001` and `#9629`, `@bashtage` explicitly required upstream `numpy`, `scipy`, and `pandas` wheels before enabling a new platform in `MacPython/statsmodels-wheels`.\n- **Downstream source patch already upstream:** The downstream 0.15.0 patch (`0001-BUG-use-eigh-for-the-symmetric-matrix-in-_design_kno.patch`) is already superseded on `main` by commit `af6b3bc2ca` (2026-12-11), which replaced `np.linalg.eig` with `np.linalg.eigvalsh` in `statsmodels/stats/_knockoff.py`.",
+      "required_changes": [
+        "No changes in `statsmodels/statsmodels` (parked); future wheel enablement belongs in `MacPython/statsmodels-wheels/.github/workflows/build-wheels.yml`."
+      ],
+      "why": [
+        "Official PyPI and nightly wheels are built in the separate `MacPython/statsmodels-wheels` repository, not in `statsmodels/statsmodels`.",
+        "Core build and runtime dependencies (`numpy`, `scipy`, `pandas`, `matplotlib`) still have no `linux/riscv64` wheels on public PyPI, which `@bashtage` requires before enabling a platform.",
+        "The downstream riscv64 `_design_knockoff_equi` eigenvalue fix is already merged on `main` (`af6b3bc2c`), leaving no unsubmitted source fix for `statsmodels/statsmodels`.",
+        "`statsmodels/statsmodels/.github/workflows/cron-test.yml` publishes nothing and has no Linux `aarch64` precedent to mirror."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all official project links in `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, and `www.statsmodels.org`, plus web search for statsmodels blogs or release announcements."
+        },
+        "findings": "statsmodels does not maintain an official project blog; release announcements are published in `docs/source/release/` and GitHub Releases.",
+        "justification": "Verified across `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, `www.statsmodels.org`, and web search that the statsmodels project has no official blog channel.",
+        "queries": [
+          "Checked fork/README.md, fork/CONTRIBUTING.md, fork/pyproject.toml [project.urls], and https://www.statsmodels.org/stable/index.html for any official blog or news feed",
+          "pi-web-access web_search for 'statsmodels blog OR announcement riscv OR riscv64 OR wheels OR release'"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Homepage, Documentation, Source, Release Notes, and Issues; no blog exists.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Project website contains documentation and release notes only, with no official blog.",
+            "url": "https://www.statsmodels.org/stable/index.html"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 7 GitHub Actions workflows in `statsmodels/statsmodels`, `azure-pipelines.yml`, recent Actions run histories for both `statsmodels/statsmodels` (`cron-test.yml`) and `MacPython/statsmodels-wheels` (`build-wheels.yml`)."
+        },
+        "findings": "CI is split cleanly across three places: (1) Azure Pipelines (`azure-pipelines.yml`) runs the main cross-version Linux/macOS/Windows x86_64 test matrix; (2) `statsmodels/statsmodels/.github/workflows/` runs `lint.yml` (`ruff`), `cron-test.yml` (`cp314` wheel smoke tests on Linux x86_64, Windows x64, and Windows ARM64, with no fork guard and no publishing), `emscripten.yml` (Pyodide with fork guard `if: github.repository == 'statsmodels/statsmodels'`), `ai-policy-check.yml`, `codeql.yml`, `generate-documentation.yml`, and `public-api-coverage.yml`; (3) `MacPython/statsmodels-wheels/.github/workflows/build-wheels.yml` builds and uploads all release and nightly wheels using a one-native-runner-per-architecture topology (`ubuntu-24.04-arm` for Linux aarch64).",
+        "queries": [
+          "git -C fork log -n 10 --oneline .github/workflows/cron-test.yml and .github/workflows/",
+          "github-authenticated actions_list(list_workflow_runs) on statsmodels/statsmodels cron-test.yml and MacPython/statsmodels-wheels build-wheels.yml",
+          "Inspect fork/.github/workflows/* and fork/azure-pipelines.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Runs on push/PR to `main` and weekly cron; builds and tests `cp314` wheels with `pypa/cibuildwheel@v4.4.0` on `ubuntu-latest` (`CIBW_ARCHS_LINUX: x86_64`), `windows-latest`, and `windows-11-arm`. Does not build Linux `aarch64` or macOS, and does not upload or publish wheels.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/.github/workflows/cron-test.yml"
+          },
+          {
+            "finding": "Runs `pypa/cibuildwheel@v4.4.0` for `cp314` Pyodide on `ubuntu-latest`; has fork guard `if: github.repository == 'statsmodels/statsmodels'`.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/.github/workflows/emscripten.yml"
+          },
+          {
+            "finding": "Runs on `pull_request_target` for every non-Dependabot PR and fails if the PR body does not contain the exact disclosure checkboxes from `.github/PULL_REQUEST_TEMPLATE.md` with exactly one box ticked.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/.github/workflows/ai-policy-check.yml"
+          },
+          {
+            "finding": "Builds all official nightly and release wheels across `ubuntu-latest`, `ubuntu-24.04-arm`, `windows-latest`, `windows-11-arm`, `macos-latest`, and `macos-15-intel` for `cp310`-`cp315t` (plus Pyodide `cp313`) using `pypa/cibuildwheel@v4.3` with `CIBW_ARCHS_LINUX: native` and uploads to Anaconda.org.",
+            "url": "https://github.com/MacPython/statsmodels-wheels/blob/main/.github/workflows/build-wheels.yml"
+          },
+          {
+            "finding": "Primary full-matrix CI running Linux (`ubuntu-latest`), macOS (`macOS-latest`), and Windows (`windows-latest`) test jobs via `tools/ci/azure/` templates.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/azure-pipelines.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README, contributing guide, installation documentation, maintainer release notes, upcoming-changes fragment instructions, and the published contribution disclosure policy."
+        },
+        "findings": "Documentation confirms that `statsmodels/statsmodels` does not build or publish binary wheels itself (`maintainer_notes.rst` builds only the sdist and hands wheel building off to wheel builders). `docs/source/install.rst` documents Python versions (`3.11`-`3.15t`) and installation from conda-forge, PyPI, and source without maintaining a per-architecture platform table. `CONTRIBUTING.md` and `docs/upcoming_changes/README.rst` require `ruff check .`, tests for code changes, and a release-note fragment for user-facing changes.",
+        "highlights": [
+          "`maintainer_notes.rst` confirms `statsmodels/statsmodels` only builds the sdist; binary wheels are built externally by `MacPython/statsmodels-wheels`.",
+          "`CONTRIBUTING.md` and `.github/workflows/ai-policy-check.yml` enforce `ruff check .`, prefixed commits, and the PR template disclosure checkboxes.",
+          "`docs/source/install.rst` lists Python `3.11`-`3.15t` and installation channels without a per-architecture matrix."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/docs/source/install.rst, fork/docs/source/dev/maintainer_notes.rst, fork/docs/upcoming_changes/README.rst",
+          "Fetch https://www.statsmodels.org/devel/dev/ai-policy.html"
+        ],
+        "sources": [
+          {
+            "finding": "Documents PR requirements: one feature per branch, prefixed commit messages under 80 chars, `ruff check .`, pytest tests, numpydoc docstrings, PR template disclosure checkboxes, and release-note fragments in `docs/upcoming_changes/<PR number>.<section>.rst`.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents commit prefixes (`ENH:`, `BUG:`, `STY:`, `DOC:`, `CMP:`, `REL:`, `TST:`, `REF:`) and the release process: maintainers tag locally, upload sdist via `twine`, and inform maintainers of wheel builders (`MacPython/statsmodels-wheels`).",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/source/dev/maintainer_notes.rst"
+          },
+          {
+            "finding": "Documents supported Python versions (`3.11`-`3.15`, `3.14t`, `3.15t`), conda-forge and PyPI installation, and building from source with `pip install --group build` and `--no-build-isolation`; does not list CPU architectures.",
+            "url": "https://github.com/statsmodels/statsmodels/blob/main/docs/source/install.rst"
+          },
+          {
+            "finding": "Mandates disclosure on all PRs via the exact checkboxes in `.github/PULL_REQUEST_TEMPLATE.md` and requires personal review and verification of every line of the diff.",
+            "url": "https://www.statsmodels.org/devel/dev/ai-policy.html"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,571 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `statsmodels`."
+        },
+        "findings": "No project report or catalog entry for `statsmodels` exists in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and scanning all 6,571 lines of `riseproject-dev/sw-ecosystem/projects.yml`: no `statsmodels` report or entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path='project-reports' (listed all 584 entries, filtered for 'stats')",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path='projects.yml' (searched all 6571 lines for 'statsmodels')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; zero entries match `statsmodels`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6,571-line catalog contains zero occurrences of `statsmodels`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the official `pystatsmodels` Google Group linked from `README.md`, `CONTRIBUTING.md`, and `pyproject.toml`, and searched web archives for RISC-V, aarch64, or wheel discussions."
+        },
+        "findings": "The project's sole mailing list is `pystatsmodels@googlegroups.com` (`https://groups.google.com/g/pystatsmodels`), cited in `README.md`, `CONTRIBUTING.md`, and `pyproject.toml`. It is a low-volume general discussion group with no RISC-V or wheel-architecture policy threads; all architectural and release-wheel decisions are made on GitHub.",
+        "queries": [
+          "pi-web-access fetch_content on https://groups.google.com/g/pystatsmodels",
+          "pi-web-access web_search for '\"pystatsmodels\" \"riscv\" OR \"riscv64\" OR \"aarch64\" OR \"wheels\"'"
+        ],
+        "sources": [
+          {
+            "finding": "Official `pystatsmodels` Google Group is low-traffic general user/community discussion (only a few posts per year); development and wheel-building decisions happen on GitHub issues and PRs, with no RISC-V threads found.",
+            "url": "https://groups.google.com/g/pystatsmodels"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read maintainer comments and PR descriptions/reviews across all architecture, wheel-building, and release-infrastructure issues and PRs in both `statsmodels/statsmodels` and `MacPython/statsmodels-wheels`."
+        },
+        "findings": "Kevin Sheppard (`@bashtage`) is the primary active maintainer and release/wheel owner for both `statsmodels/statsmodels` and `MacPython/statsmodels-wheels`, alongside Josef Perktold (`@josef-pkt`). `@bashtage` has established clear, consistent constraints: (1) release wheel builds live in `MacPython/statsmodels-wheels`, not `statsmodels/statsmodels`; (2) upstream `numpy`, `scipy`, and `pandas` wheels must be available on PyPI before enabling a platform; (3) `MacPython/statsmodels-wheels#225` specifically eliminated QEMU emulation in favor of native runners (`ubuntu-24.04-arm`, `CIBW_ARCHS_LINUX: native`) to keep job times under ~25 minutes; and (4) `statsmodels/statsmodels` keeps CI lean (e.g., `#11324`, `#11451`).",
+        "highlights": [
+          "`@bashtage` directs all Linux architecture wheel builds to `MacPython/statsmodels-wheels` (`#7138`, `MacPython/statsmodels-wheels#162`).",
+          "`@bashtage` requires upstream `numpy`, `scipy`, and `pandas` PyPI wheels before enabling a new platform (`#9001`, `#9629`).",
+          "`MacPython/statsmodels-wheels#225` moved Linux `aarch64` off QEMU to native `ubuntu-24.04-arm` (`CIBW_ARCHS_LINUX: native`), keeping per-wheel jobs fast."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read and issue_read comments on statsmodels/statsmodels #9193, #7138, #9001, #9592, #9629, #10685, #10688, #11451",
+          "github-authenticated pull_request_read and issue_read comments on MacPython/statsmodels-wheels #80, #112, #162, #225, #226"
+        ],
+        "sources": [
+          {
+            "finding": "`@bashtage` directed Linux `aarch64` wheel requests to `MacPython/statsmodels-wheels` and cautioned that slow single-threaded CI cores risk timeouts in `statsmodels/statsmodels`.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/7138#issuecomment-720399400"
+          },
+          {
+            "finding": "`@bashtage` refused to build `musllinux_aarch64` wheels because upstream NumPy/SciPy/pandas wheels were missing.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/9001#issuecomment-1727331349"
+          },
+          {
+            "finding": "`@bashtage` required an upstream `pandas` wheel release for Windows ARM64 before releasing statsmodels wheels, and emphasized needing contributors with hardware to diagnose platform test failures.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/9629#issuecomment-3284568545"
+          },
+          {
+            "finding": "`@bashtage` preferred keeping only a single advisory WASM build in `statsmodels/statsmodels` to limit CI maintenance overhead.",
+            "url": "https://github.com/statsmodels/statsmodels/pull/11451#issuecomment-7360645954"
+          },
+          {
+            "finding": "`@bashtage` and `@josef-pkt` discussed moving `MacPython/statsmodels-wheels` to a separate repository under the `statsmodels` organization rather than into `statsmodels/statsmodels`.",
+            "url": "https://github.com/MacPython/statsmodels-wheels/issues/162#issuecomment-2320431543"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited `MacPython/statsmodels-wheels`, `riseproject-dev/python-wheels`, public PyPI (`statsmodels` 0.15.0 and all 26 direct/transitive build, runtime, and test dependencies), and `https://pypi.riseproject.dev/simple/`."
+        },
+        "findings": "Release wheel building is hosted exclusively in `MacPython/statsmodels-wheels`. Public PyPI `statsmodels` 0.15.0 ships no `riscv64` wheels, and none of its compiled core dependencies (`numpy` 2.5.5, `scipy` 1.18.1, `pandas` 3.1.2, `matplotlib` 3.11.2, `contourpy` 1.4.0, `pillow` 13.0.0) ship `riscv64` wheels on public PyPI yet. All of those compiled dependencies (plus `statsmodels` 0.15.0 for `cp312`/`cp313`) are currently available on `https://pypi.riseproject.dev/simple/`, while pure-Python dependencies (`meson-python`, `meson`, `setuptools-scm`, `patsy`, `packaging`, `formulaic`, `seaborn`, `pytest*`, `threadpoolctl`) and compiled tools (`ninja` 1.13.2, `kiwisolver` 1.5.1) resolve directly from public PyPI.",
+        "queries": [
+          "github-authenticated get_file_contents on MacPython/statsmodels-wheels (README.md, .github/workflows/build-wheels.yml)",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels (.github/workflows/build-statsmodels.yml, docs/packages/statsmodels.yaml, patches/statsmodels/0.15.0/)",
+          "Query PyPI JSON API (https://pypi.org/pypi/<pkg>/json) for statsmodels and 26 direct/transitive dependencies",
+          "pi-web-access fetch_content on https://pypi.riseproject.dev/simple/<pkg>/ for statsmodels and compiled dependencies"
+        ],
+        "sources": [
+          {
+            "finding": "Official wheel-building repository for nightly (`scientific-python-nightly-wheels`) and release (`multibuild-wheels-staging` -> manual `twine` upload to PyPI) wheels. Uses native runners (`ubuntu-24.04-arm` for Linux aarch64) with `CIBW_ARCHS_LINUX: native`, `musllinux` on x86_64 only, and `CIBW_TEST_SKIP: \"*-*linux_{aarch64,ppc64le,s390x}\"`.",
+            "url": "https://github.com/MacPython/statsmodels-wheels/blob/main/.github/workflows/build-wheels.yml"
+          },
+          {
+            "finding": "Latest PyPI release `0.15.0` ships 55 files (54 wheels + sdist), including `manylinux_2_27_aarch64.manylinux_2_28_aarch64` for `cp310`-`cp315t`, but zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/statsmodels/0.15.0/json"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `statsmodels` 0.14.6 and 0.15.0 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels on `ubuntu-24.04-riscv` using `PIP_ONLY_BINARY=numpy,scipy,pandas` against `pypi.riseproject.dev`, skipping `test_seasonal_order and estimated` (OpenBLAS tolerance difference: `1.9e-3` vs `1e-4`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-statsmodels.yml"
+          },
+          {
+            "finding": "Downstream 0.15.0 patch switching `np.linalg.eig` to `np.linalg.eigh` in `_design_knockoff_equi`; verified already fixed on upstream `main` by commit `af6b3bc2ca` (`np.linalg.eigvalsh`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/statsmodels/0.15.0/0001-BUG-use-eigh-for-the-symmetric-matrix-in-_design_kno.patch"
+          },
+          {
+            "finding": "RISE index publishes `cp312` and `cp313` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `statsmodels` `0.14.6` and `0.15.0`, plus `riscv64` wheels for `numpy`, `scipy`, `pandas`, `cython`, `matplotlib`, `contourpy`, `pillow`, `pyarrow`, and `cvxopt`.",
+            "url": "https://pypi.riseproject.dev/simple/statsmodels/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, the entire history.json conversation (2 items, both by authority `@luhenry`), and verified zero comments on `riseproject-dev/porting-agent#688`."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#688` has no follow-up comments and no prior plans or worker attempts (`generation: 0`, `revision: 0`). Owner `@luhenry` highlighted five key facts to verify: (1) release wheels come from `MacPython/statsmodels-wheels` rather than `statsmodels/statsmodels`, (2) `statsmodels` enforces `.github/workflows/ai-policy-check.yml`, (3) `riseproject-dev/python-wheels` carried `0001-BUG-use-eigh-for-the-symmetric-matrix-in-_design_kno.patch` for 0.15.0, (4) the downstream recipe is `riseproject-dev/python-wheels/.github/workflows/build-statsmodels.yml`, and (5) `#9193` is the only prior riscv64 issue. Verification against the current `main` checkout (`c0db2af84c`) showed that the `_design_knockoff_equi` eigenvalue fix is already merged upstream in commit `af6b3bc2ca` (2026-12-11).",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#688"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (`authority: true`) for `statsmodels/statsmodels` (package `statsmodels`, Rank 70). Notes that release wheels are built in `MacPython/statsmodels-wheels`, `cron-test.yml` only tests x86_64 and Windows ARM64, statsmodels enforces an PR disclosure check workflow, `riseproject-dev/python-wheels` carried a downstream `_design_knockoff_equi` patch for 0.15.0, and `#9193` is the only prior riscv64 thread.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/688"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in `statsmodels/statsmodels` for RISC-V and architecture/wheel topics (1 RISC-V match, 7 architecture/wheel matches; `incomplete_results: false`) and read all 6 issues in `MacPython/statsmodels-wheels` (`hasNextPage: false`)."
+        },
+        "findings": "Only one upstream issue mentions RISC-V (`#9193`, a 2024 Cython 3 / NumPy 2 build-isolation mismatch on old `0.13.2`, closed by `@bashtage`). Architecture and wheel-support issues (`#7138`, `#9001`, `#9592`, `#9629`) consistently establish two maintainer policies: (1) new architecture wheel builds belong in `MacPython/statsmodels-wheels`, not `statsmodels/statsmodels`, and (2) upstream wheels for `numpy`, `scipy`, and `pandas` must exist before enabling a platform for wheel releases.",
+        "queries": [
+          "github-authenticated search_issues(owner=statsmodels, repo=statsmodels, query='riscv riscv64 RISC-V')",
+          "github-authenticated search_issues(owner=statsmodels, repo=statsmodels, query='aarch64 arm64 wheels build')",
+          "github-authenticated issue_read(get, get_comments) on statsmodels/statsmodels #9193, #7138, #9001, #9592, #9629",
+          "github-authenticated list_issues on MacPython/statsmodels-wheels (all 6 issues, full pagination)"
+        ],
+        "sources": [
+          {
+            "finding": "Only RISC-V issue in `statsmodels/statsmodels`: 2024 report of a 0.13.2 source build failing under Cython 3 on RISC-V. Closed by `@bashtage` as a build-setup issue requiring `--no-build-isolation` with NumPy < 2 and Cython < 3.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/9193"
+          },
+          {
+            "finding": "Request to add CI/wheel support for `aarch64`. `@bashtage` directed the contributor to submit a PR on `MacPython/statsmodels-wheels` instead, noting slow single-threaded CI cores risk timeouts in `statsmodels/statsmodels`, and closed `#7138` once `MacPython/statsmodels-wheels#112` landed.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/7138"
+          },
+          {
+            "finding": "Request for `musllinux` wheels. `@bashtage` checked that NumPy/SciPy/pandas had `musllinux` wheels first, enabled `musllinux_x86_64` in `MacPython/statsmodels-wheels`, and explicitly declined `musllinux_aarch64` because upstream wheels were missing.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/9001"
+          },
+          {
+            "finding": "Request for Windows on ARM64 wheels. `@bashtage` stated that upstream `pandas` wheels for the target platform are required in order to test before PyPI release, and noted that maintainers lack hardware and rely on contributors to debug platform-specific failures.",
+            "url": "https://github.com/statsmodels/statsmodels/issues/9629"
+          },
+          {
+            "finding": "Open issue ('Consider unifying this repo with upstream') where `@bashtage` and `@josef-pkt` agreed to eventually transfer `MacPython/statsmodels-wheels` as a separate repository under the `statsmodels` org rather than merging release wheel builds into `statsmodels/statsmodels`.",
+            "url": "https://github.com/MacPython/statsmodels-wheels/issues/162"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in `statsmodels/statsmodels` and `MacPython/statsmodels-wheels` for RISC-V and non-x86 architectures (`incomplete_results: false`), and checked `conda-forge/statsmodels-feedstock#82`."
+        },
+        "findings": "No PR in `statsmodels/statsmodels` or `MacPython/statsmodels-wheels` has ever proposed `riscv64` support (the two matches in `statsmodels/statsmodels`, `#10487` and `#10598`, were Dependabot `cibuildwheel` bumps whose release notes mentioned riscv64). In `statsmodels/statsmodels`, PR `#10685` added `windows-11-arm` to `cron-test.yml` only after public PyPI had `win_arm64` wheels for `numpy`, `scipy`, `pandas`, and `matplotlib`, and there is no Linux `aarch64` job in `cron-test.yml`. In `MacPython/statsmodels-wheels`, PR `#225` established the native-runner topology (`ubuntu-24.04-arm` with `CIBW_ARCHS_LINUX: native`) for Linux non-x86 release wheels.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=statsmodels, repo=statsmodels, query='riscv OR riscv64 OR rv64 OR risc-v')",
+          "github-authenticated search_pull_requests(owner=statsmodels, repo=statsmodels, query='aarch64 OR arm64 OR ppc64le OR s390x OR wheels')",
+          "github-authenticated search_pull_requests(owner=MacPython, repo=statsmodels-wheels, query='riscv OR riscv64 OR aarch64 OR arm64')",
+          "github-authenticated pull_request_read on statsmodels/statsmodels #10685, #10688, #11451 and MacPython/statsmodels-wheels #80, #112, #225 and conda-forge/statsmodels-feedstock #82"
+        ],
+        "sources": [
+          {
+            "finding": "Added `build_wheels_windows_arm` on `windows-11-arm` (`cp314`) to `.github/workflows/cron-test.yml` as a separate job running single-process tests after PyPI had `win_arm64` wheels for `numpy`, `scipy`, `pandas`, and `matplotlib`.",
+            "url": "https://github.com/statsmodels/statsmodels/pull/10685"
+          },
+          {
+            "finding": "Fixed `cron-test.yml` to pass `exit=True` to `statsmodels.test()` so test failures fail the workflow.",
+            "url": "https://github.com/statsmodels/statsmodels/pull/10688"
+          },
+          {
+            "finding": "Updated `.github/workflows/emscripten.yml` from `cp313` to `cp314` Pyodide; `@bashtage` stated he prefers keeping only a single advisory WASM build in `statsmodels/statsmodels` due to maintenance cost.",
+            "url": "https://github.com/statsmodels/statsmodels/pull/11451"
+          },
+          {
+            "finding": "Moved Linux `aarch64` wheel builds in `MacPython/statsmodels-wheels` off QEMU onto native `ubuntu-24.04-arm` (`CIBW_ARCHS_LINUX: native`) and split `musllinux` into a separate `variant` axis so each job builds one wheel; `CIBW_TEST_SKIP` still skips `aarch64`, `ppc64le`, and `s390x`.",
+            "url": "https://github.com/MacPython/statsmodels-wheels/pull/225"
+          },
+          {
+            "finding": "Automated conda-forge `linux-riscv64` migration PR opened 2026-12-14 and closed unmerged on 2026-12-21 by `regro-cf-autotick-bot` due to merge conflicts.",
+            "url": "https://github.com/conda-forge/statsmodels-feedstock/pull/82"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official statsmodels website landing, about, and installation pages at `https://www.statsmodels.org/stable/` and verified channels linked from the site."
+        },
+        "findings": "The project website (`https://www.statsmodels.org`) is the Sphinx-rendered documentation from `docs/source/`. It recommends installation via conda-forge, PyPI, or source, directs bug reports and development discussion to GitHub issues, and contains no RISC-V announcements or architecture-specific policies.",
+        "queries": [
+          "pi-web-access fetch_content on https://www.statsmodels.org/stable/index.html, https://www.statsmodels.org/stable/install.html, https://www.statsmodels.org/stable/about.html",
+          "pi-web-access web_search for site:statsmodels.org riscv OR riscv64 OR wheels"
+        ],
+        "sources": [
+          {
+            "finding": "Official project website hosting Sphinx documentation, user guide, examples, API reference, and release notes; no platform/architecture support matrix or RISC-V mention.",
+            "url": "https://www.statsmodels.org/stable/index.html"
+          },
+          {
+            "finding": "Stable installation guide recommending Anaconda (`conda-forge`), PyPI (`pip`), or building from source with a C compiler and Cython; no RISC-V information.",
+            "url": "https://www.statsmodels.org/stable/install.html"
+          },
+          {
+            "finding": "States that development and bug reporting take place on the GitHub issue tracker (`statsmodels/statsmodels`).",
+            "url": "https://www.statsmodels.org/stable/about.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`statsmodels` is a Python and Cython statistical modeling and econometrics library built with `meson-python` (`>=0.18.0`) and `meson` (`>=1.9.0`). Its latest PyPI release (`0.15.0`, August 2026) ships 54 wheels across Linux `x86_64` (manylinux and musllinux), Linux `aarch64` (manylinux only), macOS (`x86_64`, `arm64`), Windows (`amd64`, `arm64`), and Pyodide (`wasm32`), plus an sdist, with no `riscv64` wheels.\n\nAll official PyPI release wheels and nightly wheels are built in the separate `MacPython/statsmodels-wheels` repository (`.github/workflows/build-wheels.yml`), where Linux `aarch64` builds natively on `ubuntu-24.04-arm` with `CIBW_ARCHS_LINUX: native`. In `statsmodels/statsmodels`, `.github/workflows/cron-test.yml` only runs `cp314` wheel smoke tests on `ubuntu-latest` (`x86_64`), `windows-latest`, and `windows-11-arm`; it does not build Linux `aarch64` or macOS wheels and does not publish artifacts.\n\nThe downstream riscv64 source fix carried by `riseproject-dev/python-wheels` for 0.15.0 (`_design_knockoff_equi` failing 13 tests under OpenBLAS `riscv64_generic` with `np.linalg.eig`) was already fixed upstream on `main` in commit `af6b3bc2c` (2026-12-11) by replacing `np.linalg.eig` with `np.linalg.eigvalsh`. No other architecture-specific native source issues remain in `statsmodels/statsmodels`. Meanwhile, core build and runtime dependencies `numpy`, `scipy`, and `pandas` still publish no `linux/riscv64` wheels on public PyPI, and lead maintainer `@bashtage` has consistently required upstream NumPy, SciPy, and pandas wheels before enabling a new wheel platform in `MacPython/statsmodels-wheels`. Accordingly, this contribution targeting `statsmodels/statsmodels` should be parked.",
+    "tracking_issue_description_digest": "9d2d1ffffa5bc91eb50857ed16c80db1197e27ddde816f3e2fca69385ae4ff08"
+  },
+  "digests": {
+    "artifact": "sha256:3067629c2275b81f8966404221ba7842cfa23e1c708fd67ad09aa6ee926d77f5"
+  },
+  "evidence_id": "plan-statsmodels--statsmodels--688-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking statsmodels/statsmodels: official PyPI and nightly wheels are built in the separate MacPython/statsmodels-wheels repository (not here), core build/runtime dependencies (numpy, scipy, pandas, matplotlib) still lack linux/riscv64 wheels on public PyPI, cron-test.yml has no Linux aarch64 precedent and publishes nothing, and the downstream riscv64 _design_knockoff_equi eigenvalue fix is already merged on main (commit af6b3bc2ca)."
+}

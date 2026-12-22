@@ -1,0 +1,822 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "actions/cache",
+              "version": "v6"
+            },
+            {
+              "name": "actions/cache/save",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "v1.14.2"
+            },
+            {
+              "name": "coverallsapp/github-action",
+              "version": "v2"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "        image:\n          # CAUTION: Some of these strings are coded in the `make-manylinux` script\n          # for test configurations, so\n          # be sure to keep them matching.\n          - manylinux_2_28_aarch64\n          - manylinux_2_28_ppc64le\n          - manylinux_2_28_s390x\n          - manylinux_2_28_x86_64\n          - musllinux_1_2_x86_64\n          - musllinux_1_2_aarch64",
+          "origin": "hand_written",
+          "path": ".github/workflows/ci.yml",
+          "proposed_change": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -371,6 +371,8 @@ jobs:\n           - manylinux_2_28_aarch64\n           - manylinux_2_28_ppc64le\n           - manylinux_2_28_s390x\n+          - manylinux_2_39_riscv64\n           - manylinux_2_28_x86_64\n           - musllinux_1_2_x86_64\n           - musllinux_1_2_aarch64\n+          - musllinux_1_2_riscv64",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-14"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci.yml: upload options now want kebab-case",
+          "Add 315 to make-manylinux.",
+          "add Windows ARM64 CI job",
+          "Update to libuv 1.51; fixes #2108.",
+          "Resolve the ThreadResult when worker task setup fails"
+        ],
+        "observations": "Commits use plain, descriptive imperative subjects without mandatory conventional-commit prefixes (81 of 100 start with an uppercase letter, 18 lowercase; 44 end with a period; 28 include a body; only 8 include `Signed-off-by:`, mostly dependabot). Occasional file/area prefixes like `ci.yml:` (4) and `docs:` (3) appear but are optional. Pull requests are merged with merge commits (`Merge pull request #N from ...`), keeping clean, focused contributor commits intact. Issue references use `Fixes #N` or `See #N` in the title or body.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci.yml:",
+            "docs:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "1654d5f8df..08f09eda11 (last 100 non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured from the 100 most recent non-merge commits (`1654d5f8df..08f09eda11`) on `master`, plus recent commits touching `.github/workflows/ci.yml` and `scripts/releases/make-manylinux`.",
+            "url": "https://github.com/gevent/gevent/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 178,
+          "median": 50,
+          "p90": 105
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "summary": "Brief contributing guide pointing to contribution-guide.org, the development docs, GitHub Actions CI, Coveralls coverage checks, and pylint enforcement.",
+            "url": "https://github.com/gevent/gevent/blob/master/CONTRIBUTING.rst"
+          },
+          {
+            "path": "docs/development/getting_started.rst",
+            "summary": "Explains editable development installs via `dev-requirements.txt` and Sphinx `versionadded:: NEXT` / `versionchanged:: NEXT` conventions for API changes.",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/development/getting_started.rst"
+          },
+          {
+            "path": "docs/development/running_tests.rst",
+            "summary": "Documents running the custom unittest test runner (`python -m gevent.tests`), individual test files, monkey-patched stdlib tests, and resource flags.",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/development/running_tests.rst"
+          }
+        ],
+        "instructions": [
+          "All GitHub Actions CI checks must pass on pull requests.",
+          "Run pylint (`python -m pylint --rcfile=.pylintrc gevent`) when changing Python source files.",
+          "Use `python -m gevent.tests` (with `GEVENTTEST_USE_RESOURCES=-network` when offline) to run tests.",
+          "No CLA or DCO (`Signed-off-by:`) is required.",
+          "Towncrier news fragments live in `docs/changes/<PR>.<type>.rst` (configured in `pyproject.toml`), though `@jamadden` adds them himself when contributors omit them."
+        ],
+        "searched": [
+          "CONTRIBUTING.rst",
+          "CONTRIBUTING.md",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/development/getting_started.rst",
+          "docs/development/running_tests.rst",
+          "docs/development/ci.rst",
+          "docs/development/release_process.rst",
+          "docs/contributing.rst",
+          "docs/contributing.md"
+        ],
+        "sources": [
+          {
+            "finding": "References contribution-guide.org, GitHub Actions CI, Coveralls, and pylint.",
+            "url": "https://github.com/gevent/gevent/blob/master/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Describes virtual environment setup, `pip install -r dev-requirements.txt`, and `.. versionadded:: NEXT` docstring directives for new APIs.",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/development/getting_started.rst"
+          },
+          {
+            "finding": "Documents `python -m gevent.tests`, `GEVENTTEST_USE_RESOURCES=-network`, and `tox`.",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/development/running_tests.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "https://github.com/gevent/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains only `ISSUE_TEMPLATE/`, `dependabot.yml`, and `workflows/`; no pull request template exists in root, `.github/`, or `docs/`.",
+            "url": "https://github.com/gevent/gevent/tree/master/.github"
+          },
+          {
+            "finding": "Organization `.github` repository returned HTTP 404 Not Found.",
+            "url": "https://github.com/gevent/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All GitHub Actions CI jobs must pass without regressing existing Linux, macOS, or Windows legs.",
+          "Extend the existing `manylinux` QEMU matrix and `make-manylinux` script rather than adding separate jobs or third-party runners.",
+          "Keep changes minimal and well-explained; towncrier news fragments are optional because `@jamadden` adds them himself when omitted."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/ci.yml",
+            "reviewers": [
+              {
+                "expectations": "Reuse the existing workflow structure and QEMU `manylinux` matrix, keep CI green across all existing legs, and keep emulated build times reasonable.",
+                "login": "jamadden",
+                "review_urls": [
+                  "https://github.com/gevent/gevent/pull/2172",
+                  "https://github.com/gevent/gevent/pull/2198",
+                  "https://github.com/gevent/gevent/pull/1898"
+                ],
+                "role": "Primary maintainer and sole reviewer/merger for CI workflows"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "scripts/releases/make-manylinux",
+            "reviewers": [
+              {
+                "expectations": "Keep non-`x86_64` emulated builds uniform (`SLOW_BUILD=1`, `-O1`, disabled c-ares, `test__core` only) and avoid breaking existing manylinux/musllinux images.",
+                "login": "jamadden",
+                "review_urls": [
+                  "https://github.com/gevent/gevent/pull/1898",
+                  "https://github.com/gevent/gevent/pull/1846",
+                  "https://github.com/gevent/gevent/pull/2198"
+                ],
+                "role": "Primary maintainer and sole author/reviewer of release scripts"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docs/install.rst",
+            "reviewers": [
+              {
+                "expectations": "If updating wheel documentation, keep the same concise `.. tip::` wording noting the emulated-wheel caveats for non-`x86_64` Linux architectures.",
+                "login": "jamadden",
+                "review_urls": [
+                  "https://github.com/gevent/gevent/pull/1898",
+                  "https://github.com/gevent/gevent/pull/2172"
+                ],
+                "role": "Primary maintainer and documentation reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/ci.yml, scripts/releases/make-manylinux, docs/install.rst",
+          "merged PRs #2172, #2198, #2199, #2209, #2211, #1898, #1846"
+        ],
+        "sources": [
+          {
+            "finding": "`@jamadden` reviewed and merged Windows ARM64 CI changes to `.github/workflows/ci.yml`.",
+            "url": "https://github.com/gevent/gevent/pull/2172"
+          },
+          {
+            "finding": "`@jamadden` handled `ppc64le` CI/script changes and documented caveats in `docs/install.rst`.",
+            "url": "https://github.com/gevent/gevent/pull/1898"
+          },
+          {
+            "finding": "`@jamadden` expects clean CI runs across all matrix legs without disabling existing checks.",
+            "url": "https://github.com/gevent/gevent/pull/2209"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "gevent--gevent/704",
+    "dependency_graph": {
+      "assessment": "Project-graph lists 15 direct PyPI dependencies (combining runtime and extras) and 47 direct reverse dependencies for `gevent` 26.9.0.\n\nComparing project-graph with the checkout's `pyproject.toml` and `setup.py`:\n- **Build-only dependencies** (in `pyproject.toml`, omitted by project-graph which tracks wheel `Requires-Dist` metadata): `setuptools>=40.8.0`, `Cython>=3.2.4`, `cffi>=2.1.1` (CPython), `greenlet>=3.2.2` (CPython).\n- **Core runtime dependencies** (`install_requires` in `setup.py`): `greenlet>=3.2.2` (CPython; has `manylinux_2_39_riscv64` wheels on PyPI), `zope.event` (pure Python), `zope.interface` (small C extension, sdist on PyPI, wheels on RISE index), and `cffi>=2.1.1` (Windows only at runtime).\n- **Optional extras** (grouped flatly in project-graph): `recommended`/`monitor` (`cffi`, `psutil`, `dnspython`/`idna` for Python <3.10), `test` (`requests`, `coverage>=5.0,<7.13`, `objgraph`), and `docs` (`sphinx`, `furo`, `repoze.sphinx-autointerface`, `sphinxcontrib-programoutput`, `zope.schema`).\n- **Bundled native libraries** (in `deps/`, not tracked in PyPI metadata): `libev`, `libuv` (1.51), and `c-ares` (1.34.5), all with riscv64-ready autotools scripts.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/gevent",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?depNode ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/gevent/26.9.0> core:hasDependency ?depNode . ?depNode ?p ?o . } LIMIT 200",
+        "reverse_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/gevent> core:isDirectDependencyOf ?rev . }",
+        "version_node": "https://packagegraph.github.io/d/pkg/pypi/index/any/gevent/26.9.0"
+      },
+      "result": {
+        "direct_dependencies": [
+          "greenlet",
+          "zope-interface",
+          "zope-event",
+          "cffi",
+          "psutil",
+          "dnspython",
+          "idna",
+          "requests",
+          "coverage",
+          "objgraph",
+          "sphinx",
+          "furo",
+          "repoze-sphinx-autointerface",
+          "sphinxcontrib-programoutput",
+          "zope-schema"
+        ],
+        "requires_python": ">=3.10",
+        "reverse_dependencies_sample": [
+          "gunicorn/27.0.1",
+          "celery/5.7.0",
+          "locust/2.48.0",
+          "apache-airflow-core/3.4.1",
+          "apache-superset/6.1.0",
+          "polars/2.2.0",
+          "geventhttpclient/2.6.3",
+          "grequests/0.7.0"
+        ],
+        "reverse_dependency_count": 47,
+        "transitive_dependencies_sample": {
+          "cffi": [
+            "pycparser"
+          ],
+          "requests": [
+            "certifi",
+            "idna",
+            "urllib3",
+            "charset-normalizer",
+            "chardet",
+            "pysocks"
+          ],
+          "zope-schema": [
+            "zope-event",
+            "zope-interface",
+            "zope-i18nmessageid",
+            "zope-testing"
+          ]
+        },
+        "version": "26.9.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`gevent` is a Cython/C Python coroutine networking library bundling `libev`, `libuv`, and `c-ares`.",
+      "PyPI `gevent` 26.9.0 ships Linux wheels for `x86_64`, `aarch64`, `ppc64le`, and `s390x`, with no `riscv64` wheels.",
+      "No upstream `riscv64` issues or PRs exist, and RISE `python-wheels` already builds `gevent` 26.9.0 for `riscv64` with zero arch patches.",
+      "Decision: `develop` under `configuration_integration` to add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to the QEMU wheel matrix.",
+      "Next: add the riscv64 image rows to `.github/workflows/ci.yml` and guard missing `/opt/python/cp310*` globs in `scripts/releases/make-manylinux`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jason Madden (`@jamadden`)",
+        "role": "Primary active maintainer, reviewer, and release manager for gevent (and greenlet); authors and merges CI, wheel, and release changes.",
+        "sources": [
+          "https://github.com/gevent/gevent/blob/master/setup.py",
+          "https://github.com/gevent/gevent/pull/2172",
+          "https://github.com/gevent/gevent/pull/1898",
+          "https://github.com/gevent/gevent/pull/2211"
+        ]
+      },
+      {
+        "name": "Denis Bilenko (`@denik`)",
+        "role": "Original author listed in setup.py; historically maintained gevent (inactive on recent CI/release PRs).",
+        "sources": [
+          "https://github.com/gevent/gevent/blob/master/setup.py",
+          "https://github.com/gevent/gevent/blob/master/CONTRIBUTING.rst"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Build and test commands:\n- Native CI (`test` and `test_win` jobs in `.github/workflows/ci.yml`): `python setup.py build_ext -i && python setup.py bdist_wheel`, `twine check dist/*whl`, `pip install -U \"$WHL[test]\"`, and `python -m gevent.tests --second-chance` (with additional Linux matrix steps for `GEVENT_RESOLVER=ares`, `GEVENTTEST_LEAKCHECK=1`, `PURE_PYTHON=1`, `GEVENT_LOOP=libuv`, `GEVENT_LOOP=libev-cffi`, and `pylint`).\n- Non-embedded Linux CI (`test_no_embed` job): builds `deps/libev`, `deps/c-ares`, and `deps/libuv` separately with `GEVENTSETUP_EMBED=0`, verifies dynamic linking with `objdump -p`, and runs `python -m gevent.tests --second-chance`.\n- Linux wheel builds (`manylinux` job): runs `scripts/releases/make-manylinux` inside `quay.io/pypa/${{ matrix.image }}` under QEMU on `ubuntu-latest`, building wheels for `/opt/python/cp{315,314,313,312,311,310}*` (skipping `<= 3.10` and `*t` on `SLOW_BUILD` emulated images), repairing with `auditwheel repair`, smoke-testing `libev-cext`, `libuv`, and `libev-cffi`, and running `python -m gevent.tests.test__core` when `GEVENTTEST_SKIP_ALL=1`.",
+      "build_systems": [
+        "setuptools",
+        "autotools (bundled libev, libuv, c-ares)",
+        "custom docker script (scripts/releases/make-manylinux)"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified via https://pypi.org/pypi/gevent/json for latest release 26.9.0 (48 files): ships manylinux_2_28_{x86_64,aarch64,ppc64le,s390x}, musllinux_1_2_{x86_64,aarch64}, macosx_11_0_universal2, win_amd64, win_arm64 wheels and sdist; 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "gevent",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/gevent/"
+        },
+        {
+          "evidence": "GitHub Releases are not used for modern gevent releases (the most recent GitHub release is 1.2.2 from 2017-09-07); all current releases (including 26.9.0) are published to PyPI via zest.releaser and GitHub Actions.",
+          "kind": "github_release",
+          "name": "gevent/gevent GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/gevent/gevent/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts riscv64 wheels for gevent 26.8.0 and 26.9.0 (cp312, cp313, cp314 manylinux_2_38_riscv64.manylinux_2_39_riscv64) built by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/gevent/"
+        }
+      ],
+      "riscv64_toolchain": "GCC, CPython 3.11 through 3.15, and `auditwheel` are available for `linux/riscv64` in the official PyPA images `quay.io/pypa/manylinux_2_39_riscv64` (RHEL-family with `/usr/bin/yum` and `dnf`) and `quay.io/pypa/musllinux_1_2_riscv64` (Alpine with `/sbin/apk`). Bundled `deps/libev`, `deps/libuv`, and `deps/c-ares` all include `config.guess` (2024-07-27) and `config.sub` (2025-05-09) with native `riscv64` recognition. In the `ubuntu-24.04-riscv` reproduction image (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), GCC 13.3.0 and CPython 3.10.22 through 3.15.2 are present; building `cffi` from sdist requires `libffi-dev`/`libffi-devel`, which `scripts/releases/make-manylinux` already installs via `yum -y install libffi-devel` and `apk add --no-cache build-base libffi-dev ccache`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/ci.yml",
+        "scripts/releases/make-manylinux",
+        "docs/install.rst"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `make-manylinux` loop guard and `.github/workflows/ci.yml` matrix additions on the fork branch `riscv64-dev`.",
+        "Run GitHub Actions CI on the fork and verify both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` build, pass `auditwheel repair`, pass `test__core`, and upload wheel artifacts.",
+        "Check wall-clock duration and dependency build behavior (especially `cffi`, `zope.interface`, and `greenlet` on `musllinux_1_2_riscv64`) before preparing the upstream pull request."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/ci.yml` (`manylinux` job) defines the Linux wheel image matrix, and `scripts/releases/make-manylinux` drives container package installation, wheel building, and `auditwheel repair` (requiring a directory/nullglob guard for images without `cp310`).",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "scripts/releases/make-manylinux"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Non-`x86_64` Linux wheel jobs run smoke imports (`libev-cext`, `libuv`, `libev-cffi`) and `python -m gevent.tests.test__core` inside `scripts/releases/make-manylinux` when `GEVENTTEST_SKIP_ALL=1`, matching `aarch64`, `ppc64le`, and `s390x`.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "scripts/releases/make-manylinux"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `manylinux` job in `.github/workflows/ci.yml` publishes `wheelhouse/` directly to PyPI via `pypa/gh-action-pypi-publish@v1.14.2` on tag pushes (`startsWith(github.ref, 'refs/tags')`), so adding the `riscv64` image rows automatically includes `riscv64` wheels in releases.",
+          "paths": [
+            ".github/workflows/ci.yml",
+            "scripts/releases/make-manylinux"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "Verified `pyproject.toml`, `setup.py`, `setup.cfg`, and `MANIFEST.in`: none contain architecture lists, platform exclusions, or cibuildwheel configuration that restrict `riscv64`.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/install.rst` contains a `.. tip::` block listing PyPI wheels and emulated-build caveats for `aarch64`, `ppc64le`, `musllinux aarch64`, and `s390x`. Included in `allowed_paths` in case documentation alignment is desired, though kept minimal and optional per upstream convention.",
+          "paths": [
+            "docs/install.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Verified `deps/libev`, `deps/libuv`, `deps/c-ares` (all have `config.guess` 2024-07-27 and `config.sub` 2025-05-09 with `riscv64` support) and `src/gevent/` (no architecture-specific assembly or `#ifdef` dispatch blocking `riscv64`). Downstream RISE `python-wheels` builds 26.9.0 with zero riscv64-specific patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "`gevent` 26.9.0 on PyPI does not ship `riscv64` wheels, yet the upstream repository already builds and publishes emulated Linux wheels for `aarch64`, `ppc64le`, `s390x`, and `musllinux_1_2_aarch64` in `.github/workflows/ci.yml` (`manylinux` job) using `ubuntu-latest`, `docker/setup-qemu-action@v4` (`platforms: all`), and `scripts/releases/make-manylinux`.\n\nFollowing the project's shared-host QEMU topology (no third-party runner or GitHub App installation required for upstream):\n- Adding `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to the `manylinux` job's `matrix.image` list automatically inherits `SLOW_BUILD=1` (`-pipe -O1`, `GEVENTSETUP_DISABLE_ARES=1`, `GEVENTTEST_SKIP_ALL=1` running `gevent.tests.test__core`, and skipping `<= 3.10`), `auditwheel repair`, artifact upload, and tag-triggered PyPI publishing via `pypa/gh-action-pypi-publish@v1.14.2`.\n- In `scripts/releases/make-manylinux`, guarding the `/opt/python/cp{315,314,313,312,311,310}*` loop with `[ -d \"$variant\" ] || continue` (or `shopt -s nullglob`) prevents a failure when `manylinux_2_39_riscv64` (which ships cp311-cp315, no cp310) does not match `cp310*`.\n- All bundled native libraries (`libev`, `libuv`, `c-ares`) already have 2024/2025 `config.guess`/`config.sub` with `riscv64` support, `greenlet` 3.5.6 publishes `manylinux_2_39_riscv64` wheels on PyPI, `Cython` 3.3.2 ships a pure-Python wheel (`NO_CYTHON_COMPILE=true` is already set), and `make-manylinux` already installs `libffi-devel`/`libffi-dev` so `cffi` builds from sdist without requiring a third-party index.\n\nRisks and mitigations:\n- Emulated QEMU build duration for 5 Python versions (cp311-cp315): existing `s390x` takes ~69 min and `musllinux_1_2_aarch64` takes ~55 min; `riscv64` under QEMU at `-O1` without `c-ares` and with `GEVENTTEST_SKIP_ALL=1` is expected to fit comfortably within GitHub Actions' 6-hour limit, and will be verified directly on the fork's GitHub Actions run.\n- `musllinux_1_2_riscv64` has no `greenlet` wheel on PyPI, so `greenlet` will compile from sdist inside Alpine; if `musllinux_1_2_riscv64` hits any Alpine-specific build issue, `manylinux_2_39_riscv64` can still land independently (matching `ppc64le`/`s390x`, which ship manylinux only).",
+      "required_changes": [
+        "Add `[ -d \"$variant\" ] || continue` (or `shopt -s nullglob`) in `scripts/releases/make-manylinux` so missing `/opt/python/cp310*` in `manylinux_2_39_riscv64` does not break the loop under `set -e`.",
+        "Add `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to `jobs.manylinux.strategy.matrix.image` in `.github/workflows/ci.yml`."
+      ],
+      "why": [
+        "PyPI `gevent` 26.9.0 publishes `x86_64`, `aarch64`, `ppc64le`, and `s390x` Linux wheels, but no `riscv64` wheels.",
+        "`.github/workflows/ci.yml` already uses a shared-host QEMU `manylinux` matrix (`docker/setup-qemu-action@v4`, `platforms: all`) that publishes to PyPI on tags.",
+        "Adding `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` follows the exact `ppc64le`/`s390x`/`musllinux_1_2_aarch64` precedent with no new runner or job.",
+        "RISE `python-wheels` already builds `gevent` 26.9.0 on `manylinux_2_39_riscv64` with zero riscv64-specific patches, and `greenlet` 3.5.6 ships `riscv64` wheels on PyPI."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked gevent.org navigation, README.rst, docs/community.rst, and web search for any project blog or riscv64 announcements."
+        },
+        "findings": "The `gevent` project does not maintain an official blog; release announcements and platform changes are published in `CHANGES.rst` (`https://www.gevent.org/changelog.html`) and GitHub.",
+        "justification": "Verified via https://www.gevent.org/ and docs/community.rst that gevent has no project blog or external announcement site; all release notes and project updates live in CHANGES.rst and GitHub.",
+        "queries": [
+          "pi-web-access fetch_content on https://www.gevent.org/ and read fork/README.rst, fork/docs/community.rst",
+          "pi-web-access web_search '\"gevent\" \"riscv64\" OR \"riscv\" wheel OR blog OR announcement'"
+        ],
+        "sources": [
+          {
+            "finding": "Official site navigation links only to Sphinx documentation, changelog, and GitHub; no project blog exists.",
+            "url": "https://www.gevent.org/"
+          },
+          {
+            "finding": "Lists only Google Groups and IRC; no blog or news feed is maintained.",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/community.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository workflows (1 file: `.github/workflows/ci.yml`), recent master runs and full job timings for run 35110072261, and full git history of `.github/workflows/ci.yml` and `scripts/releases/make-manylinux`."
+        },
+        "findings": "`.github/workflows/ci.yml` is the sole workflow in `gevent/gevent` and runs on every `push` and `pull_request` without any `github.repository == 'gevent/gevent'` fork guards. The `manylinux` job (`needs: test`) runs on `ubuntu-latest` with `docker/setup-qemu-action@v4` (`platforms: all`) over six PyPA images and invokes `scripts/releases/make-manylinux`.\n\nOn tag pushes (`startsWith(github.ref, 'refs/tags')`), the `manylinux` job directly publishes `wheelhouse/` to PyPI using `pypa/gh-action-pypi-publish@v1.14.2` with `secrets.TWINE_PASSWORD`. Emulated QEMU jobs on `master` (run `35110072261`) complete in 31 to 69 minutes, well below GitHub Actions' 6-hour limit.\n\nOne script detail requires attention for `manylinux_2_39_riscv64`: `scripts/releases/make-manylinux` iterates over `/opt/python/cp{315,314,313,312,311,310}*` without `nullglob` or a directory check. Because `quay.io/pypa/manylinux_2_39_riscv64` ships CPython 3.11 through 3.15 (no `cp310`), an unmatched glob would pass the literal string `/opt/python/cp310*` into the loop under `set -e`. Adding `[ -d \"$variant\" ] || continue` (or `shopt -s nullglob`) avoids that failure.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows) on gevent/gevent",
+          "github-authenticated actions_list(list_workflow_runs, branch=master, perPage=10)",
+          "github-authenticated actions_list(list_workflow_jobs, resource_id=35110072261)",
+          "git log -n 20 --oneline -- .github/workflows/ci.yml scripts/releases/make-manylinux",
+          "github-authenticated get_commit on 275b7d977cf48d5ee2edee8c360e015369e55497"
+        ],
+        "sources": [
+          {
+            "finding": "Single workflow `gevent testing` on `[push, pull_request]` with jobs `test`, `coveralls_finish`, `test_win`, `test_no_embed`, and `manylinux` (`needs: test`). No fork guards block `manylinux` on forks; PyPI publish is guarded by `github.event_name == 'push' && startsWith(github.ref, 'refs/tags')`.",
+            "url": "https://github.com/gevent/gevent/blob/master/.github/workflows/ci.yml"
+          },
+          {
+            "finding": "Runs inside `quay.io/pypa/${DOCKER_IMAGE}`; automatically detects non-`x86_64` images as `SLOW_BUILD=1` (`-pipe -O1`, `GEVENTSETUP_DISABLE_ARES=1`, `GEVENTTEST_SKIP_ALL=1`, skips Python `<= 3.10`). Installs `libffi-devel` via `/usr/bin/yum` or `libffi-dev` via `/sbin/apk`. Loops over `/opt/python/cp{315,314,313,312,311,310}*` without `nullglob`.",
+            "url": "https://github.com/gevent/gevent/blob/master/scripts/releases/make-manylinux"
+          },
+          {
+            "finding": "Last full `master` CI run (2026-09-16, commit `725ecc3e`) passed all 30 jobs: `manylinux_2_28_x86_64` (12.5 min), `musllinux_1_2_x86_64` (17.3 min), `manylinux_2_28_aarch64` (31.3 min), `manylinux_2_28_ppc64le` (44.1 min), `musllinux_1_2_aarch64` (54.6 min), and `manylinux_2_28_s390x` (68.9 min).",
+            "url": "https://github.com/gevent/gevent/actions/runs/35110072261"
+          },
+          {
+            "finding": "Historical commit exporting `GEVENTSETUP_DISABLE_ARES=1` in `scripts/releases/make-manylinux` for non-`x86_64` emulated builds.",
+            "url": "https://github.com/gevent/gevent/commit/275b7d977cf48d5ee2edee8c360e015369e55497"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository contribution, installation, community, development, release-process, and embedded-dependency documentation files."
+        },
+        "findings": "`docs/install.rst` (included into `README.rst` and the PyPI long description by `setup.py`) explicitly lists the non-`x86_64` Linux binary wheels shipped on PyPI (`aarch64`, `ppc64le`, `musllinux aarch64`, and `s390x`) along with the caveat that they omit `c-ares`, use `-O1`, and are minimally tested. `docs/development/release_process.rst` confirms that `zest.releaser` pushes tags and GitHub Actions publishes all wheels automatically. `deps/README.rst` documents the bundled `libev`, `libuv`, and `c-ares` trees and confirms `config.guess`/`config.sub` are kept current (verified 2024-07-27 / 2025-05-09 with `riscv64` support).",
+        "highlights": [
+          "`docs/install.rst` documents the PyPI wheel architectures (`aarch64`, `ppc64le`, `musllinux aarch64`, `s390x`) and their emulated-build caveats.",
+          "`docs/development/release_process.rst` confirms PyPI binary wheels are built and published automatically by GitHub Actions on tag pushes.",
+          "`CONTRIBUTING.rst` requires passing GitHub Actions CI and `pylint` with no CLA or DCO sign-off."
+        ],
+        "queries": [
+          "read fork/CONTRIBUTING.rst, fork/docs/install.rst, fork/docs/community.rst",
+          "read fork/docs/development/{ci,getting_started,release_process,running_tests}.rst",
+          "read fork/deps/README.rst and grep arch references across fork/docs/"
+        ],
+        "sources": [
+          {
+            "finding": "Documents supported platforms and includes a `.. tip::` block listing PyPI binary wheels and caveats for `aarch64`, `ppc64le`, `musllinux aarch64`, and `s390x` (no c-ares, low optimization, minimal tests).",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/install.rst"
+          },
+          {
+            "finding": "Points contributors to `contribution-guide.org`, GitHub Actions CI, Coveralls, and `pylint --rcfile=.pylintrc gevent`; no CLA or DCO requirement.",
+            "url": "https://github.com/gevent/gevent/blob/master/CONTRIBUTING.rst"
+          },
+          {
+            "finding": "Documents CalVer (`YY.MM.Micro`), `zest.releaser` (`fullrelease`), and that binary wheels are published automatically by GitHub Actions CI on tag push.",
+            "url": "https://github.com/gevent/gevent/blob/master/docs/development/release_process.rst"
+          },
+          {
+            "finding": "Documents embedded `libev`, `c-ares`, and `libuv` maintenance, including explicitly keeping `config.guess` and `config.sub` updated from GNU config.",
+            "url": "https://github.com/gevent/gevent/blob/master/deps/README.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked full `projects.yml` (182,762 bytes) and complete listing of `project-reports/` (584 entries) in `riseproject-dev/sw-ecosystem`."
+        },
+        "findings": "`gevent` is registered in `riseproject-dev/sw-ecosystem/projects.yml` without a `report:` link, and `project-reports/` contains no matching report.",
+        "justification": "Verified against both `projects.yml` (gevent entry has no `report:` field) and the full 584-file `project-reports/` directory listing in `riseproject-dev/sw-ecosystem` that no ecosystem report exists for `gevent`.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem projects.yml",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem project-reports directory"
+        ],
+        "sources": [
+          {
+            "finding": "`gevent` is listed (`name: gevent`, `repo: https://github.com/gevent/gevent`, `home: https://www.gevent.org/`) with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing of 584 report files contains no report matching `gevent`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Discovery of official Google Groups mailing list (`gevent` and `gevent-ru`) from `docs/community.rst` and web search for riscv64/architecture discussions."
+        },
+        "findings": "The project's official mailing list is Google Groups (`gevent`, listed in `docs/community.rst`). Searching the mailing list returned no `riscv64` or Linux wheel architecture policy discussions; platform and wheel decisions are conducted on GitHub issues and pull requests.",
+        "queries": [
+          "read fork/docs/community.rst and fetch https://www.gevent.org/community.html",
+          "pi-web-access web_search 'site:groups.google.com/g/gevent riscv OR riscv64 OR ppc64le OR s390x OR aarch64'"
+        ],
+        "sources": [
+          {
+            "finding": "Names Google Groups (`http://groups.google.com/group/gevent`) and `#gevent` IRC as the official community channels.",
+            "url": "https://www.gevent.org/community.html"
+          },
+          {
+            "finding": "Web search over `groups.google.com/g/gevent` found no threads discussing `riscv64`, `riscv`, `ppc64le`, or `s390x` wheel builds.",
+            "url": "https://groups.google.com/g/gevent"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All recent merged PRs (July-September 2026) plus historical wheel/architecture PRs `#2172`, `#1898`, `#1846`, `#1672`, and `#2069`."
+        },
+        "findings": "Jason Madden (`@jamadden`) is the sole active maintainer and release owner for `gevent/gevent` (and also maintains `greenlet`). Reviews on `#1898`, `#2172`, `#2199`, `#2209`, and `#2211` show that he prioritizes clean, minimal changes that keep CI green without regressing existing jobs, uses `SLOW_BUILD` emulation settings for non-`x86_64` Linux wheel jobs to bound CI runtime, and adds towncrier fragments himself when contributors omit them.",
+        "highlights": [
+          "Jason Madden (`@jamadden`) is the sole active maintainer and release manager who reviews and merges all PRs.",
+          "`@jamadden` accepts new architecture wheel rows (`#2172`, `ppc64le`, `s390x`, `musllinux`) when they reuse existing CI patterns and pass cleanly.",
+          "`@jamadden` treats emulated non-`x86_64` Linux wheels as `SLOW_BUILD` (`-O1`, no c-ares, `test__core` only) to keep CI times reasonable."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_comments/get_reviews) on #2172, #1898, #1846, #1672, #2069, #2195, #2198, #2199, #2209, #2211",
+          "github-authenticated list_commits on .github/workflows/ci.yml and scripts/releases/make-manylinux"
+        ],
+        "sources": [
+          {
+            "finding": "`@jamadden` noted that emulated non-`x86_64` wheels (`aarch64`, `ppc64le`) carry caveats (low optimization, no c-ares, minimal tests) and are recommended for development only.",
+            "url": "https://github.com/gevent/gevent/pull/1898#issuecomment-1279316383"
+          },
+          {
+            "finding": "`@jamadden` merged Windows ARM64 CI and PyPI publishing directly with 'Thanks!' after CI passed cleanly.",
+            "url": "https://github.com/gevent/gevent/pull/2172#issuecomment-4499545001"
+          },
+          {
+            "finding": "`@jamadden` requires all CI jobs (including `GEVENTTEST_LEAKCHECK=1`) to pass without disabling tests unless unavoidable.",
+            "url": "https://github.com/gevent/gevent/pull/2209#issuecomment-5685050035"
+          },
+          {
+            "finding": "`@jamadden` wrote 'Thank you. I'll add the towncrier release fragment myself.', confirming towncrier news fragments are not a blocker for contributors.",
+            "url": "https://github.com/gevent/gevent/pull/2211#issuecomment-5685130189"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "PyPI release 26.9.0 (all 48 files), GitHub Releases, RISE index, all build/runtime/test dependencies on both PyPI and RISE index, and all release scripts in `scripts/releases/`."
+        },
+        "findings": "There is no separate release repository: `gevent` publishes directly from `.github/workflows/ci.yml` on tag pushes (`pypa/gh-action-pypi-publish@v1.14.2` in the `manylinux` job, and `twine upload` in `test` on macOS and `test_win` on Windows). `gevent` 26.9.0 on PyPI has 0 `riscv64` wheels.\n\nDependency audit for `make-manylinux` (cp311-cp315, `GEVENTTEST_SKIP_ALL=1`):\n- `greenlet>=3.2`: public PyPI ships `greenlet-3.5.6-cp31{0..5}-manylinux_2_39_riscv64.whl` (for `musllinux_1_2_riscv64`, no wheel on PyPI or RISE index; compiles quickly from sdist).\n- `Cython>=3.2`: public PyPI ships pure-Python `cython-3.3.2-py3-none-any.whl` and `make-manylinux` sets `NO_CYTHON_COMPILE=true`.\n- `setuptools` and `zope.event`: pure-Python `py3-none-any` wheels on public PyPI.\n- `cffi>=2.1.1`: no `riscv64` wheel on public PyPI; compiles from sdist using `libffi-devel`/`libffi-dev` (already installed by `make-manylinux`). RISE index has `cffi-2.1.1` wheels for `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (cp311-cp315).\n- `zope.interface`: no `riscv64` wheel on public PyPI; small C extension that compiles from sdist (RISE index has cp312-cp314 manylinux wheels).\n- Test-only extras (`psutil`, `coverage`, `objgraph`, `requests`) are not installed when `GEVENTTEST_SKIP_ALL=1` (as on all non-`x86_64` rows).\nBecause `cffi` and `zope.interface` compile quickly from sdist inside the PyPA containers (matching `ppc64le`/`s390x`), no third-party `PIP_EXTRA_INDEX_URL` is needed in upstream CI.",
+        "queries": [
+          "HTTP GET https://pypi.org/pypi/gevent/json and dependency JSONs (greenlet, cffi, Cython, zope.interface, zope.event, psutil, coverage, objgraph, requests, setuptools)",
+          "pi-web-access fetch_content on https://pypi.riseproject.dev/simple/{gevent,cython,greenlet,cffi,zope-interface,psutil}/",
+          "github-authenticated list_releases on gevent/gevent",
+          "read fork/scripts/releases/{make-manylinux,geventrel.sh,geventreleases.sh}"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `26.9.0` has 48 files (32 Linux wheels across `manylinux_2_28_{x86_64,aarch64,ppc64le,s390x}` and `musllinux_1_2_{x86_64,aarch64}`, macOS universal2, Windows amd64/arm64, sdist); 0 `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/gevent/json"
+          },
+          {
+            "finding": "`greenlet` 3.5.6 already ships `manylinux_2_39_riscv64` wheels on public PyPI for cp310 through cp315 (including cp314t/cp315t); no `musllinux_1_2_riscv64` wheels (builds from sdist on musllinux).",
+            "url": "https://pypi.org/pypi/greenlet/json"
+          },
+          {
+            "finding": "`Cython` 3.3.2 ships a pure-Python `cython-3.3.2-py3-none-any.whl` on public PyPI, and `make-manylinux` already sets `NO_CYTHON_COMPILE=true`.",
+            "url": "https://pypi.org/pypi/Cython/json"
+          },
+          {
+            "finding": "`cffi` 2.1.1 has no `riscv64` wheels on public PyPI (builds from sdist using `libffi-devel`/`libffi-dev`, already installed by `make-manylinux`); RISE index hosts `cffi-2.1.1` wheels for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (cp311-cp315).",
+            "url": "https://pypi.org/pypi/cffi/json"
+          },
+          {
+            "finding": "`zope.interface` 8.7 has no `riscv64` wheels on public PyPI (small C extension that builds from sdist; RISE index hosts `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for cp312-cp314). `zope.event` 6.2 and `setuptools` 84.2.1 are pure-Python `py3-none-any` wheels on PyPI.",
+            "url": "https://pypi.org/pypi/zope.interface/json"
+          },
+          {
+            "finding": "RISE index hosts `gevent` 26.8.0 and 26.9.0 `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for cp312, cp313, and cp314.",
+            "url": "https://pypi.riseproject.dev/simple/gevent/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete work history (2 authority items, 0 earlier plans or attempts), live GitHub comments (0), and linked downstream python-wheels recipe and patch directory."
+        },
+        "findings": "The owner (`@luhenry`, `authority: true`) confirmed that `gevent` 26.9.0 is already built on the RISE index and pointed to the shared-host QEMU `manylinux` job in `.github/workflows/ci.yml` as the target topology, following the `ppc64le` and `s390x` rows (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`). There are no comments on `riseproject-dev/porting-agent#704` and no prior plans or attempts in `history.json`. The downstream `riseproject-dev/python-wheels` workflow confirms `gevent` 26.9.0 compiles cleanly on `riscv64` without any architecture-specific patches and passes its full test suite.",
+        "queries": [
+          "read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#704",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-gevent.yml and patches/gevent/26.9.0"
+        ],
+        "sources": [
+          {
+            "finding": "Owner `@luhenry` opened tracking issue `riseproject-dev/porting-agent#704` for `gevent/gevent` (PyPI `gevent`, rank 94, 26.9.0), noting the shared-host QEMU `manylinux` topology, `make-manylinux` emulated settings, tag-triggered PyPI publishing, and downstream recipe.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/704"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `gevent` 26.9.0 `manylinux_2_39_riscv64` wheels with `yum -y install libffi-devel`, `NO_CYTHON_COMPILE=true CI=1 TRAVIS=true`, and passes the full test suite (`python -m gevent.tests --second-chance`) and checks all 6 extension modules.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-gevent.yml"
+          },
+          {
+            "finding": "Contains only `0001-package-the-licences-of-the-embedded-libev-libuv-and.patch`; zero riscv64-specific patches are required.",
+            "url": "https://github.com/riseproject-dev/python-wheels/tree/main/patches/gevent/26.9.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete issue search across open and closed issues for riscv (0 results, incomplete_results=false) and manylinux/wheel/ppc64le/s390x (12 results, incomplete_results=false), plus inspection of the 100 newest open and 100 most recently updated closed issues and key wheel issues `#1824`, `#1837`, `#1864`, and `#2068`."
+        },
+        "findings": "There are no open or closed upstream issues mentioning `riscv`, `riscv64`, or `rv64` in `gevent/gevent`. Historical architecture and wheel issues (`#1673`, `#1694`, `#1824`, `#1837`, `#2068`) show that `@jamadden` has consistently accommodated Linux wheel architecture requests (`aarch64`, `ppc64le`, `s390x`, `musllinux_1_2`) by adding official PyPA container images to the `manylinux` QEMU matrix in `.github/workflows/ci.yml`.",
+        "queries": [
+          "github-authenticated search_issues(owner=gevent, repo=gevent, query='riscv')",
+          "github-authenticated search_issues(owner=gevent, repo=gevent, query='manylinux wheel ppc64le s390x')",
+          "github-authenticated list_issues(owner=gevent, repo=gevent, state=OPEN, perPage=100)",
+          "github-authenticated list_issues(owner=gevent, repo=gevent, state=CLOSED, orderBy=UPDATED_AT, perPage=100)",
+          "github-authenticated issue_read(get) on #1824, #1837, #1864, #2068"
+        ],
+        "sources": [
+          {
+            "finding": "Authenticated search returned 0 issues mentioning `riscv` (`total_count: 0`, `incomplete_results: false`).",
+            "url": "https://github.com/gevent/gevent/issues?q=is%3Aissue+riscv"
+          },
+          {
+            "finding": "Alpine/PEP 656 musllinux wheel request; resolved by `@jamadden` in `#1846` by adding `musllinux` images to the `manylinux` CI job.",
+            "url": "https://github.com/gevent/gevent/issues/1837"
+          },
+          {
+            "finding": "Request for musllinux wheels; closed by `#1846`.",
+            "url": "https://github.com/gevent/gevent/issues/1824"
+          },
+          {
+            "finding": "User asked about dropping `manylinux2014` x86_64 wheels; `@jamadden` responded promptly and restored them in `#2069`, showing responsiveness to Linux wheel compatibility.",
+            "url": "https://github.com/gevent/gevent/issues/2068"
+          },
+          {
+            "finding": "Historical request for Linux `aarch64` wheels, which led to the emulated QEMU `manylinux` rows.",
+            "url": "https://github.com/gevent/gevent/issues/1673"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Complete PR search for riscv/riscv64/rv64 (0 results, incomplete_results=false), manylinux/musllinux/wheel (24 results), and ppc64le/s390x/aarch64/arm64/loongarch (6 results), plus detailed inspection of architecture PRs `#2172`, `#1898`, `#1846`, `#1672`, and `#2069`."
+        },
+        "findings": "No upstream pull requests exist for `riscv64` (`total_count: 0`). Architecture enablement PRs show a clear pattern:\n- Linux non-x86_64 wheels (`aarch64`, `ppc64le`, `s390x`, `musllinux_1_2_aarch64`) are built inside the single QEMU-based `manylinux` job in `.github/workflows/ci.yml` using `scripts/releases/make-manylinux`.\n- When `@jamadden` added `ppc64le` (closing `#1898`), he kept the shared `ubuntu-latest` QEMU host and treated all non-`x86_64` images uniformly as `SLOW_BUILD=1` (`-pipe -O1`, `GEVENTSETUP_DISABLE_ARES=1`, `GEVENTTEST_SKIP_ALL=1`).\n- Most recently, `#2172` (May 2026) added Windows ARM64 CI and PyPI publishing and was merged cleanly by `@jamadden`.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=gevent, repo=gevent, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=gevent, repo=gevent, query='manylinux OR musllinux OR wheel')",
+          "github-authenticated search_pull_requests(owner=gevent, repo=gevent, query='ppc64le OR s390x OR aarch64 OR arm64 OR loongarch')",
+          "github-authenticated list_pull_requests(owner=gevent, repo=gevent, state=closed, sort=updated, perPage=20)",
+          "github-authenticated pull_request_read(get/get_comments/get_reviews/get_files) on #2172, #1898, #1846, #1672, #2069"
+        ],
+        "sources": [
+          {
+            "finding": "Authenticated PR search for `riscv OR riscv64 OR rv64` returned 0 pull requests (`total_count: 0`, `incomplete_results: false`).",
+            "url": "https://github.com/gevent/gevent/pulls?q=is%3Apr+riscv"
+          },
+          {
+            "finding": "Merged 2026-05-20 by `@jamadden`: added `windows-11-arm` to CI and PyPI wheel publishing, confirming willingness to add new architecture wheels when CI passes cleanly.",
+            "url": "https://github.com/gevent/gevent/pull/2172"
+          },
+          {
+            "finding": "Contributor PR for `ppc64le` support; `@jamadden` implemented `ppc64le` directly in commit `275b7d97` with emulated `-O1`, disabled c-ares, and development-only caveats in `docs/install.rst`.",
+            "url": "https://github.com/gevent/gevent/pull/1898"
+          },
+          {
+            "finding": "Merged by `@jamadden` to add `musllinux` wheels to the `manylinux` job and `scripts/releases/make-manylinux`.",
+            "url": "https://github.com/gevent/gevent/pull/1846"
+          },
+          {
+            "finding": "Early Travis-based `aarch64` wheels PR (closed unmerged); superseded when CI moved to GitHub Actions QEMU `manylinux` builds.",
+            "url": "https://github.com/gevent/gevent/pull/1672"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official gevent documentation website (https://www.gevent.org/), installation page, changelog page, and site search for riscv/manylinux."
+        },
+        "findings": "The official website (`https://www.gevent.org/`) is generated directly from `docs/` in the `gevent/gevent` repository. Its installation and changelog pages confirm current wheel coverage (including Windows ARM64 added in 26.5.0 via `#2172`) and contain no mention of `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content on https://www.gevent.org/ and https://www.gevent.org/install.html",
+          "pi-web-access web_search 'site:gevent.org riscv OR riscv64 OR manylinux OR supported platforms'"
+        ],
+        "sources": [
+          {
+            "finding": "Official gevent website renders Sphinx docs built from `docs/` in `gevent/gevent` (currently showing 26.9.1.dev0).",
+            "url": "https://www.gevent.org/"
+          },
+          {
+            "finding": "Matches `docs/install.rst`; lists x86_64, aarch64, ppc64le, musllinux aarch64, and s390x wheels, with no mention of riscv64.",
+            "url": "https://www.gevent.org/install.html"
+          },
+          {
+            "finding": "Records recent wheel additions including Windows 11 ARM wheels (`#2172` in 26.5.0) and Python 3.15 wheels (26.8.0); no riscv64 entries.",
+            "url": "https://www.gevent.org/changelog.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`gevent/gevent` is a Python coroutine-based networking library implemented with Cython and CFFI extensions and bundled `libev`, `libuv`, and `c-ares` C libraries. On PyPI, the latest release `26.9.0` publishes `manylinux_2_28` wheels for `x86_64`, `aarch64`, `ppc64le`, and `s390x`, `musllinux_1_2` wheels for `x86_64` and `aarch64`, universal2 macOS wheels, and Windows `amd64`/`arm64` wheels, but no `riscv64` wheels.\n\nAll Linux wheels are built and published from a single GitHub Actions workflow (`.github/workflows/ci.yml`, `manylinux` job) running on `ubuntu-latest` with `docker/setup-qemu-action@v4` (`platforms: all`) and `scripts/releases/make-manylinux`. Following the existing shared-host QEMU topology and the `ppc64le`, `s390x`, and `musllinux_1_2_aarch64` precedents, adding `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` to the `manylinux` matrix (plus a `nullglob`/directory guard in `make-manylinux` for images that omit `cp310`) is a bounded `configuration_integration` change that automatically publishes `riscv64` wheels on tag pushes.",
+    "tracking_issue_description_digest": "1d989c9efdcc5a6905281dc4e4e88c4188853d0242503cd5312c18eeafb63361"
+  },
+  "digests": {
+    "artifact": "sha256:c6b320180101d0285e207df0001c9f32ed1b8b0d06a3d5738b5882eb74826189"
+  },
+  "evidence_id": "plan-gevent--gevent--704-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed upstream and ecosystem research for gevent/gevent (PyPI gevent 26.9.0). No riscv64 wheels exist on PyPI and no upstream riscv64 issues or PRs exist. Recommend develop under configuration_integration: extend the existing shared-host QEMU manylinux matrix in .github/workflows/ci.yml with manylinux_2_39_riscv64 and musllinux_1_2_riscv64 and add a missing-glob guard in scripts/releases/make-manylinux for images without cp310."
+}

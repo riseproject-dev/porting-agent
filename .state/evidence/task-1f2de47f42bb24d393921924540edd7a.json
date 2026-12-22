@@ -1,0 +1,138 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "apache--thrift/500",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/pypi.yml"
+    ],
+    "base_ref": "master",
+    "base_sha": "60b518fdf87554ade70d5aafd4a6af23696f2298",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "THRIFT-NNNN:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-1f2de47f42bb24d393921924540edd7a",
+        "path": ".state/evidence/history-1f2de47f42bb24d393921924540edd7a.json",
+        "sha256": "fa9991284c5c7f3f50a524e20fcd3ce6a0d8415d6831cd062c10d88454b7c3f9"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Python `thrift` 0.25.0 has zero mandatory runtime dependencies, 3 optional extra dependencies (`tornado`, `twisted`, `zope-interface`), and 22 direct PyPI reverse dependencies.\n\nCross-checking `project_graph_query` against `fork/lib/py/pyproject.toml` and `fork/lib/py/setup.py`: the graph records `tornado`, `twisted`, and `zope-interface` as `core:hasDependency` edges without extra markers, whereas `lib/py/setup.py` confirms all three are optional `extras_require` (`tornado>=6.3.0`, `twisted>=24.3.0`, `zope.interface>=6.1`) and `install_requires` is empty. Build requirements from `lib/py/pyproject.toml` (`setuptools>=69`, `wheel`) are not modeled as `hasDependency` edges in the graph; both are pure-Python `py3-none-any` wheels on public PyPI. Therefore, building and smoke-testing `thrift` riscv64 wheels requires zero external native libraries and does not need `pypi.riseproject.dev`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/pypi.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/pypi.yml` defines the `build-wheels` matrix (`cibuildwheel==4.1.0`) for all PyPI wheels. Adding `manylinux-riscv64` and `musllinux-riscv64` matrix rows on `ubuntu-latest` plus a conditional `docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1` step enables both riscv64 Linux wheel builds without touching any other workflow.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`build-wheels` in `.github/workflows/pypi.yml` already runs `CIBW_TEST_COMMAND: python -c \"import thrift; import thrift.protocol.fastbinary\"` inside each built wheel container and `twine check` on `wheelhouse/*.whl`, giving riscv64 the exact same test coverage as `aarch64`.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `pypi-publish` job in `.github/workflows/pypi.yml` already depends on `build-wheels` and downloads `pattern: python-*`, so `python-wheels-manylinux-riscv64` and `python-wheels-musllinux-riscv64` are automatically published to PyPI on non-prerelease GitHub releases with no changes to `pypi-publish`.",
+                  "paths": [
+                    ".github/workflows/pypi.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`lib/py/pyproject.toml` (`setuptools>=69`, `wheel`), `lib/py/setup.py`, and `lib/py/setup.cfg` are architecture-neutral on Linux and were verified in a local riscv64 container (and downstream in `riseproject-dev/python-wheels`) to build `fastbinary` with zero changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`doc/ReleaseManagement.md` lists PyPI wheel targets by OS/libc (`Linux manylinux, Linux musllinux, macOS, and Windows`) without CPU architectures; `@fishy` explicitly asked `@ndabas` in `#3735` not to add architecture names there.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All four C++11 files in `lib/py/src/ext/` (`module.cpp`, `types.cpp`, `binary.cpp`, `compact.cpp`) and `endian.h` use portable standard C++11 and compiled cleanly with zero warnings on `linux/riscv64` in local container testing.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-apache--thrift--500-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-apache--thrift--500-r0.json",
+            "sha256": "d90e8324dc4f4900613ace5da0b65e69c1415ca3806db7259e89bc8da51b354c"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `apache/thrift` (`thrift` PyPI distribution) scoped to `.github/workflows/pypi.yml`: add `manylinux-riscv64` and `musllinux-riscv64` matrix rows on `ubuntu-latest` with ASF-allowlisted `docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1` (`v4.4.0`), avoiding ASF self-hosted runner approval while keeping `twine check` on x86_64 and reusing existing `cibuildwheel==4.1.0` and `pypi-publish`."
+        }
+      ],
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/apache/thrift\n\n### Packages\n\nthrift\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 68 (thrift 0.25.0). The RISE index has riscv64 wheels for 0.25.0.\n\n- The Python package lives in `lib/py` of this monorepo, and its PyPI page has no GitHub project URL. Wheels come from `.github/workflows/pypi.yml` (on `release: published`): cibuildwheel on a native runner per arch, aarch64 manylinux and musllinux on `ubuntu-24.04-arm`. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, manylinux and musllinux.\n- Apache project: `asf-allowlist-check.yml` runs `apache/infrastructure-actions/allowlist-check` on every `.github/**` change, and the RISE runner GitHub App would need ASF Infra approval for the `apache` org. `CONTRIBUTING.md` requires an Apache Jira THRIFT ticket for significant changes, with the `THRIFT-NNNN:` id at the start of the PR and commit title.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-thrift.yml (cibuildwheel, no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 0.25.0 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=69`, `wheel`\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+        "description_digest": "446813acd3a6a5ba014ccba6e3a65968f3bed234335b7bb96ef928096febc348",
+        "id": 6704818734,
+        "number": 500,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/500"
+      }
+    },
+    "contribution_id": "apache--thrift/500",
+    "dedupe_key": "apache--thrift/500@g0.r1:development_patch",
+    "distributions": [
+      "thrift"
+    ],
+    "expected_head": "60b518fdf87554ade70d5aafd4a6af23696f2298",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/apache--thrift",
+    "fork_name": "apache--thrift",
+    "fork_repository_id": 1507557559,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-apache--thrift--500-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 500,
+    "upstream": "apache/thrift",
+    "upstream_facing": false,
+    "upstream_repository_id": 310611
+  },
+  "digests": {
+    "task_id": "1f2de47f42bb24d393921924540edd7adf8b7c3960d77d293577f4aa6abe22e3"
+  },
+  "evidence_id": "task-1f2de47f42bb24d393921924540edd7a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task apache--thrift/500@g0.r1:development_patch"
+}

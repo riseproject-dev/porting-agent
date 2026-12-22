@@ -1,0 +1,143 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "explosion--murmurhash/708",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/cibuildwheel.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-f2e4be3ffbb6a9e0f400b90e82a5d988",
+        "path": ".state/evidence/history-f2e4be3ffbb6a9e0f400b90e82a5d988.json",
+        "sha256": "1ad097f826d2cf4b0480f6867768220ebd7d65fb64c4cb533e8ac0eb26b10d3c"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`murmurhash` 1.0.16 has zero runtime dependencies and is a foundational direct dependency of `preshed`, `thinc`, and `spacy`.\n\nPackageGraph records no runtime dependencies for `murmurhash` 1.0.16, matching `setup.py` (which declares no `install_requires`). Build-time dependencies (`setuptools`, `cython>=3.1` in `pyproject.toml`) and test dependencies (`pytest`, `pytest-run-parallel` in `requirements.txt`) are omitted from PackageGraph's wheel runtime metadata as expected; all four were audited directly on PyPI and verified in a `linux/riscv64` Docker container to resolve as pure-Python `py3-none-any` wheels. PackageGraph confirms 72 binary artifacts on PyPI for 1.0.16 across `x86_64`, `aarch64`, `arm64`, and Windows, with zero `riscv64` wheels."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/cibuildwheel.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/cibuildwheel.yml` calls `explosion/gha-cibuildwheel` and needs the pin bump to `2ade48ac` plus `os-matrix` including `ubuntu-24.04-riscv`. `pyproject.toml` holds `[tool.cibuildwheel]` configuration (image defaults and optional riscv64 override).",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/tests.yml` runs only on `ubuntu-latest`, `windows-latest`, and `macos-latest` (no `ubuntu-24.04-arm` precedent), so it is left unchanged upstream. Wheel testing on riscv64 is configured via `[[tool.cibuildwheel.overrides]]` in `pyproject.toml`, matching `explosion/cymem#54`.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`explosion/gha-cibuildwheel`'s `create_release` job downloads all `cibw-*` artifacts into `dist/` and attaches them to the draft GitHub release, from which `explosion/wheelmonger` publishes to PyPI; no separate release workflow exists in this repository.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py` uses portable compiler flags (`-O3 -Wno-strict-prototypes -Wno-unused-function`) and requires no changes; `[tool.cibuildwheel]` wheel packaging settings live in `pyproject.toml`.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is an 8-line badge-only file with no architecture table or contributing guide, and no changelog exists in the repository; no documentation file requires changes.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`murmurhash/MurmurHash2.cpp`, `murmurhash/MurmurHash3.cpp`, and `murmurhash/mrmr.pyx` contain portable endian-neutral C++/Cython with no x86/ARM assembly or intrinsics; local `linux/riscv64` Docker build and tests passed unchanged.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-explosion--murmurhash--708-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-explosion--murmurhash--708-r0.json",
+            "sha256": "d610063020a87838f5ed1cca09d3b46cc240f64fd93dc22d714a7bf51f57d946"
+          },
+          "summary": "Planned develop (configuration_integration) for explosion/murmurhash touching .github/workflows/cibuildwheel.yml and pyproject.toml. PyPI 1.0.16 lacks riscv64 wheels; local linux/riscv64 Docker build and pytest pass with zero source changes and pure-Python PyPI build/test deps. Bumping explosion/gha-cibuildwheel to 2ade48ac enables native ubuntu-24.04-riscv wheel builds via os-matrix, following sibling PR explosion/cymem#54."
+        }
+      ],
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/explosion/murmurhash\n\n### Packages\n\nmurmurhash\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 100 (murmurhash 1.0.16). The RISE index has riscv64 wheels for 1.0.16.\n\n- The release workflow is shared: `.github/workflows/cibuildwheel.yml` calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e` (`# main`), whose default OS matrix is `ubuntu-latest`, `ubuntu-24.04-arm`, Windows and macOS, with `archs = [\"native\"]`. aarch64 is native, so riscv64 would be a native `ubuntu-24.04-riscv` runner; `@honnibal` added an `os-matrix` input to gha-cibuildwheel `main` in 2ade48ac (2026-10-26) for exactly this kind of change.\n- Precedent in the same org: `explosion/cymem#54` (open, opened 2026-12-21) bumps the pin to 2ade48ac, adds `ubuntu-24.04-riscv` through `os-matrix`, and adds a riscv64 override running `pytest`. Check its outcome first; murmurhash's `test-command` is empty today, so a riscv64 test override is new ground here too.\n- `pyproject.toml` pins every manylinux image to `manylinux2014`, which has no riscv64 build; riscv64 needs `manylinux-riscv64-image = \"manylinux_2_39\"` (musllinux `musllinux_1_2`). Build requirements are only `setuptools` and `cython`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-murmurhash.yml (a 1.0.15 patch dropping the removed `cpython-freethreading` enable group, none for 1.0.16). No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "91a027d35a4cfc3069a5c03f167c4bd5ff2e4a9819a4d45bdd818377b9942ad3",
+        "id": 7193013939,
+        "number": 708,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/708"
+      }
+    },
+    "contribution_id": "explosion--murmurhash/708",
+    "dedupe_key": "explosion--murmurhash/708@g0.r1:development_patch",
+    "distributions": [
+      "murmurhash"
+    ],
+    "expected_head": "bd181bdf25c290c40962fce29612d83fc1eb2a8d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/explosion--murmurhash",
+    "fork_name": "explosion--murmurhash",
+    "fork_repository_id": 1507558028,
+    "generation": 0,
+    "instructions": "The fork and its development branch riscv64-dev already exist: the controller created them before planning. Write the smallest patch to the fork's riscv64 branch that makes the upstream project build, test and release for Linux riscv64 through its own build, test and release tooling, following the nearest existing architecture pattern. The project's own CI must run on the fork: if a job is guarded to the upstream repository (for example `if: github.repository == 'owner/repo'`), lift the guard in a separate {debug} commit. The project's CI must build and test riscv64 on the fork following the project's runner topology (a native `ubuntu-24.04-riscv` row only where the project uses native per-architecture rows). If the project already has such a job, the fix may be only the {debug} commit. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-explosion--murmurhash--708-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 1,
+    "task": "development_patch",
+    "tracking_issue": 708,
+    "upstream": "explosion/murmurhash",
+    "upstream_facing": false,
+    "upstream_repository_id": 28619936
+  },
+  "digests": {
+    "task_id": "f2e4be3ffbb6a9e0f400b90e82a5d98874a4175b7184bcac7e8fd91b123293a7"
+  },
+  "evidence_id": "task-f2e4be3ffbb6a9e0f400b90e82a5d988",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_patch task explosion--murmurhash/708@g0.r1:development_patch"
+}

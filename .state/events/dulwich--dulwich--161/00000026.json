@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
+    "type": "tick"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python-distributions.yml, .github/workflows/pythontest.yml",
+    "from_state": "handoff.preparing",
+    "head": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
+    "series_head": "0bdcdaed3f64978d83fde491e2377572821a7be9",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {}
+}

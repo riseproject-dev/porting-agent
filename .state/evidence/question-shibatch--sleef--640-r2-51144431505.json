@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the pre-existing `build-msys2-clang64-{lto,nlto}` CI failures on the fork when `shibatch/sleef` has no retained executed upstream runs to compare against?\n\nOn https://github.com/riseproject-upstreaming/shibatch--sleef/commit/5700267017d2d24ecdd148335355aed506dde1ba, `build-examples.yml` passed (https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215074); three workflows failed unrelated to our RVV changes:\n\n- `build-and-test-macos.yml` (`build-macos-14-aarch64`, https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215234): cancelled (`unsupported_runner`: `macos-14`).\n- `build-as-subproject.yml` (`build-nested`, https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215246): fails `cp -r sleef ~/project/` (fork dir is `shibatch--sleef`; same on base: https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51075533396).\n- `build-and-test-msys2.yml` (`build-msys2-clang64-{lto,nlto}`, https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215050): fails linking `test_psha*.exe` (`BCryptGenRandom` undefined in MSYS2 `libcrypto.a`, missing `-lbcrypt`). Untouched base https://github.com/shibatch/sleef/commit/7623d6cfa2712462880fa63a4d0f0b5f775d1a83 fails identically (https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51075533419), but all 28 retained `shibatch/sleef` runs are `action_required`.\n\nOptions:\n1. Add `{debug}` commits disabling `macos-14`, fixing `build-nested` for the fork dir, and disabling `build-msys2-clang64-{lto,nlto}`.\n2. Add `{debug}` commits for `macos-14` and `build-nested`, plus `{debug}` adding `-lbcrypt` in `build-and-test-msys2.yml`.\n3. Proceed without green fork MSYS2 CI, relying on local riscv64 tests and `build-examples.yml` / `build-submodule`.\n\nRecommendation: Option 1 (or Option 2 to run MSYS2 on the fork); both keep non-debug RVV commits unchanged.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "shibatch--sleef/640@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51144431505"
+    }
+  },
+  "evidence_id": "question-shibatch--sleef--640-r2-51144431505",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the pre-existing `build-msys2-clang64-{lto,nlto}` CI failures on the fork when `shibatch/sleef` has no retained executed upstream runs to compare against?\n\nOn https://github.com/riseproject-upstreaming/shibatch--sleef/commit/5700267017d2d24ecdd148335355aed506dde1ba, `build-examples.yml` passed (https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215074); three workflows failed unrelated to our RVV changes:\n\n- `build-and-test-macos.yml` (`build-macos-14-aarch64`, https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215234): cancelled (`unsupported_runner`: `macos-14`).\n- `build-as-subproject.yml` (`build-nested`, https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215246): fails `cp -r sleef ~/project/` (fork dir is `shibatch--sleef`; same on base: https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51075533396).\n- `build-and-test-msys2.yml` (`build-msys2-clang64-{lto,nlto}`, https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51131215050): fails linking `test_psha*.exe` (`BCryptGenRandom` undefined in MSYS2 `libcrypto.a`, missing `-lbcrypt`). Untouched base https://github.com/shibatch/sleef/commit/7623d6cfa2712462880fa63a4d0f0b5f775d1a83 fails identically (https://github.com/riseproject-upstreaming/shibatch--sleef/actions/runs/51075533419), but all 28 retained `shibatch/sleef` runs are `action_required`.\n\nOptions:\n1. Add `{debug}` commits disabling `macos-14`, fixing `build-nested` for the fork dir, and disabling `build-msys2-clang64-{lto,nlto}`.\n2. Add `{debug}` commits for `macos-14` and `build-nested`, plus `{debug}` adding `-lbcrypt` in `build-and-test-msys2.yml`.\n3. Proceed without green fork MSYS2 CI, relying on local riscv64 tests and `build-examples.yml` / `build-submodule`.\n\nRecommendation: Option 1 (or Option 2 to run MSYS2 on the fork); both keep non-debug RVV commits unchanged."
+}

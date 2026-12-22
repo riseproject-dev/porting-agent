@@ -1,0 +1,769 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "opencv--opencv-python/679",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/build_wheels_manylinux.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "multibuild Docker containers (`quay.io/opencv-ci/opencv-python-manylinux*`)",
+            "multibuild test containers (`quay.io/opencv-ci/multibuild-noble_*` / `multibuild/noble_*`)",
+            "actions/setup-python@v4 (Build_sdist job on ubuntu-22.04 only)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Fix wheel paths in manylinux Release job (#1293)",
+          "Update FFmpeg to 9.0.2, build own OpenSSL on manylinux_2_28, Docker images 20261111 (#1288)",
+          "fix: stop using scikit-build internals (#1274)",
+          "Allow current Setuptools on Python 3.12 and newer (#1275)",
+          "Update Docker images to 20261110 (#1285)"
+        ],
+        "observations": "Commits on `4.x` use short descriptive titles (mostly capitalized imperative sentences, occasionally with a conventional prefix like `fix:` or `docs:`). Maintainers use both squash-and-merge (appending `(#NNNN)`) and standard merge commits. No `Signed-off-by:` or other trailers are used; PR/issue references appear in squash titles or PR bodies. Recent workflow and Docker PRs (`#1285`, `#1288`, `#1293`) keep concise, single-purpose titles and brief bodies explaining the change and verification.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 --no-merges commits on 4.x ending at 0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `4.x` ending at `0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5`: median title length 41 chars, p90 68 chars, max 100 chars; 87% start capitalized, 46% end with a period, 0% use `Signed-off-by:`, 28% include a body, and conventional prefixes (`fix:`, `docs:`, `chore:`) are optional.",
+            "url": "https://github.com/opencv/opencv-python/commits/4.x"
+          }
+        ],
+        "title_lengths": {
+          "max": 100,
+          "median": 41,
+          "p90": 68
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Short contribution guide directing bug reports between `opencv/opencv-python` (packaging/loading) and `opencv/opencv` (C++/binding functionality) and outlining a standard fork, branch, and pull request workflow.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "File OpenCV functionality bugs against `opencv/opencv` and packaging/loading issues against `opencv/opencv-python`.",
+          "Fork `opencv/opencv-python`, create a branch with a descriptive name, and open a pull request.",
+          "Do not update `opencv` or `opencv_contrib` git submodules in feature/CI PRs; maintainers update submodules separately (`#1282`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents a 4-step contribution process: check issue trackers, fork and create a descriptive branch, make changes, and open a PR.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "opencv/.github repository"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing contains only `issue_template.md` and `workflows/`; no pull request template exists in root, `.github/`, `docs/`, or an org `opencv/.github` repo (404 Not Found).",
+            "url": "https://github.com/opencv/opencv-python/tree/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "All `quay.io/opencv-ci` images referenced in `.github/workflows/build_wheels_manylinux.yml` must be built and pushed to `quay.io/opencv-ci` by a maintainer before CI can pass.",
+          "Do not bundle `opencv` or `opencv_contrib` submodule updates into CI/architecture PRs.",
+          "Verify bundled libraries (FFmpeg, OpenSSL, Qt5, fonts) and ensure wheel artifact names match the `Release` / `Release_rolling` `twine` upload globs."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build_wheels_manylinux.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires green CI builds and tests across all 4 package variants, matching accuracy test coverage in `opencv/opencv`, no unintended submodule bumps, and pre-published `quay.io/opencv-ci` images.",
+                "login": "asmorkalov",
+                "review_urls": [
+                  "https://github.com/opencv/opencv-python/pull/1288#pullrequestreview-5895660459",
+                  "https://github.com/opencv/opencv-python/pull/1143#issuecomment-5067910009"
+                ],
+                "role": "Primary collaborator and release maintainer"
+              },
+              {
+                "expectations": "Verifies bundled shared library resolution (`libavcodec`/`libavformat`, `libssl`/`libcrypto`) in each `quay.io/opencv-ci` image and ensures release artifact paths match `twine` upload globs.",
+                "login": "avdivan",
+                "review_urls": [
+                  "https://github.com/opencv/opencv-python/pull/1288",
+                  "https://github.com/opencv/opencv-python/pull/1293"
+                ],
+                "role": "CI and Docker image maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "docker/manylinux_2_28/*",
+            "reviewers": [
+              {
+                "expectations": "Batches Dockerfile updates to reduce manual `quay.io/opencv-ci` rebuilds and keeps `manylinux` images aligned across architectures.",
+                "login": "asmorkalov",
+                "review_urls": [
+                  "https://github.com/opencv/opencv-python/pull/1209#pullrequestreview-3830208862",
+                  "https://github.com/opencv/opencv-python/pull/1281#issuecomment-6846664703"
+                ],
+                "role": "Primary collaborator and release maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and merged PRs touching .github/workflows/build_wheels_manylinux.yml, docker/, and travis_config.sh"
+        ],
+        "sources": [
+          {
+            "finding": "`@avdivan` authored and `@asmorkalov` approved/merged Docker image and `build_wheels_manylinux.yml` updates.",
+            "url": "https://github.com/opencv/opencv-python/pull/1288"
+          },
+          {
+            "finding": "`@asmorkalov` authored and merged Linux ARM runner migration, requesting review from `@avdivan`.",
+            "url": "https://github.com/opencv/opencv-python/pull/1269"
+          },
+          {
+            "finding": "`@asmorkalov` reviewed and approved Linux Docker/AV1 changes after maintainer push to `quay.io/opencv-ci`.",
+            "url": "https://github.com/opencv/opencv-python/pull/1209"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "opencv--opencv-python/679",
+    "dependency_graph": {
+      "assessment": "Both `opencv-python` and `opencv-python-headless` (`5.1.0.95`) have a single direct runtime dependency (`numpy`, with zero transitive Python dependencies) and 214 combined direct reverse dependencies in the project graph (`134` for `opencv-python`, `80` for `opencv-python-headless`, plus `11` for contrib variants). Comparing the graph against the checkout (`setup.py` and `pyproject.toml`), the runtime graph matches `install_requires` (`numpy<2.0` for Python <3.9, `numpy>=2` for Python >=3.9), while `pyproject.toml` and `_build_backend/backend.py` add build-time Python dependencies not represented in the runtime graph: pinned `numpy` (`2.0.2` for 3.9-3.12, `2.1.3` for 3.13, `2.3.2` for 3.14), `packaging`, `pip`, `scikit-build>=0.14.0`, `setuptools`, and `cmake>=3.5` (if system CMake is absent), plus `toml` and `pylint==2.15.9` in `travis_config.sh`. Native C/C++ libraries bundled inside the Linux wheels (OpenCV, FFmpeg 9.0.2, OpenSSL 1.1.1w, libvpx, aom, libavif, dav1d, libpng, freetype, OpenBLAS, and Qt 5.15.19 for non-headless builds) are also outside the PyPI graph and are compiled into the `quay.io/opencv-ci` Docker images.",
+      "canonical_project": "opencv-python / opencv-python-headless",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?pkg ?rel ?depId ?depPred ?depVal WHERE { VALUES ?rel { <https://packagegraph.github.io/d/pkg/pypi/index/any/opencv-python/5.1.0.95> <https://packagegraph.github.io/d/pkg/pypi/index/any/opencv-python-headless/5.1.0.95> } ?rel core:isVersionOf ?pkg . OPTIONAL { ?rel core:directlyDependsOn ?depId . } OPTIONAL { ?rel core:hasDependency ?b . ?b ?depPred ?depVal . } } LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?pkg (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { VALUES ?pkg { <https://packagegraph.github.io/d/pkg/pypi/index/any/opencv-python> <https://packagegraph.github.io/d/pkg/pypi/index/any/opencv-python-headless> <https://packagegraph.github.io/d/pkg/pypi/index/any/opencv-contrib-python> <https://packagegraph.github.io/d/pkg/pypi/index/any/opencv-contrib-python-headless> } ?pkg core:isDirectDependencyOf ?rev . } GROUP BY ?pkg",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?dep ?transDep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/numpy> core:hasPackage ?rel . ?rel core:directlyDependsOn ?transDep . BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/numpy> AS ?dep) } LIMIT 50"
+      },
+      "result": {
+        "direct_dependencies": {
+          "opencv-python-headless/5.1.0.95": [
+            "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+          ],
+          "opencv-python/5.1.0.95": [
+            "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+          ]
+        },
+        "reverse_dependency_counts": {
+          "opencv-contrib-python": 7,
+          "opencv-contrib-python-headless": 4,
+          "opencv-python": 134,
+          "opencv-python-headless": 80
+        },
+        "transitive_dependencies": {
+          "numpy": []
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://pypi.org/pypi/opencv-python/json",
+        "https://pypi.org/pypi/opencv-python-headless/json",
+        "https://pypi.riseproject.dev/simple/opencv-python-headless/",
+        "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/.github/workflows/build_wheels_manylinux.yml",
+        "https://github.com/opencv/opencv-python/pull/1288"
+      ],
+      "revision": "112bce36e7a27292fc6dd5201eb6ce18b8b02419",
+      "riscv64_status": "Core OpenCV is rated `blue` (`optimization_level: partial`) because PR-gated `riscv64` C++ CI passes on self-hosted `opencv-ru-lin-riscv`, while official PyPI `opencv-python` riscv64 wheels remain absent. The report details OpenCV's `hal/riscv-rvv` RVV 1.0 plugin (61 files, 24,225 lines), scalable universal-intrinsics backend, open 5.x warp/remap RVV accuracy regressions (`opencv/opencv#27279`/`#27281`, mitigated via scalar fallback pending `opencv/opencv#29047`), and RISE's downstream `riseproject-dev/python-wheels` build.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/opencv.md",
+      "used_findings": {
+        "dependencies": "All core OpenCV C/C++ dependencies (OpenBLAS, LAPACK, zlib, libjpeg-turbo, libpng, libwebp, libtiff, OpenJPEG, Protobuf, FFmpeg) build and are packaged on `riscv64` Linux; the `opencv-python` wheel-specific gap is the custom `quay.io/opencv-ci` Docker images (including Qt 5.15.19 and FFmpeg 9.0.2 on `manylinux_2_39_riscv64`) and pinned `numpy` riscv64 wheels.",
+        "prior_work_and_blockers": "OpenCV maintainers (`@asmorkalov`, `@mshabunin`, `@vpisarev`) are receptive to RISC-V contributions with no organizational objections; known technical context includes the 5.x `warpPerspective`/`remap` RVV accuracy mitigation (`opencv/opencv#28144`, pending `opencv/opencv#29047`) and the reliance on RISE's external `python-wheels` pipeline for current riscv64 wheels.",
+        "support_status": "Core `opencv/opencv` has PR-gated `Linux-RISC-V-Clang` CI on self-hosted `opencv-ru-lin-riscv` (plus weekly real-hardware nightly jobs) and an active RVV 1.0 HAL, but `opencv/opencv-python` ships no official PyPI `riscv64` wheels, making PyPI wheel publication the single binding gap preventing OpenCV from reaching `green`."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`opencv/opencv-python` packages C++ OpenCV bindings into 4 PyPI distributions (`opencv-python`, `opencv-python-headless`, and contrib variants).",
+      "PyPI `5.1.0.95` ships `cp37-abi3` `manylinux2014` and `manylinux_2_28` wheels for `x86_64` and `aarch64`, with no `riscv64` wheels.",
+      "Decision: park because Linux wheel CI depends on custom images manually pushed to private-write `quay.io/opencv-ci` with no in-repo build workflow.",
+      "Next: coordinate with `@asmorkalov` and `@avdivan` on publishing `manylinux_2_39` riscv64 build and test images and choosing a riscv64 runner."
+    ],
+    "history": [
+      {
+        "decision": "User `@wanggei` reported a source build failure (`FileNotFoundError: _skbuild/linux-riscv64-3.11/cmake-install/python/cv2/config-3.py`) when installing `opencv-python-headless` 4.9.0.80 from sdist on `riscv64`; a second commenter posted an unrelated `patchelf` failure on `armv8l`. `@asmorkalov` closed the issue after noting the `patchelf` failure was unrelated to OpenCV and the `config-3.py` relative-path bug was already fixed by `#1000`.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/opencv/opencv-python/issues/1093#issuecomment-2827931825",
+          "https://github.com/opencv/opencv-python/issues/1093#issuecomment-2841085765"
+        ],
+        "reviewers": [
+          "asmorkalov"
+        ],
+        "url": "https://github.com/opencv/opencv-python/issues/1093"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Alexander Smorkalov (`@asmorkalov`)",
+        "role": "Primary collaborator, reviewer, and release maintainer for `opencv/opencv-python` (merges PRs, manages `4.x`/`5.x` releases, and gates new wheel architectures on `opencv/opencv` accuracy CI).",
+        "sources": [
+          "https://github.com/opencv/opencv-python/pull/1288#pullrequestreview-5895660459",
+          "https://github.com/opencv/opencv-python/pull/1143#issuecomment-5067910009",
+          "https://github.com/opencv/opencv-python/pull/1269",
+          "https://github.com/opencv/opencv-python/issues/1093#issuecomment-2841085765"
+        ]
+      },
+      {
+        "name": "Ivan Avdeev (`@avdivan`)",
+        "role": "CI and Docker image maintainer for `opencv/opencv-python` (builds and pushes `quay.io/opencv-ci` manylinux/musllinux images and maintains `.github/workflows/build_wheels_manylinux.yml` and `build_wheels_macos.yml`).",
+        "sources": [
+          "https://github.com/opencv/opencv-python/pull/1288",
+          "https://github.com/opencv/opencv-python/pull/1293",
+          "https://github.com/opencv/opencv-python/pull/1152"
+        ]
+      },
+      {
+        "name": "Satya Mallick (`@spmallick`)",
+        "role": "OpenCV Foundation leader and contributor to packaging and release compliance PRs in `opencv/opencv-python`.",
+        "sources": [
+          "https://github.com/opencv/opencv-python/pull/1299"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Linux wheels are built by `.github/workflows/build_wheels_manylinux.yml` (`Build` job) invoking `source scripts/build.sh`, which uses `multi-build/multibuild` (`4546f4d`) to run `travis_config.sh` inside prebuilt `quay.io/opencv-ci/opencv-python-manylinux*` containers (`CI_BUILD=1 python${PYTHON_VERSION} setup.py bdist_wheel --py-limited-api=cp37 -v`, followed by `patch_auditwheel_whitelist.py` and `auditwheel repair`). Wheels are tested in the `Test` job via `source scripts/install.sh` inside `multibuild` Ubuntu Noble containers (`quay.io/opencv-ci/multibuild-noble_arm64v8:2026-06-15` for `aarch64`), running `tests/get_build_info.py`, `opencv/modules/python/test/test.py -v --repo .`, and `pylint==2.15.9` on `samples/python/squares.py`.",
+      "build_systems": [
+        "scikit-build",
+        "setuptools",
+        "cmake",
+        "make",
+        "multibuild",
+        "docker"
+      ],
+      "languages": [
+        "Python",
+        "C++",
+        "Shell",
+        "CMake"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `5.1.0.95` ships 9 `cp37-abi3` wheels (`macosx_15_0_{arm64,x86_64}`, `manylinux2014_{aarch64,x86_64}`, `manylinux_2_28_{aarch64,x86_64}`, `win32`, `win_amd64`, `win_arm64`) and sdist; no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "opencv-python",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/opencv-python/"
+        },
+        {
+          "evidence": "PyPI `5.1.0.95` ships the same 9 `cp37-abi3` wheels and sdist; no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "opencv-python-headless",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/opencv-python-headless/"
+        },
+        {
+          "evidence": "PyPI `5.1.0.95` ships the same 9 `cp37-abi3` wheels and sdist; no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "opencv-contrib-python",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/opencv-contrib-python/"
+        },
+        {
+          "evidence": "PyPI `5.1.0.95` ships the same 9 `cp37-abi3` wheels and sdist; no `riscv64` wheel.",
+          "kind": "pypi",
+          "name": "opencv-contrib-python-headless",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/opencv-contrib-python-headless/"
+        },
+        {
+          "evidence": "Publishes unofficial `opencv_python_headless-5.1.0.95-cp311-abi3-manylinux_2_39_riscv64.whl` and `opencv_python-5.0.0.93-cp37-abi3-manylinux_2_39_riscv64.whl` built without Qt5 or FFmpeg.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (unofficial)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/"
+        }
+      ],
+      "riscv64_toolchain": "Core `opencv/opencv` builds cleanly on `linux/riscv64` with GCC 13/14 and Clang 18+ (`rv64gc` baseline, plus optional RVV 1.0 via `hal/riscv-rvv` and scalable universal intrinsics). For manylinux wheels, `quay.io/pypa/manylinux_2_39_riscv64` provides RHEL-family `dnf`, modern GCC, auditwheel (`manylinux_2_31_riscv64.manylinux_2_39_riscv64`), and CPython 3.11-3.15 (no CPython 3.9). `cmake` (`manylinux_2_31_riscv64`) and `scikit-build` (`py3-none-any`) are on public PyPI, while pinned `numpy` versions (`2.0.2`, `2.1.3`, `2.2.6`, `2.3.2`, `2.5.0`) have no `riscv64` wheels on public PyPI."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Open a discussion or issue with `@asmorkalov` and `@avdivan` confirming whether OpenCV maintainers will build and push `quay.io/opencv-ci/opencv-python-manylinux_2_39-riscv64` and a riscv64 `multibuild-noble` test image.",
+        "Confirm whether `opencv/opencv-python` CI will install the RISE RISC-V Runners app (`ubuntu-24.04-riscv`) or reuse OpenCV's self-hosted `opencv-ru-lin-riscv` runner.",
+        "Align on CPython 3.11+ build interpreter and `numpy` riscv64 wheel availability (public PyPI vs RISE index) for `build_wheels_manylinux.yml` and `travis_config.sh`.",
+        "Once maintainers agree, restart with `refresh class=configuration_integration paths=docker/manylinux_2_39/*` for the prerequisite Dockerfile PR, followed by the workflow enablement PR."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Adding riscv64 Linux wheel builds requires a new `docker/manylinux_2_39/Dockerfile_riscv64` based on `quay.io/pypa/manylinux_2_39_riscv64` (built and pushed to `quay.io/opencv-ci` by maintainers), `riscv64` / `manylinux: 2_39` matrix rows on `ubuntu-24.04-riscv` (or `opencv-ru-lin-riscv`) in `.github/workflows/build_wheels_manylinux.yml`, and updating `travis_config.sh` so it does not hard-code `/opt/python/cp39-cp39/bin/python`.",
+          "paths": [
+            ".github/workflows/build_wheels_manylinux.yml",
+            "docker/manylinux_2_39/Dockerfile_riscv64",
+            "travis_config.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "The `Test` job in `.github/workflows/build_wheels_manylinux.yml` needs a riscv64 `DOCKER_TEST_IMAGE` (e.g. `quay.io/opencv-ci/multibuild-noble_riscv64`), a Python 3.11-3.14 riscv64 matrix, and `numpy` test wheel resolution via the RISE index or aligned versions, since `multibuild/noble_riscv64` does not exist and public PyPI lacks riscv64 `numpy` wheels.",
+          "paths": [
+            ".github/workflows/build_wheels_manylinux.yml",
+            "travis_config.sh"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No changes are expected in `Release`, `Pre-release`, or `Release_rolling` in `.github/workflows/build_wheels_manylinux.yml`: all three download every `wheel-*` artifact into `wheelhouse/` and upload `wheelhouse/wheel-*/opencv_*` with `twine`, which will automatically include `wheel-riscv64-2_39-*` artifacts.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` pins `numpy==2.0.2` (3.9-3.12), `numpy==2.1.3` (3.13), and `numpy==2.3.2` (3.14); `2.3.2` has no riscv64 wheel on public PyPI or the RISE index, so either the build uses Python 3.11/3.12 (`2.0.2` on RISE index) or `pyproject.toml` pins/extra-index propagation must be coordinated.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` does not maintain a per-architecture Linux table and `docker/README.md` is stale; per project history (`#1148`, `#1152`, `#1269`), adding a new manylinux image or Linux architecture does not require documentation edits.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`opencv/opencv-python` contains no C/C++ native sources of its own (OpenCV C++ sources live in the `opencv` and `opencv_contrib` submodules, which already support `riscv64` and must not be bumped in CI PRs per `#1282`). Any `-DPNG_RISCV_RVV=off` flag is avoided if `libpng` is built from source in the custom Docker image, matching `docker/manylinux_2_28/Dockerfile_aarch64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking is required because official `riscv64` wheel support in `opencv/opencv-python` cannot be delivered or validated by a bounded fork PR without prior upstream maintainer action on external container registries and build/test prerequisites:\n\n- **External private-push container images (`quay.io/opencv-ci`)**: `.github/workflows/build_wheels_manylinux.yml` runs every Linux `Build` cell inside a custom prebuilt image from `quay.io/opencv-ci/opencv-python-manylinux{2014,_2_28}-{x86-64,aarch64}:20261111` (which compiles Qt 5.15.19, FFmpeg 9.0.2, OpenSSL 1.1.1w, libvpx, aom, libavif, dav1d, libpng, and freetype from source) and runs `aarch64` `Test` cells inside `quay.io/opencv-ci/multibuild-noble_arm64v8:2026-06-15`. There is no GitHub Actions workflow to build or push these images; maintainers (`@asmorkalov`, `@avdivan`) build and push them manually (`#1148`, `#1152`, `#1209`, `#1281`, `#1288`). External contributors cannot push to `quay.io/opencv-ci`, so any PR adding `riscv64` rows to `build_wheels_manylinux.yml` fails immediately on `docker pull`. Moreover, `multi-build/multibuild` (`4546f4d`) defaults to `multibuild/noble_{PLAT}` when `DOCKER_TEST_IMAGE` is empty, and `multibuild/noble_riscv64` does not exist.\n- **CPython 3.9 hard-coding vs `manylinux_2_39_riscv64`**: `build_wheels_manylinux.yml` builds with `python-version: ['3.9']` (`--py-limited-api=cp37`) and `travis_config.sh` hard-codes `/opt/python/cp39-cp39/bin/python -m venv /opt/_internal/pipx/venvs/auditwheel`, whereas `quay.io/pypa/manylinux_2_39_riscv64` ships CPython 3.11+ only. Upstream must decide whether riscv64 builds on `cp311`/`cp312` with `cp37-abi3` or `cp311-abi3` (note that `riseproject-dev/python-wheels` needed a `modules/python` patch in `opencv/opencv` for `cp311` limited API on `5.1.0.95` headless).\n- **Pinned `numpy` riscv64 wheel gaps**: Public PyPI has zero `riscv64` wheels for `numpy` `2.0.2`, `2.1.3`, `2.2.6`, `2.3.2`, or `2.5.0`. `https://pypi.riseproject.dev/simple/numpy/` has `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `2.0.2` (`cp311`, `cp312`) and `2.1.3` (`cp311`-`cp313`), but lacks `2.2.6`, `2.3.2`, and `2.5.0` (which are pinned in `pyproject.toml` and `build_wheels_manylinux.yml` `Test`). `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` would need to be forwarded into `multibuild`'s `docker run` invocations (or the test/build NumPy pins aligned with available wheels).\n- **Runner and architecture precedent**: `.github/workflows/build_wheels_manylinux.yml` uses a native-runner-per-architecture topology (`ubuntu-22.04-arm` for `aarch64` Build, `ubuntu-24.04-arm` for `aarch64` Test, migrated from self-hosted `opencv-cn-lin-arm64` in `#1269`). Matching that precedent with `ubuntu-24.04-riscv` requires the `opencv` organization to install the RISE RISC-V Runners GitHub App (alternatively, OpenCV already operates a self-hosted `opencv-ru-lin-riscv` runner for `opencv/opencv`).\n- **Release graph and fork guards**: `.github/workflows/build_wheels_manylinux.yml` has no `github.repository` fork guards, and its `Release`, `Pre-release`, and `Release_rolling` jobs automatically upload all `wheelhouse/wheel-*/opencv_*` artifacts via `twine` once `Build` and `Test` pass. Note also that `4.x` is the default branch (`4.14.0.94`), while `5.1.0.95` releases from `5.x` (`4.x` is merged into `5.x`).\n- **Restart option**: If the owner wishes to send a prerequisite Dockerfile-only PR first (mirroring `@asmorkalov`'s `#1148` for `manylinux_2_28`), this contribution can be restarted with `refresh class=configuration_integration paths=docker/manylinux_2_39/*` after confirming maintainer willingness to build and push `quay.io/opencv-ci/opencv-python-manylinux_2_39-riscv64` and a riscv64 test image.",
+      "required_changes": [
+        "Add `docker/manylinux_2_39/Dockerfile_riscv64` based on `quay.io/pypa/manylinux_2_39_riscv64` and have OpenCV maintainers publish `quay.io/opencv-ci/opencv-python-manylinux_2_39-riscv64` and `quay.io/opencv-ci/multibuild-noble_riscv64`.",
+        "Update `travis_config.sh` to avoid hard-coding `/opt/python/cp39-cp39/bin/python` when running in `manylinux_2_39_riscv64`.",
+        "Add `riscv64` (`manylinux: 2_39`, Python 3.11+) rows to `Build` and `Test` in `.github/workflows/build_wheels_manylinux.yml` on `ubuntu-24.04-riscv` (or `opencv-ru-lin-riscv`) with `numpy` wheel resolution configured."
+      ],
+      "why": [
+        "Linux wheel CI pulls custom prebuilt build and test images from private-write `quay.io/opencv-ci` with no in-repo build workflow, so a fork PR cannot build or test riscv64 wheels.",
+        "`quay.io/pypa/manylinux_2_39_riscv64` lacks CPython 3.9 hard-coded in `build_wheels_manylinux.yml` and `travis_config.sh`, and `multibuild/noble_riscv64` does not exist for tests.",
+        "Pinned `numpy` build and test versions (`2.0.2`, `2.1.3`, `2.2.6`, `2.3.2`, `2.5.0`) have no riscv64 wheels on public PyPI, and `2.2.6`/`2.3.2`/`2.5.0` are also missing on the RISE index.",
+        "Using `ubuntu-24.04-riscv` requires the `opencv` organization to install the RISE RISC-V Runners app (or reuse OpenCV's self-hosted `opencv-ru-lin-riscv` runner)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched OpenCV's official blog (opencv.org/blog/) and broader RISC-V ecosystem blogs/forums for OpenCV and opencv-python RISC-V coverage."
+        },
+        "findings": "OpenCV's official blog (`opencv.org/blog/`, which returns HTTP 403 to direct automated fetches) highlights core C++ RISC-V RVV support (`hal/riscv-rvv` in OpenCV 4.12+ and earlier GSoC RVV work), demonstrating strong upstream receptivity to RISC-V in OpenCV itself, while carrying no announcements or policy statements regarding `opencv-python` riscv64 PyPI wheels.",
+        "queries": [
+          "web_search: site:opencv.org/blog/ riscv OR riscv64 OR \"opencv-python\"",
+          "web_search: opencv-python riscv64 OR riscv wheel"
+        ],
+        "sources": [
+          {
+            "finding": "OpenCV blog post (2025-07-09, cited in `sw-ecosystem/project-reports/opencv.md`; direct fetch returns HTTP 403) announcing the `hal/riscv-rvv` RVV 1.0 HAL in OpenCV 4.12+ covering 119 core/imgproc functions.",
+            "url": "https://opencv.org/introducing-hal-riscv-rvv-unleashing-the-power-of-risc-v-cpus-with-rvv-1-0/"
+          },
+          {
+            "finding": "OpenCV 2021 GSoC retrospective blog post (direct fetch returns HTTP 403) documenting early RISC-V RVV universal-intrinsics work in core OpenCV.",
+            "url": "https://opencv.org/blog/optimizing-opencv-for-the-risc-v-architecture/"
+          },
+          {
+            "finding": "SpacemiT biweekly developer report answering user questions about `cv2` and RVV on RISC-V, reflecting active downstream RISC-V demand for Python OpenCV.",
+            "url": "https://forum.spacemit.com/t/topic/649"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 workflow files in .github/workflows/ on 4.x (and build_wheels_manylinux.yml on 5.x), git history of build_wheels_manylinux.yml, docker/, and travis_config.sh, recent GitHub Actions runs, and the pinned multi-build/multibuild submodule scripts."
+        },
+        "findings": "Linux wheel CI in `.github/workflows/build_wheels_manylinux.yml` uses a native-runner-per-architecture topology (`ubuntu-22.04` for `x86_64`, `ubuntu-22.04-arm` for `aarch64` Build, `ubuntu-24.04-arm` for `aarch64` Test) and has no `github.repository` fork guards (PRs run `Build`, `Test`, and `Build_sdist`; release jobs are gated on `event_name` and GitHub Environments). Both `Build` and `Test` rely on `multi-build/multibuild` (`4546f4d`) launching custom prebuilt Docker images from `quay.io/opencv-ci`: `opencv-python-manylinux{2014,_2_28}-{x86-64,aarch64}:20261111` for Build, and `quay.io/opencv-ci/multibuild-noble_arm64v8:2026-06-15` for `aarch64` Test. Neither a `quay.io/opencv-ci/opencv-python-manylinux_2_39-riscv64` build image nor a `quay.io/opencv-ci/multibuild-noble_riscv64` (or `multibuild/noble_riscv64`) test image exists, and `travis_config.sh` hard-codes `/opt/python/cp39-cp39/bin/python` which is absent from `quay.io/pypa/manylinux_2_39_riscv64`.",
+        "queries": [
+          "git -C fork log -n 30 --format='%h %ad %an | %s' -- .github/workflows/build_wheels_manylinux.yml docker/ travis_config.sh",
+          "mcp__github_authenticated__actions_list(owner='opencv', repo='opencv-python', method='list_workflow_runs', resource_id='build_wheels_manylinux.yml', perPage=10)",
+          "Read fork/.github/workflows/build_wheels_manylinux.yml, fork/scripts/build.sh, fork/scripts/install.sh, fork/travis_config.sh, fork/docker/manylinux_2_28/Dockerfile_aarch64, and multi-build/multibuild@4546f4d"
+        ],
+        "sources": [
+          {
+            "finding": "Native-runner-per-arch topology: `Build` runs on `ubuntu-22.04` (`x86_64`) and `ubuntu-22.04-arm` (`aarch64`) with `python-version: ['3.9']` inside `quay.io/opencv-ci/opencv-python-manylinux{2014,_2_28}-{x86-64,aarch64}:20261111`; `Test` runs on `ubuntu-22.04` and `ubuntu-24.04-arm` using `DOCKER_TEST_IMAGE: quay.io/opencv-ci/multibuild-noble_arm64v8:2026-06-15` for `aarch64` across Python 3.8-3.14; `Release`, `Pre-release`, and `Release_rolling` upload all `wheelhouse/wheel-*/opencv_*` artifacts to PyPI/TestPyPI with twine. No `github.repository` fork guards.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/.github/workflows/build_wheels_manylinux.yml"
+          },
+          {
+            "finding": "Runs `python${PYTHON_VERSION} setup.py bdist_wheel --py-limited-api=cp37 -v`, hard-codes `/opt/python/cp39-cp39/bin/python -m venv /opt/_internal/pipx/venvs/auditwheel` to run `patch_auditwheel_whitelist.py`, and in `run_tests` runs `get_build_info.py`, `opencv/modules/python/test/test.py`, and `pylint==2.15.9`.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/travis_config.sh"
+          },
+          {
+            "finding": "Extends `quay.io/pypa/manylinux_2_28_aarch64:latest` by compiling libpng 1.6.59, freetype 2.15.0, Qt 5.15.19 (`/opt/Qt5.15.19`), OpenSSL 1.1.1w, libvpx v1.15.2, aom v3.15.3, libavif v1.4.2, dav1d 1.5.4, and FFmpeg 9.0.2, installing `openblas-devel` and `dejavu-sans-fonts`, and creating `ci` user UID 1001.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/docker/manylinux_2_28/Dockerfile_aarch64"
+          },
+          {
+            "finding": "`build_multilinux` pulls `$DOCKER_IMAGE` (or `quay.io/pypa/${libc}${MB_ML_VER}_$plat`); `install_run` pulls `$DOCKER_TEST_IMAGE` or defaults to `multibuild/noble_{PLAT}` (which does not exist for `riscv64`).",
+            "url": "https://github.com/multi-build/multibuild/blob/4546f4d4820ffd0104b872c3b6187260b3e64edc/travis_linux_steps.sh"
+          },
+          {
+            "finding": "Most recent PR run of `build_wheels_manylinux.yml` (2026-12-21) succeeded; scheduled `4.x` runs on 2026-12-12 and 2026-12-19 failed in the rolling release path.",
+            "url": "https://github.com/opencv/opencv-python/actions/runs/50879240784"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository documentation, packaging, and build backend files in the opencv/opencv-python checkout."
+        },
+        "findings": "`README.md` documents the 4 wheel flavors (`opencv-python`, `opencv-contrib-python`, `opencv-python-headless`, `opencv-contrib-python-headless`), notes that non-headless Linux wheels bundle Qt5 (LGPLv3) and all wheels bundle FFmpeg (LGPLv2.1), and lists supported Python versions 3.7-3.14 without enumerating Linux CPU architectures. `CONTRIBUTING.md` describes a standard GitHub fork-and-PR flow with no CLA or DCO. `docker/README.md` is stale and still mentions `skvark` and Travis, whereas the Dockerfiles themselves document the current `quay.io/opencv-ci` image names and version tags.",
+        "highlights": [
+          "`README.md` documents that official non-headless Linux wheels bundle Qt5 and all wheels bundle LGPL FFmpeg, which are compiled into the `quay.io/opencv-ci` images.",
+          "`CONTRIBUTING.md` specifies a lightweight fork-and-PR workflow with no CLA, DCO, or changelog requirement.",
+          "`README.md` lists Python versions 3.7-3.14 and does not maintain a per-architecture support table."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/docker/README.md, fork/pyproject.toml, fork/setup.py, and fork/_build_backend/backend.py"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the 4 PyPI packages, `CI_BUILD=1` vs manual builds, supported Python versions (3.7-3.14), `manylinux` wheels, LGPLv2.1 FFmpeg and LGPLv3 Qt5 bundling, and directs OpenCV C++/binding bug reports to `opencv/opencv` and `forum.opencv.org`.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/README.md"
+          },
+          {
+            "finding": "Provides a brief 4-step workflow (check issues/Stack Overflow, fork and branch, make changes, open a PR) with no CLA, DCO, or changelog requirement.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Outdated note referencing `manylinux1`/`manylinux2014` and `quay.io/user/skvark`; actual current Dockerfiles live in `docker/manylinux2014/`, `docker/manylinux_2_28/`, and `docker/musllinux_1_2/` and target `quay.io/opencv-ci`.",
+            "url": "https://github.com/opencv/opencv-python/blob/0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5/docker/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked sw-ecosystem projects.yml and project-reports/, read project-reports/opencv.md in full at commit 112bce36e7a27292fc6dd5201eb6ce18b8b02419, and cross-checked its findings against current upstream opencv/opencv-python and PyPI state."
+        },
+        "findings": "The RISE `sw-ecosystem` report `project-reports/opencv.md` (commit `112bce36e7a27292fc6dd5201eb6ce18b8b02419`, dated 2026-09-07) covers OpenCV as a whole and explicitly identifies the absence of official PyPI `opencv-python` riscv64 wheels as the binding constraint keeping OpenCV at readiness `blue` instead of `green`. Current upstream evidence corroborates its findings on core OpenCV's self-hosted `opencv-ru-lin-riscv` CI, receptive maintainers (`@asmorkalov`), and HTTP 403 on `opencv.org`, while superseding its PyPI version snapshot (mainline PyPI has since moved from `5.0.0.93` to `5.1.0.95` and added `win_arm64` wheels, and the RISE index now also carries `opencv-python-headless` `5.1.0.95` `cp311-abi3`).",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports/opencv.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Comprehensive RISE report for OpenCV (`color: blue`, `optimization_level: partial`, dated 2026-09-07): documents PR-gated riscv64 CI on self-hosted `opencv-ru-lin-riscv` in `opencv/opencv`, `hal/riscv-rvv` (61 files, 24,225 lines), open 5.x warp/remap RVV accuracy issues (`opencv/opencv#27279`/`#27281`, pending `opencv/opencv#29047`), and absence of official PyPI `opencv-python` riscv64 wheels.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/opencv.md"
+          },
+          {
+            "finding": "Maps OpenCV (`https://github.com/opencv/opencv`) to `project-reports/opencv.md`; no separate entry exists for `opencv/opencv-python`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md and web_search for OpenCV mailing lists and searched the official OpenCV Discourse forum (forum.opencv.org) for RISC-V and opencv-python discussions."
+        },
+        "findings": "OpenCV does not maintain a traditional mailing list for `opencv-python`; `README.md` directs community discussions to the official OpenCV Discourse forum (`https://forum.opencv.org/`) and Stack Overflow (`opencv-python` tag). Searches on `forum.opencv.org` for `riscv` and `riscv64` surface only core C++ OpenCV cross-compilation threads and no `opencv-python` wheel packaging policy or objections.",
+        "queries": [
+          "web_search: site:forum.opencv.org riscv OR riscv64",
+          "web_search: \"opencv-python\" \"mailing list\" OR \"forum.opencv.org\""
+        ],
+        "sources": [
+          {
+            "finding": "Official OpenCV Discourse forum (linked from `README.md` as the primary community channel; no active mailing list exists); RISC-V threads discuss cross-compiling core C++ OpenCV rather than `opencv-python` wheels.",
+            "url": "https://forum.opencv.org/t/fatal-error-sys-videoio-h-no-such-file-or-directory-riscv-opencv-4-7-0-dev-cmake/11584"
+          },
+          {
+            "finding": "Discourse thread on cross-compiling core C++ OpenCV with RISC-V GNU toolchain, confirming forum activity is focused on C++ OpenCV builds.",
+            "url": "https://forum.opencv.org/t/riscv-opencv-linker-error/11217"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read review verdicts, inline comments, and discussion threads on recent architecture, Docker image, and workflow PRs in opencv/opencv-python."
+        },
+        "findings": "Reviews are led by `@asmorkalov` (primary maintainer and release owner) and `@avdivan` (Docker image and CI maintainer). Their review history establishes four clear constraints: (1) `quay.io/opencv-ci` Docker images are rebuilt and pushed manually by maintainers, and maintainers batch Dockerfile changes to minimize rebuilds (`#1209`, `#1281`, `#1288`); (2) external PRs referencing unpushed `quay.io/opencv-ci` tags fail CI (`#1209`); (3) new wheel architectures require accuracy test coverage in main `opencv/opencv` CI (`#1143`); and (4) architecture CI PRs must not bundle `opencv` submodule bumps (`#1282`).",
+        "highlights": [
+          "`@asmorkalov` and `@avdivan` manually build and push `quay.io/opencv-ci` images outside GitHub Actions and batch Dockerfile changes to minimize rebuilds (`#1209`, `#1281`, `#1288`).",
+          "`@asmorkalov` requires accuracy tests to pass in main `opencv/opencv` CI before releasing wheels for a new architecture (`#1143`).",
+          "Architecture CI PRs must not modify git submodules, which maintainers update separately (`#1282`)."
+        ],
+        "queries": [
+          "mcp__github_authenticated__pull_request_read(method='get_reviews'|'get_comments') on opencv/opencv-python PRs #1143, #1148, #1152, #1209, #1269, #1281, #1282, #1288, #1296"
+        ],
+        "sources": [
+          {
+            "finding": "Contributor `@ladaapp` documented that CI fails whenever a PR references a new `quay.io/opencv-ci` image tag because external contributors cannot push to `quay.io/opencv-ci` and image builds are not automated in the repo; `@asmorkalov` approved after maintainer image push.",
+            "url": "https://github.com/opencv/opencv-python/pull/1209#issuecomment-3927856086"
+          },
+          {
+            "finding": "`@asmorkalov` closed external Dockerfile PR `#1281` and folded it into `#1288` (`@avdivan`) specifically \"to reduce docker image rebuilds\", confirming manual maintainer-controlled image rebuilds on `quay.io/opencv-ci`.",
+            "url": "https://github.com/opencv/opencv-python/pull/1281#issuecomment-6846664703"
+          },
+          {
+            "finding": "`@asmorkalov` stated that `opencv-python` only runs smoke and Python-binding tests, so new-architecture wheels cannot be released until accuracy tests pass in main `opencv/opencv` CI.",
+            "url": "https://github.com/opencv/opencv-python/pull/1143#issuecomment-5067910009"
+          },
+          {
+            "finding": "`@asmorkalov` requested reverting submodule bumps before merging architecture CI PRs (`#1282`), keeping submodule updates in dedicated maintainer PRs.",
+            "url": "https://github.com/opencv/opencv-python/pull/1282#pullrequestreview-5855318419"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited latest PyPI releases of all 4 opencv-python distributions, GitHub Releases, the RISE wheel index for opencv-python/opencv-python-headless/numpy, and public PyPI for all build and test dependencies."
+        },
+        "findings": "All 4 PyPI distributions (`opencv-python`, `opencv-python-headless`, `opencv-contrib-python`, `opencv-contrib-python-headless`) are published directly from `.github/workflows/build_wheels_manylinux.yml` (and macOS/Windows sibling workflows) on GitHub Release publication, plus weekly rolling releases to `*-rolling` packages on PyPI. Version `5.1.0.95` (tag `95`) has no `riscv64` wheels on PyPI. Public PyPI also has zero `riscv64` wheels for all pinned `numpy` versions (`2.0.2`, `2.1.3`, `2.2.6`, `2.3.2`, `2.5.0`); `cmake==4.5.1` (`manylinux_2_31_riscv64`), `scikit-build==1.0.1` (`py3-none-any`), `packaging`, `toml`, `setuptools`, and `pylint==2.15.9` (`py3-none-any`) all resolve as wheels on public PyPI. The RISE index provides `numpy` `2.0.2` (cp311-312) and `2.1.3` (cp311-313) riscv64 wheels, but not `2.2.6`, `2.3.2`, or `2.5.0`.",
+        "queries": [
+          "GET https://pypi.org/pypi/{opencv-python,opencv-python-headless,opencv-contrib-python,opencv-contrib-python-headless}/json",
+          "GET https://pypi.riseproject.dev/simple/{opencv-python,opencv-python-headless,numpy}/",
+          "mcp__github_authenticated__list_releases(owner='opencv', repo='opencv-python', perPage=10)",
+          "GET https://quay.io/api/v1/repository?namespace=opencv-ci"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `5.1.0.95` ships 9 `cp37-abi3` wheels (`macosx_15_0_{arm64,x86_64}`, `manylinux2014_{aarch64,x86_64}`, `manylinux_2_28_{aarch64,x86_64}`, `win32`, `win_amd64`, `win_arm64`) plus sdist `opencv_python-5.1.0.95.tar.gz`; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/opencv-python/json"
+          },
+          {
+            "finding": "Latest release `5.1.0.95` ships the same 9 `cp37-abi3` wheels plus sdist `opencv_python_headless-5.1.0.95.tar.gz`; no `riscv64` wheel.",
+            "url": "https://pypi.org/pypi/opencv-python-headless/json"
+          },
+          {
+            "finding": "Publishes `opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_39_riscv64.whl` and `opencv_python_headless-5.1.0.95-cp311-abi3-manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.riseproject.dev/simple/opencv-python-headless/"
+          },
+          {
+            "finding": "Publishes `opencv_python-5.0.0.93-cp37-abi3-manylinux_2_39_riscv64.whl` (no `5.1.0.95` yet).",
+            "url": "https://pypi.riseproject.dev/simple/opencv-python/"
+          },
+          {
+            "finding": "Publishes `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `numpy` `2.0.2` (cp311-312) and `2.1.3` (cp311-313), plus `2.2.0`, `2.2.2`, `2.3.1`, `2.3.3`, `2.3.4`, `2.4.2`, `2.4.3`; lacks `2.2.6`, `2.3.2`, and `2.5.0` pinned in `pyproject.toml` and `build_wheels_manylinux.yml`.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "GitHub Release `5.1.0.95` (tag `95`, 2026-11-17) triggers the `Release` job in `.github/workflows/build_wheels_manylinux.yml`, which uploads all 4 distributions to PyPI via `twine`.",
+            "url": "https://github.com/opencv/opencv-python/releases/tag/95"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, its complete conversation history in /tmp/gh-aw/agent/history.json (2 items, 0 comments), and both linked downstream recipes in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#679` (opened by `@luhenry`, `authority: true`, 0 comments) requests upstreaming riscv64 wheel support for `opencv-python-headless` and `opencv-python` on `opencv/opencv-python`. It explicitly highlights that `.github/workflows/build_wheels_manylinux.yml` uses native runners per architecture inside custom `quay.io/opencv-ci/opencv-python-manylinux*` images defined in `docker/`, and that riscv64 would need a new `manylinux_2_39` image there first before adding `ubuntu-24.04-riscv` rows. Inspection of the linked `riseproject-dev/python-wheels` recipes confirms they build via `cibuildwheel` directly in stock `quay.io/pypa/manylinux_2_39_riscv64` without `CI_BUILD=1` (omitting Qt5 GUI and FFmpeg), passing `-DPNG_RISCV_RVV=off` and using the RISE extra index for `numpy`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#679",
+          "mcp__github_authenticated__issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=679, method='get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming riscv64 support for `opencv/opencv-python` covering `opencv-python-headless` and `opencv-python`; notes native-runner topology in `.github/workflows/build_wheels_manylinux.yml`, `quay.io/opencv-ci/opencv-python-manylinux*` images built from `docker/`, `#1093`, and RISE downstream recipes.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/679"
+          },
+          {
+            "finding": "Builds `opencv-python-headless` 5.1.0.95 on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` with `quay.io/pypa/manylinux_2_39_riscv64`, `cp311-abi3` (`-DPYTHON3_LIMITED_API_VERSION=0x030b0000`), `-DPNG_RISCV_RVV=off`, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/`, and a limited-API 3.11 patch to `opencv/opencv` `modules/python`, without `CI_BUILD=1` or FFmpeg.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-opencv-python-headless.yml"
+          },
+          {
+            "finding": "Builds `opencv-python` 5.0.0.93 on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` with `quay.io/pypa/manylinux_2_39_riscv64`, `cp37-abi3`, `-DPNG_RISCV_RVV=off`, and `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/`, without `CI_BUILD=1` (so no Qt5 GUI backend, DejaVu fonts, or FFmpeg).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-opencv-python.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 184 open issues in opencv/opencv-python via paginated list_issues, plus targeted web_search across open and closed issues cross-checked via github-authenticated issue_read (note: GitHub semantic search endpoint returned 403 rate limit during this run, so full open-issue enumeration plus web_search + issue_read cross-checks were used)."
+        },
+        "findings": "No open issue in `opencv/opencv-python` requests `riscv64` wheels or `manylinux_2_39` support. The only riscv64-related issue found across open and closed issues is `#1093` (closed), where a user building `opencv-python-headless` 4.9.0.80 from source on `linux-riscv64-3.11` hit a `FileNotFoundError` for `config-3.py`, which `@asmorkalov` closed as resolved by `#1000` (and noted a follow-up `patchelf` build error on `armv8l` was unrelated to OpenCV). Other architecture and packaging issues (`#1099` musllinux, `#806` Windows ARM64, `#1212` Dockerfile vs published image mismatch) show how architecture additions and Docker image updates are handled.",
+        "queries": [
+          "mcp__github_authenticated__list_issues(owner='opencv', repo='opencv-python', state='OPEN', perPage=100) paginated across all 184 open issues",
+          "web_search: site:github.com/opencv/opencv-python/issues riscv OR riscv64 OR rv64 (cross-checked via mcp__github_authenticated__issue_read)",
+          "web_search: site:github.com/opencv/opencv-python/issues manylinux_2_39 OR manylinux_2_28 OR aarch64 (cross-checked via mcp__github_authenticated__issue_read)"
+        ],
+        "sources": [
+          {
+            "finding": "Closed issue reporting `FileNotFoundError: _skbuild/linux-riscv64-3.11/cmake-install/python/cv2/config-3.py` when building `opencv-python-headless` 4.9.0.80 from source on riscv64; `@asmorkalov` noted a commenter's `patchelf` failure was unrelated to OpenCV and the `config-3.py` path issue was fixed in `#1000`.",
+            "url": "https://github.com/opencv/opencv-python/issues/1093"
+          },
+          {
+            "finding": "Open issue requesting `musllinux` wheels, demonstrating ongoing community demand for additional Linux wheel targets.",
+            "url": "https://github.com/opencv/opencv-python/issues/1099"
+          },
+          {
+            "finding": "Open issue showing that published 4.13.0.92 wheels bundled FFmpeg 5.1.x despite Dockerfiles specifying 8.0.1, illustrating the manual disconnect between `docker/` Dockerfiles and pushed `quay.io/opencv-ci` images.",
+            "url": "https://github.com/opencv/opencv-python/issues/1212"
+          },
+          {
+            "finding": "Open tracking issue for Windows ARM64 prebuilt wheels, illustrating the multi-year process for adding a new wheel architecture to `opencv/opencv-python`.",
+            "url": "https://github.com/opencv/opencv-python/issues/806"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests in opencv/opencv-python for riscv/riscv64/rv64 (0 matches) and for architecture, manylinux, musllinux, and Docker image precedents (34+ matches), reading key PRs, diffs, comments, and reviews in full."
+        },
+        "findings": "There are zero open or closed pull requests mentioning `riscv`, `riscv64`, or `rv64` in `opencv/opencv-python`. Architecture and manylinux additions follow a strict two-stage maintainer-driven pattern: first add Dockerfiles under `docker/` (as in `#1148` for `manylinux_2_28`), have a maintainer (`@asmorkalov` or `@avdivan`) manually build and push the resulting images to `quay.io/opencv-ci` (confirmed in `#1209`, `#1281`, `#1288`), and only then enable the matrix rows in `.github/workflows/build_wheels_manylinux.yml` (as in `#1152`). In `#1269` (Sept 2026), Linux `aarch64` moved from self-hosted `opencv-cn-lin-arm64` to GitHub-hosted `ubuntu-22.04-arm` (Build) and `ubuntu-24.04-arm` (Test).",
+        "queries": [
+          "mcp__github_authenticated__search_pull_requests(owner='opencv', repo='opencv-python', query='riscv OR riscv64 OR rv64')",
+          "mcp__github_authenticated__search_pull_requests(owner='opencv', repo='opencv-python', query='aarch64 OR arm64 OR manylinux_2_28 OR manylinux_2_39 OR musllinux')",
+          "mcp__github_authenticated__search_pull_requests(owner='opencv', repo='opencv-python', query='manylinux2014 OR manylinux_2_28 OR docker')",
+          "mcp__github_authenticated__list_pull_requests(owner='opencv', repo='opencv-python', state='closed', sort='updated', direction='desc', perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@asmorkalov` adding `docker/manylinux_2_28/Dockerfile_aarch64` and `Dockerfile_x86_64` as a separate prerequisite PR before enabling `manylinux_2_28` in CI.",
+            "url": "https://github.com/opencv/opencv-python/pull/1148"
+          },
+          {
+            "finding": "Merged PR by `@avdivan` enabling `manylinux_2_28` in `.github/workflows/build_wheels_manylinux.yml` after the `quay.io/opencv-ci` images from `#1148` were manually built and pushed.",
+            "url": "https://github.com/opencv/opencv-python/pull/1152"
+          },
+          {
+            "finding": "Merged PR by `@asmorkalov` migrating Linux `aarch64` wheel builds and tests from self-hosted `opencv-cn-lin-arm64` to GitHub-hosted `ubuntu-22.04-arm` (Build) and `ubuntu-24.04-arm` (Test), updating `ci` user UID from 1004 to 1001 in Dockerfiles.",
+            "url": "https://github.com/opencv/opencv-python/pull/1269"
+          },
+          {
+            "finding": "Merged PR by `@avdivan` updating FFmpeg to 9.0.2 and Docker image tags to `20261111`; PR body confirms all 6 images were manually built and pushed to `quay.io/opencv-ci` outside GitHub Actions.",
+            "url": "https://github.com/opencv/opencv-python/pull/1288"
+          },
+          {
+            "finding": "Open PR by `@asmorkalov` adding `.github/workflows/build_wheels_musllinux.yml` using `quay.io/opencv-ci/opencv-python-musllinux_1_2-{x86-64,aarch64}:20251211`, showing new Linux libc/distro targets follow the same custom `quay.io/opencv-ci` image pattern.",
+            "url": "https://github.com/opencv/opencv-python/pull/1163"
+          },
+          {
+            "finding": "Merged PR adding Windows ARM64 support on `5.x`, reviewed by `@asmorkalov`, who required reverting submodule updates and resolving upstream `opencv/opencv` test/link issues before merge.",
+            "url": "https://github.com/opencv/opencv-python/pull/1282"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched opencv.org via web_search for RISC-V and opencv-python platform policies and attempted direct fetch (opencv.org returns HTTP 403 to automated HTTP clients, matching the finding in sw-ecosystem/project-reports/opencv.md)."
+        },
+        "findings": "OpenCV's official website (`https://opencv.org/`) blocks automated fetches with HTTP 403 (also noted in `riseproject-dev/sw-ecosystem/project-reports/opencv.md`). Web searches across `site:opencv.org` show RISC-V announcements for core OpenCV (RVV HAL and GSoC vectorization) but no published wheel-architecture tier policy for `opencv-python`.",
+        "queries": [
+          "web_search: site:opencv.org riscv OR riscv64",
+          "fetch_content: https://opencv.org/blog/introducing-hal-riscv-rvv-unleashing-the-power-of-risc-v-cpus-with-rvv-1-0/ (HTTP 403, corroborated via web_search and sw-ecosystem report)"
+        ],
+        "sources": [
+          {
+            "finding": "Official OpenCV Foundation website; returns HTTP 403 to automated fetches, with search results showing no formal platform-tier document or `opencv-python` wheel architecture policy.",
+            "url": "https://opencv.org/"
+          },
+          {
+            "finding": "Official OpenCV documentation portal linked from `README.md`; covers OpenCV C++ and Python APIs rather than `opencv-python` wheel release infrastructure.",
+            "url": "https://docs.opencv.org/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`opencv/opencv-python` is the official CI packaging repository that builds and publishes precompiled wheels and source distributions for `opencv-python`, `opencv-python-headless`, `opencv-contrib-python`, and `opencv-contrib-python-headless` on PyPI. Its latest release (`5.1.0.95`, built from `5.x`; `4.14.0.94` from `4.x`) ships `cp37-abi3` Linux wheels for `x86_64` and `aarch64` (`manylinux2014` and `manylinux_2_28`) plus Windows (`win32`, `win_amd64`, `win_arm64`) and macOS (`x86_64`, `arm64`), but no `riscv64` wheels.\n\nAlthough core `opencv/opencv` already has PR-gated `riscv64` C++ CI and an RVV 1.0 HAL, and RISE builds unofficial `riscv64` wheels in `riseproject-dev/python-wheels` (without Qt5 or FFmpeg), adding official `riscv64` support to `opencv/opencv-python` cannot be completed by a bounded fork PR today. `.github/workflows/build_wheels_manylinux.yml` pulls both its build containers (`quay.io/opencv-ci/opencv-python-manylinux*`) and its `aarch64` test container (`quay.io/opencv-ci/multibuild-noble_arm64v8:2026-06-15`) from OpenCV's `quay.io/opencv-ci` registry, which has no in-repo build/push workflow and is updated manually by maintainers (`@asmorkalov`, `@avdivan`). In addition, `quay.io/pypa/manylinux_2_39_riscv64` ships CPython 3.11+ only (while `build_wheels_manylinux.yml` and `travis_config.sh` hard-code CPython 3.9), `multi-build/multibuild` has no `multibuild/noble_riscv64` test image, and the pinned `numpy` build and test versions (`2.0.2`, `2.1.3`, `2.2.6`, `2.3.2`, `2.5.0`) have no `riscv64` wheels on public PyPI (`2.2.6`, `2.3.2`, and `2.5.0` are also absent from the RISE index). This contribution is therefore parked pending upstream maintainer coordination on the `quay.io/opencv-ci` riscv64 images, runner choice, and Python/NumPy matrix.",
+    "tracking_issue_description_digest": "f58c7f3f0ebc8da7b6ad4e6faf65bad0a545c192ce24f90a44b1b617eb46f197"
+  },
+  "digests": {
+    "artifact": "sha256:c8a1d228f23ef3e6f4ec6c0215eb648d5d0a4848b675c9750a1f6d1b2e2a71c1"
+  },
+  "evidence_id": "plan-opencv--opencv-python--679-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Parked opencv/opencv-python: official Linux wheel CI in .github/workflows/build_wheels_manylinux.yml relies on custom prebuilt build and test Docker images manually pushed by maintainers to private-write quay.io/opencv-ci (no in-repo image build workflow), hard-codes CPython 3.9 absent from quay.io/pypa/manylinux_2_39_riscv64, and pins numpy versions without riscv64 wheels on public PyPI. Maintainer coordination is required to publish riscv64 quay.io/opencv-ci images and choose a riscv64 runner before workflow enablement."
+}

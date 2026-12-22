@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "scikit-image--scikit-image/697@g0.r1:development_patch",
+    "type": "tick"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "development.fix_needed",
+    "task": "development_patch",
+    "to_state": "development.agent_running",
+    "verb": "request_patch",
+    "work": "scikit-image--scikit-image/697@g0.r1:development_patch"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "activity": "agent_running"
+  }
+}

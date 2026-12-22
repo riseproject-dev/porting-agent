@@ -15,7 +15,7 @@
     },
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
-      "count": 1,
+      "count": 0,
       "head_sha": "7d3a6f54f5976d33687340a90a35d2785e8e156d"
     },
     "spent_estimate_usd_cents": 0
@@ -32,10 +32,16 @@
       }
     ]
   },
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "0766d1bd992e345634399d2e1a3ace9dd56b86d1",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-kernel-wheels.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T19:25:57.911738+00:00",
+  "clean_head_sha": "0766d1bd992e345634399d2e1a3ace9dd56b86d1",
   "contribution_id": "delta-io--delta-sharing/158",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -123,7 +129,7 @@
     "number": 158,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/158"
   },
-  "updated_at": "2026-12-22T19:10:08.792721+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9561151848bd1e7a20b0dd185d284d67d13ba918",

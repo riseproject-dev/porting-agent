@@ -1,0 +1,962 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "edgedb/action-release/validate-pr",
+              "sha": "bae6b9134e872166b43d218dd79397c851c41c9a"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+              "version": "v4.6.2"
+            },
+            {
+              "name": "actions/checkout",
+              "sha": "8ade135a41bc03ea155e62e844d188df1ea18608",
+              "version": "v4.1.0"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "e797f83bcb11b83ae66e0230d6156d7c80228e7c",
+              "version": "v6.0.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "1828c10ab37f080699c7b81cea34097c684a7074",
+              "version": "v4.2.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "634f93cb2916e3fdff6788551b99b062d0335ce0",
+              "version": "v5.0.0"
+            },
+            {
+              "name": "edgedb/action-release/merge",
+              "sha": "bae6b9134e872166b43d218dd79397c851c41c9a"
+            },
+            {
+              "name": "elprans/gh-action-create-release",
+              "version": "master"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e",
+              "version": "v1.13.0"
+            }
+          ],
+          "matrix_change_lines": 8,
+          "matrix_excerpt": "      matrix:\n        os:\n        - ubuntu-latest\n        - ubuntu-22.04-arm\n        - macos-15-intel\n        - macos-latest\n        python:\n        - \"cp39\"\n        - \"cp310\"\n        - \"cp311\"\n        - \"cp312\"\n        - \"cp313\"\n        - \"cp314\"\n        - \"cp314t\"\n        - \"cp315\"\n        - \"cp315t\"\n        include:\n          - os: ubuntu-latest\n            cibw_arch: x86_64\n          - os: ubuntu-22.04-arm\n            cibw_arch: aarch64\n          - os: macos-15-intel\n            cibw_arch: x86_64\n          - os: macos-latest\n            cibw_arch: universal2",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "@@ -67,6 +67,7 @@ jobs:\n       matrix:\n         os:\n         - ubuntu-latest\n         - ubuntu-22.04-arm\n+        - ubuntu-24.04-riscv\n         - macos-15-intel\n         - macos-latest\n         python:\n@@ -80,9 +81,16 @@ jobs:\n         include:\n           - os: ubuntu-latest\n             cibw_arch: x86_64\n           - os: ubuntu-22.04-arm\n             cibw_arch: aarch64\n+          - os: ubuntu-24.04-riscv\n+            cibw_arch: riscv64\n+        exclude:\n+          - os: ubuntu-24.04-riscv\n+            python: \"cp39\"\n+          - os: ubuntu-24.04-riscv\n+            python: \"cp310\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (containerized manylinux/musllinux Pythons)",
+            "actions/setup-python (build-sdist only)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "8ade135a41bc03ea155e62e844d188df1ea18608",
+              "version": "v4.1.0"
+            },
+            {
+              "name": "edgedb/action-release/validate-pr",
+              "sha": "bae6b9134e872166b43d218dd79397c851c41c9a"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "e797f83bcb11b83ae66e0230d6156d7c80228e7c",
+              "version": "v6.0.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/tests.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: use native ubuntu-24.04-arm",
+          "Use PyPI Trusted Publishing (#769)",
+          "Add Python 3.15 to CI and fix test issues (#758)",
+          "Drop Python 3.8 support (#770)",
+          "fix: explicit yield after run_in_executor as it was implicitly needed (#743)"
+        ],
+        "observations": "Maintainers typically squash-merge pull requests with the PR number appended in parentheses (`(#NNN)`). Imperative mood is standard (`Use PyPI Trusted Publishing`, `Drop Python 3.8 support`, `ci: use native ubuntu-24.04-arm`). Optional lowercase prefixes (`ci:`, `test:`, `fix:`, `feat:`) are used on a minority of commits (~12%) and are followed by lowercase, while unprefixed titles start with an uppercase verb. Commit titles never end with a period. `Co-authored-by:` trailers appear when maintainers push follow-up commits to a PR before squash-merging; `Signed-off-by:` is not required.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "test:",
+            "fix:",
+            "feat:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "fcb37350d151..0147bd51dd6f (last 120 non-merge commits on master, including 20 commits touching .github/workflows/release.yml)"
+        },
+        "sources": [
+          {
+            "finding": "Measured 120 non-merge commits (`fcb37350d151..0147bd51dd6f`): median title length 39, p90 67, max 103; 0/120 end with a period; 2/120 have `Signed-off-by:`; 66/120 have bodies; mixed sentence-case and optional conventional prefixes (`ci:`, `test:`, `fix:`, `feat:`).",
+            "url": "https://github.com/MagicStack/uvloop/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 103,
+          "median": 39,
+          "p90": 67
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/dev/index.rst",
+            "summary": "Developer guide explaining how to clone with submodules (`--recursive`), build with Cython and `make`, run the full `unittest` suite via `make test`, run individual tests via `unittest` or `pytest`, and build Sphinx docs.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/docs/dev/index.rst"
+          }
+        ],
+        "instructions": [
+          "Clone with `--recursive` so the `vendor/libuv` git submodule is initialized.",
+          "Build and run the full test suite with `make` and `make test` (which runs `unittest discover` both with and without `PYTHONASYNCIODEBUG=1`).",
+          "Keep behavior compatible with the standard library `asyncio` event loop; deviations are treated as bugs.",
+          "Pin GitHub Actions in `.github/workflows/*.yml` to full 40-character commit SHAs with a trailing version comment.",
+          "No CLA, DCO (`Signed-off-by:`), or changelog fragment file is required for pull requests."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "docs/dev/index.rst",
+          "README.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Developers Guide specifies cloning with `--recursive`, building with `make`, and testing with `make test` (unittest with and without `PYTHONASYNCIODEBUG=1`).",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/docs/dev/index.rst"
+          },
+          {
+            "finding": "Lists source build steps (`pip install -e .[dev]`, `make`, `make test`) and dual MIT/Apache-2.0 license.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/README.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "MagicStack/.github (organization repository)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory `.github/` contains only `ISSUE_TEMPLATE.md`, `release_log.py`, and `workflows/`; no pull request template exists in the repository or in `MagicStack/.github` (404 Not Found).",
+            "url": "https://github.com/MagicStack/uvloop/tree/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Pin all GitHub Actions in `.github/workflows/*.yml` to full 40-char commit SHAs with version comments.",
+          "Keep changes minimal and scoped strictly to `riscv64` enablement without perturbing `x86_64`, `aarch64`, or `macos` jobs.",
+          "Diagnose test failures rather than blindly skipping suites; explain any test fix (such as `test_issue39_regression` fork context or alarm timeout) with concrete evidence.",
+          "Document the RISE RISC-V GitHub Runners App installation requirement clearly in the upstream PR description and offer QEMU as an alternative."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep action refs pinned to 40-char commit SHAs with version comments, follow the native-runner-per-arch matrix structure, and ensure cibuildwheel tests pass cleanly across all Python versions.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247",
+                  "https://github.com/MagicStack/uvloop/pull/693#pullrequestreview-3337875897"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              },
+              {
+                "expectations": "Keep release workflow changes minimal, auditable, and non-disruptive to existing x86_64, aarch64, and macOS release jobs.",
+                "login": "elprans",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/769#pullrequestreview-5380439494",
+                  "https://github.com/MagicStack/uvloop/pull/770#pullrequestreview-5381602455"
+                ],
+                "role": "Co-maintainer (MEMBER)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/install-linux-test-deps.sh",
+            "reviewers": [
+              {
+                "expectations": "Keep container dependency setup minimal, scoped to images/interpreters that actually need sdist builds for test dependencies, and preserve existing `manylinux_2_28` and `musllinux` behavior.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Avoid unrelated metadata or dependency changes; keep `[tool.cibuildwheel]` clean and portable.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/696#pullrequestreview-4221005732",
+                  "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tests/test_regr1.py",
+            "reviewers": [
+              {
+                "expectations": "Fix root causes of test flakes or environment assumptions rather than disabling tests without explanation.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247",
+                  "https://github.com/MagicStack/uvloop/pull/786#pullrequestreview-5985993058"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tests/test_dns.py",
+            "reviewers": [
+              {
+                "expectations": "Diagnose test failures on the actual target runner before changing test code; do not add blanket skips.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tests/test_sockets.py",
+            "reviewers": [
+              {
+                "expectations": "Fix real races or timing assumptions cleanly while preserving test coverage across all interpreters including free-threaded builds.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "tests/test_tcp.py",
+            "reviewers": [
+              {
+                "expectations": "Preserve SSL/TCP test coverage; explain any timing or platform adjustment clearly in the commit message.",
+                "login": "fantix",
+                "review_urls": [
+                  "https://github.com/MagicStack/uvloop/pull/693#pullrequestreview-3337875897",
+                  "https://github.com/MagicStack/uvloop/pull/786#pullrequestreview-5985993058"
+                ],
+                "role": "Primary maintainer and release manager (MEMBER)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log --follow on .github/workflows/release.yml, .github/workflows/install-linux-test-deps.sh, pyproject.toml, tests/test_regr1.py",
+          "PR reviews on #758, #769, #770, #775, #786, #748, #696, #693"
+        ],
+        "sources": [
+          {
+            "finding": "`@fantix` reviewed and merged CI matrix + `install-linux-test-deps.sh` + test fixes.",
+            "url": "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247"
+          },
+          {
+            "finding": "`@elprans` reviewed `.github/workflows/release.yml` changes.",
+            "url": "https://github.com/MagicStack/uvloop/pull/769#pullrequestreview-5380439494"
+          },
+          {
+            "finding": "`@elprans` reviewed `release.yml`, `pyproject.toml`, and `tests/` changes.",
+            "url": "https://github.com/MagicStack/uvloop/pull/770#pullrequestreview-5381602455"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "magicstack--uvloop/656",
+    "dependency_graph": {
+      "assessment": "`uvloop` has zero required runtime Python dependencies, 12 optional build/test/docs extras, and 76 direct PyPI reverse dependents. The graph edges on `uvloop/0.24.0` match `pyproject.toml` exactly: `packaging`, `setuptools`, and `Cython` are build/dev dependencies; `aiohttp`, `flake8`, `mypy`, `psutil`, `pycodestyle`, and `pyOpenSSL` are `test` extras; `Sphinx`, `sphinx-rtd-theme`, and `sphinxcontrib-asyncio` are `docs` extras. The graph does not separate `core:directlyDependsOn` edges by extra group, so the distinction between runtime (empty), build, test, and docs dependencies comes from cross-checking `pyproject.toml`. In Debian/Ubuntu `resolute/riscv64`, `python3-uvloop` (`0.22.1+ds1-2build1`) depends only on `libc6`, `libuv1t64`, and `python3`, confirming native `riscv64` compatibility. Transitive `test` dependencies not expanded directly on the `uvloop` node include `cryptography` and `cffi` (via `pyOpenSSL`), `multidict`/`yarl`/`propcache`/`frozenlist` (via `aiohttp`), and `librt` (via `mypy`).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/uvloop",
+      "query": {
+        "sparql_debian_riscv64": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> PREFIX deb: <https://purl.org/packagegraph/ontology/deb#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-uvloop/0.22.1%2Bds1-2build1> ?p ?o . } LIMIT 100",
+        "sparql_package_0240": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?p ?o WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/uvloop/0.24.0> ?p ?o . FILTER(?p != core:producedBinary) } LIMIT 100",
+        "sparql_reverse_count": "SELECT ?p (COUNT(DISTINCT ?s) AS ?cnt) WHERE { ?s ?p <https://packagegraph.github.io/d/pkg/pypi/index/any/uvloop> . } GROUP BY ?p"
+      },
+      "result": {
+        "debian_riscv64_package": {
+          "deb_depends": [
+            "libc6",
+            "libuv1t64",
+            "python3"
+          ],
+          "uri": "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-uvloop/0.22.1%2Bds1-2build1"
+        },
+        "direct_reverse_dependents_count": 76,
+        "direct_reverse_dependents_sample": [
+          "uvicorn",
+          "hypercorn",
+          "granian",
+          "sanic",
+          "gunicorn",
+          "scrapy",
+          "black",
+          "sglang",
+          "litellm",
+          "streamlit",
+          "aiogram",
+          "tortoise-orm",
+          "taskiq",
+          "robyn",
+          "nautilus-trader",
+          "langgraph-api",
+          "arize-phoenix",
+          "dstack"
+        ],
+        "optional_and_dev_dependencies": [
+          "aiohttp",
+          "cython",
+          "flake8",
+          "mypy",
+          "packaging",
+          "psutil",
+          "pycodestyle",
+          "pyopenssl",
+          "setuptools",
+          "sphinx",
+          "sphinx-rtd-theme",
+          "sphinxcontrib-asyncio"
+        ],
+        "pypi_package_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/uvloop/0.24.0",
+        "pypi_produced_binaries_count": 54,
+        "pypi_riscv64_wheels": 0,
+        "requires_python": ">=3.9",
+        "runtime_dependencies": []
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`uvloop` is a Cython and vendored `libuv` (v1.53.0) drop-in `asyncio` event loop with 76 direct PyPI reverse dependents.",
+      "PyPI 0.24.0 ships 54 wheels for x86_64, aarch64, and macOS (`cp39`-`cp315t`), but zero `riscv64` wheels; the RISE index already builds 0.24.0.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` row to `.github/workflows/release.yml` matching `aarch64`.",
+      "Next: update `release.yml` and `install-linux-test-deps.sh`, wire the RISE index for `test` extras, and diagnose the test skips from downstream."
+    ],
+    "history": [
+      {
+        "decision": "Open issue by `@gounthar` (2026-03-12) requesting `linux_riscv64` wheels on PyPI via QEMU with `CIBW_TEST_SKIP: *-linux_riscv64`; no maintainer response yet.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/MagicStack/uvloop/issues/732"
+      },
+      {
+        "decision": "PR by `@gounthar` (2026-03-12) adding `riscv64` to `release.yml` via QEMU on `ubuntu-latest`; closed by the author on 2026-03-19 in favor of `#711` with no maintainer review.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/MagicStack/uvloop/pull/733#issuecomment-4088781624"
+        ],
+        "reviewers": [],
+        "url": "https://github.com/MagicStack/uvloop/pull/733"
+      },
+      {
+        "decision": "Open PR by `@AdrianBunk` (2026-01-02) increasing `signal.alarm(5)` to `signal.alarm(10)` in `tests/test_regr1.py` (`test_issue39_regression`) for Debian `riscv64` buildds on Python 3.14; no maintainer review yet.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/MagicStack/uvloop/pull/711"
+      },
+      {
+        "decision": "Open issue by `@threexc` (RISE Project, 2025-06-24) noting that `uvloop` wheels omit statically linked `libuv` LICENSE files; community discussion only, no maintainer response.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/MagicStack/uvloop/issues/684#issuecomment-3003671021",
+          "https://github.com/MagicStack/uvloop/issues/684#issuecomment-3399045671"
+        ],
+        "reviewers": [],
+        "url": "https://github.com/MagicStack/uvloop/issues/684"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Fantix King (`@fantix`)",
+        "role": "Primary maintainer and release manager (MEMBER); authors releases (0.23.0, 0.24.0), migrated `aarch64` to native ARM runners (`e4d569e`), and reviews/merges CI and core PRs.",
+        "sources": [
+          "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247",
+          "https://github.com/MagicStack/uvloop/pull/798",
+          "https://github.com/MagicStack/uvloop/commit/e4d569e244ba1c44305254a89e1abb7484759f73"
+        ]
+      },
+      {
+        "name": "Elvis Pranskevichus (`@elprans`)",
+        "role": "Co-maintainer (MEMBER); reviews workflow and release infrastructure PRs (`#769`, `#770`), originally introduced `cibuildwheel` (`#435`) and oversaw `aarch64` wheel adoption (`#369`).",
+        "sources": [
+          "https://github.com/MagicStack/uvloop/pull/769#pullrequestreview-5380439494",
+          "https://github.com/MagicStack/uvloop/pull/770#pullrequestreview-5381602455",
+          "https://github.com/MagicStack/uvloop/pull/369#issuecomment-778646633"
+        ]
+      },
+      {
+        "name": "Yury Selivanov (`@1st1`)",
+        "role": "Original author and MagicStack co-founder (MEMBER); listed as package author in `pyproject.toml`, delegates CI/platform reviews to `@elprans` and `@fantix`.",
+        "sources": [
+          "https://github.com/MagicStack/uvloop/pull/369#issuecomment-729887492",
+          "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/pyproject.toml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Local development builds via `pip install -e .[test,dev]` or `make` (`python setup.py build_ext --inplace --cython-always`), which runs `vendor/libuv/autogen.sh`, `./configure`, and `make -j<njobs>` to produce `libuv.a`, then compiles `uvloop/loop.pyx` with `Cython~=3.1` and links `libuv.a`, `-lrt`, and `-lpthread`. Local tests run via `make test`, which executes `python -m unittest discover -v tests` twice (with and without `PYTHONASYNCIODEBUG=1`). In GitHub Actions, `.github/workflows/tests.yml` runs `make test` and `make distclean && make debug && make test` on `ubuntu-latest` and `macos-latest` for CPython 3.9 through 3.15t. Release wheels are built and tested in `.github/workflows/release.yml` via `pypa/cibuildwheel` v4.2.0 with `build-frontend = \"build\"`, `test-extras = \"test\"`, and `test-command = \"python -m unittest discover -v {project}/tests\"`.",
+      "build_systems": [
+        "setuptools",
+        "autotools (vendored libuv)",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `uvloop` 0.24.0 (2026-12-08) lists 55 files: 1 sdist (`uvloop-0.24.0.tar.gz`) and 54 wheels covering `cp39`-`cp315t` on `manylinux2014/manylinux_2_17/manylinux_2_28` (`x86_64`, `aarch64`), `musllinux_1_2` (`x86_64`, `aarch64`), and `macosx` (`x86_64`, `universal2`). Zero `riscv64` wheels are published on public PyPI. Project URL `github` links to `https://github.com/MagicStack/uvloop`.",
+          "kind": "pypi",
+          "name": "uvloop",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/uvloop/"
+        },
+        {
+          "evidence": "GitHub Releases publish source tags and release notes (`v0.24.0` published 2026-12-08 by `github-actions[bot]` via `elprans/gh-action-create-release`) without binary wheel assets; wheel distribution happens on PyPI.",
+          "kind": "github_release",
+          "name": "MagicStack/uvloop GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/MagicStack/uvloop/releases/tag/v0.24.0"
+        },
+        {
+          "evidence": "Debian and Ubuntu package `python3-uvloop` (`0.22.1+ds1-2build1` in package-graph `resolute/riscv64`, `0.22.1+ds1-3` in Ubuntu Launchpad riscv64 build) linked against system `libuv1t64` on `riscv64`.",
+          "kind": "distribution_package",
+          "name": "Debian/Ubuntu python3-uvloop",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/en/questing/riscv64/python3-uvloop"
+        },
+        {
+          "evidence": "Downstream RISE index publishes 44 `riscv64` wheels across `uvloop` 0.21.0, 0.22.1, 0.23.0, and 0.24.0, including 14 wheels for 0.24.0 (`cp311`-`cp315t`, `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (downstream temporary index)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/uvloop/"
+        }
+      ],
+      "riscv64_toolchain": "CPython 3.11 through 3.15t, GCC, autotools, and `libuv` v1.53.0 all have mature native `linux/riscv64` support. `pypa/cibuildwheel` v4.2.0 (already pinned in `.github/workflows/release.yml`) includes `[riscv64]` pinned container images `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, which ship CPython 3.11-3.15t (not 3.9 or 3.10). Build-time Python dependencies (`packaging>=20`, `setuptools>=60`, `Cython~=3.1`) all have pure-Python `py3-none-any` wheels on public PyPI. In the `test` extra, `aiohttp`, `multidict`, `propcache`, `yarl`, and `librt` ship `riscv64` wheels on public PyPI, while `flake8`, `pycodestyle`, `frozenlist`, `mypy`, and `pyOpenSSL` ship `py3-none-any` wheels. Three transitive/direct test dependencies lack `riscv64` wheels on public PyPI: `psutil` (7.2.2), `cffi` (2.1.1), and `cryptography` (`>=49.0.0,<51` required by `pyOpenSSL~=26.4.0`). The RISE index (`https://pypi.riseproject.dev/simple`) provides `riscv64` wheels for `psutil` (`cp311-abi3` manylinux/musllinux, `cp314t` manylinux), `cffi` (`cp311`-`cp315t` manylinux/musllinux), and `cryptography` (`49.0.0` `cp311-abi3` and `50.0.2` `cp314t` manylinux), leaving `cryptography` to compile from sdist on `musllinux_1_2_riscv64` and `cp315t` (requiring system `cargo`, `openssl-devel`/`openssl-dev`, `libffi-devel`/`libffi-dev`, and `pkgconf`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml",
+        ".github/workflows/install-linux-test-deps.sh",
+        "pyproject.toml",
+        "tests/test_regr1.py",
+        "tests/test_dns.py",
+        "tests/test_sockets.py",
+        "tests/test_tcp.py"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Start development on the `riseproject-upstreaming/MagicStack--uvloop` fork (`riscv64-dev` branch).",
+        "Verify `build-wheels` on `ubuntu-24.04-riscv` across `cp311`-`cp315t` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), including full `unittest` runs.",
+        "Split any test fix (e.g., `tests/test_regr1.py`) into its own commit before the `riscv64` CI enablement commit, and document the RISE RISC-V GitHub Runners App requirement plus QEMU alternative in the PR description."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/release.yml` defines the `build-wheels` matrix (`ubuntu-24.04-riscv` / `cibw_arch: riscv64`, excluding `cp39` and `cp310`, with `CIBW_BEFORE_ALL_LINUX` and `CIBW_TEST_ENVIRONMENT_LINUX` scoped to `riscv64`). `.github/workflows/install-linux-test-deps.sh` must be updated for `manylinux_2_39_riscv64` (`dnf` + `openssl-devel` + `cargo` instead of `yum` + `openssl3-devel`) and `musllinux_1_2_riscv64` (`cargo` + `linux-headers`). `setup.py` and `Makefile` are architecture-neutral and need no changes.",
+          "paths": [
+            ".github/workflows/release.yml",
+            ".github/workflows/install-linux-test-deps.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/tests.yml` only runs on `ubuntu-latest` and `macos-latest` (not `aarch64`), so it needs no change. Inside `release.yml`, `cibuildwheel` runs `python -m unittest discover -v {project}/tests`. `tests/test_regr1.py` has two known riscv64/Python 3.14+ findings (`#711` 5s `SIGALRM` timeout and `python-wheels` patch `0004` `fork` start method), and `tests/test_dns.py`, `tests/test_sockets.py`, and `tests/test_tcp.py` were skipped in downstream `python-wheels` patch `0003` and must be diagnosed on `ubuntu-24.04-riscv`.",
+          "paths": [
+            "tests/test_regr1.py",
+            "tests/test_dns.py",
+            "tests/test_sockets.py",
+            "tests/test_tcp.py"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "The `publish` job in `.github/workflows/release.yml` downloads all artifacts matching `pattern: dist-*` and uploads them to PyPI via `pypa/gh-action-pypi-publish`. Each `build-wheels` job uploads `dist-wheels-${{ matrix.os }}-${{ matrix.python }}-${{ matrix.cibw_arch }}`, which is already unique and automatically included in publication with no changes to `publish`.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds `[tool.cibuildwheel]` (`build-frontend = \"build\"`, `test-extras = \"test\"`, `test-command`). It is included in `allowed_paths` in case a `[[tool.cibuildwheel.overrides]]` entry for `riscv64` is cleaner than workflow-level `CIBW_*` env vars, though workflow-level env matching existing `release.yml` conventions is preferred. Downstream PEP 639 license patches (`#684`) are out of scope.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "Verified `README.rst`, `docs/dev/index.rst`, `docs/user/index.rst`, and `https://uvloop.readthedocs.io/`: none list a supported CPU architecture or wheel matrix, and no contributor changelog/news file is used.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Inspected `uvloop/`, `setup.py`, and `vendor/libuv` (v1.53.0, commit `840404ce8ba7cc0204be52389a6cfff9f2c90fb6`): `uvloop` contains no architecture-specific C/Cython code, and `libuv` v1.53.0 natively supports `linux/riscv64` (confirmed by Debian/Ubuntu `python3-uvloop` and RISE `python-wheels` 0.24.0 builds).",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can add official `linux/riscv64` wheel builds and tests to `MagicStack/uvloop`'s release pipeline:\n\n- **Release coverage**: PyPI 0.24.0 ships `manylinux` and `musllinux` wheels for `x86_64` and `aarch64` across `cp39`-`cp315t`, plus macOS `x86_64` and `universal2`, with zero `riscv64` wheels.\n- **Topology and precedent**: `.github/workflows/release.yml` uses one native runner per architecture (`ubuntu-22.04-arm` with `cibw_arch: aarch64` is the nearest precedent, migrated from QEMU by `@fantix` in `e4d569e`). Adding `ubuntu-24.04-riscv` (`cibw_arch: riscv64`) for `cp311`-`cp315t` (excluding `cp39` and `cp310`, which are absent from `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) matches the existing topology and automatically flows into `publish` (`pattern: dist-*`). `.github/workflows/tests.yml` does not run on `aarch64` and should remain unchanged.\n- **Build and test dependencies**: Build dependencies (`packaging`, `setuptools`, `Cython~=3.1`, vendored `libuv` v1.53.0) work on `riscv64` using public PyPI alone. For `test-extras = \"test\"`, `psutil`, `cffi`, and `cryptography` (`>=49.0.0,<51` via `pyOpenSSL~=26.4.0`) lack public PyPI `riscv64` wheels; scoping `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `CIBW_TEST_ENVIRONMENT_LINUX` on the `riscv64` row resolves `psutil`, `cffi`, and manylinux `cryptography` wheels, while updating `.github/workflows/install-linux-test-deps.sh` handles `manylinux_2_39` (`dnf` + `openssl-devel` + `cargo`) and `musllinux_1_2` (`apk` + `cargo` + `linux-headers`) where `cryptography` builds from sdist (`musllinux` and `cp315t`).\n- **Test diagnosis**: Downstream `riseproject-dev/python-wheels` skipped DNS, socket, and TCP SSL tests (`0003`) and patched `tests/test_regr1.py` to use `multiprocessing.get_context('fork')` (`0004`), while open PR `#711` raises `signal.alarm(5)` to `10` in `tests/test_regr1.py`. The worker must run the full unmodified test suite inside `cibuildwheel` on `ubuntu-24.04-riscv`, diagnose whether any of those failures actually reproduce on the GitHub runner, and only patch genuine test bugs (never skipping tests to mask a bug).\n- **Fork guard & risks**: `release.yml` only triggers on PRs modifying `uvloop/_version.py` and gates on `edgedb/action-release/validate-pr` (`secrets.RELEASE_BOT_GITHUB_TOKEN`, `Release Managers` team), so fork validation must exercise `build-wheels` without breaking upstream's release gate. Upstream maintainers have not yet responded to `#732` or `#745`; the final PR must explain the RISE RISC-V GitHub Runners App installation and offer QEMU as an alternative.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` (`cibw_arch: riscv64`) to `build-wheels` in `.github/workflows/release.yml`, excluding `cp39` and `cp310`.",
+        "Scope `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` to `CIBW_TEST_ENVIRONMENT_LINUX` on the `ubuntu-24.04-riscv` row so `psutil`, `cffi`, and manylinux `cryptography` resolve as wheels.",
+        "Update `.github/workflows/install-linux-test-deps.sh` and its `CIBW_BEFORE_ALL_LINUX` condition so `manylinux_2_39_riscv64` (`cp315t`) and `musllinux_1_2_riscv64` (all Pythons) install `cargo`, OpenSSL 3 headers (`openssl-devel` / `openssl-dev`), `libffi`, `pkgconf`, and `linux-headers` without breaking `manylinux_2_28`.",
+        "Run the full `cibuildwheel` test suite on `ubuntu-24.04-riscv`, diagnose whether any of the downstream skipped DNS/sockets/TCP tests or `test_issue39_regression` fail, and apply minimal root-cause fixes only where reproduced."
+      ],
+      "why": [
+        "PyPI `uvloop` 0.24.0 ships 54 wheels (`x86_64`, `aarch64`, `macos`) but zero `riscv64` wheels despite 76 direct PyPI reverse dependents.",
+        "`.github/workflows/release.yml` uses native runners per architecture (`ubuntu-22.04-arm` precedent) and `cibuildwheel` v4.2.0, which already supports `riscv64`.",
+        "Downstream `riseproject-dev/python-wheels` already builds 0.24.0 `riscv64` wheels (`cp311`-`cp315t`), proving feasibility with a bounded CI and test-diagnosis patch."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched MagicStack (`magic.io`) and Gel/EdgeDB (`geldata.com`) blog posts mentioning `uvloop`; direct fetch of `magic.io` failed DNS resolution inside the sandbox, so Exa indexed excerpts were verified."
+        },
+        "findings": "MagicStack and Gel/EdgeDB blog posts cover uvloop's original architecture and benchmarks (`magic.io`) and company history (`geldata.com`). No blog post discusses CPU architecture policy or restricts `riscv64` wheel support.",
+        "queries": [
+          "pi-web-access web_search('uvloop blog magic.io OR edgedb')",
+          "pi-web-access fetch_content(https://magic.io/blog/uvloop-blazing-fast-python-networking/)"
+        ],
+        "sources": [
+          {
+            "finding": "Original launch blog post introducing `uvloop` as a Cython + `libuv` drop-in replacement for `asyncio` with benchmark comparisons; no platform or architecture restrictions.",
+            "url": "https://magic.io/blog/uvloop-make-python-networking-great-again/"
+          },
+          {
+            "finding": "Yury Selivanov (`@1st1`) retrospective noting `uvloop` and `asyncpg` as MagicStack's open-source Python projects spun out alongside EdgeDB/Gel; no `riscv64` or platform policy statements.",
+            "url": "https://www.geldata.com/blog/building-a-production-database-in-ten-years-or-less"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full contents and 20-commit git history of `.github/workflows/release.yml`, `.github/workflows/tests.yml`, and `.github/workflows/install-linux-test-deps.sh`, all 39 jobs of the latest release run `47961081654`, `cibuildwheel` v4.2.0 riscv64 definitions, and the RISE runner image."
+        },
+        "findings": "`.github/workflows/release.yml` uses a native-runner-per-architecture topology: each architecture has its own `matrix.os` row (`ubuntu-latest` for `x86_64`, `ubuntu-22.04-arm` for `aarch64`, `macos-15-intel` for `x86_64`, `macos-latest` for `universal2`) crossed with `matrix.python` (`cp39`-`cp315t`, 9 entries). `publish` downloads `pattern: dist-*` and merges all wheel artifacts automatically, so adding `ubuntu-24.04-riscv` (`cibw_arch: riscv64`) integrates into publication with zero changes to `publish`. Key technical details:\n- `cibuildwheel` v4.2.0 already supports `riscv64` (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), which ship CPython 3.11-3.15t; `cp39` and `cp310` should be excluded for `ubuntu-24.04-riscv`.\n- `tests.yml` only runs on `ubuntu-latest` and `macos-latest` (not `aarch64`), so `riscv64` should not be added to `tests.yml`.\n- Fork guard: `release.yml` only triggers on PRs changing `uvloop/_version.py` and `validate-release-request` requires `secrets.RELEASE_BOT_GITHUB_TOKEN` and `Release Managers` team membership, so fork CI validation cannot run `validate-release-request` unmodified.\n- `install-linux-test-deps.sh` assumes `manylinux_2_28` (`openssl3-devel` + `openssl3.pc`) and runs only for `cp315t`; for `riscv64` it must handle `manylinux_2_39` (`dnf install -y cargo openssl-devel libffi-devel pkgconf-pkg-config`) and `musllinux_1_2` (`apk add --no-cache cargo openssl-dev libffi-dev pkgconf linux-headers`).\n- Reproduction container check: ran `uname -m` (`riscv64`), verified CPython 3.10.22-3.15.2 toolcache and GCC 13.3.0 in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv`; attempting to `apt-get install libuv1-dev` to build without the uninitialized `vendor/libuv` submodule failed with HTTP 403 from the egress proxy (`ports.ubuntu.com` blocked), so local build/test reproduction did not complete and is not treated as test evidence.",
+        "queries": [
+          "git -C fork log -n 20 --oneline .github/workflows/release.yml .github/workflows/tests.yml",
+          "github-authenticated list_commits(owner=MagicStack, repo=uvloop, path=.github/workflows/release.yml, perPage=20)",
+          "github-authenticated actions_list(list_workflow_runs + list_workflow_jobs on run 47961081654 for 0.24.0 release)",
+          "Inspect pypa/cibuildwheel v4.2.0 build-platforms.toml and pinned_docker_images.cfg; inspect riseproject-dev/riscv-runner runner/images/Dockerfile.ubuntu",
+          "Docker riscv64 reproduction container check on ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv"
+        ],
+        "sources": [
+          {
+            "finding": "Native-runner-per-arch topology: `ubuntu-latest` (`x86_64`), `ubuntu-22.04-arm` (`aarch64`), `macos-15-intel` (`x86_64`), `macos-latest` (`universal2`), across `cp39`-`cp315t` with `pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074` (`v4.2.0`). Triggered only on PRs touching `uvloop/_version.py` and gated by `edgedb/action-release/validate-pr` (`require_team: Release Managers`, `secrets.RELEASE_BOT_GITHUB_TOKEN`).",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Commit by `@fantix` (`ci: use native ubuntu-24.04-arm`) migrated `aarch64` wheel builds off QEMU onto native ARM64 runners, establishing the native-runner-per-arch precedent.",
+            "url": "https://github.com/MagicStack/uvloop/commit/e4d569e244ba1c44305254a89e1abb7484759f73"
+          },
+          {
+            "finding": "Runs `yum install -y openssl3-devel libffi-devel pkgconfig` and symlinks `/usr/lib64/pkgconfig/openssl3.pc` for non-musl Linux on `cp315t`; this breaks on `manylinux_2_39_riscv64` (which uses `dnf` and ships OpenSSL 3 as `openssl-devel`, not `openssl3-devel`) and omits `cargo` needed for `cryptography` sdist builds on riscv64.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/.github/workflows/install-linux-test-deps.sh"
+          },
+          {
+            "finding": "Successful 0.24.0 release run (39 jobs: `validate-release-request`, `build-sdist`, 36 `build-wheels` jobs, `publish`). `ubuntu-22.04-arm` wheel jobs took ~6 minutes each. `publish` downloads `pattern: dist-*` and uploads via PyPI Trusted Publishing (`pypa/gh-action-pypi-publish`).",
+            "url": "https://github.com/MagicStack/uvloop/actions/runs/47961081654"
+          },
+          {
+            "finding": "`cibuildwheel` v4.2.0 already pins `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` under `[riscv64]` without requiring a cibuildwheel upgrade.",
+            "url": "https://github.com/pypa/cibuildwheel/blob/v4.2.0/cibuildwheel/resources/pinned_docker_images.cfg"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all documentation files in the repository (`README.rst`, `docs/dev/index.rst`, `docs/user/index.rst`, `docs/index.rst`, `pyproject.toml`, `Makefile`)."
+        },
+        "findings": "Documentation consists of `README.rst` and Sphinx reStructuredText sources under `docs/` (`docs/dev/index.rst`, `docs/user/index.rst`, `docs/api/index.rst`). None of the documentation files list supported CPU architectures or a wheel matrix, so no documentation edits are required when adding `riscv64` wheel builds. `docs/dev/index.rst` documents the standard development workflow (`git clone --recursive`, `make`, `make test`) and specifies no CLA, DCO, or contributor changelog fragment requirement.",
+        "highlights": [
+          "Neither `README.rst` nor `docs/` lists a supported CPU architecture or wheel matrix, so no documentation update is needed.",
+          "`docs/dev/index.rst` requires `git clone --recursive` (for `vendor/libuv`) and `make test` (running `unittest` with and without `PYTHONASYNCIODEBUG=1`), with no CLA/DCO."
+        ],
+        "queries": [
+          "Inspect fork/README.rst, fork/docs/dev/index.rst, fork/docs/user/index.rst, fork/docs/index.rst, fork/pyproject.toml, fork/Makefile"
+        ],
+        "sources": [
+          {
+            "finding": "Describes uvloop as a Cython + libuv drop-in asyncio event loop requiring Python 3.9+, installed via `pip install uvloop`, dual-licensed under MIT and Apache 2.0, with no per-architecture wheel support table.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/README.rst"
+          },
+          {
+            "finding": "Developers Guide: clone with `--recursive` for `vendor/libuv`, build with `make`, run full suite with `make test` (runs unittest with and without `PYTHONASYNCIODEBUG=1`), no CLA/DCO or changelog-fragment requirements.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/docs/dev/index.rst"
+          },
+          {
+            "finding": "User Guide covers installation (`pip install uvloop`, Python >= 3.9) and event loop setup; lists no CPU architecture matrix.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/docs/user/index.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searched all 6,571 lines of `riseproject-dev/sw-ecosystem/projects.yml` for `uvloop`."
+        },
+        "findings": "No ecosystem report exists for `uvloop` in `riseproject-dev/sw-ecosystem`: `projects.yml` lists `uvloop` without a `report:` entry, and `project-reports/` has no `uvloop` report among its 584 files.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and reading the `uvloop` entry in `riseproject-dev/sw-ecosystem/projects.yml`, which has no `report:` field.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports, fields=[name,type,path])",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "`uvloop` is registered in `projects.yml` (`name: uvloop`, `repo: https://github.com/MagicStack/uvloop`, `home: https://uvloop.readthedocs.io/`) with no `report:` field.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Directory listing of 584 report files contains zero files matching `uvloop`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all in-repo documentation (`README.rst`, `docs/dev/index.rst`, `pyproject.toml`) and ran web discovery for MagicStack/uvloop mailing lists, forums, Discord, or Gitter."
+        },
+        "findings": "MagicStack/uvloop has no mailing list, Discourse forum, or community chat channel; all issue tracking and design discussion occurs on GitHub Issues and Pull Requests.",
+        "justification": "Verified across `README.rst`, `docs/dev/index.rst`, `pyproject.toml`, and web search that MagicStack/uvloop does not maintain a mailing list or external forum and directs all discussions to GitHub Issues.",
+        "queries": [
+          "pi-web-access web_search('\"MagicStack\" uvloop mailing list OR forum OR discord OR gitter')",
+          "Inspect fork/README.rst, fork/docs/dev/index.rst, fork/pyproject.toml for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Explicitly directs all bug reports and enhancement discussions to the GitHub issue tracker (`https://github.com/MagicStack/uvloop/issues`); no mailing list or forum exists.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/docs/dev/index.rst"
+          },
+          {
+            "finding": "Links only to Read the Docs, GitHub Wiki, PyPI, and the `magic.io` launch blog post; no mailing list, Discourse, or chat channel is listed.",
+            "url": "https://github.com/MagicStack/uvloop/blob/0147bd51dd6fc56bf5a389de6ad7d6e3aa080809/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and comments across 10 recent and architecture-relevant PRs plus issue `#476` to identify active maintainers, release owners, and review expectations."
+        },
+        "findings": "Active maintainers are Fantix King (`@fantix`, primary maintainer and release manager who authored releases 0.23.0 and 0.24.0 and moved `aarch64` to native `ubuntu-24.04-arm`/`ubuntu-22.04-arm` in `e4d569e`) and Elvis Pranskevichus (`@elprans`, co-maintainer who reviews workflow and release changes such as `#769` and `#770`). Both maintain concise, SHA-pinned GitHub Actions workflows and have a pragmatic track record toward new Linux architectures (`#369`, `#476`). Because `ubuntu-24.04-riscv` requires installing the RISE RISC-V Runners GitHub App on `MagicStack`, the upstream PR should clearly document the app installation requirement and offer QEMU on `ubuntu-latest` as an alternative if maintainers prefer GitHub-hosted runners only.",
+        "highlights": [
+          "Active maintainers are Fantix King (`@fantix`, primary release manager) and Elvis Pranskevichus (`@elprans`, co-reviewer of `release.yml` changes).",
+          "Maintainers keep all GitHub Actions pinned to full 40-char commit SHAs with version comments and have been pragmatic toward new Linux architectures (`#369`, `#476`).",
+          "Neither maintainer has replied to `#732` or `#745` yet; the upstream PR must explain the RISE runner app requirement and offer QEMU as a fallback."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews + get_comments) on #758, #769, #770, #775, #786, #748, #696, #693, #369, #757",
+          "github-authenticated issue_read(get_comments) on #476"
+        ],
+        "sources": [
+          {
+            "finding": "`@fantix` approved and merged `#758` (Python 3.15/3.15t CI and `install-linux-test-deps.sh`), pushing follow-up test-race fixes directly before merge.",
+            "url": "https://github.com/MagicStack/uvloop/pull/758#pullrequestreview-5368966247"
+          },
+          {
+            "finding": "`@elprans` approved `#769` (`Use PyPI Trusted Publishing`), demonstrating active co-review on `.github/workflows/release.yml` changes.",
+            "url": "https://github.com/MagicStack/uvloop/pull/769#pullrequestreview-5380439494"
+          },
+          {
+            "finding": "`@elprans` approved `#770` (`Drop Python 3.8 support`) touching `release.yml`, `tests.yml`, `pyproject.toml`, `setup.py`, and tests.",
+            "url": "https://github.com/MagicStack/uvloop/pull/770#pullrequestreview-5381602455"
+          },
+          {
+            "finding": "`@elprans` noted pragmatic adoption of `aarch64` wheels once GitHub Actions workflow support landed: '0.15.0 was actually released with aarch64 wheels. Lets see how that works out.'",
+            "url": "https://github.com/MagicStack/uvloop/pull/369#issuecomment-778646633"
+          },
+          {
+            "finding": "`@fantix` responded constructively to LoongArch build issues ('I'm happy to help supporting LoongArch') and updated CI sdist tooling to resolve it cleanly.",
+            "url": "https://github.com/MagicStack/uvloop/issues/476#issuecomment-1245434560"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI 0.24.0 release files, GitHub Releases, all direct and transitive build/test dependencies on both public PyPI and the RISE index, and all 4 downstream patches in `riseproject-dev/python-wheels`."
+        },
+        "findings": "There is no separate upstream release repository: `MagicStack/uvloop`'s `.github/workflows/release.yml` builds the sdist and all wheels and publishes directly to PyPI via Trusted Publishing (`pypa/gh-action-pypi-publish`). PyPI 0.24.0 has zero `riscv64` wheels. All build-time dependencies (`packaging`, `setuptools`, `Cython~=3.1`) resolve as `py3-none-any` wheels on public PyPI. In the `test` extra, `aiohttp`, `multidict`, `propcache`, `yarl`, and `librt` ship `riscv64` wheels on public PyPI, while `psutil`, `cffi`, and `cryptography` (`>=49.0.0,<51` via `pyOpenSSL~=26.4.0`) lack public PyPI `riscv64` wheels. The RISE index (`https://pypi.riseproject.dev/simple`) fills the gap for `psutil`, `cffi`, and `cryptography` (manylinux `cp311`-`cp315`, `cp314t`), so setting `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT_LINUX` on the `riscv64` row avoids building `cryptography` from source on manylinux `cp311`-`cp315` and `cp314t`; `musllinux_1_2_riscv64` and `cp315t` still build `cryptography` from sdist and require `cargo` and OpenSSL/libffi headers via `install-linux-test-deps.sh`.",
+        "queries": [
+          "Query PyPI JSON API https://pypi.org/pypi/uvloop/json and build/test dependencies (cython, aiohttp, frozenlist, multidict, propcache, yarl, psutil, pyopenssl, cryptography, cffi, mypy, librt, packaging, setuptools, flake8, pycodestyle)",
+          "pi-web-access fetch_content on https://pypi.riseproject.dev/simple/<pkg>/ for uvloop and all compiled build/test dependencies",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels (build-uvloop.yml, docs/packages/uvloop.yaml, patches/uvloop/0.24.0/*)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.24.0` has 55 files (sdist + 54 wheels for `x86_64`, `aarch64`, and `macos` across `cp39`-`cp315t`) and zero `riscv64` wheels. Published directly from `MagicStack/uvloop`'s `.github/workflows/release.yml` via PyPI Trusted Publishing.",
+            "url": "https://pypi.org/pypi/uvloop/json"
+          },
+          {
+            "finding": "RISE index hosts 44 `riscv64` wheels for `uvloop` 0.21.0-0.24.0, including 14 wheels for 0.24.0 (`cp311`-`cp315t`, `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`).",
+            "url": "https://pypi.riseproject.dev/simple/uvloop/"
+          },
+          {
+            "finding": "Provides `cryptography-49.0.0-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl` and `cryptography-50.0.2-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl`; no `musllinux` or `cp315t` wheels exist on either public PyPI or the RISE index.",
+            "url": "https://pypi.riseproject.dev/simple/cryptography/"
+          },
+          {
+            "finding": "Provides `psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl`, `psutil-7.2.2-cp311-abi3-musllinux_1_2_riscv64.whl`, and `psutil-7.2.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl` (public PyPI has zero `riscv64` wheels).",
+            "url": "https://pypi.riseproject.dev/simple/psutil/"
+          },
+          {
+            "finding": "Provides `cffi-2.1.1` `riscv64` wheels for `cp311`-`cp315t` on both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (public PyPI has zero `riscv64` wheels).",
+            "url": "https://pypi.riseproject.dev/simple/cffi/"
+          },
+          {
+            "finding": "Four downstream patches: `0001`/`0002` add PEP 639 `license-files` + `setuptools>=77,<81` (RISE licensing policy, not needed upstream); `0003` skips DNS/sockets/TCP tests failing on RISE builder network setup; `0004` explicitly selects `multiprocessing.get_context('fork')` in `tests/test_regr1.py` because CPython 3.14+ defaults to `forkserver`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/tree/fd11a0e130ad903cb379a6919f21adb51a9890c8/patches/uvloop/0.24.0"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description (`dc2c6bbcee914cde`), complete task history (`history-58f38c580ebd776fbc97f3e6206b9adf`, 2 conversation items, 0 prior plans/attempts), and all comments on `riseproject-dev/porting-agent#656` (0 comments)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#656` (generation 0, revision 0, no prior plans or worker attempts) requests upstreaming `riscv64` support for `MagicStack/uvloop` (`uvloop`). The owner's notes highlight three concrete items: following the native-runner-per-arch topology of `.github/workflows/release.yml` (`ubuntu-22.04-arm` precedent), accounting for open `#732` and `#711` and closed `#733`, and diagnosing the test skips in `riseproject-dev/python-wheels` (`0003-uvloop-skip-failing-dns-sockets-tcp-tests.patch` and `0004-tests-use-the-fork-start-method-in-issue39-regression.patch`) rather than copying them blindly.",
+        "queries": [
+          "Read `/tmp/gh-aw/agent/task.json` tracking_issue.description and `/tmp/gh-aw/agent/history.json`",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=656)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`, authority=true) requested upstreaming `MagicStack/uvloop` (Rank 14, 0.24.0), noting `release.yml` native-runner topology (`ubuntu-22.04-arm` precedent), open `#732`/`#711`, closed `#733`, and the downstream `riseproject-dev/python-wheels` recipe whose skipped DNS/sockets/TCP tests must be diagnosed.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `uvloop` 0.24.0 for `cp311`-`cp315t` on `manylinux` and `musllinux` riscv64 with `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple`, installing `cargo`, `openssl-devel`/`openssl-dev`, `libffi-devel`/`libffi-dev`, `pkgconf`, and `linux-headers` for `musllinux` and `cp315t`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uvloop.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 143 open issues across 2 full paginated pages plus the 100 most recent closed issues on `MagicStack/uvloop`, and read full threads of `#732`, `#684`, `#745`, `#476`, and `#635`."
+        },
+        "findings": "The upstream issue corpus contains one direct `riscv64` wheel request (`#732` by `@gounthar`, open since 2026-03-12 with no maintainer comment) and one RISE-originated licensing issue (`#684` by `@threexc`, open since 2025-06-24). Other architecture issues show no hostility to non-x86 architectures: `@fantix` actively fixed LoongArch sdist builds in `#476`, while newer architecture requests (`#635` armv7, `#732` riscv64, `#745` ppc64le runners) simply await maintainer attention. Semantic issue search hit a temporary 403 rate limit, so full paginated `list_issues` across all 143 open issues and 100 recent closed issues was used to guarantee complete coverage.",
+        "queries": [
+          "github-authenticated list_issues(owner=MagicStack, repo=uvloop, state=OPEN, perPage=100, all 2 pages = 143 open issues)",
+          "github-authenticated list_issues(owner=MagicStack, repo=uvloop, state=CLOSED, perPage=100)",
+          "github-authenticated issue_read(get + get_comments) on #732, #684, #745, #476, #635"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by `@gounthar` (2026-03-12) requesting `linux_riscv64` wheels on PyPI via QEMU with `CIBW_TEST_SKIP: *-linux_riscv64`; zero maintainer replies.",
+            "url": "https://github.com/MagicStack/uvloop/issues/732"
+          },
+          {
+            "finding": "Open issue by `@threexc` (RISE Project, 2025-06-24) noting uvloop wheels omit vendored `libuv` LICENSE files; community comments only, no maintainer reply.",
+            "url": "https://github.com/MagicStack/uvloop/issues/684"
+          },
+          {
+            "finding": "Open issue by `@sandeepgupta12` (2026-04-17) proposing IBM third-party GitHub Actions runners for `ppc64le` CI; zero maintainer replies.",
+            "url": "https://github.com/MagicStack/uvloop/issues/745"
+          },
+          {
+            "finding": "Closed issue for LoongArch build failure from outdated `config.{sub,guess}` in 0.16.0 sdist; `@fantix` responded positively and switched `build-sdist` to Ubuntu 22.04 in `#497` to fix it for 0.17.0.",
+            "url": "https://github.com/MagicStack/uvloop/issues/476"
+          },
+          {
+            "finding": "Open issue requesting `armv7` musl/glibc wheels; community comments share a third-party wheel repo, no maintainer reply.",
+            "url": "https://github.com/MagicStack/uvloop/issues/635"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs matching RISC-V terms (2 total results, complete) and architecture/cibuildwheel terms (20 total results, complete), plus the 30 most recently updated closed PRs, reading full bodies, diffs, comments, and reviews."
+        },
+        "findings": "Two upstream PRs relate directly to `riscv64`: `#711` (`@AdrianBunk`, open, 1-line `signal.alarm(5)` -> `signal.alarm(10)` fix in `tests/test_regr1.py` for slow Debian riscv64 buildds) and `#733` (`@gounthar`, closed unmerged by its author without maintainer review; it proposed QEMU on `ubuntu-latest` rather than following the native-runner topology of `ubuntu-22.04-arm`). Recent CI PRs (`#758`, `#769`, `#770`, `#775`, `#693`) confirm that `@fantix` and `@elprans` actively maintain `release.yml` and `tests.yml` and prefer minimal, SHA-pinned workflow changes.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=MagicStack, repo=uvloop, query='riscv OR riscv64 OR rv64 OR risc-v')",
+          "github-authenticated search_pull_requests(owner=MagicStack, repo=uvloop, query='aarch64 OR arm64 OR cibuildwheel OR manylinux')",
+          "github-authenticated list_pull_requests(owner=MagicStack, repo=uvloop, state=closed, sort=updated, perPage=30)",
+          "github-authenticated pull_request_read(get + get_comments + get_reviews + get_diff) on #733, #711, #697, #758, #769, #770, #775, #693, #369, #757"
+        ],
+        "sources": [
+          {
+            "finding": "PR by `@gounthar` (2026-03-12) adding `riscv64` via QEMU to `release.yml`; closed unmerged by author on 2026-03-19 with comment 'Closing in favor of #711 by @AdrianBunk which was opened first' (no maintainer review).",
+            "url": "https://github.com/MagicStack/uvloop/pull/733"
+          },
+          {
+            "finding": "Open PR by `@AdrianBunk` (2026-01-02) changing `signal.alarm(5)` to `signal.alarm(10)` in `tests/test_regr1.py` (`test_issue39_regression`) because 5 seconds was insufficient on Debian/riscv64 buildds with Python 3.14; no maintainer reply yet.",
+            "url": "https://github.com/MagicStack/uvloop/pull/711"
+          },
+          {
+            "finding": "Draft PR by `@DimitriPapadopoulos` for PEP 639 compliance (`#684`), closed unmerged on 2026-08-04.",
+            "url": "https://github.com/MagicStack/uvloop/pull/697"
+          },
+          {
+            "finding": "Merged PR by `@honglei` (approved by `@fantix`) adding Python 3.15 and 3.15t to `tests.yml` and `release.yml` and introducing `.github/workflows/install-linux-test-deps.sh` for building `cryptography` on `cp315t`.",
+            "url": "https://github.com/MagicStack/uvloop/pull/758"
+          },
+          {
+            "finding": "Closed PR for `aarch64` wheels where `@elprans` explained that `aarch64` wheels were merged in `#376` and shipped in 0.15.0 ('Lets see how that works out').",
+            "url": "https://github.com/MagicStack/uvloop/pull/369"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Read the Docs website (`https://uvloop.readthedocs.io/`) linked from `README.rst` and `sw-ecosystem/projects.yml`, and searched MagicStack's web presence."
+        },
+        "findings": "The project's official documentation website at `https://uvloop.readthedocs.io/` renders the in-repo Sphinx documentation (`docs/`) and contains no separate architecture policy or wheel matrix. MagicStack's organization homepage (`https://magic.io/`) links to the GitHub repository and blog posts.",
+        "queries": [
+          "pi-web-access fetch_content(https://uvloop.readthedocs.io/)",
+          "pi-web-access web_search('MagicStack uvloop')"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs site mirrors `docs/` (`User Guide`, `API Reference`, `Developers Guide`) with no platform or architecture support matrix.",
+            "url": "https://uvloop.readthedocs.io/"
+          },
+          {
+            "finding": "MagicStack organization site highlights `uvloop`, `asyncpg`, and EdgeDB/Gel; lists no separate uvloop governance or architecture policy.",
+            "url": "https://magic.io/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "MagicStack/uvloop (latest release `0.24.0`, 2026-12-08) is a high-performance drop-in replacement for Python's `asyncio` event loop implemented in Cython and statically linked against vendored `libuv` v1.53.0. Its PyPI release publishes 54 wheels across `cp39`-`cp315t` for Linux `x86_64` and `aarch64` (`manylinux` and `musllinux`) and macOS (`x86_64` and `universal2`), with no `riscv64` wheels. Upstream has no maintainer objections to `riscv64`: open issue `#732` (`@gounthar`) and open PR `#711` (`@AdrianBunk`, raising the `test_issue39_regression` alarm timeout) have no maintainer replies yet, while PR `#733` was closed by its author in favor of `#711`. The release workflow `.github/workflows/release.yml` uses a native-runner-per-architecture topology with `pypa/cibuildwheel` v4.2.0 (`ubuntu-22.04-arm` for `aarch64`), which already supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` out of the box. A bounded `configuration_integration` change can add `ubuntu-24.04-riscv` (`cibw_arch: riscv64`) for `cp311`-`cp315t`, adapt `.github/workflows/install-linux-test-deps.sh` for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` test dependencies (`cryptography`, `cffi`, `psutil`), and diagnose the DNS/socket/TCP/forkserver test failures observed in `riseproject-dev/python-wheels`.",
+    "tracking_issue_description_digest": "dc2c6bbcee914cde1f2a6dfb20ff81b500e7d494fb68e774aaa0fec6dde8c504"
+  },
+  "digests": {
+    "artifact": "sha256:e9c68c7de08f1cb584920fba79f43814c52ba9881cffd6eed3570eaac4d76c0e"
+  },
+  "evidence_id": "plan-magicstack--uvloop--656-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned `develop` (`configuration_integration`) for `MagicStack/uvloop` (0.24.0). PyPI ships 54 wheels across x86_64, aarch64, and macOS (`cp39`-`cp315t`) with zero `riscv64` wheels despite 76 direct PyPI reverse dependents. `.github/workflows/release.yml` uses a native-runner-per-arch topology (`ubuntu-22.04-arm` precedent) with `pypa/cibuildwheel` v4.2.0, which already supports `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` (`cp311`-`cp315t`). Scoped `allowed_paths` to `.github/workflows/release.yml`, `.github/workflows/install-linux-test-deps.sh`, `pyproject.toml`, and the four test files (`tests/test_regr1.py`, `tests/test_dns.py`, `tests/test_sockets.py`, `tests/test_tcp.py`) needed to diagnose downstream test skips and `test_issue39_regression`."
+}

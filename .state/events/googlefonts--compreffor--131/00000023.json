@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-f8049c88835c04d1a41e4467f0a0a1c36cdcf5f1",
+    "type": "tick"
+  },
+  "contribution_id": "googlefonts--compreffor/131",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/ci.yml",
+    "from_state": "handoff.preparing",
+    "head": "f8049c88835c04d1a41e4467f0a0a1c36cdcf5f1",
+    "series_head": "e54414e69b90d3cc2bc4b988a7a38f9b6aa1d2f7",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}

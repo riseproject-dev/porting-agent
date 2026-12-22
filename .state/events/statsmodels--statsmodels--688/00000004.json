@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "51141879525",
+    "type": "result"
+  },
+  "contribution_id": "statsmodels--statsmodels/688",
+  "details": {
+    "decision": "park",
+    "evidence_id": "plan-statsmodels--statsmodels--688-r0",
+    "from_state": "planning.agent_running",
+    "to_state": "parked.idle",
+    "verb": "park_planning"
+  },
+  "from": {
+    "activity": "agent_running",
+    "parked_reason": null,
+    "phase": "planning"
+  },
+  "kind": "park_planning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 4,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "Official PyPI and nightly wheels are built in the separate `MacPython/statsmodels-wheels` repository, not in `statsmodels/statsmodels`.",
+    "phase": "parked"
+  }
+}

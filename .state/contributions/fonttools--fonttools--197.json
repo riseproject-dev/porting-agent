@@ -1,15 +1,17 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "fonttools--fonttools/197@g0.r0:planning",
+    "deadline_at": "2026-12-23T13:25:57.911738+00:00",
+    "dedupe_key": "fonttools--fonttools/197@g0.r1:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
+    "launched_at": null,
+    "reason_ids": [
+      "plan-fonttools--fonttools--197-r0"
+    ],
+    "requested_at": "2026-12-22T19:25:57.911738+00:00",
+    "revision": 1,
+    "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/fonttools/fonttools\n\n### Packages\n\nfonttools\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 15 (fonttools 4.69.1). The RISE index has riscv64 wheels for 4.69.1.\n\n- Open `#4071` by maintainer `@anthrotype` (MEMBER) adds riscv64 on the RISE native runners, but he judged it too slow: 2 h 43 min for 12 wheels, and still over an hour without 3.14t and musllinux (2026-03-23). The earlier QEMU attempt `#4069` (`@gounthar`) took over 4 hours and was closed in favour of `#4071`. Measure current build time on today's runners, and what a reduced matrix would cost, before proposing anything.\n- Topology in `.github/workflows/wheels.yml`: aarch64 builds natively on `ubuntu-24.04-arm` with `CIBW_ARCHS: aarch64`; no QEMU rows. riscv64 would follow the aarch64 row, with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fonttools.yml (cibuildwheel, no patches).\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 4.69.1 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `tox`\n- Ubuntu 26.04 riscv64 package: `python3-fonttools`\n",
       "description_digest": "a3e4770fc2a070fce40106b2555cb03208ff64dc12c93f37663f7d52530868d3",
@@ -19,10 +21,10 @@
     }
   },
   "activity": "agent_running",
-  "admission_class": null,
+  "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -76,22 +78,26 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-fonttools--fonttools--197-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584823246
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "fonttools--fonttools",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/wheels.yml"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -103,7 +109,7 @@
     "number": 197,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/197"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "7f6be17b88606f33e5a3c6e83da47bc292fb0f0b",

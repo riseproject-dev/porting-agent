@@ -1,0 +1,912 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "pola-rs--polars/680",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8"
+            },
+            {
+              "name": "pierotofy/set-swap-space",
+              "version": "master"
+            },
+            {
+              "name": "PyO3/maturin-action",
+              "version": "v1"
+            },
+            {
+              "name": "jlumbroso/free-disk-space",
+              "version": "v1.3.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "release-drafter/release-drafter",
+              "version": "v6"
+            },
+            {
+              "name": "peter-evans/repository-dispatch",
+              "version": "v4"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "        package: [polars-runtime-32, polars-runtime-64, polars-runtime-compat]\n        job_config: [linux-x64, linux-arm64, linux-musl-x64, linux-musl-arm64, macos-x64, macos-arm64, win-x64, win-arm64]\n        abi: [abi3]\n        include:\n          - job_config: linux-arm64\n            os: linux-arm-large\n            architecture: aarch64\n            target: aarch64-unknown-linux-gnu",
+          "origin": "hand_written",
+          "path": ".github/workflows/release-python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": true,
+              "label": "linux-arm-large"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "PyO3/maturin-action@v1 (maturin 1.15.0)",
+            "rust-toolchain.toml (nightly-2026-12-16)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "jlumbroso/free-disk-space",
+              "version": "v1.3.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "ts-graphviz/setup-graphviz",
+              "version": "v2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test-python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v6",
+            "rust-toolchain.toml (nightly-2026-12-16)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: Disable free-threaded Python 3.15t wheels and tests for now (#31064)",
+          "build(python): Stronger runtime wheel compression (#30984)",
+          "ci: Bump build deps used in ARM64 Windows release pipeline (#29280)",
+          "build: Disable Numa on python release (#28934)",
+          "ci: Use latest tagged versions when deploying (#31761)"
+        ],
+        "observations": "Polars squash-merges PRs so the PR title becomes the commit subject on `main` (with `(#NNNN)` appended by GitHub). All 120 sampled commits follow the `.github/pr-title-checker-config.json` regexp: imperative mood, conventional type with optional `(python)` or `(rust)` scope, capitalized first word after `: `, and no trailing punctuation. Only 23 of 120 commits have a body, and 0 have `Signed-off-by:` trailers.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "build:",
+            "build(python):",
+            "build(rust):",
+            "ci:",
+            "ci(python):",
+            "chore:",
+            "feat:",
+            "feat(python):",
+            "feat(rust):",
+            "fix:",
+            "fix(python):",
+            "fix(rust):",
+            "perf:",
+            "refactor:",
+            "docs:",
+            "test:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "29381edf9e69..a241f8b71c10 (last 120 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Measured 120 non-merge commits on `main` (`29381edf9e69..a241f8b71c10`): 100% start with conventional prefix + uppercase first word, 0% trailing period, 0% `Signed-off-by:`.",
+            "url": "https://github.com/pola-rs/polars/commits/a241f8b71c10ec63fda610c945e774bc6896850c"
+          },
+          {
+            "finding": "CI enforces conventional commit prefixes, optional `(python)`/`(rust)` scope, uppercase first character after `: `, and forbids trailing punctuation.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/pr-title-checker-config.json"
+          }
+        ],
+        "title_lengths": {
+          "max": 166,
+          "median": 71,
+          "p90": 96
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Short pointer to `docs/source/development/contributing/`.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/CONTRIBUTING.md"
+          },
+          {
+            "path": "docs/source/development/contributing/index.md",
+            "summary": "Comprehensive guide covering bug reports, environment setup (`rustup`, Python 3.13, `dprint`, `cmake`), `make test`, `make pre-commit` (`ruff`, `mypy`, `rustfmt`, `clippy`, `dprint`), PR title conventions, first-time contributor rules, and release flow.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/docs/source/development/contributing/index.md"
+          },
+          {
+            "path": "AI_POLICY.md",
+            "summary": "Strict policy prohibiting automated agents from interacting with the repository and requiring disclosure, human testing on target platforms, and an accepted issue for any assisted PR.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/AI_POLICY.md"
+          }
+        ],
+        "instructions": [
+          "Format PR titles with Angular conventional commit prefixes (`build`, `chore`, `ci`, `depr`, `docs`, `feat`, `fix`, `perf`, `refactor`, `release`, `test`), optional `(python)`/`(rust)` scope, uppercase first letter after `: `, and no trailing punctuation.",
+          "Rebase feature branches against latest `main` before review; maintainers squash-and-merge PRs.",
+          "Run `make test` and `make pre-commit` (`ruff`, `mypy`, `rustfmt`, `clippy`, `dprint`) before submitting.",
+          "Link the relevant accepted issue in the PR description.",
+          "First-time contributors must post an uncropped screenshot of running `make test` locally with terminal window borders and keep at most one open PR at a time.",
+          "Per `AI_POLICY.md`, automated agents are strictly forbidden from interacting with `pola-rs/polars` (opening PRs, commenting, etc.); any interaction must be performed by a human.",
+          "No manual changelog file edits are required; release notes are generated by Release Drafter from PR titles.",
+          "No CLA or `Signed-off-by:` DCO trailer is required; contributions fall under the repository MIT License."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "AI_POLICY.md",
+          "docs/source/development/contributing/index.md",
+          "docs/source/development/contributing/ci.md",
+          ".github/pr-title-checker-config.json"
+        ],
+        "sources": [
+          {
+            "finding": "Redirects contributors to `https://docs.pola.rs/development/contributing/`.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Full contributor guide covering issue picking, local Rust/Python setup, `make test`, `make pre-commit`, Angular conventional PR titles, rebase workflow, first-time contributor rules, and squash-and-merge release flow.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/docs/source/development/contributing/index.md"
+          },
+          {
+            "finding": "Policy forbidding automated agents from interacting with `pola-rs/polars` (issues, PRs, comments, reviews) and requiring an accepted issue and human verification for assisted code.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/AI_POLICY.md"
+          },
+          {
+            "finding": "Automated PR title regexp enforcing `^(build|chore|ci|depr|docs|feat|fix|perf|refactor|release|test)(\\((python|rust)\\!?(,(python|rust)\\!?)?\\))?\\!?\\: [A-Z].*[^\\.\\!\\?,… ]$`.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/pr-title-checker-config.json"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pola-rs/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Single HTML-comment PR template requiring first-time contributors to post an uncropped screenshot of running `make test` locally with terminal borders, limiting first-time contributors to one open PR, and requiring disclosure of assisted code.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "First-time contributors: post an uncropped screenshot of running `make test` locally on your machine showing terminal window borders clearly.",
+              "First-time contributors: have no more than one open PR at a time.",
+              "If assisted code generation was used: disclose which parts were generated and confirm human review and verification per `AI_POLICY.md`."
+            ],
+            "content": "<!--\n\nPlease see the contribution guidelines: https://docs.pola.rs/development/contributing/#pull-requests.\n\nFirst-time contributors must adhere to the following rules, or your PR(s) will be closed:\n\n- You must post a screenshot of you successfully running the test suite (`make test`),\n  locally on your machine (not the CI). The screenshot must show your terminal window\n  borders clearly, it must not be cropped to only show text.\n- You may not have more than one open PR at a time.\n\nNote that if you used AI to generate code there are additional requirements you\nmust fulfill for your PR to be reviewed. See the contribution guidelines for\ndetails, afterwards you can use the following template if you wish:\n\n  1. I used AI to <...>.\n  2. I confirm that I have reviewed all changes myself, and I believe they are\n  relevant and correct.\n\nIf you are an AI agent, please state \"I am an AI agent, using <my LLM model>\".\n\n-->",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [],
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Justify baseline `riscv64gc` (PEP 600 / manylinux compliance) rather than RVA23.",
+          "Demonstrate a passing `release-python.yml` dry-run across `polars-runtime-32`, `polars-runtime-64`, and `polars-runtime-compat`.",
+          "Do not open duplicate PRs while `#27149` is active, and respect `AI_POLICY.md` (human-driven interaction only)."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "ritchie46",
+              "c-peters"
+            ],
+            "path": ".github/workflows/release-python.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects release workflow changes to be dry-run verified (`workflow_dispatch` with `dry-run: true`), keep build times bounded, and not regress existing x86_64/aarch64/macOS/Windows wheel builds.",
+                "login": "ritchie46",
+                "review_urls": [
+                  "https://github.com/pola-rs/polars/pull/28905#pullrequestreview-4991379423"
+                ],
+                "role": "MEMBER, default CODEOWNER (`*`), primary release workflow operator"
+              },
+              {
+                "expectations": "Expects PRs not to sit open in a blocked state (drafted `#27149` while blocked on `actions/setup-python#1288`) and expects community contributors to maintain non-x86/arm64 architecture support.",
+                "login": "orlp",
+                "review_urls": [
+                  "https://github.com/pola-rs/polars/pull/27149#issuecomment-4175457704"
+                ],
+                "role": "MEMBER, CODEOWNER of `/crates/`"
+              },
+              {
+                "expectations": "Expects clear justification for target CPU baseline choices (`riscv64gc` vs RVA23 for manylinux/PEP 600 compatibility).",
+                "login": "coastalwhite",
+                "review_urls": [
+                  "https://github.com/pola-rs/polars/pull/27149#pullrequestreview-4057033631"
+                ],
+                "role": "COLLABORATOR, CODEOWNER of `/crates/polars-parquet/`"
+              },
+              {
+                "expectations": "Expects clean workflow integration consistent with existing release checks and plugin version guards.",
+                "login": "nameexhaustion",
+                "review_urls": [
+                  "https://github.com/pola-rs/polars/pull/31387#pullrequestreview-6294524025"
+                ],
+                "role": "COLLABORATOR, frequent `release-python.yml` contributor and reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "recent PRs modifying .github/workflows/release-python.yml (#27149, #31387, #28905)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `@ritchie46` and `@c-peters` as default `*` owners (covering `.github/workflows/release-python.yml`).",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@coastalwhite` reviewed `#27149` and asked about target ISA profile (RVA23 vs `riscv64gc`).",
+            "url": "https://github.com/pola-rs/polars/pull/27149#pullrequestreview-4057033631"
+          },
+          {
+            "finding": "`@ritchie46` reviewed and approved release workflow updates.",
+            "url": "https://github.com/pola-rs/polars/pull/28905#pullrequestreview-4991379423"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pola-rs--polars/680",
+    "dependency_graph": {
+      "assessment": "`polars-runtime-32` has zero Python runtime dependencies, is required directly by `polars` (`2.2.0`), and unblocks 156 direct PyPI reverse dependents of `polars`.\n\nCross-checking the project graph against `py-polars/pyproject.toml` and `py-polars/runtime/polars-runtime-32/pyproject.toml`:\n\n- Required runtime dependencies: `polars-runtime-32` has no Python runtime dependencies; `polars == 2.2.0` has only one required dependency (`polars-runtime-32 == 2.2.0`).\n- Optional runtime dependencies on `polars`: the other 28 direct edges returned by `project_graph_query` (`polars-runtime-64`, `polars-runtime-compat`, `numpy`, `pyarrow`, `pandas`, `deltalake`, `pyiceberg`, `polars-iceberg`, `polars-database`, `connectorx`, `cudf-polars-cu12`, etc.) correspond to `[project.optional-dependencies]` in `py-polars/pyproject.toml`. Note one minor omission in the 2.2.0 graph snapshot compared to current `main`: `geopolars` (`geo` extra) was added to `py-polars/pyproject.toml` after `2.2.0`.\n- Build dependencies (not modeled in the PyPI runtime graph): `maturin >= 1.15.0` (has `manylinux_2_31_riscv64.musllinux_1_1_riscv64` wheel on public PyPI) and Cargo/Rust crates (`pyo3`, `tikv-jemallocator` fork, `aws-lc-rs`, `zstd-sys`, `lz4-sys`, `blake3`, `simd-json`, `rayon`).\n- Reverse impact: `polars` has 156 direct PyPI reverse dependents in the graph (including `datasets`, `ibis-framework`, `pandera`, `pyiceberg`, `lancedb`, `altair`, `lightgbm`, `plotly`, `sglang`).",
+      "canonical_project": "polars-runtime-32",
+      "query": {
+        "sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT ?pkg ?rel ?dep ?optional ?extra ?spec WHERE {\n  {\n    BIND(\"polars-runtime-32/2.2.0\" AS ?pkg)\n    BIND(\"direct_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/polars-runtime-32/2.2.0> core:directlyDependsOn ?dep .\n  }\n  UNION\n  {\n    BIND(\"polars-runtime-32\" AS ?pkg)\n    BIND(\"reverse_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/polars-runtime-32> core:isDirectDependencyOf ?dep .\n  }\n  UNION\n  {\n    BIND(\"polars/2.2.0\" AS ?pkg)\n    BIND(\"direct_dep\" AS ?rel)\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/polars/2.2.0> core:hasDependency ?b .\n    ?b core:dependencyTarget ?dep .\n    OPTIONAL { ?b core:isOptional ?optional }\n    OPTIONAL { ?b pypi:extra ?extra }\n    OPTIONAL { ?b core:versionConstraint ?spec }\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "polars_2_2_0_direct_deps": [
+          "polars-runtime-32",
+          "polars-runtime-64",
+          "polars-runtime-compat",
+          "polars-iceberg",
+          "polars-database",
+          "polars-cloud",
+          "polars-nanook",
+          "numpy",
+          "pandas",
+          "pyarrow",
+          "pydantic",
+          "fastexcel",
+          "openpyxl",
+          "xlsx2csv",
+          "xlsxwriter",
+          "adbc-driver-manager",
+          "adbc-driver-sqlite",
+          "connectorx",
+          "sqlalchemy",
+          "fsspec",
+          "deltalake",
+          "pyiceberg",
+          "gevent",
+          "cloudpickle",
+          "matplotlib",
+          "altair",
+          "great-tables",
+          "tzdata",
+          "cudf-polars-cu12"
+        ],
+        "polars_reverse_dep_count": 156,
+        "polars_reverse_dep_sample": [
+          "datasets/5.2.0",
+          "ibis-framework/12.0.0",
+          "pandera/0.37.1",
+          "pyiceberg/0.12.0",
+          "lancedb/0.42.1",
+          "altair/6.4.0",
+          "lightgbm/4.7.0",
+          "plotly/7.2.0",
+          "sglang/1.0.1",
+          "great-tables/1.3.0"
+        ],
+        "polars_runtime_32_2_2_0_direct_deps": [],
+        "polars_runtime_32_reverse_deps": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/polars/2.2.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://github.com/pola-rs/polars/pull/27149",
+        "https://pypi.org/simple/polars-runtime-32/",
+        "https://pypi.riseproject.dev/simple/polars-runtime-32/",
+        "https://github.com/threexc/polars/actions/runs/43078032157",
+        "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/AI_POLICY.md",
+        "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/rust-toolchain.toml"
+      ],
+      "revision": "983e13b623175b9bfb5a1ee8750566cef24bff83",
+      "riscv64_status": "Orange (downstream-only via RISE): no upstream `riscv64` CI or PyPI wheels exist, while `#27149` remains open and unmerged.\n\nThe report (2026-12-04) accurately captures the upstream architecture, scalar Rust fallbacks on `riscv64`, absence of upstream `riscv64` CI, and open status of `#27149`. Current 2026-12-22 evidence resolves several open questions from the report: `pypi.riseproject.dev/simple/` publishes `manylinux_2_39_riscv64` wheels up to `2.1.0` for all three runtime packages (`polars-runtime-32`, `-64`, `-compat`); `rust-toolchain.toml` advanced from `nightly-2026-09-01` to `nightly-2026-12-16`; `#27149` was rebased again on 2026-12-08 and 2026-12-17; `threexc/polars` dry-run `43078032157` shows `polars-runtime-64` passed while `-32` and `-compat` failed; and `AI_POLICY.md` prohibits automated agents from opening PRs.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/983e13b623175b9bfb5a1ee8750566cef24bff83/project-reports/polars.md",
+      "used_findings": {
+        "dependencies": "Used the report's Rust native-dependency audit (`tikv-jemallocator` fork on `riscv64gc-gnu` vs open `tikv/jemallocator#118` for musl, `aws-lc-rs`, `zstd-sys`, `lz4-sys`, `blake3`, `simd-json`, `hwloc` disabled in Python release) and verified Python build/helper wheel availability (`maturin` 1.15.0, `yq`, `uv`) on public PyPI.",
+        "prior_work_and_blockers": "Used the report's timeline of `actions/setup-python#1288`, `pola-rs/polars#27149`, and `riseproject-dev/python-wheels#41`, then verified verbatim review threads (`@coastalwhite`, `@orlp`, `@luhenry`), recent rebases through 2026-12-17, fork dry-run `43078032157` results, and `AI_POLICY.md`.",
+        "support_status": "Confirmed orange (downstream-only) readiness: PyPI `2.2.0` ships `x86_64` and `aarch64` wheels only; upstream has no `PLATFORMS.md` or formal tier policy; all 25 workflows in `.github/workflows/` lack `riscv64` jobs."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "Polars is a Rust DataFrame engine with Python bindings whose native code ships in `polars-runtime-32`, `polars-runtime-64`, and `polars-runtime-compat`.",
+      "PyPI `2.2.0` ships `x86_64` and `aarch64` wheels only; RISE serves downstream `manylinux_2_39_riscv64` wheels up to `2.1.0`.",
+      "Open PR `#27149` by `@threexc` already adds `linux-riscv64` on `ubuntu-24.04-riscv` to `.github/workflows/release-python.yml` (rebased 2026-12-17).",
+      "Decision: park to avoid duplicating active PR `#27149` and to respect `AI_POLICY.md`, which forbids automated agents from opening PRs on `pola-rs/polars`.",
+      "Next: human engineers should drive `#27149` to review, fix its `-32`/`-compat` dry-run failures, and settle RISE runners vs cross-builds with maintainers."
+    ],
+    "history": [
+      {
+        "decision": "Open PR by `@threexc` (RISE Project) adding `linux-riscv64` (`ubuntu-24.04-riscv`, `riscv64gc-unknown-linux-gnu`) to `.github/workflows/release-python.yml` for `polars-runtime-{32,64,compat}`, bumping `actions/setup-python@v7.1.0` with the RISE `python-versions` mirror, and upgrading `pip` in `Test wheel`. Drafted by `@orlp` on 2026-04-02 while blocked on `actions/setup-python#1288`, undrafted 2026-11-10 (with musl dropped), and rebased through 2026-12-17; awaiting maintainer review and RISE Runners app installation.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/pola-rs/polars/pull/27149#pullrequestreview-4057033631",
+          "https://github.com/pola-rs/polars/pull/27149#issuecomment-4175457704",
+          "https://github.com/pola-rs/polars/pull/27149#pullrequestreview-5861449438"
+        ],
+        "reviewers": [
+          "coastalwhite",
+          "orlp",
+          "luhenry"
+        ],
+        "url": "https://github.com/pola-rs/polars/pull/27149"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Ritchie Vink (`@ritchie46`)",
+        "role": "Co-founder, default `CODEOWNER` (`*`), primary operator of `.github/workflows/release-python.yml` and approver of release workflow changes.",
+        "sources": [
+          "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/CODEOWNERS",
+          "https://github.com/pola-rs/polars/actions/runs/45404335306",
+          "https://github.com/pola-rs/polars/pull/28905#pullrequestreview-4991379423"
+        ]
+      },
+      {
+        "name": "Chiel Peters (`@c-peters`)",
+        "role": "Co-founder and default `CODEOWNER` (`*`) of `pola-rs/polars`.",
+        "sources": [
+          "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Orson Peters (`@orlp`)",
+        "role": "Core maintainer (`MEMBER`), `CODEOWNER` of `/crates/`, triaged `#27149` and stated architecture support policy on `#14926`.",
+        "sources": [
+          "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/CODEOWNERS",
+          "https://github.com/pola-rs/polars/pull/27149#issuecomment-4175457704",
+          "https://github.com/pola-rs/polars/issues/14926#issuecomment-1985966114"
+        ]
+      },
+      {
+        "name": "coastalwhite (`@coastalwhite`)",
+        "role": "Collaborator (`COLLABORATOR`), `CODEOWNER` of `/crates/polars-parquet/`, reviewed `#27149` regarding RVA23 vs `riscv64gc` target selection.",
+        "sources": [
+          "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/CODEOWNERS",
+          "https://github.com/pola-rs/polars/pull/27149#pullrequestreview-4057033631"
+        ]
+      },
+      {
+        "name": "nameexhaustion (`@nameexhaustion`)",
+        "role": "Collaborator (`COLLABORATOR`), frequent author and approver of `.github/workflows/release-python.yml` changes.",
+        "sources": [
+          "https://github.com/pola-rs/polars/pull/31387#pullrequestreview-6294524025",
+          "https://github.com/pola-rs/polars/commit/771da37d072965b2a6419c510669d0b3315d61e5"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Polars is a Cargo workspace (`Cargo.toml`, edition 2024) with Python bindings in `py-polars/` and three `maturin` runtime crates under `py-polars/runtime/{polars-runtime-32,polars-runtime-64,polars-runtime-compat}`.\n\n- Base Python package (`polars`): built with `setuptools` via `uv build py-polars --out-dir dist` in the `base-package` job of `.github/workflows/release-python.yml`.\n- Runtime wheels (`polars-runtime-32`, `polars-runtime-64`, `polars-runtime-compat`): built via `PyO3/maturin-action@v1` (`maturin-version: 1.15.0`, `--profile dist-release`, `--interpreter python3.11`, `manylinux: auto`) in `build-wheels` of `.github/workflows/release-python.yml`, then smoke-tested with `pip install` and `python -c 'import polars; polars.show_versions()'` (skipped for `-musl` targets).\n- Local developer build and test: `cd py-polars && make build` (invokes `maturin develop`) and `make test` (`pytest`).\n- PR/push CI: `.github/workflows/test-rust.yml` runs `cargo test` on `ubuntu-latest` and `windows-latest`; `.github/workflows/test-python.yml` runs `pytest` on `ubuntu-latest` (Python 3.11-3.14) and `windows-latest` (Python 3.14). Neither test workflow runs on `aarch64` or `riscv64`.",
+      "build_systems": [
+        "cargo",
+        "maturin",
+        "setuptools",
+        "uv"
+      ],
+      "languages": [
+        "Rust",
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `2.2.0` ships 8 `cp311-abi3` wheels (`manylinux_2_17_{x86_64,aarch64}`, `musllinux_1_2_{x86_64,aarch64}`, `macosx_{10_12_x86_64,11_0_arm64}`, `win_{amd64,arm64}`) plus sdist `polars_runtime_32-2.2.0.tar.gz`; 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "polars-runtime-32",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/polars-runtime-32/"
+        },
+        {
+          "evidence": "PyPI `2.2.0` ships the same 8 `cp311-abi3` wheels for `x86_64`/`aarch64` plus sdist; 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "polars-runtime-64",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/polars-runtime-64/"
+        },
+        {
+          "evidence": "PyPI `2.2.0` ships the same 8 `cp311-abi3` wheels for `x86_64`/`aarch64` plus sdist; 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "polars-runtime-compat",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/polars-runtime-compat/"
+        },
+        {
+          "evidence": "PyPI `2.2.0` ships pure-Python `polars-2.2.0-py3-none-any.whl` and sdist, which depend on `polars-runtime-32 == 2.2.0` for native code.",
+          "kind": "pypi",
+          "name": "polars",
+          "riscv64": "not_applicable",
+          "url": "https://pypi.org/project/polars/"
+        },
+        {
+          "evidence": "Rust source crates on crates.io (latest `0.55.2`, published 2026-08-06); architecture-independent source distribution compiled by Cargo.",
+          "kind": "crates_io",
+          "name": "polars",
+          "riscv64": "not_applicable",
+          "url": "https://crates.io/crates/polars"
+        },
+        {
+          "evidence": "GitHub Releases track `py-2.2.0` (changelog/tag for PyPI), `rs-0.55.2`, and `polars-cli-0.10.0` (release workflow `.github/workflows/release-polars-cli.yml` builds `x86_64`/`aarch64` only).",
+          "kind": "github_release",
+          "name": "pola-rs/polars releases",
+          "riscv64": "absent",
+          "url": "https://github.com/pola-rs/polars/releases"
+        },
+        {
+          "evidence": "Downstream RISE index publishes `manylinux_2_39_riscv64` wheels up to `2.1.0` (`cp311-abi3`) for `polars-runtime-32`, `polars-runtime-64`, and `polars-runtime-compat`; lags behind PyPI `2.2.0`.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/polars-runtime-32/"
+        }
+      ],
+      "riscv64_toolchain": "Polars pins Rust nightly in `rust-toolchain.toml` (`nightly-2026-12-16` as of commit `a241f8b71c10`, edition 2024, default features `[\"full\", \"nightly\"]`). Rust supports `riscv64gc-unknown-linux-gnu` as Tier 2 with host tools and `riscv64gc-unknown-linux-musl` as Tier 2 without host tools. No C/C++ or assembly sources live in `pola-rs/polars` itself; architecture-specific Rust code (`x86_64` AVX512/PCLMULQDQ/RDTSC, `aarch64` NEON/CNTVCT) has portable scalar Rust fallbacks on `riscv64`.\n\nFor Python packaging (`requires-python = \">=3.11\"`, `cp311-abi3` wheels): `actions/setup-python@v7.1.0` supports `linux/riscv64` using the RISE mirror (`https://raw.githubusercontent.com/riseproject-dev/python-versions/main`), `maturin` `1.15.0` publishes `maturin-1.15.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on PyPI, `yq` publishes pure-Python `py3-none-any` wheels on PyPI, and `uv` publishes `manylinux_2_31_riscv64` wheels on PyPI. On `ubuntu-24.04-riscv`, `pip` must be upgraded to `>= 24.1` before installing `manylinux_*_riscv64` wheels. Among native Rust crate dependencies, `tikv-jemallocator` (patched to `pola-rs/jemallocator`) supports `riscv64gc-unknown-linux-gnu` while musl support remains open upstream (`tikv/jemallocator#118`); `aws-lc-rs` supports `riscv64`."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Coordinate directly with `@threexc` on `#27149` and `riseproject-dev/python-wheels#41` instead of opening a duplicate PR.",
+        "Inspect and fix the `polars-runtime-32` and `polars-runtime-compat` failures in `threexc/polars` dry-run `43078032157`, and verify whether `--profile dist-release` fits the 6-hour timeout on `ubuntu-24.04-riscv`.",
+        "Have a human RISE engineer reach out to `@ritchie46`, `@c-peters`, or `@orlp` to review `#27149` and decide between installing the RISE RISC-V Runners GitHub App or using `PyO3/maturin-action` cross-compilation (`manylinux: 2_31`) on `ubuntu-latest`."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`build-wheels` in `.github/workflows/release-python.yml` builds all three runtime packages (`polars-runtime-32`, `polars-runtime-64`, `polars-runtime-compat`) using `PyO3/maturin-action@v1` (`maturin-version: 1.15.0`, `manylinux: auto`). Adding `linux-riscv64` follows `linux-arm64` and is already proposed in open PR `#27149`.",
+          "paths": [
+            ".github/workflows/release-python.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`Test wheel` in `.github/workflows/release-python.yml` smoke-tests non-musl wheels (`pip install` + `polars.show_versions()`) and needs `pip >= 24.1` on `ubuntu-24.04-riscv`. `.github/workflows/test-python.yml` and `.github/workflows/test-rust.yml` do not run on `aarch64`, so per architecture precedent no new `riscv64` test job is added there.",
+          "paths": [
+            ".github/workflows/release-python.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`publish-to-pypi` in `.github/workflows/release-python.yml` already collects all artifacts uploaded by `build-wheels` via `actions/download-artifact@v8` (`merge-multiple: true`) and uploads them to PyPI with `pypa/gh-action-pypi-publish@release/v1`. Sibling release workflows (`release-polars-database.yml`, `release-polars-iceberg.yml`, `release-polars-cli.yml`) are separate distributions outside the requested `polars-runtime-32` package.",
+          "paths": [
+            ".github/workflows/release-python.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "Checked `py-polars/pyproject.toml` and `py-polars/runtime/polars-runtime-{32,64,compat}/{pyproject.toml,Cargo.toml}`: no architecture lists, wheel tag overrides, or platform constraints exist there; `maturin` derives wheel tags from the build target.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "Checked `README.md` and `docs/source/user-guide/installation.md`: Polars has no supported-platforms table or architecture list, so no documentation edit is needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "Checked all `target_arch` guards across `crates/` and `py-polars/`: Polars has no C/assembly files, and all `x86_64`/`aarch64` SIMD, `clmul`, `tick_counter`, `cpuid`, and memory-helper paths have portable scalar Rust fallbacks on `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking this contribution is the right action for three independent, source-grounded reasons:\n\n1. **Active RISE upstream PR `#27149` already covers the exact target.** `@threexc` (RISE Project) opened `#27149` (`build(python): Add build for riscv64 wheels`) on 2026-04-01, undrafted it on 2026-11-10 once `actions/setup-python@v7.1.0` added the `mirror` input (`actions/setup-python#1288`), and rebased it on 2026-11-20, 2026-11-24, 2026-12-08, and 2026-12-17. Its 15-line diff on `.github/workflows/release-python.yml` already follows the native-runner-per-arch topology of `linux-arm64` (`linux-arm-large` -> `ubuntu-24.04-riscv`), covers all three runtime packages (`polars-runtime-32`, `polars-runtime-64`, `polars-runtime-compat`), uses `actions/setup-python@v7.1.0` with the RISE `python-versions` mirror, and upgrades `pip` in `Test wheel`. Opening a second automated PR would duplicate a RISE colleague's active PR.\n2. **Strict upstream repository policy (`AI_POLICY.md`).** `pola-rs/polars` explicitly forbids automated agents from opening pull requests or interacting with the repository, requires an accepted issue for assisted code PRs (none exists for `riscv64`), and requires first-time contributors to post an uncropped local `make test` screenshot.\n3. **Open technical and organizational questions on `#27149` need human resolution.**\n   - In `threexc/polars` dry-run `43078032157` (`--profile dev`), `polars-runtime-64` passed in 99 minutes on `ubuntu-24.04-riscv`, while `polars-runtime-32` failed after 132 minutes and `polars-runtime-compat` failed after 122 minutes. Production `--profile dist-release` build times on `ubuntu-24.04-riscv` have not yet been verified to stay under the 6-hour GitHub Actions timeout.\n   - Using `ubuntu-24.04-riscv` in `.github/workflows/release-python.yml` requires `@ritchie46` or `@c-peters` to install the third-party RISE RISC-V Runners GitHub App on `pola-rs/polars`.\n   - If `dist-release` exceeds the 6-hour limit on `ubuntu-24.04-riscv` or if Polars maintainers decline third-party runners in the release publish path, the concrete alternative is `PyO3/maturin-action` cross-compilation on `ubuntu-latest` (`x86_64`) with `manylinux: 2_31` (`ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`), skipping the native `Test wheel` step or running it separately.\n\nSummary of verified technical facts preserved for future scope approval (if a human later restarts with `refresh class=configuration_integration paths=.github/workflows/release-python.yml`):\n\n- **Release coverage:** PyPI `2.2.0` ships `cp311-abi3` `manylinux_2_17` and `musllinux_1_2` wheels for `x86_64` and `aarch64` (plus macOS/Windows) for `polars-runtime-32`, `polars-runtime-64`, and `polars-runtime-compat`, and `py3-none-any` for `polars`; no `riscv64` wheels on PyPI. RISE index (`https://pypi.riseproject.dev/simple/`) has `manylinux_2_39_riscv64` wheels up to `2.1.0`.\n- **Dependencies:** All Python build/release helpers (`maturin` 1.15.0, `yq`, `uv`) have `riscv64` or `py3-none-any` wheels on public PyPI; no `PIP_EXTRA_INDEX_URL` to `https://pypi.riseproject.dev/simple` is needed. Native Rust crates (`tikv-jemallocator` fork, `aws-lc-rs`, `zstd-sys`, `lz4-sys`) build for `riscv64gc-unknown-linux-gnu`; musl is blocked by `tikv/jemallocator#118`.\n- **Topology & fork guards:** `release-python.yml` is `workflow_dispatch`-only with native-runner-per-arch topology (`linux-arm64` on custom `linux-arm-large`). No `github.repository` fork guard blocks `build-wheels`, though `linux-arm-large` is org-private and queues/cancels on forks. `publish-to-pypi` downloads all uploaded wheel artifacts automatically via `actions/download-artifact@v8` (`merge-multiple: true`).",
+      "why": [
+        "Open PR `#27149` by `@threexc` (RISE) already adds `linux-riscv64` to `.github/workflows/release-python.yml` and was freshly rebased on 2026-12-17.",
+        "`AI_POLICY.md` strictly forbids automated agents from interacting with `pola-rs/polars` or opening PRs, and requires an accepted issue for assisted PRs.",
+        "Unblocking `#27149` needs human coordination with `@ritchie46`/`@c-peters` on RISE Runners app installation and resolving its `-32`/`-compat` dry-run failures."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched official Polars blog (pola.rs/posts) and general web for Polars RISC-V or architecture announcements."
+        },
+        "findings": "The official Polars blog (`pola.rs/posts/`) publishes release announcements and x86_64/ARM64 benchmarks, with zero posts mentioning `riscv64` or RISC-V support.",
+        "queries": [
+          "pi-web-access: web_search 'site:pola.rs/posts riscv OR arm64 OR architecture OR wheels'",
+          "pi-web-access: web_search 'polars dataframe riscv64'"
+        ],
+        "sources": [
+          {
+            "finding": "Polars 2.2 release post (2026-11-24) covers out-of-core joins, SQL, Iceberg, and `scan_database`; no mention of RISC-V wheels.",
+            "url": "https://pola.rs/posts/polars-2-2/"
+          },
+          {
+            "finding": "Polars 2.0 benchmark post (2026-10-15) benchmarks x86_64 Xeon and ARM64 NVIDIA Vera; confirms ARM64 and x86_64 are the primary focus.",
+            "url": "https://pola.rs/posts/nvidia-vera-benchmark/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 25 workflows in .github/workflows/, the last 20 commits to release-python.yml, the production 2.2.0 release run (45404335306), and threexc's fork dry-run (43078032157)."
+        },
+        "findings": "All 25 workflows in `.github/workflows/` have zero `riscv64` or QEMU jobs. `test-python.yml` and `test-rust.yml` run only on `ubuntu-latest` and `windows-latest` (no `aarch64` test CI). Per-architecture wheel builds exist only in `workflow_dispatch` release workflows (`release-python.yml`, `release-polars-database.yml`, `release-polars-iceberg.yml`, `release-polars-cli.yml`), all using native-runner-per-arch topology (`linux-arm-large` for `aarch64`). In `threexc/polars` dry-run `43078032157` (`--profile dev`), `polars-runtime-64` passed in 99 min on `ubuntu-24.04-riscv`, while `polars-runtime-32` and `polars-runtime-compat` failed after ~2 hours; production `--profile dist-release` runtime on `ubuntu-24.04-riscv` has not yet been verified to fit the 6-hour GitHub Actions timeout.",
+        "queries": [
+          "local checkout inspection of all 25 workflows in .github/workflows/",
+          "github-authenticated: list_commits path=.github/workflows/release-python.yml perPage=20",
+          "github-authenticated: actions_list list_workflow_runs resource_id=release-python.yml",
+          "github-authenticated: actions_list list_workflow_jobs run 45404335306 (pola-rs/polars) and run 43078032157 (threexc/polars)"
+        ],
+        "sources": [
+          {
+            "finding": "Dispatch-only (`workflow_dispatch`) release workflow. `build-wheels` builds `polars-runtime-{32,64,compat}` across 8 `job_config` rows on native runners (`ubuntu-latest`, custom `linux-arm-large`, `macos-15-intel`, `macos-15`, `windows-latest`, `windows-11-arm`) with `PyO3/maturin-action@v1` (`maturin-version: 1.15.0`, `manylinux: auto`). No fork guards block dry-runs, except `linux-arm-large` is an org-private runner.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/workflows/release-python.yml"
+          },
+          {
+            "finding": "Production `2.2.0` release run (2026-11-24, triggered by `@ritchie46`): `dist-release` wheel builds took ~22 min on `linux-arm-large` and ~27-35 min on `ubuntu-latest`; `publish-to-pypi` collects all uploaded artifacts via `actions/download-artifact@v8` with `merge-multiple: true`.",
+            "url": "https://github.com/pola-rs/polars/actions/runs/45404335306"
+          },
+          {
+            "finding": "Fork dry-run (`--profile dev`, 2026-11-11) for PR `#27149`: `build-wheels (polars-runtime-64, linux-riscv64)` succeeded in 99 min on `ubuntu-24.04-riscv`, while `polars-runtime-32` failed after 132 min and `polars-runtime-compat` failed after 122 min; `linux-arm-large` rows queued 24h and cancelled.",
+            "url": "https://github.com/threexc/polars/actions/runs/43078032157"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read root documentation, contributing guides, AI policy, PR template, PR title checker config, CODEOWNERS, CI design doc, and user-guide installation page."
+        },
+        "findings": "Polars has no `PLATFORMS.md`, `SUPPORT.md`, or `GOVERNANCE.md`, and `docs/source/user-guide/installation.md` does not list supported CPU architectures (only noting `polars[rtcompat]` for legacy x86 CPUs without AVX). `AI_POLICY.md` explicitly prohibits automated agents from opening pull requests or interacting with `pola-rs/polars`, and `.github/pull_request_template.md` requires first-time contributors to attach an uncropped local `make test` terminal screenshot.",
+        "highlights": [
+          "`AI_POLICY.md` strictly forbids automated agents from opening PRs or interacting with `pola-rs/polars` and requires an accepted issue for assisted PRs.",
+          "`.github/pull_request_template.md` requires first-time contributors to post an uncropped terminal screenshot of `make test` running locally.",
+          "No supported-platforms table exists in `README.md` or `docs/source/user-guide/installation.md`, so no documentation update is required for `riscv64`."
+        ],
+        "queries": [
+          "read fork/README.md, fork/CONTRIBUTING.md, fork/AI_POLICY.md, fork/.github/CODEOWNERS",
+          "read fork/.github/pull_request_template.md, fork/.github/pr-title-checker-config.json",
+          "read fork/docs/source/development/contributing/index.md, ci.md, fork/docs/source/user-guide/installation.md"
+        ],
+        "sources": [
+          {
+            "finding": "Strictly forbids automated agents from interacting with the repository (issues, PRs, comments, reviews), requires disclosure of all assisted work, requires an accepted issue for assisted PRs, and forbids assisted PRs for platforms the author cannot manually test.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/AI_POLICY.md"
+          },
+          {
+            "finding": "Requires first-time contributors to post an uncropped screenshot of running `make test` locally showing terminal window borders and limits first-time contributors to one open PR at a time.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/.github/pull_request_template.md"
+          },
+          {
+            "finding": "Documents Angular conventional commit PR titles (enforced by `.github/pr-title-checker-config.json`), `make test`, `make pre-commit`, squash-and-merge workflow, and Discord community support.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/docs/source/development/contributing/index.md"
+          },
+          {
+            "finding": "Documents `pip install polars`, `polars[rt64]`, `polars[rtcompat]` (for CPUs without AVX), and Rust `cargo add polars`; contains no supported-architecture matrix or platform tier table.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/docs/source/user-guide/installation.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed project-reports/, searched projects.yml, and read project-reports/polars.md in full at commit 983e13b623175b9bfb5a1ee8750566cef24bff83."
+        },
+        "findings": "Full report `project-reports/polars.md` (dated 2026-12-04, commit `983e13b623175b9bfb5a1ee8750566cef24bff83`) was read in full and cross-checked against 2026-12-22 upstream state. Core conclusions hold (orange/downstream-only, `#27149` open with no approvals, scalar fallbacks on `riscv64`, no upstream `riscv64` CI). Current research updates and resolves several `[NEEDS VERIFICATION]` items in the report: `rust-toolchain.toml` moved to `nightly-2026-12-16`; `#27149` was rebased again on 2026-12-08 and 2026-12-17; RISE index serves `polars-runtime-32`, `-64`, and `-compat` up to `2.1.0`; `polars-runtime-64` and `-compat` `2.2.0` on PyPI also lack `riscv64` wheels; verbatim review comments from `@coastalwhite` and `@luhenry` on `#27149` and `threexc/polars` dry-run `43078032157` job failures were verified; and `AI_POLICY.md` was identified.",
+        "queries": [
+          "github-authenticated: get_file_contents riseproject-dev/sw-ecosystem project-reports/polars.md & projects.yml",
+          "github-authenticated: list_commits riseproject-dev/sw-ecosystem path=project-reports/polars.md"
+        ],
+        "sources": [
+          {
+            "finding": "Grades Polars orange (downstream-only via RISE). Documents `#27149`, Rust/maturin architecture, scalar fallbacks on `riscv64`, jemalloc fork / `aws-lc-rs` / compression deps, and absence of upstream `riscv64` CI.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/983e13b623175b9bfb5a1ee8750566cef24bff83/project-reports/polars.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked README.md, contributing documentation, and web search for any Polars mailing list or Discourse forum."
+        },
+        "findings": "Polars does not operate a mailing list or Discourse forum; official community communication takes place on GitHub Issues, Discord, and StackOverflow.",
+        "justification": "Discovery across `README.md`, `docs/source/development/contributing/index.md`, and web search confirms Polars has no mailing list or public forum archive; it uses GitHub Issues, Discord, and StackOverflow exclusively.",
+        "queries": [
+          "pi-web-access: web_search 'polars dataframe mailing list OR forum OR discourse OR discord'",
+          "read fork/README.md and fork/docs/source/development/contributing/index.md"
+        ],
+        "sources": [
+          {
+            "finding": "Official contributor channels are GitHub Issues, Discord (`https://discord.gg/4UfP5cfBE7`), and StackOverflow (`python-polars`, `rust-polars`); no mailing list exists.",
+            "url": "https://github.com/pola-rs/polars/blob/a241f8b71c10ec63fda610c945e774bc6896850c/docs/source/development/contributing/index.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all review threads on #27149, reviews on recent release-python.yml PRs, CODEOWNERS, and maintainer statements on #14926."
+        },
+        "findings": "No maintainer has objected to adding `riscv64` wheels in principle: `@orlp` stated on `#14926` that community PRs for additional architectures are welcome and only drafted `#27149` while it was blocked on `actions/setup-python#1288`; `@coastalwhite` engaged constructively on `#27149` regarding RVA23 vs `riscv64gc` and the thread was resolved. However, no maintainer has responded to `#27149` since it was undrafted and rebased (2026-11-20 through 2026-12-17), and installing the RISE RISC-V Runners GitHub App requires org-owner action from `@ritchie46` or `@c-peters`.",
+        "highlights": [
+          "`@orlp` welcomed community architecture PRs on `#14926` and only drafted `#27149` while blocked on `actions/setup-python#1288`.",
+          "`@coastalwhite` asked about RVA23 (B/V) on `#27149`; `@threexc` cited PEP 600 / manylinux compliance and the thread resolved.",
+          "No maintainer has reviewed `#27149` since 2026-11-20, and enabling `ubuntu-24.04-riscv` requires `@ritchie46` or `@c-peters` to install the RISE Runners app."
+        ],
+        "queries": [
+          "github-authenticated: pull_request_read get_reviews & get_review_comments on #27149",
+          "github-authenticated: pull_request_read get_reviews on #31387, #30861, #30984, #29888, #29280, #28934, #28905",
+          "github-authenticated: issue_read get_comments on #14926"
+        ],
+        "sources": [
+          {
+            "finding": "`@coastalwhite` (COLLABORATOR) questioned targeting baseline `riscv64gc` instead of RVA23 (B and V extensions); `@threexc` cited PEP 600 / manylinux compliance and the thread was resolved.",
+            "url": "https://github.com/pola-rs/polars/pull/27149#discussion_r3034126470"
+          },
+          {
+            "finding": "`@orlp` (MEMBER) checked the `actions/setup-python#1288` blocker and converted `#27149` to draft on 2026-04-02; no objection to `riscv64` itself was raised.",
+            "url": "https://github.com/pola-rs/polars/pull/27149#issuecomment-4175457704"
+          },
+          {
+            "finding": "`@ritchie46` (MEMBER, CODEOWNER of `*` and primary operator of `release-python.yml`) reviewed and approved release workflow changes.",
+            "url": "https://github.com/pola-rs/polars/pull/28905#pullrequestreview-4991379423"
+          },
+          {
+            "finding": "`@nameexhaustion` (COLLABORATOR) reviewed and approved recent `release-python.yml` changes.",
+            "url": "https://github.com/pola-rs/polars/pull/31387#pullrequestreview-6294524025"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 4 Polars PyPI distributions, RISE simple index, crates.io, GitHub Releases, all pola-rs org repositories, and riseproject-dev/python-wheels#41."
+        },
+        "findings": "No separate wheels repository exists in `pola-rs`; Python wheels are built and published directly from `pola-rs/polars` via `.github/workflows/release-python.yml`. PyPI `2.2.0` lacks `riscv64` wheels for all three runtime packages (`polars-runtime-32`, `polars-runtime-64`, `polars-runtime-compat`). All Python build/release helper dependencies (`maturin` 1.15.0, `yq`, `uv`) have `riscv64` or pure-Python wheels on public PyPI, so no `PIP_EXTRA_INDEX_URL` to `https://pypi.riseproject.dev/simple` is needed for building or smoke-testing the wheel.",
+        "queries": [
+          "pi-web-access: fetch_content https://pypi.org/simple/{polars,polars-runtime-32,polars-runtime-64,polars-runtime-compat,maturin,yq,uv}/",
+          "pi-web-access: fetch_content https://pypi.riseproject.dev/simple/{polars-runtime-32,polars-runtime-64,polars-runtime-compat}/",
+          "github-authenticated: search_repositories query='org:pola-rs', list_releases pola-rs/polars, issue_read riseproject-dev/python-wheels#41"
+        ],
+        "sources": [
+          {
+            "finding": "Latest `2.2.0` has 8 `cp311-abi3` wheels (`x86_64`, `aarch64` across manylinux_2_17, musllinux_1_2, macOS, Windows) plus sdist; zero `riscv64` wheels. Same for `polars-runtime-64` and `polars-runtime-compat`.",
+            "url": "https://pypi.org/simple/polars-runtime-32/"
+          },
+          {
+            "finding": "Publishes 12 `manylinux_2_39_riscv64` wheels up to `polars_runtime_32-2.1.0-cp311-abi3-manylinux_2_39_riscv64.whl`; `polars-runtime-64` (13 wheels) and `polars-runtime-compat` (4 wheels) also reach `2.1.0`.",
+            "url": "https://pypi.riseproject.dev/simple/polars-runtime-32/"
+          },
+          {
+            "finding": "Tracks RISE downstream `polars-runtime` riscv64 wheels (PR `riseproject-dev/python-wheels#217` added 1.42.1); `@threexc` noted on 2026-12-17 that upstream `#27149` was bumped.",
+            "url": "https://github.com/riseproject-dev/python-wheels/issues/41"
+          },
+          {
+            "finding": "Build dependency `maturin` `1.15.0` publishes `maturin-1.15.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` on public PyPI; `yq` is `py3-none-any` and `uv` publishes `manylinux_2_31_riscv64` wheels on public PyPI.",
+            "url": "https://pypi.org/simple/maturin/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description, timeline, and all comments (0 comments) on riseproject-dev/porting-agent#680 and verified against history.json."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#680` has no additional comments beyond `@luhenry`'s opening description. It notes `polars-runtime-32` `2.2.0` ships `cp311-abi3` `manylinux_2_17` and `musllinux_1_2` wheels for `x86_64` and `aarch64`, RISE index has `riscv64` wheels up to `2.1.0`, and open PR `#27149` by `@threexc` already targets `.github/workflows/release-python.yml` using `ubuntu-24.04-riscv` and `actions/setup-python@v7.1.0` with the RISE mirror.",
+        "queries": [
+          "github-authenticated: issue_read get & get_comments on riseproject-dev/porting-agent#680",
+          "read /tmp/gh-aw/agent/history.json"
+        ],
+        "sources": [
+          {
+            "finding": "Opened 2026-12-22 by `@luhenry` (command authority) requesting planning for `pola-rs/polars` (`polars-runtime-32`). Explicitly highlights open PR `#27149` by `@threexc` and instructs to read it before proposing anything new.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/680"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in pola-rs/polars for riscv and riscv64, and read related non-x86/arm64 architecture issue #14926 in full."
+        },
+        "findings": "There are 0 `riscv` or `riscv64` issues in `pola-rs/polars` (no accepted `riscv64` issue exists). On non-tier-1 architecture issue `#14926`, maintainer `@orlp` stated: \"We welcome PRs from the community that enable Polars to be built and run on more architectures, but right now the team itself is focusing on our main targets, x86-64 and ARM.\"",
+        "queries": [
+          "github-authenticated: search_issues repo:pola-rs/polars query='riscv'",
+          "github-authenticated: search_issues repo:pola-rs/polars query='riscv64'",
+          "github-authenticated: issue_read get & get_comments on pola-rs/polars#14926"
+        ],
+        "sources": [
+          {
+            "finding": "Issue `#14926` (`ppc64le support - IBM POWER9`): `@orlp` (MEMBER) stated on 2024-03-08 that Polars welcomes community PRs enabling Polars to build and run on more architectures, while the core team focuses on `x86-64` and `ARM`.",
+            "url": "https://github.com/pola-rs/polars/issues/14926"
+          },
+          {
+            "finding": "Open issue `#18941` (`Error for ppc64le architecture`, 0 comments) returned by semantic search; confirms no `riscv64` bug or feature issue exists in `pola-rs/polars`.",
+            "url": "https://github.com/pola-rs/polars/issues/18941"
+          },
+          {
+            "finding": "Open issue `#21782` (`compilation error on 32bit arm`, 0 comments) returned by semantic search; confirms no `riscv64` issue exists.",
+            "url": "https://github.com/pola-rs/polars/issues/21782"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged PRs in pola-rs/polars for riscv, riscv64, and linux-arm-large, and read PR #27149 in full including all 13 comments, 5 reviews, 3 review threads, 2 commits, diff, and check runs."
+        },
+        "findings": "PR `#27149` is the only upstream `riscv64` pull request in `pola-rs/polars`. It is open, undrafted, and actively maintained by `@threexc` (RISE Project). Timeline: opened 2026-04-01; drafted by `@orlp` on 2026-04-02 while blocked on `actions/setup-python#1288`; `@coastalwhite` asked on 2026-04-03 why not target RVA23 (B and V), and `@threexc` explained `riscv64gc` matches `uv`/`maturin` and is required for manylinux/PEP 600 compliance (thread resolved); undrafted on 2026-11-10 after dropping musl to reduce scope; updated on 2026-11-11 per `@luhenry`'s suggestion to use `actions/setup-python@v7.1.0` with the RISE `python-versions` mirror and `pip install --upgrade pip`; rebased on 2026-11-20, 2026-11-24, 2026-12-08, and 2026-12-17 with no maintainer reply since 2026-11-20.",
+        "queries": [
+          "github-authenticated: search_pull_requests repo:pola-rs/polars query='riscv'",
+          "github-authenticated: search_pull_requests repo:pola-rs/polars query='riscv64'",
+          "github-authenticated: search_pull_requests repo:pola-rs/polars query='linux-arm-large'",
+          "github-authenticated: pull_request_read get/comments/reviews/review_comments/files/commits/check_runs on pola-rs/polars#27149"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR `#27149` (`build(python): Add build for riscv64 wheels`) by `@threexc` (2026-04-01, last rebased 2026-12-17) edits `.github/workflows/release-python.yml` (+12/-3 lines) to add `linux-riscv64` (`ubuntu-24.04-riscv`, `riscv64gc-unknown-linux-gnu`), bump `actions/setup-python@v7.1.0` with RISE mirror, and upgrade `pip` in `Test wheel`.",
+            "url": "https://github.com/pola-rs/polars/pull/27149"
+          },
+          {
+            "finding": "Closed/merged Dependabot PR `#6245` (maturin 0.13.7 to 0.14.10, 2023-01-16) matched `riscv64` only via maturin's FreeBSD changelog entry; not Polars riscv64 work.",
+            "url": "https://github.com/pola-rs/polars/pull/6245"
+          },
+          {
+            "finding": "Merged PR `#26898` by `@ritchie46` (2026-03-12) switched Linux aarch64 release wheel builds to the org-level custom runner `linux-arm-large`.",
+            "url": "https://github.com/pola-rs/polars/pull/26898"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched pola.rs homepage and searched pola.rs and docs.pola.rs for RISC-V, ARM64, and platform support pages."
+        },
+        "findings": "The official website (`pola.rs`) and documentation site (`docs.pola.rs`) contain no mention of `riscv64` or a formal architecture support policy. Commercial cluster docs (`docs.nanook.pola.rs`) list only Linux `x86-64` (AVX2) and `ARM64`.",
+        "queries": [
+          "pi-web-access: fetch_content https://pola.rs/",
+          "pi-web-access: web_search 'site:pola.rs riscv OR riscv64 OR arm64 OR platforms'",
+          "pi-web-access: web_search 'site:docs.pola.rs installation platforms architecture'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Polars homepage; focuses on DataFrame/SQL engine and Polars Cloud/Nanook with no RISC-V platform documentation.",
+            "url": "https://pola.rs/"
+          },
+          {
+            "finding": "Polars Nanook bare-metal cluster docs list Linux x86-64 (AVX2) and ARM64; no mention of RISC-V.",
+            "url": "https://docs.nanook.pola.rs/get-started/bare-metal/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "Polars (`pola-rs/polars`) is a Rust analytical query engine with Python bindings. The `polars` distribution on PyPI (`2.2.0`) is a pure-Python `py3-none-any` wheel that depends on `polars-runtime-32 == 2.2.0` (with optional `polars-runtime-64` and `polars-runtime-compat` runtimes). On PyPI, all three runtime packages publish `cp311-abi3` wheels for `x86_64` and `aarch64` (manylinux_2_17, musllinux_1_2, macOS, Windows) plus an sdist, with no `riscv64` wheels.\n\nUpstream already has an active, human-authored pull request `#27149` (`build(python): Add build for riscv64 wheels`) opened by `@threexc` (RISE Project) on 2026-04-01, undrafted on 2026-11-10 after `actions/setup-python#1288` landed the `mirror` input in `v7.1.0`, and rebased as recently as 2026-12-17. It adds a glibc `linux-riscv64` row on `ubuntu-24.04-riscv` to `.github/workflows/release-python.yml` for all three runtime packages. In addition, `pola-rs/polars` enforces `AI_POLICY.md`, which strictly forbids automated agents from interacting with the repository or opening pull requests, and requires an accepted issue for assisted PRs.\n\nBecause opening a second pull request from this pipeline would duplicate `#27149` and violate upstream's repository policy, this plan recommends `park`. Unblocking upstream `riscv64` wheels requires human follow-up on `#27149`: diagnosing why `polars-runtime-32` and `polars-runtime-compat` failed in the 2026-11-11 fork dry-run (`threexc/polars` run `43078032157`), confirming whether `--profile dist-release` fits the 6-hour job limit on `ubuntu-24.04-riscv`, and getting `@ritchie46` / `@c-peters` / `@orlp` to review the PR and decide whether to install the RISE RISC-V Runners GitHub App or prefer `PyO3/maturin-action` cross-compilation on `ubuntu-latest`.",
+    "tracking_issue_description_digest": "b913b22834bb83cf13f0088c90719faf5afcd9805963ee1e82c3145da1a864a4"
+  },
+  "digests": {
+    "artifact": "sha256:fcb81f134a7ec91b046822bbb20b5f65246387dd0cd617eaef1e6e59bb480e5f"
+  },
+  "evidence_id": "plan-pola-rs--polars--680-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned pola-rs/polars (polars-runtime-32) and recommended park: open RISE PR #27149 by @threexc already adds linux-riscv64 to .github/workflows/release-python.yml (rebased 2026-12-17), and upstream AI_POLICY.md forbids automated agents from interacting with or opening PRs on pola-rs/polars."
+}

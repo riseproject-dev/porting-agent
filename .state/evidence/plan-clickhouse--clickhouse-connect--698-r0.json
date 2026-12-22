@@ -1,0 +1,797 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "b3395e271a35f73dad77f21802abe9b986dfe299",
+              "version": "v4.3.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/publish.yml",
+          "proposed_change": "--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -73,6 +73,32 @@ jobs:\n         with:\n           name: build-aarch64-pypy\n           path: ./wheelhouse/*.whl\n+\n+  build_riscv64_manylinux_wheels:\n+    name: Build riscv64 manylinux wheels\n+    runs-on: ubuntu-24.04-riscv\n+    env:\n+      CIBW_ARCHS_LINUX: riscv64\n+      CIBW_SKIP: '*-musllinux* cp39-*'\n+    steps:\n+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+      - name: Build wheels\n+        uses: pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299 # v4.3.1\n+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n+        with:\n+          name: build-riscv64-manylinux\n+          path: ./wheelhouse/*.whl\n+\n+  build_riscv64_musllinux_wheels:\n+    name: Build riscv64 musllinux wheels\n+    runs-on: ubuntu-24.04-riscv\n+    env:\n+      CIBW_ARCHS_LINUX: riscv64\n+      CIBW_SKIP: '*-manylinux* cp39-*'\n+    steps:\n+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+      - name: Build wheels\n+        uses: pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299 # v4.3.1\n+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2\n+        with:\n+          name: build-riscv64-musllinux\n+          path: ./wheelhouse/*.whl\n@@ -129,6 +155,8 @@ jobs:\n       - build_aarch64_musllinux_wheels\n       - build_aarch64_manylinux_wheels\n       - build_aarch64_pypy_wheels\n+      - build_riscv64_musllinux_wheels\n+      - build_riscv64_manylinux_wheels",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-vs2026-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel",
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Pin GitHub Actions to commit SHAs (#1433)",
+          "Add CPython 3.15 support and wheels (#1096)",
+          "Modernize CI actions and runner images (#1068)",
+          "add windows arm64 wheel builds (#787)",
+          "avoid qemu in wheel builds (#784)"
+        ],
+        "observations": "The repository squash-merges pull requests onto `main` (100 of 100 sampled commits end with `(#N)`). Titles are written in imperative mood starting with an uppercase letter (94/100) and never end with a period (0/100). Conventional commit prefixes (`fix:`, `ci:`) appear in only 5/100 commits and are not required. Most commits (77/100) include a concise explanatory body; `Signed-off-by:` is not required (11/100). For a native `ubuntu-24.04-riscv` commit, include `RISC-V GitHub Runners [1]` and `[1]: https://ci.riseproject.dev/` in the commit body.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": true,
+          "max_commits": 2,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": 72,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "6b650b6b45..aa22abb5ca (100 non-merge commits on main, 2026-11-19 to 2026-12-18, plus 30 commits on .github/workflows/publish.yml)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the 100 most recent commits on `main` (`6b650b6b45..aa22abb5ca`, 2026-11-19 to 2026-12-18): 100% squash-merged PR commits with `(#N)` suffix, median title length 61, p90 79, max 110, 94% capitalized first word, 0% trailing period, 77% with body, 11% Signed-off-by, 5% conventional prefixes.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/commits/main"
+          },
+          {
+            "finding": "Recent `publish.yml` commits (`#1433`, `#1096`, `#1068`, `#995`, `#888`, `#787`, `#784`) use concise imperative titles without mandatory conventional prefixes.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/commits/main/.github/workflows/publish.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 110,
+          "median": 61,
+          "p90": 79
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Covers fork/venv setup, installing `tests/test_requirements.txt`, building Cython extensions (`python setup.py build_ext --inplace`), running unit and Docker-backed ClickHouse integration tests via `pytest`, and enforcing style with `ruff format --check`, `ruff check`, and `mypy` (also wired into `.pre-commit-config.yaml`). No CLA or DCO sign-off is required.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "path": "AI_POLICY.md",
+            "summary": "Welcomes developer tooling without mandatory disclosure, requires contributors to read, understand, and verify all changes before opening a PR, and prohibits automated responses to maintainers.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/AI_POLICY.md"
+          }
+        ],
+        "instructions": [
+          "Run `ruff format --check clickhouse_connect tests examples setup.py` and `ruff check clickhouse_connect tests examples setup.py` when modifying Python code.",
+          "Run `mypy` when modifying Python code.",
+          "Run `pytest tests/unit_tests` (and Docker-backed `pytest tests/integration_tests` when applicable) to verify behavioral changes.",
+          "Pin all GitHub Actions in `.github/workflows/*.yml` to full 40-character commit SHAs with an inline `# vX.Y.Z` version comment (per `#1433`).",
+          "Fill out `.github/pull_request_template.md` (`## Summary` and `## Checklist`), deleting checklist items that do not apply."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "AI_POLICY.md"
+        ],
+        "sources": [
+          {
+            "finding": "Details local environment setup, Cython extension compilation, Docker ClickHouse testing, Ruff formatting/linting, and mypy checks.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "States ClickHouse AI Policy: contributors take full responsibility for submitted code and must not automate responses to maintainers.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/AI_POLICY.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "ClickHouse/.github (404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "Found single pull request template with `## Summary` and `## Checklist` sections and three deletable checklist items.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "Unit and integration tests covering the common scenarios were added",
+              "A human-readable description of the changes was provided to include in CHANGELOG",
+              "For significant changes, documentation in https://github.com/ClickHouse/clickhouse-docs was updated with further explanations or tutorials"
+            ],
+            "content": "## Summary\n<!-- A short description of the changes with a link to an open issue. -->\n\n## Checklist\nDelete items not relevant to your PR:\n- [ ] Unit and integration tests covering the common scenarios were added\n- [ ] A human-readable description of the changes was provided to include in CHANGELOG\n- [ ] For significant changes, documentation in https://github.com/ClickHouse/clickhouse-docs was updated with further explanations or tutorials\n",
+            "path": ".github/pull_request_template.md",
+            "required_sections": [
+              "## Summary",
+              "## Checklist"
+            ],
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/pull_request_template.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Pin every GitHub Action in `.github/workflows/publish.yml` to its 40-character commit SHA with an inline `# vX.Y.Z` comment, matching existing jobs (`#1433`).",
+          "Follow the exact `build_aarch64_manylinux_wheels` and `build_aarch64_musllinux_wheels` job structure and artifact naming (`build-riscv64-manylinux`, `build-riscv64-musllinux`), omitting PyPy.",
+          "Validate the change with a real `workflow_dispatch` (`publish_type: build`) run on the fork and confirm compiled `.so` extensions are present inside the built wheels.",
+          "Disclose in the PR description that `ubuntu-24.04-riscv` requires installing the RISE RISC-V Runners GitHub App on the upstream org, and offer QEMU on `ubuntu-26.04` as an alternative if maintainers prefer GitHub-hosted runners only."
+        ],
+        "paths": [
+          {
+            "codeowners": [
+              "@ClickHouse/language-clients"
+            ],
+            "path": ".github/workflows/publish.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects wheel build jobs to run on native runners when available (`#784`, `#787`), all GitHub Actions pinned to 40-char commit SHAs with `# vX.Y.Z` comments (`#1433`), PyPy excluded where unsupported (`#787`), and real workflow_dispatch (`publish_type: build`) artifact verification rather than mocked builds.",
+                "login": "joe-clickhouse",
+                "review_urls": [
+                  "https://github.com/ClickHouse/clickhouse-connect/pull/995#pullrequestreview-5033622622",
+                  "https://github.com/ClickHouse/clickhouse-connect/pull/787",
+                  "https://github.com/ClickHouse/clickhouse-connect/pull/1433"
+                ],
+                "role": "Lead maintainer and release owner"
+              },
+              {
+                "expectations": "Reviews release workflow architecture changes for clean native-runner parity and fast build times.",
+                "login": "peter-leonov-ch",
+                "review_urls": [
+                  "https://github.com/ClickHouse/clickhouse-connect/pull/784#pullrequestreview-4459196624"
+                ],
+                "role": "ClickHouse reviewer (`@ClickHouse/language-clients`)"
+              },
+              {
+                "expectations": "Reviews release and publishing workflow changes to preserve PyPI trusted publishing security and artifact integrity.",
+                "login": "mshustov",
+                "review_urls": [
+                  "https://github.com/ClickHouse/clickhouse-connect/pull/888#pullrequestreview-4754241384"
+                ],
+                "role": "ClickHouse reviewer (`@ClickHouse/language-clients`)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          ".github/CODEOWNERS",
+          "CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews on .github/workflows/publish.yml (`#784`, `#787`, `#888`, `#995`, `#1068`, `#1096`, `#1433`)"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `* @ClickHouse/language-clients` as code owner for `.github/workflows/publish.yml` and all repository paths.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@peter-leonov-ch` approved native runner architecture jobs in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/784#pullrequestreview-4459196624"
+          },
+          {
+            "finding": "`@mshustov` approved PyPI trusted publishing updates in `.github/workflows/publish.yml`.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/888#pullrequestreview-4754241384"
+          },
+          {
+            "finding": "`@joe-clickhouse` reviewed packaging/sdist changes and verified real CI build artifacts.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/995#pullrequestreview-5033622622"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "clickhouse--clickhouse-connect/698",
+    "dependency_graph": {
+      "assessment": "`clickhouse-connect` 1.14.0 has 16 direct runtime/optional dependencies in the graph and 22 direct reverse dependents (including `apache-superset`, `dbt-clickhouse`, `ibis-framework`, and `apache-airflow-providers-clickhousedb`), with no `riscv64` build blockers.\n\nCross-checking `project_graph_query` against `setup.py` and `pyproject.toml`: the graph merges required `install_requires` and optional `extras_require` under `core:directlyDependsOn` and omits PEP 517 build-system dependencies (`setuptools>=77.0.3`, `cython>=3.1,<4`). From `setup.py`, only 4 packages are required on Linux (`certifi`, `urllib3>=1.26`, plus `backports.zstd>=1.3.0` and `lz4` on Python <3.14 only; `tzdata` is Windows-only unless the `tzdata` extra is requested). The other 11 graph edges (`aiohttp`, `alembic`, `chdb`, `clickhouse-connect-core`, `numpy`, `orjson`, `pandas`, `polars`, `pyarrow`, `sqlalchemy`, `tzlocal`) are optional extras. Build-time dependencies (`setuptools`, `cython`) are pure-Python wheels on public PyPI, and core runtime dependencies are pure-Python (`certifi`, `urllib3`), official PyPI `riscv64` wheels (`backports.zstd` 1.3.0), or available on the RISE index (`lz4` 4.4.5 for Python <3.14).",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-connect",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-connect/1.14.0> core:directlyDependsOn ?dep . OPTIONAL { ?dep core:identityName ?depName } } ORDER BY ?dep",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-connect> core:isDirectDependencyOf ?rev . } LIMIT 100",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?d1Name ?d2Name WHERE { ?d1 core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/clickhouse-connect/1.14.0> . ?d1 core:identityName ?d1Name . OPTIONAL { ?d1 core:hasPackage ?d1pkg . ?d2 core:isDirectDependencyOf ?d1pkg . ?d2 core:identityName ?d2Name . } } LIMIT 150"
+      },
+      "result": {
+        "direct_dependencies": [
+          "aiohttp",
+          "alembic",
+          "backports-zstd",
+          "certifi",
+          "chdb",
+          "clickhouse-connect-core",
+          "lz4",
+          "numpy",
+          "orjson",
+          "pandas",
+          "polars",
+          "pyarrow",
+          "sqlalchemy",
+          "tzdata",
+          "tzlocal",
+          "urllib3"
+        ],
+        "reverse_dependencies_count": 22,
+        "reverse_dependencies_sample": [
+          "apache-superset/6.1.0",
+          "dbt-clickhouse/1.10.4",
+          "ibis-framework/12.0.0",
+          "apache-airflow-providers-clickhousedb/1.0.1",
+          "sqlmesh/0.237.0",
+          "dlt/1.33.0",
+          "daft/0.7.26",
+          "feast/0.69.0",
+          "glances/5.0.0",
+          "mcp-clickhouse/0.10.0"
+        ],
+        "transitive_sample": [
+          "urllib3 -> h2, brotli, brotlicffi, backports-zstd, pysocks",
+          "pandas -> numpy, python-dateutil, pytz, tzdata, pyarrow, scipy, sqlalchemy"
+        ],
+        "version": "1.14.0"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`clickhouse-connect` is the official ClickHouse Python driver with four Cython extensions in `clickhouse_connect/driverc/`.",
+      "PyPI 1.14.0 ships 78 artifacts for x86_64 and aarch64 Linux, macOS, and Windows, with no `riscv64` wheels.",
+      "Decision: `develop` (`configuration_integration`) by adding native `ubuntu-24.04-riscv` manylinux and musllinux wheel jobs to `.github/workflows/publish.yml`.",
+      "All four Cython extensions compile cleanly on `linux/riscv64` with zero source patches, and `clickhouse-connect-core` is kept out of scope."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Joe Spadola (`@joe-clickhouse`)",
+        "role": "Lead maintainer and release owner of `ClickHouse/clickhouse-connect`; authors and merges CI, wheel, and release workflow PRs and dispatches `publish.yml` releases.",
+        "sources": [
+          "https://github.com/ClickHouse/clickhouse-connect/pull/784",
+          "https://github.com/ClickHouse/clickhouse-connect/pull/787",
+          "https://github.com/ClickHouse/clickhouse-connect/pull/1096",
+          "https://github.com/ClickHouse/clickhouse-connect/actions/runs/49842040272",
+          "https://clickhouse.com/blog/python-async-native-client"
+        ]
+      },
+      {
+        "name": "Peter Leonov (`@peter-leonov-ch`)",
+        "role": "ClickHouse reviewer (`@ClickHouse/language-clients`); reviewed and approved native runner wheel build changes in `.github/workflows/publish.yml`.",
+        "sources": [
+          "https://github.com/ClickHouse/clickhouse-connect/pull/784#pullrequestreview-4459196624",
+          "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/CODEOWNERS"
+        ]
+      },
+      {
+        "name": "Mikhail Shustov (`@mshustov`)",
+        "role": "ClickHouse reviewer (`@ClickHouse/language-clients`); reviewed and approved PyPI trusted publishing changes in `.github/workflows/publish.yml`.",
+        "sources": [
+          "https://github.com/ClickHouse/clickhouse-connect/pull/888#pullrequestreview-4754241384",
+          "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/CODEOWNERS"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "The main `clickhouse-connect` distribution uses `setuptools.build_meta` (`pyproject.toml` requires `setuptools>=77.0.3` and `cython>=3.1,<4`; `setup.py` cythonizes `clickhouse_connect/driverc/*.pyx`). Release wheels are built in `.github/workflows/publish.yml` via `pypa/cibuildwheel` v4.3.1 across separate native jobs per architecture and libc, without running `CIBW_TEST_COMMAND` during wheel builds.\n\nCI tests run in `.github/workflows/on_push.yml` on `ubuntu-26.04` (`x86_64`) with `ruff`, `mypy`, public API type checks, bare-install checks, and `pytest -n 4 tests` against ClickHouse server Docker containers (`docker-compose.yml`). The separate optional `clickhouse-connect-core` package in `rust/ch-core-py/` is built with `maturin` (`PyO3/maturin-action` v1.51.0) in `.github/workflows/publish_core.yml` and tested in `.github/workflows/binding_ci.yml`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "maturin"
+      ],
+      "languages": [
+        "Python",
+        "Cython",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `1.14.0` (latest stable) and `1.15.0rc2` (latest prerelease) lists 78 files each, with Linux wheels for `x86_64` and `aarch64` (`manylinux` and `musllinux`) and zero `riscv64` or pure-Python wheels.",
+          "kind": "pypi",
+          "name": "clickhouse-connect",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/clickhouse-connect/"
+        },
+        {
+          "evidence": "PyPI JSON for `0.2.4` lists 57 files with Linux wheels for `x86_64` and `aarch64` (`manylinux_2_28` and `musllinux_1_2`) and zero `riscv64` wheels; optional experimental Rust codec package (`rust`/`tcp` extras), out of scope for this contribution.",
+          "kind": "pypi",
+          "name": "clickhouse-connect-core",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/clickhouse-connect-core/"
+        },
+        {
+          "evidence": "GitHub Releases (`v1.14.0`, `v1.15.0rc2`, etc.) track source tags and release notes for `clickhouse-connect` rather than binary wheel assets.",
+          "kind": "github_release",
+          "name": "ClickHouse/clickhouse-connect GitHub Releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/ClickHouse/clickhouse-connect/releases"
+        }
+      ],
+      "riscv64_toolchain": "For `clickhouse-connect` (Python + Cython), `pypa/cibuildwheel` v4.3.1 natively supports `linux/riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` (producing `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for CPython 3.11 through 3.15, including free-threaded `cp314t` and `cp315t`) and `quay.io/pypa/musllinux_1_2_riscv64`, with GCC and auditwheel preinstalled in the container images. PyPy has no `riscv64` builds and is omitted. Build dependencies `setuptools` (`84.2.1`) and `cython` (`3.2.5`, `3.3.0`, `3.3.2`) ship pure-Python `py3-none-any` wheels on public PyPI; core runtime dependencies `certifi` and `urllib3` are pure-Python `py3-none-any` wheels, `backports.zstd` `1.3.0` ships official `riscv64` manylinux and musllinux wheels on PyPI, and `lz4` `4.4.5` (required only on Python <3.14) has `riscv64` wheels on `https://pypi.riseproject.dev/simple/lz4/` (not needed during wheel building in `publish.yml`)."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/publish.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/publish.yml` change on the fork branch with a single focused commit referencing `RISC-V GitHub Runners [1]` (`https://ci.riseproject.dev/`).",
+        "Trigger `publish.yml` via `workflow_dispatch` with `publish_type: build` on the fork and verify both `build-riscv64-manylinux` and `build-riscv64-musllinux` jobs succeed and produce wheels containing all four compiled `driverc/*.so` extensions.",
+        "Verify `on_push.yml` remains green and prepare the upstream PR using `.github/pull_request_template.md`, disclosing the RISE GitHub App requirement and offering QEMU on `ubuntu-26.04` as an alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/publish.yml` is the only workflow that builds `clickhouse-connect` wheels. Adding `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` on `ubuntu-24.04-riscv` with `CIBW_ARCHS_LINUX: riscv64` and pinned `pypa/cibuildwheel` v4.3.1 mirrors `build_aarch64_manylinux_wheels` and `build_aarch64_musllinux_wheels`.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`publish.yml` does not run `CIBW_TEST_COMMAND` on any architecture (including `aarch64`), and `on_push.yml` tests only on `ubuntu-26.04` (`x86_64`) against ClickHouse Docker images that have no official `riscv64` build. Following the `aarch64` precedent, no riscv64 test job is added.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "`assemble_dist` in `.github/workflows/publish.yml` lists all build jobs in `needs:` and merges artifacts matching `pattern: build-*` for TestPyPI/PyPI trusted publishing. Adding `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` to `assemble_dist.needs` integrates `riscv64` wheels into releases. `.github/workflows/publish_core.yml` (`clickhouse-connect-core`) is out of scope.",
+          "paths": [
+            ".github/workflows/publish.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`setup.py` and `pyproject.toml` contain no architecture lists or riscv64-incompatible settings (`[tool.cibuildwheel]` only sets `skip = \"cp39-* pp39-*\"`), and build dependencies (`setuptools`, `cython`) are pure-Python wheels on public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `docs/index.mdx` describe platform support generically ('Linux, macOS, and Windows on the wheel architectures published for each Python version') without listing individual Linux architectures, so no documentation edit is needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The four Cython extensions in `clickhouse_connect/driverc/` (`buffer.pyx`, `dataconv.pyx`, `npconv.pyx`, `sqlscan.pyx`) contain no architecture-specific code. Local verification in the `linux/riscv64` reproduction container compiled all four `.so` modules cleanly with `CLICKHOUSE_CONNECT_REQUIRE_C=1`.",
+          "paths": []
+        }
+      ],
+      "rationale": "`clickhouse-connect` is a high-priority (Rank 83) Python driver with four Cython extensions (`buffer`, `dataconv`, `npconv`, `sqlscan`) whose latest PyPI release (`1.14.0`, and prerelease `1.15.0rc2`) ships binary wheels for `x86_64` and `aarch64` Linux (both `manylinux` and `musllinux`), macOS, and Windows (`win32`, `win_amd64`, `win_arm64`), but zero `riscv64` wheels. The RISE downstream index (`https://pypi.riseproject.dev/simple/clickhouse-connect/`) currently builds `riscv64` wheels up to `1.11.0` without patches, trailing upstream.\n\nUpstream `.github/workflows/publish.yml` uses a native-runner-per-architecture topology introduced in `#784` ('avoid qemu in wheel builds') and extended in `#787` ('add windows arm64 wheel builds'):\n\n- `build_aarch64_manylinux_wheels` and `build_aarch64_musllinux_wheels` run on `ubuntu-26.04-arm` with `CIBW_ARCHS_LINUX: aarch64` and `pypa/cibuildwheel` v4.3.1 (pinned by SHA `b3395e271a35f73dad77f21802abe9b986dfe299`).\n- `cibuildwheel` v4.3.1 natively supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` (tagging wheels `manylinux_2_31_riscv64.manylinux_2_39_riscv64` for CPython 3.11 through 3.15, including `cp314t` and `cp315t`) and `quay.io/pypa/musllinux_1_2_riscv64` without needing any `cibuildwheel` upgrade or `CIBW_MANYLINUX_RISCV64_IMAGE` override.\n- PyPy has no `riscv64` builds and is omitted, matching how `#787` omitted PyPy on `windows-arm64`.\n- `assemble_dist` collects all `build-*` artifacts from the jobs listed in `needs:` and passes them to `publish_test` and `publish_release` via OIDC trusted publishing, with no fork guards (`publish_type: build` runs cleanly on a fork).\n- Build dependencies (`setuptools>=77.0.3`, `cython>=3.1,<4`) are pure-Python `py3-none-any` wheels on public PyPI, so no RISE extra index is needed. Local verification in the `linux/riscv64` reproduction container compiled all four `.so` extensions cleanly with `CLICKHOUSE_CONNECT_REQUIRE_C=1`.\n\nScope decision on `clickhouse-connect-core`: `.github/workflows/publish_core.yml` builds and publishes the independently versioned, experimental Rust codec (`clickhouse-connect-core`, required only by the optional `rust` and `tcp` extras). It uses `PyO3/maturin-action` (`manylinux: 2_28` and `musllinux_1_2`) plus a container qualification job (`qualify_core_wheel.py`) that requires `--only-binary=:all: uv`, `cp310`–`cp315t`, `pyarrow`, and `lz4` across interpreters. Because `task.distributions` requests only `clickhouse-connect` and `clickhouse-connect-core` is an optional experimental package with separate Rust/maturin and qualification requirements, `publish_core.yml` is intentionally kept out of scope for this contribution and can be pursued as a separate follow-up.\n\nRisks and mitigations:\n\n- `ubuntu-24.04-riscv` is a third-party RISE runner (`https://ci.riseproject.dev/`), so upstream maintainers must install the RISE RISC-V Runners GitHub App on the `ClickHouse` organization (asking only for `Self-hosted runners: read and write`). The PR description should state this clearly with the install link and offer QEMU on `ubuntu-26.04` as an alternative if maintainers prefer GitHub-hosted runners only.\n- `manylinux_2_39_riscv64` ships CPython 3.11–3.15 (not 3.10), which `cibuildwheel` v4.3.1 handles automatically; verify in the fork's `workflow_dispatch` (`publish_type: build`) run that all expected `cp311`–`cp315t` manylinux and musllinux wheels build and contain all four compiled `.so` extensions.",
+      "required_changes": [
+        "Add `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` jobs on `ubuntu-24.04-riscv` with `CIBW_ARCHS_LINUX: riscv64` and SHA-pinned actions matching the `aarch64` jobs in `.github/workflows/publish.yml`.",
+        "Add `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` to `assemble_dist.needs` in `.github/workflows/publish.yml`."
+      ],
+      "why": [
+        "PyPI `clickhouse-connect` 1.14.0 ships 78 files for x86_64 and aarch64 Linux, macOS, and Windows, but zero `riscv64` wheels.",
+        "`.github/workflows/publish.yml` already uses native runners per arch (`ubuntu-26.04-arm`) with `pypa/cibuildwheel` v4.3.1, which natively supports `riscv64`.",
+        "All four Cython extensions compile cleanly on `linux/riscv64` with zero source patches, and all build dependencies are pure-Python wheels on PyPI.",
+        "`clickhouse-connect-core` (`.github/workflows/publish_core.yml`) is an optional experimental Rust extra not requested in `task.distributions` and is kept out of scope."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `clickhouse.com/blog` for articles covering `clickhouse-connect` and RISC-V."
+        },
+        "findings": "ClickHouse blog posts cover `clickhouse-connect` features (async client, JWT auth, Airflow provider, Superset integration) and confirm Joe Spadola (`@joe-clickhouse`) as lead maintainer, with no blog posts discussing `riscv64` or restricting Linux wheel architectures.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['site:clickhouse.com/blog \"clickhouse-connect\"', 'site:clickhouse.com/blog \"clickhouse-connect\" OR \"riscv\" OR \"RISC-V\"'])"
+        ],
+        "sources": [
+          {
+            "finding": "2026-03-16 blog post by Joe Spadola (`@joe-clickhouse`) detailing `clickhouse-connect` architecture and the async-native client; confirms `@joe-clickhouse` is the lead maintainer and mentions no platform/architecture exclusions.",
+            "url": "https://clickhouse.com/blog/python-async-native-client"
+          },
+          {
+            "finding": "2026-09-17 blog post on `apache-airflow-providers-clickhousedb`, noting it builds on `clickhouse-connect` over HTTP(S).",
+            "url": "https://clickhouse.com/blog/clickhouse-airflow-provider"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected 30 commits on `.github/workflows/publish.yml`, recent workflow runs of `publish.yml` and `publish_core.yml`, and full YAML definitions of all build, test, and publish workflows."
+        },
+        "findings": "`.github/workflows/publish.yml` is triggered manually via `workflow_dispatch` (`publish_type: build|test|release`) and has no `github.repository` fork guards, so `publish_type: build` can run directly on a fork without PyPI credentials. It uses a native-runner-per-architecture topology: `build_aarch64_manylinux_wheels` and `build_aarch64_musllinux_wheels` run on `ubuntu-26.04-arm` with `CIBW_ARCHS_LINUX: aarch64` and `pypa/cibuildwheel@b3395e271a35f73dad77f21802abe9b986dfe299 # v4.3.1`, uploading `build-aarch64-manylinux` and `build-aarch64-musllinux`. `assemble_dist` lists all build jobs in `needs:` and merges `pattern: build-*` into `dist/`. Adding `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` on `ubuntu-24.04-riscv` matches the exact `aarch64` precedent; note that `ubuntu-24.04-riscv` is a third-party RISE runner requiring the RISE RISC-V Runners GitHub App on the upstream org (QEMU on `ubuntu-26.04` is the fallback if maintainers prefer GitHub-hosted runners only). Local verification in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702` built all four Cython `.so` extensions (`buffer`, `dataconv`, `npconv`, `sqlscan`) with `CLICKHOUSE_CONNECT_REQUIRE_C=1` and `setuptools 84.2.1` + `cython 3.3.2`.",
+        "queries": [
+          "mcp__github_authenticated__list_commits(owner='ClickHouse', repo='clickhouse-connect', path='.github/workflows/publish.yml', perPage=30)",
+          "mcp__github_authenticated__actions_list(method='list_workflow_runs', owner='ClickHouse', repo='clickhouse-connect', resource_id='publish.yml')",
+          "mcp__github_authenticated__actions_list(method='list_workflow_runs', owner='ClickHouse', repo='clickhouse-connect', resource_id='publish_core.yml')",
+          "Read all relevant workflows in ./fork/.github/workflows/: publish.yml, publish_core.yml, on_push.yml, binding_ci.yml, clickhouse_ci.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Hand-written `workflow_dispatch` workflow (`publish_type`: `test`, `release`, `build`) with separate native cibuildwheel v4.3.1 jobs per arch/libc (`ubuntu-26.04` for x86_64, `ubuntu-26.04-arm` for aarch64 manylinux/musllinux/PyPy, `macos-15`, `windows-latest`, `windows-11-vs2026-arm`), zero fork guards, and `assemble_dist` aggregating `pattern: build-*` into TestPyPI/PyPI OIDC publish jobs.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/workflows/publish.yml"
+          },
+          {
+            "finding": "Latest `publish.yml` run (`v1.15.0rc2`, 2026-12-16) succeeded in ~17 minutes under `@joe-clickhouse`.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/actions/runs/49842040272"
+          },
+          {
+            "finding": "Separate `workflow_dispatch` workflow for `clickhouse-connect-core` using `PyO3/maturin-action` v1.51.0 (`manylinux: 2_28` and `musllinux_1_2`) plus container qualification (`qualify_core_wheel.py`) and live ClickHouse smoke tests.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/workflows/publish_core.yml"
+          },
+          {
+            "finding": "PR and push CI runs `ruff`, `mypy`, public API type checks, bare-install test, and full unit/integration test matrix on `ubuntu-26.04` (`x86_64`) only, requiring ClickHouse server Docker images.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/workflows/on_push.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all repository root documentation, contributing/policy docs, and MDX documentation pages in `docs/`, plus the published ClickHouse Python integration docs."
+        },
+        "findings": "Repository and published documentation state platform support generically without listing specific Linux CPU architectures, so adding `riscv64` wheels to `.github/workflows/publish.yml` does not require editing `README.md` or `docs/index.mdx`. `CONTRIBUTING.md` specifies Ruff formatting/linting, mypy type checking, and pytest unit/integration test commands. `docs/index.mdx` documents the three source build modes (`CLICKHOUSE_CONNECT_SKIP_CYTHON=1`, default, `CLICKHOUSE_CONNECT_REQUIRE_C=1`) and notes that `lz4` is optional on Python 3.14+. `docs/rust-codec.mdx` confirms `clickhouse-connect-core` is independently versioned and opt-in.",
+        "highlights": [
+          "`docs/index.mdx` describes platform support generically without listing Linux CPU architectures, so no doc edit is needed.",
+          "`CONTRIBUTING.md` requires `ruff` formatting/linting and `mypy` for Python changes; no CLA or DCO sign-off is required.",
+          "`docs/rust-codec.mdx` confirms `clickhouse-connect-core` is experimental, opt-in, and versioned independently of `clickhouse-connect`."
+        ],
+        "queries": [
+          "Read ./fork/README.md, ./fork/CONTRIBUTING.md, ./fork/AI_POLICY.md, ./fork/CHANGELOG.md, ./fork/docs/index.mdx, ./fork/docs/rust-codec.mdx",
+          "mcp__pi_web_access__fetch_content(url='https://clickhouse.com/docs/integrations/python')"
+        ],
+        "sources": [
+          {
+            "finding": "Documents local dev setup (Python 3.11+, Docker Compose for ClickHouse integration tests, `pytest tests/unit_tests`, `ruff format --check`, `ruff check`, `mypy`, pre-commit hooks).",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents Python 3.10-3.15 support (3.14t/3.15t experimental), source build modes (`CLICKHOUSE_CONNECT_SKIP_CYTHON=1`, `CLICKHOUSE_CONNECT_REQUIRE_C=1`), and platform support generically ('Linux, macOS, and Windows on the wheel architectures published for each Python version').",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/docs/index.mdx"
+          },
+          {
+            "finding": "Confirms `clickhouse-connect-core` is an experimental, opt-in, independently versioned Rust codec package required only for `rust` and `tcp` extras.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/docs/rust-codec.mdx"
+          },
+          {
+            "finding": "ClickHouse AI Policy permits developer tools without mandatory disclosure, requires contributors to understand and verify their changes, and forbids automated responses to maintainers.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/AI_POLICY.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports/`, searched `projects.yml` for `clickhouse`, and inspected `project-reports/clickhouse.md`."
+        },
+        "findings": "No report for `ClickHouse/clickhouse-connect` exists in `riseproject-dev/sw-ecosystem`. The only matching entry (`project-reports/clickhouse.md`) covers the C++ `ClickHouse/ClickHouse` server.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports/`, checking `projects.yml`, and reading `project-reports/clickhouse.md` that only the ClickHouse C++ server has a report and no report exists for `ClickHouse/clickhouse-connect`.",
+        "queries": [
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports', fields=['name', 'type'])",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='projects.yml')",
+          "mcp__github_authenticated__get_file_contents(owner='riseproject-dev', repo='sw-ecosystem', path='project-reports/clickhouse.md')"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 reports contains only `clickhouse.md` matching `clickhouse`, with no `clickhouse-connect.md`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Only entry matching `clickhouse` is `ClickHouse` (`https://github.com/ClickHouse/ClickHouse`, `project-reports/clickhouse.md`), which is the C++ ClickHouse server, not `ClickHouse/clickhouse-connect`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Confirmed `clickhouse.md` tracks the C++ ClickHouse server (LLVM, Boost, Rust, BLAKE3, simdjson, CMake), not the Python driver `clickhouse-connect`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/clickhouse.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web, `README.md`, `CONTRIBUTING.md`, and `docs/index.mdx` for any `clickhouse-connect` mailing list or Google Group."
+        },
+        "findings": "No mailing list exists for `clickhouse-connect`. The project conducts issue tracking, design discussion, and release coordination on GitHub (`ClickHouse/clickhouse-connect`).",
+        "justification": "Discovery across `README.md`, `CONTRIBUTING.md`, `docs/index.mdx`, and web search confirms `clickhouse-connect` has no mailing list and uses GitHub Issues and PRs for all project communication.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['\"clickhouse-connect\" mailing list OR forum OR community', 'site:clickhouse.com \"mailing list\" OR \"Google Groups\" OR \"Slack\" OR \"community\"'])"
+        ],
+        "sources": [
+          {
+            "finding": "Support policy directs all issues and discussions to GitHub Issues (`https://github.com/ClickHouse/clickhouse-connect/issues`), with no mailing list.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/docs/index.mdx"
+          },
+          {
+            "finding": "Lists GitHub and ClickHouse Docs as the project channels; no mailing list exists for `clickhouse-connect`.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected `.github/CODEOWNERS` and read actual review threads and approvals across recent CI, release, and architecture PRs in `ClickHouse/clickhouse-connect`."
+        },
+        "findings": "`.github/CODEOWNERS` designates `@ClickHouse/language-clients` for all paths. `@joe-clickhouse` (Joe Spadola) authors and merges the vast majority of CI, wheel, and release PRs (`#784`, `#787`, `#888`, `#1068`, `#1096`, `#1384`, `#1433`) and runs `publish.yml` releases; `@peter-leonov-ch` and `@mshustov` review release workflow changes. Maintainers strongly prefer native runners over QEMU (`#784`), welcome new architecture wheel builds (`#785`/`#787`), and require all GitHub Actions to be pinned to full 40-character commit SHAs with inline version comments (`#1433`). Because `ubuntu-24.04-riscv` is a third-party runner requiring the RISE GitHub App, the upstream PR should disclose the app requirement and offer QEMU on `ubuntu-26.04` as an alternative.",
+        "highlights": [
+          "`@joe-clickhouse` is the primary maintainer and release owner for `publish.yml`; `@peter-leonov-ch` and `@mshustov` review release workflow PRs.",
+          "Maintainers migrated Linux wheels from QEMU to native runners (`#784`) and welcomed new architecture wheel builds (`#785`, `#787`).",
+          "All GitHub Actions in `.github/workflows/` must be pinned to 40-character commit SHAs with `# vX.Y.Z` comments (`#1433`)."
+        ],
+        "queries": [
+          "Read ./fork/.github/CODEOWNERS",
+          "mcp__github_authenticated__pull_request_read(method='get_reviews') on `#784`, `#787`, `#888`, `#995`, `#1068`, `#1096`, `#1384`, `#1433`"
+        ],
+        "sources": [
+          {
+            "finding": "Assigns `* @ClickHouse/language-clients` as code owners for the entire repository.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/blob/main/.github/CODEOWNERS"
+          },
+          {
+            "finding": "`@peter-leonov-ch` approved `#784` migrating `publish.yml` to native runners per architecture to speed up wheel builds.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/784#pullrequestreview-4459196624"
+          },
+          {
+            "finding": "`@mshustov` approved `#888` switching `publish.yml` to PyPI OIDC trusted publishing.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/888#pullrequestreview-4754241384"
+          },
+          {
+            "finding": "`@joe-clickhouse` reviewed and approved `#995`, emphasizing real CI build paths over mocks and clean sdist/wheel separation.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/995#pullrequestreview-5033622622"
+          },
+          {
+            "finding": "`#1433` established full 40-char commit SHA pinning with version comments on all GitHub Actions in `.github/workflows/*.yml`, enforced with security review.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/1433#pullrequestreview-6292913970"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified exact file lists on public PyPI for `clickhouse-connect` (1.14.0 and 1.15.0rc2), `clickhouse-connect-core` (0.2.4), and all build/core runtime dependencies, plus the RISE simple index and GitHub Releases."
+        },
+        "findings": "Upstream publishes `clickhouse-connect` directly from `.github/workflows/publish.yml` to PyPI via OIDC trusted publishing; there is no separate release repository. PyPI `1.14.0` (and `1.15.0rc2`) publishes 78 files with `x86_64` and `aarch64` Linux wheels and no `riscv64` wheels. All build-time dependencies (`setuptools`, `cython`) resolve as pure-Python `py3-none-any` wheels from public PyPI, so `publish.yml` needs no `PIP_EXTRA_INDEX_URL` or RISE index settings. For runtime installs on Python <3.14, `certifi` and `urllib3` are pure Python, `backports.zstd` ships official PyPI `riscv64` wheels, and `lz4` is available on `https://pypi.riseproject.dev/simple/lz4/` (while Python 3.14+ makes `lz4` optional).",
+        "queries": [
+          "GET https://pypi.org/pypi/clickhouse-connect/1.14.0/json",
+          "GET https://pypi.org/pypi/clickhouse-connect/1.15.0rc2/json",
+          "GET https://pypi.org/pypi/clickhouse-connect-core/0.2.4/json",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/clickhouse-connect/', mode='raw')",
+          "GET https://pypi.org/pypi/{cython/3.2.5,cython/3.3.0,setuptools,certifi,urllib3,backports.zstd/1.3.0,lz4/4.4.5}/json",
+          "mcp__pi_web_access__fetch_content(url='https://pypi.riseproject.dev/simple/{cython,backports-zstd,lz4}/', mode='raw')",
+          "mcp__github_authenticated__list_releases(owner='ClickHouse', repo='clickhouse-connect')"
+        ],
+        "sources": [
+          {
+            "finding": "Latest stable release `1.14.0` has 78 files: sdist plus binary wheels for Linux (`x86_64`, `aarch64`, manylinux and musllinux), macOS, and Windows (`win32`, `win_amd64`, `win_arm64`), and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/clickhouse-connect/1.14.0/json"
+          },
+          {
+            "finding": "Latest prerelease `1.15.0rc2` has 78 files with the same architecture set and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/clickhouse-connect/1.15.0rc2/json"
+          },
+          {
+            "finding": "RISE index publishes downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for versions `1.7.2` through `1.11.0` (`cp312`, `cp313`, `cp314`, `cp314t`), trailing upstream `1.14.0`.",
+            "url": "https://pypi.riseproject.dev/simple/clickhouse-connect/"
+          },
+          {
+            "finding": "Optional Rust codec package `0.2.4` has 57 files for `x86_64` and `aarch64` Linux, macOS, and Windows, and zero `riscv64` wheels.",
+            "url": "https://pypi.org/pypi/clickhouse-connect-core/0.2.4/json"
+          },
+          {
+            "finding": "Public PyPI ships `cython-3.2.5-py3-none-any.whl` (and `cython-3.3.0-py3-none-any.whl`, `setuptools-84.2.1-py3-none-any.whl`), so all `clickhouse-connect` build dependencies install cleanly from public PyPI on `riscv64`.",
+            "url": "https://pypi.org/pypi/cython/3.2.5/json"
+          },
+          {
+            "finding": "Public PyPI ships official `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp39` through `cp313t`.",
+            "url": "https://pypi.org/pypi/backports.zstd/1.3.0/json"
+          },
+          {
+            "finding": "Public PyPI `lz4` `4.4.5` has no `riscv64` wheels; the RISE index carries `lz4-4.4.5` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `cp312`–`cp314`. Not needed during `publish.yml` wheel builds.",
+            "url": "https://pypi.riseproject.dev/simple/lz4/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, all comments (0 comments), and complete history.json (2 authority conversation items from `@luhenry`, 0 prior plans, 0 prior timeline entries)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#698` opened by `@luhenry` (authority) requests upstream `riscv64` wheel support for `clickhouse-connect` in `ClickHouse/clickhouse-connect`. There are no comments, prior plans, or prior attempts in `history.json`. The owner explicitly asked the plan to state whether the second package in the repository (`clickhouse-connect-core`, optional `rust`/`tcp` extra built in `.github/workflows/publish_core.yml`) is in scope. Because `task.distributions` names only `clickhouse-connect` and `clickhouse-connect-core` is an independently versioned experimental Rust extra with its own maturin and container qualification pipeline, this plan scopes the contribution strictly to `clickhouse-connect` in `.github/workflows/publish.yml`.",
+        "queries": [
+          "mcp__github_authenticated__issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=698, method='get')",
+          "mcp__github_authenticated__issue_read(owner='riseproject-dev', repo='porting-agent', issue_number=698, method='get_comments')",
+          "Read /tmp/gh-aw/agent/history.json (conversation, places, plans, timeline)"
+        ],
+        "sources": [
+          {
+            "finding": "Requests upstreaming `clickhouse-connect` from `ClickHouse/clickhouse-connect` (Rank 83, version 1.14.0; RISE index has riscv64 wheels up to 1.11.0). Notes native per-arch cibuildwheel topology in `.github/workflows/publish.yml` and asks the plan to state whether `clickhouse-connect-core` (`.github/workflows/publish_core.yml`) is in scope.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/698"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `clickhouse-connect` wheels (`cp312`, `cp313`, `cp314`, `cp314t`) on `manylinux_riscv64` with zero patches, confirming the Cython extensions build cleanly on riscv64.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clickhouse-connect.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the full upstream issue corpus (open and closed) for RISC-V/riscv64/rv64 (0 matches) and for aarch64/arm64/wheels/platform/architecture (1 match: `#785`), and read `#785` and its comments in full."
+        },
+        "findings": "No prior `riscv64` or RISC-V issues exist in `ClickHouse/clickhouse-connect`. The closest architecture-addition precedent is `#785` ('Windows ARM64 wheel support'), where `@joe-clickhouse` welcomed adding a new architecture wheel build as soon as a native runner was available and merged `#787` the same day.",
+        "queries": [
+          "mcp__github_authenticated__search_issues(owner='ClickHouse', repo='clickhouse-connect', query='riscv64 risc-v rv64')",
+          "mcp__github_authenticated__search_issues(owner='ClickHouse', repo='clickhouse-connect', query='aarch64 arm64 wheels platform architecture')",
+          "mcp__github_authenticated__issue_read(owner='ClickHouse', repo='clickhouse-connect', issue_number=785, method='get' and 'get_comments')"
+        ],
+        "sources": [
+          {
+            "finding": "Zero upstream issues exist mentioning `riscv64`, `risc-v`, or `rv64` across open and closed states.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/issues?q=is%3Aissue+riscv64+OR+risc-v+OR+rv64"
+          },
+          {
+            "finding": "Closed issue 'Windows ARM64 wheel support' where an external contributor (`@omjavaid`) asked if `win_arm64` wheels would be accepted; maintainer `@joe-clickhouse` immediately replied positively ('no reason we can't do that now') and opened and merged `#787` the same day.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/issues/785"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed pull requests for riscv64/riscv (0 matches) and reviewed 55 architecture/wheel/cibuildwheel PRs and recent publish workflow PRs, reading full details and reviews for key precedent PRs."
+        },
+        "findings": "There are no prior upstream `riscv64` pull requests in `ClickHouse/clickhouse-connect`. Recent wheel-publishing PRs establish clear conventions: `#784` explicitly moved Linux `aarch64` wheel builds off QEMU onto native ARM runners; `#787` added a new architecture (`windows-arm64`) as a separate native job in `.github/workflows/publish.yml` wired into `assemble_dist.needs`, omitting PyPy where unavailable; `#1096` upgraded `pypa/cibuildwheel` to `v4.3.1` (which already supports `riscv64`); and `#1433` requires pinning every GitHub Action to a full 40-character commit SHA with a `# vX.Y.Z` version comment.",
+        "queries": [
+          "mcp__github_authenticated__search_pull_requests(owner='ClickHouse', repo='clickhouse-connect', query='riscv64')",
+          "mcp__github_authenticated__search_pull_requests(owner='ClickHouse', repo='clickhouse-connect', query='riscv')",
+          "mcp__github_authenticated__search_pull_requests(owner='ClickHouse', repo='clickhouse-connect', query='aarch64 OR arm64 OR wheel OR cibuildwheel')",
+          "mcp__github_authenticated__search_pull_requests(owner='ClickHouse', repo='clickhouse-connect', query='publish.yml OR publish_core.yml')",
+          "mcp__github_authenticated__pull_request_read on `#784`, `#787`, `#888`, `#995`, `#1068`, `#1096`, `#1384`, `#1433`, `#1473`"
+        ],
+        "sources": [
+          {
+            "finding": "Zero upstream pull requests exist mentioning `riscv64` or `riscv` in any state.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pulls?q=is%3Apr+riscv64+OR+riscv"
+          },
+          {
+            "finding": "Merged PR 'Joe/experiment native arch builds' by `@joe-clickhouse` (approved by `@peter-leonov-ch`) migrated `publish.yml` away from QEMU to native runners per architecture to improve wheel build times.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/784"
+          },
+          {
+            "finding": "Merged PR 'add windows arm64 wheel builds' by `@joe-clickhouse` added a dedicated native runner job (`build_windows_arm64_wheels`) to `.github/workflows/publish.yml` and added it to `assemble_dist.needs`, excluding PyPy where unavailable.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/787"
+          },
+          {
+            "finding": "Merged PR 'Add CPython 3.15 support and wheels' bumped `pypa/cibuildwheel` to `v4.3.1` and raised `CIBW_PROJECT_REQUIRES_PYTHON` to `>=3.10,<3.16`.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/1096"
+          },
+          {
+            "finding": "Merged PR 'Pin GitHub Actions to commit SHAs' pinned every action in `.github/workflows/*.yml` to a 40-char commit SHA with an inline version comment (e.g., `# v4.3.1`).",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/1433"
+          },
+          {
+            "finding": "Open PR 'Move the package metadata to pyproject.toml and simplify installs' by `@fangchenli` refactors package metadata out of `setup.py` into `pyproject.toml`, keeping `setup.py` for Cython extensions; does not conflict with `.github/workflows/publish.yml`.",
+            "url": "https://github.com/ClickHouse/clickhouse-connect/pull/1473"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched `clickhouse.com` for `clickhouse-connect` and RISC-V documentation and fetched the official Python client integration page."
+        },
+        "findings": "The official website (`clickhouse.com/docs/integrations/language-clients/python`) mirrors `docs/index.mdx` from this repository and contains no statements against `riscv64` wheel support for `clickhouse-connect`. ClickHouse's own server build documentation lists RISC-V 64 as an experimental platform.",
+        "queries": [
+          "mcp__pi_web_access__web_search(queries=['site:clickhouse.com clickhouse-connect riscv64 OR risc-v', 'site:clickhouse.com/docs/integrations/python clickhouse-connect'])",
+          "mcp__pi_web_access__fetch_content(url='https://clickhouse.com/docs/integrations/python')"
+        ],
+        "sources": [
+          {
+            "finding": "Official ClickHouse Connect documentation hub synced from `docs/index.mdx` in `ClickHouse/clickhouse-connect`; mentions no riscv64 restrictions.",
+            "url": "https://clickhouse.com/docs/integrations/language-clients/python"
+          },
+          {
+            "finding": "ClickHouse server documentation notes experimental RISC-V 64 source build support for ClickHouse server itself, showing organizational familiarity with RISC-V.",
+            "url": "https://clickhouse.com/docs/resources/develop-contribute/build/build-cross-riscv"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`ClickHouse/clickhouse-connect` is the official Python database driver for ClickHouse (HTTP, SQLAlchemy, DB-API, Pandas, NumPy, PyArrow, Polars). Its core package `clickhouse-connect` compiles four Cython extensions (`buffer.pyx`, `dataconv.pyx`, `npconv.pyx`, `sqlscan.pyx`) with `setuptools>=77.0.3` and `cython>=3.1,<4`. PyPI release `1.14.0` (and prerelease `1.15.0rc2`) publishes 78 files covering `x86_64` and `aarch64` Linux (manylinux and musllinux), macOS, and Windows (`x86`, `amd64`, `arm64`), but zero `riscv64` wheels; the RISE wheel index currently carries downstream `riscv64` wheels up to `1.11.0` built without patches.\n\nIn `.github/workflows/publish.yml`, upstream already uses a native runner per architecture topology (`ubuntu-26.04` for `x86_64`, `ubuntu-26.04-arm` for `aarch64`, `windows-11-vs2026-arm` for Windows ARM64) with `pypa/cibuildwheel` v4.3.1 (pinned by SHA) and no QEMU. Adding `build_riscv64_manylinux_wheels` and `build_riscv64_musllinux_wheels` on `ubuntu-24.04-riscv` with `CIBW_ARCHS_LINUX: riscv64` and wiring them into `assemble_dist.needs` directly mirrors the `aarch64` jobs and requires no source, packaging, or documentation changes. Local verification inside the `linux/riscv64` reproduction container compiled all four Cython extensions cleanly with `CLICKHOUSE_CONNECT_REQUIRE_C=1`. The optional experimental Rust binding `clickhouse-connect-core` (`.github/workflows/publish_core.yml`, used only by the `rust` and `tcp` extras) is excluded from this contribution because only `clickhouse-connect` is requested in `task.distributions` and `publish_core.yml` has a separate maturin and container qualification pipeline.",
+    "tracking_issue_description_digest": "1b14235074aae44981c99bc7fb7cbaf1af22f5a59cd3514233f0374069da0e1d"
+  },
+  "digests": {
+    "artifact": "sha256:b2cb6700b76e9cc890493d55208453aa89304f54e7e57c303c5a3fde33279bc1"
+  },
+  "evidence_id": "plan-clickhouse--clickhouse-connect--698-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Completed full upstream and ecosystem research for ClickHouse/clickhouse-connect. Recommending develop (configuration_integration) on .github/workflows/publish.yml to add native ubuntu-24.04-riscv manylinux and musllinux cibuildwheel jobs mirroring the existing aarch64 jobs; verified all four Cython extensions compile cleanly on linux/riscv64 with zero patches; keeping optional experimental clickhouse-connect-core (publish_core.yml) out of scope."
+}

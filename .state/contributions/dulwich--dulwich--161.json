@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python-distributions.yml, .github/workflows/pythontest.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T19:25:57.911738+00:00",
+  "clean_head_sha": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
   "contribution_id": "dulwich--dulwich/161",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -113,7 +119,7 @@
     "number": 161,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/161"
   },
-  "updated_at": "2026-12-22T19:10:08.792721+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",

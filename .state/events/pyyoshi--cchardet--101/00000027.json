@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-9c3fbda92309851bc3fa140dd5fbe321269f2ce3",
+    "type": "tick"
+  },
+  "contribution_id": "pyyoshi--cchardet/101",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yaml, .github/workflows/test.yml",
+    "from_state": "handoff.preparing",
+    "head": "9c3fbda92309851bc3fa140dd5fbe321269f2ce3",
+    "series_head": "bd58a90be8e0edb00b77646c3f5ec9c2e38ced8a",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

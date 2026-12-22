@@ -1,0 +1,840 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/cache/restore",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/cache/save",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "sha": "f9b966cfadf4109556cadc5bb39ddb72d0ce664e",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "msys2/setup-msys2",
+              "sha": "3c51bf698df1e37b2261f53cb67797b97761185c",
+              "version": "v2.34.0"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+              "version": "v7.1.1"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "  build-linux:\n    name: ${{ matrix.libc }} • ${{ matrix.arch }}\n    needs: check-version\n    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}\n    strategy:\n      fail-fast: false\n      matrix:\n        libc: [ manylinux, musllinux ]\n        arch: [ x86_64, aarch64 ]",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -26,1 +26,1 @@ env:\n-  EXPECTED_DISTS: 67\n+  EXPECTED_DISTS: 81\n@@ -64,6 +64,6 @@ jobs:\n   build-linux:\n     name: ${{ matrix.libc }} • ${{ matrix.arch }}\n     needs: check-version\n-    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}\n+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || (matrix.arch == 'riscv64' && 'ubuntu-24.04-riscv' || 'ubuntu-24.04') }}\n     strategy:\n       fail-fast: false\n       matrix:\n         libc: [ manylinux, musllinux ]\n-        arch: [ x86_64, aarch64 ]\n+        arch: [ x86_64, aarch64, riscv64 ]\n@@ -106,6 +106,10 @@ jobs:\n           CIBW_BEFORE_ALL_LINUX: |\n             set -e\n             ${{ env.INSTALL_OS_PACKAGES }}\n-            python3 -m pip install cmake==3.31.6\n+            ${{ matrix.arch == 'riscv64' && 'command -v cmake || python3 -m pip install \"cmake>=4.1.0\"' || 'python3 -m pip install cmake==3.31.6' }}\n             python3 {package}/libheif/build_libs.py\n             chmod -R a+rX \"$BUILD_DIR\" || true\n+          CIBW_TEST_ENVIRONMENT: >-\n+            ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "pypa/cibuildwheel (manylinux/musllinux container Pythons for build-linux)",
+            "actions/setup-python (for build-macos, build-windows, sdist, coverage-upload)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/cache/restore",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/cache/save",
+              "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+              "version": "v7.1.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build Windows ARM64 wheels (#435)",
+          "ci: rework wheels build and publishing (#432)",
+          "ci: publish Python 3.15 wheels (#460)",
+          "feat: PyPy 3.12 wheels (#508)",
+          "fix(ci): depend on cc-libs instead of gcc-libs in the MSYS2 libheif build (#522)"
+        ],
+        "observations": "Non-bot commits consistently use Conventional Commits (`ci:`, `fix:`, `feat:`, `docs:`, `chore:`) in imperative mood with a lowercase first word after the colon and zero trailing periods across all 100 sampled commits (0/100 trailing periods). GitHub squash-merge appends `(#N)` to titles (88/100 commits). `Signed-off-by:` is not required (only 6/100 commits have it, mostly from external/bot commits). Keep commit titles concise (<= 72 characters), use `ci:` for workflow changes, and explain any riscv64-specific workflow choice and the RISE runner reference in the commit body.",
+        "rules": {
+          "body_line_max_length": 72,
+          "body_required": false,
+          "max_commits": 3,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "feat:",
+            "chore:",
+            "docs:",
+            "build:",
+            "fix(ci):",
+            "chore(deps):"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on master up to 43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e"
+        },
+        "sources": [
+          {
+            "finding": "Last 100 non-merge commits on `master` (ending at `43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e`) predominantly use Conventional Commits prefixes (`ci:`, `fix:`, `feat:`, `chore(deps):`, `docs:`), lowercase first word after prefix, no trailing period, and squash-merge with PR number suffix `(#N)`.",
+            "url": "https://github.com/bigcat88/pillow_heif/commits/master"
+          }
+        ],
+        "title_lengths": {
+          "max": 96,
+          "median": 61,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": ".github/CONTRIBUTING.md",
+            "summary": "Short contributing guide instructing contributors to fork, branch from `master`, install `.[dev]`, run `coverage run -m pytest`, run `pylint` and `pre-commit`, follow PEP 8, separate code from reformatting commits, provide tests for new code, and update `CHANGELOG.md` as needed.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/CONTRIBUTING.md"
+          },
+          {
+            "path": "RELEASING.md",
+            "summary": "Release checklist explaining that `wheels.yml` validates `EXPECTED_DISTS` and publishes to PyPI via Trusted Publishing and GitHub Releases on `v*` tags.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/RELEASING.md"
+          }
+        ],
+        "instructions": [
+          "Send pull requests to the `master` branch.",
+          "Separate code commits from reformatting commits.",
+          "Run the test suite (`coverage run -m pytest`) and ensure tests pass.",
+          "Follow PEP 8 and keep `pre-commit` / `pylint` checks green.",
+          "No CLA or DCO sign-off is required.",
+          "Update `CHANGELOG.md` only as appropriate (no unreleased section currently exists on `master`; external PRs commonly leave release changelog entries to `@bigcat88`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "RELEASING.md",
+          "docs/installation.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Defines target branch (`master`), dev setup, testing with `coverage run -m pytest`, `pylint`, `pre-commit`, PEP 8, separating code from reformatting commits, and optional `CHANGELOG.md` updates.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Documents release tag verification (`check-version`, `check-manifest`, `EXPECTED_DISTS`) and Trusted Publishing.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/RELEASING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Short 6-line PR template asking for `Fixes # .` and bulleted `Changes proposed in this pull request:`.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [],
+            "content": "Fixes # .\n\nChanges proposed in this pull request:\n\n *\n *\n *\n",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "Changes proposed in this pull request:"
+            ],
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep changes minimal, readable, and aligned with existing `aarch64` / `windows-11-arm` precedent in `.github/workflows/wheels.yml`.",
+          "Update `EXPECTED_DISTS` to match the exact number of wheels produced on full builds (81 = 67 + 14 riscv64 CPython wheels).",
+          "Keep all action references SHA-pinned with `# vX.Y.Z` version comments and keep `pre-commit` formatting (`pyproject-fmt`) clean.",
+          "Do not alter behavior or test coverage on existing x86_64, aarch64, macOS, or Windows rows."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep `wheels.yml` clean and consistent with existing matrix rows, keep `EXPECTED_DISTS` exact, preserve SHA-pinned actions with version comments, and ensure all wheel jobs pass without regressing other architectures.",
+                "login": "bigcat88",
+                "review_urls": [
+                  "https://github.com/bigcat88/pillow_heif/pull/435",
+                  "https://github.com/bigcat88/pillow_heif/pull/112"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `[tool.cibuildwheel]` concise, formatted per `pyproject-fmt` (`pre-commit`), and free of unnecessary platform-specific overrides when workflow env settings suffice.",
+                "login": "bigcat88",
+                "review_urls": [
+                  "https://github.com/bigcat88/pillow_heif/pull/508",
+                  "https://github.com/bigcat88/pillow_heif/pull/432"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Keep the Wheels table and its architecture footnote accurate to what `wheels.yml` actually publishes.",
+                "login": "bigcat88",
+                "review_urls": [
+                  "https://github.com/bigcat88/pillow_heif/pull/505#pullrequestreview-5562039855",
+                  "https://github.com/bigcat88/pillow_heif/pull/435"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and GitHub PR reviews on .github/workflows/wheels.yml, pyproject.toml, README.md"
+        ],
+        "sources": [
+          {
+            "finding": "`@bigcat88` authored and merged Windows ARM64 wheel support across `.github/workflows/wheels.yml` and `README.md`.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/435"
+          },
+          {
+            "finding": "`@bigcat88` authored and merged PyPy 3.12 wheel support across `.github/workflows/wheels.yml`, `pyproject.toml`, and `README.md`.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/508"
+          },
+          {
+            "finding": "`@bigcat88` reviewed external PR `#297`, requiring existing behavior to stay intact and tests to pass with full coverage.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/297"
+          },
+          {
+            "finding": "`@bigcat88` reviewed and merged external `README.md` PR `#505`.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/505"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "bigcat88--pillow_heif/696",
+    "dependency_graph": {
+      "assessment": "`pillow-heif` has one runtime Python dependency (`pillow>=13.0.0`), zero transitive runtime Python dependencies, 13 tracked reverse dependents, and builds its native `libheif`/`libde265`/`x265` C/C++ stack from source.\n\nComparing `project_graph_query` against `setup.cfg` and `pyproject.toml`:\n- **Runtime (`install_requires`):** `pillow>=13.0.0` only. Public PyPI has 0 `riscv64` wheels for `pillow 13.0.0`, while `https://pypi.riseproject.dev/simple/pillow/` publishes all 14 `cp311`-`cp315t` `manylinux` and `musllinux` `riscv64` wheels.\n- **Build (`[build-system]`):** `setuptools>=67.8` and `wheel` (both pure-Python `none-any.whl` on PyPI; note `wheel` is omitted from the graph's package-metadata dependency list because it is a PEP 517 build-system requirement). Native build tool `cmake` is installed in `wheels.yml`; `cmake==3.31.6` has no `riscv64` wheel on PyPI, whereas `cmake>=4.1.0` (latest `4.5.1`) has both `manylinux` and `musllinux` `riscv64` wheels and `manylinux_2_39_riscv64` already provides system `cmake`.\n- **Wheel test (`tests-min` + `before-test` + `test-requires`):** `pytest`, `defusedxml`, `packaging`, and `pympler` are pure-Python on PyPI; `coverage 7.18.0` has all 14 `riscv64` wheels on PyPI; `numpy` (optional `|| true`) has `riscv64` wheels on `https://pypi.riseproject.dev/simple/numpy/`.\n- **Dev/docs extras (`dev`, `docs`):** `opencv-python`, `pre-commit`, `pylint`, `mypy`, `sphinx`, `sphinx-issues`, and `sphinx-rtd-theme` are used only in `test.yml` on `ubuntu-24.04` and are not installed in `wheels.yml`.\n- **Reverse dependents:** 13 packages in the graph depend directly on `pillow-heif`, including `ocrmypdf`, `imageio`, `willow`, `django-filer`, `pixeltable`, and `roboflow`, amplifying the ecosystem value of upstream `riscv64` wheels.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pillow-heif",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?dep ?target ?targetName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pillow-heif/1.9.0> core:hasDependency ?dep . ?dep core:dependencyTarget ?target . OPTIONAL { ?target core:identityName ?targetName } } LIMIT 100",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?revDep ?revName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pillow-heif> core:isDirectDependencyOf ?revDep . OPTIONAL { ?revDep core:packageName ?revName } } ORDER BY ?revDep LIMIT 50"
+      },
+      "result": {
+        "canonical_version": "https://packagegraph.github.io/d/pkg/pypi/index/any/pillow-heif/1.9.0",
+        "direct_dependencies": [
+          "pillow",
+          "pytest",
+          "defusedxml",
+          "packaging",
+          "numpy",
+          "pympler",
+          "coverage",
+          "setuptools",
+          "opencv-python",
+          "pre-commit",
+          "pylint",
+          "mypy",
+          "sphinx",
+          "sphinx-issues",
+          "sphinx-rtd-theme"
+        ],
+        "reverse_dependencies": [
+          "ai-parrot/3.1.0",
+          "chatlas/0.23.0",
+          "django-filer/3.6.0",
+          "flowtask/5.13.13",
+          "imageio/2.38.2",
+          "large-image-source-pil/1.37.0",
+          "ocrmypdf/17.15.1",
+          "pixeltable/0.7.27",
+          "pydantic-ai-harness/0.83.0",
+          "r2r/3.6.6",
+          "reme-ai/0.4.2.3",
+          "roboflow/1.7.5",
+          "willow/1.12.0"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pillow-heif` provides Python C bindings to `libheif` and a Pillow plugin, shipping 67 dists on PyPI for v1.9.0 with zero `riscv64` wheels.",
+      "Upstream `wheels.yml` builds Linux wheels on native per-architecture runners (`ubuntu-24.04` and `ubuntu-24.04-arm`) with `pypa/cibuildwheel` v4.3.5.",
+      "Decision: `develop` (`configuration_integration`) to add native `ubuntu-24.04-riscv` rows for `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+      "No C source patches are needed; `wheels.yml` needs a `cmake` 4.x/system-cmake fix and RISE index settings for `pillow>=13.0.0` test wheels."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Alexander Piskun (`@bigcat88`)",
+        "role": "Repository owner, sole maintainer, primary author, and release owner for PyPI and GitHub Releases.",
+        "sources": [
+          "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/setup.cfg",
+          "https://github.com/bigcat88/pillow_heif/pull/432",
+          "https://github.com/bigcat88/pillow_heif/pull/435",
+          "https://github.com/bigcat88/pillow_heif/pull/505"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`pillow-heif` builds a single C extension (`_pillow_heif` from `pillow_heif/_pillow_heif.c`) via `setuptools` (`setup.py`, `setup.cfg`, `pyproject.toml`) linked against `libheif` (which links `libde265` and `x265`).\n\n- **Native libraries:** `libheif/build_libs.py` downloads and builds `x265` 4.3 (8-, 10-, and 12-bit static+shared), `libde265` 1.1.3, and `libheif` 1.23.7 using `cmake` and `make -j4`, installing them into `/usr` on Linux.\n- **Wheel builds and tests:** `.github/workflows/wheels.yml` runs `pypa/cibuildwheel` v4.3.5 across `build-linux`, `build-macos`, and `build-windows`, plus an `sdist` job. `[tool.cibuildwheel]` in `pyproject.toml` builds `cp311-*`, `cp312-*`, `cp313-*`, `cp314-*`, `cp314t-*`, `cp315-*`, `cp315t-*`, `pp311-*`, and `pp312-*` (PRs reduce to `cp311-* cp315-*`), installs `pillow`, `numpy` (optional), `pympler` (optional), `coverage`, and `tests-min` (`pytest`, `defusedxml`, `packaging`), and runs `python {project}/.github/wheels-test.py {project}`.\n- **Non-wheel CI:** `.github/workflows/test.yml` runs `pylint`/`mypy` (`lint`), Sphinx docs (`docs`), `pytest` against Pillow `main` (`pillow-dev`) on `ubuntu-24.04`, and `tests/import_error_test.py` (`import-error`) on `macos-26`.",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "cmake"
+      ],
+      "languages": [
+        "Python",
+        "C"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON API for pillow-heif 1.9.0 lists 67 files (9 macosx_10_15_x86_64, 9 macosx_11_0_arm64, 9 manylinux_2_27/2_28_x86_64, 9 manylinux_2_26/2_28_aarch64, 7 musllinux_1_2_x86_64, 7 musllinux_1_2_aarch64, 9 win_amd64, 7 win_arm64, 1 sdist) and 0 riscv64 wheels.",
+          "kind": "pypi",
+          "name": "pillow-heif",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pillow-heif/"
+        },
+        {
+          "evidence": "The github-release job in .github/workflows/wheels.yml uploads the exact dist-* artifacts produced by the release tag run (67 files for v1.9.0, 0 riscv64).",
+          "kind": "github_release",
+          "name": "bigcat88/pillow_heif GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/bigcat88/pillow_heif/releases/tag/v1.9.0"
+        },
+        {
+          "evidence": "Downstream index publishes manylinux_2_39_riscv64 wheels for pillow-heif 1.5.0 through 1.8.1 (cp312, cp313, cp314, cp314t), built without patches by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE python-wheels PEP 503 index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pillow-heif/"
+        },
+        {
+          "evidence": "Alpine Linux edge/testing ships py3-pillow_heif 1.3.0-r1 for riscv64.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux edge/testing py3-pillow_heif",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/edge/testing/riscv64/py3-pillow_heif"
+        }
+      ],
+      "riscv64_toolchain": "On `linux/riscv64`, `pypa/cibuildwheel` v4.3.5 natively selects `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`, which ship CPython `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` (no PyPy builds on `riscv64`) along with GCC toolchains targeting baseline `rv64gc`.\n\n- **CMake:** `manylinux_2_39_riscv64` already includes system `cmake` (4.x), and public PyPI publishes `cmake` 4.5.1 wheels for both `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` (`cmake` 3.31.6 has no `riscv64` wheel on PyPI). `libheif/build_libs.py` already passes `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for `x265` and skips `nasm` on non-`x86_64` hosts.\n- **Runner:** `ubuntu-24.04-riscv` (RISC-V GitHub Runners, `https://ci.riseproject.dev/`) runs Docker natively on `riscv64` hardware, matching upstream's native `ubuntu-24.04-arm` row."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml",
+        "pyproject.toml",
+        "README.md"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `.github/workflows/wheels.yml` and `README.md` changes on the fork branch `riscv64-dev`.",
+        "Trigger `Wheels` via PR and `workflow_dispatch` on the fork to verify both PR-reduced (`cp311`, `cp315`) and full 14-wheel (`cp311`-`cp315t`) `manylinux` and `musllinux` `riscv64` builds, `check-dists` (`EXPECTED_DISTS: 81`), and `coverage-upload`.",
+        "Confirm from CI logs that `cmake`, `pillow`, `numpy`, and `coverage` resolve as `riscv64` wheels (no sdist builds) and measure actual `ubuntu-24.04-riscv` wall time for both jobs.",
+        "Open the upstream PR to `bigcat88/pillow_heif` following `.github/PULL_REQUEST_TEMPLATE.md`, disclosing the RISE GitHub Runners App requirement for personal accounts and offering QEMU on `ubuntu-24.04` as an alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheels.yml` defines the `build-linux` matrix, runner mapping (`ubuntu-24.04-riscv`), and `CIBW_BEFORE_ALL_LINUX` `cmake` installation. `pyproject.toml` holds `[tool.cibuildwheel]` build selectors and overrides if needed. `libheif/build_libs.py` and `setup.py` already build cleanly on `riscv64` without modification.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Wheel tests run inside `cibuildwheel` via `pyproject.toml` (`before-test`, `test-command`, `test-requires`) and `.github/workflows/wheels.yml` (`CIBW_TEST_ENVIRONMENT` for `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` on `riscv64`). `.github/workflows/test.yml` does not run on `aarch64` and is left untouched.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/wheels.yml` handles artifact upload (`dist-linux-${{ matrix.libc }}-${{ matrix.arch }}`), `check-dists` (`EXPECTED_DISTS` updated from `67` to `81`), `pypi-publish`, and `github-release`. Both `dist-*` and `coverage-*` glob patterns automatically pick up the new `riscv64` artifacts.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` configures `[tool.cibuildwheel]` (including `build`, `before-test`, and optional `[[tool.cibuildwheel.overrides]]`). `setup.cfg` and `setup.py` are already architecture-neutral and need no changes.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` contains the `### Wheels` table with footnote `* x86_64, aarch64 wheels.` that upstream updated in `#435` and `#508`. `docs/installation.rst` is architecture-agnostic on Linux and needs no edits; `CHANGELOG.md` has no unreleased section on `master` and is left untouched.",
+          "paths": [
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`pillow_heif/_pillow_heif.c` and `pillow_heif/_ph_postprocess.h` contain pure portable C with no architecture `#if` guards or assembly, and downstream `riseproject-dev/python-wheels` builds `x265`, `libde265`, `libheif`, and `_pillow_heif` on `riscv64` with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded `configuration_integration` patch can add official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel building, testing, and publishing to `bigcat88/pillow_heif`.\n\n- **Release coverage:** `pillow-heif` 1.9.0 publishes 67 distributions on PyPI and GitHub Releases (Linux `x86_64` and `aarch64` for `manylinux` and `musllinux`, macOS `x86_64` and `arm64`, Windows `AMD64` and `ARM64`, and sdist) and zero `riscv64` wheels. Downstream, `riseproject-dev/python-wheels` builds `manylinux_2_39_riscv64` wheels up to `1.8.1` with zero patches.\n- **Build system and dependency audit:** `pillow_heif/_pillow_heif.c` is portable C with no architecture-specific assembly or `#if` guards. `libheif/build_libs.py` builds `x265` 4.3, `libde265` 1.1.3, and `libheif` 1.23.7 cleanly on `riscv64` (already skipping `nasm` on non-`x86_64` and passing `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` for `x265`). In `wheels.yml`, `CIBW_BEFORE_ALL_LINUX` runs `python3 -m pip install cmake==3.31.6`, which has no `riscv64` wheel on public PyPI (`cmake` `riscv64` wheels start at `4.1.0`, latest `4.5.1`). On `riscv64`, skipping `pip install cmake==3.31.6` when system `cmake` is present (`manylinux_2_39_riscv64` ships `cmake` 4.x) and falling back to `cmake>=4.1.0` on `musllinux_1_2_riscv64` avoids compiling `cmake` from source. For wheel tests (`before-test` + `tests-min` + `coverage`), `pytest`, `defusedxml`, `packaging`, `pympler`, `setuptools`, and `wheel` are pure-Python and `coverage 7.18.0` has all 14 `riscv64` wheels on public PyPI; `pillow 13.0.0` (required runtime/test dep) and `numpy 2.5.5` (optional) lack `riscv64` wheels on public PyPI, but `https://pypi.riseproject.dev/simple` publishes all 14 `cp311`-`cp315t` `manylinux` and `musllinux` `riscv64` wheels for `pillow 13.0.0` and `cp312`-`cp315t` wheels for `numpy 2.5.5`. Setting `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT` on the `riscv64` row lets pip install prebuilt `pillow` and `numpy` wheels while keeping source fallback intact.\n- **Release graph:** `.github/workflows/wheels.yml` is the single build, test, validation (`check-dists` with `EXPECTED_DISTS`), PyPI Trusted Publishing (`pypi-publish`), and GitHub Release (`github-release`) workflow. `dist-linux-manylinux-riscv64` and `dist-linux-musllinux-riscv64` automatically match `pattern: dist-*` and `coverage-linux-*-riscv64` matches `pattern: coverage-*`. Updating `EXPECTED_DISTS` from `67` to `81` accounts for the 14 new CPython wheels (`cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` for both `manylinux` and `musllinux`; no PyPy on `riscv64`).\n- **Architecture precedent and topology:** `build-linux` uses a native per-architecture runner topology (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, no QEMU, following `#331` and `#432`). Adding `riscv64` to `matrix.arch` on `ubuntu-24.04-riscv` matches `aarch64` directly and avoids QEMU slowdowns and free-threaded (`cp314t`, `cp315t`) QEMU issues. `test.yml` does not run on `aarch64`, so `riscv64` is not added there.\n- **Fork guards and risks:** `check-version` only skips scheduled runs on forks, so PR and `workflow_dispatch` runs work on forks. The main upstream risk is that `ubuntu-24.04-riscv` is a third-party runner (`https://ci.riseproject.dev/`) and `bigcat88` is a personal GitHub account, where the RISE RISC-V GitHub Runners App requires `Administration: read and write`. The upstream PR description must disclose this upfront, explain build duration on slower RISC-V cores, and offer a QEMU-on-`ubuntu-24.04` alternative if `@bigcat88` declines installing the app.",
+      "required_changes": [
+        "Add `riscv64` to `build-linux` `matrix.arch` in `.github/workflows/wheels.yml` and map it to `ubuntu-24.04-riscv`.",
+        "Avoid `pip install cmake==3.31.6` on `riscv64` in `CIBW_BEFORE_ALL_LINUX` by using system `cmake` when present or installing `cmake>=4.1.0` from PyPI.",
+        "Set `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in `CIBW_TEST_ENVIRONMENT` on `riscv64` so `pillow>=13.0.0` and `numpy` install as prebuilt wheels during wheel tests.",
+        "Update `EXPECTED_DISTS` in `.github/workflows/wheels.yml` from `67` to `81` (accounting for 7 `manylinux` and 7 `musllinux` CPython `riscv64` wheels).",
+        "Update the Wheels table footnote in `README.md` to include `riscv64` for `manylinux` and `musllinux`."
+      ],
+      "why": [
+        "`pillow-heif` 1.9.0 publishes 67 dists on PyPI with zero `riscv64` wheels, while downstream RISE builds prove zero source patches are needed.",
+        "`.github/workflows/wheels.yml` already uses native per-architecture runners (`ubuntu-24.04-arm`) and `pypa/cibuildwheel` v4.3.5, so `ubuntu-24.04-riscv` fits the existing matrix directly.",
+        "Only bounded `configuration_integration` edits are needed: native `riscv64` matrix rows, `cmake` handling on `riscv64`, RISE index for `pillow` test wheels, `EXPECTED_DISTS`, and `README.md`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository metadata for any project blog, release blog, or maintainer posts about pillow-heif platform support."
+        },
+        "findings": "No project blog or release blog exists for `pillow-heif`; release notes are published in `CHANGELOG.md` and GitHub Releases.",
+        "justification": "Project metadata in `setup.cfg` and web searches confirm there is no official blog for `pillow-heif`; all release announcements are published via `CHANGELOG.md` and GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search for '\"pillow-heif\" mailing list OR blog OR discourse OR forum'",
+          "pi-web-access web_search for '\"pillow-heif\" OR \"pillow_heif\" riscv64 OR \"risc-v\"'"
+        ],
+        "sources": [
+          {
+            "finding": "`project_urls` lists only Documentation (Read the Docs), Source (GitHub), and Changelog (`CHANGELOG.md`), with no project blog.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/setup.cfg"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 4 active GitHub Actions workflows, recent runs of wheels.yml and test.yml, full job timings of the v1.9.0 tag release run, and git history of wheels.yml."
+        },
+        "findings": "Upstream CI is healthy and completely green on `master` and on the `v1.9.0` tag release (`45487313343`). `wheels.yml` uses SHA-pinned actions with version comments, native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-latest`, `macos-15-intel`, `windows-2022`, `windows-11-arm`), PR-scoped `CIBW_BUILD=cp311-* cp315-*` for fast PR feedback, `.ph-deps` caching keyed on `libheif/build_libs.py`, and an `EXPECTED_DISTS` count check on non-PR runs. The only fork guard is `if: github.event_name != 'schedule' || github.event.repository.fork == false` on `check-version`, so PR and `workflow_dispatch` runs execute on forks without changes.",
+        "queries": [
+          "github-authenticated actions_list(method=list_workflows) and list_workflow_runs for wheels.yml and test.yml",
+          "github-authenticated actions_list(method=list_workflow_jobs) on v1.9.0 release run 45487313343",
+          "git log -- .github/workflows/wheels.yml and git log -S 'cmake==3.31.6' in local ./fork checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Defines `EXPECTED_DISTS: 67`, `build-linux` matrix (`libc: [manylinux, musllinux]` x `arch: [x86_64, aarch64]`) using `ubuntu-24.04` and `ubuntu-24.04-arm`, `pypa/cibuildwheel` v4.3.5, `check-dists`, `pypi-publish` (Trusted Publishing), and `github-release`.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "v1.9.0 tag release run succeeded across all 15 jobs: `manylinux • aarch64` took 1014 s (~17 min), `musllinux • aarch64` took 978 s (~16 min), `manylinux • x86_64` took 980 s, `musllinux • x86_64` took 995 s.",
+            "url": "https://github.com/bigcat88/pillow_heif/actions/runs/45487313343"
+          },
+          {
+            "finding": "Runs `lint`, `docs`, and `pillow-dev` on `ubuntu-24.04`, and `import-error` on `macos-26`; does not run on `aarch64`, so per architecture precedent `riscv64` is not added here.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/workflows/test.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all root, .github/, and docs/ documentation files relevant to contributing, packaging, releasing, and supported wheel platforms."
+        },
+        "findings": "The project documents its supported wheel architectures in the `README.md` Wheels table footnote (`* x86_64, aarch64 wheels.`), while `docs/installation.rst` stays architecture-agnostic for Linux. `RELEASING.md` confirms that `wheels.yml` is the single automated release pipeline for both PyPI and GitHub Releases, gated by `EXPECTED_DISTS`.",
+        "highlights": [
+          "`README.md` lists supported wheel architectures in its Wheels table footnote (`x86_64`, `aarch64`) and was updated in `#435` and `#508`.",
+          "`RELEASING.md` confirms `wheels.yml` is the sole release workflow for PyPI and GitHub Releases, gated by `EXPECTED_DISTS`.",
+          "`docs/installation.rst` is architecture-agnostic on Linux and requires no `riscv64` edits."
+        ],
+        "queries": [
+          "Read README.md, RELEASING.md, .github/CONTRIBUTING.md, .github/PULL_REQUEST_TEMPLATE.md, docs/installation.rst, CHANGELOG.md in ./fork checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Contains the `### Wheels` support table with footnote `* x86_64, aarch64 wheels.`, which upstream updated when adding Windows ARM64 (`#435`) and PyPy 3.12 (`#508`).",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/README.md"
+          },
+          {
+            "finding": "Documents the tag-triggered release process (`v1.X.Y`), verifying `check-version`, `check-manifest`, and `EXPECTED_DISTS` before Trusted Publishing to PyPI and creating the GitHub Release.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/RELEASING.md"
+          },
+          {
+            "finding": "Documents `pip install pillow-heif` and building `libheif` from source with `libheif/build_libs.py` on Ubuntu, Alpine, FreeBSD, macOS, and Windows; does not list specific Linux CPU architectures.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/docs/installation.rst"
+          },
+          {
+            "finding": "Directs PRs to `master`, recommends `pip install \".[dev]\"`, `coverage run -m pytest`, `pylint`, `pre-commit`, PEP 8, separating code from formatting commits, and updating `CHANGELOG.md` as appropriate.",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/CONTRIBUTING.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed project-reports/, searched projects.yml, and ran code search across riseproject-dev/sw-ecosystem for pillow_heif, pillow-heif, pillow, and heif."
+        },
+        "findings": "No project report for `pillow-heif` (`bigcat88/pillow_heif`) exists in `riseproject-dev/sw-ecosystem` (`projects.yml` lists only its dependencies `libheif` and `Pillow`).",
+        "justification": "Verified via direct listing of `riseproject-dev/sw-ecosystem/project-reports`, full scan of `projects.yml`, and repository-wide code search that no matching report exists for `bigcat88/pillow_heif`.",
+        "queries": [
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated get_file_contents on riseproject-dev/sw-ecosystem path=projects.yml (searched for pillow and heif)",
+          "github-authenticated search_code for 'pillow_heif OR pillow-heif repo:riseproject-dev/sw-ecosystem'"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `libheif` (`strukturag/libheif`) and `Pillow` (`python-pillow/Pillow`), but has no entry for `pillow_heif` or `pillow-heif`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "Contains no report file matching `pillow-heif` or `pillow_heif`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository documentation, PyPI metadata, and web search results for any project mailing list, Discourse, or Google Group."
+        },
+        "findings": "No mailing list or external forum exists for `pillow-heif`; all community communication happens on GitHub Issues and GitHub Discussions.",
+        "justification": "Repository documentation (`.github/CONTRIBUTING.md`, `README.md`), `setup.cfg` metadata, and web search confirm that `pillow-heif` has no mailing list and uses GitHub Issues and Discussions exclusively.",
+        "queries": [
+          "pi-web-access web_search for '\"pillow-heif\" mailing list OR blog OR discourse OR forum'",
+          "Inspected README.md, .github/CONTRIBUTING.md, and setup.cfg project_urls for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all questions and contributions exclusively to GitHub Issues and GitHub Discussions (`bigcat88/pillow_heif/issues` and `/discussions`).",
+            "url": "https://github.com/bigcat88/pillow_heif/blob/43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e/.github/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and discussion comments by sole owner @bigcat88 across recent external contributor PRs and architecture/CI PRs."
+        },
+        "findings": "Alexander Piskun (`@bigcat88`) is the sole owner, primary author, and reviewer of `bigcat88/pillow_heif`. Reviews show `@bigcat88` is responsive and welcoming to external wheel/CI PRs (`#112`, `#505`), prioritizes clean minimal changes that do not disturb existing platforms or 100% test coverage (`#297`), and uses native GitHub Actions runners where available (`#275`, `#331`, `#435`). Because `bigcat88` is a personal GitHub account, installing the RISE RISC-V GitHub Runners App requires `Administration: read and write`, so the PR must explain this clearly and offer QEMU on `ubuntu-24.04` as a fallback.",
+        "highlights": [
+          "Sole maintainer Alexander Piskun (`@bigcat88`) welcomes external wheel PRs (`#112`) and merges clean changes promptly (`#505`).",
+          "Reviews emphasize preserving existing platform behavior and keeping test coverage intact (`#297`).",
+          "`bigcat88` is a personal account, so the PR must disclose the RISE Runner App permission requirement and offer QEMU as an alternative."
+        ],
+        "queries": [
+          "github-authenticated search_pull_requests for external contributor PRs in bigcat88/pillow_heif",
+          "github-authenticated pull_request_read(get_reviews, get_comments) on PRs #505, #297, #256, #112, #435, #432"
+        ],
+        "sources": [
+          {
+            "finding": "`@bigcat88` emphasizes preserving existing behavior and maintaining full test coverage across added code.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/297#issuecomment-2405913051"
+          },
+          {
+            "finding": "On an external PR adding Python 3.12 wheels, `@bigcat88` welcomed the contribution promptly and published the wheels in the next release.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/112#issuecomment-1632972698"
+          },
+          {
+            "finding": "`@bigcat88` reviewed, approved, and merged an external documentation PR cleanly within days.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/505#pullrequestreview-5562039855"
+          },
+          {
+            "finding": "`@bigcat88` prefers clean, maintainable solutions aligned with the repo's release cadence and is responsive when discussing alternatives.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/256#issuecomment-2197626479"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified exact release artifacts for pillow-heif and every direct build/test/runtime dependency across public PyPI, GitHub Releases, the RISE python-wheels index, and Alpine Linux."
+        },
+        "findings": "Upstream publishes `pillow-heif` exclusively from `.github/workflows/wheels.yml` in `bigcat88/pillow_heif` (no separate wheels repo) to PyPI and GitHub Releases; v1.9.0 has 0 `riscv64` wheels. Downstream, `riseproject-dev/python-wheels` publishes `manylinux_2_39_riscv64` wheels up to `1.8.1` with no patches, and Alpine edge/testing packages `py3-pillow_heif` 1.3.0-r1 for `riscv64`. Dependency audit across public PyPI and `https://pypi.riseproject.dev/simple`: `setuptools`, `wheel`, `pytest`, `defusedxml`, `packaging`, and `pympler` are pure-Python (`none-any.whl`); `coverage 7.18.0` and `cmake 4.5.1` have both `manylinux` and `musllinux` `riscv64` wheels on public PyPI (`cmake 3.31.6` does not); `pillow 13.0.0` (required runtime/test dep) and `numpy 2.5.5` (optional test dep) lack `riscv64` wheels on public PyPI but have matching `manylinux` and `musllinux` `riscv64` wheels on `https://pypi.riseproject.dev/simple`.",
+        "queries": [
+          "Queried PyPI JSON API for pillow-heif, pillow, cmake, numpy, coverage, pympler, pytest, defusedxml, packaging, setuptools, wheel",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels (.github/workflows/build-pillow-heif.yml, docs/packages/pillow-heif.yaml, simple/pillow-heif/index.html, simple/pillow/index.html, simple/numpy/index.html)",
+          "pi-web-access web_search for pillow-heif riscv64 distribution packages"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `1.9.0` has 67 files (`x86_64`, `aarch64`, `arm64`, `win_amd64`, `win_arm64`, sdist) and 0 `riscv64` wheels; `project_urls` links `https://github.com/bigcat88/pillow_heif`.",
+            "url": "https://pypi.org/pypi/pillow-heif/json"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `pillow-heif` for `manylinux_2_39_riscv64` with zero source patches, relying on the container's system `cmake` (4.4.2) instead of `pip install cmake==3.31.6`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pillow-heif.yml"
+          },
+          {
+            "finding": "RISE index publishes all 14 `riscv64` wheels for `pillow 13.0.0` (`cp311`-`cp315`, `cp314t`, `cp315t` for both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), whereas public PyPI has 0 `riscv64` wheels for `pillow 13.0.0`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/gh-pages/simple/pillow/index.html"
+          },
+          {
+            "finding": "RISE index publishes `riscv64` wheels for `numpy 2.5.5` (`cp312`-`cp315`, `cp314t`, `cp315t` for both `manylinux` and `musllinux`), whereas public PyPI has 0 `riscv64` wheels for `numpy 2.5.5`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/gh-pages/simple/numpy/index.html"
+          },
+          {
+            "finding": "Public PyPI has 0 `riscv64` wheels for `cmake 3.31.6` and `4.0.0`, but publishes `manylinux` and `musllinux` `riscv64` wheels from `4.1.0` through `4.5.1` (`cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`, `cmake-4.5.1-py3-none-musllinux_1_2_riscv64.whl`).",
+            "url": "https://pypi.org/pypi/cmake/json"
+          },
+          {
+            "finding": "Public PyPI publishes all 14 `riscv64` wheels for `coverage 7.18.0` (`cp311`-`cp315t`, `manylinux` and `musllinux`).",
+            "url": "https://pypi.org/pypi/coverage/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire tracking issue description, the full history.json conversation (2 authority items from @luhenry, 0 prior plans or timeline entries), and all comments on riseproject-dev/porting-agent#696 (0 comments)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#696` was opened by `@luhenry` (command authority) with no follow-up comments and no prior planning or development generations in `history.json`. It requests `pillow-heif` upstream riscv64 support on `bigcat88/pillow_heif` (base `master` at `43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e`), noting the native `ubuntu-24.04-arm` precedent in `.github/workflows/wheels.yml`, the `cmake==3.31.6` pin, and the existing zero-patch downstream recipe in `riseproject-dev/python-wheels`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments) on riseproject-dev/porting-agent#696"
+        ],
+        "sources": [
+          {
+            "finding": "Authority request from `@luhenry` for `bigcat88/pillow_heif` (`pillow-heif`, Rank 80, v1.9.0); notes native `ubuntu-24.04-arm` topology in `.github/workflows/wheels.yml`, the `cmake==3.31.6` pin issue on riscv64, the zero-patch downstream recipe in `riseproject-dev/python-wheels`, and no prior riscv64 issue or PR upstream.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/696"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the full issue corpus of bigcat88/pillow_heif across open and closed states for RISC-V terms, other architectures, and Linux wheel/CMake/runner topics, and read all matching threads in full."
+        },
+        "findings": "There are zero open or closed issues mentioning `riscv`, `riscv64`, `rv64`, or `risc-v` in `bigcat88/pillow_heif`. Historical architecture issues (`#27` for armv7, `#275` for macOS arm64) show that `@bigcat88` is pragmatic and receptive to adding wheel architectures when `cibuildwheel` and CI runners support them cleanly.",
+        "queries": [
+          "github-authenticated search_issues(owner=bigcat88, repo=pillow_heif, query='riscv riscv64 rv64 risc-v')",
+          "github-authenticated search_issues(owner=bigcat88, repo=pillow_heif, query='aarch64 arm64 s390x ppc64le wheels architecture')",
+          "github-authenticated search_issues(owner=bigcat88, repo=pillow_heif, query='cmake musllinux manylinux runner cibuildwheel')"
+        ],
+        "sources": [
+          {
+            "finding": "In `#27` (Armv7 support), `@bigcat88` initially noted `cibuildwheel` could not build armv7 wheels, then still built and shared a test `armv7l` wheel for the user within a day.",
+            "url": "https://github.com/bigcat88/pillow_heif/issues/27"
+          },
+          {
+            "finding": "In `#275` (macOS arm64 wheels), `@bigcat88` explained that runner availability on GitHub Actions was the main constraint for adding wheel targets and later moved away from Homebrew to build `libheif` from source.",
+            "url": "https://github.com/bigcat88/pillow_heif/issues/275"
+          },
+          {
+            "finding": "In `#14` (Can't build wheel on ubuntu focal), `@bigcat88` documented source-build workflows and Linux wheel support.",
+            "url": "https://github.com/bigcat88/pillow_heif/issues/14"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in bigcat88/pillow_heif for RISC-V, architecture support, wheels, cibuildwheel, and runners, and inspected recent PRs and their diffs."
+        },
+        "findings": "There are no prior upstream pull requests adding `riscv64` support (the only search match for `riscv` was Renovate PR `#498` whose release notes mentioned cibuildwheel). Precedent PRs `#331`, `#432`, `#435`, and `#508` establish the exact pattern for new wheel targets: native runners in `.github/workflows/wheels.yml`, updating `EXPECTED_DISTS`, and updating the Wheels table in `README.md`.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=bigcat88, repo=pillow_heif, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=bigcat88, repo=pillow_heif, query='aarch64 OR arm64 OR wheels OR cibuildwheel OR cmake OR runner')",
+          "github-authenticated list_pull_requests(owner=bigcat88, repo=pillow_heif, state=all, sort=updated, direction=desc, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "PR `#331` moved Linux `aarch64` wheel builds from QEMU to native GitHub Actions `ubuntu-24.04-arm` runners.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/331"
+          },
+          {
+            "finding": "PR `#432` reworked `.github/workflows/wheels.yml` into the current matrix (`libc` x `arch`), added `EXPECTED_DISTS`, `check-dists`, Trusted Publishing to PyPI, and `cmake==3.31.6`.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/432"
+          },
+          {
+            "finding": "PR `#435` added Windows ARM64 wheels on `windows-11-arm`, updating `.github/workflows/wheels.yml`, `README.md`, and `CHANGELOG.md`.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/435"
+          },
+          {
+            "finding": "PR `#508` added PyPy 3.12 wheels, updating `.github/workflows/wheels.yml` (`EXPECTED_DISTS`), `pyproject.toml`, `README.md`, and `CHANGELOG.md`.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/508"
+          },
+          {
+            "finding": "Open Renovate PR `#528` proposes updating `pypa/cibuildwheel` from `v4.3.5` to `v4.4.0` (which changes PyPy 3.12 ABI tag to `pypy312_pp81`); not needed for riscv64 since `v4.3.5` already supports riscv64.",
+            "url": "https://github.com/bigcat88/pillow_heif/pull/528"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Read the Docs site listed in setup.cfg project_urls and searched it for wheel and architecture documentation."
+        },
+        "findings": "The project's website is its Read the Docs documentation (`https://pillow-heif.readthedocs.io/en/latest/`), built directly from `docs/` in `bigcat88/pillow_heif`. It contains no separate platform-support policy or RISC-V discussion.",
+        "queries": [
+          "pi-web-access fetch_content on https://pillow-heif.readthedocs.io/en/latest/",
+          "pi-web-access web_search for site:pillow-heif.readthedocs.io installation wheels"
+        ],
+        "sources": [
+          {
+            "finding": "Official Read the Docs site mirrors `docs/` from the GitHub repository (Installation, Pillow Plugin, HeifFile, Modes, Options, Saving images, Reference, Workarounds, Benchmarks) with no separate architecture policy.",
+            "url": "https://pillow-heif.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`pillow-heif` (`bigcat88/pillow_heif`) is a Python C extension wrapping `libheif` (with bundled `x265` and `libde265` in prebuilt wheels) and registering a HEIF plugin for Pillow. Release `1.9.0` publishes 67 distributions on PyPI and GitHub Releases covering Linux (`x86_64`, `aarch64` for both `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), Windows (`AMD64`, `ARM64`), and an sdist, with no `riscv64` wheels.\n\nThe downstream RISE index (`https://pypi.riseproject.dev/simple/pillow-heif/`) already builds `manylinux_2_39_riscv64` wheels up to `1.8.1` with zero source patches, proving that `x265`, `libde265`, `libheif`, and `pillow_heif/_pillow_heif.c` build and pass tests cleanly on `linux/riscv64`. Upstream `.github/workflows/wheels.yml` already uses native per-architecture runners (`ubuntu-24.04` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`) and `pypa/cibuildwheel` v4.3.5, so adding `riscv64` on `ubuntu-24.04-riscv` fits the existing matrix directly.\n\nTwo riscv64-specific workflow items must be handled cleanly: avoiding the `pip install cmake==3.31.6` pin on `riscv64` (public PyPI publishes `riscv64` `cmake` wheels only from `4.1.0` onward, and `manylinux_2_39_riscv64` already ships system `cmake`), and configuring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` with `PIP_PREFER_BINARY=true` in the `riscv64` test environment because `pillow>=13.0.0` and `numpy` lack `riscv64` wheels on public PyPI but have full `cp311`-`cp315t` `manylinux` and `musllinux` wheels on the RISE index. `EXPECTED_DISTS` in `.github/workflows/wheels.yml` must also increase from `67` to `81` (+7 `manylinux` and +7 `musllinux` CPython wheels), and the Wheels table in `README.md` should note `riscv64`.",
+    "tracking_issue_description_digest": "5f072703e5e6f551c1feba2e1f95afec6632501b5e117a75f285c28f7d9e60f5"
+  },
+  "digests": {
+    "artifact": "sha256:0a09f93c366bf49b9f88bc510d810c1fb17d22e5d1a34c5f633f96bc270f2167"
+  },
+  "evidence_id": "plan-bigcat88--pillow_heif--696-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned upstream linux/riscv64 wheel support for bigcat88/pillow_heif as a develop (configuration_integration) contribution targeting .github/workflows/wheels.yml, pyproject.toml, and README.md. Upstream v1.9.0 publishes 67 dists on PyPI with zero riscv64 wheels, while downstream RISE builds prove x265, libde265, libheif, and _pillow_heif.c build and pass tests on riscv64 with no source patches. Adding native ubuntu-24.04-riscv rows to build-linux matches the existing ubuntu-24.04-arm precedent, requiring only a riscv64 cmake 4.x/system-cmake adjustment, RISE index settings for pillow>=13.0.0 test wheels, EXPECTED_DISTS=81, and a README.md Wheels table update."
+}

@@ -1,15 +1,17 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "mosquito--caio/675@g0.r0:planning",
+    "deadline_at": "2026-12-23T13:25:57.911738+00:00",
+    "dedupe_key": "mosquito--caio/675@g0.r1:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
+    "launched_at": null,
+    "reason_ids": [
+      "plan-mosquito--caio--675-r0"
+    ],
+    "requested_at": "2026-12-22T19:25:57.911738+00:00",
+    "revision": 1,
+    "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/mosquito/caio\n\n### Packages\n\ncaio\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 46 (caio 1.0.0, manylinux_2_34 and musllinux_1_2 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 0.12.10.\n\n- 1.0.0 moved the build to maturin and Rust, so the 0.12.x downstream recipe and patches may not carry over.\n- Topology in `.github/workflows/wheels.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64), `docker run quay.io/pypa/<image>_<arch> bash scripts/make-wheels.sh` with `image: [manylinux_2_34, musllinux_1_2]`. riscv64 would run on `ubuntu-24.04-riscv`, but needs `manylinux_2_39` instead of `manylinux_2_34`, so the image matrix has to be split per arch.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-caio.yml. Its 2 patches (every version from 0.12.4 to 0.12.9) are test-only: a longer completion-wait budget for slower machines, and waiting on what is asserted with a scaled context. Each is a finding to diagnose (slow runner vs flaky test), not to upstream as is.\n- No riscv64 issue or PR found in this repo.\n",
       "description_digest": "bbb7018d616a35f8df7033288ea0732a93ecd5d3488ce51bff405962593a8e60",
@@ -19,10 +21,10 @@
     }
   },
   "activity": "agent_running",
-  "admission_class": null,
+  "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -76,22 +78,27 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-mosquito--caio--675-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17584944937
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "mosquito--caio",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/wheels.yml",
+    "scripts/make-wheels.sh"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -103,7 +110,7 @@
     "number": 675,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/675"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "51789f90daa2042723c1a0701d83b2120269f901",

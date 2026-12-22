@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-b33434436439f859c6861c0a99053947eb21edbb",
+    "type": "tick"
+  },
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yaml, .github/workflows/publish-twine.yaml",
+    "from_state": "handoff.preparing",
+    "head": "b33434436439f859c6861c0a99053947eb21edbb",
+    "series_head": "08501d37dfcd99454b2bb72a05ad4e1b86bb5aec",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 27,
+  "to": {}
+}

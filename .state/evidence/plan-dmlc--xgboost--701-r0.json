@@ -1,0 +1,1046 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "dmlc--xgboost/701",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "runs-on/action",
+              "version": "v2"
+            },
+            {
+              "name": "dmlc/xgboost-devops/actions/sccache",
+              "version": "main"
+            },
+            {
+              "name": "dmlc/xgboost-devops/actions/miniforge-setup",
+              "version": "main"
+            },
+            {
+              "name": "actions/cache/restore",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/cache/save",
+              "version": "v6.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/main.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "runs-on: linux-amd64-cpu"
+            },
+            {
+              "custom": true,
+              "label": "runs-on: linux-arm64-cpu"
+            },
+            {
+              "custom": true,
+              "label": "runs-on: linux-amd64-gpu"
+            },
+            {
+              "custom": true,
+              "label": "runs-on: linux-amd64-mgpu"
+            },
+            {
+              "custom": true,
+              "label": "runs-on: linux-arm64-gpu"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            }
+          ],
+          "toolchain_setup": [
+            "Prebuilt AWS ECR containers (dmlc/xgboost-devops, /opt/python/cp312-cp312 and Miniforge)",
+            "dmlc/xgboost-devops/actions/miniforge-setup@main (macOS)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "aws-actions/amazon-ecr-login",
+              "version": "v2.2.1"
+            },
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/ci_configure.yml",
+          "runners": [
+            {
+              "custom": true,
+              "label": "runs-on: linux-amd64-cpu"
+            }
+          ],
+          "toolchain_setup": [
+            "AWS ECR login to private registry 492475357299"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "dmlc/xgboost-devops/actions/msvc-dev-env",
+              "version": "main"
+            },
+            {
+              "name": "dmlc/xgboost-devops/actions/sccache",
+              "version": "main"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/python_wheels_winarm64.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7.1.0 (Python 3.12)"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "[CI] Replace deprecated macos-14 runner with macos-15 (#12774)",
+          "[CI] Unblock macOS tests and improve sdist compiler caching (#12706)",
+          "[CI] Run the macOS Python tests on Apple Silicon as well (#12591)",
+          "[python] drop unnecessary 'setuptools' uses (#12894)",
+          "Replace OpenMP with threadpool for macos (#12954)",
+          "Fix win arm64 release, update win CTK. (#12394)"
+        ],
+        "observations": "All 150 sampled commits on `master` end with a GitHub squash-merge PR suffix `(#NNNNN)`, confirming the repository squashes PRs into a single commit on merge. Bracketed area tags (`[python]` 33, `[GPU]` 13, `[R]` 5, `[CI]` 4, `[doc]` 3) are common and encouraged for CI/packaging changes (`[CI] ...`), though optional (plain imperative titles are also standard). 147/150 titles start with an uppercase letter after any tag, 45/150 end with a period before `(#NNNNN)`, only 20/150 include a body, and only 5/150 (all Dependabot) carry `Signed-off-by:`. Imperative mood is used consistently.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "[CI]",
+            "[python]",
+            "[GPU]",
+            "[CPU]",
+            "[R]",
+            "[doc]"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 150,
+          "range": "328dbfbe05..7b151b52ba (150 non-merge commits on master, plus 30 recent commits touching .github/workflows/ and ops/)"
+        },
+        "sources": [
+          {
+            "finding": "Measured 150 consecutive non-merge commits on `master` (`328dbfbe05..7b151b52ba`) plus the 30 most recent commits touching `.github/workflows/` and `ops/`.",
+            "url": "https://github.com/dmlc/xgboost/commits/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2"
+          }
+        ],
+        "title_lengths": {
+          "max": 101,
+          "median": 65,
+          "p90": 84
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "doc/contrib/community.rst",
+            "summary": "Apache-style merit governance; major proposals require an RFC and public discussion on GitHub Issues/Discussions; PRs require at least one reviewer.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/community.rst"
+          },
+          {
+            "path": "doc/contrib/coding_guide.rst",
+            "summary": "Coding standards and pre-commit / linter commands for C++ (Google style, 100-col, cpplint, clang-tidy), Python (PEP 8, ruff, pylint, mypy), and R (lintr).",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/coding_guide.rst"
+          },
+          {
+            "path": "doc/contrib/ci.rst",
+            "summary": "CI infrastructure guide covering RunsOn AWS runners, S3 artifact sharing, custom actions in `dmlc/xgboost-devops`, and the container-update PR workflow.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/ci.rst"
+          },
+          {
+            "path": "doc/contrib/git_guide.rst",
+            "summary": "Git rebase and squash workflow instructions for keeping PR branches clean against `upstream/master`.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/git_guide.rst"
+          }
+        ],
+        "instructions": [
+          "Propose major changes (such as a new supported CI architecture or third-party runner) via an RFC in GitHub Issues or GitHub Discussions before submitting implementation PRs.",
+          "Run `pre-commit run` locally on changed files to satisfy ruff, pylint, mypy, and formatting checks.",
+          "For Python code, follow PEP 8 (88-character line length in `pyproject.toml.in`), NumPy docstrings, and strict `mypy` type annotations.",
+          "For C++ code, follow Google C++ style (100-character limit, C++17) and verify with `python ./ops/script/lint_cpp.py`.",
+          "If modifying CI Docker containers, submit and test the container PR in `dmlc/xgboost-devops` first using `IMAGE_TAG=PR-XX` in `ops/pipeline/get-image-tag.sh`, then revert to `IMAGE_TAG=main` after merging the devops PR.",
+          "No CLA or DCO (`Signed-off-by:`) is required; PRs require approval from at least one committer/reviewer and are squash-merged into `master`."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "doc/contrib/index.rst",
+          "doc/contrib/community.rst",
+          "doc/contrib/coding_guide.rst",
+          "doc/contrib/ci.rst",
+          "doc/contrib/git_guide.rst",
+          "doc/contrib/release.rst",
+          "doc/contrib/python_packaging.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Defines Apache-style governance, RFC process for major changes via GitHub Issues/Discussions, and mandatory code review by at least one reviewer before merge.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/community.rst"
+          },
+          {
+            "finding": "Specifies Google C++ style (100-char lines, C++17, cpplint, clang-tidy), PEP 8 Python style enforced via pre-commit (ruff, pylint, mypy), and local check commands.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/coding_guide.rst"
+          },
+          {
+            "finding": "Documents CI container changes via `dmlc/xgboost-devops` PR first, testing via `ops/pipeline/get-image-tag.sh` (`IMAGE_TAG=PR-XX`), then restoring `IMAGE_TAG=main` after merging the devops PR.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/ci.rst"
+          },
+          {
+            "finding": "Documents rebasing on `upstream/master` and squashing fixup commits into meaningful commits.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/git_guide.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "doc/PULL_REQUEST_TEMPLATE.md",
+          "doc/pull_request_template.md",
+          "dmlc/.github repository"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains `ISSUE_TEMPLATE.md`, `FUNDING.yml`, `dependabot.yml`, `lock.yml`, `runs-on.yml`, `actions/`, and `workflows/`, with no pull request template. `dmlc/.github` repository returned 404 Not Found.",
+            "url": "https://github.com/dmlc/xgboost/tree/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "No `CODEOWNERS` file exists; `@chyunsu3` and `@trivialfis` review all CI and release changes.",
+          "Every published wheel platform must have automated CI test execution (`#12722`).",
+          "Linux wheels must vendor `libgomp`, pass `auditwheel repair` and `pydistcheck`, and use `py3-none-<manylinux_tag>` wheel tags.",
+          "Changes to CI containers must go through `dmlc/xgboost-devops` first (`doc/contrib/ci.rst`)."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/main.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires CI jobs to actually test any built wheels before staging them for release, keeps Linux container definitions in `dmlc/xgboost-devops`, and expects clean RunsOn or GitHub-hosted runner integration.",
+                "login": "chyunsu3",
+                "review_urls": [
+                  "https://github.com/dmlc/xgboost/pull/11001#pullrequestreview-2474470762",
+                  "https://github.com/dmlc/xgboost/pull/12954#pullrequestreview-6256348054"
+                ],
+                "role": "PMC member and primary CI administrator"
+              },
+              {
+                "expectations": "Evaluates CI runner availability, AWS infrastructure alignment, and maintenance cost before marking a platform supported.",
+                "login": "trivialfis",
+                "review_urls": [
+                  "https://github.com/dmlc/xgboost/pull/11001#pullrequestreview-2479723778",
+                  "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6193908375"
+                ],
+                "role": "PMC member and secondary CI administrator"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/python_wheels_winarm64.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects standalone native-runner wheel workflows to build both `xgboost` and `xgboost-cpu` where applicable, upload to S3 only on `master`/`release_*`, and run `pytest tests/python/test_basic.py` on the built wheel.",
+                "login": "chyunsu3",
+                "review_urls": [
+                  "https://github.com/dmlc/xgboost/pull/12394#pullrequestreview-4841165528",
+                  "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6703485420"
+                ],
+                "role": "PMC member and Python release maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "ops/pipeline/build-python-wheels-cpu.sh",
+            "reviewers": [
+              {
+                "expectations": "Expects wheels to vendor `libgomp.so`, pass `auditwheel repair --only-plat`, carry `py3-none-<platform>` tags, and pass `pydistcheck`.",
+                "login": "chyunsu3",
+                "review_urls": [
+                  "https://github.com/dmlc/xgboost/pull/12219#pullrequestreview-4613128653"
+                ],
+                "role": "PMC member and Python release maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "ops/script/release_artifacts.py",
+            "reviewers": [
+              {
+                "expectations": "Requires platform entries in `full_platforms`/`minimal_platforms` to match exact wheel filenames uploaded to `xgboost-nightly-builds` S3 and pass `twine check` without warnings.",
+                "login": "chyunsu3",
+                "review_urls": [
+                  "https://github.com/dmlc/xgboost/pull/12394#pullrequestreview-4841165528"
+                ],
+                "role": "PMC member and PyPI release maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "ops/script/pypi_variants.py",
+            "reviewers": [
+              {
+                "expectations": "Reviews `pyproject.toml.in` generation, environment markers, and `scikit-build-core` packaging invariants carefully.",
+                "login": "jameslamb",
+                "review_urls": [
+                  "https://github.com/dmlc/xgboost/pull/12219#pullrequestreview-4511925383"
+                ],
+                "role": "Active Python packaging reviewer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged and open PRs touching .github/workflows/, ops/pipeline/, ops/script/, and doc/install.rst"
+        ],
+        "sources": [
+          {
+            "finding": "`@trivialfis` and `@chyunsu3` reviewed Windows ARM64 wheel expansion and required automated CI test coverage and AWS/runner cost justification.",
+            "url": "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6193908375"
+          },
+          {
+            "finding": "`@chyunsu3` reviewed and approved Windows ARM64 release script and workflow changes.",
+            "url": "https://github.com/dmlc/xgboost/pull/12394#pullrequestreview-4841165528"
+          },
+          {
+            "finding": "`@jameslamb` and `@trivialfis` reviewed `scikit-build-core` Python packaging and CI workflow changes.",
+            "url": "https://github.com/dmlc/xgboost/pull/12219#pullrequestreview-4511925383"
+          },
+          {
+            "finding": "`@RAMitchell` and `@chyunsu3` reviewed macOS build/wheel changes.",
+            "url": "https://github.com/dmlc/xgboost/pull/12954#pullrequestreview-6257598310"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "dmlc--xgboost/701",
+    "dependency_graph": {
+      "assessment": "XGBoost has 52 direct reverse dependents in the graph and depends at runtime on `numpy` and `scipy` (plus Linux-only `nvidia-nccl-cu13` for the default CUDA wheel), neither of which yet publishes riscv64 wheels on public PyPI.\n\nComparison with `python-package/pyproject.toml.in`:\n\n- **Runtime dependencies**: `numpy` and `scipy` are required for all variants; `nvidia-nccl-cu13 ; platform_system == 'Linux'` is added only for the default Linux CUDA `xgboost` variant and omitted for `xgboost-cpu` and non-Linux builds. Neither `numpy` nor `scipy` has riscv64 wheels on public PyPI, though both have `cp312`-`cp314` `manylinux_2_39_riscv64` wheels on `https://pypi.riseproject.dev/simple/`.\n- **Optional extras**: `pandas`, `scikit-learn`, `dask`, `distributed`, `graphviz`, `matplotlib`, `pyspark`, and `cloudpickle` are optional in `pyproject.toml.in` but flattened into `isDirectDependencyOf` in the graph. `pandas` and `scikit-learn` (used by upstream's `tests/python/test_basic.py` suite) also lack public PyPI riscv64 wheels and are available on `https://pypi.riseproject.dev/simple/`.\n- **Build-system and native dependencies (omitted from the PyPI graph)**: `scikit-build-core>=0.11.0` (`py3-none-any`), `cmake` (public PyPI `manylinux_2_35_riscv64` wheels from 4.1.0+), `ninja` (public PyPI `manylinux_2_31_riscv64` wheels from 1.13.0+), `wheel`/`auditwheel`/`pydistcheck` (`py3-none-any`), plus C++17 compiler (GCC >= 8.1 or Clang >= 9.0), `libgomp` (OpenMP), and the vendored `dmlc-core` git submodule.\n- **Version lag**: The graph's latest indexed version is `3.4.1`, whereas PyPI is at `3.5.0` and `master` is `3.6.0-dev`; dependency edges are unchanged between 3.4.1 and 3.5.0.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/xgboost",
+      "query": {
+        "direct_dependencies_xgboost": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/xgboost/3.4.1> . } ORDER BY ?dep",
+        "direct_dependencies_xgboost_cpu": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/xgboost-cpu/3.4.1> . } ORDER BY ?dep",
+        "reverse_dependencies_count": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?directRevCount) WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/xgboost> core:isDirectDependencyOf ?rev . }",
+        "transitive_dependencies_sample": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?transDep WHERE { ?dep core:isDirectDependencyOf <https://packagegraph.github.io/d/pkg/pypi/index/any/xgboost/3.4.1> . ?depVer core:isVersionOf ?dep . ?transDep core:isDirectDependencyOf ?depVer . } LIMIT 50"
+      },
+      "result": {
+        "direct_reverse_dependencies_sample": [
+          "xgboost-cu13/3.4.1",
+          "autogluon-tabular/1.6.4",
+          "causalml/0.18.0",
+          "dask-ml/2025.1.0",
+          "darts/0.48.1",
+          "deepspeed/0.20.3",
+          "flaml/2.8.0",
+          "mlforecast/1.1.0",
+          "optuna-integration/5.1.0",
+          "pycaret/3.3.2",
+          "skl2onnx/1.21.0"
+        ],
+        "direct_reverse_dependency_count": 52,
+        "latest_graph_version": "3.4.1",
+        "transitive_dependencies_sample": {
+          "matplotlib": [
+            "contourpy",
+            "cycler",
+            "fonttools",
+            "kiwisolver",
+            "numpy",
+            "packaging",
+            "pillow",
+            "pyparsing",
+            "python-dateutil"
+          ],
+          "pandas": [
+            "numpy",
+            "pyarrow",
+            "scipy",
+            "tzdata"
+          ],
+          "pyspark": [
+            "googleapis-common-protos",
+            "grpcio",
+            "grpcio-status",
+            "numpy",
+            "pandas",
+            "py4j",
+            "pyarrow",
+            "pyyaml",
+            "zstandard"
+          ]
+        },
+        "xgboost_3_4_1_direct_dependencies": [
+          "cloudpickle",
+          "dask",
+          "distributed",
+          "graphviz",
+          "matplotlib",
+          "numpy",
+          "nvidia-nccl-cu13",
+          "pandas",
+          "pyspark",
+          "scikit-learn",
+          "scipy"
+        ],
+        "xgboost_cpu_3_4_1_direct_dependencies": [
+          "cloudpickle",
+          "dask",
+          "distributed",
+          "graphviz",
+          "matplotlib",
+          "numpy",
+          "pandas",
+          "pyspark",
+          "scikit-learn",
+          "scipy"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "corroboration_and_conflicts": [
+        "https://pypi.org/pypi/xgboost/3.5.0/json",
+        "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/.github/workflows/main.yml",
+        "https://github.com/dmlc/xgboost/releases/tag/v3.5.0",
+        "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6193908375"
+      ],
+      "revision": "cc92f8e2e5effedb3d3fcbe9a631eaaa55559564",
+      "riscv64_status": "Readiness is `orange` (downstream-only): Debian/Ubuntu ship riscv64 packages and RISE publishes a third-party 3.4.1 riscv64 wheel, while upstream `dmlc/xgboost` has zero riscv64 CI or PyPI wheels.\n\nThe report (dated 2026-09-11) establishes that XGBoost's C++17 core uses portable auto-vectorized code identical to `arm64`, has no riscv64 correctness bugs, and builds cleanly in RISE's `python-wheels` workflow on `ubuntu-24.04-riscv`.",
+      "status": "available",
+      "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/xgboost.md",
+      "used_findings": {
+        "dependencies": "Used the report's audit of C++ core dependencies (`dmlc-core` submodule with cosmetic dead `__RISCV__` macros, OpenMP/`libgomp`, GCC >= 8.1, unreachable CUDA/NCCL on riscv64) and Python scientific runtime dependencies (`numpy` tracked in `numpy/numpy#30216`, `scipy` tracked in `scipy/scipy#19378`).",
+        "prior_work_and_blockers": "Used the report's timeline (`#5232` R/CRAN endian probe, `#6200` ARM64 precedent, `riseproject-dev/python-wheels` PRs `#408`/`#823` and issue `#841`) and governance analysis (`doc/contrib/community.rst` RFC requirement for major CI changes).",
+        "support_status": "Confirmed that `dmlc/xgboost` has no formal platform-tier policy (`PLATFORMS.md`/`SUPPORT.md`), no upstream riscv64 CI workflow, and no official PyPI riscv64 wheels, while Ubuntu 26.04/26.10 and Debian sid package `libxgboost`/`python3-xgboost` for riscv64 and RISE publishes a third-party wheel."
+      }
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "XGBoost is a C++17 gradient-boosting library with Python, R, and JVM bindings; its core CPU code is portable and already builds on riscv64.",
+      "PyPI releases (`xgboost` and `xgboost-cpu` 3.5.0) ship x86_64 and aarch64 wheels only; riscv64 wheels exist only on the third-party RISE index (up to 3.4.1).",
+      "Decision: park pending upstream RFC/maintainer direction on Linux riscv64 CI runners, `dmlc/xgboost-devops` images, and `xgboost` vs `xgboost-cpu` packaging.",
+      "Next step: open an upstream issue/RFC with maintainers (`@chyunsu3`, `@trivialfis`) proposing a standalone riscv64 wheel workflow and release entry."
+    ],
+    "history": [
+      {
+        "decision": "Replaced a brittle compiler-macro endian-detection cascade in the R/CRAN configure script (which had listed `__RISCV__`) with an Autoconf `AC_RUN_IFELSE` runtime probe. General portability fix rather than a riscv64 port; no subsequent riscv64 PRs or issues have been filed.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/dmlc/xgboost/pull/5232#pullrequestreview-348375339",
+          "https://github.com/dmlc/xgboost/pull/5232#pullrequestreview-348398011"
+        ],
+        "reviewers": [
+          "hetong007",
+          "trivialfis"
+        ],
+        "url": "https://github.com/dmlc/xgboost/pull/5232"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Hyunsu Cho (`@chyunsu3`)",
+        "role": "PMC member, primary CI/CD administrator (`dmlc/xgboost` and `dmlc/xgboost-devops`), and Python package / PyPI release maintainer.",
+        "sources": [
+          "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/CONTRIBUTORS.md",
+          "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/release.rst",
+          "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6703485420",
+          "https://github.com/dmlc/xgboost/pull/12394#pullrequestreview-4841165528"
+        ]
+      },
+      {
+        "name": "Jiaming Yuan (`@trivialfis`)",
+        "role": "PMC member, secondary CI administrator, core C++/GPU maintainer, and Python/R/Maven release maintainer.",
+        "sources": [
+          "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/CONTRIBUTORS.md",
+          "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/release.rst",
+          "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6193908375",
+          "https://github.com/dmlc/xgboost/pull/12219#pullrequestreview-4613273970"
+        ]
+      },
+      {
+        "name": "Rory Mitchell (`@RAMitchell`)",
+        "role": "PMC member, CMake build system and CI/CD contributor and reviewer across `dmlc/xgboost` and `dmlc/xgboost-devops`.",
+        "sources": [
+          "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/CONTRIBUTORS.md",
+          "https://github.com/dmlc/xgboost/pull/12954#pullrequestreview-6257598310"
+        ]
+      },
+      {
+        "name": "James Lamb (`@jameslamb`)",
+        "role": "Active Python packaging and CI reviewer (`scikit-build-core` migration `#12219`, RunsOn CI migration `#11001`).",
+        "sources": [
+          "https://github.com/dmlc/xgboost/pull/12219#pullrequestreview-4511925383",
+          "https://github.com/dmlc/xgboost/pull/11001#pullrequestreview-2473990512"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Core C++ builds with CMake >= 3.18 and Ninja (`cmake -B build -S . -GNinja -DCMAKE_BUILD_TYPE=Release && cmake --build build`). Python wheels are built via `scikit-build-core` (`pip wheel --no-deps -v python-package/`), which either bundles a prebuilt `lib/libxgboost.so` or invokes CMake directly on the repository root, followed by `auditwheel repair` and `wheel tags --python-tag py3 --abi-tag none`. Upstream Linux CI (`main.yml`) runs GoogleTest C++ suites (`build-cpu`, `test-cpp-gpu`) and Python pytest suites (`ops/pipeline/test-python-wheel.sh`, where `cpu-arm64` runs `tests/python/test_basic.py`, `tests/python/test_basic_models.py`, and `tests/python/test_model_compatibility.py`).",
+      "build_systems": [
+        "cmake",
+        "ninja",
+        "scikit-build-core",
+        "maven",
+        "autoconf"
+      ],
+      "languages": [
+        "C++",
+        "C",
+        "Python",
+        "R",
+        "Java",
+        "Scala"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `xgboost` 3.5.0 publishes `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `win_amd64`, `win_arm64`, `macosx_10_15_x86_64`, `macosx_12_0_arm64` wheels and sdist; no riscv64 wheel.",
+          "kind": "pypi",
+          "name": "xgboost",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/xgboost/"
+        },
+        {
+          "evidence": "PyPI `xgboost-cpu` 3.5.0 publishes `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `win_amd64`, `win_arm64` wheels and sdist; no riscv64 wheel.",
+          "kind": "pypi",
+          "name": "xgboost-cpu",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/xgboost-cpu/"
+        },
+        {
+          "evidence": "CUDA 12 Linux wheel (`manylinux_2_28_{x86_64,aarch64}`); CUDA Toolkit does not support riscv64 as a host platform.",
+          "kind": "pypi",
+          "name": "xgboost-cu12",
+          "riscv64": "not_applicable",
+          "url": "https://pypi.org/project/xgboost-cu12/"
+        },
+        {
+          "evidence": "Release `v3.5.0` publishes source archives and release notes pointing to S3 R GPU binaries; no riscv64 binary assets.",
+          "kind": "github_release",
+          "name": "dmlc/xgboost GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/dmlc/xgboost/releases/tag/v3.5.0"
+        },
+        {
+          "evidence": "Debian sid/forky (`3.3.0-1`) and Ubuntu 26.04/26.10 (`3.0.4-1build1`) ship `riscv64` binary packages built from source.",
+          "kind": "distribution_package",
+          "name": "Ubuntu and Debian (`libxgboost` / `python3-xgboost`)",
+          "riscv64": "published",
+          "url": "https://packages.debian.org/sid/libxgboost3"
+        },
+        {
+          "evidence": "Third-party RISE index ships `xgboost-3.4.1-py3-none-manylinux_2_39_riscv64.whl` built by `riseproject-dev/python-wheels` (3.5.0 not yet published).",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (`pypi.riseproject.dev`)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/xgboost/"
+        },
+        {
+          "evidence": "Source-based R package distribution; R GPU binary tarballs on S3 are Linux x86_64 CUDA only.",
+          "kind": "other",
+          "name": "R-universe / CRAN (`xgboost`)",
+          "riscv64": "not_applicable",
+          "url": "https://dmlc.r-universe.dev/xgboost"
+        },
+        {
+          "evidence": "JVM artifacts bundle native `libxgboost4j` built in `xgb-ci.jvm` (`x86_64`) and macOS runners; no riscv64 JNI build exists.",
+          "kind": "maven",
+          "name": "ml.dmlc:xgboost4j",
+          "riscv64": "absent",
+          "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/install.rst"
+        }
+      ],
+      "riscv64_toolchain": "C++17 requires GCC >= 8.1 or Clang >= 9.0, CMake >= 3.18, and OpenMP (`libgomp`), all of which are standard on `linux/riscv64` (Ubuntu 24.04 ships GCC 13/14 and Clang 18; `quay.io/pypa/manylinux_2_39_riscv64` provides GCC devtoolset, CPython 3.12-3.15, and `auditwheel`). Core CPU code uses portable C++17 with sysfs cache detection (`src/common/cache_manager.cc`) and `__builtin_prefetch` (`cmake/PrefetchIntrinsics.cmake`), identical to `aarch64`. CUDA/NCCL (`USE_CUDA=ON`) has no `linux/riscv64` host toolchain."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Open an upstream issue/RFC on `dmlc/xgboost` proposing Linux `riscv64` wheel CI and PyPI release support, citing the working `riseproject-dev/python-wheels` recipe.",
+        "Ask `@chyunsu3` and `@trivialfis` to confirm runner choice (`ubuntu-24.04-riscv` via RISE Runners vs QEMU on `ubuntu-24.04` vs a `dmlc/xgboost-devops` container) and whether Linux riscv64 should ship `xgboost` (CPU-only), `xgboost-cpu`, or both.",
+        "Confirm whether `https://pypi.riseproject.dev/simple/` is acceptable in CI test jobs until NumPy (`numpy/numpy#30216`) and SciPy publish official PyPI riscv64 wheels.",
+        "Once maintainers agree on the approach, unpark this contribution with `refresh class=configuration_integration paths=...` matching the approved workflow and release files."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "Linux CPU wheel builds currently live in `build-python-wheels-cpu` in `.github/workflows/main.yml` calling `ops/pipeline/build-python-wheels-cpu.sh` on RunsOn AWS runners with `dmlc/xgboost-devops` ECR images. Supporting riscv64 requires either a new standalone workflow (modeled on `.github/workflows/python_wheels_winarm64.yml` using `cibuildwheel` + `quay.io/pypa/manylinux_2_39_riscv64`) or extending `main.yml` and `build-python-wheels-cpu.sh` after adding a riscv64 image in `dmlc/xgboost-devops`.",
+          "paths": [
+            ".github/workflows/main.yml",
+            "ops/pipeline/build-python-wheels-cpu.sh"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Upstream tests Linux ARM64 CPU wheels via `test-python-wheel-cpu` (`ops/pipeline/test-python-wheel.sh --suite cpu-arm64`), running `tests/python/test_basic.py`, `tests/python/test_basic_models.py`, and `tests/python/test_model_compatibility.py`. A riscv64 workflow must run this same test subset (either inside `cibuildwheel` or in a follow-up job as `python_wheels_winarm64.yml` does), requiring `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` for `numpy`, `scipy`, `pandas`, and `scikit-learn`.",
+          "paths": [
+            ".github/workflows/main.yml",
+            "ops/pipeline/test-python-wheel.sh"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`ops/script/release_artifacts.py` hard-codes `full_platforms` (`xgboost`) and `minimal_platforms` (`xgboost_cpu`) when downloading wheels from `xgboost-nightly-builds` S3 for manual `twine upload` to PyPI. Adding `manylinux_2_39_riscv64` to `minimal_platforms` (and `full_platforms` if upstream agrees to ship a CPU-only Linux riscv64 `xgboost` wheel) is required for official PyPI releases.",
+          "paths": [
+            "ops/script/release_artifacts.py"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`ops/script/pypi_variants.py` injects `nvidia-nccl-cu13 ; platform_system == 'Linux'` into `python-package/pyproject.toml` for the default `xgboost` package. Building a CPU-only Linux riscv64 `xgboost` wheel requires running `pypi_variants.py --use-suffix=na --require-nccl-dep=na` (or narrowing the marker to exclude `riscv64`); `xgboost-cpu` already omits NCCL.",
+          "paths": [
+            "ops/script/pypi_variants.py",
+            "python-package/pyproject.toml.in"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`doc/install.rst` lists the officially supported PyPI wheel platforms and their GPU/multi-GPU capability table. If upstream publishes official riscv64 wheels, `doc/install.rst` should be updated to list Linux `riscv64` (CPU-only) alongside `x86_64` and `aarch64`.",
+          "paths": [
+            "doc/install.rst"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "No native source changes are needed in `dmlc/xgboost`. Audited `CMakeLists.txt`, `cmake/PrefetchIntrinsics.cmake`, `src/common/cache_manager.cc`, and `python-package/CMakeLists.txt`: non-x86 Linux already uses portable C++17, sysfs cache detection, and `__builtin_prefetch` identically to `aarch64`, and Debian/Ubuntu plus RISE's `python-wheels` build cleanly without patches. (The cosmetic dead `__RISCV__` macro in the external `dmlc/dmlc-core` submodule does not block glibc riscv64 builds.)",
+          "paths": []
+        }
+      ],
+      "rationale": "Parking this contribution is warranted because delivering official `linux/riscv64` PyPI wheels for `dmlc/xgboost` cannot be achieved by a bounded, uncontroversial PR to `dmlc/xgboost` alone; it requires upstream maintainer decisions across infrastructure, packaging semantics, and third-party dependencies.\n\n### Release coverage\n\n- **PyPI `xgboost` 3.5.0**: ships `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `win_amd64`, `win_arm64`, `macosx_10_15_x86_64`, `macosx_12_0_arm64`, plus sdist (`requires-python >=3.12`). On Linux, `xgboost` is CUDA 13 and depends on `nvidia-nccl-cu13 ; platform_system == 'Linux'`.\n- **PyPI `xgboost-cpu` 3.5.0**: ships `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `win_amd64`, `win_arm64`, plus sdist (no NCCL dependency).\n- **PyPI `xgboost-cu12` 3.5.0**: Linux CUDA 12 only (`x86_64`, `aarch64`); not applicable to riscv64.\n- **riscv64**: absent from all official PyPI packages and GitHub Releases; available only via Debian/Ubuntu packages and the third-party RISE index (`xgboost-3.4.1-py3-none-manylinux_2_39_riscv64.whl`).\n\n### Build system and dependency audit for `linux/riscv64`\n\n- **Build system**: `scikit-build-core>=0.11.0` (`py3-none-any`), `cmake` (`manylinux_2_35_riscv64` on PyPI), `ninja` (`manylinux_2_31_riscv64` on PyPI), `wheel`/`auditwheel`/`pydistcheck` (`py3-none-any`), GCC >= 8.1 / Clang >= 9.0, `libgomp`, and the `dmlc-core` submodule. Core C++17 builds cleanly on `linux/riscv64` with zero patches (verified by `riseproject-dev/python-wheels`).\n- **Runtime & test dependencies**: `numpy`, `scipy`, `pandas`, and `scikit-learn` have **no** `riscv64` wheels on public PyPI. All four have `cp312`-`cp314` `manylinux_2_39_riscv64` wheels on `https://pypi.riseproject.dev/simple/`. Any upstream riscv64 test job currently needs `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` in the test environment (or `CIBW_TEST_ENVIRONMENT`) until `numpy/numpy#30216` and SciPy publish official PyPI riscv64 wheels.\n\n### Release graph, architecture precedent, and fork guards\n\n- **Release graph**: `.github/workflows/main.yml` builds Linux wheels on RunsOn self-hosted AWS runners (`linux-amd64-cpu`, `linux-arm64-cpu`) inside ECR images (`xgb-ci.manylinux_2_28_{x86_64,aarch64}`) built in `dmlc/xgboost-devops`, uploads them to S3 (`xgboost-nightly-builds`) on `master`/`release_*`, and maintainers run `ops/script/release_artifacts.py` manually to download fixed platform lists (`full_platforms`, `minimal_platforms`) and `twine upload` to PyPI.\n- **Architecture precedent & topology**:\n  - Linux (`x86_64`, `aarch64`): native RunsOn AWS EC2 runners + `dmlc/xgboost-devops` ECR containers (cannot host riscv64 because AWS EC2 offers no riscv64 instances).\n  - Non-AWS native platforms (`windows-11-arm` in `.github/workflows/python_wheels_winarm64.yml`, `macos-15` in `main.yml`): standalone native-runner jobs with no RunsOn/ECR dependency that build CPU-only wheels (macOS uses `cibuildwheel` via `ops/pipeline/build-python-wheels-macos.sh`; Windows ARM64 builds both `xgboost` and `xgboost-cpu`), test them, and upload to S3 via `AWS_ACCESS_KEY_ID_IAM_S3_UPLOADER`.\n- **Fork guards**: No `github.repository == 'dmlc/xgboost'` conditionals exist, but RunsOn runners, private ECR (`492475357299`), and S3 secrets only work in `dmlc/xgboost`.\n\n### Blockers and options for unparking\n\n1. **Runner & infrastructure choice**: Maintainers (`@trivialfis`, `@chyunsu3`) stated on `#12722` that XGBoost uses AWS exclusively and will not publish untested wheels. Adopting `ubuntu-24.04-riscv` (RISE Runners App) requires org-level app installation and PMC approval (`doc/contrib/community.rst`); adopting QEMU on GitHub-hosted `ubuntu-24.04` introduces a brand-new Linux CI topology.\n2. **Linux `xgboost` vs `xgboost-cpu` policy**: `ops/script/pypi_variants.py` attaches `nvidia-nccl-cu13 ; platform_system == 'Linux'` to `xgboost`. Shipping a CPU-only Linux riscv64 wheel under `xgboost` (as macOS/Windows ARM64 do) requires either updating that marker (`and platform_machine != 'riscv64'`) or generating riscv64 wheels with `--use-suffix=na --require-nccl-dep=na`, or restricting riscv64 to `xgboost-cpu` only.\n3. **Third-party index in tests**: Testing on riscv64 currently requires `https://pypi.riseproject.dev/simple/` for `numpy`, `scipy`, `pandas`, and `scikit-learn`.\n\n**Recommended path**: Open an upstream issue/RFC on `dmlc/xgboost` referencing RISE's working `build-xgboost.yml` recipe, asking `@chyunsu3` and `@trivialfis` to confirm (a) `ubuntu-24.04-riscv` vs QEMU on `ubuntu-24.04` vs a `dmlc/xgboost-devops` container, (b) whether Linux riscv64 should ship both `xgboost` (CPU-only, no NCCL) and `xgboost-cpu`, and (c) whether `pypi.riseproject.dev` is acceptable for test dependencies until NumPy/SciPy ship PyPI riscv64 wheels. Once agreed, unpark via `refresh class=configuration_integration paths=...`.",
+      "required_changes": [
+        "Add a Linux `riscv64` wheel build and test workflow (either standalone like `.github/workflows/python_wheels_winarm64.yml` using `cibuildwheel` + `quay.io/pypa/manylinux_2_39_riscv64`, or integrated into `main.yml` after adding a `manylinux_2_39_riscv64` image in `dmlc/xgboost-devops`).",
+        "Configure `ops/script/pypi_variants.py` invocation (and marker if needed) so riscv64 wheels do not depend on `nvidia-nccl-cu13`.",
+        "Add `manylinux_2_39_riscv64` to `ops/script/release_artifacts.py` (`minimal_platforms` and, if approved, `full_platforms`) and document Linux `riscv64` in `doc/install.rst`."
+      ],
+      "why": [
+        "Upstream Linux wheel CI runs on RunsOn AWS EC2 runners with ECR images in `dmlc/xgboost-devops`, where no riscv64 instance or image exists.",
+        "Default Linux `xgboost` wheels require `nvidia-nccl-cu13`; shipping CPU-only `xgboost` vs `xgboost-cpu` on Linux riscv64 needs maintainer policy sign-off.",
+        "Test dependencies (`numpy`, `scipy`, `pandas`, `scikit-learn`) lack public PyPI riscv64 wheels and require `pypi.riseproject.dev` in CI.",
+        "No upstream riscv64 RFC/issue exists, and maintainers (`@trivialfis`, `@chyunsu3`) require AWS/runner alignment and CI tests before supporting new platforms (`#12722`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official XGBoost Community Blog (https://xgboost.ai/blog) and searched for blog posts or release announcements mentioning RISC-V."
+        },
+        "findings": "The official XGBoost Community Blog (`https://xgboost.ai/blog`) and release announcements contain no discussion of RISC-V or riscv64 support.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://xgboost.ai/blog', mode='readable')",
+          "pi-web-access web_search(queries=['\"xgboost\" official blog OR release announcement', 'site:xgboost.ai blog OR release OR mailing list'])"
+        ],
+        "sources": [
+          {
+            "finding": "Official XGBoost Community Blog linked from `README.md`; contains no RISC-V or riscv64 posts.",
+            "url": "https://xgboost.ai/blog"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all relevant workflow files in dmlc/xgboost and dmlc/xgboost-devops, checked git history and fork guards across all workflows, and inspected recent master CI runs on GitHub Actions."
+        },
+        "findings": "Upstream CI has two distinct wheel-building topologies:\n\n- **Linux (`x86_64`, `aarch64`)**: RunsOn self-hosted AWS runners (`linux-amd64-cpu`, `linux-arm64-cpu`) running private AWS ECR containers (`xgb-ci.manylinux_2_28_{x86_64,aarch64}`, `xgb-ci.gpu_build_rockylinux8[_aarch64]`) built in `dmlc/xgboost-devops`. There are no `github.repository == ...` fork guards in workflow YAML, but RunsOn labels, ECR login (`492475357299`), and S3 uploads (`RUNS_ON_S3_BUCKET_CACHE`, `AWS_ACCESS_KEY_ID_IAM_S3_UPLOADER`) only work in `dmlc/xgboost` and fail on forks.\n- **Non-AWS native platforms (macOS, Windows ARM64)**: GitHub-hosted native runners (`macos-15-intel`, `macos-15`, `windows-11-arm`) with no RunsOn or ECR dependency, uploading to S3 only on `master`/`release_*`.\n\nNo QEMU or Linux `cibuildwheel` job exists in `dmlc/xgboost`.",
+        "queries": [
+          "Inspect all 16 workflows under fork/.github/workflows/ and fork/.github/runs-on.yml",
+          "git log --oneline -n 15 -- .github/workflows/main.yml ops/pipeline/build-python-wheels-cpu.sh ops/script/release_artifacts.py .github/workflows/python_wheels_winarm64.yml",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=dmlc, repo=xgboost, resource_id=main.yml, branch=master)",
+          "github-authenticated actions_list(method=list_workflow_runs, owner=dmlc, repo=xgboost, resource_id=python_wheels_winarm64.yml, branch=master)",
+          "github-authenticated get_file_contents(owner=dmlc, repo=xgboost-devops, path=.github/workflows/containers.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Primary CI workflow. Linux CUDA (`build-cuda`, `audit-cuda-wheel`) and CPU (`build-python-wheels-cpu`) wheel jobs run on RunsOn self-hosted AWS runners (`linux-amd64-cpu`, `linux-arm64-cpu`) using ECR images from `dmlc/xgboost-devops`. macOS wheels (`python-wheels-macos`, `python-wheel-macos-arm64`) run on GitHub-hosted `macos-15-intel` and `macos-15` using `cibuildwheel` (`ops/pipeline/build-python-wheels-macos.sh`) and upload to S3 on `master`/`release_*`.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/.github/workflows/main.yml"
+          },
+          {
+            "finding": "Standalone workflow running on native `windows-11-arm` (no RunsOn, no ECR container). Builds both `xgboost` and `xgboost-cpu` wheels, uploads both to `xgboost-nightly-builds` S3 on `master`/`release_*` using `AWS_ACCESS_KEY_ID_IAM_S3_UPLOADER`, and runs `tests/python/test_basic.py` in a downstream test job.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/.github/workflows/python_wheels_winarm64.yml"
+          },
+          {
+            "finding": "Defines custom AWS EC2 runner specs (`linux-amd64-cpu`, `linux-amd64-gpu`, `linux-arm64-cpu`, `linux-arm64-gpu`, `windows-cpu`, `windows-gpu`) backed by private AMIs in AWS account `492475357299`.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/.github/runs-on.yml"
+          },
+          {
+            "finding": "Latest `main.yml` push run on `master` (`7b151b52ba`) succeeded on 2026-12-22.",
+            "url": "https://github.com/dmlc/xgboost/actions/runs/50966636489"
+          },
+          {
+            "finding": "Builds all ECR CI container images on RunsOn `linux-amd64-cpu` and `linux-arm64-cpu` runners; no riscv64 container definition or runner exists.",
+            "url": "https://github.com/dmlc/xgboost-devops/blob/main/.github/workflows/containers.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all contributor, governance, CI, packaging, release, and installation documents in the upstream checkout."
+        },
+        "findings": "Documentation explicitly lists Linux `x86_64`/`aarch64`, Windows `x86_64`/`aarch64`, and macOS `x86_64`/Apple Silicon as supported wheel platforms (`doc/install.rst`). There is no platform-tier policy (`PLATFORMS.md` or `SUPPORT.md`), and `doc/contrib/community.rst` directs major proposals (such as a new CI platform/runner) through an RFC in GitHub Issues or Discussions. `doc/contrib/ci.rst` confirms that Linux CI container changes must land in `dmlc/xgboost-devops` first.",
+        "highlights": [
+          "`doc/install.rst` lists Linux `x86_64`/`aarch64` as CUDA-enabled default `xgboost` wheels and `xgboost-cpu` as CPU-only; riscv64 is absent.",
+          "`doc/contrib/community.rst` requires an RFC via GitHub Issues/Discussions for major changes and reviewer sign-off before merge.",
+          "`doc/contrib/ci.rst` specifies that Linux CI container images live in `dmlc/xgboost-devops` and must be updated there before `dmlc/xgboost`."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTORS.md, fork/doc/install.rst, fork/doc/contrib/index.rst",
+          "Read fork/doc/contrib/community.rst, fork/doc/contrib/coding_guide.rst, fork/doc/contrib/ci.rst, fork/doc/contrib/git_guide.rst, fork/doc/contrib/release.rst, fork/doc/contrib/python_packaging.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Lists officially supported PyPI wheel platforms: Linux (`x86_64`, `aarch64`), Windows (`x86_64`, `aarch64`), and macOS (`x86_64`, Apple Silicon). States default Linux `xgboost` ships CUDA 13 while `xgboost-cpu` is the CPU-only variant; riscv64 is not listed.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/install.rst"
+          },
+          {
+            "finding": "Documents Apache-style merit governance (Contributors -> Reviewers -> Committers -> PMC). Requires an RFC and public discussion via GitHub Issues/Discussions for major changes and at least one reviewer before merge.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/community.rst"
+          },
+          {
+            "finding": "Documents the RunsOn AWS runner architecture, S3 artifact sharing (`ops/pipeline/manage-artifacts.py`), custom actions in `dmlc/xgboost-devops`, and the multi-repo container update workflow between `dmlc/xgboost-devops` and `dmlc/xgboost`.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/ci.rst"
+          },
+          {
+            "finding": "Documents the manual release process (`ops/script/change_version.py`, `ops/script/release_artifacts.py`, manual PyPI/CRAN/R-universe/Maven uploads) and names PyPI maintainers Hyunsu Cho and Jiaming Yuan.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/release.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed project-reports/ in riseproject-dev/sw-ecosystem, read project-reports/xgboost.md in full at HEAD commit cc92f8e2e5effedb3d3fcbe9a631eaaa55559564, and cross-checked its findings against current upstream HEAD 7b151b52ba and PyPI 3.5.0."
+        },
+        "findings": "The `riseproject-dev/sw-ecosystem` report `project-reports/xgboost.md` (commit `cc92f8e2e5effedb3d3fcbe9a631eaaa55559564`, readiness `orange`) was read in full and cross-checked against upstream `7b151b52ba` and PyPI 3.5.0. Confirmed: portable C++17 core with no riscv64-specific bugs, zero upstream riscv64 CI/issues/PRs, working Debian/Ubuntu and RISE riscv64 builds, and missing PyPI riscv64 wheels for `numpy` and `scipy`. Updated/corrected against current upstream: (1) PyPI is now at `3.5.0` with `manylinux_2_28_{x86_64,aarch64}` (not `3.4.1`/`manylinux2014_*`), (2) `python_wheels_variants.yml` mentioned in the report no longer exists (variant wheel conversion is now a job in `main.yml` and upstream does not use `cibuildwheel` on Linux), and (3) GitHub Releases (`v3.5.0`) were verified to have no binary wheel assets.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/xgboost.md)",
+          "github-authenticated list_commits(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports/xgboost.md)"
+        ],
+        "sources": [
+          {
+            "finding": "Full RISE ecosystem report (dated 2026-09-11, latest commit `cc92f8e2e5`, readiness `orange`): confirms portable C++17 core with no riscv64 bugs, zero upstream riscv64 CI/wheels, working Debian/Ubuntu riscv64 packages, working third-party RISE wheel build for 3.4.1, and dead `__RISCV__` macros in `dmlc-core`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/xgboost.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked official documentation (doc/contrib/community.rst, README.md), attempted to fetch legacy discuss.xgboost.ai, and searched the web for any XGBoost mailing list or Google Group."
+        },
+        "findings": "XGBoost does not operate a project mailing list. Legacy `discuss.xgboost.ai` failed to fetch (unreachable), and `doc/contrib/community.rst` directs all community discussions and RFCs to GitHub Issues and GitHub Discussions.",
+        "justification": "Discovery via `doc/contrib/community.rst`, `README.md`, and web search confirmed that XGBoost has no official mailing list and conducts public technical discussions on GitHub Issues and GitHub Discussions (`https://github.com/dmlc/xgboost/discussions`).",
+        "queries": [
+          "pi-web-access web_search(queries=['\"xgboost\" mailing list OR google groups OR forum', 'site:discuss.xgboost.ai riscv OR arm64 OR aarch64'])",
+          "pi-web-access fetch_content(url='https://discuss.xgboost.ai/', mode='readable')"
+        ],
+        "sources": [
+          {
+            "finding": "Official community discussion channel linked from `doc/contrib/community.rst` and `doc/contrib/index.rst`; replaces the older forum.",
+            "url": "https://github.com/dmlc/xgboost/discussions"
+          },
+          {
+            "finding": "Directs all RFCs and community discussions to GitHub Issues and GitHub Discussions; no mailing list is listed.",
+            "url": "https://github.com/dmlc/xgboost/blob/7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2/doc/contrib/community.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual reviews and discussion comments on 7 relevant PRs covering CI infrastructure, Python packaging, architecture additions, and platform releases."
+        },
+        "findings": "The active CI, packaging, and release owners are Hyunsu Cho (`@chyunsu3`) and Jiaming Yuan (`@trivialfis`), with Rory Mitchell (`@RAMitchell`) and James Lamb (`@jameslamb`) regularly reviewing CI and Python packaging PRs. Their reviews establish clear constraints: (1) XGBoost will not publish wheels for a platform unless CI runs automated tests on that platform (`#12722`), (2) XGBoost's self-hosted CI uses AWS exclusively (`#12722`, `#11001`), and (3) new architecture support is rolled out incrementally with explicit consideration of runner availability and maintenance cost (`#6200`, `#12722`).",
+        "highlights": [
+          "`@chyunsu3` and `@trivialfis` own CI and PyPI releases and explicitly refuse to publish wheels without automated CI tests (`#12722`).",
+          "`@trivialfis` noted XGBoost uses AWS exclusively for self-hosted runners and requires weighing runner cost/availability before marking a platform supported (`#12722`).",
+          "New architecture enablement (`#6200`, `#12394`) is reviewed incrementally, validating builds and tests before adding S3 release uploads."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(method=get_reviews) on #5232, #6200, #11001, #12219, #12394, #12722, #12954",
+          "github-authenticated pull_request_read(method=get_comments) on #12722"
+        ],
+        "sources": [
+          {
+            "finding": "`@trivialfis` stated: 'I'm not aware of a way to get Windows ARM64 with a GPU on AWS or Azure (XGB currently uses AWS exclusively). I think we need to look for some help and consider the cost before marking the platform as \"supported\".'",
+            "url": "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6193908375"
+          },
+          {
+            "finding": "`@chyunsu3` replied: 'I agree. I am reluctant to publish wheels that we don't test.'",
+            "url": "https://github.com/dmlc/xgboost/pull/12722#issuecomment-6703485420"
+          },
+          {
+            "finding": "`@trivialfis` approved the `scikit-build-core` migration after checking editable installation behavior; `@jameslamb` provided detailed review of packaging and CI logs.",
+            "url": "https://github.com/dmlc/xgboost/pull/12219#pullrequestreview-4613273970"
+          },
+          {
+            "finding": "`@chyunsu3` approved fixing Windows ARM64 wheel releases so both `xgboost` and `xgboost-cpu` are produced and tested.",
+            "url": "https://github.com/dmlc/xgboost/pull/12394#pullrequestreview-4841165528"
+          },
+          {
+            "finding": "`@chyunsu3` and `@trivialfis` approved incremental ARM64 CI enablement starting with tests before wiring S3 wheel uploads.",
+            "url": "https://github.com/dmlc/xgboost/pull/6200#pullrequestreview-503388430"
+          },
+          {
+            "finding": "`@trivialfis` approved `@chyunsu3`'s RunsOn AWS CI/CD migration after review by `@jameslamb` and `@msarahan`.",
+            "url": "https://github.com/dmlc/xgboost/pull/11001#pullrequestreview-2479723778"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked latest PyPI releases (xgboost, xgboost-cpu, xgboost-cu12 3.5.0), RISE wheel index, GitHub Release v3.5.0, and the separate dmlc/xgboost-devops CI container repository."
+        },
+        "findings": "Official PyPI releases (`xgboost` 3.5.0, `xgboost-cpu` 3.5.0, `xgboost-cu12` 3.5.0) ship no `riscv64` wheels. All Linux build containers are maintained in the separate `dmlc/xgboost-devops` repository and published to private AWS ECR (`492475357299.dkr.ecr.us-west-2.amazonaws.com`). CI workflows upload built wheels to S3 (`xgboost-nightly-builds`), and maintainers run `ops/script/release_artifacts.py` locally to download a fixed platform list and `twine upload` to PyPI. Third-party riscv64 wheels exist on `https://pypi.riseproject.dev/simple/xgboost/` up to 3.4.1.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/xgboost/3.5.0/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/xgboost-cpu/3.5.0/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.org/pypi/xgboost-cu12/3.5.0/json', mode='raw')",
+          "pi-web-access fetch_content(url='https://pypi.riseproject.dev/simple/xgboost/', mode='raw')",
+          "github-authenticated get_release_by_tag(owner=dmlc, repo=xgboost, tag=v3.5.0)",
+          "github-authenticated get_file_contents(owner=dmlc, repo=xgboost-devops, path=containers/ci_container.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `xgboost` 3.5.0 (`requires-python >=3.12`) ships 6 wheels (`macosx_10_15_x86_64`, `macosx_12_0_arm64`, `manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `win_amd64`, `win_arm64`) plus sdist `xgboost-3.5.0.tar.gz`. Requires `nvidia-nccl-cu13; platform_system == \"Linux\"`. No riscv64 wheel.",
+            "url": "https://pypi.org/pypi/xgboost/3.5.0/json"
+          },
+          {
+            "finding": "Latest PyPI release `xgboost-cpu` 3.5.0 ships 4 wheels (`manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`, `win_amd64`, `win_arm64`) plus sdist `xgboost_cpu-3.5.0.tar.gz`. Requires only `numpy` and `scipy` (no NCCL). No riscv64 wheel.",
+            "url": "https://pypi.org/pypi/xgboost-cpu/3.5.0/json"
+          },
+          {
+            "finding": "Latest PyPI release `xgboost-cu12` 3.5.0 ships 2 Linux CUDA 12 wheels (`manylinux_2_28_aarch64`, `manylinux_2_28_x86_64`). No riscv64 wheel.",
+            "url": "https://pypi.org/pypi/xgboost-cu12/3.5.0/json"
+          },
+          {
+            "finding": "RISE index publishes `xgboost-3.4.1-py3-none-manylinux_2_39_riscv64.whl` (3.5.0 not yet published there).",
+            "url": "https://pypi.riseproject.dev/simple/xgboost/"
+          },
+          {
+            "finding": "GitHub Release `v3.5.0` (published 2026-12-21) has no attached binary wheel assets; Python wheels are staged in S3 (`xgboost-nightly-builds`) and uploaded manually to PyPI via `ops/script/release_artifacts.py`.",
+            "url": "https://github.com/dmlc/xgboost/releases/tag/v3.5.0"
+          },
+          {
+            "finding": "Separate devops repository defining all AWS ECR build and test container images (`xgb-ci.manylinux_2_28_x86_64`, `xgb-ci.manylinux_2_28_aarch64`, `xgb-ci.cpu`, `xgb-ci.cpu_aarch64`, etc.); no riscv64 images exist.",
+            "url": "https://github.com/dmlc/xgboost-devops/blob/main/containers/ci_container.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full tracking issue description, complete history.json (2 conversation items, 0 plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#701 (0 comments), and the linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#701` is a fresh generation-0 planning request (`authority: true` from `@luhenry`) with no prior plans, worker attempts, or follow-up comments. The downstream `riseproject-dev/python-wheels` workflow proves that unmodified `dmlc/xgboost` builds cleanly on `linux/riscv64` with `cibuildwheel` and passes upstream's `cpu-arm64` test subset when `nvidia-nccl-cu13` is omitted from `pyproject.toml` and `numpy`/`scipy`/`pandas`/`scikit-learn` wheels are pulled from `https://pypi.riseproject.dev/simple/`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#701",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=701)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-xgboost.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Owner (`@luhenry`) requested planning for `dmlc/xgboost` (`xgboost`, rank 86, v3.5.0). Notes that Linux release wheels are built on RunsOn AWS runners in ECR images from `dmlc/xgboost-devops`, stashed in S3, and uploaded manually via `ops/script/release_artifacts.py`; default Linux `xgboost` is CUDA 13 while CPU-only is `xgboost-cpu`; no upstream riscv64 issue/PR exists.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/701"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `xgboost` for `cp312-manylinux_riscv64` on `ubuntu-24.04-riscv` using `pypa/cibuildwheel` and `quay.io/pypa/manylinux_2_39_riscv64` with zero source patches, regenerating `pyproject.toml` via `ops/script/pypi_variants.py --use-suffix=na --require-nccl-dep=na` and testing `test_basic.py`, `test_basic_models.py`, and `test_model_compatibility.py` using `https://pypi.riseproject.dev/simple/` for `numpy`, `scipy`, `pandas`, and `scikit-learn`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-xgboost.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in dmlc/xgboost across riscv, riscv64, and rv64/rvv queries (all returned <=1 result with incomplete_results=false) and listed all 8 issues in dmlc/xgboost-devops."
+        },
+        "findings": "Zero riscv64 or RISC-V issues exist in `dmlc/xgboost` or `dmlc/xgboost-devops`. There has been no prior upstream feature request, bug report, or RFC proposing riscv64 support.",
+        "queries": [
+          "github-authenticated search_issues(owner=dmlc, repo=xgboost, query='riscv')",
+          "github-authenticated search_issues(owner=dmlc, repo=xgboost, query='riscv64')",
+          "github-authenticated search_issues(owner=dmlc, repo=xgboost, query='rv64 rvv')",
+          "github-authenticated list_issues(owner=dmlc, repo=xgboost-devops, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "Only result returned by semantic `riscv64` issue search; it is a closed 2020 issue requesting ARM64 wheels (`Wheel for arm64`), not RISC-V.",
+            "url": "https://github.com/dmlc/xgboost/issues/6243"
+          },
+          {
+            "finding": "All 8 issues in `dmlc/xgboost-devops` (5 open, 3 closed) concern Windows/Ubuntu AMIs, Conda environments, and CUDA updates; none mention RISC-V or riscv64.",
+            "url": "https://github.com/dmlc/xgboost-devops/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in dmlc/xgboost for riscv/riscv64 (2 and 5 total results respectively, complete without truncation), plus architecture wheel precedent PRs and recent PRs in dmlc/xgboost-devops."
+        },
+        "findings": "No PR in `dmlc/xgboost` or `dmlc/xgboost-devops` has ever proposed riscv64 CI, wheel builds, or platform support. The only genuine RISC-V mention in PR history is `#5232` (2020), which replaced a macro cascade containing `__RISCV__` in R/CRAN endian detection with Autoconf. Architecture-addition precedents (`#6200`, `#12394`, `#12722`) show that maintainers require automated CI testing before publishing wheels and keep Linux CI on RunsOn AWS runners while allowing GitHub-hosted native runners for non-AWS platforms like macOS and Windows ARM64.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=dmlc, repo=xgboost, query='riscv')",
+          "github-authenticated search_pull_requests(owner=dmlc, repo=xgboost, query='riscv64')",
+          "github-authenticated search_pull_requests(owner=dmlc, repo=xgboost, query='aarch64 OR arm64 OR ppc64le OR s390x wheel')",
+          "github-authenticated search_pull_requests(owner=dmlc, repo=xgboost, query='release_artifacts OR build-python-wheels')",
+          "github-authenticated list_pull_requests(owner=dmlc, repo=xgboost-devops, state=all, perPage=20)"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@chyunsu3` (`[R] Robust endian detection in CRAN xgboost build`, Jan 2020) replaced an old endian macro cascade that had listed `__RISCV__` with an Autoconf `AC_RUN_IFELSE` probe. Approved by `@hetong007` and `@trivialfis`; general portability fix rather than a riscv64 port.",
+            "url": "https://github.com/dmlc/xgboost/pull/5232"
+          },
+          {
+            "finding": "Dependabot PR bumping `vmactions/freebsd-vm` (along with `#12631`, `#12569`, `#12860`, `#12499`); matched `riscv64` only via release-note changelog text inside the dependabot body, unrelated to XGBoost riscv64 support.",
+            "url": "https://github.com/dmlc/xgboost/pull/13016"
+          },
+          {
+            "finding": "Historical architecture-addition precedent (`Added arm64 job in Travis-CI`, Oct 2020), approved by `@trivialfis` (favoring incremental rollout starting with tests) and `@chyunsu3` (who followed up with S3 wheel uploads).",
+            "url": "https://github.com/dmlc/xgboost/pull/6200"
+          },
+          {
+            "finding": "Migrated CI/CD pipelines to GitHub Actions + RunsOn self-hosted AWS runners (`@chyunsu3`, reviewed by `@trivialfis`, `@jameslamb`, `@msarahan`).",
+            "url": "https://github.com/dmlc/xgboost/pull/11001"
+          },
+          {
+            "finding": "Migrated Python wheel/sdist build backend to `scikit-build-core` (`@chyunsu3`, reviewed by `@trivialfis`, `@jameslamb`, `@jakirkham`, merged Aug 2026).",
+            "url": "https://github.com/dmlc/xgboost/pull/12219"
+          },
+          {
+            "finding": "Fixed Windows ARM64 release wheel packaging (`@trivialfis`, approved by `@chyunsu3`, Aug 2026) so both `xgboost` and `xgboost-cpu` are built and uploaded on `windows-11-arm`.",
+            "url": "https://github.com/dmlc/xgboost/pull/12394"
+          },
+          {
+            "finding": "Open PR proposing Windows ARM64 CUDA wheels (`@ndabas`); `@trivialfis` and `@chyunsu3` pushed back on adding a platform without AWS/cloud test runners, stating reluctance to publish untested wheels.",
+            "url": "https://github.com/dmlc/xgboost/pull/12722"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched https://xgboost.ai/ and searched xgboost.ai and ReadTheDocs documentation pages for platform support and RISC-V mentions."
+        },
+        "findings": "The official website (`https://xgboost.ai/`) and ReadTheDocs portal (`https://xgboost.readthedocs.io/`) contain no RISC-V announcements, platform-tier statements, or separate download portals beyond the S3 nightly index and PyPI/CRAN/Maven channels documented in `doc/install.rst`.",
+        "queries": [
+          "pi-web-access fetch_content(url='https://xgboost.ai/', mode='readable')",
+          "pi-web-access web_search(queries=['site:xgboost.ai blog OR release OR mailing list', 'xgboost riscv OR riscv64'])"
+        ],
+        "sources": [
+          {
+            "finding": "Project homepage describes XGBoost as portable across Windows, Linux, and macOS with links to GitHub, ReadTheDocs, and the community blog; no RISC-V platform documentation or policy is published there.",
+            "url": "https://xgboost.ai/"
+          },
+          {
+            "finding": "Official documentation site built from `doc/` in `dmlc/xgboost`; mirrors `doc/install.rst` and `doc/contrib/` with no RISC-V support claims.",
+            "url": "https://xgboost.readthedocs.io/en/stable/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "XGBoost (`dmlc/xgboost`, latest release `v3.5.0`) is a C++17 gradient-boosted decision tree library with Python (`scikit-build-core` + CMake/Ninja), R, and JVM bindings. Its C++ core has no architecture-specific assembly or SIMD intrinsics on non-x86 platforms and already compiles cleanly on `linux/riscv64` in Debian/Ubuntu and in RISE's downstream `riseproject-dev/python-wheels` recipe.\n\nHowever, upstream Linux wheel CI and releasing cannot be extended with a self-contained PR to `dmlc/xgboost` alone:\n\n- Linux wheels (`xgboost` CUDA 13, `xgboost-cu12`, and `xgboost-cpu`) are built in `.github/workflows/main.yml` on RunsOn self-hosted AWS EC2 runners (`linux-amd64-cpu`, `linux-arm64-cpu`) inside private AWS ECR containers defined in the separate `dmlc/xgboost-devops` repository (`xgb-ci.manylinux_2_28_{x86_64,aarch64}`). AWS EC2 has no riscv64 instances, and `dmlc/xgboost-devops` has no `manylinux_2_39_riscv64` image.\n- Release wheels are stashed in the private `xgboost-nightly-builds` S3 bucket and manually downloaded and uploaded to PyPI by maintainers via `ops/script/release_artifacts.py`, which hard-codes platform lists.\n- On Linux, the default `xgboost` PyPI package is CUDA 13 and injects `nvidia-nccl-cu13 ; platform_system == 'Linux'` via `ops/script/pypi_variants.py`, whereas CPU-only Linux builds are published as `xgboost-cpu`. Shipping a CPU-only Linux riscv64 wheel under `xgboost` (as macOS and Windows ARM64 do) or only under `xgboost-cpu` is an unstated upstream policy choice.\n- Runtime and test dependencies (`numpy`, `scipy`, `pandas`, `scikit-learn`) still lack riscv64 wheels on public PyPI and require `https://pypi.riseproject.dev/simple/` to avoid building from sdist in CI.\n- No riscv64 issue, RFC, or PR has been filed in `dmlc/xgboost`, and maintainers recently stated on `#12722` that XGBoost uses AWS exclusively and will not publish untested wheels.\n\nThis contribution is therefore parked until upstream maintainers confirm the preferred runner topology (native `ubuntu-24.04-riscv` vs QEMU on `ubuntu-24.04` vs a `dmlc/xgboost-devops` container) and Linux riscv64 package variant policy.",
+    "tracking_issue_description_digest": "08d529fbbcfcd3eab98f3eb245dd9623aeed493fabb2e919c447f52cffff2852"
+  },
+  "digests": {
+    "artifact": "sha256:aeaffa46fc4cb3478ec9417c61e4d31460c3b8e13f093fd3ae0a62a6ba9d7a43"
+  },
+  "evidence_id": "plan-dmlc--xgboost--701-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Researched dmlc/xgboost (v3.5.0, HEAD 7b151b52ba), dmlc/xgboost-devops, PyPI, RISE sw-ecosystem report, and project_graph_query. Recommend parking: XGBoost C++17 builds cleanly on linux/riscv64, but upstream Linux wheels rely on RunsOn AWS EC2 runners and private ECR containers in dmlc/xgboost-devops (no riscv64 EC2 instances or images), default Linux xgboost requires nvidia-nccl-cu13 (needing maintainer policy on xgboost vs xgboost-cpu for riscv64), test deps (numpy/scipy/pandas/scikit-learn) lack public PyPI riscv64 wheels, and no upstream riscv64 RFC/issue exists."
+}

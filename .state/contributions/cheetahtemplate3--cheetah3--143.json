@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "518365a0c9259a6303f89a59adda2a1d964ce712",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/test-publish.yaml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T19:25:57.911738+00:00",
+  "clean_head_sha": "518365a0c9259a6303f89a59adda2a1d964ce712",
   "contribution_id": "cheetahtemplate3--cheetah3/143",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -117,7 +123,7 @@
     "number": 143,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/143"
   },
-  "updated_at": "2026-12-22T19:10:08.792721+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "832fabdef3d337e692e1d3a22d9630d3d02a2d91",

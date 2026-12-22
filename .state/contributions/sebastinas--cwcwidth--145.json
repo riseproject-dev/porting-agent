@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "b33434436439f859c6861c0a99053947eb21edbb",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yaml, .github/workflows/publish-twine.yaml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T19:25:57.911738+00:00",
+  "clean_head_sha": "b33434436439f859c6861c0a99053947eb21edbb",
   "contribution_id": "sebastinas--cwcwidth/145",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -113,7 +119,7 @@
     "number": 145,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/145"
   },
-  "updated_at": "2026-12-22T19:10:08.792721+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6",

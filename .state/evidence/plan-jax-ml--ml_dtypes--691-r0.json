@@ -1,0 +1,718 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "actions/setup-python",
+              "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+              "version": "v7.1.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            },
+            {
+              "name": "actions/download-artifact",
+              "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "7245906fb61fa33a13554f9d5fb856fe61758086",
+              "version": "v1.14.3"
+            }
+          ],
+          "matrix_change_lines": 5,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-2022]\n        cibw_build: [\"cp310-* cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"]\n        include:\n          - os: windows-11-arm\n            cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "@@ -33,6 +33,10 @@ jobs:\n         include:\n           - os: windows-11-arm\n             cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"\n+          - os: ubuntu-24.04-riscv\n+            cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"\n+            # Remove once official NumPy riscv64 wheels are on PyPI (numpy/numpy#31488).\n+            cibw_env: \"PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true\"\n \n     steps:\n       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1\n@@ -53,6 +57,8 @@ jobs:\n           CIBW_BUILD: ${{ matrix.cibw_build }}\n           CIBW_SKIP: \"*musllinux* *i686* *win32*\"\n           CIBW_TEST_REQUIRES: absl-py pytest pytest-xdist\n+          CIBW_ENVIRONMENT_LINUX: ${{ matrix.cibw_env || '' }}\n+          CIBW_TEST_ENVIRONMENT: ${{ matrix.cibw_env || '' }}\n           CIBW_TEST_COMMAND: pytest -n auto {project}\n           CIBW_BUILD_VERBOSITY: 1",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-22.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-22.04-arm"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "zizmorcore/zizmor-action",
+              "sha": "1b4550e929643b8b26a62303c6bd64814271a4f1",
+              "version": "v0.9.2"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/zizmor.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": []
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build Linux ARM wheels on Linux ARM VMs, rather than using emulation.",
+          "Update OSS CI and wheel builds to use released CPython 3.15.",
+          "Update ml_dtypes GitHub Actions macOS runners to macos-15.",
+          "Add Linux riscv64 wheels on native ubuntu-24.04-riscv runner"
+        ],
+        "observations": "Most commits use concise imperative titles starting with a capital letter (87/100 uppercase, 5/100 lowercase, 8/100 bracketed or other), with 45/100 ending in a period and 71/100 carrying a body explaining motivation. `Signed-off-by:` appears only on Dependabot commits (20/100). Maintainers merge PRs through Google's Copybara (`copybara-service[bot]`), which adds a `PiperOrigin-RevId` trailer. CI-only workflow PRs do not modify `CHANGELOG.md`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "CI:",
+            "[ml_dtypes]",
+            "fix(build):"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on main up to 2bccc31997385b060825890aeb462a92a10841ba"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits on `main` and the last 15 commits touching `.github/workflows/wheels.yml`.",
+            "url": "https://github.com/jax-ml/ml_dtypes/commits/2bccc31997385b060825890aeb462a92a10841ba"
+          }
+        ],
+        "title_lengths": {
+          "max": 225,
+          "median": 54,
+          "p90": 81
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Requires contributors to have a Google Contributor License Agreement (CLA) on file at `https://cla.developers.google.com/`, submit all changes via GitHub pull requests for review, and follow Google's Open Source Community Guidelines.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Sign the Google Contributor License Agreement (CLA) at `https://cla.developers.google.com/` before submitting an upstream pull request.",
+          "Submit changes as a GitHub pull request for maintainer review.",
+          "Ensure all workflow changes pass `zizmor` security checks (`.github/workflows/zizmor.yml`), including SHA-pinned actions and minimal permissions."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "RELEASING.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "Documents the Google CLA requirement, GitHub PR code review workflow, and Google Open Source Community Guidelines.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "jax-ml/.github (empty repository)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `dependabot.yml` and `workflows/`; no pull request template exists in the repository or in `jax-ml/.github` (HTTP 409 empty repository).",
+            "url": "https://github.com/jax-ml/ml_dtypes/tree/2bccc31997385b060825890aeb462a92a10841ba/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep wheel build times reasonable by using the native `ubuntu-24.04-riscv` runner and prebuilt `numpy` wheels rather than compiling NumPy from source under QEMU.",
+          "Use `matrix.include` to specify `cibw_build` (`cp311-*` through `cp315t-*`, matching `windows-11-arm`) and scope the RISE index environment variables to the `ubuntu-24.04-riscv` row only.",
+          "Ensure `.github/workflows/zizmor.yml` passes cleanly and verify that `pytest -n auto {project}` passes without suppressing warnings."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires reasonable wheel-build CI times (rejected multi-hour QEMU + NumPy-from-source builds in `#230`/`#250`), clean minimal diffs, and verified passing wheel tests.",
+                "login": "hawkinsp",
+                "review_urls": [
+                  "https://github.com/jax-ml/ml_dtypes/pull/230#pullrequestreview-2532430706",
+                  "https://github.com/jax-ml/ml_dtypes/pull/197#pullrequestreview-2306890481"
+                ],
+                "role": "Core maintainer and wheel/release owner"
+              },
+              {
+                "expectations": "Prefers `matrix.include` for architecture-specific `cibw_build` lists (as in `#300`), clean tests, and adherence to repository CI checks.",
+                "login": "jakevdp",
+                "review_urls": [
+                  "https://github.com/jax-ml/ml_dtypes/pull/333#pullrequestreview-3465955337",
+                  "https://github.com/jax-ml/ml_dtypes/pull/361#pullrequestreview-3862370041"
+                ],
+                "role": "Core maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "PR reviews on .github/workflows/wheels.yml (#197, #230, #300, #306, #333)"
+        ],
+        "sources": [
+          {
+            "finding": "No `CODEOWNERS` file exists; `@hawkinsp` reviews wheel-build architecture changes and insists on fast native CI builds rather than multi-hour QEMU builds.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/230#issuecomment-2668032012"
+          },
+          {
+            "finding": "`@jakevdp` reviews `wheels.yml` matrix changes and prefers `matrix.include` for architectures with a narrower CPython range.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/300#issuecomment-3081810805"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "jax-ml--ml_dtypes/691",
+    "dependency_graph": {
+      "assessment": "`ml-dtypes` has a minimal dependency footprint (`numpy` at runtime, `scikit-build-core` and vendored Eigen at build time) and 44+ high-impact ML reverse dependencies.\n\n- **Runtime dependency:** `numpy` (`>=2.0.0`, `>=2.1.0` on Python 3.13+, `>=2.3.0` on Python 3.14+); no `riscv64` wheels on public PyPI yet, covered across `cp311` through `cp315t` by `https://pypi.riseproject.dev/simple`.\n- **Build dependencies (omitted by PackageGraph, verified from `pyproject.toml`, `CMakeLists.txt`, and `.gitmodules`):** `scikit-build-core` (pure Python), `numpy~=2.0` (from RISE index on `riscv64`), `cmake` and `ninja` (both have `manylinux_*_riscv64` wheels on public PyPI), and the `third_party/eigen` v5.0.1 C++ header submodule.\n- **Optional `[dev]` / test dependencies:** `absl-py`, `pytest`, and `pytest-xdist` (all pure Python on public PyPI); `pylint` and `pyink` are only used in `test.yml` lint on `ubuntu-latest`.\n- **Reverse dependencies:** Foundational for the Python ML stack (`jax`, `jaxlib`, `tensorflow`, `keras`, `onnx`, `onnxruntime`, `mlx`, `executorch`, `tensorstore`, `warp-lang`), making official `riscv64` wheels high leverage.",
+      "canonical_project": "ml-dtypes",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nSELECT ?rel ?other ?otherName WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ml-dtypes/0.7.0> core:directlyDependsOn ?other .\n    BIND(\"depends_on\" AS ?rel)\n    OPTIONAL { ?other core:packageName ?otherName }\n  } UNION {\n    ?other core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/ml-dtypes> .\n    BIND(\"reverse_dep\" AS ?rel)\n    OPTIONAL { ?other core:packageName ?otherName }\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/ml-dtypes> ?rel ?other .\n    FILTER(?rel != core:hasVersion)\n  }\n} LIMIT 100"
+      },
+      "result": {
+        "canonical_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/ml-dtypes",
+        "direct_dependencies": [
+          "numpy",
+          "absl-py",
+          "pytest",
+          "pytest-xdist",
+          "pylint",
+          "pyink"
+        ],
+        "latest_version": "0.7.0",
+        "reverse_dependencies_sample": [
+          "jax",
+          "jaxlib",
+          "tensorflow",
+          "tensorflow-cpu",
+          "keras",
+          "onnx",
+          "onnxruntime",
+          "onnxruntime-gpu",
+          "mlx",
+          "executorch",
+          "tensorstore",
+          "warp-lang",
+          "pylance",
+          "pymilvus",
+          "onnxscript",
+          "onnxslim",
+          "onnx-ir",
+          "ai-edge-litert",
+          "nvidia-modelopt"
+        ],
+        "reverse_dependency_count_returned": 44
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`ml_dtypes` provides C++17 NumPy dtype extensions (`bfloat16`, FP8, MX floats, `intN`, `complex32`) built with `scikit-build-core` and CMake.",
+      "PyPI `0.7.0` ships `x86_64`, `aarch64`, macOS, and Windows wheels but no `riscv64` wheels; the RISE index only has wheels up to `0.6.0`.",
+      "Open issue `#404` (`custom_complex_test.py` inverse trig failures) is a musl `libm` bug that does not reproduce on `riscv64` glibc 2.39.",
+      "Decision: `develop` (`configuration_integration`) by adding a native `ubuntu-24.04-riscv` row to `.github/workflows/wheels.yml`.",
+      "The `riscv64` row needs the RISE PyPI index for prebuilt `numpy` wheels until `numpy/numpy#31488` lands on public PyPI."
+    ],
+    "history": [
+      {
+        "decision": "Open bug report by `@orlitzky` (2026-09-17, no maintainer replies) reporting 12 inverse-trig failures in `custom_complex_test.py::test_unary_ufuncs` on RISC-V with musl. Verified in the `linux/riscv64` Ubuntu 24.04 glibc 2.39 reproduction container that `std::asin`/`acos`/`atan`/`asinh`/`acosh`/`atanh` match NumPy's expected values on glibc, confirming `#404` is a musl `libm` divergence that does not affect `manylinux_2_39_riscv64`.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/jax-ml/ml_dtypes/issues/404"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Peter Hawkins (`@hawkinsp`)",
+        "role": "Core maintainer (`COLLABORATOR`); reviews and merges CI, wheel, and release PRs, migrated Linux ARM64 to native runners, and reverted `ppc64le` QEMU builds in `#250`.",
+        "sources": [
+          "https://github.com/jax-ml/ml_dtypes/pull/230#issuecomment-2668032012",
+          "https://github.com/jax-ml/ml_dtypes/pull/250",
+          "https://github.com/jax-ml/ml_dtypes/commit/e8d9322ae5"
+        ]
+      },
+      {
+        "name": "Jake VanderPlas (`@jakevdp`)",
+        "role": "Core maintainer (`COLLABORATOR`); reviews external PRs, approves workflow and C++ changes, and triggers CI for external contributors.",
+        "sources": [
+          "https://github.com/jax-ml/ml_dtypes/pull/300#issuecomment-3081810805",
+          "https://github.com/jax-ml/ml_dtypes/pull/333#pullrequestreview-3465955337",
+          "https://github.com/jax-ml/ml_dtypes/pull/469#pullrequestreview-6452398907"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "`ml_dtypes` builds its C++17 extension module `_ml_dtypes_ext` via `scikit-build-core` and `CMakeLists.txt`, compiling seven translation units in `ml_dtypes/_src/` against the `third_party/eigen` (v5.0.1) git submodule and NumPy 2 headers (`numpy~=2.0` in `[build-system] requires`).\n\n- Unit test workflow (`.github/workflows/test.yml`): runs `pre-commit` lint, `pip install .[dev]` and `pytest -n auto` on `ubuntu-latest` (CPython 3.10 to 3.15, plus 3.14t and 3.15t), `macos-15`, `windows-2022`, and `windows-11-arm`, plus nightly and oldest-supported (`numpy==2.0.0`) NumPy jobs. It does not run on Linux `aarch64`.\n- Wheel build and release workflow (`.github/workflows/wheels.yml`): builds `manylinux` wheels (skipping `musllinux`, `i686`, `win32`) with `cibuildwheel==4.3.5` on native runners (`ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15`, `windows-2022`, `windows-11-arm`) and tests every wheel with `pytest -n auto {project}` (`CIBW_TEST_REQUIRES: absl-py pytest pytest-xdist`).\n- Security workflow (`.github/workflows/zizmor.yml`): scans all workflow files with `zizmorcore/zizmor-action@v0.9.2` on pushes and PRs.",
+      "build_systems": [
+        "scikit-build-core",
+        "CMake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Verified `https://pypi.org/simple/ml-dtypes/` (latest release `0.7.0`, published 2026-11-16): ships sdist and wheels for `manylinux` (`x86_64`, `aarch64`), `macosx_10_9_universal2`, `win_amd64`, and `win_arm64`; zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "ml-dtypes",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/ml-dtypes/"
+        },
+        {
+          "evidence": "GitHub Releases (`v0.7.0`, `v0.6.0`, etc.) publish release notes and source archives only, and trigger `.github/workflows/wheels.yml` `upload_pypi` via PyPI Trusted Publishing.",
+          "kind": "github_release",
+          "name": "jax-ml/ml_dtypes releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/jax-ml/ml_dtypes/releases"
+        },
+        {
+          "evidence": "Downstream index built by `riseproject-dev/python-wheels` publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `0.5.3`, `0.5.4`, and `0.6.0` (`cp312` to `cp314t`), but does not yet have `0.7.0` or `cp315`/`cp315t`.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (downstream)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/ml-dtypes/"
+        }
+      ],
+      "riscv64_toolchain": "C++17 with GCC 13+ or Clang on `linux/riscv64` (`rv64gc` baseline) is fully supported, and `cibuildwheel==4.3.5` natively supports `linux/riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` (shipping CPython 3.11 through 3.15, including `cp314t` and `cp315t`; no `cp310`).\n\n- Host runner `ubuntu-24.04-riscv` provides CPython 3.10.22 through 3.15.2 in `/opt/hostedtoolcache/Python/*/riscv64` (verified in reproduction image), so `actions/setup-python@v7.1.0` with `python-version: \"3.12\"` resolves locally without a mirror.\n- Build/test dependencies on public PyPI: `scikit-build-core`, `absl-py`, `pytest`, `pytest-xdist`, and `cibuildwheel` are pure-Python (`py3-none-any`); `cmake` (4.1.0+, `manylinux_2_35_riscv64`) and `ninja` (1.13.0+, `manylinux_2_31_riscv64`) publish `riscv64` wheels on public PyPI.\n- Missing on public PyPI: `numpy` has zero `riscv64` wheels on `https://pypi.org/simple/numpy/`. The RISE index (`https://pypi.riseproject.dev/simple/numpy/`) provides `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `numpy` 2.0.0 to 2.5.5 covering `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add the `ubuntu-24.04-riscv` entry to `matrix.include` in `.github/workflows/wheels.yml` with `cibw_build` covering `cp311-*` through `cp315t-*` and scoped `CIBW_ENVIRONMENT_LINUX` and `CIBW_TEST_ENVIRONMENT` using `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true`.",
+        "Verify on the fork that `wheels.yml` builds and passes `pytest -n auto {project}` (without warning suppression) for all 7 `manylinux_2_39_riscv64` wheels, that `numpy` resolves as a wheel (not sdist) in both build and test logs, and that `zizmor.yml` passes.",
+        "Record the measured `ubuntu-24.04-riscv` job duration and check whether a scoped `timeout-minutes` is needed (default 360 min is likely sufficient).",
+        "Prepare the upstream PR noting RISC-V GitHub Runners (`https://ci.riseproject.dev/`), the GitHub App installation requirement, the temporary RISE index for `numpy` (`numpy/numpy#31488`), and QEMU on `ubuntu-22.04` as the fallback alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheels.yml` defines the `build_wheels` matrix and `cibuildwheel==4.3.5` invocation. Adding an `ubuntu-24.04-riscv` `matrix.include` entry with `cibw_build` (`cp311-*` through `cp315t-*`) and scoped `CIBW_ENVIRONMENT_LINUX` (`PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true`) enables native `manylinux_2_39_riscv64` wheel builds without altering any other runner row.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/wheels.yml` tests every built wheel inside the `manylinux_2_39_riscv64` container via `CIBW_TEST_COMMAND: pytest -n auto {project}` and needs `CIBW_TEST_ENVIRONMENT` set to the RISE index on the `riscv64` row so `numpy` resolves as a wheel. `.github/workflows/test.yml` does not run on Linux `aarch64` and carries Copybara `LINT.IfChange` sync markers, so it must not be modified.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`build_wheels` uploads `cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}`, and both `download_and_list_artifacts` and `upload_pypi` download `pattern: cibw-*` with `merge-multiple: true`. The new `ubuntu-24.04-riscv` row automatically flows into `download_and_list_artifacts` and PyPI publication on GitHub release.",
+          "paths": [
+            ".github/workflows/wheels.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml`, `CMakeLists.txt`, and `MANIFEST.in` contain no architecture restrictions or x86/ARM-only flags (`CMakeLists.txt` uses portable C++17 with `-DEIGEN_MPL2_ONLY`, `-fvisibility=hidden`, and `-ftrapping-math`, and `pyproject.toml` uses `scikit-build-core` with `numpy~=2.0`). No packaging file changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` has no supported-architecture matrix, `RELEASING.md` already describes `wheels.yml` generically, and repository history confirms CI-only workflow PRs (`#459`, `#440`, `#230`) do not update `CHANGELOG.md`. No documentation changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`ml_dtypes/_src/common.h` guards x86_64 AVX2/AVX-512 and AArch64 Clang-19+ SVE dispatch behind `#if defined(...)` with an empty `ML_DTYPES_DISPATCH_TARGETS(X)` generic scalar fallback on `riscv64`. PRs `#426` and `#428` fixed quiet-NaN `FE_INVALID` warnings in `float8`/`complex32` casts, and `#404` was verified as a musl-only `libm` bug that does not reproduce on `riscv64` glibc 2.39. No native source changes are expected; if CI reveals a residual `FE_INVALID` warning on `riscv64`, the worker should diagnose it and request a scope extension rather than suppressing warnings.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded configuration change to `.github/workflows/wheels.yml` can add official `manylinux_2_39_riscv64` wheel builds, full wheel testing (`pytest -n auto {project}`), and automatic PyPI publishing for `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`.\n\n- **Topology and precedent:** `.github/workflows/wheels.yml` already runs one native runner per architecture (`ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15`, `windows-2022`, and `windows-11-arm` via `matrix.include`), with `CIBW_ARCHS_LINUX: auto` and `cibuildwheel==4.3.5` (which natively selects `quay.io/pypa/manylinux_2_39_riscv64`). Adding `ubuntu-24.04-riscv` via `matrix.include` with `cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"` mirrors `windows-11-arm` and matches `@hawkinsp`'s preference for native runners over QEMU (`#230`, `#250`, `e8d9322ae5`).\n- **Dependency resolution:** `scikit-build-core`, `cmake`, `ninja`, `absl-py`, `pytest`, and `pytest-xdist` all have compatible wheels on public PyPI. Only `numpy` lacks `riscv64` wheels on public PyPI; `https://pypi.riseproject.dev/simple` provides `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `numpy` 2.0.0 to 2.5.5 covering all 7 target interpreters. Scoping `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true` to `CIBW_ENVIRONMENT_LINUX` and `CIBW_TEST_ENVIRONMENT` on the `ubuntu-24.04-riscv` row prevents compiling NumPy from source and keeps other rows byte-for-byte unchanged.\n- **Issue `#404` and warning risk:** Verified in the `linux/riscv64` Ubuntu 24.04 (glibc 2.39) container that `#404`'s complex inverse-trig failures are musl-specific and do not reproduce on glibc. Upstream `#426` and `#428` also fixed the quiet-NaN `FE_INVALID` warning seen on `0.6.0` in `python-wheels`. The worker must run `pytest -n auto {project}` without `-W ignore`; if any residual `FE_INVALID` warning appears in CI on `ubuntu-24.04-riscv`, stop and request an `architecture_correctness` scope extension to fix the C++ source rather than suppressing warnings.\n- **Upstream disclosure:** Because `ubuntu-24.04-riscv` is provided by RISC-V GitHub Runners (`https://ci.riseproject.dev/`), the upstream PR must explain the GitHub App installation requirement for `jax-ml`, note the measured build duration, explain the temporary RISE index entry for `numpy` (referencing `numpy/numpy#31488`), and offer QEMU on `ubuntu-22.04` as an alternative if maintainers prefer not to install a third-party runner app.",
+      "required_changes": [
+        "Add `ubuntu-24.04-riscv` to `jobs.build_wheels.strategy.matrix.include` in `.github/workflows/wheels.yml` with `cibw_build: \"cp311-* cp312-* cp313-* cp314-* cp314t-* cp315-* cp315t-*\"` and scoped `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true` passed to `CIBW_ENVIRONMENT_LINUX` and `CIBW_TEST_ENVIRONMENT`."
+      ],
+      "why": [
+        "PyPI `ml-dtypes` `0.7.0` has no `riscv64` wheels while `wheels.yml` already uses native runners per architecture (`ubuntu-22.04`, `ubuntu-22.04-arm`) and `cibuildwheel==4.3.5`.",
+        "Open issue `#404` is a musl `libm` divergence verified not to reproduce on `riscv64` glibc 2.39 (`manylinux_2_39_riscv64`).",
+        "A minimal `matrix.include` row for `ubuntu-24.04-riscv` using the RISE index for `numpy` avoids compiling NumPy from source and satisfies `@hawkinsp`'s fast-build requirement."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository files for any project blog or external release announcement channel for ml_dtypes."
+        },
+        "findings": "No project blog or separate announcement site exists for `ml_dtypes`; releases are announced through GitHub Releases and `CHANGELOG.md`.",
+        "justification": "Verified via web search and repository documentation that `jax-ml/ml_dtypes` maintains no blog or external news channel.",
+        "queries": [
+          "pi-web-access web_search('\"ml_dtypes\" blog OR announcement jax')"
+        ],
+        "sources": [
+          {
+            "finding": "Project release announcements are published exclusively via GitHub Releases and `CHANGELOG.md`.",
+            "url": "https://github.com/jax-ml/ml_dtypes/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 repository workflows (wheels.yml, test.yml, zizmor.yml), commit history of wheels.yml back to creation, and recent workflow runs and job durations."
+        },
+        "findings": "`.github/workflows/wheels.yml` has no fork guards on `build_wheels`, `build_sdist`, or `download_and_list_artifacts`, so PRs modifying `wheels.yml` run the full wheel build and test matrix automatically on forks and upstream. All actions are SHA-pinned with version comments and checked by `zizmor.yml`. Native Linux `x86_64` and `aarch64` wheel jobs each take under 10 minutes. `.github/workflows/test.yml` does not include `ubuntu-22.04-arm` and carries `# LINT.IfChange(github_actions)` / `# LINT.ThenChange(copy.bara.sky:github_actions)` markers synchronized with internal Copybara config.",
+        "queries": [
+          "github-authenticated actions_list(list_workflows, list_workflow_runs, list_workflow_jobs) on jax-ml/ml_dtypes",
+          "git -C fork log -- .github/workflows/wheels.yml",
+          "github-authenticated get_commit(jax-ml/ml_dtypes, 'e8d9322ae5')"
+        ],
+        "sources": [
+          {
+            "finding": "Native runner matrix (`ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15`, `windows-2022`, `windows-11-arm` via `include`), `cibuildwheel==4.3.5`, `CIBW_ARCHS_LINUX: auto`, `CIBW_SKIP: \"*musllinux* *i686* *win32*\"`, `pytest -n auto {project}`, no fork guards on `build_wheels` or `download_and_list_artifacts`, and `upload_pypi` gated on `release` published.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Switched Linux ARM64 wheel builds from QEMU emulation to native `ubuntu-22.04-arm` VMs and removed `docker/setup-qemu-action`.",
+            "url": "https://github.com/jax-ml/ml_dtypes/commit/e8d9322ae5"
+          },
+          {
+            "finding": "Recent green `wheels.yml` run on `main`: `ubuntu-22.04` finished in 578s (~9.6 min) and `ubuntu-22.04-arm` finished in 583s (~9.7 min) building and testing 8 wheels each.",
+            "url": "https://github.com/jax-ml/ml_dtypes/actions/runs/46950415326"
+          },
+          {
+            "finding": "Runs `zizmorcore/zizmor-action@v0.9.2` on all workflow changes; requires SHA-pinned actions, minimal `permissions: {}`, `persist-credentials: false`, and safe expression usage.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/.github/workflows/zizmor.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all top-level documentation, build configuration, and changelog files in the repository checkout."
+        },
+        "findings": "Repository documentation is concise and does not enumerate supported CPU architectures in `README.md`, so no documentation changes are needed to add `riscv64` wheels. `CONTRIBUTING.md` requires a Google CLA (`https://cla.developers.google.com/`). `RELEASING.md` confirms that `wheels.yml` is the sole release build and PyPI publishing pipeline. `CHANGELOG.md` follows Keep a Changelog and is updated for user-facing API/dtype changes or release preparation, not CI-only workflow PRs.",
+        "highlights": [
+          "`CONTRIBUTING.md` requires a Google CLA (`https://cla.developers.google.com/`) for all pull requests.",
+          "`RELEASING.md` confirms `.github/workflows/wheels.yml` builds and publishes all PyPI wheels on GitHub release publication.",
+          "`README.md` has no architecture support table, and CI-only PRs do not require `CHANGELOG.md` entries."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CONTRIBUTING.md, fork/RELEASING.md, fork/CHANGELOG.md, fork/pyproject.toml, fork/CMakeLists.txt"
+        ],
+        "sources": [
+          {
+            "finding": "Requires signing the Google Contributor License Agreement (CLA) at `https://cla.developers.google.com/` and submitting changes via GitHub pull requests for code review.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Publishing a GitHub release tag triggers `.github/workflows/wheels.yml` to build all wheels and sdist and publish them to PyPI.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/RELEASING.md"
+          },
+          {
+            "finding": "Documents dtype formats, installation via `pip install ml_dtypes`, and Apache-2.0 / MPL-2.0 (Eigen) licensing; does not maintain a supported-architecture table.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all entries in riseproject-dev/sw-ecosystem/project-reports and searched projects.yml at commit 87dbb7c2da5f7416d9332c687c028270e06ae3d1."
+        },
+        "findings": "`ml_dtypes` is cataloged in `riseproject-dev/sw-ecosystem/projects.yml`, but no report exists in `project-reports/` as of commit `87dbb7c2da5f7416d9332c687c028270e06ae3d1`.",
+        "justification": "Verified by listing `riseproject-dev/sw-ecosystem/project-reports` and searching `projects.yml` at `87dbb7c2da5f7416d9332c687c028270e06ae3d1` that no ecosystem report exists for `jax-ml/ml_dtypes`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'project-reports')",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, 'projects.yml')"
+        ],
+        "sources": [
+          {
+            "finding": "Lists `ml_dtypes` (`https://github.com/jax-ml/ml_dtypes`) in the catalog, but no corresponding report file exists under `project-reports/`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/87dbb7c2da5f7416d9332c687c028270e06ae3d1/projects.yml"
+          },
+          {
+            "finding": "Directory listing contains no file matching `ml_dtypes`, `ml-dtypes`, or `jax`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/87dbb7c2da5f7416d9332c687c028270e06ae3d1/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked CONTRIBUTING.md, README.md, and web search across Google Groups, Discourse, and jax-ml/jax Discussions for any ml_dtypes mailing list or RISC-V discussion."
+        },
+        "findings": "No mailing list, Google Group, or Discourse forum exists for `ml_dtypes`, and web search found no `riscv64` discussions mentioning `ml_dtypes` in `jax-ml/jax` Discussions.",
+        "justification": "Verified via `CONTRIBUTING.md`, `README.md`, and web search that `jax-ml/ml_dtypes` has no dedicated mailing list or forum channel.",
+        "queries": [
+          "pi-web-access web_search('\"ml_dtypes\" mailing list OR google groups OR discourse')",
+          "pi-web-access web_search('site:github.com/jax-ml/jax \"ml_dtypes\" riscv OR riscv64')"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all contributions and discussions to GitHub pull requests and issues, with no mailing list or forum listed.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/CONTRIBUTING.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read reviews and discussion threads on architecture, wheel-build, CMake, and recent contributor PRs in jax-ml/ml_dtypes."
+        },
+        "findings": "Peter Hawkins (`@hawkinsp`) and Jake VanderPlas (`@jakevdp`) are the active maintainers reviewing and merging PRs (via Copybara). `@hawkinsp` explicitly rejected multi-hour QEMU wheel builds and compiling NumPy from source in `#230` and `#250`, contrasting them with native runners completing in under 10 minutes. Therefore, an upstream `riscv64` PR MUST use native `ubuntu-24.04-riscv` (matching `ubuntu-22.04-arm`), avoid compiling NumPy from source by using prebuilt `numpy` wheels from the RISE index until `numpy/numpy#31488` lands on PyPI, and disclose the RISE RISC-V GitHub Runners App installation requirement and measured build duration up front.",
+        "highlights": [
+          "`@hawkinsp` rejected multi-hour QEMU wheel builds and building NumPy from source in `#230` and `#250`, favoring native runners.",
+          "`@jakevdp` established the `matrix.include` pattern in `#300` for architectures whose CPython range starts at 3.11.",
+          "Both `@hawkinsp` and `@jakevdp` review external PRs and merge them through Google's `copybara-service[bot]`."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on #230, #300, #333, #351, #361, #468, #469, #197, #306"
+        ],
+        "sources": [
+          {
+            "finding": "`@hawkinsp` stated he is unwilling to accept multi-hour QEMU wheel builds when native CI runners (`x86_64`, `aarch64`) complete in under 10 minutes, and questioned building NumPy from source in CI.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/230#issuecomment-2668032012"
+          },
+          {
+            "finding": "`@jakevdp` guided contributors to handle architectures with a narrower CPython range (e.g., no 3.10) by using `matrix.include` with an architecture-specific `cibw_build` string.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/300#issuecomment-3081810805"
+          },
+          {
+            "finding": "`@jakevdp` actively reviews external PRs with detailed, constructive feedback and triggers CI runs for external contributors.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/469#pullrequestreview-6401830724"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited public PyPI for ml-dtypes and every direct/build/test dependency, plus the RISE Python wheel index and riseproject-dev/python-wheels recipes."
+        },
+        "findings": "Upstream publishes releases directly from `.github/workflows/wheels.yml` to PyPI (`ml-dtypes`, latest `0.7.0`, no `riscv64` wheels). Downstream `riseproject-dev/python-wheels` builds `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels up to `0.6.0` (`cp312` to `cp314t`) with no source patches.\n\nDependency audit for `manylinux_2_39_riscv64` (`cp311` to `cp315t`):\n\n- Public PyPI wheels available: `cibuildwheel` (`py3-none-any`), `scikit-build-core` (`py3-none-any`), `cmake` (`4.1.0+`, `manylinux_2_35_riscv64`), `ninja` (`1.13.0+`, `manylinux_2_31_riscv64`), `absl-py` (`py3-none-any`), `pytest` (`py3-none-any`), `pytest-xdist` (`py3-none-any`).\n- Public PyPI wheels missing, RISE index available: `numpy` (zero `riscv64` wheels on public PyPI; `https://pypi.riseproject.dev/simple` has `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `numpy` 2.0.x through 2.5.5 covering `cp311` through `cp315t`). Both `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and `PIP_PREFER_BINARY=true` must propagate to `CIBW_ENVIRONMENT_LINUX` and `CIBW_TEST_ENVIRONMENT` on the `ubuntu-24.04-riscv` row.",
+        "queries": [
+          "pi-web-access fetch_content on https://pypi.org/simple/ml-dtypes/, https://pypi.org/simple/numpy/, https://pypi.org/simple/cmake/, https://pypi.org/simple/ninja/, https://pypi.riseproject.dev/simple/ml-dtypes/, https://pypi.riseproject.dev/simple/numpy/",
+          "github-authenticated get_file_contents on riseproject-dev/python-wheels .github/workflows/build-ml-dtypes.yml, docs/packages/ml-dtypes.yaml, docs/packages/numpy.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release `0.7.0` publishes sdist and wheels for `manylinux` (`x86_64`, `aarch64`), `macosx_10_9_universal2`, `win_amd64`, and `win_arm64`; zero `riscv64` wheels.",
+            "url": "https://pypi.org/simple/ml-dtypes/"
+          },
+          {
+            "finding": "Public PyPI has zero `riscv64` wheels for `numpy` across all versions.",
+            "url": "https://pypi.org/simple/numpy/"
+          },
+          {
+            "finding": "RISE index publishes `manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels for `numpy` 2.0.0 to 2.5.5 covering `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t`.",
+            "url": "https://pypi.riseproject.dev/simple/numpy/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `ml-dtypes` with no source patches, using `PIP_ONLY_BINARY=numpy`; on `0.6.0` it ignored `RuntimeWarning: invalid value encountered in cast`, which upstream fixed in `#426` and `#428`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ml-dtypes.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the complete tracking issue description, full history.json conversation (2 items, both from authority `@luhenry`), and verified zero follow-up comments on issue 691."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#691` has no prior plans, attempts, or follow-up comments. Owner `@luhenry` highlights that `wheels.yml` uses native runners per architecture (`ubuntu-22.04` and `ubuntu-22.04-arm`) with `CIBW_ARCHS_LINUX: auto`, manylinux only, and `pytest -n auto` on every wheel, so `riscv64` fits as a native `ubuntu-24.04-riscv` row. The owner specifically asked to check whether open upstream issue `#404` (12 inverse-trig failures on RISC-V/musl) reproduces on glibc `manylinux_2_39` before planning.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) on riseproject-dev/porting-agent#691"
+        ],
+        "sources": [
+          {
+            "finding": "Authority `@luhenry` opened tracking issue `riseproject-dev/porting-agent#691` for `jax-ml/ml_dtypes` (Rank 75, `ml-dtypes` 0.7.0), noting native-runner topology in `wheels.yml`, downstream recipe `build-ml-dtypes.yml`, and instructing to check whether upstream issue `#404` reproduces on glibc `manylinux_2_39` and diagnose rather than skip it.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/691"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in jax-ml/ml_dtypes for RISC-V and non-x86 architecture support; read issue #404 in full with its comments (0) and checked historical architecture issues #45, #47, #106, #299."
+        },
+        "findings": "Only one RISC-V issue exists upstream: open issue `#404` reporting 12 inverse-trig failures in `custom_complex_test.py::test_unary_ufuncs` on RISC-V/musl. We reproduced the exact C++ `std::complex<float>` inverse-trig calls (`std::asin`, `std::acos`, `std::atan`, `std::asinh`, `std::acosh`, `std::atanh`) over all `COMPLEX_VALUES` in the `linux/riscv64` Ubuntu 24.04 (glibc 2.39, GCC 13.3.0) reproduction container via Docker (`docker run --rm --platform linux/riscv64 ...`). On glibc 2.39, `std::asin(inf, 0)` returned `(1.5708, inf)` and `std::acos(inf, 0)` returned `(0, -inf)`, matching NumPy's expected values (`1.570312+infj` and `0-infj`). This proves `#404` is a musl `libm` complex inverse-trig bug rather than a RISC-V architecture bug, and does not affect `manylinux_2_39_riscv64`.",
+        "queries": [
+          "github-authenticated search_issues(jax-ml/ml_dtypes, 'riscv riscv64 rv64 rvv')",
+          "github-authenticated search_issues(jax-ml/ml_dtypes, 'aarch64 arm64 ppc64le s390x loong64 wheel architecture platform')",
+          "github-authenticated issue_read(get, get_comments) on jax-ml/ml_dtypes#404, #45, #47, #106"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue `#404` by `@orlitzky` (2026-09-17, 0 comments) reports 12 failures in `custom_complex_test.py::test_unary_ufuncs` for `arcsin`, `arccos`, `arctan`, `arcsinh`, `arccosh`, `arctanh` on `complex32` and `bcomplex32` on RISC-V with musl (e.g., `arcsin(inf+0j)` returned `nan-infj` instead of `1.570312+infj`).",
+            "url": "https://github.com/jax-ml/ml_dtypes/issues/404"
+          },
+          {
+            "finding": "Closed issue `#45` by `@hawkinsp` requested Linux `aarch64` wheels and was closed by `#48`.",
+            "url": "https://github.com/jax-ml/ml_dtypes/issues/45"
+          },
+          {
+            "finding": "Closed issue `#299` by `@justinchuby` requested Windows `arm64` wheels, fulfilled in release `0.5.3` (`#306`).",
+            "url": "https://github.com/jax-ml/ml_dtypes/issues/299"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed PRs in jax-ml/ml_dtypes for RISC-V (0 matches) and architecture/wheel changes (77 wheel/workflow PRs, 11 architecture PRs), and read the key architecture and build PRs in full."
+        },
+        "findings": "No prior RISC-V pull requests exist in `jax-ml/ml_dtypes`. The architecture PR history establishes clear precedents:\n\n- Linux `aarch64` was originally added via QEMU in `#48` (2023-03) and migrated to native `ubuntu-22.04-arm` in commit `e8d9322ae5` (2025-02).\n- `ppc64le` under QEMU (`#230`) was reverted in `#250` because building NumPy from source under QEMU caused multi-hour CI runs.\n- Windows `arm64` (`#300`/`#306`) established the `matrix.include` pattern for an architecture whose supported CPython list excludes `cp310-*` (`cp311-*` through `cp315t-*`).\n- PRs `#426` and `#428` (in `0.7.0`) fixed the quiet-NaN `FE_INVALID` warning issue that `riseproject-dev/python-wheels` had previously worked around on `0.6.0`.",
+        "queries": [
+          "github-authenticated search_pull_requests(jax-ml/ml_dtypes, 'riscv OR riscv64 OR rv64 OR rvv')",
+          "github-authenticated search_pull_requests(jax-ml/ml_dtypes, 'aarch64 OR arm64 OR ubuntu-22.04-arm')",
+          "github-authenticated search_pull_requests(jax-ml/ml_dtypes, 'wheels OR wheel OR workflow OR musllinux OR manylinux')",
+          "github-authenticated list_pull_requests(jax-ml/ml_dtypes, state='all', perPage=30)",
+          "github-authenticated pull_request_read on #48, #230, #250, #300, #306, #333, #351, #361, #388, #426, #428, #459"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR `#230` added `ppc64le` to `CIBW_ARCHS_LINUX` under QEMU, but `@hawkinsp` warned it was far too slow because NumPy had no `ppc64le` wheels and QEMU builds took hours.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/230"
+          },
+          {
+            "finding": "Merged PR `#250` by `@hawkinsp` reverted `ppc64le` wheels before the `0.5.2` release due to slow QEMU + NumPy-from-source build times.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/250"
+          },
+          {
+            "finding": "Closed PR `#300` proposed Windows `arm64` wheels; `@jakevdp` pointed out `win32-arm` lacks Python 3.9/3.10 and suggested scoping `CIBW_BUILD` via `matrix.include`, which `@hawkinsp` implemented in `#306`.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/300"
+          },
+          {
+            "finding": "Merged PR `#426` replaced floating-point `isinf`/`isnan` checks in `float8` `ConvertImpl` with integer bit checks to avoid spurious `FE_INVALID` warnings on quiet NaNs.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/426"
+          },
+          {
+            "finding": "Merged PR `#428` avoided quiet-NaN signaling comparisons in `FloatToHalf`, eliminating spurious `FE_INVALID` warnings when casting `bcomplex32` to `complex32`.",
+            "url": "https://github.com/jax-ml/ml_dtypes/pull/428"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml project URLs, PyPI metadata, README.md, and web search for any standalone ml_dtypes website or documentation site."
+        },
+        "findings": "No standalone project website or external documentation site exists for `ml_dtypes`; GitHub and PyPI are the sole project pages.",
+        "justification": "Verified from `pyproject.toml`, `README.md`, PyPI metadata, and web search that `jax-ml/ml_dtypes` has no standalone project website outside GitHub and PyPI.",
+        "queries": [
+          "pi-web-access web_search('\"jax-ml/ml_dtypes\" website OR documentation OR mailing list OR blog')",
+          "Read [project.urls] in fork/pyproject.toml"
+        ],
+        "sources": [
+          {
+            "finding": "Both `homepage` and `repository` under `[project.urls]` point to `https://github.com/jax-ml/ml_dtypes` with no separate website or documentation URL.",
+            "url": "https://github.com/jax-ml/ml_dtypes/blob/2bccc31997385b060825890aeb462a92a10841ba/pyproject.toml"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`jax-ml/ml_dtypes` is a standalone C++17 and Python package providing low-precision NumPy dtype extensions (`bfloat16`, FP8, microscaling floats, sub-byte integers, and 16-bit complex types) used across JAX, TensorFlow, Keras, ONNX, and ONNX Runtime. Its latest PyPI release (`0.7.0`) publishes binary wheels for Linux `x86_64` and `aarch64`, macOS `universal2`, Windows `amd64`, and Windows `arm64`, but has no `linux/riscv64` wheels.\n\n`.github/workflows/wheels.yml` uses a native-runner-per-architecture topology (`ubuntu-22.04`, `ubuntu-22.04-arm`, `macos-15`, `windows-2022`, `windows-11-arm`) running `cibuildwheel==4.3.5` with `CIBW_ARCHS_LINUX: auto`, skipping musllinux and 32-bit targets, and testing every built wheel with `pytest -n auto {project}`. Because upstream maintainer Peter Hawkins (`@hawkinsp`) previously reverted `ppc64le` in `#250` specifically due to multi-hour QEMU build times and building NumPy from source, adding `riscv64` requires two things: a native `ubuntu-24.04-riscv` runner row in `wheels.yml`, and setting `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` with `PIP_PREFER_BINARY=true` in `CIBW_ENVIRONMENT_LINUX` and `CIBW_TEST_ENVIRONMENT` on that row so `numpy` resolves as prebuilt `manylinux_2_39_riscv64` wheels across `cp311` through `cp315t` instead of compiling from sdist.\n\nOpen issue `#404` reports 12 inverse-trig test failures on `complex32` and `bcomplex32` on RISC-V with musl. Testing `std::asin`, `std::acos`, `std::atan`, `std::asinh`, `std::acosh`, and `std::atanh` on `std::complex<float>` inside the `linux/riscv64` Ubuntu 24.04 (glibc 2.39, GCC 13.3.0) reproduction container confirmed that glibc matches NumPy's expected values on all `COMPLEX_VALUES` (including `inf+0j`), so `#404` is musl-specific and does not affect `manylinux_2_39_riscv64`. We recommend `develop` under `configuration_integration` scoped to `.github/workflows/wheels.yml`.",
+    "tracking_issue_description_digest": "921d4ce3f1bd1e405ea21d81d36a461b6c3f5164aad7b8fcc8c943c3669efddd"
+  },
+  "digests": {
+    "artifact": "sha256:53e8af07969b48a4f45e4e98b0556fd5608db0e0029763c56178b40471de8387"
+  },
+  "evidence_id": "plan-jax-ml--ml_dtypes--691-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for jax-ml/ml_dtypes scoped to .github/workflows/wheels.yml. Verified that upstream wheels.yml uses a native-runner-per-architecture topology (ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-2022, windows-11-arm) with cibuildwheel==4.3.5, that open issue #404 is a musl libm divergence that does not reproduce on linux/riscv64 glibc 2.39, and that numpy lacks public-PyPI riscv64 wheels but has complete cp311-cp315t manylinux_2_39_riscv64 coverage on pypi.riseproject.dev/simple."
+}

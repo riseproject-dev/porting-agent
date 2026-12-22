@@ -1,0 +1,682 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v6"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.2.1"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v6"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact/merge",
+              "version": "v6"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "          {\n            cibuildwheel --print-build-identifiers --platform linux --archs x86_64 \\\n            | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-latest\"})' \\\n            && cibuildwheel --print-build-identifiers --platform linux --archs aarch64 \\\n            | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-24.04-arm\"})' \\\n            && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \\\n            | pyp 'json.dumps({\"only\": x, \"os\": \"macos-latest\"})' \\\n            && cibuildwheel --print-build-identifiers --platform windows \\\n            | pyp 'json.dumps({\"only\": x, \"os\": \"windows-latest\"})'\n          } | pyp 'json.dumps(list(map(json.loads, lines)))' > /tmp/matrix",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheels.yml",
+          "proposed_change": "--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -32,6 +32,8 @@ jobs:\n             | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-latest\"})' \\\n             && cibuildwheel --print-build-identifiers --platform linux --archs aarch64 \\\n             | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-24.04-arm\"})' \\\n+            && cibuildwheel --print-build-identifiers --platform linux --archs riscv64 \\\n+            | pyp 'json.dumps({\"only\": x, \"os\": \"ubuntu-24.04-riscv\"})' \\\n             && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \\\n             | pyp 'json.dumps({\"only\": x, \"os\": \"macos-latest\"})' \\\n             && cibuildwheel --print-build-identifiers --platform windows \\",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "pipx",
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build wheels for Python 3.15 (#25)",
+          "Use cibuildwheel to build wheels (#15)",
+          "Various packaging and dev improvements (#18)",
+          "Move setup.cfg to pyproject.toml (#16)",
+          "Use mypyc for compilation"
+        ],
+        "observations": "All 36 non-merge commits use short plain-English titles without conventional-commit prefixes (`0` prefixed commits) and with no trailing period (`0/36`). Recent PR merges (`#15`-`#25`) are squashed onto `main` with `(#N)` appended by GitHub; titles are predominantly capitalized imperative sentences (`25/36` start uppercase). Bodies are optional (`7/36` have bodies) and `Signed-off-by:` is not required (`1/36`).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 36,
+          "range": "all 36 non-merge commits on main up to e087823ddf4ac81e048a0874fbdf7cdd856579ea"
+        },
+        "sources": [
+          {
+            "finding": "Analyzed all 36 non-merge commits on `main` (complete repo history up to `e087823`), including recent wheel/CI PRs `#15`, `#16`, `#17`, `#18`, `#24`, and `#25`.",
+            "url": "https://github.com/tusharsadhwani/pytokens/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 66,
+          "median": 27,
+          "p90": 50
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Documents local development setup (`PYTOKENS_USE_MYPYC=0 pip install -e '.[dev]'`), running unit tests with `pytest`, type checking with `mypy .`, controlling `mypyc` compilation via `PYTOKENS_USE_MYPYC`, and the manual PyPI release workflow using the `cibw-wheels` CI artifact.",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/README.md"
+          }
+        ],
+        "instructions": [
+          "Run `pytest` for unit tests after an editable install (`PYTOKENS_USE_MYPYC=0 pip install -e '.[dev]'`).",
+          "Run `mypy .` for strict type checking.",
+          "Verify whether a compiled or pure-Python module is loaded via `python -c \"import pytokens; print(pytokens.__file__)\"` (`.so` vs `.py`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing*",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "No dedicated `CONTRIBUTING.md` exists; `README.md` provides the project's developer setup, testing, type-checking, and mypyc compilation instructions.",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/README.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "tusharsadhwani/.github"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `workflows/`; no `PULL_REQUEST_TEMPLATE.md` or `PULL_REQUEST_TEMPLATE/` directory exists.",
+            "url": "https://github.com/tusharsadhwani/pytokens/tree/main/.github"
+          },
+          {
+            "finding": "Repository root contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory, and user `tusharsadhwani` has no `.github` repository.",
+            "url": "https://github.com/tusharsadhwani/pytokens/tree/main"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow and `pyproject.toml` changes minimal and symmetric with the existing `aarch64` (`ubuntu-24.04-arm`) entry.",
+          "Do not add unrelated `CHANGELOG.md` or `README.md` edits (`#25` and `#26` left both untouched).",
+          "Link a passing `workflow_dispatch` run on the fork demonstrating the `riscv64` wheel builds, since `pull_request` only runs `x86_64` in `wheels.yml`.",
+          "Clearly disclose in the PR description that `ubuntu-24.04-riscv` requires installing the RISE RISC-V Runners GitHub App (noting personal-account permissions) and offer QEMU on `ubuntu-latest` as an alternative."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheels.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, clean workflow changes with green CI; because `pull_request` only runs `x86_64` in `wheels.yml`, linking a passing full-matrix `workflow_dispatch` run on the contributor's fork (as in `#26`) gives the strongest verification.",
+                "login": "tusharsadhwani",
+                "review_urls": [
+                  "https://github.com/tusharsadhwani/pytokens/pull/25#pullrequestreview-5478445943",
+                  "https://github.com/tusharsadhwani/pytokens/pull/15"
+                ],
+                "role": "Repository owner and sole merger"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Expects `[tool.cibuildwheel]` changes to stay minimal, symmetric with existing `x86_64`/`aarch64` settings, and avoid unrelated metadata or changelog edits.",
+                "login": "tusharsadhwani",
+                "review_urls": [
+                  "https://github.com/tusharsadhwani/pytokens/pull/25#pullrequestreview-5478445943",
+                  "https://github.com/tusharsadhwani/pytokens/pull/18"
+                ],
+                "role": "Repository owner and sole merger"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Merged and open PRs touching .github/workflows/wheels.yml and pyproject.toml (#15, #16, #17, #18, #25, #26)"
+        ],
+        "sources": [
+          {
+            "finding": "`@tusharsadhwani` approved and merged `#25` touching `.github/workflows/wheels.yml`, `.github/workflows/tox.yml`, `pyproject.toml`, and `tox.ini`.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/25#pullrequestreview-5478445943"
+          },
+          {
+            "finding": "`@hauntsaninja` authored `.github/workflows/wheels.yml` and `[tool.cibuildwheel]` in `pyproject.toml`, merged by `@tusharsadhwani`.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/15"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "tusharsadhwani--pytokens/432",
+    "dependency_graph": {
+      "assessment": "`pytokens` has zero runtime dependencies, three build-system dependencies (`setuptools>=69`, `wheel`, `mypy`), and is a direct dependency of `black` and `pyink`. In `project-graph`, all 9 `[project.optional-dependencies].dev` entries from `pyproject.toml` (`black`, `build`, `mypy`, `pytest`, `pytest-cov`, `setuptools`, `tox`, `twine`, `wheel`) are modeled flatly as `core:directlyDependsOn` edges on `pytokens/0.4.1` without distinguishing optional/dev extras from runtime requirements, and no further transitive edges expand from those unversioned URIs. Cross-checking against `pyproject.toml` and public PyPI confirms zero runtime dependencies, build requirements `setuptools>=69`, `wheel`, and `mypy`, and full wheel availability on public PyPI for `linux/riscv64` across `mypy` 2.5.0 (`py3-none-any.whl`) and its compiled transitive dependencies `librt` 0.17.0 and `ast-serialize` 0.13.1. Reverse dependencies `black` (26.12.0) and `pyink` (26.5.1) explain why compiled riscv64 wheels for `pytokens` are high-value downstream.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pytokens/0.4.1",
+      "query": {
+        "direct_and_transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?dep ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/pytokens/0.4.1> core:directlyDependsOn+ ?dep . OPTIONAL { ?dep core:packageName ?depName } } LIMIT 100",
+        "resolve_packages": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?pkg ?name ?repo ?type WHERE { ?pkg core:packageName ?name . FILTER(LCASE(STR(?name)) = \"pytokens\" || LCASE(STR(?name)) = \"python3-pytokens\") OPTIONAL { ?pkg core:upstreamRepository ?repo } OPTIONAL { ?pkg a ?type } } LIMIT 50",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName ?revVer WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/pytokens> . OPTIONAL { ?rev core:packageName ?revName } OPTIONAL { ?rev core:versionString ?revVer } } LIMIT 50"
+      },
+      "result": {
+        "direct_and_transitive_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/black",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/build",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/mypy",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytest-cov",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/setuptools",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/tox",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/twine",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/wheel"
+        ],
+        "resolved_packages": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/pytokens/0.4.1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/riscv64/python3-pytokens/0.4.1-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/amd64/python3-pytokens/0.4.1-1build1",
+          "https://packagegraph.github.io/d/pkg/debian/resolute/arm64/python3-pytokens/0.4.1-1build1"
+        ],
+        "reverse_dependencies": [
+          {
+            "name": "black",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/black/26.12.0",
+            "version": "26.12.0"
+          },
+          {
+            "name": "pyink",
+            "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyink/26.5.1",
+            "version": "26.5.1"
+          }
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pytokens` is a spec-compliant Python tokenizer compiled with `mypyc` for speed; `black` and `pyink` depend on it.",
+      "PyPI 0.4.1 ships compiled wheels for x86_64, aarch64, macOS arm64 and win_amd64 plus a `py3-none-any` fallback, but no `riscv64` wheels.",
+      "All build and test dependencies (`mypy`, `librt`, `ast-serialize`, `setuptools`, `wheel`, `pytest`) resolve as wheels from public PyPI on riscv64.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` on `ubuntu-24.04-riscv` in `.github/workflows/wheels.yml` and `pyproject.toml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Tushar Sadhwani (`@tusharsadhwani`)",
+        "role": "Repository owner, creator, primary maintainer, and PyPI package owner; approves and merges pull requests and manually uploads `cibw-wheels` artifacts to PyPI.",
+        "sources": [
+          "https://github.com/tusharsadhwani/pytokens/pull/25#pullrequestreview-5478445943",
+          "https://pypi.org/project/pytokens/"
+        ]
+      },
+      {
+        "name": "Shantanu Jain (`@hauntsaninja`)",
+        "role": "Top external contributor who authored `mypyc` compilation (`#14`), `cibuildwheel` wheel building (`#15`), `pyproject.toml` migration (`#16`), and packaging improvements (`#18`, `#24`), and advises on build issues (`#23`).",
+        "sources": [
+          "https://github.com/tusharsadhwani/pytokens/pull/15",
+          "https://github.com/tusharsadhwani/pytokens/issues/23#issuecomment-3832727202"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Source code under `src/pytokens/` is pure Python with type annotations and is compiled into a CPython C extension at wheel-build time by `setup.py` via `mypyc.build.mypycify(['src/pytokens/__init__.py', 'src/pytokens/_mypyc_dummy.py'], opt_level='3')` whenever `PYTOKENS_USE_MYPYC` is not `0` and the interpreter is CPython.\n\n- **Wheel builds:** `.github/workflows/wheels.yml` runs `cibuildwheel==4.2.1 --print-build-identifiers` in `generate_wheels_matrix` to fan out one `build_wheels` job per identifier on native runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`), plus `build_sdist_python_wheel` (`PYTOKENS_USE_MYPYC=0 python -m build` and `check-manifest -v`), and merges all outputs into a single `cibw-wheels` artifact via `join_artifacts`. Upstream does not run `cibuildwheel` tests inside the wheel build jobs.\n- **Unit tests and type checking:** `.github/workflows/tox.yml` runs `tox` across CPython 3.9 through 3.15 on `ubuntu-latest` (`x64`), executing `pytest` (with `--cov --cov-report=term-missing` from `pyproject.toml`) and `mypy .` on Python 3.14.\n- **Regression checks:** `.github/workflows/primer.yml` runs `scripts/primer.py compare` on pull requests against `origin/main`.",
+      "build_systems": [
+        "setuptools",
+        "mypyc",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI release 0.4.1 contains 42 files: compiled wheels for cp38-cp314 and cp314t on linux x86_64 (manylinux_2_28 and musllinux_1_2), linux aarch64 (manylinux_2_28), macosx_11_0_arm64, and win_amd64, plus pytokens-0.4.1-py3-none-any.whl and pytokens-0.4.1.tar.gz. Zero riscv64 wheels are published.",
+          "kind": "pypi",
+          "name": "pytokens",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pytokens/"
+        },
+        {
+          "evidence": "Hosts four compiled 0.4.1 wheels: cp312, cp313, cp314, and cp314t for manylinux_2_31_riscv64.manylinux_2_39_riscv64, built without patches by riseproject-dev/python-wheels.",
+          "kind": "other",
+          "name": "RISE Python Wheels Index (pytokens)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pytokens/"
+        },
+        {
+          "evidence": "Ubuntu Resolute ships python3-pytokens 0.4.1-1build1 on riscv64, amd64, and arm64 (confirmed by Launchpad and project-graph).",
+          "kind": "distribution_package",
+          "name": "Ubuntu 26.04 Resolute (python3-pytokens)",
+          "riscv64": "published",
+          "url": "https://launchpad.net/ubuntu/resolute/+package/python3-pytokens"
+        },
+        {
+          "evidence": "Chimera Linux main repository ships python-pytokens 0.4.1-r0 for riscv64 (compiled C extension depending on python3.14 and libc).",
+          "kind": "distribution_package",
+          "name": "Chimera Linux (python-pytokens)",
+          "riscv64": "published",
+          "url": "https://pkgs.chimera-linux.org/package/current/main/riscv64/python-pytokens"
+        },
+        {
+          "evidence": "conda-forge lists linux-riscv64 among supported platforms for pytokens (last supported version 0.3.0).",
+          "kind": "other",
+          "name": "conda-forge (pytokens)",
+          "riscv64": "published",
+          "url": "https://anaconda.org/conda-forge/pytokens"
+        }
+      ],
+      "riscv64_toolchain": "CPython and GCC on `linux/riscv64` are supported by `cibuildwheel==4.2.1` via its default `quay.io/pypa/manylinux_2_39_riscv64` image (RHEL-family with GCC, shipping CPython 3.11 through 3.15, producing `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels) and `quay.io/pypa/musllinux_1_2_riscv64`.\n\nEvery direct and transitive build dependency of `pytokens` resolves as a wheel on `linux/riscv64` from public PyPI:\n- `setuptools` 84.2.1 (`py3-none-any.whl`)\n- `wheel` 0.48.0 (`py3-none-any.whl`)\n- `mypy` 2.5.0 (`mypy-2.5.0-py3-none-any.whl`), whose compiled transitive dependencies both ship riscv64 wheels on public PyPI: `librt` 0.17.0 (`cp310`-`cp315t` for `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) and `ast-serialize` 0.13.1 (`cp39-abi3`, `cp314t`, `cp315-abi3.abi3t` for `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64`).\n\nNo `pypi.riseproject.dev` extra index is required. Local Docker reproduction in `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` confirmed that `pip` resolves all build and test dependencies as wheels from public PyPI and invokes `mypyc` + `riscv64-linux-gnu-gcc`, while also confirming that compiling the mypyc-generated C file at `-O3` under QEMU user-mode emulation exceeds 300 seconds for a single wheel, reinforcing the native `ubuntu-24.04-riscv` runner topology."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheels.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Check the exact CPython versions installed in `quay.io/pypa/manylinux_2_39_riscv64` (and `cp315t` status) and run `cibuildwheel==4.2.1 --print-build-identifiers --platform linux --archs riscv64` against the updated `pyproject.toml`.",
+        "Verify the full `wheels.yml` workflow via `workflow_dispatch` on the fork so every `riscv64` wheel job builds on `ubuntu-24.04-riscv` and merges into `cibw-wheels`.",
+        "Prepare a concise single-commit PR following the repo's plain-English commit style, citing `RISC-V GitHub Runners [1]` (`https://ci.riseproject.dev/`), disclosing the GitHub App requirement for personal repositories, and offering QEMU on `ubuntu-latest` as an alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheels.yml` defines the `generate_wheels_matrix` and `build_wheels` jobs using `cibuildwheel==4.2.1` on native runners (`ubuntu-24.04-arm` for `aarch64`); `pyproject.toml` defines `[tool.cibuildwheel]` images and `skip` filters that control which `riscv64` identifiers are generated and built. Neither `setup.py` nor any other workflow needs modification.",
+          "paths": [
+            ".github/workflows/wheels.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Following the `aarch64` precedent ('do what aarch64 gets, no more'), upstream does not run `cibuildwheel` tests on `aarch64` in `wheels.yml` and runs `tox.yml` only on `ubuntu-latest` (`x64`), so no test workflow or `tox.ini` changes are needed.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "There is no separate release workflow or publish script: `join_artifacts` in `.github/workflows/wheels.yml` already merges all `cibw-wheels-*` artifacts into `cibw-wheels`, which `@tusharsadhwani` downloads and uploads to PyPI via `twine upload cibw-wheels/*`.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds `[tool.cibuildwheel]` (`skip` list and `linux.manylinux-*-image` settings) which must be updated so `riscv64` skips `*-musllinux_riscv64` (matching `aarch64`) and any CPython versions absent from `quay.io/pypa/manylinux_2_39_riscv64`. Package metadata, `setup.py`, and `MANIFEST.in` are already architecture-neutral.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` and `CHANGELOG.md` do not list supported CPU architectures, and recent wheel/CI PRs (`#25`, `#26`) did not modify either file.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/pytokens/` contains pure Python code compiled to C by `mypyc` at build time with zero hand-written C, assembly, intrinsics, or architecture-specific conditionals; downstream `riseproject-dev/python-wheels` builds `pytokens` 0.4.1 on `riscv64` with zero patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "`tusharsadhwani/pytokens` is a high-value Python package (`black` and `pyink` depend on it directly) that ships `mypyc`-compiled wheels for performance on `x86_64`, `aarch64`, macOS `arm64`, and Windows `amd64`, plus a `py3-none-any` fallback wheel. Because it publishes compiled wheels alongside the pure-Python fallback and has zero `riscv64` wheels on PyPI, it is eligible for `develop` rather than `close`.\n\nA small, bounded `configuration_integration` patch advances official `riscv64` wheel support directly in the project's own release workflow:\n- **Topology and precedent:** `.github/workflows/wheels.yml` uses a one-native-runner-per-architecture topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `macos-latest` for `arm64`, `windows-latest` for Windows, with open PR `#26` following the same pattern on `windows-11-arm`). Adding `--platform linux --archs riscv64` on `ubuntu-24.04-riscv` matches the `aarch64` precedent and avoids the >5 minute/wheel QEMU slowdown observed when compiling `mypyc` `-O3` output under emulation.\n- **Dependencies:** Every direct and transitive build dependency (`setuptools`, `wheel`, `mypy` 2.5.0 pure-Python wheel, `librt` 0.17.0 riscv64 wheels, `ast-serialize` 0.13.1 riscv64 wheels) is on public PyPI; no `pypi.riseproject.dev` index is required.\n- **Matrix and skip alignment:** Current `cibuildwheel==4.2.1` already defaults `manylinux-riscv64-image` to `manylinux_2_39`, but `pyproject.toml`'s `skip` list currently skips `*-musllinux_aarch64` without skipping `*-musllinux_riscv64`, and `--print-build-identifiers` emits `cp39`/`cp310` identifiers that are absent from `quay.io/pypa/manylinux_2_39_riscv64`. Updating `[tool.cibuildwheel]` in `pyproject.toml` (adding `*-musllinux_riscv64` and skipping any CPython versions absent from `manylinux_2_39_riscv64`, and optionally setting `linux.manylinux-riscv64-image = 'manylinux_2_39'` for symmetry) ensures every generated `riscv64` job matches `aarch64` and builds cleanly.\n- **Release integration:** `join_artifacts` merges `cibw-wheels-*` into `cibw-wheels` automatically, so riscv64 wheels will flow directly into `@tusharsadhwani`'s `twine upload cibw-wheels/*` release step.\n- **Risks to disclose:** `tusharsadhwani/pytokens` is under a personal account where the RISE RISC-V Runners GitHub App requests 'Administration: read and write', so the PR description must disclose this up front and offer QEMU on `ubuntu-latest` as an alternative. Also, `Build cp315t-manylinux_aarch64` failed on upstream's latest `main` push (`38125944021`), so the worker should verify `cp315t-manylinux_riscv64` behavior during development.",
+      "required_changes": [
+        "Add `--platform linux --archs riscv64` mapped to `ubuntu-24.04-riscv` right after the `aarch64` (`ubuntu-24.04-arm`) entry in `generate_wheels_matrix` in `.github/workflows/wheels.yml`.",
+        "Update `[tool.cibuildwheel]` in `pyproject.toml` to skip `*-musllinux_riscv64` (matching `*-musllinux_aarch64`) and any CPython versions not present in `quay.io/pypa/manylinux_2_39_riscv64` (`cp39-manylinux_riscv64`, `cp310-manylinux_riscv64`), and verify whether `linux.manylinux-riscv64-image = \"manylinux_2_39\"` should be listed for symmetry."
+      ],
+      "why": [
+        "PyPI 0.4.1 ships `mypyc`-compiled wheels for x86_64, aarch64, macOS arm64, and win_amd64, but no `riscv64` wheels (only a `py3-none-any` fallback).",
+        "`.github/workflows/wheels.yml` already uses one native runner per architecture (`ubuntu-24.04-arm` for `aarch64`), so `riscv64` fits directly on `ubuntu-24.04-riscv`.",
+        "All build and test dependencies (`mypy`, `librt`, `ast-serialize`, `setuptools`, `wheel`, `pytest`) resolve as wheels on public PyPI for `linux/riscv64`.",
+        "Downstream `riseproject-dev/python-wheels` already builds and tests `pytokens` 0.4.1 `manylinux_riscv64` wheels with zero patches."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web for any project blog, release announcements, or author blog posts discussing pytokens platform support."
+        },
+        "findings": "No project blog or platform-support blog posts exist for `pytokens`.",
+        "justification": "Web search for `pytokens` blogs and announcements returned only GitHub, PyPI, `psf/black#4536`, and distribution package pages; no project blog exists.",
+        "queries": [
+          "pi-web-access web_search: '\"pytokens\" tusharsadhwani blog OR website OR announcement'",
+          "pi-web-access web_search: '\"tusharsadhwani/pytokens\" OR \"pytokens\" riscv64 OR riscv'"
+        ],
+        "sources": [
+          {
+            "finding": "Web search surfaced the origin discussion in `psf/black#4536` ('Replace the blib2to3 tokenizer with pytokens') and GitHub/PyPI/distro pages, with no project blog.",
+            "url": "https://github.com/psf/black/issues/4536"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 3 active repo workflows (wheels.yml, tox.yml, primer.yml), full git history of wheels.yml and pyproject.toml, latest 15 workflow runs, all 48 jobs of the latest main push run 38125944021, cibuildwheel 4.2.1 build-identifier output, and local riscv64 Docker build."
+        },
+        "findings": "`.github/workflows/wheels.yml` was added in `#15` and updated in `#17`, `#18`, and `#25` (to `cibuildwheel==4.2.1`). It has no fork guards. Its topology is one native runner per architecture (`ubuntu-24.04-arm` for `aarch64`), with `join_artifacts` merging all `cibw-wheels-*` artifacts into `cibw-wheels` automatically.\n\nTwo key CI findings apply directly to riscv64:\n- Running `cibuildwheel==4.2.1 --print-build-identifiers --platform linux --archs riscv64` against the current `pyproject.toml` emits 18 identifiers including `*-musllinux_riscv64` and `cp39`/`cp310`. To match `aarch64` (`*-musllinux_aarch64` is skipped) and avoid failing on CPython versions absent from `quay.io/pypa/manylinux_2_39_riscv64`, `pyproject.toml`'s `[tool.cibuildwheel].skip` must be updated.\n- In the latest upstream `main` run (`38125944021`), `Build cp315t-manylinux_aarch64` failed while all other 46 jobs passed; the worker should verify whether `cp315t-manylinux_riscv64` is affected by the same pre-existing upstream issue.\n- In local Docker (`linux/riscv64` under QEMU), `python -m build --wheel` resolved all dependencies as wheels from public PyPI (`mypy==2.5.0`, `setuptools==84.2.1`, `wheel==0.48.0`) and invoked `mypyc` + `riscv64-linux-gnu-gcc -O3`, exceeding 300s under QEMU emulation for one wheel, confirming that `ubuntu-24.04-riscv` is also practically necessary for `mypyc` `-O3` builds.",
+        "queries": [
+          "github-authenticated actions_list(owner=tusharsadhwani, repo=pytokens, method=list_workflows and list_workflow_runs)",
+          "github-authenticated actions_list(owner=tusharsadhwani, repo=pytokens, method=list_workflow_jobs, resource_id=38125944021)",
+          "git -C fork log --oneline -- .github/workflows/wheels.yml pyproject.toml",
+          "uvx cibuildwheel==4.2.1 --print-build-identifiers --platform linux --archs riscv64 fork/",
+          "docker run --rm --platform linux/riscv64 ... python -m build --wheel (in reproduction image)"
+        ],
+        "sources": [
+          {
+            "finding": "Uses `cibuildwheel==4.2.1` and `pypa/cibuildwheel@v4.2.1` with a native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) on `push` to `main` and `workflow_dispatch`; on `pull_request` only builds `x86_64` for `cp39-* cp315-*`. No fork guards (`github.repository == ...`).",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/.github/workflows/wheels.yml"
+          },
+          {
+            "finding": "Latest `push` to `main` Build wheels run (commit `e087823`, 48 jobs total): 46 jobs passed, only `Build cp315t-manylinux_aarch64` failed (causing `Join artifacts` to be skipped).",
+            "url": "https://github.com/tusharsadhwani/pytokens/actions/runs/38125944021"
+          },
+          {
+            "finding": "Configures `[tool.cibuildwheel]` with `build-frontend = 'build'`, `manylinux_2_28` for `x86_64`/`aarch64`, `musllinux_1_2`, and `skip = ['cp313t-*', '*-win32', '*-musllinux_aarch64']`. Running `cibuildwheel==4.2.1 --print-build-identifiers --platform linux --archs riscv64` yields 18 identifiers (cp39-cp315t for both manylinux and musllinux) because `*-musllinux_riscv64` is not yet skipped and `cp39`/`cp310` are listed in cibuildwheel's platform table even though `manylinux_2_39_riscv64` ships CPython 3.11+.",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/pyproject.toml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read every documentation and configuration file in the repository checkout (README.md, CHANGELOG.md, pyproject.toml, tox.ini, MANIFEST.in, LICENSE); verified no docs/ directory or governance files exist."
+        },
+        "findings": "Documentation consists solely of `README.md` and `CHANGELOG.md`. Neither file lists supported CPU architectures or platforms, so no documentation edit is needed for riscv64 wheels. `README.md` confirms that releases are published manually by downloading the merged `cibw-wheels` artifact from `.github/workflows/wheels.yml` and running `twine upload cibw-wheels/*`.",
+        "highlights": [
+          "`README.md` does not list supported CPU architectures, so no documentation updates are needed for `riscv64`.",
+          "Releases are published manually by downloading the merged `cibw-wheels` artifact from `.github/workflows/wheels.yml` and running `twine upload cibw-wheels/*`.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR templates exist; `README.md` documents local `pytest` and `mypy .` commands."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/CHANGELOG.md, fork/pyproject.toml, fork/tox.ini, fork/MANIFEST.in",
+          "Check root, .github/, and docs/ for CONTRIBUTING, CODEOWNERS, and PR templates"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation (`pip install pytokens`), usage, local dev (`PYTOKENS_USE_MYPYC=0 pip install -e '.[dev]'`, `pytest`, `mypy .`), `PYTOKENS_USE_MYPYC` toggle, and the manual PyPI release process (download `cibw-wheels` artifact from CI and run `twine upload cibw-wheels/*`). Does not list supported architectures.",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/README.md"
+          },
+          {
+            "finding": "Short release-level changelog for `v0.4.0` and `v0.4.1`, added in `#24`. Contributors do not update it for CI/wheel matrix PRs (`#25`, `#26`).",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/CHANGELOG.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6,572 lines of projects.yml for 'pytokens'."
+        },
+        "findings": "No ecosystem report exists for `pytokens` in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 entries in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6,572 lines of `projects.yml` that no matching report exists for `tusharsadhwani/pytokens`.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 report files; none matches `pytokens`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "6,572-line project catalog contains zero occurrences of `pytokens`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the web and repository metadata for any mailing list, Discourse category, or forum dedicated to pytokens."
+        },
+        "findings": "No mailing list, Discourse forum, or chat channel exists for `pytokens`; all development discussion takes place on GitHub.",
+        "justification": "Confirmed via repository files and web search that `pytokens` maintains no mailing list or external forum, using GitHub Issues and Pull Requests exclusively.",
+        "queries": [
+          "pi-web-access web_search: '\"pytokens\" tusharsadhwani mailing list OR discourse OR forum'",
+          "Inspect README.md and pyproject.toml for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "All project discussions and bug reports happen on GitHub Issues and PRs; no mailing list or forum is referenced anywhere in the repository.",
+            "url": "https://github.com/tusharsadhwani/pytokens/issues"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review comments, and conversation comments across all packaging and wheel PRs (#14, #15, #18, #25, #26) and packaging issue #23."
+        },
+        "findings": "`@tusharsadhwani` is the sole repository owner and maintainer; reviews are concise and pragmatic, with no stated objections to additional wheel architectures. `@hauntsaninja` designed the `mypyc` and `cibuildwheel` setup and is consulted on build/packaging questions (`#23`). Because `tusharsadhwani/pytokens` is under a personal GitHub account, installing the RISE RISC-V Runners GitHub App requires 'Administration: read and write', which is an important constraint to disclose clearly in the PR alongside the QEMU alternative.",
+        "highlights": [
+          "`@tusharsadhwani` is the sole owner and merges concise, well-tested wheel PRs promptly (`#15`, `#25`) without requiring changelog edits.",
+          "`@hauntsaninja` authored the `mypyc` and `cibuildwheel` setup (`#14`-`#18`) and is consulted on packaging questions (`#23`).",
+          "Because `tusharsadhwani/pytokens` is a personal repo, disclose the RISE GitHub App permission requirement and offer QEMU on `ubuntu-latest` as an alternative."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(owner=tusharsadhwani, repo=pytokens, pullNumber=26/25/18/15/14, method=get_reviews/get_comments/get_review_comments)",
+          "github-authenticated issue_read(owner=tusharsadhwani, repo=pytokens, issue_number=23, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "`@tusharsadhwani` approved `#25` ('Build wheels for Python 3.15') and merged it cleanly after CI passed, with no extra style or changelog demands.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/25#pullrequestreview-5478445943"
+          },
+          {
+            "finding": "`@tusharsadhwani` welcomed `@hauntsaninja`'s `mypyc` and `cibuildwheel` contributions (`#14`-`#18`) and merged them promptly.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/14#issuecomment-3765707415"
+          },
+          {
+            "finding": "Open PR `#26` for Windows ARM64 wheels has had its CI approved by `@tusharsadhwani` but not yet reviewed or merged; shows contributors linking a passing fork workflow run.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/26"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked PyPI 0.4.1 artifacts, GitHub tags/releases (5 tags, 0 GitHub Releases), RISE python-wheels recipe and index, and downstream distro packages (Ubuntu, Chimera, Gentoo, conda-forge)."
+        },
+        "findings": "Upstream has no separate release repository and no GitHub Releases (only 5 git tags: `0.1.10`, `0.2.0`, `0.3.0`, `0.4.0`, `0.4.1`). Releases go to PyPI manually: `@tusharsadhwani` downloads the merged `cibw-wheels` artifact from `.github/workflows/wheels.yml` and uploads it with `twine upload cibw-wheels/*`. Adding `riscv64` to `wheels.yml` automatically includes riscv64 wheels in `cibw-wheels` and therefore in future PyPI releases. Downstream, `riseproject-dev/python-wheels` already builds and publishes 0.4.1 `manylinux_riscv64` wheels with zero patches.",
+        "queries": [
+          "Fetch https://pypi.org/pypi/pytokens/0.4.1/json and https://pypi.riseproject.dev/simple/pytokens/",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=python-wheels, path=.github/workflows/build-pytokens.yml and docs/packages/pytokens.yaml)",
+          "github-authenticated list_releases and list_tags on tusharsadhwani/pytokens"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release is 0.4.1 (42 files): compiled wheels for Linux x86_64/aarch64, macOS arm64, Windows amd64, plus `pytokens-0.4.1-py3-none-any.whl` and `pytokens-0.4.1.tar.gz`. Zero `riscv64` wheels.",
+            "url": "https://pypi.org/project/pytokens/0.4.1/"
+          },
+          {
+            "finding": "Downstream RISE workflow builds `pytokens` 0.4.1 riscv64 manylinux wheels via `cibuildwheel` with zero patches and verifies `pytokens.__file__.endswith('.so')` and `python -m pytest tests`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pytokens.yml"
+          },
+          {
+            "finding": "Records published RISE index wheels for 0.4.1: `cp312`, `cp313`, `cp314`, and `cp314t` (`manylinux_2_31_riscv64.manylinux_2_39_riscv64`).",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pytokens.yaml"
+          },
+          {
+            "finding": "Confirmed 4 `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `pytokens` 0.4.1 live on the RISE simple index.",
+            "url": "https://pypi.riseproject.dev/simple/pytokens/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the entire tracking issue description, all 4 conversation items in history.json, and all comments on riseproject-dev/porting-agent#432 (0 comments)."
+        },
+        "findings": "Tracking issue `riseproject-dev/porting-agent#432` was opened by `@luhenry` with no prior plans, worker attempts, or follow-up comments in `history.json`. The owner's notes highlight that `pytokens` 0.4.1 ships `mypyc`-compiled wheels plus a `py3-none-any` wheel, that RISE already builds riscv64 wheels downstream with no patches, and that `.github/workflows/wheels.yml` uses a native runner per architecture where riscv64 fits as one more `--archs riscv64` entry on `ubuntu-24.04-riscv`.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(owner=riseproject-dev, repo=porting-agent, issue_number=432, method=get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Opened by `@luhenry` (command authority) requesting riscv64 wheel upstreaming for `tusharsadhwani/pytokens` (Rank 47). Notes that riscv64 users currently fall back to `py3-none-any` and compiled wheels are a speedup, points to `.github/workflows/wheels.yml` native-runner topology (`ubuntu-24.04-riscv`), links the downstream `riseproject-dev/python-wheels` recipe, and confirms all dependencies are available on pypi.org. Zero follow-up comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/432"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 12 issues (open and closed, totalCount=12, hasNextPage=false) in tusharsadhwani/pytokens and read packaging issue #23 in full."
+        },
+        "findings": "Across the entire 12-issue corpus of `tusharsadhwani/pytokens`, there are no issues mentioning RISC-V or `riscv64`. Packaging issues (`#3`, `#4`, `#9`, `#10`, `#12`, `#23`) were resolved collaboratively by `@tusharsadhwani` and `@hauntsaninja`, with `@tusharsadhwani` deferring to `@hauntsaninja` on `mypyc` build questions.",
+        "queries": [
+          "github-authenticated list_issues(owner=tusharsadhwani, repo=pytokens, perPage=100)",
+          "github-authenticated issue_read(owner=tusharsadhwani, repo=pytokens, issue_number=23, method=get and get_comments)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete corpus of 12 issues (4 open: `#2`, `#20`, `#27`, `#29`; 8 closed: `#3`, `#4`, `#5`, `#8`, `#9`, `#10`, `#12`, `#23`). Zero issues mention RISC-V, riscv64, rv64, or architecture-specific wheel requests.",
+            "url": "https://github.com/tusharsadhwani/pytokens/issues"
+          },
+          {
+            "finding": "Packaging issue on missing `mypyc/lib-rt/init.c` during downstream build; `@tusharsadhwani` pinged `@hauntsaninja`, who diagnosed the compiler wrapper include-path issue.",
+            "url": "https://github.com/tusharsadhwani/pytokens/issues/23"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 18 pull requests (open, closed, merged) in tusharsadhwani/pytokens and read full details, comments, reviews, and diffs of all wheel/packaging/architecture PRs (#14, #15, #18, #25, #26)."
+        },
+        "findings": "No prior `riscv64` pull requests exist in `tusharsadhwani/pytokens`. The nearest architecture precedent is Linux `aarch64` (`ubuntu-24.04-arm`), introduced in `#15` alongside `x86_64`, `macos-latest`, and `windows-latest`. Open PR `#26` (Windows ARM64) follows the exact same native-runner pattern in `generate_wheels_matrix` by adding a new `--archs` line paired with a native runner (`windows-11-arm`) and linking a passing run on the contributor's fork.",
+        "queries": [
+          "github-authenticated list_pull_requests(owner=tusharsadhwani, repo=pytokens, state=all, perPage=100)",
+          "github-authenticated pull_request_read(owner=tusharsadhwani, repo=pytokens, pullNumber=26/25/18/15/14, method=get/get_comments/get_reviews/get_diff)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete corpus of 18 PRs (3 open: `#26`, `#28`, `#30`; 15 closed/merged). Zero PRs mention RISC-V or `riscv64`.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pulls?q=is%3Apr"
+          },
+          {
+            "finding": "Open PR by `@Harishmcw` titled 'Build wheels for Windows ARM64', adding `--platform windows --archs ARM64` on `windows-11-arm` to `.github/workflows/wheels.yml` and linking a passing fork Actions run; `@tusharsadhwani` approved workflow execution (Build wheels and Tox passed, Primer failed on fork permissions), no review comments yet.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/26"
+          },
+          {
+            "finding": "Merged PR by `@shaanmajid` bumping `cibuildwheel` to `4.2.1` and adding Python 3.15; approved and merged by `@tusharsadhwani` with 'thanks!'.",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/25"
+          },
+          {
+            "finding": "Merged PR by `@hauntsaninja` introducing `.github/workflows/wheels.yml` with `cibuildwheel` native runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) on top of `#14` (`mypyc`).",
+            "url": "https://github.com/tusharsadhwani/pytokens/pull/15"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pyproject.toml, PyPI metadata, and web search results for any standalone project website."
+        },
+        "findings": "The project has no standalone website; both `pyproject.toml` and PyPI point directly to the GitHub repository.",
+        "justification": "Confirmed via `pyproject.toml`, PyPI metadata, and web search that `pytokens` has no separate project website beyond its GitHub repository and PyPI page.",
+        "queries": [
+          "pi-web-access web_search: '\"pytokens\" tusharsadhwani blog OR website OR announcement'",
+          "Inspect pyproject.toml [project.urls] and PyPI project_urls"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only `Homepage = 'https://github.com/tusharsadhwani/pytokens'` and `Changelog = 'https://github.com/tusharsadhwani/pytokens/blob/main/CHANGELOG.md'`.",
+            "url": "https://github.com/tusharsadhwani/pytokens/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "PyPI project page lists only the GitHub repository as Homepage and has no external documentation site.",
+            "url": "https://pypi.org/project/pytokens/"
+          }
+        ],
+        "status": "not_applicable"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`tusharsadhwani/pytokens` is a standalone Python 3.14+ tokenizer used by `black` and `pyink`, compiled into CPython C extensions via `mypyc` for a ~2.5x speedup while also shipping a `py3-none-any` fallback wheel.\n\nIts latest PyPI release (`0.4.1`, 42 files) publishes `mypyc`-compiled wheels for Linux `x86_64` (manylinux and musllinux), Linux `aarch64` (manylinux only), macOS `arm64`, and Windows `amd64`, plus `pytokens-0.4.1-py3-none-any.whl` and `pytokens-0.4.1.tar.gz`, with zero `riscv64` wheels. Downstream, RISE already builds and publishes `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `0.4.1` (`cp312`-`cp314t`) with no source patches, and Ubuntu 26.04 Resolute (`python3-pytokens` 0.4.1-1build1) and Chimera Linux (`python-pytokens` 0.4.1-r0) ship riscv64 packages.\n\nUpstream `.github/workflows/wheels.yml` uses a one-native-runner-per-architecture topology (`ubuntu-latest` for `x86_64`, `ubuntu-24.04-arm` for `aarch64`, `macos-latest` for `arm64`, `windows-latest` for Windows) driven by `cibuildwheel==4.2.1 --print-build-identifiers`. Every direct and transitive build dependency (`setuptools`, `wheel`, `mypy`, `librt`, `ast-serialize`) resolves as a wheel from public PyPI on `linux/riscv64`, so no `pypi.riseproject.dev` extra index is needed. A bounded `configuration_integration` change to `.github/workflows/wheels.yml` and `pyproject.toml` can add `riscv64` wheels following the `aarch64` precedent.",
+    "tracking_issue_description_digest": "e40be9ea7be8d9f6906fbbe648e7bf91d544bd7f97bb223934af76a595ee4c09"
+  },
+  "digests": {
+    "artifact": "sha256:7fa37b72781a08f8028ef570c857967bbccffd8a76c4da1ba07da5a441bf6b0e"
+  },
+  "evidence_id": "plan-tusharsadhwani--pytokens--432-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned riscv64 compiled wheel support for tusharsadhwani/pytokens (decision: develop, admission_class: configuration_integration). PyPI 0.4.1 ships mypyc-compiled wheels for x86_64, aarch64, macOS arm64, and win_amd64 plus a py3-none-any fallback, with no riscv64 wheels. Upstream .github/workflows/wheels.yml uses native runners per architecture (ubuntu-24.04-arm for aarch64) with cibuildwheel==4.2.1, and all build dependencies (mypy, librt, ast-serialize, setuptools, wheel) resolve as wheels from public PyPI on linux/riscv64. Scoped allowed_paths to .github/workflows/wheels.yml and pyproject.toml."
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T19:25:57.911738+00:00",
+  "cause": {
+    "id": "upstream-branch-0766d1bd992e345634399d2e1a3ace9dd56b86d1",
+    "type": "tick"
+  },
+  "contribution_id": "delta-io--delta-sharing/158",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-kernel-wheels.yml",
+    "from_state": "handoff.preparing",
+    "head": "0766d1bd992e345634399d2e1a3ace9dd56b86d1",
+    "series_head": "86fc5ae276a45f5c4f9a3741218ca1c5c07271ef",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51148450242
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}

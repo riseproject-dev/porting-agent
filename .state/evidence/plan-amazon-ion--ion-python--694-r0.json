@@ -1,0 +1,828 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "amazon-ion--ion-python/694",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "aws-actions/configure-aws-credentials",
+              "version": "v4"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v3.2.0"
+            },
+            {
+              "name": "actions/download-artifact",
+              "version": "v4"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "sha": "ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e",
+              "version": "release/v1.13.0"
+            }
+          ],
+          "matrix_change_lines": 1,
+          "matrix_excerpt": "          - os: ubuntu-24.04\n            cibw_arch: \"i686 x86_64 aarch64\"",
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "proposed_change": "--- a/.github/workflows/release.yml\n+++ b/.github/workflows/release.yml\n@@ -81,7 +81,7 @@ jobs:\n           # Pinned: the first release on the Ubuntu 26.04 image behind ubuntu-latest failed to\n           # build the i686 wheels, while ubuntu-24.04 built them for v0.15.0.\n           - os: ubuntu-24.04\n-            cibw_arch: \"i686 x86_64 aarch64\"\n+            cibw_arch: \"i686 x86_64 aarch64 riscv64\"",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python",
+            "pypa/cibuildwheel"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v5"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v6"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/main.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Add Windows ARM64 support to CI (#447)",
+          "Pin Linux wheel builds to ubuntu-24.04 and enable cibuildwheel build output (#468)",
+          "Drop Python 3.9 from CI, add 3.14, bump checkout/setup-python (#463)",
+          "Upload sdist to PYPI as well (#445)",
+          "Setup QEMU for Arm wheel builds (#395)"
+        ],
+        "observations": "PRs are typically squash-merged with a single imperative, sentence-case commit title and no trailing period (86/100 end with `(#N)` added by GitHub squash merge). No prefix is required for CI or feature PRs (only release-prep commits sometimes use `(chore)`). A concise body explaining motivation and verification is common on recent maintainer commits such as `#468`, and `Signed-off-by:` is optional (27/100).",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": 1,
+          "signed_off_by_required": false,
+          "title_capitalization": "upper",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "fa73b085e1..453abf2554 (100 most recent non-merge commits on master)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 100 non-merge commits on `master` (`fa73b085e1..453abf2554`): median title 53 chars, p90 81 chars, max 129 chars; 87/100 capitalized first word; 1/100 trailing period; 27/100 `Signed-off-by:`; 86/100 end with `(#N)` from squash-and-merge.",
+            "url": "https://github.com/amazon-ion/ion-python/commits/453abf25542e58fdfdf79440b57492f8a87437b3"
+          },
+          {
+            "finding": "Recent workflow commits are concise imperative titles without mandatory prefixes (e.g., `Add Windows ARM64 support to CI (#447)`, `Pin Linux wheel builds to ubuntu-24.04 and enable cibuildwheel build output (#468)`).",
+            "url": "https://github.com/amazon-ion/ion-python/commits/453abf25542e58fdfdf79440b57492f8a87437b3/.github/workflows/release.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 129,
+          "median": 53,
+          "p90": 81
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "CONTRIBUTING.md",
+            "summary": "Explains bug/feature reporting, PR submission against `master`, local testing expectations, clear commit messages, Code of Conduct, security disclosures, and Apache 2.0 licensing (with optional CLA for larger changes).",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/CONTRIBUTING.md"
+          }
+        ],
+        "instructions": [
+          "Work against the latest source on the `master` branch.",
+          "Check existing open and recently merged pull requests before submitting.",
+          "Focus strictly on the specific change without unrelated reformatting.",
+          "Ensure local tests pass (`py.test --ignore tests/test_benchmark_cli.py --ignore tests/test_benchmark_spec.py`).",
+          "Use clear commit messages.",
+          "Fill out the pull request template, including the Apache 2.0 license confirmation line.",
+          "Monitor automated CI checks on the pull request and stay involved in review."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "amazon-ion/.github/CONTRIBUTING.md"
+        ],
+        "sources": [
+          {
+            "finding": "Defines PR workflow (fork, target `master`, focused diff, passing local tests, clear commits, answer PR template, confirm Apache 2.0 license, possible CLA for large changes).",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Organization-wide contributing guide matches repository `CONTRIBUTING.md` (with `main` instead of `master`).",
+            "url": "https://github.com/amazon-ion/.github/blob/fe8cdb1d60413d020a9290666c16ba26d84e6a8a/CONTRIBUTING.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "amazon-ion/.github/.github/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Repository PR template contains `*Issue #, if available:*`, `*Description of changes:*`, and the Apache 2.0 license confirmation statement.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/.github/PULL_REQUEST_TEMPLATE.md"
+          },
+          {
+            "finding": "Organization default PR template has the same three sections; the repository template takes precedence.",
+            "url": "https://github.com/amazon-ion/.github/blob/fe8cdb1d60413d020a9290666c16ba26d84e6a8a/.github/pull_request_template.md"
+          }
+        ],
+        "status": "found",
+        "templates": [
+          {
+            "checklist_items": [
+              "By submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license."
+            ],
+            "content": "*Issue #, if available:*\n\n*Description of changes:*\n\n\nBy submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license.",
+            "path": ".github/PULL_REQUEST_TEMPLATE.md",
+            "required_sections": [
+              "*Issue #, if available:*",
+              "*Description of changes:*"
+            ],
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/.github/PULL_REQUEST_TEMPLATE.md"
+          }
+        ]
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the diff to the minimal `cibw_arch` addition in `.github/workflows/release.yml` without unrelated workflow rewrites or `CHANGES.md` edits.",
+          "Provide concrete evidence that `cibuildwheel` builds `riscv64` wheels cleanly and disclose the expected additional QEMU runtime on `ubuntu-24.04`.",
+          "Include the Apache 2.0 license confirmation line from `.github/PULL_REQUEST_TEMPLATE.md`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/release.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects minimal, targeted changes to `cibw_arch` backed by concrete verification that `build-wheels` succeeds for the new architecture.",
+                "login": "Shaurya0108",
+                "review_urls": [
+                  "https://github.com/amazon-ion/ion-python/pull/447#pullrequestreview-5251296036"
+                ],
+                "role": "Maintainer and primary recent reviewer/author of Linux and Windows wheel workflow changes"
+              },
+              {
+                "expectations": "Expects clear rationale in the PR description for CI/runner changes and preservation of existing Linux `i686`/`x86_64`/`aarch64` wheel builds.",
+                "login": "NovemberZulu",
+                "review_urls": [
+                  "https://github.com/amazon-ion/ion-python/pull/468#pullrequestreview-5913241559",
+                  "https://github.com/amazon-ion/ion-python/pull/463#pullrequestreview-5898288501"
+                ],
+                "role": "Maintainer and frequent reviewer of `.github/workflows/release.yml` changes"
+              },
+              {
+                "expectations": "Expects clean, focused changes that do not disrupt PyPI publishing or existing release jobs.",
+                "login": "popematt",
+                "review_urls": [
+                  "https://github.com/amazon-ion/ion-python/pull/445#pullrequestreview-4582790726"
+                ],
+                "role": "Maintainer reviewing release workflow updates"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent PR reviews on .github/workflows/release.yml (#447, #468, #463, #445, #440, #395)"
+        ],
+        "sources": [
+          {
+            "finding": "`@Shaurya0108` reviewed and merged `#447` after verifying the `build-wheels` job for the added architecture.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/447#pullrequestreview-5251296036"
+          },
+          {
+            "finding": "`@NovemberZulu` reviewed `#468` and `#463` touching `.github/workflows/release.yml`.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/468#pullrequestreview-5913241559"
+          },
+          {
+            "finding": "`@popematt` reviewed `#445` touching `.github/workflows/release.yml`.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/445#pullrequestreview-4582790726"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "amazon-ion--ion-python/694",
+    "dependency_graph": {
+      "assessment": "The project graph lists 13 direct PyPI dependencies for `amazon-ion` 0.16.1 (1 runtime, 12 optional) and 1 reverse dependent (`kestra/2.1.0`), with `py-build-cmake` omitted because PEP 517 build-system requirements are not indexed.\n\nCross-checking against `pyproject.toml` classifies the 13 edges cleanly:\n- **Runtime (`dependencies`):** `jsonconversion>=1.2.1` (pure-Python `py3-none-any`), whose transitive dependency is `numpy<3.0,>=1.23`. Public PyPI lacks `riscv64` wheels for `numpy`, whereas `https://pypi.riseproject.dev/simple/numpy/` ships `cp311`-`cp314` `manylinux_2_38_riscv64` and `musllinux_1_2_riscv64` wheels. However, `.github/workflows/release.yml` does not run `CIBW_TEST_COMMAND`, so neither `jsonconversion` nor `numpy` is installed during wheel builds.\n- **Test optional (`[test]`):** `pytest==8.4.2` (`py3-none-any`).\n- **Benchmarking and dev optionals (`[benchmarking]`, `[dev]`):** `cbor`, `cbor2`, `docopt`, `protobuf`, `python-rapidjson`, `simplejson`, `six`, `tabulate`, `ujson`, `tox`, `virtualenv` (not installed in `release.yml` or `main.yml`).\n- **Build-system dependency (omitted from graph, verified in `pyproject.toml`):** `py-build-cmake~=0.5.0` (`py3-none-any`) plus CMake (`cmake==4.5.1` has `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI) and Ninja (`ninja==1.13.0` has `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI). No RISE extra index is required for wheel builds.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/amazon-ion",
+      "query": {
+        "direct_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?depName WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/amazon-ion/0.16.1> core:directlyDependsOn ?dep . ?dep core:identityName ?depName . } ORDER BY ?depName",
+        "reverse_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rev ?revName WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/amazon-ion> . OPTIONAL { ?rev core:packageName|core:identityName ?revName . } } ORDER BY ?revName",
+        "transitive_dependencies": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT DISTINCT ?rootName ?depName WHERE { VALUES ?root { <https://packagegraph.github.io/d/pkg/pypi/index/any/jsonconversion> <https://packagegraph.github.io/d/pkg/pypi/index/any/py-build-cmake> } ?root core:identityName ?rootName . ?root core:hasPackage ?ver . ?ver core:directlyDependsOn ?dep . ?dep core:identityName ?depName . } ORDER BY ?rootName ?depName"
+      },
+      "result": {
+        "direct_dependencies_0_16_1": [
+          "cbor",
+          "cbor2",
+          "docopt",
+          "jsonconversion",
+          "protobuf",
+          "pytest",
+          "python-rapidjson",
+          "simplejson",
+          "six",
+          "tabulate",
+          "tox",
+          "ujson",
+          "virtualenv"
+        ],
+        "reverse_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/kestra/2.1.0"
+        ],
+        "transitive_dependencies": {
+          "jsonconversion": [
+            "numpy"
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`amazon-ion` is the official Python Amazon Ion library, pairing pure Python with a C extension built from `src/ion-c` via `py-build-cmake` and CMake.",
+      "PyPI 0.16.1 ships 50 wheels (`i686`, `x86_64`, `aarch64`, macOS, Windows) and no `riscv64` wheels; the RISE index has 0.14.6 and 0.15.0.",
+      "Decision: `develop` (`configuration_integration`) to add `riscv64` to `cibw_arch` in `.github/workflows/release.yml` on `ubuntu-24.04` under QEMU.",
+      "No upstream `riscv64` issue or PR exists, and 0.16.1 built and loaded `_ioncmodule.so` (`ion-c` v1.1.7) cleanly in a `linux/riscv64` container.",
+      "Next: add `riscv64` after `aarch64` in `.github/workflows/release.yml`, verify wheel builds in CI, and open an upstream PR following `#447`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Shaurya Dwivedi (`@Shaurya0108`)",
+        "role": "Active maintainer who reviewed and merged Windows ARM64 CI support (`#447`), authored `v0.16.0` release and `ubuntu-24.04` pin (`#463`, `#464`, `#468`).",
+        "sources": [
+          "https://github.com/amazon-ion/ion-python/pull/447#pullrequestreview-5251296036",
+          "https://github.com/amazon-ion/ion-python/pull/468"
+        ]
+      },
+      {
+        "name": "Maxim Nazarenko (`@NovemberZulu`)",
+        "role": "Active maintainer and release owner who authored `v0.14.2`-`v0.14.6` releases and release workflow fixes (`#438`, `#440`, `#445`) and reviewed `#463`, `#468`, `#472`.",
+        "sources": [
+          "https://github.com/amazon-ion/ion-python/pull/468#pullrequestreview-5913241559",
+          "https://github.com/amazon-ion/ion-python/pull/445"
+        ]
+      },
+      {
+        "name": "Tyler Gregg (`@tgregg`)",
+        "role": "Maintainer who published `v0.15.0` (`#449`) and reviewed `#440`, `#471`, `#472`.",
+        "sources": [
+          "https://github.com/amazon-ion/ion-python/pull/472#pullrequestreview-6197751267",
+          "https://github.com/amazon-ion/ion-python/releases/tag/v0.15.0"
+        ]
+      },
+      {
+        "name": "Junyan S (`@junyans`)",
+        "role": "Maintainer who updated `ion-c` to v1.1.7 (`#471`) and published `v0.16.1` (`#472`).",
+        "sources": [
+          "https://github.com/amazon-ion/ion-python/pull/472",
+          "https://github.com/amazon-ion/ion-python/releases/tag/v0.16.1"
+        ]
+      },
+      {
+        "name": "Matt Pope (`@popematt`)",
+        "role": "Maintainer who published `v0.14.0` and reviewed release workflow changes (`#445`).",
+        "sources": [
+          "https://github.com/amazon-ion/ion-python/pull/445#pullrequestreview-4582790726",
+          "https://github.com/amazon-ion/ion-python/releases/tag/v0.14.0"
+        ]
+      },
+      {
+        "name": "Richard Giliam (`@nirosys`)",
+        "role": "Maintainer who migrated the project to `pyproject.toml` (`#379`) and configured QEMU + cibuildwheel in `release.yml` (`#395`, `#400`).",
+        "sources": [
+          "https://github.com/amazon-ion/ion-python/pull/395",
+          "https://github.com/amazon-ion/ion-python/issues/390"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels and sdists are built via PEP 517 (`py-build-cmake~=0.5.0`) driving `CMakeLists.txt` and `src/CMakeLists.txt`, which compiles the `src/ion-c` submodule (`ion-c` v1.1.7, `decNumber`) and `src/ioncmodule.c` into `amazon._ioncmodule`.\n\n- **Local build and test:** `git submodule init && git submodule update && python -m pip install '.[test]' && py.test --ignore tests/test_benchmark_cli.py --ignore tests/test_benchmark_spec.py`.\n- **CI (`main.yml`):** Runs `py.test` on `macos-latest`, `ubuntu-latest`, and `windows-latest` for CPython 3.10-3.14 and PyPy 3.10.\n- **Release (`release.yml`):** Runs `test` on `ubuntu-latest`, builds sdist in `source-distribution`, builds wheels via `pypa/cibuildwheel@v3.2.0` on `macos-26-intel`, `macos-latest`, `windows-latest`, and `ubuntu-24.04` (with `docker/setup-qemu-action@v3`), and publishes to PyPI in `upload-distributions`.",
+      "build_systems": [
+        "py-build-cmake",
+        "cmake",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI `0.16.1` has 50 wheels for Linux (`i686`, `x86_64`, `aarch64` manylinux/musllinux), macOS (`x86_64`, `arm64`), and Windows (`AMD64`, `ARM64`) plus 1 sdist; zero `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "amazon-ion",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/amazon-ion/"
+        },
+        {
+          "evidence": "GitHub Releases carry only source tarballs/tags and trigger `.github/workflows/release.yml` to publish wheels to PyPI.",
+          "kind": "github_release",
+          "name": "amazon-ion/ion-python releases",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/amazon-ion/ion-python/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `cp312` and `cp313` `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels for `0.14.6` and `0.15.0`, lagging upstream `0.16.1`.",
+          "kind": "other",
+          "name": "RISE Python wheels index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/amazon-ion/"
+        }
+      ],
+      "riscv64_toolchain": "Full `linux/riscv64` support exists across the entire build stack:\n- **Compiler & CMake:** GCC 13+ / Clang and CMake 3.6+ (including CMake 4.x) fully support `rv64gc` Linux; `CMakeLists.txt`, `src/CMakeLists.txt`, and `src/ion-c/CMakeLists.txt` all declare `cmake_minimum_required(VERSION 3.6 FATAL_ERROR)` (compatible with CMake 4.x).\n- **cibuildwheel & images:** `pypa/cibuildwheel@v3.2.0` (already pinned in `release.yml`) natively supports `riscv64` using `quay.io/pypa/manylinux_2_39_riscv64` (CPython 3.11+) and `quay.io/pypa/musllinux_1_2_riscv64` under `docker/setup-qemu-action@v3` (`platforms: all`).\n- **Empirical verification:** Built `amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl` in the `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv` container (`uname -m` = `riscv64`, Python 3.12.3, GCC 13.3.0, CMake 3.28.3) with `python -m build --wheel .`; wheel installed cleanly and verified `c_ext=True`, `__IS_C_EXTENSION_SUPPORTED=True`, `ionc_version()='v1.1.7 (rev: 51d6d75)'`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/release.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Apply the one-line `cibw_arch` change in `.github/workflows/release.yml` on the development fork.",
+        "Verify that `pypa/cibuildwheel@v3.2.0` builds `manylinux` and `musllinux` `riscv64` wheels cleanly on `ubuntu-24.04` under QEMU and record the observed build duration.",
+        "Verify the resulting `riscv64` wheel loads `amazon._ioncmodule` (`c_ext == True`) and passes the unit test suite.",
+        "Open the upstream PR against `amazon-ion/ion-python` `master` using `.github/PULL_REQUEST_TEMPLATE.md` (including the Apache 2.0 confirmation) and citing the `#447` precedent and measured QEMU runtime."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "The `build-wheels` job in `.github/workflows/release.yml` defines `cibw_arch: \"i686 x86_64 aarch64\"` for `ubuntu-24.04` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.2.0`. Adding `riscv64` to `cibw_arch` enables `manylinux` and `musllinux` `riscv64` wheel builds. `pyproject.toml`, `CMakeLists.txt`, and `src/CMakeLists.txt` require no changes.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "Neither `.github/workflows/main.yml` nor `.github/workflows/release.yml` runs tests on `aarch64`, `i686`, or Windows `ARM64` (`CIBW_TEST_COMMAND` is unset). Following the project's `aarch64` precedent, no `riscv64` test job or `CIBW_TEST_COMMAND` is added.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "The `upload-distributions` job in `.github/workflows/release.yml` downloads `pattern: dist-*` (which includes `dist-ubuntu-24.04`) and publishes all collected wheels to PyPI via `pypa/gh-action-pypi-publish`. No separate changes to `upload-distributions` are needed once `build-wheels` emits `riscv64` wheels.",
+          "paths": [
+            ".github/workflows/release.yml"
+          ]
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` uses `py-build-cmake~=0.5.0` and `[tool.cibuildwheel]` specifies only `before-all = \"uname -a\"` with no architecture list or skip rules. The two downstream 0.15.0 patches in `riseproject-dev/python-wheels` are not riscv64-specific and are out of scope.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `C_EXTENSION.md`, `docs/`, and `CHANGES.md` do not list per-architecture wheel matrices, and `CHANGES.md` is updated only in release-prep PRs (`#464`, `#472`), matching `#447` which edited only `.github/workflows/release.yml`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/ioncmodule.c`, `src/_ioncmodule.h`, and `src/ion-c` (v1.1.7, commit `51d6d75`) contain portable C/C++ with no architecture-specific assembly, intrinsics, or `#if` guards excluding `riscv64`, verified by compiling and importing `_ioncmodule.so` on `linux/riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Adding `riscv64` wheel publication to `amazon-ion/ion-python` is a clean, minimal `configuration_integration` change with strong upstream precedent.\n\n- **Topology and precedent:** `.github/workflows/release.yml` uses a shared-host QEMU topology for Linux wheels: one `ubuntu-24.04` x86_64 job runs `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.2.0` with `cibw_arch: \"i686 x86_64 aarch64\"` for `cp310-*` through `cp314-*` (`manylinux` and `musllinux`). Extending `cibw_arch` to `\"i686 x86_64 aarch64 riscv64\"` keeps the exact same topology, requires no third-party runners or GitHub App installation, and directly mirrors PR `#447` (which added `ARM64` to Windows `cibw_arch` in one line and was approved and merged by `@Shaurya0108`).\n- **Build and dependency readiness:** `pypa/cibuildwheel@v3.2.0` already supports `riscv64` (`quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`). All build-time dependencies (`py-build-cmake~=0.5.0`, `cmake`, `ninja`) have `py3-none-any` or `riscv64` wheels on public PyPI, so no RISE extra index is needed. `CMakeLists.txt`, `src/CMakeLists.txt`, and `src/ion-c/CMakeLists.txt` declare `cmake_minimum_required(VERSION 3.6 FATAL_ERROR)` (compatible with CMake 4.x). Local verification in the `linux/riscv64` reproduction container built `amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl` and verified `c_ext=True` (`ion-c` v1.1.7).\n- **CI runtime budget:** In the `v0.16.1` release run (`47582283290`), `Build wheels on ubuntu-24.04` took 51.7 minutes for 30 wheels (`i686`, `x86_64`, `aarch64`). Adding `riscv64` adds 8-10 wheels under QEMU (expected +25-40 minutes, total ~80-95 minutes), well inside the 360-minute job limit. The PR description should disclose this build-time cost.\n- **Fork validation note:** Because `release.yml` triggers only on `release: released` with `if: startsWith(github.ref, 'refs/tags/')`, validating the `build-wheels` job on the fork requires verifying `cibuildwheel` for `riscv64` during development without leaving trigger modifications in the final upstream commit.\n- **Downstream patches excluded:** Neither downstream 0.15.0 patch in `riseproject-dev/python-wheels` (PEP 639 license-files, CMake 3.30 for free-threaded Python) is riscv64-specific or needed for upstream's current non-free-threaded wheel matrix.",
+      "required_changes": [
+        "Add `riscv64` to `cibw_arch` for the `ubuntu-24.04` matrix entry in `.github/workflows/release.yml` (`\"i686 x86_64 aarch64 riscv64\"`)."
+      ],
+      "why": [
+        "PyPI `amazon-ion` 0.16.1 ships 50 wheels across Linux (`i686`, `x86_64`, `aarch64`), macOS, and Windows, but zero `riscv64` wheels.",
+        "`.github/workflows/release.yml` already runs QEMU (`platforms: all`) and `pypa/cibuildwheel@v3.2.0` on `ubuntu-24.04`, so adding `riscv64` to `cibw_arch` is a one-line change.",
+        "Local `linux/riscv64` verification built `amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl` and loaded `_ioncmodule.so` (`ion-c` v1.1.7) with no source or CMake edits.",
+        "PR `#447` (Windows ARM64) confirms maintainers accept and merge minimal `cibw_arch` additions to `.github/workflows/release.yml`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Web search and official Amazon Ion site inspection for any project blog or engineering posts about ion-python or RISC-V."
+        },
+        "findings": "The project does not maintain a separate blog; release announcements appear only as brief entries on `ion-docs/news.html` and GitHub Releases, with no RISC-V posts found via web search.",
+        "justification": "Checked `https://amazon-ion.github.io/ion-docs/news.html`, GitHub Releases, and web search; `amazon-ion/ion-python` does not have a dedicated blog and no external blog posts discuss `ion-python` on `riscv64`.",
+        "queries": [
+          "web_search('\"amazon-ion\" mailing list OR blog OR discourse OR forum')",
+          "web_search('\"amazon-ion\" OR \"ion-python\" riscv64 OR riscv')",
+          "fetch_content(https://amazon-ion.github.io/ion-docs/news.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Amazon Ion publishes only one-line release notices on its `ion-docs` news page rather than a separate engineering blog.",
+            "url": "https://amazon-ion.github.io/ion-docs/news.html"
+          },
+          {
+            "finding": "Release notes are published directly on GitHub Releases rather than an external blog.",
+            "url": "https://github.com/amazon-ion/ion-python/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "All 5 repository workflows inspected, last 20 commits on .github/workflows/release.yml, last 10 release workflow runs, and full job timings for the latest v0.16.1 release run."
+        },
+        "findings": "Upstream CI uses a shared-host QEMU topology for Linux multi-architecture wheels: a single `ubuntu-24.04` job in `.github/workflows/release.yml` sets up QEMU (`platforms: all`) and runs `pypa/cibuildwheel@v3.2.0` across `i686 x86_64 aarch64`. In the `v0.16.1` release run, that job took 51.7 minutes for 30 wheels, so adding `riscv64` (8-10 additional wheels under QEMU) is expected to keep total runtime well under 2 hours (far below the 6-hour job cap). There are no `github.repository` fork guards, though `release.yml` only triggers on `release: released` events with tag refs.",
+        "queries": [
+          "git log --follow -n 20 -- .github/workflows/release.yml (in ./fork)",
+          "github-authenticated actions_list(amazon-ion/ion-python, list_workflows)",
+          "github-authenticated actions_list(amazon-ion/ion-python, list_workflow_runs, release.yml)",
+          "github-authenticated actions_list(amazon-ion/ion-python, list_workflow_jobs, 47582283290)"
+        ],
+        "sources": [
+          {
+            "finding": "Defines `test`, `source-distribution`, `build-wheels`, and `upload-distributions`. `build-wheels` runs on `ubuntu-24.04` with `docker/setup-qemu-action@v3` (`platforms: all`) and `pypa/cibuildwheel@v3.2.0`, `CIBW_BUILD: \"cp310-* cp311-* cp312-* cp313-* cp314-*\"`, `CIBW_ARCHS_LINUX: \"i686 x86_64 aarch64\"`, and `CIBW_BUILD_VERBOSITY: 1`. No `github.repository` fork guard, but gated by `on: release: types: [released]` and `if: startsWith(github.ref, 'refs/tags/')`.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/.github/workflows/release.yml"
+          },
+          {
+            "finding": "Latest `v0.16.1` release run succeeded across all 12 jobs. `Build wheels on ubuntu-24.04` (building 30 wheels across `i686`, `x86_64`, and QEMU `aarch64` for cp310-cp314 manylinux and musllinux) completed in 51.7 minutes, leaving ample headroom within the 360-minute GitHub Actions job limit for adding `riscv64`.",
+            "url": "https://github.com/amazon-ion/ion-python/actions/runs/47582283290"
+          },
+          {
+            "finding": "PR test workflow running `py.test` on `macos-latest`, `ubuntu-latest`, and `windows-latest` across Python 3.10-3.14 and PyPy 3.10. Does not test non-x86 Linux architectures.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/.github/workflows/main.yml"
+          },
+          {
+            "finding": "PR benchmark workflow running only on `ubuntu-latest` for Python 3.13 when `amazon/**` or the workflow changes.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/.github/workflows/performance-regression.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "All repository markdown documentation, PR templates (repo and org), ReadTheDocs landing page, and changelog conventions."
+        },
+        "findings": "Repository documentation (`README.md`, `C_EXTENSION.md`, `docs/`) does not maintain an architecture matrix or exclude `riscv64`. `CONTRIBUTING.md` specifies targeting `master`, keeping diffs minimal, confirming Apache 2.0 licensing via `.github/PULL_REQUEST_TEMPLATE.md`, and running local tests. `CHANGES.md` is maintained only during release preparation PRs.",
+        "highlights": [
+          "`README.md` and `C_EXTENSION.md` have no architecture matrix to update; `CHANGES.md` is edited only in release-prep PRs.",
+          "`CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md` require targeting `master`, concise focused diffs, and Apache 2.0 license confirmation."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/C_EXTENSION.md, fork/CONTRIBUTING.md, fork/CHANGES.md, fork/.github/PULL_REQUEST_TEMPLATE.md",
+          "github-authenticated get_file_contents(amazon-ion/.github, CONTRIBUTING.md, .github/pull_request_template.md)",
+          "fetch_content(https://ion-python.readthedocs.io/en/latest/)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents installation via `pip install amazon.ion`, submodule initialization (`ion-tests` and `ion-c`), local venv/pytest development workflow, and tox setup. Does not list a per-architecture wheel support matrix.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/README.md"
+          },
+          {
+            "finding": "Explains the `py-build-cmake` + CMake build of `amazon._ioncmodule` from `src/ion-c`, runtime fallback to pure Python, and PyPI wheel/sdist distribution. No architecture exclusion or platform matrix.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/C_EXTENSION.md"
+          },
+          {
+            "finding": "Requires PRs against `master`, focused changes without unrelated reformatting, passing local tests, clear commit messages, answering PR template prompts, and Apache 2.0 license confirmation (CLA may be requested for larger changes).",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Maintainer-updated release changelog; individual feature and CI PRs such as `#447` and `#468` do not edit `CHANGES.md` (entries are added in `(chore) Prepare X.Y.Z release` PRs).",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/CHANGES.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched riseproject-dev/sw-ecosystem/projects.yml for amazon-ion, ion-python, and ion-c."
+        },
+        "findings": "No ecosystem report exists for `amazon-ion/ion-python` (or `amazon-ion/ion-c`) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching `riseproject-dev/sw-ecosystem/projects.yml`; no entry matches `amazon-ion`, `ion-python`, or `ion-c`.",
+        "queries": [
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, project-reports)",
+          "github-authenticated get_file_contents(riseproject-dev/sw-ecosystem, projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 report files contains no report for `amazon-ion`, `ion-python`, or `ion-c`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Searching `projects.yml` for `ion-python`, `amazon-ion`, `amazon.ion`, and `ion-c` returned zero matching project entries.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked repository docs, official Amazon Ion website, and web search for mailing lists, Discourse, or forums."
+        },
+        "findings": "No mailing list, Discourse instance, or external forum exists for `amazon-ion/ion-python`; all project discussion happens on GitHub issues and pull requests.",
+        "justification": "Discovery across `CONTRIBUTING.md`, `README.md`, `https://amazon-ion.github.io/ion-docs/`, and web search confirmed that Amazon Ion uses GitHub issues and pull requests exclusively and does not operate a public mailing list or forum.",
+        "queries": [
+          "web_search('\"amazon-ion\" mailing list OR blog OR discourse OR forum')",
+          "fetch_content(https://amazon-ion.github.io/ion-docs/community.html)",
+          "Read fork/CONTRIBUTING.md and fork/README.md for communication channels"
+        ],
+        "sources": [
+          {
+            "finding": "Directs all bug reports, feature requests, and design discussions exclusively to the GitHub issue tracker and pull requests; lists no mailing list or forum.",
+            "url": "https://github.com/amazon-ion/ion-python/blob/453abf25542e58fdfdf79440b57492f8a87437b3/CONTRIBUTING.md"
+          },
+          {
+            "finding": "Official Amazon Ion site links to GitHub repositories and issue trackers with no mailing list or community forum.",
+            "url": "https://amazon-ion.github.io/ion-docs/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "All reviews and comments read across the 8 most relevant recent release, CI, and architecture pull requests in amazon-ion/ion-python."
+        },
+        "findings": "Active maintainers reviewing and merging `.github/workflows/release.yml` changes are `@Shaurya0108`, `@NovemberZulu`, `@tgregg`, `@popematt`, and `@junyans`. Their reviews are concise and pragmatic: for `#447` (Windows ARM64), `@Shaurya0108` verified the wheel build directly and merged the single-line `cibw_arch` update without requesting extra docs, changelog entries, or new test jobs. Maintainers also recently pinned the Linux wheel job to `ubuntu-24.04` (`#468`) and enabled `CIBW_BUILD_VERBOSITY: 1` so wheel build failures are debuggable from logs.",
+        "highlights": [
+          "Maintainers (`@Shaurya0108`, `@NovemberZulu`, `@tgregg`, `@popematt`) actively review and merge small `.github/workflows/release.yml` changes.",
+          "On `#447` (Windows ARM64), `@Shaurya0108` verified the `build-wheels` job and merged a one-line `cibw_arch` edit without requiring extra docs or test jobs."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on amazon-ion/ion-python#447, #468, #463, #445, #440, #471, #472, #395"
+        ],
+        "sources": [
+          {
+            "finding": "`@Shaurya0108` approved and merged external Windows ARM64 PR `#447` after verifying the wheel build (`Verified that this works on ARM64. Ran the build-wheels job with CIBW_ARCHS: ARM64 on windows-latest.`).",
+            "url": "https://github.com/amazon-ion/ion-python/pull/447#pullrequestreview-5251296036"
+          },
+          {
+            "finding": "`@NovemberZulu` approved `@Shaurya0108`'s PR pinning Linux wheel builds to `ubuntu-24.04` and enabling `CIBW_BUILD_VERBOSITY: 1`.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/468#pullrequestreview-5913241559"
+          },
+          {
+            "finding": "`@NovemberZulu` and `@tgregg` reviewed and approved `@junyans`'s `0.16.1` release preparation PR.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/472#pullrequestreview-6197751267"
+          },
+          {
+            "finding": "`@popematt` approved `@NovemberZulu`'s PR adding PyPI sdist upload to `.github/workflows/release.yml`.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/445#pullrequestreview-4582790726"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected PyPI 0.16.1 release metadata and all 51 files, GitHub Releases, RISE simple index, and PyPI/RISE availability of all build, runtime, and test dependencies."
+        },
+        "findings": "PyPI (`amazon-ion`) is the sole public binary release channel, populated directly from `.github/workflows/release.yml` (no separate release repository). Version `0.16.1` ships 50 wheels without `riscv64`. All build-time dependencies (`py-build-cmake`, `cmake`, `ninja`) resolve from public PyPI on `riscv64` without needing the RISE extra index. Runtime dependency `jsonconversion` pulls `numpy`, which lacks `riscv64` wheels on public PyPI (available on `https://pypi.riseproject.dev/simple/numpy/`), but `release.yml` does not install runtime or test dependencies inside cibuildwheel containers.",
+        "queries": [
+          "fetch_content(https://pypi.org/pypi/amazon.ion/0.16.1/json)",
+          "fetch_content(https://pypi.riseproject.dev/simple/amazon-ion/)",
+          "github-authenticated list_releases(amazon-ion/ion-python, perPage=10)",
+          "Audit build/runtime/test dependencies on PyPI and pypi.riseproject.dev (py-build-cmake, cmake, ninja, jsonconversion, numpy, pytest)"
+        ],
+        "sources": [
+          {
+            "finding": "Latest PyPI release `0.16.1` (published 2026-12-06) contains 51 files: 1 sdist (`amazon_ion-0.16.1.tar.gz`) and 50 wheels for `cp310`-`cp314` across `manylinux` (`i686`, `x86_64`, `aarch64`), `musllinux` (`i686`, `x86_64`, `aarch64`), macOS (`x86_64`, `arm64`), and Windows (`win_amd64`, `win_arm64`). Zero `riscv64` wheels. `project_urls` links only ReadTheDocs (`https://ion-python.readthedocs.io/en/latest/?badge=latest`).",
+            "url": "https://pypi.org/project/amazon-ion/0.16.1/"
+          },
+          {
+            "finding": "RISE wheel index hosts 4 downstream `manylinux_2_31_riscv64.manylinux_2_39_riscv64` wheels (`cp312` and `cp313` for `0.14.6` and `0.15.0`), none for `0.16.0` or `0.16.1`.",
+            "url": "https://pypi.riseproject.dev/simple/amazon-ion/"
+          },
+          {
+            "finding": "GitHub Release `v0.16.1` published by `@junyans` triggered `.github/workflows/release.yml` which built and published all PyPI artifacts (plus uploaded the sdist archive to an internal AWS S3 bucket).",
+            "url": "https://github.com/amazon-ion/ion-python/releases/tag/v0.16.1"
+          },
+          {
+            "finding": "Build backend `py-build-cmake==0.5.0` and all its runtime dependencies (`distlib`, `packaging`, `pyproject-metadata`, `tomli`, `lark`, `click`) are pure-Python `py3-none-any` wheels. Public PyPI also provides `riscv64` manylinux and musllinux wheels for `cmake` (`4.5.1`) and `ninja` (`1.13.0`).",
+            "url": "https://pypi.org/project/py-build-cmake/0.5.0/"
+          },
+          {
+            "finding": "Sole runtime dependency `jsonconversion>=1.2.1` is `py3-none-any` and depends on `numpy<3.0,>=1.23`. Public PyPI has no `riscv64` wheels for `numpy`, while `https://pypi.riseproject.dev/simple/numpy/` provides `cp311`-`cp314` `riscv64` manylinux and musllinux wheels. `release.yml` does not run `CIBW_TEST_COMMAND`, so `jsonconversion`/`numpy` are not installed during wheel builds.",
+            "url": "https://pypi.org/project/jsonconversion/1.2.1/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete work history (2 authority items, 0 prior plans, 0 prior attempts), all tracking issue comments (0 comments), and full downstream recipe and patches in riseproject-dev/python-wheels."
+        },
+        "findings": "The command authority (`@luhenry`) filed `riseproject-dev/porting-agent#694` with no follow-up comments and no prior planning or development attempts in `/tmp/gh-aw/agent/history.json`. Inspection of the downstream recipe and patches in `riseproject-dev/python-wheels` confirms that `amazon-ion` builds cleanly for `riscv64` with cibuildwheel once `src/ion-c` tags are fetched (which upstream `release.yml` already does via `git -C src/ion-c fetch --tags --unshallow`), and that neither downstream patch is riscv64-specific or required for upstream's non-free-threaded wheel matrix.",
+        "queries": [
+          "Read task.context.tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(riseproject-dev/porting-agent#694, method=get_comments)",
+          "github-authenticated get_file_contents(riseproject-dev/python-wheels, .github/workflows/build-amazon-ion.yml, docs/packages/amazon-ion.yaml, patches/amazon-ion/0.15.0/*)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting upstream riscv64 wheel support for `amazon-ion/ion-python` (`amazon-ion`, rank 78 at 0.16.1). Notes RISE index has wheels up to 0.15.0, upstream uses `.github/workflows/release.yml` with `ubuntu-24.04`, QEMU, and cibuildwheel v3.2.0, and the two downstream 0.15.0 patches are not riscv64-specific. No comments posted.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/694"
+          },
+          {
+            "finding": "Downstream RISE wheel build recipe based on `amazon-ion/ion-python` `release.yml`, building riscv64 wheels with cibuildwheel, fetching `src/ion-c` tags, applying 0.15.0 patches, and asserting `c_ext` loads and pytest passes.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-amazon-ion.yml"
+          },
+          {
+            "finding": "Downstream patch adding PEP 639 `license` and `license-files` for vendored `ion-c` and `decNumber` notices. Marked `Upstream-Status: To upstream` as a general packaging gap affecting all architectures, not riscv64-specific.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/amazon-ion/0.15.0/0001-Package-the-NOTICE-and-vendored-ion-c-decNumber-lice.patch"
+          },
+          {
+            "finding": "Downstream patch setting `minimum_version = \"3.30\"` in `[tool.py-build-cmake.cmake]` for free-threaded Python builds. Upstream does not build free-threaded wheels (`CIBW_BUILD` uses `cp310-*`..`cp314-*`), so this patch is not needed upstream.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/patches/amazon-ion/0.15.0/0002-Require-CMake-3.30-so-free-threaded-builds-configure.patch"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Exhaustive enumeration of all 156 issues in amazon-ion/ion-python (79 open, hasNextPage=false; 77 closed, hasNextPage=false) plus full reads of architecture, wheel, and release workflow issues."
+        },
+        "findings": "The entire `amazon-ion/ion-python` issue tracker (79 open and 77 closed issues) contains no prior `riscv64` or RISC-V requests, discussions, or objections. The only open wheel-build infrastructure issues are `#390` (macOS cross-compilation) and `#391` (manual triggering of `release.yml`).",
+        "queries": [
+          "github-authenticated list_issues(amazon-ion/ion-python, state=OPEN, perPage=100)",
+          "github-authenticated list_issues(amazon-ion/ion-python, state=CLOSED, perPage=100)",
+          "github-authenticated issue_read(amazon-ion/ion-python#390, #391, #192)"
+        ],
+        "sources": [
+          {
+            "finding": "Complete listing of all 79 open and 77 closed issues in `amazon-ion/ion-python` confirmed zero issues mentioning `riscv`, `riscv64`, `rv64`, or `RISC-V`.",
+            "url": "https://github.com/amazon-ion/ion-python/issues"
+          },
+          {
+            "finding": "Open issue by `@nirosys` (`Implement cross-compilation for wheel builds.`) proposing macOS arm64-to-x86_64 cross-compilation; no comments and no Linux riscv64 discussion.",
+            "url": "https://github.com/amazon-ion/ion-python/issues/390"
+          },
+          {
+            "finding": "Open issue by `@nirosys` (`Support Manual Triggering of Release Workflow`) noting that `release.yml` currently triggers only on GitHub release publication.",
+            "url": "https://github.com/amazon-ion/ion-python/issues/391"
+          },
+          {
+            "finding": "Closed issue (`Can you publish a wheel?`) that led to wheel publication for `amazon-ion` on PyPI.",
+            "url": "https://github.com/amazon-ion/ion-python/issues/192"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full PR search for riscv/riscv64/rv64 in both amazon-ion/ion-python and amazon-ion/ion-c, plus inspection of the 30 most recently updated PRs and full diffs/reviews of all recent wheel and architecture PRs."
+        },
+        "findings": "No contributor has ever opened a `riscv64` pull request in `amazon-ion/ion-python` or `amazon-ion/ion-c` (the only search hits were Dependabot PRs `#419` and `#344` whose release notes mentioned `riscv64`). Crucially, PR `#447` establishes a direct, recent precedent for external architecture contributions: a one-line addition to `cibw_arch` in `.github/workflows/release.yml` was welcomed, verified, and merged by maintainers.",
+        "queries": [
+          "github-authenticated search_pull_requests(amazon-ion/ion-python, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(amazon-ion/ion-c, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated list_pull_requests(amazon-ion/ion-python, state=all, sort=updated, perPage=30)",
+          "github-authenticated pull_request_read(amazon-ion/ion-python#447, #468, #463, #395)"
+        ],
+        "sources": [
+          {
+            "finding": "Dependabot PR bumping `pypa/cibuildwheel` from 3.0.0 to 3.1.2; only matched `riscv` because cibuildwheel v3.1.2 release notes announced PyPI `riscv64` support.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/419"
+          },
+          {
+            "finding": "External PR by `@chinazhangchao` (`Add Windows ARM64 support to CI`) that made a single-line edit to `cibw_arch` in `.github/workflows/release.yml` (`\"AMD64\"` -> `\"AMD64 ARM64\"`). Approved and merged by `@Shaurya0108` after verifying the wheel build.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/447"
+          },
+          {
+            "finding": "PR by `@Shaurya0108` (`Pin Linux wheel builds to ubuntu-24.04 and enable cibuildwheel build output`) pinning the Linux wheel job to `ubuntu-24.04` after Ubuntu 26.04 broke `i686` builds, and enabling `CIBW_BUILD_VERBOSITY: 1`. Approved by `@NovemberZulu`.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/468"
+          },
+          {
+            "finding": "PR by `@nirosys` (`Setup QEMU for Arm wheel builds`) adding `docker/setup-qemu-action@v3` with `platforms: all` and `CIBW_ARCHS_LINUX` to `.github/workflows/release.yml`. Approved by `@rmarrowstone`.",
+            "url": "https://github.com/amazon-ion/ion-python/pull/395"
+          },
+          {
+            "finding": "Search of `amazon-ion/ion-c` pull requests for `riscv OR riscv64 OR rv64` returned 0 results.",
+            "url": "https://github.com/amazon-ion/ion-c/pulls"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Official Amazon Ion documentation website homepage, supported libraries catalog, and release news feed."
+        },
+        "findings": "The official Amazon Ion website (`https://amazon-ion.github.io/ion-docs/`) lists `ion-python` and `ion-c` as core supported libraries and publishes short release notices, with no architecture policy statements or RISC-V discussions.",
+        "queries": [
+          "fetch_content(https://amazon-ion.github.io/ion-docs/)",
+          "fetch_content(https://amazon-ion.github.io/ion-docs/libs.html)",
+          "fetch_content(https://amazon-ion.github.io/ion-docs/news.html)"
+        ],
+        "sources": [
+          {
+            "finding": "Official Amazon Ion website covering the specification, guides, and release announcements across Ion implementations (`ion-c`, `ion-python`, `ion-java`, `ion-rust`, `ion-go`, `ion-js`, `ion-dotnet`).",
+            "url": "https://amazon-ion.github.io/ion-docs/"
+          },
+          {
+            "finding": "Lists `ion-python` and `ion-c` as official Ion Team Supported Core Parsers linking to their GitHub repos and ReadTheDocs/GitHub Pages documentation; no platform or RISC-V restrictions stated.",
+            "url": "https://amazon-ion.github.io/ion-docs/libs.html"
+          },
+          {
+            "finding": "Publishes brief release announcements for Ion libraries (e.g., Ion Python 0.15.0, Ion C 1.1.6); no architecture-policy posts or RISC-V announcements.",
+            "url": "https://amazon-ion.github.io/ion-docs/news.html"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`amazon-ion/ion-python` is the official Python implementation of Amazon Ion, published to PyPI as `amazon-ion` (also referenced as `amazon.ion`). It pairs pure-Python modules with an optional CPython C extension (`amazon._ioncmodule`) compiled from the `src/ion-c` git submodule (`ion-c` v1.1.7) using `py-build-cmake~=0.5.0` and CMake.\n\nThe latest upstream release (`v0.16.1`, published 2026-12-05) publishes 50 wheels and 1 sdist on PyPI covering CPython 3.10 through 3.14 on Linux (`i686`, `x86_64`, `aarch64` for both `manylinux` and `musllinux`), macOS (`x86_64`, `arm64`), and Windows (`AMD64`, `ARM64`), but no `riscv64` wheels. The RISE Python wheels index (`https://pypi.riseproject.dev/simple/amazon-ion/`) currently carries downstream `cp312` and `cp313` `manylinux_2_31_riscv64` wheels up to `0.15.0`.\n\nThe upstream release workflow (`.github/workflows/release.yml`) already runs `docker/setup-qemu-action@v3` with `platforms: all` and `pypa/cibuildwheel@v3.2.0` (which natively supports `riscv64` via `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64`) on a single `ubuntu-24.04` x86_64 runner with `cibw_arch: \"i686 x86_64 aarch64\"`. Extending `cibw_arch` to `\"i686 x86_64 aarch64 riscv64\"` is a one-line `configuration_integration` change that directly mirrors the recently merged Windows ARM64 contribution (`#447`).",
+    "tracking_issue_description_digest": "1a7fcb261ad95ba6e1ddbb786b4450cf977fe0f0a411b8278d05782cf07e16bc"
+  },
+  "digests": {
+    "artifact": "sha256:062f13a55c719d2ef3f9a98a49f1afd13a7ca01a5a9e7f7ecbfef75c80766595"
+  },
+  "evidence_id": "plan-amazon-ion--ion-python--694-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned a minimal configuration_integration contribution for amazon-ion/ion-python: add riscv64 to cibw_arch in .github/workflows/release.yml on the existing QEMU-enabled ubuntu-24.04 job (pypa/cibuildwheel@v3.2.0), matching the aarch64 topology and Windows ARM64 precedent (#447). Verified locally on linux/riscv64 that 0.16.1 builds and loads the ion-c v1.1.7 C extension with no source or CMake changes."
+}

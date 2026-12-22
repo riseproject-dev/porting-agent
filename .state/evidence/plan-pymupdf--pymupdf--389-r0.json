@@ -1,0 +1,914 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "pymupdf--pymupdf/389",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "version": "v3"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v4"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-2022"
+            },
+            {
+              "custom": false,
+              "label": "macos-15"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5 (python-version: 3.12)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v4"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v5"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test_quick.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "setup.py: Use mupdf-1.28.7 by default.",
+          ".github/workflows/: updated to macos-15.",
+          "Docs: Improves cross-linking.",
+          "Document.page_xref(): return 0 for a non-PDF document",
+          "Fix #5344: insert_pdf() no longer empties the source's /AcroForm/Fields."
+        ],
+        "observations": "Commit messages on `main` are informal and vary by maintainer: `@julian-smith-artifex-com` prefixes titles with the modified file/function path (e.g., `setup.py: Use mupdf-1.28.7 by default.`) and often ends with a period, while `@jamie-lemon` uses `Docs:` and `@JorjMcKie` uses plain imperative sentences without trailing periods. 41/120 commits include a body, 0/120 include `Signed-off-by:`, and issue numbers are referenced inline as `#NNNN` when relevant.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "Docs:",
+            "setup.py:",
+            "changes.txt:",
+            "tests/:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 120,
+          "range": "07b6be9..aa72182 (120 non-merge commits on main, 2026-10-29 to 2026-12-22)"
+        },
+        "sources": [
+          {
+            "finding": "Measured last 120 non-merge commits (`07b6be9..aa72182`, 2026-10-29 to 2026-12-22): median title 56 chars, p90 82 chars, max 102 chars; 80/120 end with a period; 0/120 use Signed-off-by; common path/area prefixes like `Docs:`, `setup.py:`, `tests/...:`.",
+            "url": "https://github.com/pymupdf/PyMuPDF/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 102,
+          "median": 56,
+          "p90": 82
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README-lite.md",
+            "summary": "Brief Contributing section welcoming contributions and advising to open an issue before large PRs.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/README-lite.md"
+          },
+          {
+            "path": ".github/workflows/cla.yml",
+            "summary": "Automated CLA Assistant workflow requiring every external contributor to sign the Artifex CLA by commenting on the PR.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/.github/workflows/cla.yml"
+          }
+        ],
+        "instructions": [
+          "Open an issue before submitting large pull requests.",
+          "Sign the Artifex Contributor License Agreement via the CLA Assistant bot comment (`I have read the CLA Document and I hereby sign the CLA`) before a PR can be merged."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "docs/contributing*",
+          "DEVELOPMENT.md",
+          "README.md",
+          "README-lite.md",
+          ".github/workflows/cla.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Contributing section invites contributions and asks contributors to open an issue before submitting large pull requests.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/README-lite.md"
+          },
+          {
+            "finding": "Enforces signing the Artifex Contributor License Agreement (`https://artifex.com/documents/Artifex%20Contributor%20License%20Agreement.pdf`) via `contributor-assistant/github-action@v2.4.0`.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/.github/workflows/cla.yml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "pymupdf/.github repository root"
+        ],
+        "sources": [
+          {
+            "finding": "Contains only `ISSUE_TEMPLATE/` and `workflows/`; no pull request template file or directory exists.",
+            "url": "https://github.com/pymupdf/PyMuPDF/tree/aa721826b31edf59a7f7193dedf97e263a4c6a94/.github"
+          },
+          {
+            "finding": "Organization `.github` repository contains only `README.md` and `profile/`; no org-wide pull request template.",
+            "url": "https://github.com/pymupdf/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Sign the Artifex Contributor License Agreement before merge (`#4771`, `#5088`).",
+          "Avoid architecture-specific special-casing for missing PyPI dependencies (`#3541`).",
+          "Keep changes minimal and aligned with `ArtifexSoftware/aptest` release conventions."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test.yml",
+            "reviewers": [
+              {
+                "expectations": "Requires signed Artifex CLA, standard cibuildwheel/GitHub Actions workflow patterns, and no architecture-specific special-casing for missing PyPI build dependencies.",
+                "login": "julian-smith-artifex-com",
+                "review_urls": [
+                  "https://github.com/pymupdf/PyMuPDF/pull/4771#issuecomment-3595933880",
+                  "https://github.com/pymupdf/PyMuPDF/pull/4771#issuecomment-3896524245"
+                ],
+                "role": "Artifex build and CI maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "setup.py",
+            "reviewers": [
+              {
+                "expectations": "Reviews build and packaging changes for cleanliness and minimal scope.",
+                "login": "JorjMcKie",
+                "review_urls": [
+                  "https://github.com/pymupdf/PyMuPDF/pull/4913#pullrequestreview-3833400906",
+                  "https://github.com/pymupdf/PyMuPDF/pull/5039#pullrequestreview-4619133214"
+                ],
+                "role": "Core maintainer and PR approver"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log -- .github/workflows/ scripts/test.py setup.py",
+          "Recent merged and closed PR reviews in pymupdf/PyMuPDF"
+        ],
+        "sources": [
+          {
+            "finding": "`@julian-smith-artifex-com` handled external CI workflow PR review and enforced CLA signing.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/4771"
+          },
+          {
+            "finding": "`@JorjMcKie` reviewed and approved `@julian-smith-artifex-com`'s wheel-packaging PR.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/5039"
+          },
+          {
+            "finding": "`@JorjMcKie` reviewed external bugfix PR and requested minimal, idiomatic changes.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/5365"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pymupdf--pymupdf/389",
+    "dependency_graph": {
+      "assessment": "`pymupdf` 2.3 has 8 direct runtime dependencies (including `onnxruntime`, which has no `riscv64` wheel or sdist on public PyPI) and 33 direct reverse dependents in the graph.\n\nThe project graph matches `setup.py`'s `g_requires_dist` when `PYMUPDF_SETUP_PATH_LAYOUT` and `PYMUPDF_SETUP_PATH_4LLM` are set (`networkx`, `numpy`, `onnxruntime`, `psutil`, `pymupdf-layout`, `pymupdf4llm`, `pyyaml`, `tabulate`), with `requiresPython >=3.11`. The graph does not model PEP 517 build-time dependencies (`pipcl` from `pyproject.toml`, plus dynamic `libclang` and `swig` from `setup.py:get_requires_for_build_wheel()`) or optional test dependencies (`pytest`, `fonttools`, `pymupdf-fonts`, `pillow`).\n\nNotable reverse dependents in the graph include `pymupdf4llm`, `llama-index-readers-file`, `sglang`, `crewai-tools`, `gpt-researcher`, `camel-ai`, and `pdf2docx`. On `linux/riscv64`, `onnxruntime` (no wheel or sdist on public PyPI) and `libclang` (build-time, no wheel on public PyPI) are the two hard blockers.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/pymupdf",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX pypi: <https://purl.org/packagegraph/ontology/pypi#>\nSELECT DISTINCT ?version ?requiresPython ?dep ?revCount WHERE {\n  BIND(<https://packagegraph.github.io/d/pkg/pypi/index/any/pymupdf/2.3> AS ?pkg)\n  ?pkg core:hasVersion ?version .\n  OPTIONAL { ?pkg pypi:requiresPython ?requiresPython . }\n  OPTIONAL { ?pkg core:directlyDependsOn ?dep . }\n  {\n    SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE {\n      <https://packagegraph.github.io/d/pkg/pypi/index/any/pymupdf> core:isDirectDependencyOf ?rev .\n    }\n  }\n} ORDER BY ?dep"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "version",
+            "requiresPython",
+            "dep",
+            "revCount"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/networkx"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/numpy"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/onnxruntime"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/psutil"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pymupdf-layout"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pymupdf4llm"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/pyyaml"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            },
+            {
+              "dep": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/pkg/pypi/index/any/tabulate"
+              },
+              "requiresPython": {
+                "type": "literal",
+                "value": ">=3.11"
+              },
+              "revCount": {
+                "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+                "type": "literal",
+                "value": "33"
+              },
+              "version": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/ver/pypi/index/pymupdf/2.3"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`pymupdf` 2.3 is Artifex's Python bindings for MuPDF plus bundled layout and LLM extraction code (`cp311-abi3` wheels on PyPI).",
+      "Public PyPI has no `riscv64` wheels for `pymupdf` 2.3 or `pymupdf-lite` 2.3; RISE hosts only `pymupdf` 1.28.2 (`cp314t`).",
+      "Decision: park because official PyPI wheels are built and published from `ArtifexSoftware/aptest`, not `pymupdf/PyMuPDF`.",
+      "`pymupdf` 2.3 also requires `onnxruntime` at runtime and `libclang` at build time, both missing `riscv64` wheels on public PyPI.",
+      "Unblocking requires `onnxruntime` and `libclang` `riscv64` wheels on PyPI, or retargeting `pymupdf-lite` via `ArtifexSoftware/aptest`."
+    ],
+    "history": [
+      {
+        "decision": "Debian reported `get_text()` segfaults on `arm64`, `ppc64el`, and `riscv64`. `@julian-smith-artifex-com` traced the crash to Debian building MuPDF's C++ bindings without `-DNDEBUG` while building PyMuPDF with `-DNDEBUG`, causing an ABI mismatch in MuPDF C++ wrapper structs. Rebuilding Debian's MuPDF with `XCXXFLAGS=-DNDEBUG` eliminated the segfault with no upstream PyMuPDF code change needed.",
+        "outcome": "closed_unmerged",
+        "review_urls": [
+          "https://github.com/pymupdf/PyMuPDF/issues/4390#issuecomment-2736567194",
+          "https://github.com/pymupdf/PyMuPDF/issues/4390#issuecomment-2817393614",
+          "https://github.com/pymupdf/PyMuPDF/issues/4390#issuecomment-2818397496"
+        ],
+        "reviewers": [
+          "`@julian-smith-artifex-com`"
+        ],
+        "url": "https://github.com/pymupdf/PyMuPDF/issues/4390"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Julian Smith (`@julian-smith-artifex-com`)",
+        "role": "Artifex build, CI, `cibuildwheel`, `ArtifexSoftware/aptest`, and PyPI wheel release maintainer (55 of last 120 commits).",
+        "sources": [
+          "https://github.com/pymupdf/PyMuPDF/issues/3541#issuecomment-2301991849",
+          "https://github.com/pymupdf/PyMuPDF/issues/4498#issuecomment-7310621215",
+          "https://github.com/pymupdf/PyMuPDF/pull/5039"
+        ]
+      },
+      {
+        "name": "Jorj X. McKie (`@JorjMcKie`)",
+        "role": "Core PyMuPDF maintainer and primary PR reviewer/approver for both feature/bugfix PRs and Julian's build PRs.",
+        "sources": [
+          "https://github.com/pymupdf/PyMuPDF/pull/4913#pullrequestreview-3833400906",
+          "https://github.com/pymupdf/PyMuPDF/pull/5039#pullrequestreview-4619133214",
+          "https://github.com/pymupdf/PyMuPDF/pull/5365#pullrequestreview-6456691557"
+        ]
+      },
+      {
+        "name": "Jamie Lemon (`@jamie-lemon`)",
+        "role": "Artifex documentation and release communications maintainer (35 of last 120 commits).",
+        "sources": [
+          "https://github.com/pymupdf/PyMuPDF/pull/5324",
+          "https://github.com/pymupdf/PyMuPDF/pull/5187"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Building from `pymupdf/PyMuPDF` runs `setup.py` via `pipcl` (`pyproject.toml` declares `requires = ['pipcl']`, `build-backend = \"setup\"`). `get_requires_for_build_wheel()` dynamically requires `libclang` (overridable via `PYMUPDF_SETUP_LIBCLANG`) and `swig` (overridable via `PYMUPDF_SETUP_SWIG`). During wheel build, `setup.py` downloads MuPDF `1.28.7`, builds `libmupdf.so` and `libmupdfcpp.so` via MuPDF's `scripts/mupdfwrap.py` (which parses C headers with `libclang` and wraps C++ with `swig`), and compiles the `_extra` SWIG extension.\n\nWithout `PYMUPDF_SETUP_PATH_4LLM` and `PYMUPDF_SETUP_PATH_LAYOUT`, `setup.py` builds `pymupdf-lite`; with both set, it builds `pymupdf`. PR CI in `pymupdf/PyMuPDF` runs `.github/workflows/test_quick.yml` on `ubuntu-latest`, which clones `ArtifexSoftware/aptest` and runs `aptest.py` with `-p . --4llm git: --layout git: build test -t p -e PYMUPDF_TEST_QUICK=1`. Release wheel builds and full `pytest` test runs across supported Python versions (`3.11`-`3.15`) are driven by `ArtifexSoftware/aptest` (`aptest.py --release-1`..`--release-11`) using `cibuildwheel` on native runners (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-2022`, `windows-11-arm`, `macos-15`, `macos-15-intel`).",
+      "build_systems": [
+        "pipcl (custom PEP 517 backend in setup.py)",
+        "SWIG",
+        "libclang (MuPDF C++ binding generator)",
+        "Make (MuPDF C library)",
+        "cibuildwheel"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "C++"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest release `2.3` (2026-12-18) publishes `pymupdf-2.3-cp311-abi3-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,macosx_11_0_arm64,win_amd64,win_arm64}.whl` and `pymupdf-2.3.tar.gz`. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "pymupdf",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pymupdf/"
+        },
+        {
+          "evidence": "Latest release `2.3` publishes `cp311-abi3` wheels for `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `musllinux_1_2_x86_64`, `macosx_10_15_x86_64`, `macosx_11_0_arm64`, `win32`, `win_amd64`, `win_arm64`, `cp313-abi3-pyemscripten_2025_0_wasm32`, `cp314t`/`cp315t` `manylinux_2_28_x86_64`, and sdist. No `riscv64` wheel is published.",
+          "kind": "pypi",
+          "name": "pymupdf-lite",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/pymupdf-lite/"
+        },
+        {
+          "evidence": "GitHub Releases on `pymupdf/PyMuPDF` contain source tarballs and release notes only; binary wheels are published on PyPI.",
+          "kind": "github_release",
+          "name": "pymupdf/PyMuPDF",
+          "riscv64": "not_applicable",
+          "url": "https://github.com/pymupdf/PyMuPDF/releases"
+        },
+        {
+          "evidence": "Downstream RISE index hosts `pymupdf-1.28.2-cp314-cp314t-manylinux_2_39_riscv64.whl` only (no `2.x` wheels and no standard `abi3` wheel), built by `riseproject-dev/python-wheels`.",
+          "kind": "other",
+          "name": "RISE Python Wheel Index (pymupdf)",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/pymupdf/"
+        },
+        {
+          "evidence": "Linux distributions package `python3-pymupdf` for `riscv64` (Debian `1.28.2+ds1-1+b1`, Ubuntu `1.26.7+ds1-1build1`, Alpine `py3-pymupdf` `1.26.4-r2`, openSUSE Tumbleweed `1.28.2`) against system MuPDF and system clang.",
+          "kind": "distribution_package",
+          "name": "Debian / Ubuntu / Alpine / openSUSE (python3-pymupdf)",
+          "riscv64": "published",
+          "url": "https://packages.ubuntu.com/en/stonking/riscv64/python3-pymupdf"
+        }
+      ],
+      "riscv64_toolchain": "C/C++ compilation (GCC/Clang) and Python 3.11-3.15 (`cp311-abi3`) work on `linux/riscv64` in `quay.io/pypa/manylinux_2_39_riscv64` and `ubuntu-24.04-riscv`, as demonstrated by Debian/Ubuntu/openSUSE packages and RISE's `pymupdf` 1.28.2 build (`riseproject-dev/python-wheels`). `swig` `4.5.1` publishes `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI, and `pipcl` `13` is pure Python (`py3-none-any`). However, two critical PyPI ecosystem gaps exist on `linux/riscv64`: (1) build-time `libclang` (`18.1.1`) has no `riscv64` wheel on public PyPI (RISE's downstream recipe had to install `clang-devel` via `dnf` and set `PYMUPDF_SETUP_LIBCLANG=clang`), and (2) runtime `onnxruntime` (`1.32.0`) required by `pymupdf` 2.3 has no `riscv64` wheel and no sdist on public PyPI (only on `https://pypi.riseproject.dev/simple` for `cp312`-`cp314`). Runtime dependencies `numpy`, `psutil`, and `pyyaml` also lack `riscv64` wheels on public PyPI (sdists only on public PyPI; wheels exist on the RISE index)."
+    },
+    "proposal": {
+      "admission_class": null,
+      "allowed_paths": [],
+      "decision": "park",
+      "next_steps": [
+        "Upstream `riscv64` wheels for `libclang` (`sighingnow/libclang#73`) on public PyPI so `pymupdf` and `pymupdf-lite` build cleanly without special-casing.",
+        "Upstream `riscv64` wheels for `onnxruntime` (plus `numpy`, `psutil`, `pyyaml`) on public PyPI so `pymupdf` 2.x satisfies Artifex's platform criterion (`#4498`).",
+        "Once `libclang` is on PyPI (or if targeting `pymupdf-lite` first), open a tracking item targeting `ArtifexSoftware/aptest` (and coordinate Artifex CLA signing plus `ubuntu-24.04-riscv` vs QEMU runner choice with `@julian-smith-artifex-com`)."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "In `pymupdf/PyMuPDF`, `setup.py` and `scripts/test.py` already drive `cibuildwheel` and accept `--cibw-archs-linux` and `PYMUPDF_SETUP_LIBCLANG`, but `pymupdf` 2.3 builds require `ArtifexSoftware/aptest` plus `pymupdf_layout` and `pymupdf4llm`, and are blocked on PyPI `libclang` (`#3541`).",
+          "paths": []
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test_quick.yml` delegates to `ArtifexSoftware/aptest` with `ARTIFEX_SOFTWARE_SSH_KEY`, and `.github/workflows/test.yml` is `workflow_dispatch`-only; `pymupdf` 2.3 wheel tests run in `ArtifexSoftware/aptest` and require `onnxruntime`.",
+          "paths": []
+        },
+        {
+          "area": "release",
+          "assessment": "No release workflow exists in `pymupdf/PyMuPDF` (`.github/workflows/build_wheels.yml` was deleted in `28b271b`). All PyPI wheel releases are built and published from `ArtifexSoftware/aptest` (`aptest.py --release-*` and `.github/workflows/upload.yml`).",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` (`pipcl`) and `setup.py` (`cp311-abi3`) are architecture-neutral, except `setup.py` mandates `libclang` at build time and `onnxruntime` at runtime for `pymupdf` 2.3, both lacking `riscv64` wheels on public PyPI.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `README-lite.md`, and `docs/installation.rst` list supported wheel platforms, which only change once `riscv64` wheels are actually released via `ArtifexSoftware/aptest`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`src/` contains no architecture-specific assembly or `x86_64`/`aarch64` `#if` guards blocking `riscv64`; MuPDF (`1.28.7`) and PyMuPDF already build and run on `riscv64` in Debian, Ubuntu, Alpine, openSUSE, and RISE `python-wheels`.",
+          "paths": []
+        }
+      ],
+      "rationale": "A bounded patch to `pymupdf/PyMuPDF` cannot advance official `pymupdf` 2.3 `riscv64` wheel releases on PyPI for four verified reasons:\n\n- **Separate release repository (`ArtifexSoftware/aptest`):** Official PyPI wheels for `pymupdf` 2.3 and `pymupdf-lite` 2.3 are no longer built from `pymupdf/PyMuPDF` (`.github/workflows/build_wheels.yml` was deleted in commit `28b271b`). All release wheels are orchestrated by `https://github.com/ArtifexSoftware/aptest` (`aptest.py` `--release-1` through `--release-11`), which checks out `pymupdf/PyMuPDF`, `ArtifexSoftware/pymupdf_layout`, `pymupdf/pymupdf4llm`, and private `ArtifexSoftware/PyMuPDFPro`, builds on native per-architecture GitHub runners (`ubuntu-24.04-arm` for `linux-arm64`), and publishes via `ArtifexSoftware/aptest/.github/workflows/upload.yml`. Building `pymupdf/PyMuPDF` alone produces `pymupdf-lite`, not `pymupdf`.\n- **Missing `onnxruntime` `riscv64` wheels on public PyPI:** `pymupdf` 2.3 mandates `onnxruntime` (along with `numpy`, `psutil`, `pyyaml`) in `Requires-Dist`. Public PyPI `onnxruntime` `1.32.0` has no `riscv64` wheel and no sdist (`https://pypi.riseproject.dev/simple/onnxruntime/` has `cp312`-`cp314` wheels, which upstream PyPI consumers do not configure). On `#4498` (2026-12-01) and in `aptest.py` (`--release-8`), `@julian-smith-artifex-com` explicitly stated that `pymupdf` 2.x wheels are only released on platforms where `onnxruntime` is available on PyPI (shipping only `pymupdf-lite` on `macos-intel`).\n- **Missing `libclang` `riscv64` wheels on public PyPI:** `setup.py:get_requires_for_build_wheel()` requires `libclang` at build time. Public PyPI `libclang` `18.1.1` has no `riscv64` wheel (only the RISE index has one). On `#3541`, `@julian-smith-artifex-com` explicitly refused to special-case `libclang` workarounds for architectures lacking PyPI `libclang` wheels.\n- **Artifex CLA requirement:** `.github/workflows/cla.yml` requires signing the Artifex CLA, and unsigned external PRs (`#4771`, `#5088`) are not merged.\n\nNote on architecture precedent: `ArtifexSoftware/aptest` uses native `ubuntu-24.04-arm` (`linux-arm`) runners rather than QEMU for `linux-arm64` (`--release-2` for `pymupdf`, `--release-10` for `pymupdf-lite`). Once `libclang` (for `pymupdf-lite`) and `onnxruntime` (for `pymupdf`) publish `riscv64` wheels on public PyPI, `riscv64` support belongs in `ArtifexSoftware/aptest` using `ubuntu-24.04-riscv` (with RISE RISC-V Runners app installation) or QEMU if Artifex prefers GitHub-hosted runners.",
+      "required_changes": [
+        "No code or workflow changes in `pymupdf/PyMuPDF` can ship `pymupdf` 2.3 `riscv64` wheels on PyPI today; future enablement belongs in `ArtifexSoftware/aptest` after PyPI `libclang` and `onnxruntime` blockers are resolved."
+      ],
+      "why": [
+        "Official `pymupdf` 2.3 and `pymupdf-lite` 2.3 PyPI wheels are built and published from `ArtifexSoftware/aptest`, not `pymupdf/PyMuPDF`.",
+        "`pymupdf` 2.3 requires `onnxruntime` at runtime, which has no `riscv64` wheel or sdist on public PyPI; upstream restricts `pymupdf` 2.x to platforms with PyPI `onnxruntime` (`#4498`).",
+        "`setup.py` requires `libclang` at build time, which has no `riscv64` wheel on public PyPI, and `@julian-smith-artifex-com` explicitly declined special-casing `libclang` (`#3541`).",
+        "External PRs in `pymupdf/PyMuPDF` require signing the Artifex CLA (`.github/workflows/cla.yml`, `#4771`)."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pymupdf.io/blog article index and searched artifex.com/blog for PyMuPDF/MuPDF architecture and wheel posts."
+        },
+        "findings": "The PyMuPDF blog (`https://pymupdf.io/blog`) focuses on AI/RAG workflows, OCR benchmarks, and commercial extensions (`pymupdf-office`), with no announcements or policy posts regarding `riscv64`.",
+        "queries": [
+          "pi-web-access fetch_content(https://pymupdf.io/blog)",
+          "pi-web-access web_search('site:artifex.com/blog pymupdf OR mupdf riscv OR linux OR wheels')"
+        ],
+        "sources": [
+          {
+            "finding": "Recent blog posts (late 2026) cover OCR, document triage, LLM citation grounding, and `pymupdf-office`; no posts discuss `riscv64` or Linux wheel architecture expansion.",
+            "url": "https://pymupdf.io/blog"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 7 workflows and git history in pymupdf/PyMuPDF, recent Actions runs, and the full release/upload workflows and runner definitions in ArtifexSoftware/aptest."
+        },
+        "findings": "The CI and release topology spans two repositories:\n\n- In `pymupdf/PyMuPDF`, only `test_quick.yml` and `cla.yml` run on pull requests. `test.yml` is `workflow_dispatch`-only, uses `docker/setup-qemu-action@v3` on `ubuntu-latest`, and does not publish releases (the old `build_wheels.yml` was deleted in commit `28b271b`). `test_quick.yml` passes `ARTIFEX_SOFTWARE_SSH_KEY` (a repository secret unavailable on forks) to `ArtifexSoftware/aptest`.\n- Official PyPI wheel releases for `pymupdf` 2.3 and `pymupdf-lite` 2.3 are built and published from `ArtifexSoftware/aptest`. Its topology is **one native runner per architecture** (`ubuntu-latest`, `ubuntu-24.04-arm`, `windows-2022`, `windows-11-arm`, `macos-15`, `macos-15-intel`), dispatched by `aptest.py --release-1`..`--release-11` to `ArtifexSoftware/aptest/.github/workflows/test.yml` and published by `.github/workflows/upload.yml`.",
+        "queries": [
+          "Read all 7 workflows in fork/.github/workflows/ and git log -- .github/workflows/ scripts/test.py",
+          "github-authenticated actions_list(list_workflows & list_workflow_runs) on pymupdf/PyMuPDF and ArtifexSoftware/aptest",
+          "github-authenticated get_file_contents on ArtifexSoftware/aptest/.github/workflows/{test.yml,test_release.yml,upload.yml} and aptest.py"
+        ],
+        "sources": [
+          {
+            "finding": "`workflow_dispatch`-only workflow running `scripts/test.py` on `ubuntu-latest`, `windows-2022`, `macos-15`, `macos-15-intel` with `docker/setup-qemu-action@v3` (`platforms: all`). Not used for PyPI releases.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/.github/workflows/test.yml"
+          },
+          {
+            "finding": "Only PR-triggered test workflow (`ubuntu-latest`); clones `ArtifexSoftware/aptest` and passes `ARTIFEX_SOFTWARE_SSH_KEY` secret to run `aptest.py`.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/.github/workflows/test_quick.yml"
+          },
+          {
+            "finding": "Removed `.github/workflows/build_wheels.yml` ('removed because unused for ages'), confirming wheel releases moved out of `pymupdf/PyMuPDF`.",
+            "url": "https://github.com/pymupdf/PyMuPDF/commit/28b271b"
+          },
+          {
+            "finding": "Defines `--release-1` through `--release-11` and `runner_aliases` mapping `linux-arm` to native `ubuntu-24.04-arm`. `--release-2` builds `pymupdf` on `ubuntu-24.04-arm`; `--release-10` builds `pymupdf_lite` on `ubuntu-24.04-arm`; `--release-8` notes `pymupdf_lite: macos-intel (onnxruntime not available)`.",
+            "url": "https://github.com/ArtifexSoftware/aptest/blob/main/aptest.py"
+          },
+          {
+            "finding": "Downloads wheels from `aptest` workflow runs and publishes to PyPI via Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1`).",
+            "url": "https://github.com/ArtifexSoftware/aptest/blob/main/.github/workflows/upload.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository READMEs, installation documentation, build scripts, and verified absence of CONTRIBUTING, CODEOWNERS, and PR template files across the repo and pymupdf/.github."
+        },
+        "findings": "Documentation in `README.md`, `README-lite.md`, and `docs/installation.rst` explicitly distinguishes `pymupdf` (full package requiring `onnxruntime` and built with `pymupdf-layout` + `pymupdf4llm`) from `pymupdf-lite` (the default build of `pymupdf/PyMuPDF` with zero mandatory dependencies, intended for platforms without `onnxruntime`). There is no `CONTRIBUTING.md`, `CODEOWNERS`, or pull request template in `pymupdf/PyMuPDF` or `pymupdf/.github`; `README-lite.md` asks contributors to open an issue before large PRs, and `.github/workflows/cla.yml` enforces the Artifex CLA.",
+        "highlights": [
+          "`docs/installation.rst` states building `pymupdf/PyMuPDF` alone produces `pymupdf-lite`, not `pymupdf`.",
+          "`README.md` highlights ONNX Runtime as a requirement for `pymupdf` 2.x; `README-lite.md` positions `pymupdf-lite` for wider platform coverage.",
+          "No `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists; `.github/workflows/cla.yml` strictly enforces the Artifex CLA."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/README-lite.md, fork/docs/installation.rst, fork/setup.py, fork/pyproject.toml",
+          "find fork -maxdepth 3 for CONTRIBUTING, PULL_REQUEST_TEMPLATE, CODEOWNERS, DEVELOPMENT",
+          "github-authenticated get_file_contents(owner=pymupdf, repo=.github, path=/)"
+        ],
+        "sources": [
+          {
+            "finding": "Documents `pymupdf` 2.x as requiring ONNX Runtime for layout analysis, Python 3.11-3.15, dual AGPLv3/Commercial licensing, and links to docs, Discord, and `forum.mupdf.com`.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/README.md"
+          },
+          {
+            "finding": "Documents `pymupdf-lite` as the cut-down dependency-free variant available for more OSes, CPUs, and Python versions (`manylinux` x86_64/aarch64, `musllinux` x86_64, macOS x86_64/arm64, Windows x86/x86_64, Pyodide).",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/README-lite.md"
+          },
+          {
+            "finding": "Lists supported wheel platforms, notes `musllinux` `aarch64` is unavailable, and explicitly documents that building from `pymupdf/PyMuPDF` alone builds `pymupdf-lite` unless `PYMUPDF_SETUP_PATH_LAYOUT` and `PYMUPDF_SETUP_PATH_4LLM` are set.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/docs/installation.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml for pymupdf, mupdf, and fitz."
+        },
+        "findings": "No RISE `sw-ecosystem` project report or `projects.yml` entry exists for `pymupdf/PyMuPDF` or `ArtifexSoftware/mupdf`.",
+        "justification": "Verified by listing all 584 files in riseproject-dev/sw-ecosystem/project-reports and scanning all 6572 lines of projects.yml; no matching report or entry exists.",
+        "queries": [
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=project-reports)",
+          "github-authenticated get_file_contents(owner=riseproject-dev, repo=sw-ecosystem, path=projects.yml)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 project reports; none match `pymupdf`, `PyMuPDF`, `mupdf`, or `fitz`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "6572-line registry contains no entry for `pymupdf/PyMuPDF` or `ArtifexSoftware/mupdf`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Verified official community links in README.md and pymupdf.io, and searched the MuPDF Discourse forum (forum.mupdf.com) for riscv and aarch64."
+        },
+        "findings": "PyMuPDF does not operate a mailing list; it uses GitHub Issues, the MuPDF Discourse forum (`https://forum.mupdf.com/c/general/4`), and Artifex Discord. Searching `forum.mupdf.com` for `riscv` and `aarch64` returned zero matching posts.",
+        "justification": "PyMuPDF has no mailing list. Its official channels documented in README.md and pymupdf.io are GitHub Issues, the MuPDF Discourse forum (forum.mupdf.com, searched with zero results for riscv/aarch64), and Artifex Discord.",
+        "queries": [
+          "Checked fork/README.md and https://pymupdf.io/ for community channels",
+          "pi-web-access fetch_content(https://forum.mupdf.com/c/general/4)",
+          "pi-web-access fetch_content(https://forum.mupdf.com/search.json?q=riscv and ?q=aarch64)"
+        ],
+        "sources": [
+          {
+            "finding": "Official MuPDF/PyMuPDF Discourse forum; searching `riscv` and `aarch64` via `search.json` returned zero posts.",
+            "url": "https://forum.mupdf.com/c/general/4"
+          },
+          {
+            "finding": "Lists GitHub Issues, Discourse forum (`forum.mupdf.com`), and Discord (`artifex.com/discord/artifex`) as official channels; no mailing list exists.",
+            "url": "https://github.com/pymupdf/PyMuPDF/blob/aa721826b31edf59a7f7193dedf97e263a4c6a94/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual review threads and maintainer comments on architecture, CI, wheel, and code PRs/issues from the primary maintainers."
+        },
+        "findings": "Julian Smith (`@julian-smith-artifex-com`) owns the build system, `cibuildwheel` automation, `ArtifexSoftware/aptest`, and PyPI wheel releases. Jorj X. McKie (`@JorjMcKie`) reviews and merges core Python/API PRs and approves Julian's build PRs. Jamie Lemon (`@jamie-lemon`) maintains documentation.\n\nMaintainer constraints established from direct comments:\n\n- No architecture-specific `libclang` workarounds (`#3541`).\n- No `pymupdf` 2.x wheels on platforms lacking PyPI `onnxruntime` wheels (`#4498`).\n- Strict Artifex CLA enforcement on all external PRs (`#4771`, `#5088`).",
+        "highlights": [
+          "`@julian-smith-artifex-com` owns wheel releases (via `ArtifexSoftware/aptest`) and requires PyPI `onnxruntime` (`#4498`) and PyPI `libclang` (`#3541`) without special-casing.",
+          "`@JorjMcKie` reviews and approves core and build PRs (`#4913`, `#5039`, `#5365`), favoring minimal changes.",
+          "All external PRs require signing the Artifex CLA via `.github/workflows/cla.yml`; unsigned PRs are closed (`#4771`)."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments) on #4771, #4913, #5039, #5088, #5338, #5365",
+          "github-authenticated issue_read(get_comments) on #3541, #4390, #4498, #4788, #5207"
+        ],
+        "sources": [
+          {
+            "finding": "`@julian-smith-artifex-com`: 'I don't want to special-case musl-aarch64 builds, so for now we'll have to wait until libclang adds support for musl-aarch64.'",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/3541#issuecomment-2301991849"
+          },
+          {
+            "finding": "`@julian-smith-artifex-com`: confirmed `pymupdf` 2.x wheels depend on `onnxruntime` wheel availability on PyPI for that platform.",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/4498#issuecomment-7310621215"
+          },
+          {
+            "finding": "`@julian-smith-artifex-com` closed an external CI PR solely because the Artifex CLA was not signed.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/4771#issuecomment-3896524245"
+          },
+          {
+            "finding": "`@JorjMcKie` reviewed and approved an external bugfix PR, asking for minimal Python logic instead of unnecessary C++/SWIG changes.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/5365#pullrequestreview-6456691557"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited all 17 repos in org:pymupdf, ArtifexSoftware/aptest release/publish workflows, public PyPI JSON for pymupdf 2.3, pymupdf-lite 2.3, and every build/runtime/test dependency, plus the RISE PyPI index."
+        },
+        "findings": "Official `pymupdf` 2.3 and `pymupdf-lite` 2.3 PyPI releases are built and published from `https://github.com/ArtifexSoftware/aptest`, not `pymupdf/PyMuPDF`. Dependency audit for `linux/riscv64` (`cp311`-`cp315`):\n\n- Build dependencies: `pipcl` `13` (`py3-none-any` on public PyPI), `swig` `4.5.1` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` on public PyPI), `libclang` `18.1.1` (NO `riscv64` wheel on public PyPI; wheel exists on RISE index).\n- Runtime dependencies of `pymupdf` 2.3: `networkx` `3.7`, `tabulate` `0.10.0`, `pymupdf-layout` `2.3`, `pymupdf4llm` `2.3` are `py3-none-any` on public PyPI; `onnxruntime` `1.32.0` has NO `riscv64` wheel and NO sdist on public PyPI (RISE index has `cp312`-`cp314`); `numpy` `2.5.5`, `psutil` `7.2.2`, `pyyaml` `6.0.5` have only sdists on public PyPI (`riscv64` wheels exist on RISE index).\n- Test dependencies (`pytest`, `fonttools`, `pymupdf-fonts`, `pillow`, `psutil`): `pytest`, `fonttools`, `pymupdf-fonts` are `py3-none-any` on public PyPI; `pillow` `13.0.0` and `psutil` `7.2.2` have only sdists on public PyPI (`riscv64` wheels exist on RISE index).\n- Runtime dependencies of `pymupdf-lite` 2.3: none.",
+        "queries": [
+          "github-authenticated search_repositories(query='org:pymupdf') and search_repositories(query='org:ArtifexSoftware mupdf OR pymupdf OR layout')",
+          "github-authenticated get_file_contents on ArtifexSoftware/aptest and ArtifexSoftware/pymupdf_layout",
+          "Queried https://pypi.org/pypi/{pymupdf,pymupdf-lite,libclang,swig,pipcl,onnxruntime,numpy,psutil,pyyaml,networkx,tabulate,pymupdf-layout,pymupdf4llm,fonttools,pymupdf-fonts,pillow,pytest}/json",
+          "Queried https://pypi.riseproject.dev/simple/{pymupdf,pymupdfb,onnxruntime,numpy,psutil,pyyaml,pillow,libclang,swig,pipcl}/"
+        ],
+        "sources": [
+          {
+            "finding": "Separate release repository that orchestrates multi-repo builds (`PyMuPDF`, `pymupdf_layout`, `pymupdf4llm`, `PyMuPDFPro`) and publishes `pymupdf` and `pymupdf-lite` wheels to PyPI via `.github/workflows/upload.yml`.",
+            "url": "https://github.com/ArtifexSoftware/aptest"
+          },
+          {
+            "finding": "`pymupdf` `2.3` (`requires_python >=3.11`) publishes `cp311-abi3` wheels for `manylinux_2_28_{x86_64,aarch64}`, `macosx_11_0_arm64`, `win_{amd64,arm64}` plus sdist; requires `onnxruntime`, `numpy`, `psutil`, `pyyaml`, `networkx`, `tabulate`, `pymupdf-layout==2.3`, `pymupdf4llm==2.3`.",
+            "url": "https://pypi.org/pypi/pymupdf/json"
+          },
+          {
+            "finding": "`pymupdf-lite` `2.3` (`requires_python >=3.11`, zero runtime dependencies) publishes `manylinux_2_28_{x86_64,aarch64}`, `musllinux_1_2_x86_64`, macOS, Windows, Pyodide, and `cp314t`/`cp315t` x86_64 wheels plus sdist; no `riscv64`.",
+            "url": "https://pypi.org/pypi/pymupdf-lite/json"
+          },
+          {
+            "finding": "`onnxruntime` `1.32.0` has 24 files on public PyPI with zero `riscv64` wheels and zero sdist. RISE index (`https://pypi.riseproject.dev/simple/onnxruntime/`) has `manylinux_2_39_riscv64` wheels for `cp312`-`cp314` (`1.29.0`-`1.31.0`).",
+            "url": "https://pypi.org/pypi/onnxruntime/json"
+          },
+          {
+            "finding": "`libclang` `18.1.1` has 10 files on public PyPI with zero `riscv64` wheels (only sdist + x86_64/aarch64/armv7l/macOS/Windows). RISE index has `libclang-18.1.1-py2.py3-none-manylinux_2_39_riscv64.whl`.",
+            "url": "https://pypi.org/pypi/libclang/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Full tracking issue description, complete history.json (4 conversation items, 0 earlier plans, 0 earlier attempts), and all comments on riseproject-dev/porting-agent#389 (0 comments)."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#389` (authority: `@luhenry`) requests upstreaming `riscv64` support for `pymupdf` (`pymupdf/PyMuPDF`), noting that `pymupdf` `2.3` ships `cp311-abi3-manylinux_2_28` wheels for `x86_64` and `aarch64` while RISE only has `1.28.2`.\n\nTwo notes in the tracking issue description were based on older 1.x metadata and are superseded by current upstream evidence:\n\n- The description's dependency snapshot analysed `pymupdfb` `1.24.10` and reported zero runtime dependencies; current `pymupdf` `2.3` requires `onnxruntime`, `numpy`, `psutil`, `pyyaml`, `networkx`, `tabulate`, `pymupdf-layout==2.3`, and `pymupdf4llm==2.3`.\n- The description assumed wheels were built via `pymupdf/PyMuPDF/.github/workflows/test.yml` and `scripts/test.py` (`--cibw-release-1`/`--cibw-release-2`) under QEMU; current `2.x` release wheels are built and published from `ArtifexSoftware/aptest` using native `ubuntu-24.04-arm` runners for `linux-arm64`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json tracking_issue.description and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(method=get_comments, owner=riseproject-dev, repo=porting-agent, issue_number=389)"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` targeting `pymupdf` in `pymupdf/PyMuPDF` (noting `pymupdfb` was retired after 1.24.10 and RISE has `pymupdf` up to 1.28.2, nothing for 2.x). No follow-up comments exist.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/389"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `pymupdf` 1.28.2 on `manylinux_riscv64` by installing `dnf install -y clang-devel`, setting `PYMUPDF_SETUP_LIBCLANG=clang`, `PYMUPDF_SETUP_SWIG=swig`, and `XCFLAGS=-D__LITTLE_ENDIAN__ XCXXFLAGS=-D__LITTLE_ENDIAN__`, with `timeout-minutes: 1440`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pymupdf.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched upstream PyMuPDF and MuPDF issue trackers for riscv64/rv64 and architecture wheel requests (aarch64, arm64, musllinux, armv7, win-arm64) across all states, and read the full comment threads of every relevant issue."
+        },
+        "findings": "No upstream issue requests `riscv64` wheels in `pymupdf/PyMuPDF` or `ArtifexSoftware/mupdf`. The only upstream issue mentioning `riscv64` is `#4390`, where Debian's `arm64`/`ppc64el`/`riscv64` segfault was caused by Debian building MuPDF C++ bindings without `-DNDEBUG`.\n\nOther architecture wheel issues establish three clear maintainer policies from `@julian-smith-artifex-com`:\n\n- `pymupdf` 2.x wheels are only shipped for platforms where `onnxruntime` has PyPI wheels (`#4498`); platforms without `onnxruntime` get `pymupdf-lite` only.\n- `@julian-smith-artifex-com` will not add architecture-specific workarounds for missing `libclang` PyPI wheels (`#3541`, linking `sighingnow/libclang#73`).\n- New architectures require `cibuildwheel` support and a working GitHub Actions runner (`#4788`).",
+        "queries": [
+          "github-authenticated search_issues(owner=pymupdf, repo=PyMuPDF, query='riscv riscv64 rv64')",
+          "github-authenticated search_issues(owner=pymupdf, repo=PyMuPDF, query='aarch64 arm64 linux wheel')",
+          "github-authenticated search_issues(owner=ArtifexSoftware, repo=mupdf, query='riscv riscv64')",
+          "github-authenticated issue_read(get & get_comments) on pymupdf/PyMuPDF #4390, #3541, #4498, #4788, #5207",
+          "pi-web-access web_search('PyMuPDF riscv64 OR risc-v')"
+        ],
+        "sources": [
+          {
+            "finding": "Debian `pymupdf` segfault on `arm64`, `ppc64el`, and `riscv64`; `@julian-smith-artifex-com` diagnosed mismatched `NDEBUG` between Debian's MuPDF C++ bindings and PyMuPDF. Rebuilding MuPDF with `XCXXFLAGS=-DNDEBUG` fixed it with no upstream code change.",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/4390"
+          },
+          {
+            "finding": "Open issue requesting `musllinux` `aarch64` wheels; `@julian-smith-artifex-com` stated on 2024-08-21 'I don't want to special-case musl-aarch64 builds, so for now we'll have to wait until libclang adds support' and confirmed on 2026-02-22 it remains blocked on PyPI `libclang` 18.1.1.",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/3541"
+          },
+          {
+            "finding": "Windows ARM64 wheel request; on 2026-12-01 `@julian-smith-artifex-com` explained why `pymupdf` 2.0 initially omitted `win-arm64` while `pymupdf-lite` had it: 'Onnxruntime was not available for win-arm64 when we last checked, but it does seem to be available now.'",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/4498"
+          },
+          {
+            "finding": "`armv7` wheel request closed by `@julian-smith-artifex-com` on 2026-10-22 because cibuildwheel/GitHub runners lacked working compiler support for `armv7l`.",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/4788"
+          },
+          {
+            "finding": "Missing `pymupdf-lite` 2.0 `manylinux_2_28_aarch64` wheel and sdist; `@julian-smith-artifex-com` built and uploaded them within two days and closed the issue.",
+            "url": "https://github.com/pymupdf/PyMuPDF/issues/5207"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in pymupdf/PyMuPDF for riscv/riscv64/rv64 and architecture/wheel/cibuildwheel keywords, plus inspected the 30 most recently updated PRs and full reviews/comments on 6 representative PRs."
+        },
+        "findings": "There are zero `riscv64` pull requests in `pymupdf/PyMuPDF`. Build, wheel, and CI changes are authored almost exclusively by `@julian-smith-artifex-com` (and approved by `@JorjMcKie`). External PRs are strictly gated on signing the Artifex CLA via `.github/workflows/cla.yml`; unsigned PRs (`#4771`, `#5088`) are not merged.",
+        "queries": [
+          "github-authenticated search_pull_requests(owner=pymupdf, repo=PyMuPDF, query='riscv OR riscv64 OR rv64')",
+          "github-authenticated search_pull_requests(owner=pymupdf, repo=PyMuPDF, query='aarch64 OR arm64 OR cibuildwheel OR wheel')",
+          "github-authenticated list_pull_requests(owner=pymupdf, repo=PyMuPDF, state=all, sort=updated, direction=desc, perPage=30)",
+          "github-authenticated pull_request_read(get, get_reviews, get_comments) on #4771, #4913, #5039, #5088, #5338, #5365"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@julian-smith-artifex-com` (approved by `@JorjMcKie`) removing support for building separate `pymupdfb` and `pymupdfd` wheels.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/5039"
+          },
+          {
+            "finding": "Merged PR by `@julian-smith-artifex-com` (approved by `@JorjMcKie`) fixing builds and tests with free-threaded Python (`cp314t`/`cp315t`).",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/4913"
+          },
+          {
+            "finding": "External CI PR (`macos-13` to `macos-15-intel`) closed unmerged by `@julian-smith-artifex-com` because the contributor did not sign the Artifex CLA.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/4771"
+          },
+          {
+            "finding": "Open wheel-metadata PR stalled since August 2026 because the contributor declined to sign the Artifex CLA.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/5088"
+          },
+          {
+            "finding": "External bugfix PR reviewed and merged by `@JorjMcKie`, showing active maintainer review of external PRs once CLA is signed.",
+            "url": "https://github.com/pymupdf/PyMuPDF/pull/5365"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked pymupdf.io homepage, downloads page, changelog page, and site-scoped search for architecture and platform announcements."
+        },
+        "findings": "The project website (`https://pymupdf.io/`) points to PyPI for all standard wheel downloads and lists no `riscv64` support or plans in its changelog or downloads pages.",
+        "queries": [
+          "pi-web-access fetch_content(https://pymupdf.io/)",
+          "pi-web-access fetch_content(https://pymupdf.io/downloads)",
+          "pi-web-access web_search('site:pymupdf.io riscv OR riscv64 OR aarch64 OR arm64 OR supported platforms')"
+        ],
+        "sources": [
+          {
+            "finding": "Directs users to `https://pypi.org/project/PyMuPDF/#files` for standard wheels and lists only Pyodide wheels directly.",
+            "url": "https://pymupdf.io/downloads"
+          },
+          {
+            "finding": "Records `2.3` (2026-12-18), `2.0` (2026-10-19, Python 3.11-3.15), and `1.28.2` (2026-08-06, added `windows-arm64` wheel); no `riscv64` entries.",
+            "url": "https://pymupdf.io/changelog"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "PyMuPDF (`pymupdf/PyMuPDF`, version `2.3`) provides Python bindings to Artifex's C/C++ MuPDF engine (`1.28.7`) built via a custom PEP 517 backend (`pipcl` + `setup.py`) using `libclang` and `swig`. Since version `2.0`, `pymupdf/PyMuPDF`'s `setup.py` builds `pymupdf-lite` by default and only builds `pymupdf` when `PYMUPDF_SETUP_PATH_4LLM` and `PYMUPDF_SETUP_PATH_LAYOUT` are supplied.\n\nOfficial release wheels for both `pymupdf` and `pymupdf-lite` are no longer built or published from `pymupdf/PyMuPDF` (`.github/workflows/build_wheels.yml` was removed in commit `28b271b`). Instead, all release wheels are built on native per-architecture GitHub runners (including `ubuntu-24.04-arm` for `linux-arm64`) and published to PyPI via Trusted Publishing from a separate repository, `ArtifexSoftware/aptest` (`aptest.py` `--release-1` through `--release-11`, `.github/workflows/test.yml`, and `.github/workflows/upload.yml`).\n\nThree independent blockers prevent a bounded patch in `pymupdf/PyMuPDF` from shipping official `pymupdf` `riscv64` wheels on PyPI:\n\n- Separate release repository: `pymupdf` 2.3 wheels are assembled and published from `ArtifexSoftware/aptest` across multiple repos (`pymupdf/PyMuPDF`, `ArtifexSoftware/pymupdf_layout`, `pymupdf/pymupdf4llm`, and private `ArtifexSoftware/PyMuPDFPro`).\n- Missing `onnxruntime` `riscv64` wheels on public PyPI: `pymupdf` 2.3 mandates `onnxruntime` (plus `numpy`, `psutil`, `pyyaml`) in `Requires-Dist`, and maintainer `@julian-smith-artifex-com` explicitly limits `pymupdf` 2.x wheels to platforms where `onnxruntime` is available on PyPI (shipping only `pymupdf-lite` on `macos-intel` and deferring `win-arm64` until `onnxruntime` arrived, `#4498`).\n- Missing `libclang` `riscv64` wheels on public PyPI: `setup.py` requires `libclang` at wheel-build time, `libclang` `18.1.1` has no `riscv64` wheel on PyPI, and `@julian-smith-artifex-com` explicitly declined to special-case `libclang` workarounds on `#3541`.\n\nAdditionally, `pymupdf/PyMuPDF` strictly enforces the Artifex Contributor License Agreement (`.github/workflows/cla.yml`, `#4771`). The recommendation is to `park` this contribution.",
+    "tracking_issue_description_digest": "e31bab6591893a9decf924b2650b7fadf1210092ae6bc305de28ff9d8e8aa301"
+  },
+  "digests": {
+    "artifact": "sha256:bcedfd2de9146979bcdaf1237208159e20144b39e431af996cb52bf792358e70"
+  },
+  "evidence_id": "plan-pymupdf--pymupdf--389-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Recommend parking pymupdf/PyMuPDF (pymupdf 2.3): official PyPI wheels for both pymupdf and pymupdf-lite are built and published from a separate repository (ArtifexSoftware/aptest, using native ubuntu-24.04-arm runners for linux-arm64), pymupdf 2.3 requires onnxruntime at runtime (no riscv64 wheel or sdist on public PyPI; maintainer policy in #4498 restricts pymupdf 2.x to platforms with PyPI onnxruntime), setup.py requires libclang at build time (no riscv64 wheel on public PyPI; maintainer declined special-casing in #3541), and external PRs require signing the Artifex CLA."
+}

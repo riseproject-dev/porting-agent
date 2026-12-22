@@ -1,0 +1,790 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "pycqa--isort/672",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v7"
+            },
+            {
+              "name": "pypa/cibuildwheel",
+              "version": "v4.3.5"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "version": "v7.0.2"
+            }
+          ],
+          "matrix_change_lines": 2,
+          "matrix_excerpt": "    strategy:\n      matrix:\n        include:\n          - os: ubuntu-latest\n            runs-on: ubuntu-latest\n          - os: windows-latest\n            runs-on: windows-latest\n          - os: windows-11-arm\n            runs-on: windows-11-arm\n          - os: macos-latest\n            runs-on: macos-latest\n          - os: pyodide\n            runs-on: ubuntu-latest\n            platform: pyodide",
+          "origin": "hand_written",
+          "path": ".github/workflows/build.yml",
+          "proposed_change": "--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -66,6 +66,8 @@ jobs:\n         include:\n           - os: ubuntu-latest\n             runs-on: ubuntu-latest\n+          - os: ubuntu-24.04-riscv\n+            runs-on: ubuntu-24.04-riscv\n           - os: windows-latest\n             runs-on: windows-latest\n           - os: windows-11-arm",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "astral-sh/setup-uv@v7"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/download-artifact",
+              "version": "v8.0.2"
+            },
+            {
+              "name": "pypa/gh-action-pypi-publish",
+              "version": "release/v1"
+            },
+            {
+              "name": "sigstore/gh-action-sigstore-python",
+              "version": "v3.5.0"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/release.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "actions/setup-python",
+              "version": "v7"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "version": "v7"
+            },
+            {
+              "name": "codecov/codecov-action",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/continuous-integration.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "actions/setup-python@v7",
+            "astral-sh/setup-uv@v7"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "Build wheels and run tests on Windows ARM64",
+          "ci: Avoid rebuilding isort when launching tox",
+          "Merge compiled and non-compiled CI matrices",
+          "Use `cibuildwheel` to build wheels",
+          "Bump pypa/cibuildwheel from 4.3.1 to 4.3.5 in the github-actions group"
+        ],
+        "observations": "Most commits (83/99) start with an uppercase imperative verb without a conventional prefix (e.g., `Build wheels and run tests on Windows ARM64`), while 16/99 use optional prefixes like `ci:` or `fix:`. None of the 99 titles end with a period. Over half (55/99) include a concise explanatory body, and only 8/99 (mostly Dependabot) include `Signed-off-by:`. PRs are typically 1 commit (or a small clean series) merged via GitHub merge queue.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "ci:",
+            "fix:",
+            "docs:",
+            "test:",
+            "refactor:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 99,
+          "range": "c03ad5d6e1cd..39cbc1ddfde6 (99 non-merge commits on main, 2026-10-22 to 2026-12-21)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the latest 100 commits on `main` (`c03ad5d6e1cd..39cbc1ddfde6`, 99 non-merge commits from 2026-10-22 to 2026-12-21).",
+            "url": "https://github.com/PyCQA/isort/commits/main"
+          },
+          {
+            "finding": "Workflow commits use short, imperative, capitalized titles without trailing periods, e.g., `Build wheels and run tests on Windows ARM64` and `Use cibuildwheel to build wheels`.",
+            "url": "https://github.com/PyCQA/isort/commits/main/.github/workflows/build.yml"
+          }
+        ],
+        "title_lengths": {
+          "max": 79,
+          "median": 51,
+          "p90": 69
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing/1.-contributing-guide.md",
+            "summary": "Describes local development setup using Python 3.11+ and `uv`, running `./scripts/test.sh` and `./scripts/clean.sh` (or `./scripts/done.sh`), checking issues/discussions, adhering to HOPE-8, and opening a pull request.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/contributing/1.-contributing-guide.md"
+          },
+          {
+            "path": "docs/contributing/2.-coding-standard.md",
+            "summary": "Defines HOPE-8 coding standards for Python code: 100-character line length, descriptive names, Ruff + isort formatting, and linting via flake8, bandit, ruff, and mypy.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/contributing/2.-coding-standard.md"
+          }
+        ],
+        "instructions": [
+          "Ensure all CI lint checks pass (`uv run --with tox-uv tox -e lint` / `./scripts/done.sh`).",
+          "Follow the HOPE-8 coding standard (100-character line limit) for any Python changes.",
+          "Do not add runtime dependencies to isort (`docs/major_releases/release_policy.md`).",
+          "No CLA or DCO sign-off is required."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          "DEVELOPMENT.md",
+          "docs/contributing/1.-contributing-guide.md",
+          "docs/contributing/2.-coding-standard.md",
+          "docs/major_releases/release_policy.md"
+        ],
+        "sources": [
+          {
+            "finding": "Provides contributor workflow: `uv sync --all-extras --frozen`, `./scripts/test.sh`, `./scripts/clean.sh`, `./scripts/done.sh`, branch naming, and HOPE-8 style guide.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/contributing/1.-contributing-guide.md"
+          },
+          {
+            "finding": "HOPE-8 style guide: 100-character line length, Ruff and isort formatting, and lint checks with flake8, flake8-bugbear, bandit, ruff, pep8-naming, and mypy.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/contributing/2.-coding-standard.md"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "PyCQA/.github (organization default repository: 404 Not Found)"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `FUNDING.yml`, `dependabot.yml`, `labels.yml`, `release-drafter.yml`, and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/PyCQA/isort/tree/main/.github"
+          },
+          {
+            "finding": "Repository root and `docs/` contain no `PULL_REQUEST_TEMPLATE.md`, and organization repo `PyCQA/.github` returns 404.",
+            "url": "https://github.com/PyCQA/isort/tree/main"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep workflow changes minimal and consistent with existing matrix rows (`#2758`).",
+          "Include links to passing `Build` (and `CI`) runs on the fork in the PR description (`#2758`).",
+          "Do not modify `CHANGELOG.md` or `docs/` for CI-only changes (`#2758` touched only the workflow files).",
+          "Disclose that `ubuntu-24.04-riscv` requires installing the RISE RISC-V Runners GitHub App on `PyCQA`, and offer QEMU on `ubuntu-latest` as an alternative."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/build.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep workflow diffs minimal and aligned with existing matrix entries; link passing `Build` workflow runs from the contributor's fork in the PR description.",
+                "login": "DanielNoord",
+                "review_urls": [
+                  "https://github.com/PyCQA/isort/pull/2758#pullrequestreview-5682198942"
+                ],
+                "role": "Lead maintainer and release owner"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/continuous-integration.yml",
+            "reviewers": [
+              {
+                "expectations": "Keep CI matrix changes minimal, avoid unnecessary rebuilds, and ensure all lint and test jobs pass.",
+                "login": "DanielNoord",
+                "review_urls": [
+                  "https://github.com/PyCQA/isort/pull/2758#pullrequestreview-5682198942",
+                  "https://github.com/PyCQA/isort/pull/2809#pullrequestreview-6400778163"
+                ],
+                "role": "Lead maintainer and release owner"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log and PR reviews for .github/workflows/build.yml and .github/workflows/continuous-integration.yml"
+        ],
+        "sources": [
+          {
+            "finding": "`@DanielNoord` reviewed, approved, and merged PR `#2758` modifying `.github/workflows/build.yml` and `.github/workflows/continuous-integration.yml`.",
+            "url": "https://github.com/PyCQA/isort/pull/2758#pullrequestreview-5682198942"
+          },
+          {
+            "finding": "`@DanielNoord` reviews PRs for simplicity and minimal configuration surface.",
+            "url": "https://github.com/PyCQA/isort/pull/2868#pullrequestreview-6399288915"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "pycqa--isort/672",
+    "dependency_graph": {
+      "assessment": "`isort` has zero required runtime dependencies on `main`, two pure-Python graph edges (`mypy-extensions`, optional `colorama`) on `9.0.2`, and 406 direct reverse dependents in the package graph.\n\nComparing the graph with the `main` checkout (`pyproject.toml`): `project.dependencies` is `[]`, `project.optional-dependencies.colors` is `[\"colorama\"]`, and `mypy-extensions` is injected into compiled wheel metadata by `hatch-mypyc`/`mypyc` (hence appearing on `isort/9.0.2` in the graph; `10.0.0b4` had no edges yet in the graph). Both `mypy-extensions` and `colorama` are pure-Python (`py3-none-any`) with zero transitive dependencies.\n\nBuild-system dependencies in `pyproject.toml` (`hatchling`, `hatch-vcs`, `hatch-mypyc`, `mypy`, `types-colorama`, and transitive `librt`) are not modeled as runtime edges in the graph, but our PyPI audit confirms all of them publish compatible `py3-none-any` or `riscv64` wheels on public PyPI.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/isort",
+      "query": {
+        "direct_dependencies_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT ?rel ?dep WHERE { <https://packagegraph.github.io/d/pkg/pypi/index/any/isort/9.0.2> ?rel ?dep . FILTER(?rel IN (core:hasDependency, core:directlyDependsOn)) } LIMIT 50",
+        "reverse_dependencies_count_sparql": "PREFIX core: <https://purl.org/packagegraph/ontology/core#> SELECT (COUNT(DISTINCT ?rev) AS ?revCount) WHERE { ?rev core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/isort> . }"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/mypy-extensions",
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/colorama"
+        ],
+        "package_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/isort",
+        "reverse_dependents_count": 406,
+        "reverse_dependents_sample": [
+          "flake8-isort",
+          "antsibull-changelog",
+          "confluent-kafka",
+          "mujoco-mjx",
+          "mem0ai",
+          "lhotse",
+          "scrapli",
+          "uni2ts"
+        ],
+        "transitive_dependencies": [],
+        "version_uri": "https://packagegraph.github.io/d/pkg/pypi/index/any/isort/9.0.2"
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`PyCQA/isort` is a Python import-sorting library and CLI that publishes mypyc-compiled wheels alongside a fallback `py3-none-any` wheel on PyPI.",
+      "Upstream ships compiled wheels for `x86_64` Linux, `arm64` macOS, `amd64`/`arm64` Windows, and Pyodide, but no `linux/riscv64` compiled wheels.",
+      "Decision: `develop` (`configuration_integration`) to add a native `ubuntu-24.04-riscv` row to `.github/workflows/build.yml` following precedent `#2758`.",
+      "All mypyc wheel build dependencies resolve as wheels from public PyPI for `riscv64`, and RISE already built 14 `isort 9.0.2` wheels with no patches.",
+      "Next: implement and verify the `build.yml` riscv64 matrix row on the fork, then prepare an upstream PR with RISE runner app setup notes and QEMU fallback."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Daniël van Noord (`@DanielNoord`)",
+        "role": "Active lead maintainer, primary PR reviewer, and release owner of PyCQA/isort (authored mypyc/cibuildwheel integration and all 9.x/10.0.0b* releases).",
+        "sources": [
+          "https://github.com/PyCQA/isort/pull/2758#pullrequestreview-5682198942",
+          "https://github.com/PyCQA/isort/releases/tag/10.0.0b4",
+          "https://github.com/PyCQA/isort/blob/main/pyproject.toml"
+        ]
+      },
+      {
+        "name": "Timothy Crosley (`@timothycrosley`)",
+        "role": "Original author of isort listed in pyproject.toml authors.",
+        "sources": [
+          "https://github.com/PyCQA/isort/blob/main/pyproject.toml"
+        ]
+      },
+      {
+        "name": "staticdev (`@staticdev`)",
+        "role": "Co-author listed in pyproject.toml authors.",
+        "sources": [
+          "https://github.com/PyCQA/isort/blob/main/pyproject.toml"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheel building and sdist generation run in `.github/workflows/build.yml`:\n\n- `build` job on `ubuntu-latest` runs `HATCH_BUILD_HOOK_ENABLE_MYPYC=false uv build` to produce the sdist and fallback `py3-none-any` wheel.\n- `build_wheels` job runs `pypa/cibuildwheel@v4.3.5` with `CIBW_BUILD_FRONTEND: \"build[uv]\"`, `CIBW_ENVIRONMENT: \"HATCH_BUILD_HOOK_ENABLE_MYPYC=true\"`, and `CIBW_SKIP: \"*-win32\"` across native per-architecture runners (`ubuntu-latest`, `windows-latest`, `windows-11-arm`, `macos-latest`) plus `pyodide` on `ubuntu-latest`.\n\nTesting and linting run in `.github/workflows/continuous-integration.yml` via `uv sync --all-extras --frozen` and `tox-uv` (`tox -e lint`, `tox -e py,coverage_report-ci` for both non-compiled and compiled `HATCH_BUILD_HOOK_ENABLE_MYPYC=true` runs across Python `3.11` to `3.15`), plus `./scripts/test_integration.sh`.",
+      "build_systems": [
+        "hatchling",
+        "hatch-vcs",
+        "hatch-mypyc",
+        "cibuildwheel",
+        "uv"
+      ],
+      "languages": [
+        "Python",
+        "C (generated by mypyc)"
+      ],
+      "release_channels": [
+        {
+          "evidence": "Latest stable release `9.0.2` (and latest prerelease `10.0.0b4`) publishes `py3-none-any` wheel and sdist plus mypyc-compiled wheels for `manylinux`/`musllinux` `x86_64`, `macosx_11_0_arm64`, `win_amd64`, `win_arm64` (from `10.0.0b2`+), and `pyemscripten` `wasm32`. No `riscv64` compiled wheels are published on PyPI.",
+          "kind": "pypi",
+          "name": "isort",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/isort/"
+        },
+        {
+          "evidence": "`.github/workflows/release.yml` calls `.github/workflows/build.yml`, signs `./dist/*.tar.gz` and `./dist/*.whl` with `sigstore/gh-action-sigstore-python@v3.5.0`, and uploads the same wheel set to GitHub Releases; no `riscv64` wheels are built or uploaded.",
+          "kind": "github_release",
+          "name": "PyCQA/isort GitHub Releases",
+          "riscv64": "absent",
+          "url": "https://github.com/PyCQA/isort/releases"
+        },
+        {
+          "evidence": "Downstream Linux distributions package pure-Python `isort` for `riscv64` (Alpine `py3-isort 9.0.2-r1` and Ubuntu `python3-isort 8.0.1-2`), independent of upstream's compiled PyPI wheels.",
+          "kind": "distribution_package",
+          "name": "Alpine Linux py3-isort / Ubuntu python3-isort",
+          "riscv64": "published",
+          "url": "https://pkgs.alpinelinux.org/package/v3.25/community/riscv64/py3-isort"
+        }
+      ],
+      "riscv64_toolchain": "Python 3.11 through 3.15 (including free-threaded `3.14t` and `3.15t`) and GCC C toolchains are fully supported on `linux/riscv64` in the official `quay.io/pypa/manylinux_2_39_riscv64` and `quay.io/pypa/musllinux_1_2_riscv64` images used automatically by `pypa/cibuildwheel@v4.3.5`. `astral-sh/setup-uv@v7` provides native `riscv64` `uv` binaries. All build-system and mypyc hook dependencies (`hatchling`, `hatch-vcs`, `hatch-mypyc`, `mypy` `py3-none-any`, `librt` `riscv64` wheels, `mypy-extensions`, `types-colorama`) are available as wheels on public PyPI for `riscv64`. For native host Python setup outside containers, `actions/setup-python@v7` with `check-latest: true` requires the RISE `python-versions` mirror on `ubuntu-24.04-riscv`."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/build.yml",
+        ".github/workflows/continuous-integration.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Add `ubuntu-24.04-riscv` to `.github/workflows/build.yml` on the fork and run the `Build` workflow (via `workflow_dispatch` or `build-wheels` label) to measure duration and verify all 14 riscv64 wheels.",
+        "Confirm the built wheels are mypyc-compiled (`_IS_COMPILED == True`) and pass `tests/unit` on `linux/riscv64`.",
+        "Prepare a single-commit upstream PR following `#2758` with links to the passing fork runs, RISE runner app installation instructions, and a QEMU alternative."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/build.yml` defines the `build_wheels` matrix running `pypa/cibuildwheel@v4.3.5` with `HATCH_BUILD_HOOK_ENABLE_MYPYC=true` and `CIBW_BUILD_FRONTEND: \"build[uv]\"`. Adding `- os: ubuntu-24.04-riscv` / `runs-on: ubuntu-24.04-riscv` enables native `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheel builds; no other build workflow or composite action exists.",
+          "paths": [
+            ".github/workflows/build.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/continuous-integration.yml` runs the `test` matrix across `[ubuntu-latest, macos-latest, windows-latest, windows-11-arm]` for Python `3.11` to `3.15` via `uv sync --all-extras --frozen`. It is included in `allowed_paths` to mirror `#2758` if needed, though keeping it unchanged is recommended initially because `uv.lock` dev dependencies (`libcst`, `cryptography`, `cffi`, `pyyaml`) lack public PyPI riscv64 wheels and `actions/setup-python@v7` with `check-latest: true` requires the RISE mirror.",
+          "paths": [
+            ".github/workflows/continuous-integration.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`.github/workflows/release.yml` calls `.github/workflows/build.yml` via `workflow_call` and downloads all artifacts matching `pattern: cibw-*` with `merge-multiple: true` before publishing to PyPI (`pypa/gh-action-pypi-publish@release/v1`) and signing/uploading to GitHub Releases (`sigstore/gh-action-sigstore-python@v3.5.0`). No changes to `release.yml` are required.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` configures `hatchling`, `hatch-vcs`, and `[tool.hatch.build.targets.wheel.hooks.mypyc]` with no architecture-specific lists, exclusions, or `cibuildwheel` overrides. All build dependencies resolve as wheels on public PyPI for `riscv64`, so no `pyproject.toml` or `uv.lock` changes are required.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md`, `docs/quick_start/1.-install.md`, and `docs/major_releases/release_policy.md` contain no supported-architecture or wheel-platform tables, and precedent `#2758` made no documentation or `CHANGELOG.md` changes.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`isort` has no hand-written C/C++/Rust/assembly sources or architecture-specific conditionals (`grep` over `isort/` shows only `sys.platform` for Windows/macOS path handling and `mypyc` C code generated at build time). `riseproject-dev/python-wheels` already builds all 14 `isort 9.0.2` mypyc wheels on `riscv64` with zero source patches.",
+          "paths": []
+        }
+      ],
+      "rationale": "We recommend `develop` (`configuration_integration`) to add official `linux/riscv64` mypyc-compiled wheel builds to `PyCQA/isort`.\n\n### Release coverage and topology\n- `isort` publishes both a fallback `py3-none-any` wheel and `mypyc`-compiled platform wheels on PyPI and GitHub Releases (`9.0.2`, `10.0.0b4`). Because compiled wheels are published for other architectures (`x86_64` Linux, `arm64` macOS, `amd64`/`arm64` Windows, Pyodide) and missing for `linux/riscv64`, `close` does not apply.\n- `.github/workflows/build.yml` runs `pypa/cibuildwheel@v4.3.5` on native per-architecture runners (`ubuntu-latest`, `windows-latest`, `windows-11-arm`, `macos-latest`, plus `pyodide` on `ubuntu-latest`), with no QEMU or `CIBW_ARCHS_LINUX` configuration. Following the nearest architecture precedent (`#2758`, which added `windows-11-arm` in 1 day), adding `- os: ubuntu-24.04-riscv` / `runs-on: ubuntu-24.04-riscv` to `build_wheels` is a minimal 2-line change.\n- `mypyc` compilation is CPU-heavy (~18.4 minutes for 14 wheels on `ubuntu-latest` x86_64), and free-threaded CPython builds (`cp314t`, `cp315t`) are part of the default `cibuildwheel@v4.3.5` matrix; both strongly favor the native `ubuntu-24.04-riscv` runner over QEMU.\n\n### Dependency audit and build/test scope\n- **Wheel builds (`build.yml`)**: Build dependencies (`hatchling`, `hatch-vcs`, `hatch-mypyc`, `mypy`, `librt`, `mypy-extensions`, `types-colorama`, `pathspec`, `typing-extensions`) all have compatible `py3-none-any` or `riscv64` wheels on public PyPI across all 14 `cp311`-`cp315t` manylinux and musllinux targets. No RISE extra index is needed. `riseproject-dev/python-wheels` already builds and verifies all 14 `isort 9.0.2` wheels with zero patches.\n- **Release path (`release.yml`)**: Calls `.github/workflows/build.yml` via `workflow_call` and downloads `pattern: cibw-*` with `merge-multiple: true`. The new `cibw-wheels-ubuntu-24.04-riscv` artifact is picked up automatically.\n- **CI tests (`continuous-integration.yml`)**: Unlike `build.yml`, `continuous-integration.yml` runs `uv sync --all-extras --frozen` against `uv.lock`, which requires `libcst==1.9.0`, `cryptography==50.0.2`, `cffi==2.1.1`, and `pyyaml==6.0.3` (none of which have public PyPI riscv64 wheels, and RISE lacks `cp311`/`cp315` for `libcst 1.9.0` and `abi3` for `cryptography 50.0.2`), and runs `actions/setup-python@v7` with `check-latest: true` (requiring the RISE `python-versions` mirror). We therefore recommend starting with `.github/workflows/build.yml` only, while including `.github/workflows/continuous-integration.yml` in `allowed_paths` in case native CI test execution is evaluated or requested.\n\n### Risks and maintainer considerations\n- `ubuntu-24.04-riscv` is a third-party runner (`https://ci.riseproject.dev/`) requiring the `PyCQA` org to install the RISE RISC-V Runners GitHub App. The upstream PR must state this clearly, report measured build duration (and split manylinux/musllinux only if 14 sequential mypyc wheels approach the 6-hour job limit), and offer QEMU on `ubuntu-latest` as an alternative.",
+      "required_changes": [
+        "Add an `ubuntu-24.04-riscv` entry to the `build_wheels` matrix in `.github/workflows/build.yml`.",
+        "Verify in fork CI that all `cp311`-`cp315t` `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels build cleanly within the job time budget (splitting manylinux/musllinux only if measured duration requires it).",
+        "Evaluate whether `.github/workflows/continuous-integration.yml` should remain unchanged (recommended due to `uv.lock` dev dependencies lacking PyPI riscv64 wheels) or add a scoped riscv64 test row."
+      ],
+      "why": [
+        "Upstream publishes mypyc-compiled wheels on PyPI and GitHub Releases for `x86_64` Linux, `arm64` macOS, `amd64`/`arm64` Windows, and Pyodide, but lacks `linux/riscv64` compiled wheels.",
+        "`.github/workflows/build.yml` uses a native-runner-per-architecture topology (`windows-11-arm` precedent in `#2758`), so adding `ubuntu-24.04-riscv` is a 2-line matrix addition.",
+        "All mypyc wheel build dependencies resolve as `py3-none-any` or `riscv64` wheels on public PyPI with no RISE extra index, and RISE already built 14 `isort 9.0.2` wheels with zero patches.",
+        "`.github/workflows/release.yml` automatically publishes any `cibw-*` artifact from `build.yml` to PyPI and GitHub Releases with zero release-workflow edits."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched web and repository links (README.md, pyproject.toml, docs/) for any official isort or PyCQA project blog."
+        },
+        "findings": "PyCQA/isort has no project blog; release notes and announcements are published on GitHub Releases and Read the Docs.",
+        "justification": "Verified via `pyproject.toml` `[project.urls]`, `README.md`, and web search that neither `PyCQA/isort` nor PyCQA operates a dedicated project blog; all release announcements occur on GitHub Releases.",
+        "queries": [
+          "pi-web-access web_search: '\"PyCQA\" \"isort\" blog OR release announcement 9.0 OR mypyc'"
+        ],
+        "sources": [
+          {
+            "finding": "`[project.urls]` lists only Homepage (`isort.readthedocs.io`), Documentation, Repository (`PyCQA/isort`), and Changelog (`PyCQA/isort/releases`); no blog URL exists.",
+            "url": "https://github.com/PyCQA/isort/blob/main/pyproject.toml"
+          },
+          {
+            "finding": "Release announcements are published directly on GitHub Releases rather than a separate blog.",
+            "url": "https://github.com/PyCQA/isort/releases"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected full commit history of all three workflows and recent job-level runs on main HEAD (39cbc1ddfde67f09eef04e56c65e9363a4da697a) and latest release tag (10.0.0b4)."
+        },
+        "findings": "All three workflows (`build.yml`, `continuous-integration.yml`, `release.yml`) are hand-written and have no fork-guard conditions (`github.repository == ...`) that block execution on a fork. `build.yml` runs `pypa/cibuildwheel@v4.3.5` natively on one runner per architecture (`ubuntu-latest`, `windows-latest`, `windows-11-arm`, `macos-latest`, plus `pyodide` on `ubuntu-latest`), with no QEMU setup or `CIBW_ARCHS_LINUX` overrides.\n\n`release.yml` calls `build.yml` via `workflow_call` and downloads all artifacts matching `pattern: cibw-*` with `merge-multiple: true`, so any new `build_wheels` row uploading `cibw-wheels-<os>` is automatically included in both PyPI and GitHub Release publication.",
+        "queries": [
+          "github-authenticated list_commits(PyCQA/isort) for .github/workflows/build.yml, .github/workflows/continuous-integration.yml, .github/workflows/release.yml",
+          "github-authenticated actions_list(list_workflow_runs, list_workflow_jobs) for build.yml (run 50938522565), continuous-integration.yml (run 50938522567), release.yml (run 50258759358)"
+        ],
+        "sources": [
+          {
+            "finding": "Triggers on `pull_request: types: [labeled]`, `push: branches: [main]`, `workflow_dispatch`, and `workflow_call`. No fork guard (`github.repository == ...`). Uses `pypa/cibuildwheel@v4.3.5` and `astral-sh/setup-uv@v7` with `CIBW_BUILD_FRONTEND: \"build[uv]\"`, `CIBW_ENVIRONMENT: \"HATCH_BUILD_HOOK_ENABLE_MYPYC=true\"`, and `CIBW_SKIP: \"*-win32\"`. Uploads `cibw-wheels-${{ matrix.os }}`.",
+            "url": "https://github.com/PyCQA/isort/blob/main/.github/workflows/build.yml"
+          },
+          {
+            "finding": "Latest `Build` run on `main` HEAD (`39cbc1dd`) succeeded across all 6 jobs: `Build sdist and non-compiled wheel` (21s), `pyodide` (150s), `windows-latest` (292s), `windows-11-arm` (323s), `macos-latest` (362s), and `ubuntu-latest` (1101s / ~18.4 min).",
+            "url": "https://github.com/PyCQA/isort/actions/runs/50938522565"
+          },
+          {
+            "finding": "Latest `Release` run (`10.0.0b4`) called `.github/workflows/build.yml`, downloaded all artifacts matching `pattern: cibw-*`, published to PyPI via trusted publishing (`pypa/gh-action-pypi-publish@release/v1`), and signed/uploaded assets to GitHub Releases.",
+            "url": "https://github.com/PyCQA/isort/actions/runs/50258759358"
+          },
+          {
+            "finding": "Latest `CI` run on `main` HEAD (`39cbc1dd`) passed on all `ubuntu-latest`, `windows-latest`, and `windows-11-arm` Python 3.11-3.15 jobs (63s-253s); 3 `macos-latest` jobs were cancelled after ~30 min (unrelated to Linux/riscv64).",
+            "url": "https://github.com/PyCQA/isort/actions/runs/50938522567"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected repository README, full docs/ tree listing, installation guide, contributing guide, coding standard, and release policy."
+        },
+        "findings": "Documentation in `README.md`, `docs/quick_start/1.-install.md`, and `docs/major_releases/release_policy.md` does not maintain a supported-architecture or wheel-platform table, so adding `riscv64` wheels requires no documentation edits.\n\n`docs/contributing/1.-contributing-guide.md` and `docs/contributing/2.-coding-standard.md` specify `uv` for local development, `ruff`/`isort`/`flake8`/`bandit`/`mypy` linting, and the HOPE-8 style guide (100-character line limit) for Python code.",
+        "highlights": [
+          "No supported-architecture or wheel-platform table exists in `README.md` or `docs/`, so no documentation changes are needed.",
+          "`docs/contributing/1.-contributing-guide.md` specifies `uv sync --all-extras --frozen` and `./scripts/done.sh` for local verification."
+        ],
+        "queries": [
+          "Read README.md, docs/contributing/1.-contributing-guide.md, docs/contributing/2.-coding-standard.md, docs/quick_start/1.-install.md, docs/major_releases/release_policy.md in checkout"
+        ],
+        "sources": [
+          {
+            "finding": "Documents local dev setup (`uv sync --all-extras --frozen`, `./scripts/test.sh`, `./scripts/clean.sh`, `./scripts/done.sh`), branch naming (`issue/$ISSUE-NUMBER`), HOPE-8 coding standard, and PR submission.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/contributing/1.-contributing-guide.md"
+          },
+          {
+            "finding": "Lists standard package manager installation commands (`pip3`, `uv`, `poetry`, `pipenv`, `pipx`) with no platform or architecture support table.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/quick_start/1.-install.md"
+          },
+          {
+            "finding": "States packaging guarantees (zero runtime dependencies, SemVer 2.0.0) and major release process; no architecture restrictions.",
+            "url": "https://github.com/PyCQA/isort/blob/main/docs/major_releases/release_policy.md"
+          },
+          {
+            "finding": "Documents Python 3.11+ requirement and usage; contains no supported-architecture matrix or wheel platform list.",
+            "url": "https://github.com/PyCQA/isort/blob/main/README.md"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 entries in riseproject-dev/sw-ecosystem/project-reports and searched all 6572 lines of projects.yml for 'isort' or 'PyCQA/isort'."
+        },
+        "findings": "No ecosystem report exists for `PyCQA/isort` in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`).",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports` and searching all 6572 lines of `projects.yml`; no matching report or project entry exists for `isort` or `PyCQA/isort`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (584 entries)",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (6572 lines)"
+        ],
+        "sources": [
+          {
+            "finding": "Directory contains 584 report entries and zero entries matching `isort` or `PyCQA/isort`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Full 6572-line `projects.yml` contains zero matches for `isort`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched PyCQA code-quality@python.org Mailman 3 archives, PyCQA/meta, and web references for PyCQA/isort mailing lists, forums, and chat channels."
+        },
+        "findings": "PyCQA uses the `code-quality@python.org` mailing list, GitHub Discussions (`https://github.com/PyCQA/isort/discussions`), and Discord. Searching the `code-quality@python.org` archives and web references found no discussions of riscv64 support or wheel-architecture policy for `isort`.",
+        "queries": [
+          "pi-web-access web_search: 'site:mail.python.org code-quality isort riscv OR wheel OR mypyc'",
+          "pi-web-access web_search: 'PyCQA isort mailing list OR forum OR discord OR gitter'",
+          "github-authenticated issue_read(get): PyCQA/meta#64"
+        ],
+        "sources": [
+          {
+            "finding": "PyCQA's `code-quality@python.org` mailing list archive has general PyCQA/isort usage discussions but no threads about `isort` riscv64, mypyc, or wheel architectures.",
+            "url": "https://mail.python.org/archives/list/code-quality@python.org/2023/11/"
+          },
+          {
+            "finding": "PyCQA governance/triage issue noting PyCQA uses GitHub issues/discussions and Discord; `@DanielNoord` handles `PyCQA/isort` maintenance and triage.",
+            "url": "https://github.com/PyCQA/meta/issues/64"
+          }
+        ],
+        "status": "searched"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read actual reviews and comments on PR #2758 (architecture precedent) and recent merged PRs (#2868, #2832, #2809), plus release authorship on recent tags."
+        },
+        "findings": "Daniël van Noord (`@DanielNoord`) is the active lead maintainer, reviewer, and release owner of `PyCQA/isort` (authoring all recent releases from `9.0.0` through `10.0.0b4` and merging recent PRs).\n\nOn architecture PR `#2758`, `@DanielNoord` welcomed native ARM64 wheel building and appreciated links to passing fork CI/Build runs in the PR description. Note that `ubuntu-24.04-riscv` is a third-party runner (`https://ci.riseproject.dev/`) requiring the RISE RISC-V Runners GitHub App on `PyCQA`, unlike GitHub-hosted `windows-11-arm`; the upstream PR must disclose this clearly and offer QEMU on `ubuntu-latest` as an alternative.",
+        "highlights": [
+          "Daniël van Noord (`@DanielNoord`) is the active maintainer and release owner who approved and merged `#2758` (Windows ARM64 wheels) in one day.",
+          "Provide links to passing fork `Build` and `CI` runs in the PR description, disclose the RISE RISC-V Runners GitHub App requirement, and offer QEMU as an alternative."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read(get_reviews, get_comments): PyCQA/isort#2758, #2868, #2832, #2809",
+          "github-authenticated list_pull_requests(PyCQA/isort, state=all, sort=updated, perPage=30)"
+        ],
+        "sources": [
+          {
+            "finding": "`@DanielNoord` approved and merged Windows ARM64 wheel-building and CI test support (`#2758`) with zero objections after verifying passing CI and Build runs on the contributor's fork and applying the `build-wheels` label.",
+            "url": "https://github.com/PyCQA/isort/pull/2758#pullrequestreview-5682198942"
+          },
+          {
+            "finding": "`@DanielNoord` prefers keeping `pyproject.toml` dependency groups simple and minimal, and approved promptly once simplified (`#2868`).",
+            "url": "https://github.com/PyCQA/isort/pull/2868#pullrequestreview-6399288915"
+          },
+          {
+            "finding": "`@DanielNoord` requires all CI lint checks (`tox -e lint`) to pass before merge (`#2809`).",
+            "url": "https://github.com/PyCQA/isort/pull/2809#pullrequestreview-6400778163"
+          },
+          {
+            "finding": "`@DanielNoord` uses GitHub merge queue on `PyCQA/isort`, approving cleanly once tests and checks pass.",
+            "url": "https://github.com/PyCQA/isort/pull/2832#pullrequestreview-6447292453"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI releases 9.0.2 and 10.0.0b4, RISE wheel index for isort and build/dev dependencies, and all wheel tags in fork/uv.lock."
+        },
+        "findings": "Upstream releases directly from `PyCQA/isort` via `.github/workflows/release.yml` to PyPI and GitHub Releases; there is no separate release repository.\n\nFor wheel building (`build.yml`), every direct and transitive build dependency (`hatchling`, `hatch-vcs`, `hatch-mypyc`, `mypy`, `librt`, `mypy-extensions`, `types-colorama`, `pathspec`, `typing-extensions`) has a compatible `py3-none-any` or `riscv64` wheel on public PyPI for all 14 `cp311`-`cp315t` manylinux and musllinux targets, so no `PIP_EXTRA_INDEX_URL` / RISE index configuration is required.\n\nBy contrast, the `dev` dependency group in `uv.lock` (installed by `continuous-integration.yml` via `uv sync --all-extras --frozen`) includes `libcst==1.9.0`, `cryptography==50.0.2`, `cffi==2.1.1`, and `pyyaml==6.0.3`, which lack public PyPI riscv64 wheels (and RISE lacks `cp311`/`cp315` wheels for `libcst 1.9.0` and `abi3` wheels for `cryptography 50.0.2`).",
+        "queries": [
+          "pi-web-access fetch_content https://pypi.org/pypi/isort/9.0.2/json and https://pypi.org/pypi/isort/10.0.0b4/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/isort/",
+          "pi-web-access fetch_content https://pypi.org/pypi/hatch-vcs/json, hatch-mypyc/json, mypy/json",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/{cffi,cryptography,libcst,pyyaml,pyyaml-ft,mypy}/",
+          "Inspect fork/uv.lock wheel entries for all build and dev dependencies"
+        ],
+        "sources": [
+          {
+            "finding": "Publishes `isort-9.0.2.tar.gz`, `isort-9.0.2-py3-none-any.whl`, and mypyc-compiled wheels for `manylinux2014_x86_64`/`manylinux_2_28_x86_64`, `musllinux_1_2_x86_64`, `macosx_11_0_arm64`, `win_amd64`, and `pyemscripten` `wasm32` across CPython 3.10-3.15t. No `riscv64` wheels.",
+            "url": "https://pypi.org/project/isort/9.0.2/#files"
+          },
+          {
+            "finding": "Latest prerelease (`requires-python >=3.11.0`) adds `win_arm64` wheels from `#2758` alongside `x86_64` Linux, `arm64` macOS, `win_amd64`, `pyemscripten`, `py3-none-any`, and sdist. No `riscv64` wheels.",
+            "url": "https://pypi.org/project/isort/10.0.0b4/#files"
+          },
+          {
+            "finding": "RISE index publishes 14 mypyc-compiled `isort 9.0.2` wheels for `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` on both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://pypi.riseproject.dev/simple/isort/"
+          },
+          {
+            "finding": "Public PyPI ships `librt 0.17.0` `riscv64` wheels for all 14 `cp311`-`cp315t` manylinux and musllinux targets, while `mypy 2.5.0`, `hatchling`, `hatch-vcs`, `hatch-mypyc`, `mypy-extensions`, and `types-colorama` ship `py3-none-any` wheels on public PyPI.",
+            "url": "https://pypi.org/project/librt/"
+          },
+          {
+            "finding": "Dev-group dependencies in `uv.lock` lacking public PyPI riscv64 wheels are `libcst==1.9.0` (RISE has `cp312`-`cp314t` manylinux only, missing `cp311`/`cp315`), `cryptography==50.0.2` (RISE has `cp314t` only for 50.0.2), `cffi==2.1.1` (RISE has `cp311`-`cp315t`), and `pyyaml==6.0.3` (RISE has `cp311`-`cp315t`).",
+            "url": "https://pypi.riseproject.dev/simple/libcst/"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full issue description, complete history.json (2 authority items, 0 prior plans, 0 timeline entries), all comments on riseproject-dev/porting-agent#672 (none), and linked downstream recipe in riseproject-dev/python-wheels."
+        },
+        "findings": "The tracking issue `riseproject-dev/porting-agent#672` (opened by `@luhenry`, `authority: true`) requests upstreaming riscv64 compiled wheel support for `PyCQA/isort`. There are no follow-up comments and no prior planning or development generations in `history.json`.\n\nThe linked downstream recipe in `riseproject-dev/python-wheels` confirms `isort` compiles cleanly with `mypyc` on `linux/riscv64` without source patches across all 7 Python ABIs (`cp311` through `cp315t`) and both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, passing `tests/unit`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json",
+          "github-authenticated issue_read(get_comments) riseproject-dev/porting-agent#672",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-isort.yml and docs/packages/isort.yaml"
+        ],
+        "sources": [
+          {
+            "finding": "Authority issue opened by `@luhenry` noting `isort` (Rank 41, `9.0.2`) ships mypyc-compiled Linux wheels for `x86_64` only plus a `py3-none-any` wheel, RISE index has `9.0.2` riscv64 wheels, and `.github/workflows/build.yml` runs `pypa/cibuildwheel` natively on `ubuntu-latest` so `ubuntu-24.04-riscv` with `manylinux_2_39` would be the first non-x86 Linux row. Zero comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/672"
+          },
+          {
+            "finding": "Downstream recipe builds mypyc-compiled riscv64 wheels with `HATCH_BUILD_HOOK_ENABLE_MYPYC=true`, zero source patches, and runs the unit test suite (`pytest tests/unit`) against the compiled wheel.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-isort.yml"
+          },
+          {
+            "finding": "Lists 14 published riscv64 wheels for `isort 9.0.2`: `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, and `cp315t` for both `manylinux_2_31_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/isort.yaml"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open and closed issues in PyCQA/isort for RISC-V, architecture, wheel, and mypyc topics, and read issue #1953 and its full comment thread."
+        },
+        "findings": "No issues in `PyCQA/isort` mention `riscv`, `riscv64`, `rv64`, or `linux/aarch64` wheels. Compiled wheel distribution was tracked in `#1953`, where `@DanielNoord` drove `mypyc` compilation (`#2586`) and `cibuildwheel` integration (`#2630`, `#2636`) to ship binary wheels for supported platforms starting in `9.0.0`.",
+        "queries": [
+          "github-authenticated search_issues(PyCQA/isort): 'riscv riscv64 rv64'",
+          "github-authenticated search_issues(PyCQA/isort): 'aarch64 arm64 linux wheel mypyc'",
+          "github-authenticated issue_read(get, get_comments): PyCQA/isort#1953",
+          "github-authenticated list_issues(PyCQA/isort, state=OPEN, orderBy=UPDATED_AT)"
+        ],
+        "sources": [
+          {
+            "finding": "Feature issue '(🎁) Distribute compiled wheels' opened by `@KotlinIsland`, assigned to and closed by `@DanielNoord` on 2026-08-18 via PR `#2636`. `@DanielNoord` implemented mypyc compilation (`#2586`), added `cibuildwheel` (`#2630`), and observed ~10% speedup on `pylint`.",
+            "url": "https://github.com/PyCQA/isort/issues/1953"
+          },
+          {
+            "finding": "Zero issues mention `riscv`, `riscv64`, or `rv64` in `PyCQA/isort`.",
+            "url": "https://github.com/PyCQA/isort/issues?q=is%3Aissue+riscv"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all open, closed, and merged pull requests in PyCQA/isort for RISC-V, ARM64/aarch64, mypyc, and cibuildwheel, and inspected all matching wheel/architecture PRs in full."
+        },
+        "findings": "There are zero riscv64 pull requests in `PyCQA/isort` (the single keyword hit `#2514` is a Dependabot `uv` bump mentioning riscv64 in uv's changelog).\n\nThe nearest architecture precedent is PR `#2758` ('Build wheels and run tests on Windows ARM64'), which added a native `windows-11-arm` row to `.github/workflows/build.yml` and `.github/workflows/continuous-integration.yml` and was approved and merged by `@DanielNoord` without objection.",
+        "queries": [
+          "github-authenticated search_pull_requests(PyCQA/isort): 'riscv'",
+          "github-authenticated search_pull_requests(PyCQA/isort): 'mypyc OR cibuildwheel OR arm64 OR aarch64 OR arm'",
+          "github-authenticated search_pull_requests(PyCQA/isort): 'aarch64 OR ubuntu-24.04-arm OR cibuildwheel OR build_wheels'",
+          "github-authenticated pull_request_read(get, get_files, get_reviews, get_comments): PyCQA/isort#2758, #2630, #2586, #2636"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR 'Build wheels and run tests on Windows ARM64' by `@Harishmcw`, approved and merged by `@DanielNoord` within one day (2026-10-28). Added `windows-11-arm` to `.github/workflows/build.yml` (`build_wheels` matrix) and `.github/workflows/continuous-integration.yml` (`test` matrix). Labeled `build-wheels` to trigger wheel builds on PR.",
+            "url": "https://github.com/PyCQA/isort/pull/2758"
+          },
+          {
+            "finding": "Merged PR 'Use `cibuildwheel` to build wheels' by `@DanielNoord` (2026-08-16), establishing `.github/workflows/build.yml` with `pypa/cibuildwheel` on native runners per architecture.",
+            "url": "https://github.com/PyCQA/isort/pull/2630"
+          },
+          {
+            "finding": "Merged PR 'Compile with `mypyc`' by `@DanielNoord` (2026-08-16), introducing `hatch-mypyc` configuration in `pyproject.toml`.",
+            "url": "https://github.com/PyCQA/isort/pull/2586"
+          },
+          {
+            "finding": "Merged PR 'Run less Builds' by `@DanielNoord` (2026-08-18), gating `build.yml` on PRs to the `build-wheels` label so wheel builds do not run on every PR.",
+            "url": "https://github.com/PyCQA/isort/pull/2636"
+          },
+          {
+            "finding": "Dependabot PR bumping `uv` from 0.9.6 to 0.11.6 (only PR matching keyword `riscv` in release notes); unrelated to isort riscv64 support.",
+            "url": "https://github.com/PyCQA/isort/pull/2514"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched live Read the Docs site for isort and searched web for official website mentions of RISC-V or wheel platforms."
+        },
+        "findings": "The project website at `https://isort.readthedocs.io/` is rendered directly from the repository's `docs/` directory via Read the Docs (`.readthedocs.yaml`). It contains no architecture matrix or RISC-V-specific statements.",
+        "queries": [
+          "pi-web-access fetch_content https://isort.readthedocs.io/en/latest/",
+          "pi-web-access web_search: 'PyCQA isort riscv64 OR risc-v'"
+        ],
+        "sources": [
+          {
+            "finding": "Official documentation website built from `docs/` via Sphinx; mirrors `README.md` and `docs/` with no platform/architecture table or RISC-V notes.",
+            "url": "https://isort.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`PyCQA/isort` is a mature Python utility and library for sorting Python imports, maintained primarily by Daniël van Noord (`@DanielNoord`). Starting with `9.0.0` (and continuing into `10.0.0b4`), upstream publishes `mypyc`-compiled binary wheels for performance alongside a fallback pure-Python `py3-none-any` wheel and sdist on PyPI and GitHub Releases.\n\nCurrently, `.github/workflows/build.yml` builds compiled wheels using `pypa/cibuildwheel@v4.3.5` on a native-runner-per-architecture topology (`ubuntu-latest`, `windows-latest`, `windows-11-arm`, `macos-latest`, plus `pyodide` on `ubuntu-latest`). There are no `linux/riscv64` (or `linux/aarch64`) compiled wheels on PyPI, and no prior riscv64 issues or pull requests exist in `PyCQA/isort`. In PR `#2758`, `@DanielNoord` merged native `windows-11-arm` support in one day by adding a runner row to `.github/workflows/build.yml` and `.github/workflows/continuous-integration.yml`.\n\nAll build-time dependencies for mypyc compilation (`hatchling`, `hatch-vcs`, `hatch-mypyc`, `mypy`, `librt`, `mypy-extensions`, `types-colorama`, `pathspec`, `typing-extensions`) resolve as compatible `py3-none-any` or `riscv64` wheels directly from public PyPI across `cp311` through `cp315t` for both `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, requiring no RISE extra index. The downstream recipe in `riseproject-dev/python-wheels` already builds and verifies all 14 `isort 9.0.2` riscv64 mypyc wheels with zero source patches. We recommend `develop` (`configuration_integration`) to add `ubuntu-24.04-riscv` to `.github/workflows/build.yml` (with `.github/workflows/continuous-integration.yml` also included in `allowed_paths` if native CI testing is evaluated, noting its `uv.lock` dev-dependency gaps for `libcst`, `cryptography`, `cffi`, and `pyyaml`).",
+    "tracking_issue_description_digest": "92ee4aa01e48baa985066daefad6457558d131b16f3611a497dced1ef1e82987"
+  },
+  "digests": {
+    "artifact": "sha256:664202f710f1a17c6c8046951cf346ae55dcc1450cb12d060e520d0d74fc8796"
+  },
+  "evidence_id": "plan-pycqa--isort--672-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Planned develop (configuration_integration) for PyCQA/isort to add native linux/riscv64 mypyc-compiled wheel builds on ubuntu-24.04-riscv in .github/workflows/build.yml, following the windows-11-arm precedent (#2758). All build dependencies resolve as wheels from public PyPI with no RISE extra index needed, release.yml publishes cibw-* artifacts automatically, and riseproject-dev/python-wheels already builds all 14 isort 9.0.2 riscv64 wheels with zero source patches."
+}

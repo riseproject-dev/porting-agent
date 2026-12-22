@@ -1,0 +1,743 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "indygreg--python-zstandard/662",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "version": "v7.0.1"
+            },
+            {
+              "name": "astral-sh/setup-uv",
+              "sha": "2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
+              "version": "v10.4.1"
+            },
+            {
+              "name": "docker/setup-qemu-action",
+              "sha": "99012661954931238ded8c8b007157a8430204e1",
+              "version": "v4.4.0"
+            },
+            {
+              "name": "actions/upload-artifact",
+              "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "version": "v7.0.2"
+            }
+          ],
+          "matrix_change_lines": 22,
+          "matrix_excerpt": "        arch:\n          - 'aarch64'\n          - 'i686'\n          - 'ppc64le'\n          - 's390x'\n          - 'x86_64'\n        abi:\n          - 'manylinux'\n          - 'musllinux'\n        image:\n          - 'manylinux2014'\n          - 'manylinux_2_28'\n          - 'musllinux_1_1'\n          - 'musllinux_1_2'",
+          "origin": "hand_written",
+          "path": ".github/workflows/wheel.yml",
+          "proposed_change": "Add `riscv64` to `arch` and `manylinux_2_39` to `image` with exclusions so `riscv64` builds `manylinux_2_39` and `musllinux_1_2` while existing arches keep their current images; add `CIBW_MANYLINUX_RISCV64_IMAGE` and `CIBW_MUSLLINUX_RISCV64_IMAGE`; extend `Set up QEMU` and `CIBW_BUILD_FRONTEND` (musllinux) conditions to include `riscv64`.",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-26.04"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-26.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-26"
+            },
+            {
+              "custom": false,
+              "label": "macos-26-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-2025"
+            },
+            {
+              "custom": false,
+              "label": "windows-11-arm"
+            }
+          ],
+          "toolchain_setup": [
+            "astral-sh/setup-uv (0.13.10) running uvx -p 3.13 cibuildwheel@4.3.5"
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "ci: build and test Python 3.15 wheels",
+          "pyproject: require cffi >= 2.1.0",
+          "ci: run on latest Ubuntu and Windows runners",
+          "ci: install latest cibuildwheel",
+          "ci: stop ignoring test errors in Rust backend"
+        ],
+        "observations": "Commits use imperative mood with an area prefix (`ci:`, `pyproject:`, `build:`, etc.) followed by a lowercase summary and no trailing period. `@indygreg` commonly cherry-picks contributor commits onto `main` (rewriting messages if needed) rather than using merge commits. One focused commit per concern is standard; issue references belong in the PR description or commit body.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "lower",
+          "title_max_length": 72,
+          "title_prefix_required": true,
+          "title_prefixes": [
+            "ci:",
+            "pyproject:",
+            "build:",
+            "docs:",
+            "global:",
+            "tests:",
+            "c-ext:",
+            "cffi:",
+            "rust:",
+            "zstd:"
+          ],
+          "title_trailing_period": "forbidden"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "last 100 non-merge commits on main ending at 3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3"
+        },
+        "sources": [
+          {
+            "finding": "Measured from the last 100 non-merge commits on `main` up to `3e8f0e6`: median title length 46, p90 60, max 71; 97/100 use an area prefix (`ci:`, `pyproject:`, `rust:`, `docs:`, `tests:`, `global:`, `c-ext:`, `build:`); 91/100 lowercase after prefix; 0/100 trailing period; 41/100 `Signed-off-by:` (mostly dependabot).",
+            "url": "https://github.com/indygreg/python-zstandard/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 71,
+          "median": 46,
+          "p90": 60
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "docs/contributing.rst",
+            "summary": "Brief guide explaining how to build the extension (`python setup.py build_ext`), test with `pytest`, enable slow fuzz tests via `ZSTD_SLOW_TESTS`, and build CFFI bindings with `cffi` installed.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/docs/contributing.rst"
+          }
+        ],
+        "instructions": [
+          "Test changes with `pytest` against both the C extension and CFFI backends.",
+          "Keep GitHub Actions workflow actions pinned by full 40-character commit SHA with version comments so `.github/workflows/zizmor.yml` passes.",
+          "Do not add changelog or `docs/news.rst` entries; `@indygreg` updates `docs/news.rst` at release time."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "DEVELOPMENT.md",
+          "docs/contributing.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Only contributing document in the repository; covers building the C extension, running pytest, optional hypothesis fuzzing (`ZSTD_SLOW_TESTS`), and installing `cffi` for CFFI bindings.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/docs/contributing.rst"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md",
+          "indygreg/.github"
+        ],
+        "sources": [
+          {
+            "finding": "`.github/` contains only `FUNDING.yml`, `dependabot.yml`, `zizmor.yml`, and `workflows/`; no PR template exists at root, `.github/`, `docs/`, or `indygreg/.github` (404).",
+            "url": "https://github.com/indygreg/python-zstandard/tree/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/.github"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "Keep the diff minimal, focused, and rebased cleanly on `main` so `@indygreg` can cherry-pick it directly.",
+          "Ensure all added `riscv64` wheel jobs pass both the C backend and CFFI backend `pytest` suites inside the container.",
+          "Preserve 40-character SHA action pinning so `.github/workflows/zizmor.yml` passes."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": ".github/workflows/wheel.yml",
+            "reviewers": [
+              {
+                "expectations": "Minimal, clean `cibuildwheel` matrix changes that keep CI passing (both C and CFFI pytest suites inside the wheel containers), preserve SHA-pinned actions for `zizmor`, and avoid introducing ongoing maintenance burden.",
+                "login": "indygreg",
+                "review_urls": [
+                  "https://github.com/indygreg/python-zstandard/pull/264#pullrequestreview-3126026810",
+                  "https://github.com/indygreg/python-zstandard/pull/380#pullrequestreview-6078953095"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "pyproject.toml",
+            "reviewers": [
+              {
+                "expectations": "Keep `[tool.cibuildwheel]` changes minimal and compatible across all Linux architectures without breaking existing `x86_64`, `aarch64`, `ppc64le`, `s390x`, or `i686` builds.",
+                "login": "indygreg",
+                "review_urls": [
+                  "https://github.com/indygreg/python-zstandard/pull/249#pullrequestreview-3222317808",
+                  "https://github.com/indygreg/python-zstandard/pull/368#pullrequestreview-6079050377"
+                ],
+                "role": "Repository owner and sole maintainer"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "git log on .github/workflows/wheel.yml and pyproject.toml",
+          "github-authenticated search_pull_requests reviewed-by:indygreg"
+        ],
+        "sources": [
+          {
+            "finding": "`@indygreg` reviewed and cherry-picked Windows ARM64 CI changes to `.github/workflows/wheel.yml`.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/264#pullrequestreview-3126026810"
+          },
+          {
+            "finding": "`@indygreg` stated willingness to accept minimal `cibuildwheel` additions to `.github/workflows/wheel.yml` for additional Linux architectures.",
+            "url": "https://github.com/indygreg/python-zstandard/issues/205"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": []
+    },
+    "contribution_id": "indygreg--python-zstandard/662",
+    "dependency_graph": {
+      "assessment": "`zstandard` 0.26.0 has zero required runtime dependencies, one optional runtime dependency (`cffi`, extra `cffi`), and 112 direct PyPI reverse dependencies. Comparing the graph against `./fork/pyproject.toml` confirms `dependencies = []` and `[project.optional-dependencies].cffi = [\"cffi>=2.1.0; platform_python_implementation != 'PyPy'\"]`; the graph omits PEP 517 build-system requirements (`setuptools>=77.0.0`, `packaging`, `cffi>=2.1.0`) and PEP 735 `[dependency-groups].dev` (`hypothesis==6.111.0`, `mypy>=1.17.1`, `pytest>=8.4.1`, `pytest-xdist>=3.8.0`), which were audited directly against PyPI and `https://pypi.riseproject.dev/simple`. Of all direct and transitive build/test dependencies, only `cffi>=2.1.0` lacks `riscv64` wheels on public PyPI (available on the RISE index, or buildable from sdist with `libffi` headers). High reverse-dependency count (including `datasets`, `httpx`, `pyspark`, `mercurial`, `nuitka`) makes upstream PyPI `riscv64` wheels high impact.",
+      "canonical_project": "https://packagegraph.github.io/d/pkg/pypi/index/any/zstandard",
+      "query": {
+        "query": "PREFIX core: <https://purl.org/packagegraph/ontology/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?kind ?target ?extra WHERE {\n  {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/zstandard/0.26.0> core:hasDependency ?dep .\n    ?dep core:dependencyTarget ?target .\n    OPTIONAL { ?dep core:dependencyScope ?extra }\n    BIND(\"direct_dependency\" AS ?kind)\n  } UNION {\n    <https://packagegraph.github.io/d/pkg/pypi/index/any/zstandard/0.26.0> core:directlyDependsOn ?target .\n    BIND(\"directly_depends_on\" AS ?kind)\n    BIND(\"\" AS ?extra)\n  } UNION {\n    ?target core:directlyDependsOn <https://packagegraph.github.io/d/pkg/pypi/index/any/zstandard> .\n    BIND(\"reverse_dependency\" AS ?kind)\n    BIND(\"\" AS ?extra)\n  }\n} LIMIT 150"
+      },
+      "result": {
+        "direct_dependencies": [
+          "https://packagegraph.github.io/d/pkg/pypi/index/any/cffi"
+        ],
+        "package": "https://packagegraph.github.io/d/pkg/pypi/index/any/zstandard/0.26.0",
+        "requires_python": ">=3.11",
+        "reverse_dependency_count": 112,
+        "reverse_dependency_sample": [
+          "tinker/0.43.0",
+          "ms-swift/4.6.2",
+          "posthoganalytics/8.19.1",
+          "datasets/5.2.0",
+          "nuitka/4.4.4",
+          "mcap/1.7.0",
+          "discord-py/2.7.1",
+          "httpx/0.29.0",
+          "pyspark/4.3.0",
+          "apache-beam/2.78.0",
+          "mercurial/7.2.6"
+        ]
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`zstandard` provides Python C and CFFI bindings for vendored `zstd` 1.6.0, with 112 direct PyPI reverse dependencies.",
+      "PyPI `zstandard` 0.26.0 ships 46 Linux wheels across five architectures and zero `riscv64` wheels; the RISE index only covers 0.25.0.",
+      "Upstream `#289` is stale, conflicted, omits `musllinux_1_2`, and depends on installing the third-party RISE runner App on a personal account.",
+      "Decision: `develop` a minimal `configuration_integration` patch adding `riscv64` to `.github/workflows/wheel.yml` via QEMU, matching `ppc64le` and `s390x`.",
+      "All wheels uploaded by `wheel.yml` are published to GitHub Releases and PyPI automatically by `Justfile` on the next release."
+    ],
+    "history": [
+      {
+        "decision": "Tracking issue opened by `@gounthar` (2026-03-11) requesting `linux_riscv64` PyPI wheels with native BananaPi F3 build evidence; later corrected to `manylinux_2_39_riscv64`. No maintainer response.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/indygreg/python-zstandard/issues/288"
+      },
+      {
+        "decision": "Open PR by `@gounthar` (2026-03-12, reworked 2026-07-28) adding 6 `manylinux_2_39` include rows (`cp310`-`cp314t`) on `ubuntu-24.04-riscv`. Stale and conflicted (`mergeable_state: dirty`), omits `cp315`/`cp315t` and `musllinux_1_2`, and depends on installing the RISE runner App. Zero maintainer reviews; `@gounthar` offered to revert to QEMU if preferred.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/indygreg/python-zstandard/pull/289"
+      },
+      {
+        "decision": "Open issue by `@eshattow` (2026-08-13) asking `@indygreg` to install the RISE RISC-V Runners GitHub App on the repository. Zero comments and no maintainer response.",
+        "outcome": "open",
+        "review_urls": [],
+        "reviewers": [],
+        "url": "https://github.com/indygreg/python-zstandard/issues/334"
+      },
+      {
+        "decision": "Downstream RISE wheel build recipe for `zstandard` merged on 2026-08-04, producing `manylinux_2_34_riscv64.manylinux_2_39_riscv64` (and later `musllinux_1_2_riscv64`) wheels for `0.25.0` on `https://pypi.riseproject.dev/simple/zstandard/`.",
+        "outcome": "accepted",
+        "review_urls": [
+          "https://github.com/riseproject-dev/python-wheels/issues/163#issuecomment-5180787764"
+        ],
+        "reviewers": [
+          "threexc"
+        ],
+        "url": "https://github.com/riseproject-dev/python-wheels/pull/161"
+      },
+      {
+        "decision": "Downstream RISE tracking issue for `zstandard` riscv64 support noting `#289`, musllinux `CIBW_BUILD_FRONTEND=build`, and `cffi` source builds in musl containers.",
+        "outcome": "open",
+        "review_urls": [
+          "https://github.com/riseproject-dev/python-wheels/issues/163#issuecomment-5105866724",
+          "https://github.com/riseproject-dev/python-wheels/issues/163#issuecomment-5180787764"
+        ],
+        "reviewers": [
+          "threexc",
+          "gounthar"
+        ],
+        "url": "https://github.com/riseproject-dev/python-wheels/issues/163"
+      }
+    ],
+    "maintainers": [
+      {
+        "name": "Gregory Szorc (`@indygreg`)",
+        "role": "Repository owner, primary author, sole code reviewer, and release manager for `indygreg/python-zstandard`.",
+        "sources": [
+          "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/pyproject.toml",
+          "https://github.com/indygreg/python-zstandard/issues/205",
+          "https://github.com/indygreg/python-zstandard/pull/264#pullrequestreview-3126026810",
+          "https://github.com/indygreg/python-zstandard/pull/380#pullrequestreview-6078953095"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Wheels are built and tested by `.github/workflows/wheel.yml` using `uvx -p 3.13 cibuildwheel@4.3.5` with `setuptools>=77.0.0` (`pyproject.toml` and `setup.py`). Each build compiles both the C extension (`zstandard.backend_c`, linking vendored `zstd` 1.6.0 from `zstd/`) and the CFFI backend (`make_cffi.py`, requiring `cffi>=2.1.0`) with `ZSTD_WARNINGS_AS_ERRORS=1`. Inside each wheel container, `cibuildwheel` runs `pytest -v --numprocesses=auto` twice (default C backend and `PYTHON_ZSTANDARD_IMPORT_POLICY=cffi`) using `[dependency-groups].dev` (`cffi>=2.1.0`, `hypothesis==6.111.0`, `mypy>=1.17.1`, `pytest>=8.4.1`, `pytest-xdist>=3.8.0`). Separate native test runs in `.github/workflows/test.yml` run C, CFFI, and optional Rust (`--rust-backend`) backends on GitHub-hosted runners (`ubuntu-26.04`, `ubuntu-26.04-arm`, macOS, Windows).",
+      "build_systems": [
+        "setuptools",
+        "cibuildwheel",
+        "cargo"
+      ],
+      "languages": [
+        "Python",
+        "C",
+        "Rust"
+      ],
+      "release_channels": [
+        {
+          "evidence": "PyPI JSON for `zstandard==0.26.0` lists 72 files (sdist plus 71 wheels including 46 Linux wheels across `x86_64`, `aarch64`, `ppc64le`, `s390x`, and `i686`) and 0 `riscv64` wheels.",
+          "kind": "pypi",
+          "name": "zstandard",
+          "riscv64": "absent",
+          "url": "https://pypi.org/project/zstandard/"
+        },
+        {
+          "evidence": "`Justfile` uploads the exact `wheel.yml` wheel artifacts to GitHub Releases and PyPI; release `0.26.0` (published 2026-12-04) has no `riscv64` wheels.",
+          "kind": "github_release",
+          "name": "indygreg/python-zstandard releases",
+          "riscv64": "absent",
+          "url": "https://github.com/indygreg/python-zstandard/releases/tag/0.26.0"
+        },
+        {
+          "evidence": "Legacy channel last updated Nov 2018 at version 0.10.2 for `linux-64` and `win-64` only; `anaconda.yml` builds only `linux-64` and `win-64` artifacts.",
+          "kind": "other",
+          "name": "Anaconda Cloud (indygreg channel)",
+          "riscv64": "not_applicable",
+          "url": "https://anaconda.org/indygreg/zstandard"
+        },
+        {
+          "evidence": "Downstream RISE index currently hosts 8 `riscv64` wheels for `0.25.0` (`cp311`-`cp314`, `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`), built by `riseproject-dev/python-wheels`; `0.26.0` is not yet published there.",
+          "kind": "other",
+          "name": "RISE Python wheel index",
+          "riscv64": "published",
+          "url": "https://pypi.riseproject.dev/simple/zstandard/"
+        }
+      ],
+      "riscv64_toolchain": "Standard C toolchain (`gcc`) inside `quay.io/pypa/manylinux_2_39_riscv64` (glibc 2.39, RHEL-family) and `quay.io/pypa/musllinux_1_2_riscv64` (musl 1.2, Alpine) supports `linux/riscv64` (`rv64gc` baseline) out of the box with CPython 3.11 through 3.15 (including free-threaded builds). `cibuildwheel` 4.3.5 (already pinned in `wheel.yml`) and `docker/setup-qemu-action` v4.4.0 (already pinned in `wheel.yml`) both support `riscv64` natively. Vendored `zstd` 1.6.0 compiles cleanly on `riscv64`. The optional Rust backend (`rust-ext/`) is not built into PyPI wheels."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        ".github/workflows/wheel.yml",
+        "pyproject.toml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `pyproject.toml` and `.github/workflows/wheel.yml` changes on `riscv64-dev` in clean, `<area>: <lowercase>` commits.",
+        "Run `wheel.yml` on the fork and verify all `riscv64` (`cp311`-`cp315t`, `manylinux_2_39` and `musllinux_1_2`) wheel builds and C/CFFI test suites pass, checking runtime and free-threaded behavior under QEMU.",
+        "Verify `.github/workflows/zizmor.yml` passes and coordinate superseding `#289` when submitting upstream."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`.github/workflows/wheel.yml` defines the Linux `cibuildwheel` matrix, QEMU setup, `CIBW_BUILD_FRONTEND`, and per-arch image env vars; `pyproject.toml` configures `[tool.cibuildwheel.linux].before-all` (`libffi-devel`/`libffi-dev` needed for `cffi`).",
+          "paths": [
+            ".github/workflows/wheel.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`wheel.yml` executes `cibuildwheel`'s `test-command` (both C and CFFI pytest suites) inside each Linux wheel container; `pyproject.toml` defines `test-command`, `test-groups`, and `test-sources`. `.github/workflows/test.yml` runs only GitHub-hosted native runners (omitting `ppc64le` and `s390x`) and needs no change.",
+          "paths": [
+            ".github/workflows/wheel.yml",
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "`Justfile` (`release` target) downloads all `*.whl` artifacts from `wheel.yml` for the tagged commit and uploads them to GitHub Releases and PyPI (`uv publish`) without an architecture filter, so no release-script change is needed.",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "`pyproject.toml` holds `[tool.cibuildwheel]` configuration (and optional `[[tool.cibuildwheel.overrides]]` if needed). `setup.py`, `setup_zstd.py`, `make_cffi.py`, and `MANIFEST.in` contain no architecture filters excluding `riscv64`.",
+          "paths": [
+            "pyproject.toml"
+          ]
+        },
+        {
+          "area": "documentation",
+          "assessment": "`docs/installing.rst` and `docs/projectinfo.rst` do not maintain a per-architecture wheel matrix, and repository history shows architecture wheel additions do not modify `docs/` or `docs/news.rst`.",
+          "paths": []
+        },
+        {
+          "area": "native_sources",
+          "assessment": "`c-ext/`, vendored `zstd/` (1.6.0), `zstandard/`, and `rust-ext/` contain no architecture-specific dispatch or guards blocking `riscv64`.",
+          "paths": []
+        }
+      ],
+      "rationale": "Developing a bounded `configuration_integration` patch directly advances official `riscv64` PyPI and GitHub Release wheel publication for `zstandard`:\n\n- **Why replace `#289` (and not wait for `#330`):** Open PR `#289` (`@gounthar`) has merge conflicts against `main`, still targets dropped `cp310`, omits `cp315`/`cp315t` and `musllinux_1_2`, and depends on installing the third-party RISE RISC-V Runners GitHub App (`ubuntu-24.04-riscv`) on `@indygreg`'s personal account (`#334`). Neither `#289` nor `#334` received a reply across five months even while `@indygreg` merged other PRs and released 0.26.0. Open PR `#330` (`@eshattow`) is an unfinished rewrite that drops older manylinux baselines and disables macOS, Windows, and musllinux jobs. When upstreaming, we should coordinate with `@gounthar` to supersede `#289` rather than leaving a parallel PR.\n- **Topology and runner choice:** `.github/workflows/wheel.yml` uses GitHub-hosted `ubuntu-26.04-arm` for `aarch64` and `docker/setup-qemu-action@v4.4.0` on `ubuntu-26.04` for `ppc64le` and `s390x`. Following the `ppc64le`/`s390x` QEMU precedent requires no third-party runner app, runs green on any fork and on upstream PRs immediately, and matches `@indygreg`'s invitation in `#205` (and `@gounthar`'s offer in `#289` to use QEMU if preferred).\n- **Matrix and image baseline:** Adding `riscv64` to `arch` and `manylinux_2_39` to `image` (with exclusions so existing arches keep `manylinux2014`/`manylinux_2_28`/`musllinux_1_1`/`musllinux_1_2` while `riscv64` runs `manylinux_2_39` and `musllinux_1_2`) avoids hardcoding Python versions and scales automatically as Python versions change. Add `CIBW_MANYLINUX_RISCV64_IMAGE` and `CIBW_MUSLLINUX_RISCV64_IMAGE`, extend `Set up QEMU`, and extend `CIBW_BUILD_FRONTEND` to use `build` on `musllinux` `riscv64` (matching `ppc64le`/`s390x`, and on `manylinux` `riscv64` if `uv` is unavailable inside the container).\n- **Dependency availability (`cffi`):** Every build/test dependency except `cffi>=2.1.0` already has public PyPI `riscv64` or pure-Python wheels (`mypy==2.5.0` is pure-Python and both `librt==0.17.0` and `ast-serialize==0.13.1` have `riscv64` manylinux and musllinux wheels on PyPI). Extending `[tool.cibuildwheel.linux].before-all` in `pyproject.toml` to install `libffi-devel` (via `dnf`/`yum`) and `libffi-dev` (via `apk` on musllinux) allows `cffi` to build from sdist cleanly without adding a third-party index to upstream release builds. If `cffi` source compilation proves problematic under QEMU, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` can be scoped to `riscv64` in `CIBW_ENVIRONMENT` and `CIBW_TEST_ENVIRONMENT` (since `https://pypi.riseproject.dev/simple/cffi/` hosts all 14 `cffi==2.1.1` `riscv64` wheels).\n- **Risks to verify in CI:** (1) Free-threaded builds (`cp314t`, `cp315t`) can hang or crash under QEMU user-mode; verify on fork CI and exclude only if QEMU fails deterministically (note they are not uploaded by `Upload Wheel` today anyway). (2) Measure QEMU job duration for single-file `zstd.c` compilation + C/CFFI pytest suites against GitHub's 6-hour limit. (3) Pre-existing upstream failures on `i686` manylinux (`#391`) and `s390x` musllinux (`#395`) will also appear on `main` and are unrelated to `riscv64`.",
+      "required_changes": [
+        "Add `riscv64` to `jobs.linux.strategy.matrix.arch` and `manylinux_2_39` to `image` in `.github/workflows/wheel.yml`, with matrix exclusions so `riscv64` builds `manylinux_2_39` and `musllinux_1_2` while existing architectures keep their current images.",
+        "Add `CIBW_MANYLINUX_RISCV64_IMAGE` and `CIBW_MUSLLINUX_RISCV64_IMAGE` to `jobs.linux.env` in `.github/workflows/wheel.yml`.",
+        "Extend the `Set up QEMU` `if:` condition and `CIBW_BUILD_FRONTEND` musllinux condition in `.github/workflows/wheel.yml` to include `riscv64` (and verify whether `manylinux_2_39_riscv64` works with `build[uv]` or needs `build`).",
+        "Update `[tool.cibuildwheel.linux].before-all` in `pyproject.toml` to install `libffi-devel` (via `dnf`/`yum`) and `libffi-dev` (via `apk` on musllinux) so `cffi` builds cleanly from sdist without requiring a third-party index."
+      ],
+      "why": [
+        "PyPI `zstandard` 0.26.0 ships 46 Linux wheels across five arches and zero `riscv64` wheels, while `@indygreg` explicitly invited new Linux architecture PRs to `wheel.yml` in `#205`.",
+        "Open PR `#289` is stale, conflicted, omits `musllinux_1_2` and `cp315`, and stalls on installing a third-party runner App on a personal account; replacing it with a QEMU PR matching `ppc64le`/`s390x` requires zero maintainer setup.",
+        "Every build and test dependency except `cffi` already has public PyPI `riscv64` or pure-Python wheels, and `cffi` compiles cleanly once `before-all` installs `libffi-dev`/`libffi-devel`.",
+        "`Justfile` automatically publishes all `wheel.yml` wheel artifacts to GitHub Releases and PyPI on release."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched the maintainer's personal blog (`gregoryszorc.com`) and the wider web for `python-zstandard` posts."
+        },
+        "findings": "Gregory Szorc's blog (`gregoryszorc.com`) has older `python-zstandard` posts (2017-2018) and a 2024 post noting constrained personal open-source maintenance time, which reinforces keeping the riscv64 CI change minimal and zero-maintenance (no third-party runner app).",
+        "queries": [
+          "pi-web-access web_search 'site:gregoryszorc.com python-zstandard'",
+          "pi-web-access web_search 'site:gregoryszorc.com zstandard'",
+          "pi-web-access web_search '\"indygreg/python-zstandard\" OR \"python-zstandard\" blog'"
+        ],
+        "sources": [
+          {
+            "finding": "Historical release announcement for 0.9.0; no mention of RISC-V or wheel runner policy.",
+            "url": "https://gregoryszorc.com/blog/2018/04/09/release-of-python-zstandard-0.9/"
+          },
+          {
+            "finding": "Maintainer's blog index includes a 2024 post ('My Shifting Open Source Priorities') explaining limited personal open-source maintenance bandwidth, consistent with slow PR turnaround and preference for low-maintenance CI.",
+            "url": "https://gregoryszorc.com/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all relevant workflow files (`.github/workflows/wheel.yml`, `test.yml`, `anaconda.yml`, `zizmor.yml`), `pyproject.toml`, `setup.py`, `setup_zstd.py`, `Justfile`, and `wheel.yml` git history in `./fork`."
+        },
+        "findings": "`.github/workflows/wheel.yml` has a hybrid topology: `aarch64` uses GitHub's native `ubuntu-26.04-arm` runner, while `ppc64le` and `s390x` (which lack GitHub-hosted runners) run on `ubuntu-26.04` via `docker/setup-qemu-action@v4.4.0`. There are no fork guards, so the workflow runs on forks directly. All actions are SHA-pinned and checked by `zizmor.yml`. Recent commits (`ed64dbe`, `4fb63eb`, `db14139`, `9914610`) dropped Python 3.10, upgraded to `cibuildwheel@4.3.5`, moved Linux runners to `ubuntu-26.04`, and added `cp315`/`cp315t`. Free-threaded wheels (`cp314t`, `cp315t`) are built and tested in `wheel.yml` but skipped on `Upload Wheel` (`!endsWith(matrix.py, 't')`).",
+        "queries": [
+          "local checkout inspection of .github/workflows/*.yml, pyproject.toml, Justfile",
+          "git log -n 15 --oneline -- .github/workflows/wheel.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Single `linux` job matrix (`py` x `arch` x `abi` x `image`) running `uvx -p 3.13 cibuildwheel@4.3.5`. `aarch64` runs on `ubuntu-26.04-arm`; `ppc64le` and `s390x` run on `ubuntu-26.04` with `docker/setup-qemu-action@v4.4.0`. Uses `CIBW_BUILD_FRONTEND: build` for `ppc64le`/`s390x` musllinux (no `uv` binary there) and `build[uv]` elsewhere. No fork guard. All actions pinned by full 40-char SHA; `zizmor.yml` scans workflows.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/.github/workflows/wheel.yml"
+          },
+          {
+            "finding": "`[tool.cibuildwheel]` sets `build-frontend = \"build[uv]\"`, `environment = \"ZSTD_WARNINGS_AS_ERRORS=1\"`, `test-groups = [\"dev\"]`, `test-sources = [\"tests\"]`, and runs pytest on both C and CFFI backends. `[tool.cibuildwheel.linux].before-all` runs `if [ -x /usr/bin/yum ]; then yum install -y libffi-devel; fi` (missing `apk` for musllinux `libffi-dev` and `dnf` fallback).",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/pyproject.toml"
+          },
+          {
+            "finding": "`release` target downloads all `*.tar.gz` from `sdist.yml` and `*.whl` from `wheel.yml` for the tagged commit, uploads them to GitHub Releases, and publishes them to PyPI via `uv publish`.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/Justfile"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read `README.rst`, `docs/contributing.rst`, `docs/installing.rst`, and `docs/projectinfo.rst` in full from `./fork`."
+        },
+        "findings": "Documentation is minimal and does not maintain a per-architecture wheel support table (`docs/installing.rst` still states only x86_64 is well-tested on Linux, even after `aarch64`, `ppc64le`, and `s390x` wheels were added). `docs/contributing.rst` covers basic build/test commands and imposes no CLA, DCO, or changelog requirement.",
+        "highlights": [
+          "`docs/contributing.rst` specifies `pytest` and `cffi` setup with no CLA, DCO, or contributor changelog requirement.",
+          "`docs/installing.rst` and `docs/projectinfo.rst` do not maintain a per-architecture wheel table, so no doc update is needed."
+        ],
+        "queries": [
+          "local checkout inspection of README.rst, docs/contributing.rst, docs/installing.rst, docs/projectinfo.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Documents building via `python setup.py build_ext`, testing with `pytest`, optional fuzz tests via `hypothesis` and `ZSTD_SLOW_TESTS`, and `cffi` requirement for CFFI bindings.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/docs/contributing.rst"
+          },
+          {
+            "finding": "Describes PyPI and legacy Anaconda installation, Python 3.11-3.15 support, build arguments (`--system-zstd`, `--no-cffi-backend`, `--rust-backend`), and notes only that binary wheels are provided for some platforms (no per-architecture table).",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/docs/installing.rst"
+          },
+          {
+            "finding": "Explains vendored `libzstd` static linking and C/CFFI backend parity; does not maintain a wheel architecture matrix.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/docs/projectinfo.rst"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all 584 files in `riseproject-dev/sw-ecosystem/project-reports/`, searched `projects.yml` and the repository for `zstandard`/`indygreg`, and inspected `project-reports/zstd.md`."
+        },
+        "findings": "No matching report for `indygreg/python-zstandard` exists in `riseproject-dev/sw-ecosystem` (`project-reports/` or `projects.yml`). The similarly named `project-reports/zstd.md` covers the C library `facebook/zstd`.",
+        "justification": "Verified by listing all 584 files in `riseproject-dev/sw-ecosystem/project-reports/`, searching `projects.yml` for `zstandard` and `indygreg` (zero matches), and confirming `project-reports/zstd.md` is for `facebook/zstd`, not `indygreg/python-zstandard`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports",
+          "github-authenticated search_code 'zstandard repo:riseproject-dev/sw-ecosystem'",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem path=project-reports/zstd.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of 584 project reports contains no `python-zstandard.md` or `zstandard.md` report.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          },
+          {
+            "finding": "Covers the upstream C library `facebook/zstd` (dependencies xxHash, zlib, LZ4, xz), not the Python bindings `indygreg/python-zstandard`.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/project-reports/zstd.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked all project documentation and metadata plus web search for any mailing list, forum, or Discourse channel."
+        },
+        "findings": "No mailing list, forum, or Discourse channel exists for `python-zstandard`; all project discussions and bug reports occur on GitHub.",
+        "justification": "Verified via `README.rst`, `pyproject.toml`, `docs/`, and web search that `indygreg/python-zstandard` has no dedicated mailing list or external forum; GitHub issues and pull requests are the sole communication channel.",
+        "queries": [
+          "pi-web-access web_search '\"python-zstandard\" mailing list OR discourse OR forum'",
+          "inspection of README.rst, pyproject.toml, docs/contributing.rst, docs/projectinfo.rst"
+        ],
+        "sources": [
+          {
+            "finding": "Names only `https://github.com/indygreg/python-zstandard` as canonical home and Read the Docs for documentation; no mailing list or chat channel exists.",
+            "url": "https://github.com/indygreg/python-zstandard/blob/3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3/README.rst"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs reviewed by `@indygreg` (80 total, top 20 inspected) and read full reviews and comments on `#264`, `#249`, `#380`, `#378`, `#368`, and `#348`."
+        },
+        "findings": "Gregory Szorc (`@indygreg`) is the sole owner, reviewer, and release manager. Reviews are brief and pragmatic: `@indygreg` prefers small, clean, rebase-free PRs that pass CI and often cherry-picks commits directly onto `main` (closing the PR rather than using GitHub merge). In `#205`, `@indygreg` explicitly welcomed PRs adding new Linux architectures to `wheel.yml`.",
+        "highlights": [
+          "`@indygreg` is the sole maintainer and explicitly welcomed new Linux architecture PRs to `wheel.yml` in `#205`.",
+          "`@indygreg` typically cherry-picks clean, passing, single-concern commits directly to `main` and prefers low-maintenance CI."
+        ],
+        "queries": [
+          "github-authenticated search_pull_requests indygreg/python-zstandard query='reviewed-by:indygreg'",
+          "github-authenticated pull_request_read get_reviews for #264, #249, #380, #378, #368, #348"
+        ],
+        "sources": [
+          {
+            "finding": "`@indygreg` approved the Windows ARM64 CI PR and noted they cherry-pick contributor commits, resolve bit-rot/tweaks locally, and push directly to `main` (closing the PR without GitHub's merge button).",
+            "url": "https://github.com/indygreg/python-zstandard/pull/264#pullrequestreview-3126026810"
+          },
+          {
+            "finding": "`@indygreg` requested rebasing bit-rotted PRs and requires CI to pass before inclusion in a release.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/249#pullrequestreview-3222317808"
+          },
+          {
+            "finding": "`@indygreg` approved and cherry-picked a focused, single-concern PR with a `<area>: <lowercase summary>` commit title.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/380#pullrequestreview-6078953095"
+          },
+          {
+            "finding": "`@indygreg` approved a focused bug fix and cherry-picked it to `main`, editing the commit message to match the `<area>: <lowercase summary>` style.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/368#pullrequestreview-6079050377"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Audited PyPI `zstandard==0.26.0`, GitHub Releases `0.26.0`, `Justfile`, legacy Anaconda Cloud, RISE index `zstandard` and `cffi`, `riseproject-dev/python-wheels`, and all direct/transitive build and test dependencies on both PyPI and RISE index."
+        },
+        "findings": "PyPI (`zstandard==0.26.0`) and GitHub Releases (`0.26.0`) are both populated from `wheel.yml` artifacts by `Justfile` and currently lack `riscv64` wheels. Dependency audit across the full `cp311`-`cp315t` manylinux and musllinux matrix shows every direct and transitive build/test dependency is available on public PyPI as pure-Python or `riscv64` wheels (`setuptools`, `packaging`, `pycparser`, `hypothesis==6.111.0`, `mypy==2.5.0`, `librt==0.17.0`, `ast-serialize==0.13.1`, `pytest`, `pytest-xdist`) EXCEPT `cffi>=2.1.0` (`cffi==2.1.1` has 0 `riscv64` wheels on public PyPI, while `https://pypi.riseproject.dev/simple/cffi/` has all 14 `cp311`-`cp315t` manylinux and musllinux wheels). In our local `linux/riscv64` Docker container check (`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702`), `pip install cffi` confirmed it falls back to building from sdist and fails with `fatal error: ffi.h: No such file or directory` when `libffi` headers are absent. Adding `apk add --no-cache libffi-dev` (and `dnf` support if `/usr/bin/yum` is absent) to `[tool.cibuildwheel.linux].before-all` in `pyproject.toml` lets `cffi` compile cleanly from source on both manylinux and musllinux without requiring a third-party index in upstream CI; if `cffi` source compilation is too slow or fails under QEMU, `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` + `PIP_PREFER_BINARY=true` can be scoped to `riscv64` in `CIBW_ENVIRONMENT` and `CIBW_TEST_ENVIRONMENT`. Note: a local C-backend build attempt in the QEMU container timed out at 300s and is not counted as build evidence.",
+        "queries": [
+          "PyPI JSON API https://pypi.org/pypi/zstandard/0.26.0/json and dependencies (cffi, pycparser, setuptools, packaging, hypothesis, mypy, librt, ast-serialize, pytest, pytest-xdist)",
+          "pi-web-access fetch_content https://pypi.riseproject.dev/simple/zstandard/ and https://pypi.riseproject.dev/simple/cffi/",
+          "github-authenticated get_latest_release indygreg/python-zstandard",
+          "github-authenticated get_file_contents riseproject-dev/python-wheels .github/workflows/build-zstandard.yml and issue_read #163",
+          "pi-web-access fetch_content https://anaconda.org/indygreg/zstandard"
+        ],
+        "sources": [
+          {
+            "finding": "Latest release 0.26.0 (2026-12-04) has 72 files: sdist plus 71 wheels (46 Linux wheels across `x86_64`, `aarch64`, `ppc64le`, `s390x`, `i686`; `cp311`-`cp315`; zero `riscv64` wheels). `project_urls.Homepage` links `https://github.com/indygreg/python-zstandard`.",
+            "url": "https://pypi.org/pypi/zstandard/0.26.0/json"
+          },
+          {
+            "finding": "Hosts 8 `riscv64` wheels for `0.25.0` (`cp311`-`cp314`, `manylinux_2_34_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`); `0.26.0` is not yet published.",
+            "url": "https://pypi.riseproject.dev/simple/zstandard/"
+          },
+          {
+            "finding": "Downstream RISE recipe builds `zstandard` with `cibuildwheel`, notes that upstream's `before-all` lacks `apk add --no-cache libffi-dev` for musllinux `cffi` builds, and sets `cibw-build-frontend: build`.",
+            "url": "https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zstandard.yml"
+          },
+          {
+            "finding": "RISE index publishes `cffi==2.1.1` `riscv64` wheels for all 7 interpreters (`cp311`-`cp315t`) on both `manylinux_2_38_riscv64.manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`, whereas public PyPI `cffi==2.1.1` has zero `riscv64` wheels.",
+            "url": "https://pypi.riseproject.dev/simple/cffi/"
+          },
+          {
+            "finding": "Public PyPI `librt==0.17.0` and `ast-serialize==0.13.1` (compiled dependencies of `mypy==2.5.0`) already ship `riscv64` wheels for both `manylinux` and `musllinux`; all other build/test deps (`setuptools`, `packaging`, `pycparser`, `hypothesis==6.111.0`, `pytest`, `pytest-xdist`) are pure-Python (`py3-none-any`).",
+            "url": "https://pypi.org/pypi/librt/json"
+          }
+        ],
+        "status": "searched"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read full tracking issue description (authority item from `@luhenry`) in `/tmp/gh-aw/agent/history.json` and confirmed 0 additional comments on `riseproject-dev/porting-agent#662` via `github-authenticated`."
+        },
+        "findings": "The owner (`@luhenry`) requested planning for `indygreg/python-zstandard` (`zstandard` 0.26.0), explicitly highlighting open upstream PR `#289` (`@gounthar`), tracking issues `#288` and `#334`, image-bump PR `#330`, the `wheel.yml` topology and manylinux/musllinux baseline mismatch, and the downstream `riseproject-dev/python-wheels` workflow. There are no prior plans or attempts in `history.json` and no follow-up comments on `riseproject-dev/porting-agent#662`.",
+        "queries": [
+          "history.json conversation items for riseproject-dev/porting-agent#662",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#662"
+        ],
+        "sources": [
+          {
+            "finding": "Authority instructions from `@luhenry`: Rank 23 (`zstandard` 0.26.0); read `#288`, `#289`, `#334`, and `#330` and decide whether to build on `#289` or replace it rather than adding a parallel PR; note `wheel.yml` topology (`aarch64` native, `ppc64le`/`s390x` QEMU) and image-baseline mismatch; inspect downstream `riseproject-dev/python-wheels` recipe.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/662"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Enumerated all 69 open issues and all 132 closed issues (paginated to `hasNextPage: false`) in `indygreg/python-zstandard`, and read full bodies and comments of `#288`, `#334`, `#333`, `#205`, and `#261`."
+        },
+        "findings": "Upstream has an explicit maintainer endorsement in `#205` (2025-08-24) to accept PRs adding new Linux architectures to the `cibuildwheel` matrix in `wheel.yml`. However, neither `#288` (requesting riscv64 wheels), `#334` (requesting installation of the RISE RISC-V Runners App), nor `#333` (requesting IBM runners for `ppc64le`/`s390x`) received any response from `@indygreg`. This strongly indicates that relying on third-party runner app installation on `@indygreg`'s personal account is a blocker, whereas a self-contained QEMU addition matching `ppc64le`/`s390x` aligns with `@indygreg`'s stated acceptance criteria in `#205`.",
+        "queries": [
+          "github-authenticated list_issues indygreg/python-zstandard state=OPEN perPage=100",
+          "github-authenticated list_issues indygreg/python-zstandard state=CLOSED orderBy=UPDATED_AT direction=DESC page 1-2 (all 132 closed issues)",
+          "github-authenticated issue_read get and get_comments for #288, #334, #333, #205, #261"
+        ],
+        "sources": [
+          {
+            "finding": "Open issue by `@gounthar` (2026-03-11) requesting `linux_riscv64` PyPI wheels with native BananaPi F3 build evidence; later updated to reference `manylinux_2_39_riscv64`. No maintainer response.",
+            "url": "https://github.com/indygreg/python-zstandard/issues/288"
+          },
+          {
+            "finding": "Open issue by `@eshattow` (2026-08-13) asking `@indygreg` to install the RISE RISC-V Runners GitHub App on the repository. Zero comments and no maintainer response.",
+            "url": "https://github.com/indygreg/python-zstandard/issues/334"
+          },
+          {
+            "finding": "Open issue by `@indygreg` on additional Linux architecture wheels; on 2025-08-24 `@indygreg` commented that they will accept a PR to add `armv7l` and potentially other arches because `wheel.yml` now uses `cibuildwheel` everywhere.",
+            "url": "https://github.com/indygreg/python-zstandard/issues/205"
+          },
+          {
+            "finding": "Open issue by `@eshattow` (2026-08-13) asking to install IBM community runners for `ppc64le`/`s390x` to replace QEMU; zero maintainer response.",
+            "url": "https://github.com/indygreg/python-zstandard/issues/333"
+          },
+          {
+            "finding": "Closed issue tracking adoption of GitHub's native Windows ARM64 runner once available (`6b43253`, `a11cdf5`), showing `@indygreg` adopts GitHub-hosted native runners when available.",
+            "url": "https://github.com/indygreg/python-zstandard/issues/261"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs for RISC-V terms, listed all 24 open PRs and the 50 most recently updated closed PRs, and inspected full diffs, comments, and reviews for `#289`, `#330`, `#391`, `#395`, `#264`, and `#372`."
+        },
+        "findings": "Two open PRs relate to riscv64: `#289` (`@gounthar`) and `#330` (`@eshattow`). `#289` is conflicted against `main` (Python 3.10 was dropped, Python 3.15/3.15t were added, and runners moved to `ubuntu-26.04`), omits `musllinux_1_2`, and stalls on requiring the RISE runner app to be installed on `@indygreg`'s personal account. `#330` is an incomplete rewrite that disables macOS, Windows, and musllinux builds. Neither has received maintainer feedback. Open PRs `#391` and `#395` also document pre-existing upstream CI failures on `main` (`i686` manylinux on `ubuntu-26.04` and `s390x` musllinux with `mypy`/`ast-serialize`) that are unrelated to `riscv64`.",
+        "queries": [
+          "github-authenticated search_pull_requests indygreg/python-zstandard query='riscv OR riscv64 OR rv64'",
+          "github-authenticated list_pull_requests indygreg/python-zstandard state=open perPage=50",
+          "github-authenticated list_pull_requests indygreg/python-zstandard state=closed sort=updated direction=desc perPage=50",
+          "github-authenticated pull_request_read get/comments/reviews/files for #289, #330, #391, #395, #264, #372"
+        ],
+        "sources": [
+          {
+            "finding": "Open PR by `@gounthar` (2026-03-12, reworked 2026-07-28) adding 6 `manylinux_2_39` include rows (`cp310`-`cp314t`) on `ubuntu-24.04-riscv`. Currently `mergeable_state: dirty`, omits `cp315`/`cp315t` and `musllinux_1_2`, and has 0 maintainer reviews. `@gounthar` explicitly offered to revert to QEMU if the maintainer prefers not to install the runner app.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/289"
+          },
+          {
+            "finding": "Open PR by `@eshattow` (2026-07-28) rewriting `wheel.yml` to bump manylinux/musllinux, add `ubuntu-24.04-riscv`, and temporarily disable `linux-musl`, `macos`, and `windows` jobs (`if: false # temporary`). Zero reviews or comments.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/330"
+          },
+          {
+            "finding": "Open PR by `@pylaterreur` (2026-12-07) diagnosing pre-existing `i686` manylinux failures on `ubuntu-26.04` caused by Docker 29.4.2 seccomp blocking `socketcall(2)`.",
+            "url": "https://github.com/indygreg/python-zstandard/pull/391"
+          },
+          {
+            "finding": "Open PR by `@pylaterreur` (2026-12-13) diagnosing pre-existing `s390x` musllinux failures caused by `mypy` pulling `ast-serialize` (which lacks `s390x` musllinux wheels, unlike `riscv64` which has both manylinux and musllinux wheels for `ast-serialize` and `librt`).",
+            "url": "https://github.com/indygreg/python-zstandard/pull/395"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the official Read the Docs site linked from `pyproject.toml` and `README.rst`."
+        },
+        "findings": "The project's website (`https://python-zstandard.readthedocs.io/en/latest/`) is generated directly from `docs/` via `.readthedocs.yaml` and contains no additional platform or contribution constraints beyond the in-repo docs.",
+        "queries": [
+          "pi-web-access fetch_content https://python-zstandard.readthedocs.io/en/latest/"
+        ],
+        "sources": [
+          {
+            "finding": "Read the Docs site renders `docs/` directly from the repository (`projectinfo`, `installing`, API docs); contains no separate architecture or release policy.",
+            "url": "https://python-zstandard.readthedocs.io/en/latest/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`indygreg/python-zstandard` (`zstandard` on PyPI) provides C and CFFI Python bindings to a vendored copy of `zstd` 1.6.0. Version 0.26.0 (released 2026-12-04) publishes 72 distribution files on PyPI including 46 Linux wheels (`x86_64`, `aarch64`, `ppc64le`, `s390x`, `i686`) and zero `riscv64` wheels; the RISE index (`https://pypi.riseproject.dev/simple/zstandard/`) currently has `riscv64` wheels only up to 0.25.0.\n\nIn `#205`, sole maintainer Gregory Szorc (`@indygreg`) stated willingness to accept a PR adding additional Linux architectures to the `cibuildwheel`-based `.github/workflows/wheel.yml`. Existing open PR `#289` (`@gounthar`) is stale (merge conflicts, targets dropped `cp310`, omits `cp315`/`cp315t` and `musllinux_1_2`) and switches to the third-party `ubuntu-24.04-riscv` runner, which requires installing a personal-account GitHub App (`#334`) and has received no reply from `@indygreg` for over five months. Meanwhile, `#330` (`@eshattow`) is an unfinished workflow rewrite that drops older manylinux baselines and disables macOS/Windows/musllinux jobs.\n\nA bounded `configuration_integration` patch touching `.github/workflows/wheel.yml` and `pyproject.toml` can add `riscv64` (`manylinux_2_39` and `musllinux_1_2`) following the project's existing `ppc64le`/`s390x` QEMU precedent on `ubuntu-26.04`, requiring zero third-party runner setup. Because `Justfile` downloads all `*.whl` artifacts from `wheel.yml` and publishes them to GitHub Releases and PyPI, landing this change enables official `riscv64` wheel publication on the next release.",
+    "tracking_issue_description_digest": "4a09cf72a339dd46714736daf2e6c8df98e24dda119264d040d4b5174c044b14"
+  },
+  "digests": {
+    "artifact": "sha256:8002a500365b49d81ab8483ef897368bdad5d7523c724a56071aa824c68c4a5d"
+  },
+  "evidence_id": "plan-indygreg--python-zstandard--662-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Researched indygreg/python-zstandard (zstandard 0.26.0) across issues, PRs, reviews, CI, release tooling, PyPI, RISE index, sw-ecosystem, and packagegraph. Recommended decision: develop (configuration_integration) on .github/workflows/wheel.yml and pyproject.toml to add riscv64 (manylinux_2_39 and musllinux_1_2) using the existing ppc64le/s390x QEMU precedent on ubuntu-26.04, superseding stale/runner-blocked PR #289."
+}

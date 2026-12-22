@@ -1,15 +1,17 @@
 {
   "active_task": {
     "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "magicstack--uvloop/656@g0.r0:planning",
+    "deadline_at": "2026-12-23T13:25:57.911738+00:00",
+    "dedupe_key": "magicstack--uvloop/656@g0.r1:development_patch",
     "feedback_evidence_ids": [],
     "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
+    "launched_at": null,
+    "reason_ids": [
+      "plan-magicstack--uvloop--656-r0"
+    ],
+    "requested_at": "2026-12-22T19:25:57.911738+00:00",
+    "revision": 1,
+    "task": "development_patch",
     "tracking_issue": {
       "description": "### Upstream repository\n\nhttps://github.com/MagicStack/uvloop\n\n### Packages\n\nuvloop\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 14 (uvloop 0.24.0). The RISE index has riscv64 wheels for 0.24.0.\n\n- Topology in `.github/workflows/release.yml`: a native runner per arch, aarch64 on `ubuntu-22.04-arm` with `CIBW_ARCHS: aarch64`, one job per Python version (cp39 to cp315t). riscv64 would follow the aarch64 row on a native runner, with `manylinux_2_39`.\n- Open issue `#732` (`@gounthar`, 2026-03-12) has no maintainer reply. Its PR `#733` was closed by the author in favour of `#711`, which only raises the `test_issue39_regression` alarm time for Debian riscv64 buildds (`@AdrianBunk`, open, no maintainer reply).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uvloop.yml. Patches: `license-files` including libuv's licence (see open `#684`), `setuptools>=77`, the fork start method in the issue39 regression test, and a skip of failing DNS, sockets and TCP tests; the skip is a finding to diagnose.\n",
       "description_digest": "dc2c6bbcee914cde1f2a6dfb20ff81b500e7d494fb68e774aaa0fec6dde8c504",
@@ -19,10 +21,10 @@
     }
   },
   "activity": "agent_running",
-  "admission_class": null,
+  "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 1,
+    "attempts_used": 2,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -76,22 +78,32 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
-  "plan_evidence_id": null,
+  "phase": "development",
+  "plan_evidence_id": "plan-magicstack--uvloop--656-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17583907424
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "magicstack--uvloop",
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 0,
+  "revision": 1,
   "schema_version": 1,
-  "scope_coverage_complete": false,
-  "scope_paths": null,
+  "scope_coverage_complete": true,
+  "scope_paths": [
+    ".github/workflows/release.yml",
+    ".github/workflows/install-linux-test-deps.sh",
+    "pyproject.toml",
+    "tests/test_regr1.py",
+    "tests/test_dns.py",
+    "tests/test_sockets.py",
+    "tests/test_tcp.py"
+  ],
   "submission_rewrite_id": null,
   "target_contract_id": null,
   "terminal_reason": null,
@@ -103,7 +115,7 @@
     "number": 656,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",

@@ -1,24 +1,6 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
-    "dedupe_key": "dmlc--xgboost/701@g0.r0:planning",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T18:39:51.213207+00:00",
-    "reason_ids": [],
-    "requested_at": "2026-12-22T18:11:06.523294+00:00",
-    "revision": 0,
-    "task": "planning",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/dmlc/xgboost\n\n### Packages\n\nxgboost\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 86 (xgboost 3.5.0). The RISE index has riscv64 wheels up to 3.4.1.\n\n- Release wheels are not uploaded by GitHub Actions. `.github/workflows/main.yml` builds them on RunsOn self-hosted AWS runners (`linux-amd64-cpu`, `linux-arm64-cpu`) in CI images from AWS ECR, stashes them in the `xgboost-nightly-builds` S3 bucket, and a maintainer runs `ops/script/release_artifacts.py` to download a fixed platform list (`manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, ...) and `twine upload` it by hand.\n- The build images (`xgb-ci.manylinux_2_28_x86_64`, `xgb-ci.manylinux_2_28_aarch64`) are defined in a separate repo, `dmlc/xgboost-devops` (`containers/ci_container.yml`, `containers/dockerfile/`). riscv64 would need a `manylinux_2_39_riscv64` image there, a riscv64 runner in that RunsOn setup or a GitHub-hosted `ubuntu-24.04-riscv` job, and a new entry in `release_artifacts.py`. There is no QEMU or cibuildwheel path to copy.\n- The default `xgboost` Linux wheel is the CUDA 13 build; the CPU-only build is `ops/pipeline/build-python-wheels-cpu.sh`, which renames the package to `xgboost-cpu`. The downstream recipe regenerates `pyproject.toml` without `nvidia-nccl-cu13`, the same non-CUDA variant upstream ships for other platforms.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-xgboost.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "08d529fbbcfcd3eab98f3eb245dd9623aeed493fabb2e919c447f52cffff2852",
-      "id": 7193004155,
-      "number": 701,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/701"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "idle",
   "admission_class": null,
   "admission_override": null,
   "budget": {
@@ -69,19 +51,21 @@
     "primary": null,
     "submitter": null
   },
-  "parked_reason": null,
+  "parked_reason": "Upstream Linux wheel CI runs on RunsOn AWS EC2 runners with ECR images in `dmlc/xgboost-devops`, where no riscv64 instance or image exists.",
   "paused": false,
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "planning",
+  "phase": "parked",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
-  "previous_phase": null,
+  "previous_phase": "planning",
   "processed_pr_conversation_comment_ids": [],
-  "processed_results": [],
+  "processed_results": [
+    17585375431
+  ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
   "project_id": "dmlc--xgboost",
@@ -103,7 +87,7 @@
     "number": 701,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/701"
   },
-  "updated_at": "2026-12-22T18:39:51.213207+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2",

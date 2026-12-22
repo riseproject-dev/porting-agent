@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T19:25:57.911738+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7963813498
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "@skirpichev the run on a34ff1b657b4c0b8c2dd5b598c3657e53054793f passed: https://github.com/gmpy2/gmpy2/actions/runs/51057027104\n\nSkipping musllinux brought the riscv64 job down from 2h16m to 65 minutes. `--disable-assembly` made no measurable difference: the GMP build takes about 6 minutes either way, and the test suite takes the same time per Python version with or without it (about 195 to 205s, 345s on 3.14t; compare with https://github.com/gmpy2/gmpy2/actions/runs/50044935293). So the time goes into the Python test suite on these cores, not into GMP.\n\nShould I keep `--disable-assembly`, or revert it since it brings nothing? I can also split the riscv64 job per Python version so the wheels build in parallel across runners.",
+        "commit_id": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+        "created_at": "2026-12-22T19:01:44Z",
+        "id": 7963813498,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7963813498",
+        "version": "2026-12-22T19:01:44Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f"
+  },
+  "evidence_id": "review-32288304-739-7963813498",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "@skirpichev the run on a34ff1b657b4c0b8c2dd5b598c3657e53054793f passed: https://github.com/gmpy2/gmpy2/actions/runs/51057027104\n\nSkipping musllinux brought the riscv64 job down from 2h16m to 65 minutes. `--disable-assembly` made no measurable difference: the GMP build takes about 6 minutes either way, and the test suite takes the same time per Python version with or without it (about 195 to 205s, 345s on 3.14t; compare with https://github.com/gmpy2/gmpy2/actions/runs/50044935293). So the time goes into the Python test suite on these cores, not into GMP.\n\nShould I keep `--disable-assembly`, or revert it since it brings nothing? I can also split the riscv64 job per Python version so the wheels build in parallel across runners."
+}

@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "ab7342ea00aa2bbb723b9d3d768c57833a71f62b",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-test-cplusplus.yml, .github/workflows/build-wheels.yml, .github/workflows/rust.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T19:25:57.911738+00:00",
+  "clean_head_sha": "ab7342ea00aa2bbb723b9d3d768c57833a71f62b",
   "contribution_id": "chia-network--chiapos/105",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -112,7 +118,7 @@
     "number": 105,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/105"
   },
-  "updated_at": "2026-12-22T19:10:08.792721+00:00",
+  "updated_at": "2026-12-22T19:25:57.911738+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "254dc99bfc2873ef8c592868e54ed4ece022f50c",
