@@ -1,13 +1,16 @@
----
-name: python-project-porting
-description: Playbook for adding a package's riscv64 wheel build to the RISE python-wheels repo (published to pypi.riseproject.dev). Use when porting a Python package to riscv64, authoring or debugging a .github/workflows/build-<pkg>.yml, wiring cibuildwheel/maturin/setuptools-rust builds for riscv64, triaging manylinux_riscv64 build or test failures, deciding whether a package is feasible to port, or handling the PR/publish/licensing steps for a python-wheels contribution.
-license: See repository LICENSE
-compatibility: Designed for Claude Code in the riseproject-dev/python-wheels repo. Uses git, gh (needs workflow and project token scopes), and docker/podman for local QEMU + aarch64 validation. Builds run on ubuntu-24.04-riscv self-hosted runners.
-metadata:
-  source: Distilled from the python-wheels porting playbook (originally CLAUDE.md), generalized from the protobuf port onward.
----
+# The RISE python-wheels repository (downstream wheels)
 
-# Python project porting (riscv64 wheels)
+This file applies only when the work happens in `riseproject-dev/python-wheels`, the
+repository that builds riscv64 wheels of packages that do not ship them and publishes
+them to `pypi.riseproject.dev`. A contribution of this pipeline works in the upstream
+project instead: follow [GUIDE.md](GUIDE.md) and the language-agnostic references of
+[the skill](../../SKILL.md) for it. The gotchas under [`references/gotchas/`](references/gotchas/)
+were learnt in python-wheels but most of them are about cibuildwheel, manylinux_riscv64,
+maturin, native dependencies and tests, and hold for an upstream port too.
+
+The rules below (paths, commit identity, `docs/packages/<pkg>.yaml`, token scopes) are
+the rules of python-wheels and never apply to an upstream contribution.
+
 
 Guidance for adding a new package's riscv64 wheel build to this repo and publishing it to
 `pypi.riseproject.dev`. The 193 hard-won "gotchas" are split by theme under
@@ -16,7 +19,7 @@ Guidance for adding a new package's riscv64 wheel build to this repo and publish
 then read the themed file for the step you're on.** Many gotchas each cost a full CI cycle
 (minutes for a simple package, hours for one that compiles a large C++ world).
 
-This SKILL.md is the navigator: the core loop and the rules that are always in force. Depth
+This file is the navigator: the core loop and the rules that are always in force. Depth
 lives in the reference files linked at the bottom -- load them as the task calls for them.
 
 ## What this repo does

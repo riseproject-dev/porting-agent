@@ -1134,7 +1134,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/test-failures-and-flak
       is upstream's and platform-independent, and the port has nothing to answer for. This
       is a cheap control that needs no riscv64 emulation.
     - **Then re-run the job and change nothing.** Deselecting a test upstream itself ships
-      green 99.3% of the time would diverge from upstream's CI for no defect (SKILL.md's
+      green 99.3% of the time would diverge from upstream's CI for no defect (python-wheels-repo.md's
       goal 2); at ~0.7% per suite run and four interpreters retesting one abi3 wheel per
       leg, expect a hit on roughly 3% of jobs and roughly 6% of two-libc runs, which is
       quite enough to explain "one leg red, its twin green".

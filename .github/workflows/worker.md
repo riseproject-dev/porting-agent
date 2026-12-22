@@ -744,6 +744,16 @@ on riscv64 support through the project's own build, test and release
 tooling. When the plan records `project`, read it for the project's
 languages, build systems, release channels and riscv64 toolchain.
 
+Before you research or edit, read `skills/port-project/SKILL.md` in the
+control repository checkout, and then the reference and language files it names
+for this change. It is how to add riscv64 to a project's build, CI and release:
+what to change and what not to, the runner topologies, the RISE runners, index
+and Python mirror, commit structure, hand-written RISC-V code, and what
+reviewers and maintainers asked of earlier ports. Rules 1, 2, 4, 8 and 9 below
+require you to follow it. How the work moves through this pipeline (the task,
+the history, the fork and its `{debug}` commits, the trusted gates, the review
+loop, the report) is in this prompt only.
+
 You may use bounded research subagents through the installed extension
 (`subagent`): give them independent read-only tasks, and write the patch and
 the proposal yourself. The `pi-web-access` MCP server (`mcp__pi_web_access__web_search`,
@@ -1099,13 +1109,10 @@ whatever any project document says.
 2. Keep attribution honest: every `Signed-off-by:`, `Co-authored-by:` or other
    `*-by:` trailer must name the identity the checkout is configured with, or
    be copied byte for byte from an approved commit. Never add anyone else.
-3. Write the upstream pull request title and description. Follow the pull
-   request template exactly: keep every section heading of the template as a
-   Markdown heading, fill every section, and answer every checklist item
-   honestly (check only what is true of this series; explain an item that does
-   not apply). Follow the contributing instructions for the description. Do
-   not mention people; trusted code makes every at sign inert before a human
-   opens the pull request.
+3. Write the upstream pull request title and description, after the pull
+   request template and the contributing instructions, as the skill
+   (`references/upstream-engagement.md`) says. Do not mention people; trusted
+   code makes every at sign inert before a human opens the pull request.
 4. When an expectation of the contributing instructions or the reviewers
    cannot be met without a change to the code (for example a changelog entry
    the series lacks, or tests the reviewers expect), the verdict is `fail`
@@ -1313,11 +1320,10 @@ review, Actions and code queries; do not use anonymous GitHub fetching.
 - cross-check the planning plan against current repository history.
 
 For release notes, changelogs, news fragments, generated metadata and similar
-policy-sensitive files, include a change only when commit/PR history or explicit
-project documentation shows that contributor PRs should update that exact file.
-For example, `CHANGELOG.md` being in `allowed_paths` is permission, not evidence
-that it should be edited. If convention is unclear or conflicting, omit that file
-and explain the evidence in `diagnosis` and `validation_not_performed`.
+files, follow the skill (`references/principles.md`): a path in `allowed_paths`
+is permission, not evidence that it should change. When the convention is
+unclear or conflicting, omit that file and explain the evidence in `diagnosis`
+and `validation_not_performed`.
 
 Do not begin editing until this history review is complete. If required issue,
 PR, review or commit history is inaccessible, use `operation: "none"`, report the
@@ -1365,48 +1371,17 @@ the same.
 
 ## Rules
 
-1. Change only files matching `allowed_paths`. Make the smallest change that
-   follows the nearest existing architecture pattern in the project (for
-   example an existing aarch64 or s390x matrix row, target list, build tag or
-   architecture case). No unrelated refactors,
-   formatting or dependency changes.
-2. Follow the upstream project's existing architecture runner topology. Add
-   riscv64 where the project already lists its architectures: the shared
-   architecture list, the build matrix, the `goarch` or target-triple list, or
-   the buildx platform list, and keep the shared runner. Add a dedicated
-   `ubuntu-24.04-riscv` row only for an existing native-per-architecture
-   topology or a documented technical incompatibility with the established
-   path.
-
-   For Python wheel projects: if one
-   `ubuntu-latest` job already builds aarch64, ppc64le or other non-host Linux
-   architectures from `CIBW_ARCHS_LINUX` (typically through QEMU), add `riscv64`
-   to that same list and keep the shared runner. Do not introduce
-   `ubuntu-24.04-riscv`, runner-specific expressions, or QEMU exclusions in that
-   topology. Add a dedicated `runs-on: ubuntu-24.04-riscv` row only when the
-   project already uses separate native runner rows for its native architecture
-   builds, or when documented technical evidence proves its established
-   emulation/cross-build path cannot support riscv64. Follow the nearest existing
-   architecture precedent rather than preferring RISE runners. When required by
-   the selected topology, use `manylinux_2_39_riscv64` and
-   `musllinux_1_2_riscv64` images. Before finalizing any build or test workflow,
-   inspect its dependency declarations and CI logs for packages downloaded as
-   sdists on riscv64. Check public PyPI and the RISE simple index for compatible
-   wheels across every affected interpreter and libc. When public PyPI lacks a
-   compatible build or test dependency wheel but
-   `https://pypi.riseproject.dev/simple` has one, add both
-   `PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple` and
-   `PIP_PREFER_BINARY=true` to the narrowest environment that reaches that pip
-   resolver. Use the ordinary job or step `env` for native pip, `CIBW_ENVIRONMENT`
-   for build resolution inside cibuildwheel, and `CIBW_TEST_ENVIRONMENT` for test
-   dependency resolution; set both scopes when both phases need the registry.
-   Do not use `PIP_ONLY_BINARY`: source fallback must remain available where the
-   RISE index has no matching wheel. If the project invokes uv, retain the two
-   requested `PIP_*` settings and also configure uv's corresponding extra-index
-   and index-strategy settings because uv does not read pip's index variables.
-   Record package names, versions, tags, index evidence and propagation scope in
-   `diagnosis` and verify from CI that the dependency resolves as a wheel rather
-   than an sdist.
+1. Change only files matching `allowed_paths`, and only what the skill's
+   principles allow (`references/principles.md`): the smallest change that
+   follows the nearest existing architecture precedent, with no unrelated
+   refactors, formatting or dependency changes.
+2. Follow the project's runner topology as the skill describes it
+   (`references/github-ci.md` and the language files), and for a Python
+   project the RISE index policy of `languages/python/GUIDE.md`. Record in
+   `diagnosis` the precedent you followed and, for each dependency that needs
+   the RISE index, its package name, version, wheel tags, the index evidence
+   and the environment you set it in, and verify from CI that it resolves as
+   a wheel rather than an sdist.
 3. Temporary fork-only changes that let CI run on the fork (for example
    removing `if: github.repository == 'owner/repo'`) go in a separate commit
    whose subject starts with `{debug}`. Never when `upstream_facing` is true.
@@ -1528,9 +1503,61 @@ the same.
    that upstream does run against its base branch, is not one of them:
    repair it or report it as Rule 5 says. Never disable a job the series
    adds or changes, and never a riscv64 job.
-4. Baseline code is `rv64gc`. Optional RVV only behind Linux `riscv_hwprobe`
-   (`RISCV_HWPROBE_KEY_IMA_EXT_0` / `RISCV_HWPROBE_IMA_V`) with an `rv64gc`
-   fallback. No global `-march=...v...` or `-march=native`.
+
+   What earlier contributions learnt about the fork:
+   - Classify every failing job of the run (caused by the series, no runner,
+     fails upstream, never runs upstream, transient) before you push, and
+     push the `{debug}` commits for every class at once: a partial fix, such
+     as macOS only while another deterministic failure remains, cannot make
+     CI green and costs a whole cycle.
+   - One concern per `{debug}` commit, after every non-debug commit; merge
+     related runner disables into one.
+   - GitHub-hosted macOS runners are the most frequent `no_runner` cause.
+     Remove them from every matrix of every workflow that runs, at once, with
+     their `include` and `exclude` entries, and from the matrices and checker
+     scripts that consume their artifacts (a `test-wheel` matrix, a script
+     that lists the expected platforms). Self-hosted and larger runners of the
+     upstream organization never get a job on the fork either.
+   - `if: false` skips every job that `needs:` the disabled one: remove the
+     disabled job from the `needs:` of a check you want to run, and from
+     aggregators such as `re-actors/alls-green` with `allowed-skips: []`. Use
+     the mechanism the project's linters accept: actionlint rejects a
+     constant `if: false` (use `github.repository == '<upstream>'`), zizmor
+     warns on skipped jobs (delete the job in the `{debug}` commit).
+   - A release workflow that runs on the pull request through a `{debug}`
+     trigger gets every publish, upload and version-from-tag step gated to
+     the release event. When the release workflow is one the fork disables
+     (`id-token: write`, publishing environments), its `{debug}` changes
+     never run: add a read-only `{debug}` workflow on `pull_request` that
+     builds and tests riscv64 with exactly its settings. When the riscv64 row
+     builds but tests nothing, a `{debug}` commit may add a test command to
+     that row. When lifting a `workflow_dispatch` guard, check that the rows
+     it enables do not use retired runners.
+   - Jobs that need secrets or private infrastructure, workflows GitHub
+     reports as `disabled_manually`, and failures with no retained upstream
+     run to compare with are for a human: ask (`needs_clarification`).
+   - A fork without the upstream tags builds `0.1.dev0` with version-from-tag
+     tools: a `{debug}` step that creates the needed tag locally at the right
+     ancestor fixes it. A static version in `pyproject.toml` does not: it is
+     outside the workflows.
+   - Checks the fork's commits cannot meet (signed commits, a commit-message
+     linter that rejects the `{debug}` prefix, a PR title pattern) are
+     skipped in their own `{debug}` commit with the owner's approval.
+   - `fail-fast` cancels the riscv64 leg when an unrelated leg fails:
+     `fail-fast: false` in a `{debug}` commit keeps the evidence. A fresh
+     fork has a cold `actions/cache`, which can expose a tool a cached step
+     never installs: provide it in a `{debug}` commit. A workflow enabled
+     again on the fork can still skip its jobs through a job-level `if:` that
+     excludes same-repository pull requests.
+   - A fix upstream needs too (pinning a job to `ubuntu-24.04` because
+     `ubuntu-latest` broke it) is a commit of the series, never a `{debug}`
+     commit. A frozen base that fails a check upstream has fixed since is a
+     reason to ask for a refresh.
+   - A workflow with a YAML error fails with zero jobs and never appears
+     among the PR's checks: read the workflow runs, not only the checks.
+4. Architecture-specific code follows the skill
+   (`references/hand-written-code.md`): an `rv64gc` baseline, extensions only
+   behind runtime detection with an `rv64gc` fallback.
 5. Never remove, skip or weaken tests to get green CI. If the failure is
    infrastructure, permissions/approval, a missing prerequisite or unrelated,
    say so in `diagnosis` and `blockers`, use `operation: "none"`, and stop.
@@ -1544,55 +1571,12 @@ the same.
    use `outcome: "needs_clarification"` with the options and your
    recommendation in `diagnosis`, as "A question for a human" below says.
 8. Commit structure and history updates follow the upstream project's documented
-   and observed conventions. Never mention
-   AI tools or add AI attribution trailers. When the patch adds or relies on the
-   `ubuntu-24.04-riscv` native runner, the commit body must mention
-   `RISC-V GitHub Runners [1]` and end with this reference line exactly:
-
-   ```text
-   [1]: https://ci.riseproject.dev/
-   ```
-9. Keep version upgrades in workflow files apart from the riscv64 change.
-   When riscv64 needs a newer version of something a workflow file pins (an
-   action such as `actions/checkout` or `actions/setup-python`, `cibuildwheel`,
-   a manylinux image, a runner image, a tool a step installs), upgrade it in a
-   commit of its own, before the riscv64 commit, and give in its message why
-   riscv64 needs that version. One commit per upgrade, or per group of upgrades
-   that only work together. The riscv64 commit then adds riscv64 and nothing
-   else: the matrix row or architecture list entry, and the steps only riscv64
-   runs. Upgrade only what riscv64 needs (Rule 1), and never disable or drop a
-   job or step (a coverage upload, a lint) as part of an upgrade without saying
-   why in the commit message. Split the commits while you develop: the
-   submission rewrite only rewords and squashes, and cannot split a commit
-   later.
-10. Install CPython on a `ubuntu-24.04-riscv` runner with `actions/setup-python`,
-    the way the other jobs of the workflow do, not with apt, deadsnakes, pyenv,
-    `uv python install` or a container. Its default source,
-    `actions/python-versions`, has no riscv64 builds.
-    `https://github.com/riseproject-dev/python-versions` publishes CPython for
-    `linux/riscv64` (3.10 onward, the `a`/`b`/`rc` prereleases, and the
-    free-threaded builds of 3.13 onward) in the same tarball layout, with a
-    `versions-manifest.json` of the same schema at the root of its `main`
-    branch; read that manifest for the versions it has. Point setup-python at
-    it with the `mirror` input, which `actions/setup-python` has from `v7.1.0`
-    on (https://github.com/actions/setup-python/pull/1302); an older pin is a
-    version upgrade under Rule 9. Set no `mirror-token`: the manifest is public
-    and on a GitHub host, so the default `token` reads it. Set `mirror` for the
-    riscv64 jobs only: that manifest lists no other architecture, and an empty
-    `mirror` falls back to the default source. A riscv64 job of its own:
-
-    ```yaml
-    - uses: actions/setup-python@v7.1.0
-      with:
-        python-version: "3.13"
-        mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main
-    ```
-
-    In a matrix shared with other runners, keep the one setup-python step and
-    give `mirror` an expression on the runner of the row: the URL above when
-    it is `ubuntu-24.04-riscv`, the empty string otherwise.
-
-    Keep the project's own way of pinning the action (a tag or a full commit
-    SHA with a version comment), and its `python-version` and
-    `allow-prereleases` inputs. PyPy and GraalPy ignore `mirror` and have no
-    riscv64 builds: leave them out of the riscv64 rows.
+   and observed conventions, and the commit messages follow the skill
+   (`references/commits-and-series.md`), including its reference to the RISC-V
+   GitHub Runners when the patch adds or relies on `ubuntu-24.04-riscv`. Never
+   mention AI tools or add AI attribution trailers.
+9. Shape the commits as the skill says (`references/commits-and-series.md`):
+   each version upgrade riscv64 needs in its own commit before the riscv64
+   commit, with the reason in its message, and the riscv64 commit adding only
+   riscv64. Split the commits while you develop: the submission rewrite only
+   rewords and squashes, and cannot split a commit later.
