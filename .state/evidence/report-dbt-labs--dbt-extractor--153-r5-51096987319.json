@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "artifact": {
+      "artifact_id": 17564274270,
+      "run_id": "51096987319"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "5990663f76efc27708776da076f0185e26ddc631",
+    "head_before": "11cb5205394394dd5f3e074151f9f4dcfa751282",
+    "patch": {
+      "base": "11cb5205394394dd5f3e074151f9f4dcfa751282",
+      "head": "5990663f76efc27708776da076f0185e26ddc631",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dbt-labs--dbt-extractor"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote the series on base_sha (322e4c59) with: (1) existing Python 3.12 upgrade commit, (2) new commit updating all 7 SHA-pinned PyO3/maturin-action references in .github/workflows/release.yml to e83996d129638aa358a18fbd1dfb82f0b0fb5d3b (v1.51.0 / v1), (3) updated riscv64 commit using the riscv64 short alias, and (4-6) the three existing {debug} fork-CI commits.",
+          "evidence": "Verified TARGET_ALIASES.manylinux.riscv64 in PyO3/maturin-action@e83996d1 src/index.ts; YAML valid; linux/riscv64 cargo test --locked (exit 0, sha256 c5747ac0fa224ba53986dd7d20f6b884588be924eb4b11a44e409f240c82dc65) and Python 3.12.3 wheel build/import (exit 0, sha256 9331f5bcdcddc20fc0038cb631c8042ce8bfebc86916c9bff5bb3b0fad481917) passed; 3 reviewers returned OK.",
+          "lesson": "Using the short riscv64 alias matches upstream linux-cross conventions once PyO3/maturin-action is upgraded to v1.51.0 in a separate preceding commit.",
+          "outcome": "adopted",
+          "title": "Upgrade PyO3/maturin-action to v1.51.0 and use riscv64 alias in linux-cross"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verify PyO3/maturin-action support for the riscv64 short target alias and rewrite the branch with a dedicated action upgrade commit before the riscv64 commit",
+          "why": "Review comment 5019324324 from @luhenry requested target: [aarch64, armv7, s390x, ppc64le, ppc64, riscv64], which requires PyO3/maturin-action >= v1.50.0 (not present in the previously pinned v1.49.4)."
+        }
+      ],
+      "contribution_id": "dbt-labs--dbt-extractor/153",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "9ac40edbf9516f491858dcb92db032cdf38eb1386cc2db4979145f536314f9fb",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "10e2aa0ee8ec9a3ba97d0c293156ce1822b9c4d60d3e4b5f2c2844d57537110a"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/security/conventions) against series.mbox; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed @luhenry's review feedback on PR #1 by upgrading all 7 SHA-pinned PyO3/maturin-action references in .github/workflows/release.yml from v1.49.4 to v1.51.0 (e83996d1) in a separate pre-riscv64 commit and changing the linux-cross matrix entry from riscv64gc-unknown-linux-gnu to riscv64. Revalidated on linux/riscv64 and passed a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0; python-version=3.12, linux-cross targets=[aarch64, armv7, s390x, ppc64le, ppc64, riscv64], macos.if=False, linux.runs-on=ubuntu-24.04",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container environment check (uname -m, rustc, cargo, python3)",
+          "evidence": "exit 0, log sha256 aa0ea9c426a31bb16e6df81d1eb773f77f1a04162636921c7968375d889549a4 (riscv64, rustc 1.100.1, cargo 1.100.1, Python 3.12.3)",
+          "result": "passed"
+        },
+        {
+          "check": "cargo test --locked on linux/riscv64",
+          "evidence": "exit 0, log sha256 c5747ac0fa224ba53986dd7d20f6b884588be924eb4b11a44e409f240c82dc65 (27 lib + 27 bin + 8 integration tests passed)",
+          "result": "passed"
+        },
+        {
+          "check": "pip wheel + offline install + dbt_extractor.py_extract_from_source() on linux/riscv64",
+          "evidence": "exit 0, log sha256 9331f5bcdcddc20fc0038cb631c8042ce8bfebc86916c9bff5bb3b0fad481917 (built dbt_extractor-0.6.0-cp39-abi3-linux_riscv64.whl)",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions release.yml execution",
+          "evidence": "Runs automatically on development PR after trusted code pushes riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dbt-labs--dbt-extractor/153@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51096987319"
+    }
+  },
+  "digests": {
+    "report": "ef07d8fc4fee12e65bbf69a920a47b6fc877da4d6b32220539f4c54526ec46bc"
+  },
+  "evidence_id": "report-dbt-labs--dbt-extractor--153-r5-51096987319",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed @luhenry's review feedback on PR #1 by upgrading all 7 SHA-pinned PyO3/maturin-action references in .github/workflows/release.yml from v1.49.4 to v1.51.0 (e83996d1) in a separate pre-riscv64 commit and changing the linux-cross matrix entry from riscv64gc-unknown-linux-gnu to riscv64. Revalidated on linux/riscv64 and passed a 3-reviewer review loop."
+}

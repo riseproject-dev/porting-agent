@@ -1,0 +1,396 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "c518f0f3ee40638905451910a193891d7d969e77",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "95bc1b4230ecd0abc471d46457929a753e16e95c",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545264573,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545302990,
+        "name": "check",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545303275,
+        "name": "docs (ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545303739,
+        "name": "docs (windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545303754,
+        "name": "generate wheels matrix",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545303893,
+        "name": "configure",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304130,
+        "name": "test (3.11, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304293,
+        "name": "sdist + pure wheel",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304637,
+        "name": "test (3.15, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304718,
+        "name": "test (3.15, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304741,
+        "name": "test (3.13, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304748,
+        "name": "test (3.13, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304752,
+        "name": "test (3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304757,
+        "name": "test (3.14, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304759,
+        "name": "test (3.14, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304792,
+        "name": "test (3.14, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304817,
+        "name": "test (3.11, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304827,
+        "name": "test (3.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304842,
+        "name": "test (pypy3.12, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304864,
+        "name": "test (3.13, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304872,
+        "name": "test (3.12, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304887,
+        "name": "test (pypy3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545304902,
+        "name": "test (3.12, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157545305039,
+        "name": "test (3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157545306579,
+        "name": "uvloop",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546168121,
+        "name": "analysis / base / preview-new-changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546168253,
+        "name": "analysis / target / assert-no-changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546168457,
+        "name": "analysis / base / assert-no-changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546168483,
+        "name": "analysis / target / preview-new-changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157546535638,
+        "name": "publish-hatch",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546571210,
+        "name": "mypyc wheels cp311-manylinux_riscv64",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546571337,
+        "name": "mypyc wheels cp315-win_amd64",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157546571348,
+        "name": "mypyc wheels cp311-manylinux_x86_64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157549591555,
+        "name": "coveralls-finish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157553435703,
+        "name": "compare / preview-new-changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157553435846,
+        "name": "compare / assert-no-changes",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157814581621,
+        "name": "publish-mypyc",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/psf--black",
+    "repository_id": 1506167048,
+    "run_attempt": 1,
+    "run_id": 51028233063,
+    "test_merge_sha": null,
+    "workflow_id": 462998866,
+    "workflow_path": ".github/workflows/docs.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "psf--black/92",
+  "debug_present": false,
+  "evidence_id": "ci-1506167048-51028233063-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/docs.yml run 51028233063 attempt 1: passed"
+}

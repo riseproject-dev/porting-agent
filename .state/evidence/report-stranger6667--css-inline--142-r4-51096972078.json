@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "data": {
+    "artifact": {
+      "artifact_id": 17566326379,
+      "run_id": "51096972078"
+    },
+    "changed_files": [
+      ".github/workflows/python-release.yml"
+    ],
+    "head_after": "6b90f06744e62e0a01c6b620d8a6e645c4270018",
+    "head_before": "e3bbbb3f59b86803a77c962b4d0ecddcfd9b79e5",
+    "patch": {
+      "base": "e3bbbb3f59b86803a77c962b4d0ecddcfd9b79e5",
+      "head": "6b90f06744e62e0a01c6b620d8a6e645c4270018",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Stranger6667--css-inline"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Amended Commit 1/3 (`4bb26e9a`, `ci: Add Linux riscv64 Python wheels`) to drop the `if [ \"$(uname -m)\" = \"riscv64\" ]` guard while keeping the explanatory comment, then cherry-picked `{debug}` Commits 2/3 (`e16e970c`) and 3/3 (`d5bb9537`) on top.",
+          "evidence": "YAML syntax and `yamllint` passed (exit 0); cross-built `css_inline-1.0.0-cp311-abi3-manylinux_2_31_riscv64.whl` in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` (exit 0, log sha256 `2c5eaef637ae70808aef6d86631d0608e65d3ce8e6981fc130076994ec31d627`); upgraded `pip` and passed 278/278 pytest tests in `ubuntu-24.04-riscv` (exit 0, 57.55s, log sha256 `d1b0468fbae36c0b4496acd7b11ad2050318a2887c8cdd4bf2a63d896f45b890`).",
+          "lesson": "Rewriting from `base_sha` keeps the non-debug commit count at 1 (`max_commits: 1`) and restricts the net diff against `expected_head` strictly to `.github/workflows/python-release.yml`.",
+          "outcome": "adopted",
+          "title": "Unconditional `pip` upgrade across all `linux-cross` Ubuntu 24.04 platforms via series rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove the `if [ \"$(uname -m)\" = \"riscv64\" ]` conditional around `pip3 install --ignore-installed --upgrade pip --break-system-packages` in `.github/workflows/python-release.yml` (Commit 1/3) and re-apply the two fork-only `{debug}` commits.",
+          "why": "Owner review comment `5019362397` (`CHANGES_REQUESTED`) asked whether upgrading `pip` can be done on every platform in `linux-cross`; all three matrix rows use Ubuntu 24.04 (`python3-pip` 24.0) and `pip` is a pure-Python wheel, so running it unconditionally simplifies the workflow safely while preserving `max_commits: 1` for non-debug commits."
+        }
+      ],
+      "contribution_id": "stranger6667--css-inline/142",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "1d5850b192e78030e5cfaa2d13be02b1af5c6a9bb8dc960fb0ca36e92d790abd",
+      "open_items": [
+        "Confirm fork PR CI passes `python-release.yml` (`linux-cross` on `aarch64`, `armv7`, and `riscv64`, plus `musllinux-cross`) and `build.yml` (`Pre-commit checks` including `prettier`)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "bb3451bbe4e45c68ca97ab33e93e1dddf8a5b116d1bc40871dc415069917402b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security) on series `bb3451bbe4e45c68ca97ab33e93e1dddf8a5b116d1bc40871dc415069917402b`. All 3 returned verdict OK with 0 findings, confirming review comment 5019362397 is cleanly addressed, existing platforms are preserved, and commit/scope/security rules are met."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review comment 5019362397 by removing the riscv64-only conditional around the `pip` upgrade in `jobs.linux-cross` of `.github/workflows/python-release.yml` so `pip3 install --ignore-installed --upgrade pip --break-system-packages` runs uniformly on all Ubuntu 24.04 cross-test platforms, rebuilt and verified the riscv64 wheel against all 278 pytest tests in `ubuntu-24.04-riscv`, and passed a 3-reviewer independent review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax (`yaml.safe_load`) and `yamllint -c fork/.yamllint fork/.github/workflows/python-release.yml`",
+          "evidence": "exit 0, 0 warnings/errors",
+          "result": "passed"
+        },
+        {
+          "check": "Cross-build `manylinux_2_31_riscv64` wheel in `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`",
+          "evidence": "exit 0; built `css_inline-1.0.0-cp311-abi3-manylinux_2_31_riscv64.whl`; log sha256 `2c5eaef637ae70808aef6d86631d0608e65d3ce8e6981fc130076994ec31d627`",
+          "result": "passed"
+        },
+        {
+          "check": "Upgrade `pip`, install built wheel, and run `pytest tests-py -v` in `ubuntu-24.04-riscv` (`uname -m` = `riscv64`)",
+          "evidence": "exit 0; 278 passed in 57.55s; log sha256 `d1b0468fbae36c0b4496acd7b11ad2050318a2887c8cdd4bf2a63d896f45b890`",
+          "result": "passed"
+        },
+        {
+          "check": "Prettier formatting check",
+          "evidence": "`prettier` not installed in sandbox; runs in `build.yml` `Pre-commit checks` on fork PR CI",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "stranger6667--css-inline/142@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51096972078"
+    }
+  },
+  "digests": {
+    "report": "bf8e921aeab97f4139a427aa208ae91fb29e8161ce0d494ce659e5ac58560dcb"
+  },
+  "evidence_id": "report-stranger6667--css-inline--142-r4-51096972078",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review comment 5019362397 by removing the riscv64-only conditional around the `pip` upgrade in `jobs.linux-cross` of `.github/workflows/python-release.yml` so `pip3 install --ignore-installed --upgrade pip --break-system-packages` runs uniformly on all Ubuntu 24.04 cross-test platforms, rebuilt and verified the riscv64 wheel against all 278 pytest tests in `ubuntu-24.04-riscv`, and passed a 3-reviewer independent review loop cleanly."
+}

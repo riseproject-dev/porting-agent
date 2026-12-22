@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T16:06:25.399115+00:00",
+  "cause": {
+    "id": "ci-1506167048-51028233063-1",
+    "type": "observation"
+  },
+  "contribution_id": "psf--black/92",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "95bc1b4230ecd0abc471d46457929a753e16e95c",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51104094675
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

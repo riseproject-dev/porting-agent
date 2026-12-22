@@ -1,0 +1,136 @@
+{
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "escherba--python-cityhash/108",
+  "data": {
+    "artifact": {
+      "artifact_id": 17564837866,
+      "run_id": "51099237642"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1a07397323566bb104bdb15a0d583e75d1be1990",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1a07397323566bb104bdb15a0d583e75d1be1990"
+      },
+      "series": {
+        "bytes": 2742,
+        "sha256": "84444208b0944a4adb6ba00998074153d86e03759f2d5dda645fc7c776b9912d",
+        "text": "From 2230c58437658d0f404c860f195141fcfe573b06 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:55:23 +0000\nSubject: [PATCH] add linux riscv64 wheel builds to publish workflow\n\nUpgrade pypa/cibuildwheel to v3.4.1 (and host Python to 3.11) to enable\nmanylinux_riscv64 builds on the existing shared ubuntu-24.04 QEMU job.\nAdd riscv64 to QEMU platforms, CIBW_ARCHS_LINUX, and CIBW_BUILD\n(cp38-cp314, dropping EOL cp36/cp37 unsupported by cibuildwheel v3),\nand list linux-riscv64 in README.md.\n---\n .github/workflows/publish.yml | 10 +++++-----\n README.md                     |  2 +-\n 2 files changed, 6 insertions(+), 6 deletions(-)\n\ndiff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml\nindex d2ba481..a167e1c 100644\n--- a/.github/workflows/publish.yml\n+++ b/.github/workflows/publish.yml\n@@ -22,24 +22,24 @@ jobs:\n       - name: Set up Python\n         uses: actions/setup-python@v5\n         with:\n-          python-version: '3.9'\n+          python-version: '3.11'\n \n       - name: Set up QEMU\n         if: runner.os == 'Linux'\n         # uses: docker/setup-qemu-action@v1.0.1\n         uses: docker/setup-qemu-action@v3\n         with:\n-          platforms: arm64\n+          platforms: arm64,riscv64\n \n       - name: Build wheels\n         # uses: joerick/cibuildwheel@v1.9.0\n-        uses: pypa/cibuildwheel@v2.23.3\n+        uses: pypa/cibuildwheel@v3.4.1\n         with:\n           output-dir: wheelhouse\n         env:\n-          CIBW_BUILD: '{cp36,cp37,cp38,cp39,cp310,cp311,cp312,cp313,cp314}-{manylinux_x86_64,manylinux_aarch64,win32,win_amd64,macosx_x86_64} {cp39,cp310,cp311,cp312,cp313,cp314}-macosx_arm64'\n+          CIBW_BUILD: '{cp38,cp39,cp310,cp311,cp312,cp313,cp314}-{manylinux_x86_64,manylinux_aarch64,manylinux_riscv64,win32,win_amd64,macosx_x86_64} {cp39,cp310,cp311,cp312,cp313,cp314}-macosx_arm64'\n           CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014\n-          CIBW_ARCHS_LINUX: 'auto aarch64'\n+          CIBW_ARCHS_LINUX: 'auto aarch64 riscv64'\n           CIBW_ARCHS_MACOS: 'auto arm64'\n           CIBW_TEST_REQUIRES: pytest\n           CIBW_TEST_COMMAND: 'pytest -s {project}/tests'\ndiff --git a/README.md b/README.md\nindex 7d11b73..6d01ddd 100644\n--- a/README.md\n+++ b/README.md\n@@ -130,7 +130,7 @@ The package wheels are built using\n [cibuildwheel](https://cibuildwheel.readthedocs.io/) and are distributed to\n PyPI using GitHub actions. The wheels contain compiled binaries and are\n available for the following platforms: windows-amd64, ubuntu-x86,\n-linux-x86\\_64, linux-aarch64, and macosx-x86\\_64.\n+linux-x86\\_64, linux-aarch64, linux-riscv64, and macosx-x86\\_64.\n \n ## See Also\n \n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked approved non-debug commit deae03fa onto base_sha 28696ac3 on branch rewrite (commit 2230c584), wrapped body lines to <=71 chars, and drafted concise PR title and description without PR template (none exists upstream).",
+          "evidence": "Tree SHA d7279545908655b7d6092ef575b8c398e762ab9a matches deae03fa byte-for-byte; series.mbox SHA-256 84444208b0944a4adb6ba00998074153d86e03759f2d5dda645fc7c776b9912d; Round 2 reviewers all returned OK.",
+          "lesson": "Explicitly scoping fork CI verification statements (noting macOS and PyPI publish did not run on the fork) avoids overstating coverage to upstream maintainers.",
+          "outcome": "adopted",
+          "title": "Single-commit cherry-pick rewrite and PR text refinement"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commit deae03fa on base_sha 28696ac3 on branch rewrite and wrap commit body cleanly",
+          "why": "Strip the two {debug} commits (8120ccfc, 1a073973) while keeping exact tree equivalence and matching upstream commit conventions."
+        },
+        {
+          "what": "Draft upstream PR title and description and verify fork Actions run 50962696991 via GitHub API",
+          "why": "Meet project contributing instructions, #95 workflow boundary, plan risks (cp36/cp37 drop, cp314/#100, manylinux baseline), and accurate verification reporting."
+        },
+        {
+          "what": "Run 2 rounds of independent 3-reviewer subagent review on series.mbox and text.md",
+          "why": "Validate commit rules, attribution, tree equivalence, debug stripping, and PR text accuracy before submission."
+        }
+      ],
+      "contribution_id": "escherba--python-cityhash/108",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "e7131b7932d48dbe349a2577b24440555baf85a043ae9eed60f6df50c89ca1a8",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:24-25 described publish.yml as verified end-to-end and build.yml as passing without noting macOS runners and PyPI publish did not run on the fork.",
+            "resolution": "Scoped text.md verification bullets to the exact jobs that ran on the fork and explicitly noted macOS-13, macos-latest, and PyPI upload did not run; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Overstated fork CI verification claims in text.md"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md:23 said 'Verified natively in a linux/riscv64 container', which could be misread as bare-metal hardware.",
+            "resolution": "Changed to 'Verified in a linux/riscv64 container'; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Ambiguous 'natively' wording for linux/riscv64 container verification"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer noted run ID 50962696991 was not in local history.json and requested live GitHub Actions confirmation.",
+            "resolution": "Confirmed via GitHub Actions API (head 1a073973, ubuntu-24.04/windows-2022/sdist jobs passed, publish skipped); accepted in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "withdrawn",
+            "title": "Confirm publish.yml run 50962696991 not listed in local history.json"
+          }
+        ],
+        "round_digests": [
+          "84444208b0944a4adb6ba00998074153d86e03759f2d5dda645fc7c776b9912d",
+          "84444208b0944a4adb6ba00998074153d86e03759f2d5dda645fc7c776b9912d"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 rounds of 3 fresh read-only reviewers covering commit conventions/attribution, PR text/reviewer expectations, and tree equivalence/scope. Round 1 flagged 1 P1 and 2 P2 text.md wording/evidence items; after updating text.md, Round 2 confirmed all findings resolved and all 3 reviewers returned OK.",
+        "text_digest": "58ca0f112cd69ecd10c41fbfbbd533d9d7b3f323e3adcc1a5107965eb23e909d"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared single-commit upstream submission for escherba/python-cityhash on branch rewrite from base_sha 28696ac3 with both {debug} commits stripped, preserving exact tree d7279545908655b7d6092ef575b8c398e762ab9a. Drafted PR title and description matching maintainer expectations and verified via 2 rounds of independent 3-reviewer subagent review (all OK in round 2).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence between rewrite HEAD (2230c584) and approved non-debug commit (deae03fa)",
+          "evidence": "git rev-parse rewrite^{tree} and deae03fa^{tree} both equal d7279545908655b7d6092ef575b8c398e762ab9a; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions verification of fork publish.yml run 50962696991",
+          "evidence": "actions_list confirmed Build wheels on ubuntu-24.04, Build wheels on windows-2022, and Build a source distribution succeeded on head 1a073973; Upload to PyPI/TestPyPI skipped.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (2 rounds)",
+          "evidence": "Round 1: OK, OK with notes (1 P1, 2 P2), OK. Round 2 after text.md update: OK, OK, OK (0 findings).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "escherba--python-cityhash/108@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51099237642"
+    }
+  },
+  "digests": {
+    "report": "0495e8d91c427292f5340f5b7efbc79b7b813f019822bcd66e75478f1c1c25ac"
+  },
+  "evidence_id": "report-escherba--python-cityhash--108-r3-51099237642",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared single-commit upstream submission for escherba/python-cityhash on branch rewrite from base_sha 28696ac3 with both {debug} commits stripped, preserving exact tree d7279545908655b7d6092ef575b8c398e762ab9a. Drafted PR title and description matching maintainer expectations and verified via 2 rounds of independent 3-reviewer subagent review (all OK in round 2)."
+}

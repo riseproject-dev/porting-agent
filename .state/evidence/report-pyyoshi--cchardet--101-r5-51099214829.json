@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "pyyoshi--cchardet/101",
+  "data": {
+    "artifact": {
+      "artifact_id": 17565068872,
+      "run_id": "51099214829"
+    },
+    "changed_files": [
+      ".github/workflows/build.yaml"
+    ],
+    "head_after": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b",
+    "head_before": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+    "patch": {
+      "base": "5b5b0e93473b35b5de8e729b0a9d77dda7738cbd",
+      "head": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/PyYoshi--cChardet"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added 7 matrix.include rows (os: riscv64-cp311..riscv64-cp315t, runner: ubuntu-26.04, only: cp311-manylinux_riscv64..cp315t-manylinux_riscv64) to jobs.build-wheels with runs-on: ${{ matrix.runner || matrix.os }}, conditional docker/setup-qemu-action (if: startsWith(matrix.os, 'riscv64-')), and only: ${{ matrix.only }} on pypa/cibuildwheel@v4.4.0.",
+          "evidence": "YAML parsed cleanly; pypa/cibuildwheel@v4.4.0 action.yml ignores empty INPUT_ONLY; riscv64 container build and 31 pytest tests passed (exit 0, log sha256 81cbb80279421b393a70d371adfd8e177166f8dda4ded7e85aded1c7d90d061e); all 3 reviewers returned OK.",
+          "lesson": "Using distinct os values in matrix.include with a separate runner key prevents GitHub Actions from merging include rows into the existing ubuntu-26.04 matrix entry while keeping existing Wheels / <os> check names and artifact names intact.",
+          "outcome": "adopted",
+          "title": "Single build-wheels job with matrix.include and runner override"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Merge riscv64 wheel builds into jobs.build-wheels using strategy.matrix.include on ubuntu-26.04 with QEMU",
+          "why": "Address command authority review comment 5019565945 requesting merging build-wheels-riscv64 into build-wheels with one matrix entry per Python version while using QEMU per PyYoshi/cChardet#185."
+        },
+        {
+          "what": "Rewrite series from base_sha keeping fork-only {debug} commits at tip",
+          "why": "Avoid merge conflicts when submission_rewrite drops {debug} commits that remove macos-26 from build.yaml and test.yml."
+        }
+      ],
+      "contribution_id": "pyyoshi--cchardet/101",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "b3a801842b0ff1ab396f658d454623eaef55cc5cd715a92e5ce4307da4a82669",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "11d28c94ab64d60361247172cb9e39dd903adbde2d34db9547aef9bad27047e1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series digest 11d28c94ab64d60361247172cb9e39dd903adbde2d34db9547aef9bad27047e1 with 3 parallel read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/feedback compliance. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Merged build-wheels-riscv64 into build-wheels via matrix.include (cp311-cp315t on ubuntu-26.04 with conditional QEMU setup per PyYoshi/cChardet#185) in response to @luhenry review comment 5019565945, rewriting the series from base_sha so fork-only {debug} commits remain cleanly at the tip.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 wheel build, wheel_smoke.py, and 31-test pytest suite in ubuntu-24.04-riscv container",
+          "evidence": "exit 0, 31 passed in 11.67s, log sha256 81cbb80279421b393a70d371adfd8e177166f8dda4ded7e85aded1c7d90d061e",
+          "result": "passed"
+        },
+        {
+          "check": "YAML parsing and matrix.include structure check on .github/workflows/build.yaml",
+          "evidence": "python3 yaml.safe_load confirmed 5 base os entries (4 on fork after {debug}), 7 riscv64 include entries, publish.needs = [build-sdist, build-wheels]",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 digest 11d28c94ab64d60361247172cb9e39dd903adbde2d34db9547aef9bad27047e1: 3/3 reviewers returned OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pyyoshi--cchardet/101@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51099214829"
+    }
+  },
+  "digests": {
+    "report": "42b18ae5fbb9c9ce7ee566e759aaa3fd9fd8ea308ed9baaba4c41082813368ea"
+  },
+  "evidence_id": "report-pyyoshi--cchardet--101-r5-51099214829",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Merged build-wheels-riscv64 into build-wheels via matrix.include (cp311-cp315t on ubuntu-26.04 with conditional QEMU setup per PyYoshi/cChardet#185) in response to @luhenry review comment 5019565945, rewriting the series from base_sha so fork-only {debug} commits remain cleanly at the tip."
+}

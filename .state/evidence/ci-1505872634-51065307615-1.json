@@ -1,0 +1,385 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "28aaa44bcb7b462997f5e07064ff9ef97bdd27e7",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671751253,
+        "name": "codspeed_benchmark",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671751621,
+        "name": "Lint Commit Messages",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157671752028,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752563,
+        "name": "test (3.10, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752584,
+        "name": "test (3.11, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752620,
+        "name": "test (3.12, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752628,
+        "name": "test (3.10, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752651,
+        "name": "test (3.10, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752670,
+        "name": "test (3.13, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752687,
+        "name": "test (3.12, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752693,
+        "name": "test (3.13, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752697,
+        "name": "test (3.11, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752733,
+        "name": "test (3.14t, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752737,
+        "name": "test (3.11, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752775,
+        "name": "test (3.14, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752779,
+        "name": "test (3.13, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752825,
+        "name": "test (3.10, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752826,
+        "name": "test (3.14, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752840,
+        "name": "test (3.11, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752849,
+        "name": "test (3.14, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752855,
+        "name": "test (3.12, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752857,
+        "name": "test (3.14t, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752888,
+        "name": "test (3.14t, ubuntu-latest, use_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157671752894,
+        "name": "test (3.13, ubuntu-latest, skip_cython)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752954,
+        "name": "test (3.14t, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752965,
+        "name": "test (3.14, macOS-latest, skip_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157671752989,
+        "name": "test (3.12, macOS-latest, use_cython)",
+        "runner_labels": [
+          "macOS-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157815098661,
+        "name": "release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157815099857,
+        "name": "release-dry-run",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157815099996,
+        "name": "Wheels for ${{ matrix.os }} (${{ (((matrix.musl == 'musllinux') && 'musllinux') || 'manylinux') }}) ${{ matrix.qemu }} ${{ matrix.pyver }}",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157815102263,
+        "name": "upload_pypi",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress",
+    "repository_id": 1505872634,
+    "run_attempt": 1,
+    "run_id": 51065307615,
+    "test_merge_sha": null,
+    "workflow_id": 462707759,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "debug_present": false,
+  "evidence_id": "ci-1505872634-51065307615-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'codspeed_benchmark' failed (failure)",
+    "job 'test (3.11, ubuntu-latest, skip_cython)' failed (failure)",
+    "job 'test (3.12, ubuntu-latest, use_cython)' failed (failure)",
+    "job 'test (3.10, ubuntu-latest, skip_cython)' failed (failure)",
+    "job 'test (3.13, macOS-latest, use_cython)' failed (failure)",
+    "job 'test (3.12, ubuntu-latest, skip_cython)' failed (failure)",
+    "job 'test (3.13, ubuntu-latest, use_cython)' failed (failure)",
+    "job 'test (3.11, ubuntu-latest, use_cython)' failed (failure)",
+    "job 'test (3.14, ubuntu-latest, skip_cython)' failed (failure)",
+    "job 'test (3.10, ubuntu-latest, use_cython)' failed (failure)",
+    "job 'test (3.14, ubuntu-latest, use_cython)' failed (failure)",
+    "job 'test (3.14t, ubuntu-latest, skip_cython)' failed (failure)",
+    "job 'test (3.14t, ubuntu-latest, use_cython)' failed (failure)",
+    "job 'test (3.13, ubuntu-latest, skip_cython)' failed (failure)",
+    "job 'test (3.10, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.10, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.14t, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.11, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.13, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.14, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.11, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.12, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.14t, macOS-latest, use_cython)' did not execute (cancelled)",
+    "job 'test (3.14, macOS-latest, skip_cython)' did not execute (cancelled)",
+    "job 'test (3.12, macOS-latest, use_cython)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51065307615 attempt 1: failed"
+}

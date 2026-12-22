@@ -1,0 +1,156 @@
+{
+  "collected_at": "2026-12-22T16:06:25.399115+00:00",
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "28aaa44bcb7b462997f5e07064ff9ef97bdd27e7",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": null,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "feat:",
+          "fix:",
+          "chore:",
+          "chore(ci):",
+          "perf:",
+          "test:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-e5ab4b844f547dbe254ebe126d86f9cf",
+        "path": ".state/evidence/history-e5ab4b844f547dbe254ebe126d86f9cf.json",
+        "sha256": "2539d96b4204ee0722d0393e5693c77eb1ddee26adfc370f4463f9fd37deb988"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1505872634-51065307615-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'codspeed_benchmark' failed (failure)",
+            "job 'test (3.11, ubuntu-latest, skip_cython)' failed (failure)",
+            "job 'test (3.12, ubuntu-latest, use_cython)' failed (failure)"
+          ],
+          "summary": ".github/workflows/ci.yml run 51065307615 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Minimal dependency graph: `cached-ipaddress 1.1.2` has one direct runtime dependency (`propcache`, zero transitive runtime dependencies) and one indexed reverse dependency (`aiodiscover 3.3.2`).\n\nComparing `project_graph_query` with the checkout's `pyproject.toml`:\n- Runtime dependencies match exactly: `propcache>=0.0.0` (verified in `project-graph` that `propcache` itself has zero runtime dependencies).\n- Omissions in `project-graph`: PEP 517 `[build-system]` requirements (`setuptools>=77.0`, `Cython>=3.0.5`, `poetry-core>=2.1.0`) and Poetry `dev` dependencies (`pytest>=7,<9`, `pytest-cov>=3,<8`, `pytest-codspeed>=5.0.3,<6.0`) are not represented as graph edges; all were audited directly against PyPI and have `py3-none-any` or `riscv64` wheels.\n- Note: `project-graph` still reflects `requiresPython >=3.9` from the published `1.1.2` metadata, whereas `main` (`#119`) has since bumped `requires-python` to `>=3.10`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add 12 `qemu: riscv64` matrix rows (`cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t` for both `musl: \"musllinux\"` and `musl: \"\"`) to `build_wheels` in `.github/workflows/ci.yml`, matching the existing `armv7l` rows. Existing `Prepare emulation` and `Limit to a specific Python version on slow QEMU` steps already propagate `CIBW_ARCHS_LINUX` and `CIBW_BUILD`.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `test` job runs on `ubuntu-latest` and `macOS-latest` only (not even `ubuntu-24.04-arm`). Wheel build verification for `riscv64` lives within `build_wheels` in `.github/workflows/ci.yml` (and local `linux/riscv64` Docker verification already confirmed 59/59 tests pass with the compiled `.so`).",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`build_wheels` uploads artifacts named `wheels-${{ matrix.os }}-${{ matrix.musl }}-${{ matrix.pyver }}-${{ matrix.qemu }}` and `upload_pypi` downloads `pattern: wheels-*` with `merge-multiple: true` and publishes to PyPI; no separate release workflow or repository exists.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `build_ext.py` are architecture-neutral (`requires-python = \">=3.10\"`, `propcache >= 0.0.0`, `Cython >= 3.0.5`, `setuptools >= 77.0`, `poetry-core >= 2.1.0`, `extra_compile_args=[\"-O3\", \"-g0\"]`) and built a valid `linux_riscv64` wheel without changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "There is no `docs/` directory and `README.md`/`CONTRIBUTING.md` have no platform or architecture support tables; `CHANGELOG.md` is generated automatically by `python-semantic-release`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/cached_ipaddress/ipaddress.py` and `src/cached_ipaddress/ipaddress.pxd` contain portable Python/Cython code with no architecture-specific assembly, intrinsics, or platform switches; verified building and passing all 59 tests on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-bluetooth-devices--cached-ipaddress--96-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-bluetooth-devices--cached-ipaddress--96-r0.json",
+            "sha256": "c9115633d7dd0f992dbbe5e27a8b530d552449d70519f1b0838298b83fb129b2"
+          },
+          "summary": "Planned riscv64 wheel support for Bluetooth-Devices/cached-ipaddress (decision: develop, configuration_integration, allowed_paths: [.github/workflows/ci.yml]). All build, runtime (propcache 0.5.4 manylinux+musllinux riscv64 wheels), and test dependencies are on public PyPI. Verified Cython extension build and 59/59 tests passing on linux/riscv64 in Docker. Proposed adding 12 QEMU riscv64 wheel rows (cp310..cp314t, manylinux and musllinux) to .github/workflows/ci.yml following the existing armv7l matrix and merged sibling precedent Bluetooth-Devices/dbus-fast#620."
+        }
+      ],
+      "requested_at": "2026-12-22T16:06:25.399115+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Bluetooth-Devices/cached-ipaddress\n\n### Packages\n\ncached-ipaddress\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cached-ipaddress.yml (cibuildwheel)\n- version analysed: 1.1.2 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython>=3.0.5`, `poetry-core>=2.1.0`, `setuptools>=77.0`\n- runtime dependencies: `propcache>=0.0.0`\n- test requirements used downstream: `pytest<9,>=7`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "57550f58416bf131112d559b3214d088ba5611378934b0ed822aae353f3c0ae6",
+        "id": 6703670736,
+        "number": 96,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/96"
+      }
+    },
+    "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+    "dedupe_key": "bluetooth-devices--cached-ipaddress/96@g0.r3:development_repair",
+    "distributions": [
+      "cached-ipaddress"
+    ],
+    "expected_head": "1a40208adb9469be3cd26468a6b8aa7c7c12bdac",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/Bluetooth-Devices--cached-ipaddress",
+    "fork_name": "Bluetooth-Devices--cached-ipaddress",
+    "fork_repository_id": 1505872634,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1505872634-51065307615-1",
+      "plan-bluetooth-devices--cached-ipaddress--96-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 96,
+    "upstream": "Bluetooth-Devices/cached-ipaddress",
+    "upstream_facing": false,
+    "upstream_repository_id": 732485915
+  },
+  "digests": {
+    "task_id": "e5ab4b844f547dbe254ebe126d86f9cf14adf47957ad2848c60fd0d79227b182"
+  },
+  "evidence_id": "task-e5ab4b844f547dbe254ebe126d86f9cf",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task bluetooth-devices--cached-ipaddress/96@g0.r3:development_repair"
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T16:06:25.399115+00:00",
+  "cause": {
+    "id": "upstream-branch-0b6bbb3a61a81a017b7f83ab693a8afab4af7f77",
+    "type": "tick"
+  },
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/actions.yml",
+    "from_state": "handoff.preparing",
+    "head": "0b6bbb3a61a81a017b7f83ab693a8afab4af7f77",
+    "series_head": "7f9bf7b0af9d62062db671044fae011833bfbc79",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51104094675
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T16:06:25.399115+00:00",
+  "cause": {
+    "id": "upstream-branch-bf00131c2281a3a1abb8c520f388dd4222d3e238",
+    "type": "tick"
+  },
+  "contribution_id": "nykakin--chompjs/107",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/compile.yml, .github/workflows/test-compile.yml",
+    "from_state": "handoff.preparing",
+    "head": "bf00131c2281a3a1abb8c520f388dd4222d3e238",
+    "series_head": "dba437744f61a3ae50d4f8e24c4c503689333d58",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51104094675
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}

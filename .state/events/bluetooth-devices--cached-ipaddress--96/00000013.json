@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T16:06:25.399115+00:00",
+  "cause": {
+    "id": "bluetooth-devices--cached-ipaddress/96@g0.r3:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "bluetooth-devices--cached-ipaddress/96",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "codspeed_benchmark",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "bluetooth-devices--cached-ipaddress/96@g0.r3:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51104094675
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "agent_running"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T16:06:25.399115+00:00",
+  "cause": {
+    "id": "upstream-branch-66fa38de50a8f474a5984468f1fb0323f08b207d",
+    "type": "tick"
+  },
+  "contribution_id": "lmmx--comrak/132",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/CI.yml",
+    "from_state": "handoff.preparing",
+    "head": "66fa38de50a8f474a5984468f1fb0323f08b207d",
+    "series_head": "db0c0ab31a3fc61b5122ac02c59e590b13a7d1f2",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51104094675
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {}
+}

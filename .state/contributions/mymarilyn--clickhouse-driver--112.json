@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "eaf93f30470a48187d12f21cb8605abb2cc88485",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/actions.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T16:06:25.399115+00:00",
+  "clean_head_sha": "eaf93f30470a48187d12f21cb8605abb2cc88485",
   "contribution_id": "mymarilyn--clickhouse-driver/112",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -108,7 +114,7 @@
     "number": 112,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/112"
   },
-  "updated_at": "2026-12-22T15:53:57.555566+00:00",
+  "updated_at": "2026-12-22T16:06:25.399115+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "b26f18bc01e1527b6e8759dbd40efd5fdc5787cd",

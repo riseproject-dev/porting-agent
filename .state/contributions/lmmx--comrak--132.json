@@ -22,10 +22,16 @@
   },
   "ci_bootstrap_head": null,
   "ci_rerun": null,
-  "clean_head_ci_dispatch": null,
+  "clean_head_ci_dispatch": {
+    "dispatched": false,
+    "head_sha": "66fa38de50a8f474a5984468f1fb0323f08b207d",
+    "reason": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/CI.yml",
+    "run_id": null,
+    "workflow": null
+  },
   "clean_head_ci_evidence_id": null,
-  "clean_head_ci_since": null,
-  "clean_head_sha": null,
+  "clean_head_ci_since": "2026-12-22T16:06:25.399115+00:00",
+  "clean_head_sha": "66fa38de50a8f474a5984468f1fb0323f08b207d",
   "contribution_id": "lmmx--comrak/132",
   "created_at": "2026-12-21T14:11:01.076933+00:00",
   "debug_commits": [],
@@ -107,7 +113,7 @@
     "number": 132,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/132"
   },
-  "updated_at": "2026-12-22T15:53:57.555566+00:00",
+  "updated_at": "2026-12-22T16:06:25.399115+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "3019b40cf2eef851730385146f68f4d62d23a881",
