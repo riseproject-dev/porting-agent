@@ -1,0 +1,135 @@
+{
+  "collected_at": "2026-12-22T20:56:53.110829+00:00",
+  "contribution_id": "hukkin--tomli/657",
+  "data": {
+    "artifact": {
+      "artifact_id": 17590399695,
+      "run_id": "51151923986"
+    },
+    "changed_files": [
+      ".github/workflows/tests.yaml"
+    ],
+    "head_after": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+    "head_before": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+    "patch": {
+      "base": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+      "head": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hukkin--tomli"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran pip wheel with TOMLI_USE_MYPYC=1 under QEMU user-mode with a 600s wall timeout.",
+          "evidence": "Timed out after 600s during Building wheel for tomli because pure-Python mypy runs three times under pip PEP 517 hooks plus gcc -O3 under QEMU.",
+          "lesson": "Use MYPYC_OPT_LEVEL=0 with a 1200s timeout for local QEMU validation while keeping production CI unchanged.",
+          "outcome": "failed",
+          "title": "Local linux/riscv64 mypyc wheel build with default optimization (-O3) and 600s timeout"
+        },
+        {
+          "description": "Ran scripts/use_setuptools.py, TOMLI_USE_MYPYC=1 MYPYC_OPT_LEVEL=0 pip wheel --no-deps, installed wheel into fresh venv, verified .so extension, and ran unittest discover in ubuntu-24.04-riscv container.",
+          "evidence": "Exit 0, log sha256 643490775784424bcdc557839a4b0367b99c8c2c657ff8dbeaec942c8bf94f00; built tomli-2.5.0-cp312-cp312-linux_riscv64.whl (357091 bytes), loaded _parser.cpython-312-riscv64-linux-gnu.so, passed 18 tests (1 skipped).",
+          "lesson": "All build dependencies resolve as wheels from public PyPI on linux/riscv64; no extra index is needed.",
+          "outcome": "adopted",
+          "title": "Local linux/riscv64 mypyc wheel build with MYPYC_OPT_LEVEL=0 and 1200s timeout"
+        },
+        {
+          "description": "Added arch: [''] and include {os: ubuntu-latest, arch: riscv64} with SHA-pinned docker/setup-qemu-action v4.4.0, CIBW_ARCHS_LINUX, and distinct job/artifact names in commit 533d84f, followed by {debug} commit da5ed2c excluding Python 3.8/3.9 on ubuntu-latest.",
+          "evidence": "YAML valid; docker/setup-qemu-action v4.4.0 SHA 99012661954931238ded8c8b007157a8430204e1 verified; 3 independent reviewers in Round 1 all returned OK with zero findings.",
+          "lesson": "Matches verified plan and upstream PR #284 cleanly while respecting hukkin/tomli commit title capitalization rules and isolating pre-existing upstream CI breakage.",
+          "outcome": "adopted",
+          "title": "QEMU riscv64 row in binary-wheels plus isolated {debug} exclusion for upstream-broken 3.8/3.9 ubuntu-latest"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reproduce mypyc binary wheel build and unittest suite on linux/riscv64 in the pinned reproduction image",
+          "why": "Verify that scripts/use_setuptools.py, mypy[mypyc], and all build dependencies resolve as wheels from public PyPI and produce a working riscv64 C-extension wheel before editing CI."
+        },
+        {
+          "what": "Extend binary-wheels in .github/workflows/tests.yaml with a QEMU riscv64 row on ubuntu-latest",
+          "why": "Follow verified plan plan-hukkin--tomli--657-r0 and upstream precedent (#272, #276, #284, #301) to build, test, and publish riscv64 manylinux/musllinux wheels without adding a third-party GitHub App to the personal-account Trusted Publishing workflow."
+        },
+        {
+          "what": "Add a separate {debug} commit excluding tests (3.8, ubuntu-latest) and tests (3.9, ubuntu-latest) on the fork",
+          "why": "Prevent deterministic pre-existing upstream failures on Ubuntu 26.04 (runs 50863886143 and 50383567447) from failing fork PR CI via fail-fast while keeping the upstreamable commit focused on binary-wheels."
+        }
+      ],
+      "contribution_id": "hukkin--tomli/657",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Both default -O3 and initial MYPYC_OPT_LEVEL=0 runs hit the 600s bash timeout during pip wheel PEP 517 build; resolved by increasing timeout to 1200s (exit 0).",
+          "what": "Initial local QEMU mypyc wheel build timed out at 600s"
+        }
+      ],
+      "history_digest": "43cd8ea1840f1c4981756997328a952a544b88c5f27c4078e6bb1e384eda326f",
+      "open_items": [
+        "Observe fork PR CI for linters (zizmor, check-yaml), tests, Binary wheels for Linux (riscv64), and allgood.",
+        "Before upstream submission, coordinate with @gounthar on open PR hukkin/tomli#284 rather than opening a duplicate PR, and offer ubuntu-24.04-riscv as a native alternative if @hukkin prefers it."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "89b7bb9f958080af1e247c89628a6bc1a2050fdc5755d4beb4ecb0c86e07f5c1"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewer subagents in parallel against series.mbox (sha256 89b7bb9f958080af1e247c89628a6bc1a2050fdc5755d4beb4ecb0c86e07f5c1): (1) correctness and regressions verified binary-wheels matrix expansion, expressions, artifact naming, pypi-publish collection, and tests exclude; (2) tests, validation and CI coverage verified CIBW_TEST_COMMAND, check-yaml/zizmor SHA pinning, and {debug} commit safety with allgood; (3) simplicity, scope, security and conventions verified allowed_paths, commit_rules, and security invariants. All 3 reviewers returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added a QEMU Linux riscv64 row to the binary-wheels matrix in .github/workflows/tests.yaml (matching verified plan plan-hukkin--tomli--657-r0), verified mypyc wheel build and unittest suite in a linux/riscv64 container, added a fork-only {debug} commit excluding pre-existing upstream Ubuntu 26.04 Python 3.8/3.9 failures, and passed a 1-round 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check",
+          "evidence": "uname -m = riscv64, gcc + CPython 3.10..3.15 present; exit 0, log sha256 6164865e2597a560c36b075effa257779ef8aa0e3725b4a6b3a4876198a73e4c.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 mypyc wheel build and unittest suite",
+          "evidence": "Built tomli-2.5.0-cp312-cp312-linux_riscv64.whl, verified .so import, ran 18 tests (1 skipped); exit 0, log sha256 643490775784424bcdc557839a4b0367b99c8c2c657ff8dbeaec942c8bf94f00.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax check",
+          "evidence": "python3 yaml.safe_load on fork/.github/workflows/tests.yaml exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "docker/setup-qemu-action v4.4.0 SHA verification",
+          "evidence": "GitHub API get_commit(docker/setup-qemu-action, v4.4.0) returned 99012661954931238ded8c8b007157a8430204e1.",
+          "result": "passed"
+        },
+        {
+          "check": "pre-commit / zizmor and full cibuildwheel matrix",
+          "evidence": "Deferred to fork PR GitHub Actions CI (pre-commit/zizmor not installed in sandbox; Docker-in-Docker not supported).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hukkin--tomli/657@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151923986"
+    }
+  },
+  "digests": {
+    "report": "d57f94e57a43ced9937a0854852076a1adea23c0e8528befc69fb291ce8cf989"
+  },
+  "evidence_id": "report-hukkin--tomli--657-r1-51151923986",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added a QEMU Linux riscv64 row to the binary-wheels matrix in .github/workflows/tests.yaml (matching verified plan plan-hukkin--tomli--657-r0), verified mypyc wheel build and unittest suite in a linux/riscv64 container, added a fork-only {debug} commit excluding pre-existing upstream Ubuntu 26.04 Python 3.8/3.9 failures, and passed a 1-round 3-reviewer review loop cleanly."
+}

@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T20:56:53.110829+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: On https://github.com/jelmer/dulwich/pull/2641#issuecomment-7966146241, `@jelmer` asked to shorten the PR description (\"Please make PR description more readable - it's very verbose right now.\"), with no code changes requested. Can you edit the description on jelmer/dulwich#2641 and resume?\n\nThe branch `riscv64` at commit `6c7fd869342b88d5f8d75b456a4aa08472ad1dd7` (1-line change in `pyproject.toml`) needs no code edit, and the pipeline holds no upstream credentials to edit the PR description. Recent wheel PRs in `jelmer/dulwich` (such as jelmer/dulwich#2550 and jelmer/dulwich#2139) use 2-4 line descriptions.\n\nSuggested replacement description:\n\n```markdown\nAdd `riscv64` to `[tool.cibuildwheel.linux].archs` in `pyproject.toml` so `cibuildwheel` builds `manylinux_2_39_riscv64` wheels alongside `x86_64` and `aarch64`, avoiding source builds or pure-Python fallbacks on Linux riscv64.\n\n- **CI:** Reuses the existing `ubuntu-latest` + QEMU setup in `.github/workflows/python-distributions.yml` (no new runners or dependencies).\n- **Build time:** ~21 min for `cp315t-manylinux_riscv64` under QEMU (vs ~12 min for `aarch64`). If you prefer to skip `riscv64` on PRs and build it only on `main`/tags (like `win_arm64` in jelmer/dulwich#2550), I can add that filter.\n```\n\nOptions:\n1. Edit the description of jelmer/dulwich#2641 to the concise version above (adding RISE links if desired), reply to `@jelmer`, and resume without pushing any code change.\n2. Also filter `riscv64` out of PR builds in `.github/workflows/python-distributions.yml` now, before `@jelmer` reviews the diff.\n\nRecommendation: Option 1. No code change was requested; shortening the PR description directly addresses `@jelmer`'s comment without unnecessary branch churn.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r6:upstream_revision",
+      "generation": 0,
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "51165113257"
+    }
+  },
+  "evidence_id": "question-dulwich--dulwich--161-r6-51165113257",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: On https://github.com/jelmer/dulwich/pull/2641#issuecomment-7966146241, `@jelmer` asked to shorten the PR description (\"Please make PR description more readable - it's very verbose right now.\"), with no code changes requested. Can you edit the description on jelmer/dulwich#2641 and resume?\n\nThe branch `riscv64` at commit `6c7fd869342b88d5f8d75b456a4aa08472ad1dd7` (1-line change in `pyproject.toml`) needs no code edit, and the pipeline holds no upstream credentials to edit the PR description. Recent wheel PRs in `jelmer/dulwich` (such as jelmer/dulwich#2550 and jelmer/dulwich#2139) use 2-4 line descriptions.\n\nSuggested replacement description:\n\n```markdown\nAdd `riscv64` to `[tool.cibuildwheel.linux].archs` in `pyproject.toml` so `cibuildwheel` builds `manylinux_2_39_riscv64` wheels alongside `x86_64` and `aarch64`, avoiding source builds or pure-Python fallbacks on Linux riscv64.\n\n- **CI:** Reuses the existing `ubuntu-latest` + QEMU setup in `.github/workflows/python-distributions.yml` (no new runners or dependencies).\n- **Build time:** ~21 min for `cp315t-manylinux_riscv64` under QEMU (vs ~12 min for `aarch64`). If you prefer to skip `riscv64` on PRs and build it only on `main`/tags (like `win_arm64` in jelmer/dulwich#2550), I can add that filter.\n```\n\nOptions:\n1. Edit the description of jelmer/dulwich#2641 to the concise version above (adding RISE links if desired), reply to `@jelmer`, and resume without pushing any code change.\n2. Also filter `riscv64` out of PR builds in `.github/workflows/python-distributions.yml` now, before `@jelmer` reviews the diff.\n\nRecommendation: Option 1. No code change was requested; shortening the PR description directly addresses `@jelmer`'s comment without unnecessary branch churn."
+}

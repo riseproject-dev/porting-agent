@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T20:56:53.110829+00:00",
+  "cause": {
+    "id": "51151923986",
+    "type": "result"
+  },
+  "contribution_id": "hukkin--tomli/657",
+  "details": {
+    "branch_head": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+    "previous_head": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+    "report_evidence_id": "report-hukkin--tomli--657-r1-51151923986",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51167531655
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

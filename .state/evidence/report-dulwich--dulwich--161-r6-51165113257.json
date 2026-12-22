@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T20:56:53.110829+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "artifact": {
+      "artifact_id": 17591698965,
+      "run_id": "51165113257"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: On https://github.com/jelmer/dulwich/pull/2641#issuecomment-7966146241, `@jelmer` asked to shorten the PR description (\"Please make PR description more readable - it's very verbose right now.\"), with no code changes requested. Can you edit the description on jelmer/dulwich#2641 and resume?\n\nThe branch `riscv64` at commit `6c7fd869342b88d5f8d75b456a4aa08472ad1dd7` (1-line change in `pyproject.toml`) needs no code edit, and the pipeline holds no upstream credentials to edit the PR description. Recent wheel PRs in `jelmer/dulwich` (such as jelmer/dulwich#2550 and jelmer/dulwich#2139) use 2-4 line descriptions.\n\nSuggested replacement description:\n\n```markdown\nAdd `riscv64` to `[tool.cibuildwheel.linux].archs` in `pyproject.toml` so `cibuildwheel` builds `manylinux_2_39_riscv64` wheels alongside `x86_64` and `aarch64`, avoiding source builds or pure-Python fallbacks on Linux riscv64.\n\n- **CI:** Reuses the existing `ubuntu-latest` + QEMU setup in `.github/workflows/python-distributions.yml` (no new runners or dependencies).\n- **Build time:** ~21 min for `cp315t-manylinux_riscv64` under QEMU (vs ~12 min for `aarch64`). If you prefer to skip `riscv64` on PRs and build it only on `main`/tags (like `win_arm64` in jelmer/dulwich#2550), I can add that filter.\n```\n\nOptions:\n1. Edit the description of jelmer/dulwich#2641 to the concise version above (adding RISE links if desired), reply to `@jelmer`, and resume without pushing any code change.\n2. Also filter `riscv64` out of PR builds in `.github/workflows/python-distributions.yml` now, before `@jelmer` reviews the diff.\n\nRecommendation: Option 1. No code change was requested; shortening the PR description directly addresses `@jelmer`'s comment without unnecessary branch churn.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream PR description on jelmer/dulwich#2641 can only be edited by the human PR author; the worker and pipeline hold no upstream write credentials."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: On https://github.com/jelmer/dulwich/pull/2641#issuecomment-7966146241, `@jelmer` asked to shorten the PR description (\"Please make PR description more readable - it's very verbose right now.\"), with no code changes requested. Can you edit the description on jelmer/dulwich#2641 and resume?\n\nThe branch `riscv64` at commit `6c7fd869342b88d5f8d75b456a4aa08472ad1dd7` (1-line change in `pyproject.toml`) needs no code edit, and the pipeline holds no upstream credentials to edit the PR description. Recent wheel PRs in `jelmer/dulwich` (such as jelmer/dulwich#2550 and jelmer/dulwich#2139) use 2-4 line descriptions.\n\nSuggested replacement description:\n\n```markdown\nAdd `riscv64` to `[tool.cibuildwheel.linux].archs` in `pyproject.toml` so `cibuildwheel` builds `manylinux_2_39_riscv64` wheels alongside `x86_64` and `aarch64`, avoiding source builds or pure-Python fallbacks on Linux riscv64.\n\n- **CI:** Reuses the existing `ubuntu-latest` + QEMU setup in `.github/workflows/python-distributions.yml` (no new runners or dependencies).\n- **Build time:** ~21 min for `cp315t-manylinux_riscv64` under QEMU (vs ~12 min for `aarch64`). If you prefer to skip `riscv64` on PRs and build it only on `main`/tags (like `win_arm64` in jelmer/dulwich#2550), I can add that filter.\n```\n\nOptions:\n1. Edit the description of jelmer/dulwich#2641 to the concise version above (adding RISE links if desired), reply to `@jelmer`, and resume without pushing any code change.\n2. Also filter `riscv64` out of PR builds in `.github/workflows/python-distributions.yml` now, before `@jelmer` reviews the diff.\n\nRecommendation: Option 1. No code change was requested; shortening the PR description directly addresses `@jelmer`'s comment without unnecessary branch churn.",
+        "expected_head": "6c7fd869342b88d5f8d75b456a4aa08472ad1dd7",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "none",
+        "validation_not_performed": [
+          "Did not run riscv64 container build/test reproduction or review loop because no code changes are proposed (operation: none, outcome: needs_clarification)."
+        ],
+        "validation_performed": [
+          "Verified upstream PR jelmer/dulwich#2641 comments, reviews, check runs, and current head 6c7fd869342b88d5f8d75b456a4aa08472ad1dd7 via GitHub API.",
+          "Verified recent jelmer/dulwich wheel PR descriptions (jelmer/dulwich#2550, jelmer/dulwich#2139) to match maintainer style.",
+          "Verified fork checkout on branch riscv64 is clean at 6c7fd869342b88d5f8d75b456a4aa08472ad1dd7 with the single 1-line pyproject.toml change."
+        ]
+      }
+    },
+    "question_evidence_id": "question-dulwich--dulwich--161-r6-51165113257",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that comment 7966146241 from @jelmer on jelmer/dulwich#2641 asks only to make the PR description more readable and less verbose, with no code or CI changes requested. Drafted a concise 3-line replacement description matching jelmer/dulwich#2550 and #2139 and escalated via needs_clarification with operation: none.",
+          "evidence": "GitHub API read of jelmer/dulwich#2641 shows 1 comment (7966146241), 0 reviews, 0 failing checks, and head 6c7fd869342b88d5f8d75b456a4aa08472ad1dd7 matching expected_head. Pipeline holds no upstream write credentials.",
+          "lesson": "When upstream maintainer feedback requests only a PR description edit and no code changes, escalate via needs_clarification with a ready-to-paste description rather than churning the git branch.",
+          "outcome": "adopted",
+          "title": "Request human edit of upstream PR description via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected task, full history, verified plan, fork branch riscv64, and upstream PR jelmer/dulwich#2641 feedback and recent wheel PRs (#2550, #2139).",
+          "why": "Determine whether upstream review feedback requires a code or commit change on riscv64 or only a human edit to the upstream PR description."
+        }
+      ],
+      "contribution_id": "dulwich--dulwich/161",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "4f464c34ff1371f1ed4b3014499624891af0900a7164ecef97e9b68a793d904d",
+      "open_items": [
+        "Human PR author needs to shorten the PR description on https://github.com/jelmer/dulwich/pull/2641 in response to https://github.com/jelmer/dulwich/pull/2641#issuecomment-7966146241."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Upstream maintainer @jelmer commented on jelmer/dulwich#2641 asking only to make the PR description less verbose; no code changes were requested. Delivered needs_clarification with a concise replacement PR description for the human PR author to apply upstream.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR jelmer/dulwich#2641 state, comments, reviews, and check runs",
+          "evidence": "Only 1 comment (id 7966146241 from jelmer), 0 reviews, 0 check runs, head 6c7fd869342b88d5f8d75b456a4aa08472ad1dd7.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork checkout state on branch riscv64",
+          "evidence": "git -C fork status clean at 6c7fd869342b88d5f8d75b456a4aa08472ad1dd7 (1-line change in pyproject.toml).",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 container reproduction and review loop",
+          "evidence": "No code or commit changes produced (operation: none, outcome: needs_clarification).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T20:21:26.261429+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "51165113257"
+    }
+  },
+  "digests": {
+    "report": "5a22267cd402d5aab81710db967bc594112ae6f98f233c20984a98c4022b9cab"
+  },
+  "evidence_id": "report-dulwich--dulwich--161-r6-51165113257",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Upstream maintainer @jelmer commented on jelmer/dulwich#2641 asking only to make the PR description less verbose; no code changes were requested. Delivered needs_clarification with a concise replacement PR description for the human PR author to apply upstream."
+}
