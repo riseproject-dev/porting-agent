@@ -1,0 +1,128 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "f2b993975a9a6ec37c84af85e904ca7b2d44bb20",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "2e137296e86ef38bad729b49164455b016ca97a5",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157341108442,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157341108868,
+        "name": "Build cp314 ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157341108940,
+        "name": "Build cp314 ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157341109211,
+        "name": "Build cp314 ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157342132894,
+        "name": "Test sdist",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157344131774,
+        "name": "Test cp314 ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157344131799,
+        "name": "Test cp314 ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157344131806,
+        "name": "Test cp314 ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157347109764,
+        "name": "check-macos-linux",
+        "runner_labels": [
+          "Ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157347112174,
+        "name": "release",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cmeel-qpoases",
+    "repository_id": 1506165801,
+    "run_attempt": 1,
+    "run_id": 50966435927,
+    "test_merge_sha": null,
+    "workflow_id": 462995366,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T03:57:47.148754+00:00",
+  "contribution_id": "cmake-wheel--cmeel-qpoases/123",
+  "debug_present": false,
+  "evidence_id": "ci-1506165801-50966435927-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 50966435927 attempt 1: passed"
+}

@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T03:57:47.148754+00:00",
+  "contribution_id": "cocotb--cocotb/127",
+  "data": {
+    "artifact": {
+      "artifact_id": 17509486281,
+      "run_id": "50965458665"
+    },
+    "changed_files": [
+      ".github/workflows/build-test-release.yml",
+      ".github/workflows/regression-tests.yml"
+    ],
+    "head_after": "fece0e397f7ad2108492e533b5b8aabbdd699eec",
+    "head_before": "9c642385d7e34c090d68c80f29208cc7a63330e4",
+    "patch": {
+      "base": "9c642385d7e34c090d68c80f29208cc7a63330e4",
+      "head": "fece0e397f7ad2108492e533b5b8aabbdd699eec",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cocotb"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept non-debug commit 01ac9993 untouched and appended two {debug} commits: 455b0dae filters macos-* entries in regression-tests.yml via generate-envs.py --output-format=json piped to python3, and fece0e39 adds github.event_name == 'push' && startsWith(github.ref, 'refs/tags') && to github_release.if in build-test-release.yml.",
+          "evidence": "Direct ubuntu-24.04-riscv Docker check passed (exit 0, log sha256 adc853a9629d6b7a414a70687fac95650b4de536522d90d8644020414a5ee11f): uname -m == riscv64, 16->14 ci-free jobs with 2 macos-15 entries removed, valid YAML/TOML, and tag-gated github_release.if. Round 1 review loop had 0 P0 findings.",
+          "lesson": "Piping generate-envs.py --output-format=json inside regression-tests.yml keeps {debug} changes strictly in .github/workflows/*, and directly tag-gating contents: write jobs lets build-test-release.yml run on fork PRs.",
+          "outcome": "adopted",
+          "title": "Workflow-only {debug} macOS matrix filter and tag-gated github_release"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Filter out macos-* entries in .github/workflows/regression-tests.yml generate_envs step in a dedicated {debug} commit.",
+          "why": "Job 'Regression Tests / verilator|v5.052|verilog|macos-15|3.9' was cancelled with cause no_runner in run 50922653933; Rule 3 requires disabling all macos-* entries of that matrix in a {debug} commit touching only .github/workflows/*."
+        },
+        {
+          "what": "Gate github_release in .github/workflows/build-test-release.yml directly to push tag events in a second {debug} commit.",
+          "why": "build-test-release.yml was disabled_manually on the fork during development PR opening because github_release requests contents: write without a direct tag/release if: gate, preventing the riscv64 wheel build from running."
+        }
+      ],
+      "contribution_id": "cocotb--cocotb/127",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "9d83956ed595802c09a37f8fffaf55565b97a187bf1ea602707d527bccf542e1",
+      "open_items": [
+        "Wait for fork PR CI to run both build-test-dev.yml (without macos-*) and the newly enabled build-test-release.yml (including the linux/riscv64 cibuildwheel build and smoke tests).",
+        "If build_release on macos-latest in build-test-release.yml hits no_runner on the fork, disable macos-latest in a follow-up {debug} commit under Rule 3."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewers 1 and 2 noted that enabling build-test-release.yml on the fork exposes build_release on macos-latest (arm64), which could hit no_runner and skip test_release.",
+            "resolution": "Deferred under Rules 3 and 5: only regression-tests.yml had a no_runner cancellation (and one macos-15 job succeeded in run 50922653933). With macos-* dropped from regression-tests.yml, only 1 macos runner is requested; disable if it hits no_runner.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "macos-latest remains in build_release matrix of build-test-release.yml"
+          }
+        ],
+        "round_digests": [
+          "13655b3d8893cf8bf3390c0b1b354f927c0c660066df313d1ac4489138e05efe"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/conventions against series.mbox (sha256 13655b3d8893cf8bf3390c0b1b354f927c0c660066df313d1ac4489138e05efe). 0 P0 findings. 1 P1 note (macos-latest in build-test-release.yml) was deferred under Rules 3 and 5 because build-test-release.yml has not experienced no_runner."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} workflow commits to disable macos-* runners in regression-tests.yml after run 50922653933 cancelled verilator|v5.052|verilog|macos-15|3.9 with no_runner, and to gate github_release (contents: write) to push tag events in build-test-release.yml so the fork safety check enables the Release workflow on pull_request.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "ubuntu-24.04-riscv Docker validation of workflow YAML, pyproject.toml, macOS matrix filter, and github_release.if",
+          "evidence": "Exit 0; uname -m == riscv64; ci-free filtered 16->14 entries dropping both macos-15 jobs; YAML and TOML parsed cleanly (log sha256 adc853a9629d6b7a414a70687fac95650b4de536522d90d8644020414a5ee11f).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions runs of build-test-dev.yml and build-test-release.yml",
+          "evidence": "Runs on the fork development PR after trusted code pushes fece0e397f7ad2108492e533b5b8aabbdd699eec.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cocotb--cocotb/127@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:26:33.864721+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50965458665"
+    }
+  },
+  "digests": {
+    "report": "7edb1eab52c283f020a2a32d4e02f9f6595e0971ea45a6818b1c4f11f8d041cb"
+  },
+  "evidence_id": "report-cocotb--cocotb--127-r2-50965458665",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} workflow commits to disable macos-* runners in regression-tests.yml after run 50922653933 cancelled verilator|v5.052|verilog|macos-15|3.9 with no_runner, and to gate github_release (contents: write) to push tag events in build-test-release.yml so the fork safety check enables the Release workflow on pull_request."
+}

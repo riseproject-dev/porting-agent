@@ -1,0 +1,137 @@
+{
+  "collected_at": "2026-12-22T03:57:47.148754+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "data": {
+    "artifact": {
+      "artifact_id": 17508418178,
+      "run_id": "50964193445"
+    },
+    "changed_files": [
+      ".github/workflows/release.yaml"
+    ],
+    "head_after": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+    "head_before": "d41aa59bc68691e86e7701ceb8c1110791a41897",
+    "patch": {
+      "base": "d41aa59bc68691e86e7701ceb8c1110791a41897",
+      "head": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/componentize-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from test.yaml and lowered release.yaml permissions to contents: read without removing macos-latest from release.yaml.",
+          "evidence": "Review Round 1 (series.mbox sha256 73df8f976a390af2df5fd07f5dc0285e565ba9b4311969d7f7ede690453804d2) flagged P1 on the remaining two macos-latest rows in release.yaml.",
+          "lesson": "When a fork has no_runner for macos-latest, also disable macos-latest in release.yaml in a {debug} commit so re-enabled release CI does not cancel and skip checksums.",
+          "outcome": "abandoned",
+          "title": "Two {debug} commits (test.yaml macos-latest + release.yaml permissions)"
+        },
+        {
+          "description": "Kept the first two {debug} commits and added a third {debug} commit 4e3732e0 removing the two macos-latest rows from release.yaml.",
+          "evidence": "YAML validation (log sha256 963429b956a192a9fe82ea85f7fbd97fef80794496b0d0f9390040655c1230fd) and cargo fmt (log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059) exited 0 in linux/riscv64; Round 2 review passed (2 OK, 1 OK with P2 note).",
+          "lesson": "Isolated single-purpose {debug} workflow commits keep the non-debug riscv64 patch untouched while unblocking fork PR CI.",
+          "outcome": "adopted",
+          "title": "Three {debug} commits (test.yaml macos-latest, release.yaml permissions, release.yaml macos-latest)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended {debug} commit 06d921b6 removing macos-latest from .github/workflows/test.yaml.",
+          "why": "Fork CI run 50940055742 cancelled Test (macos-latest, arm64-macos) with cause no_runner while ubuntu-latest and windows-latest passed; Rule 3 requires disabling no_runner macos-* entries in a {debug} commit."
+        },
+        {
+          "what": "Appended {debug} commit cd90173a lowering .github/workflows/release.yaml permissions to contents: read and gating update_canary_release to push on refs/heads/main.",
+          "why": "list_workflows showed .github/workflows/release.yaml was disabled_manually on the fork because pull_request could start jobs inheriting contents: write and pull-requests: write."
+        },
+        {
+          "what": "Appended {debug} commit 4e3732e0 removing the two macos-latest matrix rows from .github/workflows/release.yaml.",
+          "why": "Round 1 reviewers flagged as P1 that once release.yaml runs on the fork PR, its two macos-latest rows would hit the same no_runner cancellation and skip checksums (needs: release)."
+        }
+      ],
+      "contribution_id": "bytecodealliance--componentize-py/130",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "subagent tool returned error: 'Forked subagent context requires a persisted parent session.' Applied the accepted P1 fix directly as instructed by the review loop rules.",
+          "what": "Forked worker subagent launch (context: fork) failed during the Round 1 fix pass."
+        }
+      ],
+      "history_digest": "4f37c58096970583acf3475c99c8e53f24a16c10eec25b69200d1d6e0e3ac7d2",
+      "open_items": [
+        ".github/workflows/release.yaml is currently in state disabled_manually on riseproject-upstreaming/componentize-py and will not auto-reenable from a push while PR #1 already has active test.yaml runs; re-enabling it on the fork is required to run the Linux riscv64 wheel/tarball CI job."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers noted .github/workflows/release.yaml:60-79 retained two macos-latest matrix rows (amd64, aarch64) that would cancel with no_runner and skip checksums once release.yaml runs on fork PR CI.",
+            "resolution": "Added {debug} commit 4e3732e0 removing both macos-latest rows from .github/workflows/release.yaml; all 3 Round 2 reviewers confirmed resolved cleanly.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "release.yaml still scheduled two macos-latest matrix entries on a fork with no_runner for macos-latest"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Because PR #1 is already open and test.yaml is active, pushing cd90173a makes release.yaml safe for pull_request but will not automatically re-enable the disabled_manually workflow on GitHub.",
+            "resolution": "Documented clearly in diagnosis, validation_not_performed, and open_items; no git-side fix is possible.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "release.yaml is currently disabled_manually on the fork and cannot be re-enabled via git alone"
+          }
+        ],
+        "round_digests": [
+          "73df8f976a390af2df5fd07f5dc0285e565ba9b4311969d7f7ede690453804d2",
+          "642ae65fdfab75d33a7867febc86f5f7768c5ac6d93ebae0cebc6a151dc89b7e"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 review rounds with 3 fresh read-only reviewers per round (correctness/regressions, tests/validation, simplicity/scope/security). Round 1 found 0 P0, 1 P1 (macos-latest entries in release.yaml), and 1 P2 (disabled_manually workflow state). Fixed the P1 in {debug} commit 4e3732e0; Round 2 confirmed 0 P0, 0 P1, and only the P2 operational note remaining."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Disabled macos-latest runners in .github/workflows/test.yaml (after no_runner cancellation in run 50940055742) and .github/workflows/release.yaml, and lowered release.yaml workflow permissions to contents: read with push-only canary gating, in three {debug} commits validated in linux/riscv64 and reviewed over 2 rounds.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 YAML syntax and structure check on .github/workflows/test.yaml and .github/workflows/release.yaml",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 963429b956a192a9fe82ea85f7fbd97fef80794496b0d0f9390040655c1230fd).",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 cargo fmt --all -- --check (root and runtime/)",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI execution of .github/workflows/release.yaml Linux riscv64 build",
+          "evidence": "release.yaml is disabled_manually on riseproject-upstreaming/componentize-py (list_workflows); commit cd90173a makes it safe for pull_request once re-enabled.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bytecodealliance--componentize-py/130@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:18:35.898766+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50964193445"
+    }
+  },
+  "digests": {
+    "report": "8b42b0fba3e4e6ba2d78cc4f91574eb87919c3ab09e2f9e127d8b8e4bd8101ed"
+  },
+  "evidence_id": "report-bytecodealliance--componentize-py--130-r3-50964193445",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Disabled macos-latest runners in .github/workflows/test.yaml (after no_runner cancellation in run 50940055742) and .github/workflows/release.yaml, and lowered release.yaml workflow permissions to contents: read with push-only canary gating, in three {debug} commits validated in linux/riscv64 and reviewed over 2 rounds."
+}

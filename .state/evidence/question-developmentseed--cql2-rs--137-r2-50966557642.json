@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T03:57:47.148754+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should fork CI handle the pre-existing `linux (x86)` failure in `.github/workflows/pypi.yml` so `linux (riscv64)` can run?\n\nIn https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761 on `7d959cf45a655988af9cf6e085fc9c5e76fb5df1`, `ci.yml` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742870) and `musllinux (riscv64)` passed, while two unrelated `pypi.yml` jobs failed:\n\n- `macos (macos-latest, aarch64)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986948) was cancelled (`no_runner`); Rule 3 allows disabling it in `{debug}`.\n- `linux (x86)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857) failed in `manylinux2014_i686` at `Install libatomic` (`Could not resolve host: vault.centos.org`), and `fail-fast` cancelled `linux (riscv64)`.\n\nThis is a GitHub `ubuntu-26.04` bug (actions/runner-images#14790, PyO3/maturin-action#484): Docker 29.4.2 denies `socketcall(2)`, breaking DNS in 32-bit `i386` glibc containers. Upstream's last `pypi.yml` run (https://github.com/developmentseed/cql2-rs/actions/runs/41932645909) passed on 2026-11-04 before `ubuntu-latest` moved to 26.04, so `linux (x86)` has no failing upstream run under Rule 3.\n\nOptions:\n1. Add `{debug}` commits on the fork disabling `macos` (`no_runner`) and either dropping `x86` from `jobs.linux` or pinning `jobs.linux` to `ubuntu-24.04` on the fork only, keeping the upstream commit riscv64-only.\n2. Pin `jobs.linux` (or `x86`) to `ubuntu-24.04` in the non-debug commit too (plus `{debug}` disabling `macos`), changing non-riscv64 behavior upstream.\n3. Wait for actions/runner-images#14790 (actions/runner-images#15205) to ship Docker 29.9.3 on `ubuntu-latest`, after disabling `macos` in `{debug}`.\n\nRecommendation: Option 1, so fork CI validates `linux (riscv64)` now without an unrelated upstream change.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "developmentseed--cql2-rs/137@g0.r2:development_repair",
+      "generation": 0,
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50966557642"
+    }
+  },
+  "evidence_id": "question-developmentseed--cql2-rs--137-r2-50966557642",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should fork CI handle the pre-existing `linux (x86)` failure in `.github/workflows/pypi.yml` so `linux (riscv64)` can run?\n\nIn https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761 on `7d959cf45a655988af9cf6e085fc9c5e76fb5df1`, `ci.yml` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742870) and `musllinux (riscv64)` passed, while two unrelated `pypi.yml` jobs failed:\n\n- `macos (macos-latest, aarch64)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986948) was cancelled (`no_runner`); Rule 3 allows disabling it in `{debug}`.\n- `linux (x86)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857) failed in `manylinux2014_i686` at `Install libatomic` (`Could not resolve host: vault.centos.org`), and `fail-fast` cancelled `linux (riscv64)`.\n\nThis is a GitHub `ubuntu-26.04` bug (actions/runner-images#14790, PyO3/maturin-action#484): Docker 29.4.2 denies `socketcall(2)`, breaking DNS in 32-bit `i386` glibc containers. Upstream's last `pypi.yml` run (https://github.com/developmentseed/cql2-rs/actions/runs/41932645909) passed on 2026-11-04 before `ubuntu-latest` moved to 26.04, so `linux (x86)` has no failing upstream run under Rule 3.\n\nOptions:\n1. Add `{debug}` commits on the fork disabling `macos` (`no_runner`) and either dropping `x86` from `jobs.linux` or pinning `jobs.linux` to `ubuntu-24.04` on the fork only, keeping the upstream commit riscv64-only.\n2. Pin `jobs.linux` (or `x86`) to `ubuntu-24.04` in the non-debug commit too (plus `{debug}` disabling `macos`), changing non-riscv64 behavior upstream.\n3. Wait for actions/runner-images#14790 (actions/runner-images#15205) to ship Docker 29.9.3 on `ubuntu-latest`, after disabling `macos` in `{debug}`.\n\nRecommendation: Option 1, so fork CI validates `linux (riscv64)` now without an unrelated upstream change."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T03:57:47.148754+00:00",
+  "cause": {
+    "id": "50964193445",
+    "type": "result"
+  },
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "details": {
+    "branch_head": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "4e3732e09e01893e5fd4d3cbd5f63b03c079125f",
+    "previous_head": "d41aa59bc68691e86e7701ceb8c1110791a41897",
+    "report_evidence_id": "report-bytecodealliance--componentize-py--130-r3-50964193445",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50967409255
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

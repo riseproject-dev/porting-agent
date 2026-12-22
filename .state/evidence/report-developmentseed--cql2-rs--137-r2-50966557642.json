@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-22T03:57:47.148754+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "artifact": {
+      "artifact_id": 17508732738,
+      "run_id": "50966557642"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should fork CI handle the pre-existing `linux (x86)` failure in `.github/workflows/pypi.yml` so `linux (riscv64)` can run?\n\nIn https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761 on `7d959cf45a655988af9cf6e085fc9c5e76fb5df1`, `ci.yml` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742870) and `musllinux (riscv64)` passed, while two unrelated `pypi.yml` jobs failed:\n\n- `macos (macos-latest, aarch64)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986948) was cancelled (`no_runner`); Rule 3 allows disabling it in `{debug}`.\n- `linux (x86)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857) failed in `manylinux2014_i686` at `Install libatomic` (`Could not resolve host: vault.centos.org`), and `fail-fast` cancelled `linux (riscv64)`.\n\nThis is a GitHub `ubuntu-26.04` bug (actions/runner-images#14790, PyO3/maturin-action#484): Docker 29.4.2 denies `socketcall(2)`, breaking DNS in 32-bit `i386` glibc containers. Upstream's last `pypi.yml` run (https://github.com/developmentseed/cql2-rs/actions/runs/41932645909) passed on 2026-11-04 before `ubuntu-latest` moved to 26.04, so `linux (x86)` has no failing upstream run under Rule 3.\n\nOptions:\n1. Add `{debug}` commits on the fork disabling `macos` (`no_runner`) and either dropping `x86` from `jobs.linux` or pinning `jobs.linux` to `ubuntu-24.04` on the fork only, keeping the upstream commit riscv64-only.\n2. Pin `jobs.linux` (or `x86`) to `ubuntu-24.04` in the non-debug commit too (plus `{debug}` disabling `macos`), changing non-riscv64 behavior upstream.\n3. Wait for actions/runner-images#14790 (actions/runner-images#15205) to ship Docker 29.9.3 on `ubuntu-latest`, after disabling `macos` in `{debug}`.\n\nRecommendation: Option 1, so fork CI validates `linux (riscv64)` now without an unrelated upstream change.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "linux (x86) in https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857 fails due to GitHub Actions ubuntu-26.04 Docker 29.4.2 seccomp blocking socketcall(2) in i386 glibc containers (https://github.com/actions/runner-images/issues/14790, https://github.com/PyO3/maturin-action/issues/484), which cancels linux (riscv64) via fail-fast. Because upstream's last pypi.yml run (https://github.com/developmentseed/cql2-rs/actions/runs/41932645909) passed before ubuntu-latest moved to 26.04, disabling or working around linux (x86) is outside the Rule 3 exceptions and requires a human decision."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should fork CI handle the pre-existing `linux (x86)` failure in `.github/workflows/pypi.yml` so `linux (riscv64)` can run?\n\nIn https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761 on `7d959cf45a655988af9cf6e085fc9c5e76fb5df1`, `ci.yml` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742870) and `musllinux (riscv64)` passed, while two unrelated `pypi.yml` jobs failed:\n\n- `macos (macos-latest, aarch64)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986948) was cancelled (`no_runner`); Rule 3 allows disabling it in `{debug}`.\n- `linux (x86)` (https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857) failed in `manylinux2014_i686` at `Install libatomic` (`Could not resolve host: vault.centos.org`), and `fail-fast` cancelled `linux (riscv64)`.\n\nThis is a GitHub `ubuntu-26.04` bug (actions/runner-images#14790, PyO3/maturin-action#484): Docker 29.4.2 denies `socketcall(2)`, breaking DNS in 32-bit `i386` glibc containers. Upstream's last `pypi.yml` run (https://github.com/developmentseed/cql2-rs/actions/runs/41932645909) passed on 2026-11-04 before `ubuntu-latest` moved to 26.04, so `linux (x86)` has no failing upstream run under Rule 3.\n\nOptions:\n1. Add `{debug}` commits on the fork disabling `macos` (`no_runner`) and either dropping `x86` from `jobs.linux` or pinning `jobs.linux` to `ubuntu-24.04` on the fork only, keeping the upstream commit riscv64-only.\n2. Pin `jobs.linux` (or `x86`) to `ubuntu-24.04` in the non-debug commit too (plus `{debug}` disabling `macos`), changing non-riscv64 behavior upstream.\n3. Wait for actions/runner-images#14790 (actions/runner-images#15205) to ship Docker 29.9.3 on `ubuntu-latest`, after disabling `macos` in `{debug}`.\n\nRecommendation: Option 1, so fork CI validates `linux (riscv64)` now without an unrelated upstream change.",
+        "expected_head": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Direct linux/riscv64 container reproduction and independent review loop were not run because outcome is needs_clarification with operation: none and no patch is delivered (prior run 50916672727 already validated wheel build and 26/26 pytest on non-debug commit cbdd3a25e569237708567f4e82450546a66724fd)."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1506166286-50943742870-1 and cilog-ci-1506166286-50943742870-1 confirming ci.yml (run 50943742870) and musllinux (riscv64) passed, macos (macos-latest, aarch64) was cancelled with no_runner, and linux (x86) failed at Install libatomic with 'Could not resolve host: vault.centos.org', cancelling linux (riscv64) via fail-fast.",
+          "Verified upstream developmentseed/cql2-rs pypi.yml workflow runs via GitHub API: newest completed run 41932645909 (tag cql2-v0.6.1, 2026-11-04) passed on all 16 jobs including linux (x86), and no runs exist against main.",
+          "Confirmed root cause via https://github.com/PyO3/maturin-action/issues/484 and https://github.com/actions/runner-images/issues/14790: ubuntu-latest (Ubuntu 26.04) ships Docker 29.4.2 whose seccomp profile denies socketcall(2), breaking DNS in i386 glibc containers (manylinux2014_i686) while musl-based i386 containers are unaffected."
+        ]
+      }
+    },
+    "question_evidence_id": "question-developmentseed--cql2-rs--137-r2-50966557642",
+    "report": {
+      "approaches": [
+        {
+          "description": "Identified that macos (macos-latest, aarch64) is a Rule 3 no_runner cancel, whereas linux (x86) fails due to actions/runner-images#14790 (Docker 29.4.2 on ubuntu-26.04 blocking socketcall(2) in manylinux2014_i686) with no failing upstream run (last upstream pypi.yml run 41932645909 passed on 2026-11-04). Delivered needs_clarification with three concrete options and a recommendation.",
+          "evidence": "Fork run https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857 failed with 'Could not resolve host: vault.centos.org' matching https://github.com/PyO3/maturin-action/issues/484 and https://github.com/actions/runner-images/issues/14790; musllinux (riscv64) and all ci.yml jobs passed; upstream run https://github.com/developmentseed/cql2-rs/actions/runs/41932645909 passed.",
+          "lesson": "When an external runner-image regression breaks an unrelated matrix job with no failing upstream run under Rule 3 and cancels the riscv64 job via fail-fast, ask a human rather than silently skipping or altering non-riscv64 jobs.",
+          "outcome": "adopted",
+          "title": "Escalate linux (x86) ubuntu-26.04 seccomp failure via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing and cancelled jobs in ci-1506166286-50943742870-1 (runs 50943742870 and 50943742761 on head 7d959cf45a655988af9cf6e085fc9c5e76fb5df1)",
+          "why": "Identify whether the series caused linux (x86) failure or macos (macos-latest, aarch64) cancellation and check whether Rule 3 exceptions apply."
+        },
+        {
+          "what": "Check upstream developmentseed/cql2-rs pypi.yml workflow runs and PyO3/maturin-action and actions/runner-images issues",
+          "why": "Verify whether linux (x86) already fails upstream under Rule 3 and confirm the exact root cause of the vault.centos.org DNS failure in manylinux2014_i686."
+        }
+      ],
+      "contribution_id": "developmentseed--cql2-rs/137",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986857 failed at 'Install libatomic' inside quay.io/pypa/manylinux2014_i686:latest with curl#6 'Could not resolve host: vault.centos.org' due to actions/runner-images#14790 (Docker 29.4.2 on ubuntu-26.04 denying socketcall(2) for i386 glibc containers).",
+          "what": "linux (x86) job failed in fork pypi.yml run 50943742761 and cancelled linux (riscv64) via fail-fast"
+        },
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/cql2-rs/actions/runs/50943742761/job/157265986948 had cancel_cause: no_runner; can be disabled in a {debug} commit under Rule 3 once human decides how to handle linux (x86).",
+          "what": "macos (macos-latest, aarch64) cancelled with no_runner"
+        }
+      ],
+      "history_digest": "45cdcc9e3b50cf7d79d0e860af3995d44b330941f51e520063ffe667c535e864",
+      "open_items": [
+        "Awaiting human decision on how to handle linux (x86) on ubuntu-26.04 (Option 1: {debug} workaround on fork only; Option 2: ubuntu-24.04 pin in non-debug commit; Option 3: wait for actions/runner-images#14790 fix).",
+        "Once resumed, add a {debug} commit disabling macos in .github/workflows/pypi.yml (Rule 3 no_runner) together with the chosen linux (x86) resolution so linux (riscv64) executes in fork CI."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 50943742761 (.github/workflows/pypi.yml) and requested human clarification on how to handle the unrelated linux (x86) failure caused by GitHub Actions ubuntu-26.04 Docker 29.4.2 seccomp blocking socketcall(2) in i386 glibc containers (actions/runner-images#14790, PyO3/maturin-action#484), which cancelled linux (riscv64) via fail-fast.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI job results on head 7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+          "evidence": "ci.yml run 50943742870 passed; pypi.yml run 50943742761 passed musllinux (riscv64) and other musllinux/windows/sdist jobs, failed linux (x86), cancelled linux (riscv64) via fail-fast, and cancelled macos (macos-latest, aarch64) via no_runner.",
+          "result": "failed"
+        },
+        {
+          "check": "Upstream pypi.yml workflow runs on developmentseed/cql2-rs",
+          "evidence": "Newest completed run https://github.com/developmentseed/cql2-rs/actions/runs/41932645909 (tag cql2-v0.6.1, 2026-11-04) passed all 16 jobs; no runs exist against main.",
+          "result": "passed"
+        },
+        {
+          "check": "Root-cause confirmation for i386 glibc DNS failure on ubuntu-latest",
+          "evidence": "Matches https://github.com/PyO3/maturin-action/issues/484 and https://github.com/actions/runner-images/issues/14790 (Docker 29.4.2 seccomp blocking socketcall on Ubuntu 26.04).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "developmentseed--cql2-rs/137@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:35:20.205835+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50966557642"
+    }
+  },
+  "digests": {
+    "report": "799f82b3286840a59aa08e6912697ce74631b6278543dfc71b04a34f0ad9071e"
+  },
+  "evidence_id": "report-developmentseed--cql2-rs--137-r2-50966557642",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 50943742761 (.github/workflows/pypi.yml) and requested human clarification on how to handle the unrelated linux (x86) failure caused by GitHub Actions ubuntu-26.04 Docker 29.4.2 seccomp blocking socketcall(2) in i386 glibc containers (actions/runner-images#14790, PyO3/maturin-action#484), which cancelled linux (riscv64) via fail-fast."
+}

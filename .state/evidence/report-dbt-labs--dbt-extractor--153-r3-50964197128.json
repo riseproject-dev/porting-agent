@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-22T03:57:47.148754+00:00",
+  "contribution_id": "dbt-labs--dbt-extractor/153",
+  "data": {
+    "artifact": {
+      "artifact_id": 17508821904,
+      "run_id": "50964197128"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "11cb5205394394dd5f3e074151f9f4dcfa751282",
+    "head_before": "d93ed480fdc3c1d4b2f40aeaefd97c8c2292e74d",
+    "patch": {
+      "base": "d93ed480fdc3c1d4b2f40aeaefd97c8c2292e74d",
+      "head": "11cb5205394394dd5f3e074151f9f4dcfa751282",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dbt-extractor"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 11cb5205394394dd5f3e074151f9f4dcfa751282 changing jobs.linux.runs-on from ubuntu-latest to ubuntu-24.04 in .github/workflows/release.yml, leaving all other jobs and upstream-facing commits untouched.",
+          "evidence": "actions/runner-images#14790 confirms Ubuntu 26.04 Docker 29.4.2 denies socketcall(2) for i386 glibc containers while ubuntu-24.04 (Docker 28.0.4) works; kylebarron/arro3#564 confirmed the ubuntu-24.04 fix; cargo test --locked passed (62 tests, exit 0) on linux/riscv64; 3 reviewers returned OK.",
+          "lesson": "Using a {debug} commit to pin jobs.linux to ubuntu-24.04 resolves the transient Ubuntu 26.04 Docker seccomp bug for fork PR CI without disabling linux (i686) or adding an unrelated runner pin to the upstream PR.",
+          "outcome": "adopted",
+          "title": "Pin jobs.linux to ubuntu-24.04 in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose the failing linux (i686) job in release.yml run 50960128453 (evidence ci-1506166172-50960128476-1)",
+          "why": "Determine why linux (i686) failed at yum Install libatomic with DNS resolution failure for vault.centos.org while musllinux (i686) and linux-cross (riscv64gc-unknown-linux-gnu) passed."
+        },
+        {
+          "what": "Append {debug} commit 11cb5205394394dd5f3e074151f9f4dcfa751282 pinning jobs.linux.runs-on to ubuntu-24.04 in .github/workflows/release.yml",
+          "why": "Work around Ubuntu 26.04 Docker 29.4.2 seccomp socketcall(2) denial (actions/runner-images#14790) on the fork so both linux (x86_64) and linux (i686) run in full without polluting upstream commits."
+        },
+        {
+          "what": "Run riscv64 container verification (uname -m and cargo test --locked) and a 3-reviewer review loop on the appended commit",
+          "why": "Satisfy mandatory riscv64 reproduction and independent review requirements before delivering the repair."
+        }
+      ],
+      "contribution_id": "dbt-labs--dbt-extractor/153",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "6bcd3e6f9f9f93f2495898fed27bdc0db743d1a5341ec28adb2d8dba7a7630d6",
+      "open_items": [
+        "Observe fork PR CI execution of .github/workflows/release.yml (specifically linux (i686) and linux (x86_64) on ubuntu-24.04) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "45b8a9b2a4ae5713e30ab975d35e62d2df833d31f191221599e2f335202cb941"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer subagents (correctness/regressions, tests/validation/CI, simplicity/scope/security/conventions) against series digest 45b8a9b2a4ae5713e30ab975d35e62d2df833d31f191221599e2f335202cb941; all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired the failing linux (i686) job in release.yml run 50960128453 by appending a {debug} commit pinning jobs.linux to ubuntu-24.04 on the fork. All other jobs including linux-cross (riscv64gc-unknown-linux-gnu) already passed; linux (i686) failed due to Ubuntu 26.04 Docker 29.4.2 blocking socketcall(2) in i386 glibc containers (actions/runner-images#14790, PyO3/maturin-action#484).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container environment check (uname -m, rustc, cargo, python3)",
+          "evidence": "exit 0, log sha256 aa0ea9c426a31bb16e6df81d1eb773f77f1a04162636921c7968375d889549a4 (riscv64, rustc 1.100.1, Python 3.12.3)",
+          "result": "passed"
+        },
+        {
+          "check": "cargo test --locked on linux/riscv64",
+          "evidence": "exit 0, log sha256 064a8df8a038ca9868d80cb3962a8debf46fdfd1b3bf2dccff4720656b02f7ca (27 lib + 27 bin + 8 integration tests passed)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load exited 0; jobs.linux.runs-on=ubuntu-24.04, jobs.linux-cross includes riscv64gc-unknown-linux-gnu",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions release.yml execution on ubuntu-24.04",
+          "evidence": "Will run automatically on development PR after trusted code pushes riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dbt-labs--dbt-extractor/153@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T03:18:35.898766+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50964197128"
+    }
+  },
+  "digests": {
+    "report": "f72cd1f150e133a1154d84f5dec9219b75d54a0b2ff0ce68a4e24ec26645f490"
+  },
+  "evidence_id": "report-dbt-labs--dbt-extractor--153-r3-50964197128",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired the failing linux (i686) job in release.yml run 50960128453 by appending a {debug} commit pinning jobs.linux to ubuntu-24.04 on the fork. All other jobs including linux-cross (riscv64gc-unknown-linux-gnu) already passed; linux (i686) failed due to Ubuntu 26.04 Docker 29.4.2 blocking socketcall(2) in i386 glibc containers (actions/runner-images#14790, PyO3/maturin-action#484)."
+}
