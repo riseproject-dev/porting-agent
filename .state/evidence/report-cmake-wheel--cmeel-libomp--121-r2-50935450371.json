@@ -1,0 +1,96 @@
+{
+  "collected_at": "2026-12-22T01:10:21.276754+00:00",
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "data": {
+    "artifact": {
+      "artifact_id": 17496864062,
+      "run_id": "50935450371"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "The failing fork CI run https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095 (attempt 1) on head f6bca545fe174d34d4d7f23c3c46ae10f9a12eef was caused by a transient Docker image pull/extraction failure (`unexpected EOF`) on the runner, not by the patch. No source or workflow change is needed; rerunning the failed CI jobs is the appropriate action.\n\n### CI constraint checklist\n- **`Build cp313 ubuntu-24.04-riscv` (failure, https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095/job/157194859886)**:\n  - Root cause: On runner `rise-riscv-runner-lyjmd7n7f`, `actions/checkout@v7` and `pipx install cibuildwheel` succeeded. `cibuildwheel` then ran `docker create --env=CIBUILDWHEEL --env=SOURCE_DATE_EPOCH ... --platform=linux/riscv64 --pull=always quay.io/pypa/manylinux_2_39_riscv64 /bin/bash`. All 24 image layers downloaded and passed checksum verification (`Verifying Checksum` / `Download complete`); 22 layers completed `Pull complete`, and 45 seconds after `4aab45949199: Pull complete`, Docker aborted with `unexpected EOF` (exit code 1) before creating the container or running any build step.\n  - Why the patch is not at fault: `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` is the exact official manylinux riscv64 image specified in `plan-cmake-wheel--cmeel-libomp--121-r0`, matching the passing sibling fork CI run https://github.com/riseproject-upstreaming/cmeel-zlib/actions/runs/49938553218 (`cmake-wheel/cmeel-zlib#23`) and `cmake-wheel/cmeel-qhull#28`.\n  - Change made: None (`outcome: \"no_change\"`, `operation: \"none\"`).\n  - Verification: Verified `.github/workflows/release.yml` YAML syntax and configuration against the plan and `riseproject-dev/python-versions` `versions-manifest.json`, and rebuilt and tested `cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl` directly in the pinned `linux/riscv64` container (exit 0, log sha256 `615843bb87251b3e26bd8c525c28bf1b50698c1225c9dddb932f9d0c5fd6b [truncated: 1800 more characters]",
+        "expected_head": "f6bca545fe174d34d4d7f23c3c46ae10f9a12eef",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Live GitHub Actions rerun of .github/workflows/release.yml on ubuntu-24.04-riscv, ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, and macos-15 runners (trusted code reruns failed CI jobs for no_change repair results).",
+          "gh act workflow execution (not needed because the failure was a transient remote Docker registry/daemon pull unexpected EOF on the hosted riscv64 runner)."
+        ],
+        "validation_performed": [
+          "Direct linux/riscv64 wheel build, simple503 local PEP 503 index install, and ctypes libomp.so runtime smoke test (omp_get_num_procs=4) in pinned ubuntu-24.04-riscv container (exit 0, log sha256 615843bb87251b3e26bd8c525c28bf1b50698c1225c9dddb932f9d0c5fd6b328).",
+          "YAML syntax validation of fork/.github/workflows/release.yml via python3 yaml.safe_load (jobs: wheel, test-wheel, sdist, test-sdist, release, check).",
+          "Verified CI job logs and metadata for https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095 and sibling passing run https://github.com/riseproject-upstreaming/cmeel-zlib/actions/runs/49938553218."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified from cilog-ci-1506165723-50922622095-1 that cibuildwheel failed during docker create --pull=always quay.io/pypa/manylinux_2_39_riscv64 with unexpected EOF after all 24 layers passed checksum verification and 22 completed Pull complete. Confirmed the identical workflow pattern passes on riseproject-upstreaming/cmeel-zlib run 49938553218 and that the current commit builds and passes riscv64 runtime tests cleanly.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095 job 157194859886 failed with unexpected EOF during docker create; job 157218423257 failed only because test-wheel was skipped after fail-fast. Local linux/riscv64 reproduction exited 0 (log sha256 615843bb87251b3e26bd8c525c28bf1b50698c1225c9dddb932f9d0c5fd6b328).",
+          "lesson": "Transient Docker layer pull/extraction unexpected EOF on the runner is not caused by the workflow patch and should be handled via no_change so trusted code reruns the failed jobs.",
+          "outcome": "adopted",
+          "title": "Classify CI failure as transient Docker pull unexpected EOF and return no_change"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect CI logs and job statuses for run 50922622095, cross-check against sibling cmake-wheel runs, and reproduce the riscv64 wheel build and test in the pinned ubuntu-24.04-riscv container",
+          "why": "Determine whether Build cp313 ubuntu-24.04-riscv and check-macos-linux failed due to a defect in f6bca545fe174d34d4d7f23c3c46ae10f9a12eef or a transient runner/registry failure."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-libomp/121",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095/job/157194859886 exited 1 at 2026-12-21T23:16:40Z with unexpected EOF after 4aab45949199: Pull complete; https://github.com/riseproject-upstreaming/cmeel-libomp/actions/runs/50922622095/job/157218423257 failed because test-wheel was skipped.",
+          "what": "Fork CI Build cp313 ubuntu-24.04-riscv failed with Docker unexpected EOF while pulling quay.io/pypa/manylinux_2_39_riscv64, cascading to check-macos-linux"
+        }
+      ],
+      "history_digest": "40c6417fb64a0400854652e8b0fe476ff31739b0ed428752817c8d0ca1f629a7",
+      "open_items": [],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed failing fork CI run 50922622095 on f6bca545fe174d34d4d7f23c3c46ae10f9a12eef as a transient Docker pull/extraction unexpected EOF for quay.io/pypa/manylinux_2_39_riscv64 on rise-riscv-runner-lyjmd7n7f, cascading via fail-fast into check-macos-linux. Verified workflow YAML and full riscv64 wheel build/test locally; returning no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 wheel build, simple503 install, and ctypes libomp.so smoke test in pinned ubuntu-24.04-riscv image",
+          "evidence": "Exit 0, log sha256 615843bb87251b3e26bd8c525c28bf1b50698c1225c9dddb932f9d0c5fd6b328, built cmeel_libomp-21.1.8-0-py3-none-manylinux_2_39_riscv64.whl, omp_get_num_procs() returned 4.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of fork/.github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load succeeded with jobs: wheel, test-wheel, sdist, test-sdist, release, check.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-libomp/121@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T00:15:10.396007+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "50935450371"
+    }
+  },
+  "digests": {
+    "report": "1c35548485346c01c9058eabad5ae4fbe268d078806d551b617e81df31e616d4"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-libomp--121-r2-50935450371",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed failing fork CI run 50922622095 on f6bca545fe174d34d4d7f23c3c46ae10f9a12eef as a transient Docker pull/extraction unexpected EOF for quay.io/pypa/manylinux_2_39_riscv64 on rise-riscv-runner-lyjmd7n7f, cascading via fail-fast into check-macos-linux. Verified workflow YAML and full riscv64 wheel build/test locally; returning no_change so trusted code reruns the failed jobs."
+}
