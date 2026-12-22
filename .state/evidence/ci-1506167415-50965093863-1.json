@@ -1,0 +1,198 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "1976bd586fef6e242811c315e064d283bae13c05",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698163,
+        "name": "wheel (manylinux-x86_64-2_28, x86_64, cp31*-manylinux*, manylinux_2_28)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698491,
+        "name": "wheel (windows-2022, win_arm64, x64, ARM64, cp37* *t-win*)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698511,
+        "name": "wheel (manylinux-x86_64, x86_64, *manylinux*)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698629,
+        "name": "test (ubuntu-22.04, 3.9)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698666,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698728,
+        "name": "wheel (musllinux-riscv64, riscv64, *musllinux*)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698744,
+        "name": "wheel (manylinux-riscv64, riscv64, *manylinux*)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698794,
+        "name": "wheel (musllinux, *musllinux*, *_i686)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698904,
+        "name": "test (ubuntu-22.04, 3.11)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698975,
+        "name": "test (windows-2022, 3.13, x64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698981,
+        "name": "test (ubuntu-22.04, 3.12)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336698986,
+        "name": "test (windows-2022, 3.9, x64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336699030,
+        "name": "test (ubuntu-22.04, 3.8)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336699056,
+        "name": "test (ubuntu-22.04, 3.10)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336699057,
+        "name": "test (windows-2022, 3.7, x86)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336699066,
+        "name": "test (ubuntu-22.04, 3.13)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157336699141,
+        "name": "test (ubuntu-22.04, 3.13)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/cyksuid",
+    "repository_id": 1506167415,
+    "run_attempt": 1,
+    "run_id": 50965093863,
+    "test_merge_sha": null,
+    "workflow_id": 462999960,
+    "workflow_path": ".github/workflows/test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T04:29:55.314028+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "debug_present": false,
+  "evidence_id": "ci-1506167415-50965093863-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/test.yml run 50965093863 attempt 1: passed"
+}

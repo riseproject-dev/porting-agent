@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-22T04:29:55.314028+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/publish-twine.yaml",
+      ".github/workflows/build.yaml"
+    ],
+    "base_ref": "main",
+    "base_sha": "fe838b4e7df5fa1d1301ad64f4b8ed4b4d6dffd6",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI: "
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-b74dfee52e29b56cddd856cacffe2fc8",
+        "path": ".state/evidence/history-b74dfee52e29b56cddd856cacffe2fc8.json",
+        "sha256": "6f62287cb7ceaa9dcd966acbc1eb1d5b2453f95fb0ca8f83aecb50c3d61078f3"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506167238-50920956420-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'build-limited-api (macos-latest)' did not execute (cancelled)",
+            "job 'build (macos-latest, 3.11)' did not execute (cancelled)",
+            "job 'build (macos-latest, 3.15t)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/build.yaml run 50920956420 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cwcwidth` 0.1.13 has zero runtime dependencies and two direct PyPI reverse dependencies (`bpython` 0.26 and `curtsies` 0.4.3) in the project graph. This matches `pyproject.toml` (`dependencies` omitted) and `docs/index.rst` (which lists `curtsies` and `bpython` as users). The project graph does not record PEP 517 build-system requirements; from `pyproject.toml` and CI workflows, the build/test dependencies are `setuptools >= 77.0.3`, `Cython >= 3.1`, `build`, `pytest`, and `cibuildwheel`, all of which ship pure-Python `py3-none-any` wheels on public PyPI with no riscv64 blockers."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/publish-twine.yaml",
+                ".github/workflows/build.yaml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`publish-twine.yaml` runs `cibuildwheel` on `matrix.os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]` to build standard and `USE_LIMITED_API=1` wheels. Adding `ubuntu-24.04-riscv` enables native riscv64 wheel builds.",
+                  "paths": [
+                    ".github/workflows/publish-twine.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`build.yaml` runs `python -m build` and `pytest` on `push` and `pull_request` across `[ubuntu-latest, macos-latest, windows-latest]`. Including it in `allowed_paths` allows optional riscv64 CI test coverage if desired, though upstream currently omits `ubuntu-24.04-arm` from `build.yaml`.",
+                  "paths": [
+                    ".github/workflows/build.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `publish-twine.yaml` downloads all artifacts matching `wheels*` (`wheels-${{ matrix.os }}`) and uploads them to PyPI via `pypa/gh-action-pypi-publish@release/v1`. Adding `ubuntu-24.04-riscv` to `build_wheels` automatically includes riscv64 wheels in releases.",
+                  "paths": [
+                    ".github/workflows/publish-twine.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, and `MANIFEST.in` contain no architecture-specific restrictions (`requires-python >= 3.11`, `Cython >= 3.1`, `setuptools >= 77.0.3`, `environment-pass = [\"USE_LIMITED_API\"]`). Native riscv64 wheel builds succeed without metadata changes.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md`, `docs/index.rst`, and `CHANGELOG.md` do not list supported CPU architectures or wheel platforms, and were not modified when `ubuntu-24.04-arm` was added in commit `45c9782`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`cwcwidth/_impl.pyx` and `cwcwidth/wcwidth_compat.h` wrap system libc POSIX `wcwidth(3)` and `wcswidth(3)` on Linux (`cwcwidth/wcwidth.c` is Windows-only). No architecture-specific code or assembly exists, and both regular and limited-API builds plus all 12 tests pass on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-sebastinas--cwcwidth--145-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-sebastinas--cwcwidth--145-r0.json",
+            "sha256": "0abbb383c3ba9bec3e789893ecd5d833d33ffa9c986afb2243f960edc8ec71d3"
+          },
+          "summary": "Planned develop (configuration_integration) for sebastinas/cwcwidth: PyPI 0.1.13 ships 53 wheels without riscv64, publish-twine.yaml already uses a native-per-architecture Linux runner matrix (ubuntu-latest, ubuntu-24.04-arm), all build/test dependencies are py3-none-any wheels on public PyPI, and native linux/riscv64 regular and limited-API wheel builds plus all 12 pytest tests pass."
+        }
+      ],
+      "requested_at": "2026-12-22T04:29:55.314028+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/sebastinas/cwcwidth\n\n### Packages\n\ncwcwidth\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cwcwidth.yml (cibuildwheel)\n- version analysed: 0.1.12 (no riscv64 wheel on pypi.org)\n- build requirements: `Cython>=3.1`, `setuptools>=43`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- Ubuntu 26.04 riscv64 package: `python3-cwcwidth`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "2e436a82513a62b937bad154d224ec6b6e3801f53d6bb46a4050d190bd8ea6e6",
+        "id": 6703809325,
+        "number": 145,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/145"
+      }
+    },
+    "contribution_id": "sebastinas--cwcwidth/145",
+    "dedupe_key": "sebastinas--cwcwidth/145@g0.r2:development_repair",
+    "distributions": [
+      "cwcwidth"
+    ],
+    "expected_head": "dbe4c0a36d1c48975a0bbb77672cce1e879b61ec",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cwcwidth",
+    "fork_name": "cwcwidth",
+    "fork_repository_id": 1506167238,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506167238-50920956420-1",
+      "plan-sebastinas--cwcwidth--145-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 145,
+    "upstream": "sebastinas/cwcwidth",
+    "upstream_facing": false,
+    "upstream_repository_id": 332101252
+  },
+  "digests": {
+    "task_id": "b74dfee52e29b56cddd856cacffe2fc854f13d08e31339ba324229971807a7ac"
+  },
+  "evidence_id": "task-b74dfee52e29b56cddd856cacffe2fc8",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task sebastinas--cwcwidth/145@g0.r2:development_repair"
+}

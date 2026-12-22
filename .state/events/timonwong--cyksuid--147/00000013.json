@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T04:29:55.314028+00:00",
+  "cause": {
+    "id": "ci-1506167415-50965093863-1",
+    "type": "observation"
+  },
+  "contribution_id": "timonwong--cyksuid/147",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "1976bd586fef6e242811c315e064d283bae13c05",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50972266297
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
