@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T00:45:24.282343+00:00",
+  "cause": {
+    "id": "branch:42f9275ad0ff",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--chiabip158/103",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "42f9275ad0fff7b07d5cb3498cbe86d809fb9087",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50937827032
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 4
+  }
+}

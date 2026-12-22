@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-22T00:45:24.282343+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "data": {
+    "artifact": {
+      "artifact_id": 17496107674,
+      "run_id": "50934280956"
+    },
+    "changed_files": [],
+    "head_after": "42f9275ad0fff7b07d5cb3498cbe86d809fb9087",
+    "head_before": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+    "patch": {
+      "base": "a9a3f698d9a93f8963f546ea9886078d118632bb",
+      "head": "42f9275ad0fff7b07d5cb3498cbe86d809fb9087",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/chiabip158"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 42f9275ad0fff7b07d5cb3498cbe86d809fb9087 on top of a9a3f698d9a93f8963f546ea9886078d118632bb adding `if: false` under `jobs.check-commit-signing` in `.github/workflows/check-commit-signing.yml`, touching only that workflow file.",
+          "evidence": "Commit 42f9275ad0fff7b07d5cb3498cbe86d809fb9087; yaml.safe_load + git diff --check passed; linux/riscv64 wheel build + pytest 2/2 passed (exit 0, log sha256 7a0982ce8ec6a5bca57974df16d494e42dbffdde5c31b22e11a1d92b3baea0cf); 3-reviewer Round 1 returned 3x OK with 0 findings.",
+          "lesson": "A workflow-only {debug} commit setting `if: false` cleanly skips an upstream-only signing check on the fork without altering upstreamable commits or widening allowed_paths.",
+          "outcome": "adopted",
+          "title": "Add if: false to jobs.check-commit-signing in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable .github/workflows/check-commit-signing.yml on the development fork in a separate {debug} commit",
+          "why": "Follow owner decision (luhenry, history seq 14-15) to resolve fork CI failure ci-1505995733-50887869493-1 (run 50887869419) caused by unsigned pipeline commits, while keeping upstream check-commit-signing.yml unchanged and leaving commit signing to upstream submission."
+        }
+      ],
+      "contribution_id": "chia-network--chiabip158/103",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "9b455a72edb5571ed453687d9034b6a351499a2522d4d73c4672348537323f16",
+      "open_items": [
+        "Confirm fork CI on head 42f9275ad0fff7b07d5cb3498cbe86d809fb9087 skips check-commit-signing.yml and passes all 19 jobs of build.yml.",
+        "Ensure the clean commit is cryptographically signed at upstream submission (handled outside the worker per owner decision on riseproject-dev/porting-agent#103)."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "487bdf47bd352476080022e36ea42c7fedac3515ff95b1eedd203d10f521c83b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions: OK; tests/validation/security: OK; simplicity/scope/owner alignment: OK). Zero P0, P1, or P2 findings."
+      },
+      "revisited": [
+        {
+          "history_entry": "report-chia-network--chiabip158--103-r2-50907472336",
+          "new_evidence": "Owner (luhenry, trust=authority) explicitly authorized Option 1 in tracking issue comment seq 14 (2026-12-22T00:08:43Z) and resumed via seq 15: disable check-commit-signing.yml on the fork in a {debug} commit, leave signing to submission, and leave rust.yml disabled on the fork."
+        }
+      ],
+      "schema_version": 1,
+      "summary": "Implemented owner decision (Option 1 on riseproject-dev/porting-agent#103) by appending a fork-only {debug} commit (42f9275ad0fff7b07d5cb3498cbe86d809fb9087) setting if: false on jobs.check-commit-signing in .github/workflows/check-commit-signing.yml, leaving .github/workflows/rust.yml untouched. Verified Python wheel build and pytest (2/2 passed) in the linux/riscv64 reproduction image and completed a 3-reviewer review loop with 0 findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and git diff --check on .github/workflows/check-commit-signing.yml",
+          "evidence": "yaml.safe_load confirmed jobs.check-commit-signing.if == False; git diff --check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Python wheel build and pytest in pinned linux/riscv64 container",
+          "evidence": "exit 0; uname -m == riscv64; built chiabip158-0.1.dev194-cp312-cp312-linux_riscv64.whl and passed 2/2 pytest tests; log sha256 7a0982ce8ec6a5bca57974df16d494e42dbffdde5c31b22e11a1d92b3baea0cf.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer subagent review loop (Round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation/security, simplicity/scope/owner alignment) returned OK with 0 findings on series digest 487bdf47bd352476080022e36ea42c7fedac3515ff95b1eedd203d10f521c83b.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiabip158/103@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T00:05:56.485151+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50934280956"
+    }
+  },
+  "digests": {
+    "report": "df0e5896968c6f66726ed7aa3520f15696f628fb20ba02f0b578d8c8855e0bec"
+  },
+  "evidence_id": "report-chia-network--chiabip158--103-r3-50934280956",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented owner decision (Option 1 on riseproject-dev/porting-agent#103) by appending a fork-only {debug} commit (42f9275ad0fff7b07d5cb3498cbe86d809fb9087) setting if: false on jobs.check-commit-signing in .github/workflows/check-commit-signing.yml, leaving .github/workflows/rust.yml untouched. Verified Python wheel build and pytest (2/2 passed) in the linux/riscv64 reproduction image and completed a 3-reviewer review loop with 0 findings."
+}

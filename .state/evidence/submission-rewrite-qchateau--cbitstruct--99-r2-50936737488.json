@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T00:45:24.282343+00:00",
+  "contribution_id": "qchateau--cbitstruct/99",
+  "data": {
+    "approved_head": "3a67db3cca963697b73d9f103e0bc89d3899ccb8",
+    "artifact": {
+      "artifact_id": 17496487610,
+      "expires_at": "2027-01-21T00:47:30Z",
+      "run_id": "50936737488"
+    },
+    "base_sha": "ff417ad9153e486a81814ab787cdba37beca1e87",
+    "body": "This PR adds build and test support for Linux `riscv64` (`manylinux_riscv64`) wheels alongside the existing `x86_64` wheels for CPython 3.9 through 3.15t, using the existing workflow and `pyproject.toml` configuration. No C source changes are required.\n\n### Changes\n\n- `pyproject.toml`: broadened `[tool.cibuildwheel]` `build` selectors from `cp*-manylinux_x86_64` to `cp*-manylinux_*` while keeping `test-extras = \"test\"` and `test-command = \"python -m unittest discover cbitstruct\"` unchanged. Local `cibuildwheel` runs continue to default to the host architecture.\n- `.github/workflows/build_and_publish.yml`: updated `build_wheels` to run a matrix over `arch: [x86_64, riscv64]` on `ubuntu-latest` with `fail-fast: false`, conditional `docker/setup-qemu-action@v4` setup for non-`x86_64` targets, `CIBW_ARCHS_LINUX: ${{ matrix.arch }}`, and per-architecture artifact names (`wheel-${{ matrix.arch }}`) so `publish_pypi` (`actions/download-artifact@v8` with `merge-multiple: true`) collects wheels for both architectures on tag pushes.\n\n### Testing\n\n- Verified in GitHub Actions CI that `Build source distribution`, `Build and test manylinux wheels (x86_64)`, and `Build and test manylinux wheels (riscv64)` all pass, building and running the full 85-test `unittest` suite across all 9 CPython targets (`cp39` through `cp315t`) on both `x86_64` and `riscv64`.\n- Verified in a `linux/riscv64` container that the C11 extension builds cleanly with `-Wall -Werror` and passes all 85 unit tests, and that `cibuildwheel` 4.3.5 `--print-build-identifiers` selects the expected 9 `manylinux_x86_64` and 9 `manylinux_riscv64` targets.",
+    "candidate_tree": "e9d2a64c4d9b69af6527ab718dab8392e4c63762",
+    "clean_tree": "e9d2a64c4d9b69af6527ab718dab8392e4c63762",
+    "commits": [
+      {
+        "message": "Build and test Linux riscv64 manylinux wheels\n\nBroaden the cibuildwheel build selectors in pyproject.toml from\nmanylinux_x86_64 to manylinux_* so both x86_64 and riscv64 wheels are\nselected for CPython 3.9 through 3.15t.\n\nAdd a matrix over x86_64 and riscv64 to the build_wheels job in\n.github/workflows/build_and_publish.yml with conditional QEMU setup for\nnon-x86_64 builds, CIBW_ARCHS_LINUX set from the matrix, and per-arch\nartifact names so publish_pypi merges both architectures.",
+        "tree": "e9d2a64c4d9b69af6527ab718dab8392e4c63762"
+      }
+    ],
+    "head": "78f8413b39f8b2e183f56b84768c0b00c4456b6a",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "0be8670c481fa2a81130cc9d8d19697573dcc8cc01c2edc4b28adc8999ee573a",
+    "text_digest": "2149d40959542dd1090c772cc4a0d14002fd4214fb37cb9c19170d18a4323881",
+    "title": "Add Linux riscv64 wheel build and test support",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "0be8670c481fa2a81130cc9d8d19697573dcc8cc01c2edc4b28adc8999ee573a"
+  },
+  "evidence_id": "submission-rewrite-qchateau--cbitstruct--99-r2-50936737488",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

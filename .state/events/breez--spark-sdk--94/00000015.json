@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T00:45:24.282343+00:00",
+  "cause": {
+    "id": "branch:d38a84b9643c",
+    "type": "observation"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50937827032
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 4
+  }
+}

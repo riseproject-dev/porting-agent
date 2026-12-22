@@ -1,0 +1,94 @@
+{
+  "collected_at": "2026-12-22T00:45:24.282343+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "artifact": {
+      "artifact_id": 17495853234,
+      "run_id": "50934274597"
+    },
+    "changed_files": [],
+    "head_after": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "head_before": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+    "patch": {
+      "base": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+      "head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/spark-sdk"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false on ios-cocoapods-compile, breez-test, and cli-itest and removed macos-latest from flutter matrix in ci.yaml; removed react-native and swift macos-latest rows in docs-ci.yml; removed kotlin-multiplatform-ios, kotlin-multiplatform-macos, and swift macos-latest rows plus scenarios: kotlin-itest on kotlin-multiplatform in cli-ci.yml.",
+          "evidence": "Commit d38a84b9643cd9fd26b7530ef341b6a86517e32a; YAML validation and all 98 tests in .github/scripts/tests passed in linux/riscv64 container (exit 0, log sha256 dcfd5ae874ca96c3fb584b1d3e25a8e2befb2209ff54d94a42212b9bce6fbf46); all 3 Round 1 reviewers returned Verdict: OK.",
+          "lesson": "Removing scenarios: kotlin-itest from the kotlin-multiplatform matrix row in cli-ci.yml skips Run binding scenarios and its lnurl cache steps cleanly while preserving Check CLI (make check-kotlin-multiplatform).",
+          "outcome": "adopted",
+          "title": "Single fork-only {debug} commit disabling macOS and secret-dependent jobs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable macos-latest jobs and owner-authorized secret-dependent integration tests in a single fork-only {debug} commit",
+          "why": "Follow Rule 3 for no_runner macos-latest cancellations in runs 50893587953 and 50893587758 and act on the owner's Option 1 authorization on tracking issue #94 for breez-test, cli-itest, and cli-ci.yml binding scenarios"
+        },
+        {
+          "what": "Validate all workflow YAML files and the 98 workflow script unit tests in the linux/riscv64 reproduction container",
+          "why": "Confirm valid GitHub Actions syntax and full compliance with .github/scripts/tests/test_workflows.py before review and push"
+        }
+      ],
+      "contribution_id": "breez--spark-sdk/94",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "c2a249457a66b6e181c77a93298b9f06e2b2fc4a22baf712e7c744fd5b51b5d5",
+      "open_items": [
+        "Observe fork PR CI on head d38a84b9643cd9fd26b7530ef341b6a86517e32a to confirm ci.yaml, cli-ci.yml, and build-bindings-linux.yml all pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5ade92d766aa0619fb8c8ee0a20b6afcace2b4b1694f6f647c6167101f2e7c09"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers covering correctness/regressions, tests/validation/security, and simplicity/scope/owner-history alignment on series.mbox (sha256 5ade92d766aa0619fb8c8ee0a20b6afcace2b4b1694f6f647c6167101f2e7c09). All 3 reviewers returned Verdict: OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit d38a84b9 disabling all macos-latest jobs and the three owner-authorized secret-dependent integration tests (breez-test, cli-itest, kotlin-multiplatform scenarios) across ci.yaml, cli-ci.yml, and docs-ci.yml so fork PR CI can pass while keeping all non-secret Linux jobs active.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML validation of all .github/workflows/*.y*ml and .github/scripts/tests unittest suite in linux/riscv64 container",
+          "evidence": "uname -m == riscv64, 98 tests passed in 169.462s, exit 0, log sha256 dcfd5ae874ca96c3fb584b1d3e25a8e2befb2209ff54d94a42212b9bce6fbf46",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox (sha256 5ade92d766aa0619fb8c8ee0a20b6afcace2b4b1694f6f647c6167101f2e7c09)",
+          "evidence": "Round 1: 3 fresh reviewers (correctness/regressions, tests/validation/security, simplicity/scope/owner alignment) all returned Verdict: OK with 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "breez--spark-sdk/94@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T00:05:56.485151+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50934274597"
+    }
+  },
+  "digests": {
+    "report": "48d746985eff5912bb05933b78a5d0bbe95f9944ef3f2339865c473a90731bea"
+  },
+  "evidence_id": "report-breez--spark-sdk--94-r3-50934274597",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit d38a84b9 disabling all macos-latest jobs and the three owner-authorized secret-dependent integration tests (breez-test, cli-itest, kotlin-multiplatform scenarios) across ci.yaml, cli-ci.yml, and docs-ci.yml so fork PR CI can pass while keeping all non-secret Linux jobs active."
+}

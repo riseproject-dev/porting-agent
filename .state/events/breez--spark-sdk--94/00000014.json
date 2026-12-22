@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T00:45:24.282343+00:00",
+  "cause": {
+    "id": "50934274597",
+    "type": "result"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "branch_head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "previous_head": "76a4f96c30859ea3d16936bc0e81e327a06be57d",
+    "report_evidence_id": "report-breez--spark-sdk--94-r3-50934274597",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50937827032
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
