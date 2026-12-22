@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T04:21:56.175635+00:00",
+  "cause": {
+    "id": "ci-1506166489-50968491010-1",
+    "type": "observation"
+  },
+  "contribution_id": "get-convex--convex-py/134",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "903bdec00e423dcd2029fa21fb29367f51f86004",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50970585487
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

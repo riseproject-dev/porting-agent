@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T04:21:56.175635+00:00",
+  "cause": {
+    "id": "cmake-wheel--cmeel-libomp/121@g0.r2.rerun1:development_repair",
+    "type": "tick"
+  },
+  "contribution_id": "cmake-wheel--cmeel-libomp/121",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "cluster": "check-macos-linux",
+    "from_state": "development.fix_needed",
+    "task": "development_repair",
+    "to_state": "development.agent_running",
+    "verb": "request_repair",
+    "work": "cmake-wheel--cmeel-libomp/121@g0.r2.rerun1:development_repair"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_repair",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50970585487
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "agent_running"
+  }
+}
