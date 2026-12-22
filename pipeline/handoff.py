@@ -661,7 +661,7 @@ def upstream_branch_blocked(read_api: collect.Api, record: dict) -> str | None:
                 f"{UPSTREAM_REF} is not written")
     if collect.branch_head(read_api, fork["name"], DEV_REF) is None:
         return f"{DEV_REF} is missing on {fork['name']}; {UPSTREAM_REF} is not written"
-    open_prs = collect.fork_pull_requests(read_api, fork["name"], UPSTREAM_REF)
+    open_prs = collect.fork_pull_requests(read_api, fork, UPSTREAM_REF)
     if open_prs:
         return (f"a pull request of {fork['name']} is open from {UPSTREAM_REF}: "
                 + ", ".join(f"{fork['name']}#{p.get('number')}" for p in open_prs[:5])

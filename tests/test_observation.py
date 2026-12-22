@@ -1630,6 +1630,9 @@ class TestBaseBranchUnavailable(unittest.TestCase):
             self.full_name, self.pr, self.compare, self.paths = full_name, pr, compare, []
             self.base = "https://api.github.test"
 
+        def paginate_all(self, path, **_kwargs):
+            return self.get(path)
+
         def get(self, path):
             self.paths.append(path)
             if self.fail:

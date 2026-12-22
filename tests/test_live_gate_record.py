@@ -102,14 +102,18 @@ class TestTheHandEditedRecord(unittest.TestCase):
     def test_the_fork_pr_inventory_asks_for_open_prs_from_riscv64_only(self):
         asked = []
 
-        class Api:
-            def get(self, path):
-                asked.append(path)
-                return []
+        own = {"number": 1, "head": {"ref": "riscv64", "repo": {"id": 9}}}
+        pulls = [own, {"number": 2, "head": {"ref": "riscv64-dev", "repo": {"id": 9}}},
+                 {"number": 3, "head": {"ref": "riscv64", "repo": {"id": 8}}}]
 
-        self.assertEqual(collect.fork_pull_requests(Api(), FORK, "riscv64"), [])
-        self.assertEqual(asked, [f"/repos/{FORK}/pulls?state=open&head=riseproject-upstreaming"
-                                 "%3Ariscv64&per_page=100"])
+        class Api:
+            def paginate_all(self, path, **_kwargs):
+                asked.append(path)
+                return pulls
+
+        fork = {"name": FORK, "repository_id": 9}
+        self.assertEqual(collect.fork_pull_requests(Api(), fork, "riscv64"), [own])
+        self.assertEqual(asked, [f"/repos/{FORK}/pulls?state=open&per_page=100"])
 
 
 if __name__ == "__main__":

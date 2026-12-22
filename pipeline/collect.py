@@ -1672,37 +1672,43 @@ def series_changed_paths(api: Api, fork_full_name: str, base_sha: str, head: str
     return changed & names
 
 
+def open_pulls_from(api: Api, repository: str, head_repository_id: int, ref: str, *,
+                    base: str | None = None) -> list[dict]:
+    """The open pull requests of ``repository`` (into ``base`` when given)
+    whose head is the branch ``ref`` of the repository ``head_repository_id``.
+
+    Every open pull request is read and the head is matched here, by
+    repository id and branch: the ``head=owner:ref`` filter of GitHub
+    resolves the owner to one repository of the fork network, so it misses
+    the pull requests of a fork whose owner holds another fork of the same
+    network (an upstream that is itself a fork of another upstream)."""
+    params: dict = {"state": "open", "per_page": 100}
+    if base:
+        params["base"] = base
+    pulls = api.paginate_all(f"/repos/{repository}/pulls?{urllib.parse.urlencode(params)}")
+    if not isinstance(pulls, list) or not all(isinstance(pr, dict) for pr in pulls):
+        raise CollectError("pull request inventory is malformed")
+    return [pr for pr in pulls
+            if (pr.get("head") or {}).get("ref") == ref
+            and ((pr.get("head") or {}).get("repo") or {}).get("id") == head_repository_id]
+
+
 def upstream_pull_requests(api: Api, record: dict, ref: str = UPSTREAM_REF) -> list[dict]:
-    """The open pull requests of the upstream repository whose head is a
-    branch ``ref`` of the fork's owner: the candidates the submission
-    package can lead to. They are filtered by ``handoff.matching_upstream_prs``."""
+    """The open pull requests of the upstream repository whose head is the
+    branch ``ref`` of the fork: the candidates the submission package can
+    lead to. They are filtered by ``handoff.matching_upstream_prs``."""
     from pipeline import handoff
 
-    owner = record["fork"]["name"].split("/", 1)[0]
-    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{ref}", "per_page": 100})
-    pulls = api.get(f"/repos/{record['upstream']['full_name']}/pulls?{query}")
-    if not isinstance(pulls, list):
-        raise CollectError("pull request inventory is malformed")
+    pulls = open_pulls_from(api, record["upstream"]["full_name"],
+                            record["fork"]["repository_id"], ref)
     return [handoff.normalize_pull(pr) for pr in pulls]
 
 
-def fork_pull_requests(api: Api, fork: str, ref: str) -> list[dict]:
+def fork_pull_requests(api: Api, fork: dict, ref: str) -> list[dict]:
     """The open pull requests of the fork itself whose head is its branch
-    ``ref``."""
-    owner = fork.split("/", 1)[0]
-    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{ref}", "per_page": 100})
-    pulls = api.get(f"/repos/{fork}/pulls?{query}")
-    if not isinstance(pulls, list):
-        raise CollectError("pull request inventory is malformed")
-    # The API filters by the head; every listed pull request counts, so an
-    # unexpected entry blocks rather than admits.
-    return [pr for pr in pulls if isinstance(pr, dict)]
-
-
-def dev_pull_request(api: Api, fork: str, ref: str = DEV_REF) -> dict | None:
-    owner = fork.split("/")[0]
-    prs = api.get(f"/repos/{fork}/pulls?state=open&head={owner}:{ref}&per_page=10")
-    return prs[0] if prs else None
+    ``ref``. ``fork`` is the ``fork`` of the record (``name`` and
+    ``repository_id``)."""
+    return open_pulls_from(api, fork["name"], fork["repository_id"], ref)
 
 
 def development_pull_problem(api: Api, record: dict) -> str | None:

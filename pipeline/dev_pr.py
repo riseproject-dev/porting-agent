@@ -198,13 +198,12 @@ def _fork(api, record: dict) -> dict:
 
 
 def _open_pulls(api, repo: dict, base_ref: str) -> list[dict]:
-    owner = repo["full_name"].split("/", 1)[0]
-    query = urllib.parse.urlencode({"state": "open", "head": f"{owner}:{DEV_REF}",
-                                    "base": base_ref, "per_page": 100})
-    pulls = api.get(f"/repos/{repo['full_name']}/pulls?{query}")
-    if not isinstance(pulls, list):
-        raise DevPRError("pull request inventory is malformed")
-    return pulls
+    try:
+        return collect.open_pulls_from(api, repo["full_name"], repo["id"], DEV_REF, base=base_ref)
+    except collect.CollectError as error:
+        if "malformed" in str(error):
+            raise DevPRError("pull request inventory is malformed") from None
+        raise
 
 
 def _read_back(api, repo: dict, number: int, *, head: str, base_ref: str, prefix: str) -> dict:

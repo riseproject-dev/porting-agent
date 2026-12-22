@@ -125,13 +125,18 @@ class TestConsumers(unittest.TestCase):
         repo = {"id": 2, "full_name": rec["fork"]["name"]}
         asked = []
 
-        class Pulls:
-            def get(self, path):
-                asked.append(path)
-                return []
+        own = {"number": 1, "head": {"ref": "riscv64-dev", "repo": {"id": 2}}}
+        # A PR of `riscv64-dev` of another fork of the same owner.
+        other = {"number": 2, "head": {"ref": "riscv64-dev", "repo": {"id": 3}}}
 
-        self.assertEqual(dev_pr._open_pulls(Pulls(), repo, "main"), [])
-        self.assertIn("head=riseproject-upstreaming%3Ariscv64-dev&base=main", asked[0])
+        class Pulls:
+            def paginate_all(self, path, **_kwargs):
+                asked.append(path)
+                return [own, other]
+
+        self.assertEqual(dev_pr._open_pulls(Pulls(), repo, "main"), [own])
+        self.assertIn("base=main", asked[0])
+        self.assertNotIn("head=", asked[0])
         # The read-back accepts only a PR of `riscv64-dev` into that base.
         prefix = dev_pr.marker_prefix(rec["contribution_id"])
         good = {"id": 7, "number": 1, "state": "open", "body": dev_pr.marker(rec, SHA_A),

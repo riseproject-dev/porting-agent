@@ -194,8 +194,8 @@ class FakeGitHub:
                                   f"head=riseproject-upstreaming:{ref}&per_page=100"))
         return [handoff.normalize_pull(pr) for pr in self.upstream]
 
-    def fork_pull_requests(self, _api, full_name, ref="riscv64"):
-        self.calls.append(("GET", f"/repos/{full_name}/pulls?state=open&"
+    def fork_pull_requests(self, _api, fork, ref="riscv64"):
+        self.calls.append(("GET", f"/repos/{fork['name']}/pulls?state=open&"
                                   f"head=riseproject-upstreaming:{ref}&per_page=100"))
         return copy.deepcopy(self.fork_prs)
 
@@ -3804,17 +3804,22 @@ class TestCollector(unittest.TestCase):
     def test_upstream_candidates_are_read_from_the_upstream_repository(self):
         record = gate_record()
         api = mock.Mock()
-        api.get.return_value = [upstream_pr()]
+        # The open pull requests are read whole and the head is matched by
+        # repository id: another fork of the owner in the same fork network
+        # (the head filter of GitHub would name that one) and another branch
+        # of the fork are dropped.
+        other_fork = upstream_pr(number=206, head={"repo": {"id": FORK["repository_id"] + 1}})
+        other_branch = upstream_pr(number=207, head={"ref": "riscv64-dev"})
+        api.paginate_all.return_value = [other_fork, upstream_pr(), other_branch]
         prs = collect.upstream_pull_requests(api, record)
-        api.get.assert_called_once_with(
-            "/repos/closeio/ciso8601/pulls?state=open&head=riseproject-upstreaming%3Ariscv64&per_page=100")
+        api.paginate_all.assert_called_once_with("/repos/closeio/ciso8601/pulls?state=open&per_page=100")
         self.assertEqual(prs, [handoff.normalize_pull(upstream_pr())])
         # Whoever opened it: a pull request of another account is returned too.
-        api.get.return_value = [upstream_pr(user={"id": 4242, "login": "someone", "type": "User"})]
+        api.paginate_all.return_value = [upstream_pr(user={"id": 4242, "login": "someone", "type": "User"})]
         self.assertEqual(collect.upstream_pull_requests(api, record),
                          [handoff.normalize_pull(upstream_pr(
                              user={"id": 4242, "login": "someone", "type": "User"}))])
-        api.get.return_value = {"message": "x"}
+        api.paginate_all.return_value = {"message": "x"}
         with self.assertRaises(collect.CollectError):
             collect.upstream_pull_requests(api, record)
 

@@ -1513,7 +1513,7 @@ def _observe_upstream_branch_pulls(api: collect.Api, entry: dict, rec: dict) -> 
     fork = rec["fork"]["name"]
     try:
         upstream = collect.upstream_pull_requests(api, rec, UPSTREAM_REF)
-        forked = collect.fork_pull_requests(api, fork, UPSTREAM_REF)
+        forked = collect.fork_pull_requests(api, rec["fork"], UPSTREAM_REF)
     except collect.CollectError as error:
         entry["upstream_branch_pulls_unavailable"] = str(error)[:300]
         return

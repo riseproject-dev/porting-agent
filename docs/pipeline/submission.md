@@ -47,7 +47,7 @@ When the clean tree differs from the development candidate beyond workflow-only 
 
 The controller posts one marked package comment after reading it back. It contains the reviewed title and description, concise instructions, a prefilled upstream PR link, and folded evidence. Rendering neutralizes untrusted mentions and links.
 
-The human opens the upstream PR from the recorded `riscv64` head. The controller discovers and verifies it by observation, not by command.
+The human opens the upstream PR from the recorded `riscv64` head. The controller discovers and verifies it by observation, not by command: it reads every open pull request of the upstream repository and keeps those whose head is `riscv64` of the contribution fork, matched by repository id, since the `head` filter of the GitHub API names only one fork of an owner in a fork network.
 
 To withdraw a package before the upstream PR is registered:
 

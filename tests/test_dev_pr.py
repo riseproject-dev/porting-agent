@@ -84,6 +84,9 @@ class FakeApi:
         pulls = [self.pr] if self.existing and self.pr["state"] == "open" else []
         return pulls + ([self.second] if self.second else [])
 
+    def paginate_all(self, path, **_kwargs):
+        return self.get(path)
+
     def get(self, path):
         self.calls.append(("GET", path))
         if path == f"/repos/{FORK}":
@@ -211,9 +214,10 @@ class TestOpenPR(unittest.TestCase):
         read_back = order.index(("GET", f"/repos/{FORK}/pulls/4"))
         self.assertLess(inventory, create)
         self.assertLess(create, read_back)
-        # The inventory is of the development branch of this fork into the base.
+        # The inventory is of the open PRs into the base; their head is
+        # matched by repository id, not by the head filter of GitHub.
         query = order[inventory][1]
-        self.assertIn("head=riseproject-upstreaming%3Ariscv64-dev", query)
+        self.assertNotIn("head=", query)
         self.assertIn("base=main", query)
         # The fork identity and the branch head are read before any write.
         first_write = next(i for i, (method, _p) in enumerate(api.calls) if method != "GET")
