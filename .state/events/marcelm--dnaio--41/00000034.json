@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T09:48:54.872397+00:00",
+  "cause": {
+    "id": "51023318455",
+    "type": "result"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n1. Upstream maintainer conversation comment 7945251877 (https://github.com/marcelm/dnaio/pull/162#issuecomment-7945251877) by `@marcelm` (OWNER, `untrusted_upstream_maintainer`): acknowledges `@luhenry`'s motivation reply, notes finding the RISE blog post and `pypi.riseproject.dev/dashboard/` (commenting that those links would have been nice in the PR description already), states they like the RISC-V idea and are not opposed to building wheels despite longer QEMU b",
+    "report_evidence_id": "report-marcelm--dnaio--41-r10-51023318455",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51026039353
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
