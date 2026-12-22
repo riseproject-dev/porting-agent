@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T06:29:17.665048+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "artifact": {
+      "artifact_id": 17518845051,
+      "run_id": "50987934358"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "## Checklist of CI constraints on head 62a2668dafaa547ddb038b9d00be60eba856a8d6\n\n- [x] **`.github/workflows/python-distributions.yml` (run https://github.com/riseproject-upstreaming/dulwich/actions/runs/50977156735)**: Passed completely (including `build-wheels (ubuntu-latest, cp315t-manylinux_riscv64)`, `build-wheels (ubuntu-latest, cp315t-manylinux_aarch64)`, `build-wheels (windows-latest, cp315t-win_amd64)`, `build-android-wheels`, `build-pure-wheels`, `build-sdist`, `test-sdist`).\n- [x] **`.github/workflows/docs.yml` (run https://github.com/riseproject-upstreaming/dulwich/actions/runs/50977156704)**: Passed (`apidocs`).\n- [x] **`.github/workflows/pythontest.yml` (run https://github.com/riseproject-upstreaming/dulwich/actions/runs/50977156682) - `test (windows-latest, 3.11)` (job 157376263589) and `test (windows-latest, 3.15)` (job 157376263606)**: Transient Windows `git-daemon` TCP compat test flake not caused by the series; no code or workflow change is needed. Delivering `outcome: \"no_change\"` with `operation: \"none\"` so trusted code reruns the failed jobs.\n\n## Causal evidence that the failures are not caused by the series\n\n1. **Different single test failed in each job out of 5,106 tests**:\n   - `test (windows-latest, 3.11)`: 5,105 passed, 1 failed (`tests.compat.test_client.DulwichTCPClientTest.test_fetch_empty_pack`). `inquest` reported 43 tests running 3x to 32.4x slower than historical average under Windows runner load.\n   - `test (windows-latest, 3.15)`: 5,105 passed, 1 failed (`tests.compat.test_client.DulwichTCPClientTestGitProtov0.test_fetch_pack_with_nondefault_symref`). `inquest` reported 137 tests running 3x to 19.4x slower than historical average (including `DulwichTCPClientTest` cases taking 14-18s vs 0.9-1.3s).\n   - All 6 other `windows-latest` jobs in the same run (`test` 3.10, 3.12, 3.13, 3.14 and `test-minimal` 3.10, 3.13) and all 8 `ubuntu-latest` jobs passed 100%.\n2. **Series changes cannot affect `DulwichTCPClientTest`**:\n   - Non-debug com [truncated: 1713 more characters]",
+        "expected_head": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Windows git-daemon TCP compat tests (tests.compat.test_client.DulwichTCPClientTest) cannot be reproduced locally on Linux; trusted code will rerun the two failed windows-latest jobs on GitHub Actions.",
+          "gh act was not run because no workflow files were modified."
+        ],
+        "validation_performed": [
+          "Inspected CI evidence ci-1506166340-50977156735-1, cilog-ci-1506166340-50977156735-1, and GitHub Actions runs 50977156735, 50977156704, and 50977156682 on riseproject-upstreaming/dulwich.",
+          "Cross-checked upstream jelmer/dulwich pythontest.yml runs 50815046272 and 50676024710 on main (5e1c4f77c934e23538899d36331453b9f1a0ea2f), confirming all windows-latest jobs pass upstream.",
+          "Audited git log of fork series 5e1c4f77..62a2668d and tests/compat/test_client.py (commits 65f448a, c1da40d, 783c008, 06f5e11).",
+          "Ran mandatory riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702: uname -m reported riscv64, cibuildwheel linux archs confirmed, 512 unit tests passed (skipped=16, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that python-distributions.yml (50977156735) and docs.yml (50977156704) passed, while pythontest.yml (50977156682) had 1/5106 failures in two different DulwichTCPClientTest methods on windows-latest (3.11 and 3.15) under heavy runner slowdown (43 and 137 tests 3x-32x slower). Both jobs pass upstream on main (50815046272, 50676024710) and are untouched by our series. Delivered outcome no_change with operation none.",
+          "evidence": "Fork run 50977156735 success (including cp315t-manylinux_riscv64); fork run 50977156682 14/16 jobs passed; upstream main runs 50815046272 and 50676024710 windows-latest 3.11 and 3.15 passed; riscv64 reproduction exit 0 (512 tests OK, log sha256 d30993e785d6a0c1a85b333841b36f55cd93cf9e8b72f43fee56594a69d3d487).",
+          "lesson": "DulwichTCPClientTest spawns localhost git-daemon on probed ports and can flake transiently under Windows CI load; when unrelated to the patch and passing upstream, no_change triggers a clean job rerun without unnecessary commits.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to trigger trusted rerun of transiently flaked Windows TCP compat jobs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect CI evidence ci-1506166340-50977156735-1, cilog-ci-1506166340-50977156735-1, and GitHub Actions runs on riseproject-upstreaming/dulwich and jelmer/dulwich.",
+          "why": "Determine whether the two windows-latest failures in pythontest.yml run 50977156682 were caused by the series, already fail upstream, or are transient flakes."
+        },
+        {
+          "what": "Inspect tests/compat/test_client.py and its git history in ./fork.",
+          "why": "Verify the mechanism of DulwichTCPClientTest failures and confirm whether our series touches anything used by those tests."
+        },
+        {
+          "what": "Run mandatory riscv64 reproduction in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702.",
+          "why": "Confirm riscv64 environment, pyproject.toml configuration, and unit tests pass on linux/riscv64 before delivering no_change."
+        }
+      ],
+      "contribution_id": "dulwich--dulwich/161",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "7793b7626780915b65c54c4717dd5dff546f0cb205989d8ab940737369880e9d",
+      "open_items": [
+        "Observe trusted rerun of test (windows-latest, 3.11) and test (windows-latest, 3.15) in pythontest.yml run 50977156682 on 62a2668dafaa547ddb038b9d00be60eba856a8d6."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the two failing jobs in fork CI on 62a2668dafaa547ddb038b9d00be60eba856a8d6 (test (windows-latest, 3.11) and test (windows-latest, 3.15) in pythontest.yml run 50977156682) as transient Windows git-daemon TCP compat test flakes not caused by the series. All python-distributions.yml jobs (including cp315t-manylinux_riscv64), docs.yml, all 8 ubuntu-latest test jobs, and 6 of 8 windows-latest test jobs passed. Delivered outcome no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI runs on 62a2668dafaa547ddb038b9d00be60eba856a8d6",
+          "evidence": "python-distributions.yml run 50977156735 (including cp315t-manylinux_riscv64) and docs.yml run 50977156704 passed; pythontest.yml run 50977156682 passed 14/16 jobs (6/8 windows-latest, 8/8 ubuntu-latest).",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream main baseline check for test (windows-latest, 3.11) and test (windows-latest, 3.15)",
+          "evidence": "Both jobs succeeded in jelmer/dulwich pythontest.yml runs 50815046272 and 50676024710 on 5e1c4f77c934e23538899d36331453b9f1a0ea2f.",
+          "result": "passed"
+        },
+        {
+          "check": "Mandatory riscv64 reproduction in ubuntu-24.04-riscv",
+          "evidence": "Exit 0; uname -m = riscv64; cibuildwheel linux archs = ['auto', 'aarch64', 'riscv64']; 512 tests OK (skipped=16); log sha256 d30993e785d6a0c1a85b333841b36f55cd93cf9e8b72f43fee56594a69d3d487.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T05:47:12.872844+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "50987934358"
+    }
+  },
+  "digests": {
+    "report": "adbf9d6c17d026e0fa38a6d4b9d1c7224a67c8fc85eab03407606ef0a1d89e7d"
+  },
+  "evidence_id": "report-dulwich--dulwich--161-r3-50987934358",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the two failing jobs in fork CI on 62a2668dafaa547ddb038b9d00be60eba856a8d6 (test (windows-latest, 3.11) and test (windows-latest, 3.15) in pythontest.yml run 50977156682) as transient Windows git-daemon TCP compat test flakes not caused by the series. All python-distributions.yml jobs (including cp315t-manylinux_riscv64), docs.yml, all 8 ubuntu-latest test jobs, and 6 of 8 windows-latest test jobs passed. Delivered outcome no_change so trusted code reruns the failed jobs."
+}

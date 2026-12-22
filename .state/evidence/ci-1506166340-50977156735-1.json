@@ -9,16 +9,6 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157376263085,
-        "name": "test-minimal (windows-latest, 3.10)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
         "job_id": 157376263333,
         "name": "apidocs",
         "runner_labels": [
@@ -29,150 +19,10 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157376263383,
-        "name": "test (windows-latest, 3.12)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
         "job_id": 157376263398,
         "name": "define-matrix",
         "runner_labels": [
           "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263406,
-        "name": "test (ubuntu-latest, 3.15)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263478,
-        "name": "test-minimal (ubuntu-latest, 3.13)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263515,
-        "name": "test (windows-latest, 3.14)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263532,
-        "name": "test-minimal (ubuntu-latest, 3.10)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263536,
-        "name": "test (ubuntu-latest, 3.14)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 157376263589,
-        "name": "test (windows-latest, 3.11)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263596,
-        "name": "test-minimal (windows-latest, 3.13)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 157376263606,
-        "name": "test (windows-latest, 3.15)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263768,
-        "name": "test (ubuntu-latest, 3.11)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263800,
-        "name": "test (ubuntu-latest, 3.12)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263815,
-        "name": "test (ubuntu-latest, 3.13)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263819,
-        "name": "test (windows-latest, 3.10)",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263842,
-        "name": "test (windows-latest, 3.13)",
-        "runner_labels": [
-          "windows-latest"
         ],
         "status": "completed"
       },
@@ -201,16 +51,6 @@
         "executed": true,
         "job_id": 157376263863,
         "name": "build-sdist",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157376263905,
-        "name": "test (ubuntu-latest, 3.10)",
         "runner_labels": [
           "ubuntu-latest"
         ],
@@ -265,6 +105,166 @@
           "ubuntu-latest"
         ],
         "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417979023,
+        "name": "test (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417979082,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417979366,
+        "name": "test (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417979815,
+        "name": "test-minimal (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417980216,
+        "name": "test-minimal (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417980426,
+        "name": "test (ubuntu-latest, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417980658,
+        "name": "test (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417980737,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417980813,
+        "name": "test-minimal (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417981341,
+        "name": "test (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417981542,
+        "name": "test (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417981855,
+        "name": "test (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157417982036,
+        "name": "test (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157418047150,
+        "name": "test (ubuntu-latest, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157418053911,
+        "name": "test (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157418057956,
+        "name": "test-minimal (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
       }
     ],
     "repository": "riseproject-upstreaming/dulwich",
@@ -276,17 +276,13 @@
     "workflow_path": ".github/workflows/python-distributions.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-22T05:47:12.872844+00:00",
+  "collected_at": "2026-12-22T06:29:17.665048+00:00",
   "contribution_id": "dulwich--dulwich/161",
   "debug_present": false,
   "evidence_id": "ci-1506166340-50977156735-1",
   "kind": "ci",
-  "limitations": [
-    "see problems",
-    "job 'test (windows-latest, 3.11)' failed (failure)",
-    "job 'test (windows-latest, 3.15)' failed (failure)"
-  ],
+  "limitations": [],
   "policy_version": "2026-11-18.1-proposed",
   "schema_version": 1,
-  "summary": ".github/workflows/python-distributions.yml run 50977156735 attempt 1: failed"
+  "summary": ".github/workflows/python-distributions.yml run 50977156735 attempt 1: passed"
 }
