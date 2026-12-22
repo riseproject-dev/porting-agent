@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T18:11:06.523294+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "python--mypy/301",
+  "details": {
+    "fork": "riseproject-upstreaming/python--mypy",
+    "from_state": "queued.provisioning",
+    "head": "1d182d47b9c9fce41c7e87b10db022dccc7550ea",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51131156225
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

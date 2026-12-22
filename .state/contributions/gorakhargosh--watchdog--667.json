@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "gorakhargosh--watchdog/667@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/gorakhargosh/watchdog\n\n### Packages\n\nwatchdog\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 35 (watchdog 7.1.1). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- Linux wheels are pure Python: only macOS gets C extensions. `.github/workflows/dist-builder.yml` runs `python setup.py bdist_wheel --plat-name <tag>` on `ubuntu-latest` for a hard-coded list of `py3-none-manylinux2014_*` and `manylinux_2_17_*` tags (x86_64, aarch64, i686, ppc64le, ppc64, s390x, armv7l). riscv64 would be one more retagged name in that loop; no runner, QEMU or image is involved.\n- Without such a wheel, riscv64 users install from the sdist, which needs no compiler on Linux. Weigh how little a riscv64-tagged pure wheel adds before choosing anything other than park.\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "1b9e589cad869e76c3695f91bbe5675467427aa4a947e0b454e8ee494d224a7c",
+      "id": 7192954613,
+      "number": 667,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/667"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "watchdog"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",
+    "name": "riseproject-upstreaming/gorakhargosh--watchdog",
+    "pr_number": null,
+    "repository_id": 1507558587
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 667,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/667"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "e927af476ba1784a66d2f2b099cd0a13bfa924b0",

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T18:11:06.523294+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "pyav-org--pyav/685",
+  "details": {
+    "fork": "riseproject-upstreaming/PyAV-Org--PyAV",
+    "from_state": "queued.provisioning",
+    "head": "c8b082ac034862e8d9286a45eade91b59c9929a7",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51131156225
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

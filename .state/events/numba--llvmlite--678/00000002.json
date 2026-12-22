@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T18:11:06.523294+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "numba--llvmlite/678",
+  "details": {
+    "fork": "riseproject-upstreaming/numba--llvmlite",
+    "from_state": "queued.provisioning",
+    "head": "3943c978ab7f0f1f93b249f6e9f29d4bde613aa1",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51131156225
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

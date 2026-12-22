@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pola-rs--polars/680@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/pola-rs/polars\n\n### Packages\n\npolars-runtime-32\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 55 (polars-runtime-32 2.2.0, `cp311-abi3` manylinux_2_17 and musllinux_1_2 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 2.1.0; riseproject-dev/python-wheels has no recipe.\n\n- Open `#27149` by `@threexc` (RISE, 2026-04-01) adds a glibc riscv64 row on `ubuntu-24.04-riscv` to `.github/workflows/release-python.yml`. `@orlp` (MEMBER) drafted it while it waited for `actions/setup-python#1288`; it is now undrafted, uses `actions/setup-python@v7.1.0` with the RISE `python-versions` mirror, and has been rebased repeatedly with no maintainer reply since 2026-11-20. `@coastalwhite` (COLLABORATOR) asked why not target RVA23 (B and V); the answer cited manylinux/PEP 600 compliance. Read it before proposing anything new.\n- Topology: `build-wheels` in `release-python.yml` uses `PyO3/maturin-action` on native runners per arch (aarch64 on the org's `linux-arm-large` runner), for three packages (`polars-runtime-32`, `-64`, `-compat`). riscv64 would follow the aarch64 rows.\n",
+      "description_digest": "b913b22834bb83cf13f0088c90719faf5afcd9805963ee1e82c3145da1a864a4",
+      "id": 7192973440,
+      "number": 680,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/680"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "polars-runtime-32"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "a241f8b71c10ec63fda610c945e774bc6896850c",
+    "name": "riseproject-upstreaming/pola-rs--polars",
+    "pr_number": null,
+    "repository_id": 1507560159
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 680,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/680"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a241f8b71c10ec63fda610c945e774bc6896850c",

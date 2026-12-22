@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pandas-dev--pandas/648@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/pandas-dev/pandas\n\n### Packages\n\npandas\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 6 (pandas 3.1.2). The RISE index has riscv64 wheels up to 3.1.0.\n\n- Topology in `.github/workflows/wheels.yml`: one `buildplat` row per platform, each on a native runner (`ubuntu-26.04-arm` for manylinux and musllinux aarch64, `ubuntu-26.04` for x86_64); there is no QEMU row. riscv64 would follow the aarch64 rows on a native riscv64 runner, with `manylinux_2_39` and `musllinux_1_2`.\n- Open riscv64 bug: `#71444` (NaN cast to int64 gives `INT64_MAX` on riscv64, breaking `to_datetime`/`to_timedelta` with units), fix PR `#71445` by `@hrw`, unreviewed and marked stale because the issue is assigned to `@avi-11-2002` under the project's `/take` policy. `@jbrockmendel` (MEMBER) closed the competing test PR `#71993` in favour of `#71445` (2026-11-10). Earlier riscv64 fixes were merged: `#58635` (test skip, 2024) and `#48705` for `#48610`.\n- No riscv64 wheel request issue or PR found in this repo.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pandas.yml. Patches: `0001-disable-nan-test-on-riscv64.patch` (a test skip, a finding to diagnose) and, for 3.1.0, `0002-make-nan-to-int64-casts-explicit.patch` (the same fix as `#71445`).\n",
+      "description_digest": "3c07f11913a0899780ac89173115a91f74d793ea8c433bdd31d77102b0ed7079",
+      "id": 7192927393,
+      "number": 648,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/648"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "pandas"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",
+    "name": "riseproject-upstreaming/pandas-dev--pandas",
+    "pr_number": null,
+    "repository_id": 1507560111
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 648,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/648"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "618119b7d00fe2c4e6252c4fe4950bddf5eed6c7",

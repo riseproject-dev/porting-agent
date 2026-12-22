@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",
+    "context": {
+      "history": {
+        "evidence_id": "history-960ceb6a454e5f7aefe13aebe1c1e9af",
+        "path": ".state/evidence/history-960ceb6a454e5f7aefe13aebe1c1e9af.json",
+        "sha256": "dd2214b0a12652ab8bcf59e79ca356a32f618cbc22ac0033e4605c1a9bf2d731"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/ClickHouse/clickhouse-connect\n\n### Packages\n\nclickhouse-connect\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 83 (clickhouse-connect 1.14.0). The RISE index has riscv64 wheels up to 1.11.0.\n\n- Topology in `.github/workflows/publish.yml`: separate cibuildwheel jobs per arch and libc, x86_64 on `ubuntu-26.04`, aarch64 manylinux, musllinux and PyPy on the native `ubuntu-26.04-arm` with `CIBW_ARCHS_LINUX: aarch64`, no QEMU. riscv64 would follow the aarch64 jobs on `ubuntu-24.04-riscv`, on `manylinux_2_39` and `musllinux_1_2`.\n- This repo also releases a second package, `clickhouse-connect-core` (Rust `_ch_core`, built with `PyO3/maturin-action` in `.github/workflows/publish_core.yml`, native runner matrix, manylinux 2_28 and musllinux_1_2). It is only the optional `rust`/`tcp` extra of clickhouse-connect; say whether it is in scope.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clickhouse-connect.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "1b14235074aae44981c99bc7fb7cbaf1af22f5a59cd3514233f0374069da0e1d",
+        "id": 7192999606,
+        "number": 698,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/698"
+      }
+    },
+    "contribution_id": "clickhouse--clickhouse-connect/698",
+    "dedupe_key": "clickhouse--clickhouse-connect/698@g0.r0:planning",
+    "distributions": [
+      "clickhouse-connect"
+    ],
+    "expected_head": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/ClickHouse--clickhouse-connect",
+    "fork_name": "ClickHouse--clickhouse-connect",
+    "fork_repository_id": 1507557794,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 698,
+    "upstream": "ClickHouse/clickhouse-connect",
+    "upstream_facing": false,
+    "upstream_repository_id": 463288368
+  },
+  "digests": {
+    "task_id": "960ceb6a454e5f7aefe13aebe1c1e9af144bc5a0ec6dbfd015b95ad3f53fbb3d"
+  },
+  "evidence_id": "task-960ceb6a454e5f7aefe13aebe1c1e9af",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task clickhouse--clickhouse-connect/698@g0.r0:planning"
+}

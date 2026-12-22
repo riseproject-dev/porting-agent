@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "k9securityio--cedar-py/699",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "2206c9adad64947770d948f3bee2b3ef471d5254",
+    "context": {
+      "history": {
+        "evidence_id": "history-fa9100a538185389aa1b3f8b39dd3404",
+        "path": ".state/evidence/history-fa9100a538185389aa1b3f8b39dd3404.json",
+        "sha256": "812e585d574dd5b0a37eafa0f9fcf7d66772b95cf262c79f7135eb10116f9f89"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/k9securityio/cedar-py\n\n### Packages\n\ncedarpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 84 (cedarpy 4.12.3). The RISE index has riscv64 wheels up to 4.12.2.\n\n- The PyPI metadata of cedarpy has no GitHub URL; this repo is the source (package `cedarpy`, release tags up to `v4.12.3`).\n- Topology in `.github/workflows/CI.yml`: `PyO3/maturin-action` on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm`, each inside a digest-pinned `manylinux2014` container; the wheels are then tested on the runner with `actions/setup-python`. Manylinux only, no musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row with a pinned `manylinux_2_39_riscv64` container (riscv64 has no `manylinux2014` image).\n- The Linux job name is pinned because branch protection on `main` requires the checks by name; a new row must keep that working.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cedarpy.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "bc1cb07b6db678d931cd3415b2624638d53373929acb7bdce9bb715e2a787e5f",
+        "id": 7193001201,
+        "number": 699,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/699"
+      }
+    },
+    "contribution_id": "k9securityio--cedar-py/699",
+    "dedupe_key": "k9securityio--cedar-py/699@g0.r0:planning",
+    "distributions": [
+      "cedarpy"
+    ],
+    "expected_head": "2206c9adad64947770d948f3bee2b3ef471d5254",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/k9securityio--cedar-py",
+    "fork_name": "k9securityio--cedar-py",
+    "fork_repository_id": 1507559214,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 699,
+    "upstream": "k9securityio/cedar-py",
+    "upstream_facing": false,
+    "upstream_repository_id": 657702830
+  },
+  "digests": {
+    "task_id": "fa9100a538185389aa1b3f8b39dd340486586c4b2498380731610cd12f74c95f"
+  },
+  "evidence_id": "task-fa9100a538185389aa1b3f8b39dd3404",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task k9securityio--cedar-py/699@g0.r0:planning"
+}

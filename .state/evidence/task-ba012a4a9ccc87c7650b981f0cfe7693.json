@@ -1,0 +1,147 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/deploy.yaml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "e39f8f550e3f8f130d6f62a3cc2a46609f160b1d",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-ba012a4a9ccc87c7650b981f0cfe7693",
+        "path": ".state/evidence/history-ba012a4a9ccc87c7650b981f0cfe7693.json",
+        "sha256": "6bca0e12659ecd40d553d491109655cf50da139590579bd3d5cf8cd1f9a1759b"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cronexpr` (`CodyRay/pycronexpr`) is absent from the project-graph database, while checkout inspection confirms zero runtime dependencies and two pure-Python build dependencies (`scikit-build-core`, `pybind11`).\n\nAll SPARQL lookups by PyPI URI, `core:packageName`, `core:identityName`, `rdfs:label`, and `core:repository` returned empty binding sets, so the graph has no recorded direct, transitive, or reverse dependency edges for `cronexpr`. From the checkout (`pyproject.toml` and `CMakeLists.txt`), the complete dependency breakdown is:\n\n- Build requirements: `scikit-build-core` (`py3-none-any` on PyPI) and `pybind11` (`py3-none-any` on PyPI, confirmed present in project-graph), plus transitive `cmake` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` on PyPI) and `ninja` (`manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` on PyPI) when not present on PATH.\n- Build-time C source fetched via `CPM.cmake` v0.40.2: `exander77/supertinycron` at commit `d808e3dc15b7bab574caee02f08fe1fc0182e444` (pure ANSI C static library `ccronexpr`).\n- Runtime dependencies: none.\n- Test dependencies: none (no test suite in repo; downstream smoke test uses only the Python standard library `datetime` and `unittest`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/deploy.yaml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/deploy.yaml` runs `pypa/cibuildwheel@v2.20.0` on `matrix.os: [ubuntu-latest, windows-latest, macos-13, macos-14]`; it must upgrade `cibuildwheel` to a version supporting `riscv64` (e.g., `v4.4.0`), add `ubuntu-24.04-riscv`, and pass `CIBW_ENVIRONMENT_LINUX: \"CMAKE_POLICY_VERSION_MINIMUM=3.5\"` for CMake 4+ compatibility with `supertinycron`. `pyproject.toml` is included in case `[tool.cibuildwheel]` configuration is preferred over workflow environment variables.",
+                  "paths": [
+                    ".github/workflows/deploy.yaml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The repository has no unit test files. Adding a lightweight `cibuildwheel` smoke test (`CIBW_TEST_COMMAND` or `[tool.cibuildwheel].test-command`) to verify `_ccronexpr`, `next_fire`, `prev_fire`, and `ValueError` on built wheels touches only `.github/workflows/deploy.yaml` or `pyproject.toml`.",
+                  "paths": [
+                    ".github/workflows/deploy.yaml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`upload_pypi` in `.github/workflows/deploy.yaml` already downloads all artifacts matching `pattern: cibw-*` into `dist/` and publishes them via `pypa/gh-action-pypi-publish@release/v1`. Adding `ubuntu-24.04-riscv` to `build_wheels` automatically uploads `cibw-wheels-ubuntu-24.04-riscv-*` into the release publication path.",
+                  "paths": [
+                    ".github/workflows/deploy.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` defines package metadata (`cronexpr`, `scikit-build-core`, `pybind11`). No dependency or backend changes are required for `riscv64`, and `pyproject.toml` only needs modification if `[tool.cibuildwheel]` settings are placed there.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` does not list supported platforms, operating systems, or CPU architectures, and there is no `docs/` directory. No documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/_ccronexpr.cpp` and CPM-fetched `exander77/supertinycron` (`ccronexpr.c`/`ccronexpr.h`) are portable ANSI C / C++11 with no architecture-specific code. Local Docker verification confirmed the extension builds and passes functional tests on `linux/riscv64` with zero source edits.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-codyray--pycronexpr--139-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-codyray--pycronexpr--139-r0.json",
+            "sha256": "d2e3ca0d31638d9d662474432b2ec06fa2513389153aa7c86e95b01969302e62"
+          },
+          "summary": "Completed full upstream, PyPI, dependency-graph, and local linux/riscv64 Docker research for CodyRay/pycronexpr (cronexpr 0.30.0). PyPI ships 63 wheels across x86_64/i686 Linux, macOS, and Windows with no riscv64 wheels; all build dependencies (scikit-build-core, pybind11, cmake, ninja) are available for riscv64 on public PyPI with zero runtime dependencies. Local riscv64 Docker verification built cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl and passed functional smoke tests cleanly. Recommending develop (configuration_integration) scoped to .github/workflows/deploy.yaml and pyproject.toml to upgrade pypa/cibuildwheel from v2.20.0 to v4.4.0, add ubuntu-24.04-riscv to the native-per-architecture runner matrix, and set CIBW_ENVIRONMENT_LINUX=CMAKE_POLICY_VERSION_MINIMUM=3.5 for CMake 4+ compatibility with supertinycron."
+        },
+        {
+          "evidence_id": "ci-1506165983-51101061869-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/deploy.yaml run 51101061869 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/CodyRay/pycronexpr\n\n### Packages\n\ncronexpr\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cronexpr.yml (cibuildwheel)\n- version analysed: 0.30.0 (no riscv64 wheel on pypi.org)\n- build requirements: `pybind11`, `scikit-build-core`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "5d3b19da8c440550bd7664a8e614fa33668578c5131ac4292b6621595ee30a28",
+        "id": 6703792518,
+        "number": 139,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/139"
+      }
+    },
+    "contribution_id": "codyray--pycronexpr/139",
+    "dedupe_key": "codyray--pycronexpr/139@g0.r5:submission_rewrite",
+    "distributions": [
+      "cronexpr"
+    ],
+    "expected_head": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/CodyRay--pycronexpr",
+    "fork_name": "CodyRay--pycronexpr",
+    "fork_repository_id": 1506165983,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-codyray--pycronexpr--139-r0",
+      "ci-1506165983-51101061869-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 139,
+    "upstream": "CodyRay/pycronexpr",
+    "upstream_facing": false,
+    "upstream_repository_id": 855503185
+  },
+  "digests": {
+    "task_id": "ba012a4a9ccc87c7650b981f0cfe7693294f69ccb58da32ad404e01293338ce3"
+  },
+  "evidence_id": "task-ba012a4a9ccc87c7650b981f0cfe7693",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task codyray--pycronexpr/139@g0.r5:submission_rewrite"
+}

@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "imageio--imageio-ffmpeg/702",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "06bfcb1c45363066dea2c02ab0dda2999642d5a3",
+    "context": {
+      "history": {
+        "evidence_id": "history-52ff4298e3aa2d0faaf4ceb47c1ec93a",
+        "path": ".state/evidence/history-52ff4298e3aa2d0faaf4ceb47c1ec93a.json",
+        "sha256": "9c85504fc17d2f82a2d3c5658f811c3c28538897bef794bbd7ff5b4e3fa98ed7"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/imageio/imageio-ffmpeg\n\n### Packages\n\nimageio-ffmpeg\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 90 (imageio-ffmpeg 0.8.2). Not on the RISE index, and there is no downstream recipe in riseproject-dev/python-wheels.\n\n- The wheels are `py3-none` wheels that bundle a prebuilt `ffmpeg` executable; nothing is compiled. One `build-wheels` job on `ubuntu-latest` in `.github/workflows/ci.yml` packages every platform with `invoke build`, from binaries pinned in `tools/ffmpeg-sources.json` (Linux binaries from BtbN/FFmpeg-Builds, `manylinux_2_28`). The `test-builds` matrix then smoke-tests each wheel on its own OS, Linux aarch64 natively on `ubuntu-24.04-arm`.\n- A riscv64 wheel needs a trusted riscv64 static ffmpeg first. FFmpeg-Builds (https://github.com/FFmpeg-Builds/FFmpeg-Builds, formerly BtbN) has `linuxriscv64` variants and builds a `linuxriscv64` base image in `.github/workflows/build.yml`, but its variant build and releases cover only `win64`, `winarm64`, `linux64` and `linuxarm64`. No riscv64 asset exists to pin.\n- `imageio_ffmpeg/_definitions.py` maps any unknown 64-bit `platform.machine()` to `x86_64`, so riscv64 needs its own entry in `_get_arch`, `FNAME_PER_PLATFORM` and `WHEEL_BUILDS`, and the wheel tag must match the binary's glibc floor.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "646898cd3ef631737e22195a1aacbcbeba181477ef943be6b0183795b441f19c",
+        "id": 7193005635,
+        "number": 702,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/702"
+      }
+    },
+    "contribution_id": "imageio--imageio-ffmpeg/702",
+    "dedupe_key": "imageio--imageio-ffmpeg/702@g0.r0:planning",
+    "distributions": [
+      "imageio-ffmpeg"
+    ],
+    "expected_head": "06bfcb1c45363066dea2c02ab0dda2999642d5a3",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/imageio--imageio-ffmpeg",
+    "fork_name": "imageio--imageio-ffmpeg",
+    "fork_repository_id": 1507558936,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 702,
+    "upstream": "imageio/imageio-ffmpeg",
+    "upstream_facing": false,
+    "upstream_repository_id": 167969840
+  },
+  "digests": {
+    "task_id": "52ff4298e3aa2d0faaf4ceb47c1ec93aca9bdfa00dd3c0b3839a1b97d6b9d717"
+  },
+  "evidence_id": "task-52ff4298e3aa2d0faaf4ceb47c1ec93a",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task imageio--imageio-ffmpeg/702@g0.r0:planning"
+}

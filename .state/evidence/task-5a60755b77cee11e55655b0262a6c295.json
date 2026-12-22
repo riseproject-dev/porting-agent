@@ -1,0 +1,141 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "cmake-wheel--cmeel-fmt/117",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "23d9398130b74a407b9713c202479b1c3d9f689b",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-5a60755b77cee11e55655b0262a6c295",
+        "path": ".state/evidence/history-5a60755b77cee11e55655b0262a6c295.json",
+        "sha256": "4b8d972342426c30c2fe9290287844f1a8280e409dfb760abc75cddcb18df91b"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-fmt` is absent from the `project-graph` snapshot (first released Feb 2026), while its sole dependency `cmeel` is present as a pure-Python `py3-none-any` wheel with 25 reverse dependencies.\n\nCross-checking `fork/pyproject.toml` and live PyPI metadata (`https://pypi.org/pypi/cmeel-fmt/json` and `https://pypi.org/pypi/cmeel/json`) fills in the graph omission:\n- Runtime dependency: `cmeel` (automatically added by the `cmeel` backend; pure-Python `cmeel-0.62.0-py3-none-any.whl`; `[project].dependencies` in `pyproject.toml` is `[]`).\n- Build-system dependencies: `cmeel[build]` -> `cmeel` (pure-Python), `cmake>=3.31.2` (PyPI 4.5.1 has `cmake-4.5.1-py3-none-manylinux_2_31_riscv64.whl`), `git-archive-all` (pure-Python), `packaging>=24.2` (pure-Python), `wheel>=0.45.1` (pure-Python).\n- CI/test dependencies: `cibuildwheel` (pure-Python), `simple503` and all 10 of its transitive dependencies (pure-Python), `build` (pure-Python).\n- Reverse dependencies: `project-graph` has no edges for `cmeel-fmt`, and `riseproject-dev/porting-agent#117` classifies `cmeel-fmt` as a Level-0 leaf package."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`jobs.wheel` runs `cibuildwheel` on each OS in `strategy.matrix.os`; adding `\"ubuntu-24.04-riscv\"` and `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` enables native `manylinux_2_39_riscv64` wheel builds.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`jobs.test-wheel` downloads each built wheel, indexes it with `simple503`, and installs it with `pip` on `strategy.matrix.os`, feeding into `jobs.check` (`check-macos-linux`). Adding `\"ubuntu-24.04-riscv\"` covers native `riscv64` wheel testing.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` downloads all `artifact-*` bundles with `merge-multiple: true` and publishes `dist/cmeel_fmt*.{whl,tar.gz}` to GitHub Releases and PyPI. No structural changes to `jobs.release` are needed, as it automatically picks up the new `ubuntu-24.04-riscv` artifact.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `cmeel` with `has-sitelib = false` and already builds `cmeel_fmt-12.2.0-0-py3-none-manylinux_2_39_riscv64.whl` unmodified in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` contains only badges and a one-line description with no architecture table or platform list requiring updates.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`fmt` is an unmodified git submodule pointing to `fmtlib/fmt` v12.2.0 (`1be298e1bd68957e4cd352e1f676f00e07dcfb57`), which builds and passes its configured ctest suite on `linux/riscv64` without patches.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-fmt--117-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-fmt--117-r0.json",
+            "sha256": "dc052dbe90a64c3d0decc886fa8ff86bbae2cc4f1da624514c954e30f53dc833"
+          },
+          "summary": "Planned configuration_integration riscv64 wheel support for cmake-wheel/cmeel-fmt: PyPI 12.2.0 lacks riscv64 wheels, all build/runtime/test dependencies are available on public PyPI for riscv64 (including cmake 4.5.1 manylinux_2_31_riscv64), downstream python-wheels already builds v12.2.0.c0 cleanly on ubuntu-24.04-riscv, and .github/workflows/release.yml uses native-per-architecture runners ready for a 3-line ubuntu-24.04-riscv addition."
+        },
+        {
+          "evidence_id": "ci-1506143064-51073002149-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 51073002149 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-fmt\n\n### Packages\n\ncmeel-fmt\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-fmt.yml (cibuildwheel)\n- version analysed: 12.2.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "bd6ee1bb6f34d04bea870d1544b543bab2fcd2380dba0b094e4c33aa4a6e134d",
+        "id": 6703730350,
+        "number": 117,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/117"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-fmt/117",
+    "dedupe_key": "cmake-wheel--cmeel-fmt/117@g0.r5:submission_rewrite",
+    "distributions": [
+      "cmeel-fmt"
+    ],
+    "expected_head": "5e1cba3b452fc42b147eb719cdd375aa21ec902f",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmake-wheel--cmeel-fmt",
+    "fork_name": "cmake-wheel--cmeel-fmt",
+    "fork_repository_id": 1506143064,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-fmt--117-r0",
+      "ci-1506143064-51073002149-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 117,
+    "upstream": "cmake-wheel/cmeel-fmt",
+    "upstream_facing": false,
+    "upstream_repository_id": 1160364137
+  },
+  "digests": {
+    "task_id": "5a60755b77cee11e55655b0262a6c29593b43398b8558174b9c478829a29284f"
+  },
+  "evidence_id": "task-5a60755b77cee11e55655b0262a6c295",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-fmt/117@g0.r5:submission_rewrite"
+}

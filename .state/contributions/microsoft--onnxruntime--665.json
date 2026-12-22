@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "microsoft--onnxruntime/665@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/microsoft/onnxruntime\n\n### Packages\n\nonnxruntime\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 29 (onnxruntime 1.32.0, manylinux_2_28 wheels for x86_64 and aarch64, no sdist on PyPI). The RISE index has riscv64 wheels up to 1.31.0.\n\n- Release wheels are not built by GitHub Actions: they come from Azure DevOps pipelines in `tools/ci_build/github/azure-pipelines/` (`py-packaging-pipeline.yml`, `templates/py-linux.yml`), with aarch64 on a native `onnxruntime-linux-ARM64-CPU-2019` pool and x86_64 on `onnxruntime-Ubuntu2404-AMD-CPU`. A riscv64 row would need a Microsoft-hosted pool or a cross build, so find out what the project would accept before scoping anything.\n- Cross-build plumbing already exists upstream (`cmake/riscv64.toolchain.cmake`, `build.py --rv64 --riscv_toolchain_root --riscv_qemu_path`, `tools/scripts/build_riscv64.sh`), but nothing in CI runs it: `#32465` (open, `@garybeihl`, 2026-09-07, no maintainer reply) asks to activate the QEMU path.\n- Active riscv64 code work in MLAS: open RVV PRs `#34405` (`@Zestion`), `#34497` and `#34498` (`@cpietsch`, including a GCC 14 miscompile workaround), `#32585`, `#32608`; `#32406` (restore the runtime vector extension check) was merged on 2026-09-03.\n- Other riscv64 threads: `#26187` (open, `DeviceDiscoveryTest.HasCpuDevice` fails on riscv64 and other non-x86 arches in Alpine), `#16544` (open since 2023, SHL execution provider, no maintainer reply), `#20030` (open, build error running ops on RISC-V).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-onnxruntime.yml (no patches).\n",
+      "description_digest": "850c3edafe2085daa8267c153e09c8b12e22f5d5ced43558eeb17452dc27fa17",
+      "id": 7192951518,
+      "number": 665,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/665"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "onnxruntime"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "2a74148538211feab3ae4e227dc27561082d08f2",
+    "name": "riseproject-upstreaming/microsoft--onnxruntime",
+    "pr_number": null,
+    "repository_id": 1507559433
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 665,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/665"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "2a74148538211feab3ae4e227dc27561082d08f2",

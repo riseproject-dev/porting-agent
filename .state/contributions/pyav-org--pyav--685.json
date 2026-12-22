@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pyav-org--pyav/685@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/PyAV-Org/PyAV\n\n### Packages\n\nav\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 60 (av 19.1.0). The RISE index has riscv64 wheels up to 18.1.0.\n\n- Upstream already builds riscv64 wheels natively on `ubuntu-24.04-riscv` in `.github/workflows/tests.yml` (`continue-on-error`), but attaches them to the GitHub release only: the v19.1.0 release carries 4 riscv64 wheels, PyPI none. This was a deliberate choice by `@WyattBlue` (MEMBER) in `#2443` (2026-10-19): PyPI size limits, numpy and Pillow lacking riscv64 wheels on PyPI, and fear that riscv64 binaries \"may 'deprecate' quickly\". `#2512` (merged 2026-11-08) implemented GitHub-release-only publishing.\n- So the remaining step is a policy change, not a build port: what would move `@WyattBlue` is the open question (e.g. numpy and Pillow now publishing riscv64 wheels, or the PyPI size-limit route raised by `@eshattow` in `#2443`). Without new evidence, this is likely park.\n- Test dependencies come from `pypi.riseproject.dev` for riscv64 (`UV_INDEX` in `CIBW_ENVIRONMENT_LINUX`), and `#2513` skips tests for musllinux riscv64 and cp315t riscv64 because no index has matching numpy or Pillow wheels.\n- History: riscv64 support was first added by `@threexc` in `#2407` (merged 2026-09-16), then removed in 19.0.0, prompting `#2443`. Other arches: aarch64 on native `ubuntu-24.04-arm`; armv7l only as a QEMU smoke test in `smoke.yml`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-av.yml (no patches).\n",
+      "description_digest": "a2a78c149ed809c84b7da134c080298c21a01e9f7d3706d94abe73c100389b9a",
+      "id": 7192981063,
+      "number": 685,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/685"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "av"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "c8b082ac034862e8d9286a45eade91b59c9929a7",
+    "name": "riseproject-upstreaming/PyAV-Org--PyAV",
+    "pr_number": null,
+    "repository_id": 1507560363
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 685,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/685"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "c8b082ac034862e8d9286a45eade91b59c9929a7",

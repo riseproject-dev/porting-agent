@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "anthropics--claude-agent-sdk-python/690@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/anthropics/claude-agent-sdk-python\n\n### Packages\n\nclaude-agent-sdk\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 72 (claude-agent-sdk 0.2.202, platform wheels for x86_64 and aarch64 only). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- The package is pure Python; the platform wheels exist only to bundle the native Claude Code CLI binary, which `scripts/build_wheel.py` and `scripts/download_cli.py` fetch from the official installer (`https://claude.ai/install.sh`) on the build machine. A riscv64 wheel is only possible if that installer ships a linux-riscv64 CLI build, which is outside this repo; check that first. Without it, `pip install` on riscv64 falls back to the sdist, which has no bundled CLI.\n- Topology in `.github/workflows/build-and-publish.yml`: one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, macOS, Windows), no QEMU, and a check step lists the expected platform tags (e.g. `manylinux_2_17_aarch64`). riscv64 would be a native `ubuntu-24.04-riscv` row plus a new expected tag; `build-wheel-check.yml` mirrors the same matrix.\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "0b252f9b14947c7f2bf30956594f88489a75664cbea1269f9ae5e5b98f5b11d5",
+      "id": 7192988084,
+      "number": 690,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/690"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "claude-agent-sdk"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "bbfbf1633434b6470b5974fa69c9b75d9d0fb8a9",
+    "name": "riseproject-upstreaming/anthropics--claude-agent-sdk-python",
+    "pr_number": null,
+    "repository_id": 1507557446
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 690,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/690"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "bbfbf1633434b6470b5974fa69c9b75d9d0fb8a9",

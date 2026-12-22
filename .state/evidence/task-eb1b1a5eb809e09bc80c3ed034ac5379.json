@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "h5py--h5py/692",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "d3f5dd4a6cee982b77d7542355755d747806a83c",
+    "context": {
+      "history": {
+        "evidence_id": "history-eb1b1a5eb809e09bc80c3ed034ac5379",
+        "path": ".state/evidence/history-eb1b1a5eb809e09bc80c3ed034ac5379.json",
+        "sha256": "ae0b3f354bb8f17b95c1631f1bdedc02b68d08481d84d7db8656f83fccd1851f"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/h5py/h5py\n\n### Packages\n\nh5py\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 76 (h5py 3.16.0). The RISE index has riscv64 wheels for 3.16.0.\n\n- Topology in `.github/workflows/build_wheels.yml`: native runner per arch (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row.\n- The build images bundle a prebuilt HDF5: `[tool.cibuildwheel]` in `pyproject.toml` sets `ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`, built by https://github.com/h5py/hdf5-manylinux (`build-image.yml`, native runners for x86_64, aarch64 and ppc64le, the latter on `ubuntu-24.04-ppc64le`). riscv64 needs `manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5` images from that repo first, following the ppc64le rows; h5py itself publishes no ppc64le wheels yet.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-h5py.yml (single patch: packages the libaec SZIP licence with the wheels).\n- No riscv64 issue or PR found in this repo or in h5py/hdf5-manylinux.\n",
+        "description_digest": "80a397e4ee88257fccc47e4123980699983e7c58750ec0e8b45d92d384334946",
+        "id": 7192990941,
+        "number": 692,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/692"
+      }
+    },
+    "contribution_id": "h5py--h5py/692",
+    "dedupe_key": "h5py--h5py/692@g0.r0:planning",
+    "distributions": [
+      "h5py"
+    ],
+    "expected_head": "d3f5dd4a6cee982b77d7542355755d747806a83c",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/h5py--h5py",
+    "fork_name": "h5py--h5py",
+    "fork_repository_id": 1507558718,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 692,
+    "upstream": "h5py/h5py",
+    "upstream_facing": false,
+    "upstream_repository_id": 5894962
+  },
+  "digests": {
+    "task_id": "eb1b1a5eb809e09bc80c3ed034ac537949c3c96cbf034941783522576d5f022e"
+  },
+  "evidence_id": "task-eb1b1a5eb809e09bc80c3ed034ac5379",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task h5py--h5py/692@g0.r0:planning"
+}

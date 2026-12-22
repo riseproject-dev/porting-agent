@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "context": {
+      "history": {
+        "evidence_id": "history-6c97f6c74293f37106fe26157c230638",
+        "path": ".state/evidence/history-6c97f6c74293f37106fe26157c230638.json",
+        "sha256": "8b28ef34c609f452b6f1058c9a4582eaa21ba03aead4124ff72637817cf3b039"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/python-cffi/cffi\n\n### Packages\n\ncffi\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 3 (cffi 2.1.1). The RISE index has riscv64 wheels for 2.1.1.\n\n- riscv64 manylinux is already merged: `#227` (by `@justeph`, merged by `@mattip` on 2026-09-09) added `cp3*-manylinux_riscv64` rows to `.github/workflows/ci.yaml` with `CIBW_MANYLINUX_RISCV64_IMAGE` defaulting to `manylinux_2_39`. cffi 2.1.1 was uploaded on 2026-08-03, before that merge, so the next release is the first that can carry riscv64 wheels. Check whether anything is left to do before choosing anything other than park.\n- Topology in `ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`; ppc64le, s390x and riscv64 build through `docker/setup-qemu-action` on the x86_64 host, and are skipped on push and pull_request (`skip_slow_jobs`), so they only run on schedule or workflow_dispatch. Wheels come from the `upload-artifact` steps; there is no publish job in this workflow.\n- Maintainer positions: `@nitzmahone` (MEMBER) on `#186` was \"+0.5\", worried about stacking emulated builds that are not part of normal CI and can block releases; `@mattip` on `#234` accepted QEMU (\"if qemu is good enough for NumPy\") over the native RISE runner PR, which was closed. `#186` (`@ffgan`) and the duplicate issue `#233` are closed.\n- Open follow-up `#277` (`@threexc`, draft) adds riscv64 musllinux and stable ABI builds; `@mattip` asked for download evidence, pointed out 26 workflows already, and is inclined \"to leave riscv64-muslinux out of the mix for now\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml (patches only for 1.17.0 and 1.17.1: install test_zintegration snippets with no build isolation; none for 2.x).\n",
+        "description_digest": "d5e527c72f55f7d2059de872ddcb1b4602cecb971da1f11aa64ebd3f983742f0",
+        "id": 7192923370,
+        "number": 645,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
+      }
+    },
+    "contribution_id": "python-cffi--cffi/645",
+    "dedupe_key": "python-cffi--cffi/645@g0.r0:planning",
+    "distributions": [
+      "cffi"
+    ],
+    "expected_head": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/python-cffi--cffi",
+    "fork_name": "python-cffi--cffi",
+    "fork_repository_id": 1507560749,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 645,
+    "upstream": "python-cffi/cffi",
+    "upstream_facing": false,
+    "upstream_repository_id": 696427398
+  },
+  "digests": {
+    "task_id": "6c97f6c74293f37106fe26157c23063849808006868c4a8e74f9a5771bc4401e"
+  },
+  "evidence_id": "task-6c97f6c74293f37106fe26157c230638",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task python-cffi--cffi/645@g0.r0:planning"
+}

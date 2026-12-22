@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T18:11:06.523294+00:00",
+  "cause": {
+    "id": "provision-r0-1",
+    "type": "tick"
+  },
+  "contribution_id": "dmlc--xgboost/701",
+  "details": {
+    "fork": "riseproject-upstreaming/dmlc--xgboost",
+    "from_state": "queued.provisioning",
+    "head": "7b151b52ba9429e66d43a96ad6a9c40c39ed1ed2",
+    "reused": false,
+    "to_state": "planning.idle",
+    "verb": "provision_fork"
+  },
+  "from": {
+    "activity": "provisioning",
+    "phase": "queued"
+  },
+  "kind": "provision_fork",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51131156225
+  },
+  "schema_version": 1,
+  "sequence": 2,
+  "to": {
+    "activity": "idle",
+    "phase": "planning"
+  }
+}

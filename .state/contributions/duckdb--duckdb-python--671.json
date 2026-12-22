@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "duckdb--duckdb-python/671@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/duckdb/duckdb-python\n\n### Packages\n\nduckdb\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 40 (duckdb 2.0.1). The RISE index has riscv64 wheels for 2.0.1.\n\n- Already refused: `@gounthar` opened `#393` and `#394` (add `ubuntu-24.04-riscv` and `manylinux_2_39` to `packaging_wheels.yml`); `@evertlammerts` (MEMBER) closed both on 2026-03-24, pointing to `@szarnyasg` in `duckdb/duckdb#21494`: the maintainers decided \"it is a bit too early to introduce RISC-V build in our main build pipeline\" and \"would prefer to wait a few more years\", while accepting riscv64 as an unofficial self-built platform. Likely park unless something has changed since.\n- Topology in `.github/workflows/packaging_wheels.yml`: native runner per arch (`ubuntu-24.04` x86_64, `ubuntu-24.04-arm` aarch64) with cibuildwheel and `cibw_system: manylinux`. riscv64 would follow the aarch64 rows with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-duckdb.yml (no patches).\n",
+      "description_digest": "5e3207b33a933253ee22f53ceee854652f2bb8ddb12a6bbb0c9c6d8b39707bf2",
+      "id": 7192960215,
+      "number": 671,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/671"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "duckdb"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "1ece4faa37ce2e92736929c8250fb3509d80934f",
+    "name": "riseproject-upstreaming/duckdb--duckdb-python",
+    "pr_number": null,
+    "repository_id": 1507557971
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 671,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/671"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "1ece4faa37ce2e92736929c8250fb3509d80934f",

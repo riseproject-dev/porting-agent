@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "numba--llvmlite/678",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "3943c978ab7f0f1f93b249f6e9f29d4bde613aa1",
+    "context": {
+      "history": {
+        "evidence_id": "history-197bfbf188bb9504332e12eef29be46f",
+        "path": ".state/evidence/history-197bfbf188bb9504332e12eef29be46f.json",
+        "sha256": "ce7d5363224c92be09392ca6a3e048854c0ee3a8766749d5e175697e6b6b6613"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/numba/llvmlite\n\n### Packages\n\nllvmlite\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 52 (llvmlite 0.50.0). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- Already refused: `#1485` (`@luhenry`, add a linux-riscv64 wheel builder) was closed on 2026-09-22 by `@swap357`. `@stuartarchibald` in `#923` (2026-09-16, after a developers' meeting): RISC-V stays Tier 2 by Numba's definition until it meets the Tier 1.5 or Tier 1 conditions, so it cannot go into the project's CI or distribution, but code patches so that conda-forge and distributions can build it are welcome. Likely park.\n- Code-level riscv64 work exists: RISC-V target support since 0.38.0 (`#775`, `#788`, `#797`), and `#1449` (open) on `test_optsize_minsize` failing on riscv64, i686 and s390x.\n- Topology: one workflow per platform (`llvmlite_linux-aarch64_wheel_builder.yml` on `ubuntu-26.04-arm`, `manylinux_2_28_aarch64` image), with LLVM built separately by `llvmdev_build.yml` as a conda package.\n",
+        "description_digest": "41d9e0d2ca10af0eae171de481e207f1b2ce45c5352e63b754af204b5e9754bf",
+        "id": 7192970424,
+        "number": 678,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/678"
+      }
+    },
+    "contribution_id": "numba--llvmlite/678",
+    "dedupe_key": "numba--llvmlite/678@g0.r0:planning",
+    "distributions": [
+      "llvmlite"
+    ],
+    "expected_head": "3943c978ab7f0f1f93b249f6e9f29d4bde613aa1",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/numba--llvmlite",
+    "fork_name": "numba--llvmlite",
+    "fork_repository_id": 1507559804,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 678,
+    "upstream": "numba/llvmlite",
+    "upstream_facing": false,
+    "upstream_repository_id": 22725061
+  },
+  "digests": {
+    "task_id": "197bfbf188bb9504332e12eef29be46fe3d761e7863d004f458a6142302c4b30"
+  },
+  "evidence_id": "task-197bfbf188bb9504332e12eef29be46f",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task numba--llvmlite/678@g0.r0:planning"
+}

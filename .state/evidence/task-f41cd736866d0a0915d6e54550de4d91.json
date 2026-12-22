@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "cohere-ai--melody/128",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/python-build-wheels.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "87d5b3245193b7088fdb958df681f904feb96d7e",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "lower",
+        "title_max_length": 72,
+        "title_prefix_required": true,
+        "title_prefixes": [
+          "ci:",
+          "build:",
+          "fix:",
+          "feat:",
+          "chore:",
+          "refactor:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-f41cd736866d0a0915d6e54550de4d91",
+        "path": ".state/evidence/history-f41cd736866d0a0915d6e54550de4d91.json",
+        "sha256": "b94a827218ddecad1c7400e2360adbe94fdec67ab570b4f874036ca8756ee2f7"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cohere-melody` is a leaf package with zero runtime dependencies and one recorded reverse dependency (`xgrammar` 0.2.9). The project graph matches `pyproject.toml` and PyPI metadata (`requires_dist: null`, `requires_python: >=3.10`). Build and test dependencies (`maturin>=1.9,<2.0` from `pyproject.toml` and `pytest` from CI workflows) are omitted from the PyPI runtime graph, as expected; both are available on public PyPI for `linux/riscv64` (`maturin-1.17.0-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl` and `pytest-9.2.0-py3-none-any.whl`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/python-build-wheels.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Linux wheel cross-compilation for `cohere-melody` is configured in the `linux` (and `musllinux`) job matrix of `.github/workflows/python-build-wheels.yml` via `PyO3/maturin-action@v1`. Adding `riscv64` (`runner: ubuntu-22.04`, `target: riscv64`) builds `manylinux_2_31_riscv64` wheels using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.",
+                  "paths": [
+                    ".github/workflows/python-build-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "The `linux` job in `.github/workflows/python-build-wheels.yml` already runs `uraimo/run-on-arch-action@v2` (`distro: ubuntu22.04`) with `pip3 install -U pip pytest` and `pytest --ignore=tests/templating/jinja/python` for every non-x86 target (`!startsWith(matrix.platform.target, 'x86') && matrix.platform.target != 'ppc64'`), which automatically includes `riscv64`. If `musllinux` is also extended to `riscv64`, its `run-on-arch-action` step would need `distro: alpine_edge` for `riscv64`.",
+                  "paths": [
+                    ".github/workflows/python-build-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `release` job in `.github/workflows/python-build-wheels.yml` downloads all artifacts matching `cohere-melody-wheels-*`, attests provenance, uploads to the GitHub Release, and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1`. `cohere-melody-wheels-linux-riscv64` is picked up automatically with no changes to `auto-release.yml`.",
+                  "paths": [
+                    ".github/workflows/python-build-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No changes needed to `pyproject.toml` or `Cargo.toml`: `pyproject.toml` already specifies `maturin>=1.9,<2.0`, `requires-python = \">=3.10\"`, and zero runtime dependencies, with no platform restrictions.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No changes needed: `README.md` and `gobindings/README.md` do not list a supported architecture table or wheel matrix.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No changes needed: `rg` across `src/`, `python/`, `gobindings/`, `release/`, and `template_generation/` confirms zero architecture-specific code, assembly, intrinsics, or `target_arch` conditionals.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cohere-ai--melody--128-r3",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cohere-ai--melody--128-r3.json",
+            "sha256": "05d40f38f901b9db02b7516683c83572de09b9deb56bb00735e7aa306114460c"
+          },
+          "summary": "Completed upstream research for cohere-ai/melody (cohere-melody). Recommend develop (configuration_integration) scoped to .github/workflows/python-build-wheels.yml to add riscv64 to the shared ubuntu-22.04 PyO3/maturin-action Linux wheel build and uraimo/run-on-arch-action pytest matrix. All build/test dependencies (maturin, pytest) are on public PyPI for riscv64 without needing pypi.riseproject.dev."
+        },
+        {
+          "evidence_id": "ci-1506166014-51089226295-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/rust-ci.yml run 51089226295 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "template_sections": [
+        "## Description",
+        "## Related Issue",
+        "## Motivation and Context",
+        "## How Has This Been Tested?"
+      ],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cohere-ai/melody\n\n### Packages\n\ncohere-melody\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cohere-melody.yml (cibuildwheel)\n- version analysed: 0.15.3 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin<2.0,>=1.9`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "a1ad5ac477e76fe76710598fc16679120d4ccc270fabde1dffbcc429d1b742d5",
+        "id": 6703761472,
+        "number": 128,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/128"
+      }
+    },
+    "contribution_id": "cohere-ai--melody/128",
+    "dedupe_key": "cohere-ai--melody/128@g0.r5:submission_rewrite",
+    "distributions": [
+      "cohere-melody"
+    ],
+    "expected_head": "1ad53a253a71423e3ad97aaeefe7a6aa7d05e67a",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cohere-ai--melody",
+    "fork_name": "cohere-ai--melody",
+    "fork_repository_id": 1506166014,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cohere-ai--melody--128-r3",
+      "ci-1506166014-51089226295-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 128,
+    "upstream": "cohere-ai/melody",
+    "upstream_facing": false,
+    "upstream_repository_id": 1073833275
+  },
+  "digests": {
+    "task_id": "f41cd736866d0a0915d6e54550de4d914477451c903202449269c9b5591d4f2e"
+  },
+  "evidence_id": "task-f41cd736866d0a0915d6e54550de4d91",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cohere-ai--melody/128@g0.r5:submission_rewrite"
+}

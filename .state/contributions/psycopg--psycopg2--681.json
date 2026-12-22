@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "psycopg--psycopg2/681@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/psycopg/psycopg2\n\n### Packages\n\npsycopg2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 56 (psycopg2 2.9.13). By design, `psycopg2` publishes no Linux wheels; the binary wheel is `psycopg2-binary`.\n\n- `psycopg2-binary` 2.9.13 already ships riscv64 manylinux and musllinux wheels, added by `psycopg/psycopg2#1813` (merged; `@dvarrazzo`: \"riscv64 packages released\"). `CIBW_ARCHS_LINUX` in `.github/workflows/packages.yml` lists riscv64.\n- Confirm there is nothing left to do for `psycopg2` itself before choosing anything other than park.\n",
+      "description_digest": "7c666370475630449c409f2ab7f6dfd6c4fcf57da633086d9f46edd12c9d73b6",
+      "id": 7192974933,
+      "number": 681,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/681"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "psycopg2"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "7d0375492ec3707b82b89f632c9654b400466d86",
+    "name": "riseproject-upstreaming/psycopg--psycopg2",
+    "pr_number": null,
+    "repository_id": 1507560304
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 681,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/681"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7d0375492ec3707b82b89f632c9654b400466d86",

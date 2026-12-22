@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pycqa--isort/672@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/PyCQA/isort\n\n### Packages\n\nisort\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 41 (isort 9.0.2, mypyc-compiled Linux wheels for x86_64 only, plus a `py3-none-any` wheel). The RISE index has riscv64 wheels for 9.0.2.\n\n- riscv64 users already get the pure `py3-none-any` wheel; the compiled wheels are a speed-up. There is no aarch64 Linux wheel either: `.github/workflows/build.yml` runs `pypa/cibuildwheel` on `ubuntu-latest` with default (native) archs, so riscv64 would be the first non-x86 Linux row, on `ubuntu-24.04-riscv` with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-isort.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "92ee4aa01e48baa985066daefad6457558d131b16f3611a497dced1ef1e82987",
+      "id": 7192961586,
+      "number": 672,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/672"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "isort"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",
+    "name": "riseproject-upstreaming/PyCQA--isort",
+    "pr_number": null,
+    "repository_id": 1507560518
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 672,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/672"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",

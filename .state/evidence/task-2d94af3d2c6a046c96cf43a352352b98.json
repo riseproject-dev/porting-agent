@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "pyca--pynacl/664",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "8477ca10fa475604c22cb0c398dbd62362b260bd",
+    "context": {
+      "history": {
+        "evidence_id": "history-2d94af3d2c6a046c96cf43a352352b98",
+        "path": ".state/evidence/history-2d94af3d2c6a046c96cf43a352352b98.json",
+        "sha256": "e0afe2ad259c94eeb71fb17815482510921acd3ac66557cc913bb8465440f20d"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pyca/pynacl\n\n### Packages\n\npynacl\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 28 (pynacl 1.6.2). The RISE index has riscv64 wheels for 1.6.2.\n\n- Topology: `manylinux` job in `.github/workflows/wheel-builder.yml` runs each row natively (x86_64 on `ubuntu-latest`, aarch64 on `ubuntu-24.04-arm`) inside `ghcr.io/pyca/cryptography-manylinux*` and `cryptography-musllinux_1_2` images, and builds the bundled libsodium from source. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, with only the `manylinux_2_39` and `musllinux_1_2` rows (no `manylinux2014`, `2_28` or `2_34` image).\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Same maintainers as `pyca/cryptography`, where `@alex` and `@reaperhulk` declined riscv64 wheels in `pyca/cryptography#14460` until fast, free, ephemeral runners meet their FAQ criteria. Check whether that policy applies here too before proposing anything.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pynacl.yml (no patches).\n- No riscv64 issue or PR found in this repo (`#495`, 2018, only relaxed a Hypothesis health check for slow architectures, riscv64 among them).\n",
+        "description_digest": "291cd9b3ffe66e173b1dae937f47cb50d00915f26e8389408fefd4ad4e37dd36",
+        "id": 7192950015,
+        "number": 664,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/664"
+      }
+    },
+    "contribution_id": "pyca--pynacl/664",
+    "dedupe_key": "pyca--pynacl/664@g0.r0:planning",
+    "distributions": [
+      "pynacl"
+    ],
+    "expected_head": "8477ca10fa475604c22cb0c398dbd62362b260bd",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pyca--pynacl",
+    "fork_name": "pyca--pynacl",
+    "fork_repository_id": 1507560466,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 664,
+    "upstream": "pyca/pynacl",
+    "upstream_facing": false,
+    "upstream_repository_id": 8350032
+  },
+  "digests": {
+    "task_id": "2d94af3d2c6a046c96cf43a352352b9868e90efa9fabb671aaf11ec5e42bfde2"
+  },
+  "evidence_id": "task-2d94af3d2c6a046c96cf43a352352b98",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task pyca--pynacl/664@g0.r0:planning"
+}

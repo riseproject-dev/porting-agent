@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pyca--cryptography/643@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/pyca/cryptography\n\n### Packages\n\ncryptography\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 1 (cryptography 51.0.1). The RISE index has riscv64 wheels up to 50.0.2.\n\n- Earlier request: `pyca/cryptography#14460` (closed). `@alex` and `@reaperhulk` set the bar for a new architecture (FAQ: https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture): free, ephemeral runners operated by someone else as a GitHub integration, at least 3 concurrent jobs, tests in under 10 minutes on every PR. Last word (2026-06-06): reopen \"if/when high performing RISCV is available\". Check whether the RISE `ubuntu-24.04-riscv` runners meet each criterion, with numbers.\n- Topology: native runners per architecture in `.github/workflows/wheel-builder.yml` (aarch64 and armv7l on `ubuntu-24.04-arm`, ppc64le on `ubuntu-24.04-ppc64le-p10`), each inside a `ghcr.io/pyca/cryptography-manylinux*` image. riscv64 follows the ppc64le rows: native runner, `manylinux_2_39`.\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptography.yml (patches under `patches/cryptography/`: abi3 floor and static engine fallbacks).\n",
+      "description_digest": "eb207fddec0add6de4ffcf022cc74b1fcc8b6627803ce02a9ae72f5ce0cd15e1",
+      "id": 7192920644,
+      "number": 643,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/643"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "cryptography"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0",
+    "name": "riseproject-upstreaming/pyca--cryptography",
+    "pr_number": null,
+    "repository_id": 1507560421
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 643,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/643"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0",

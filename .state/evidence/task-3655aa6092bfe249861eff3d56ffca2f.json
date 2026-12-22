@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "contourpy--contourpy/663",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "context": {
+      "history": {
+        "evidence_id": "history-3655aa6092bfe249861eff3d56ffca2f",
+        "path": ".state/evidence/history-3655aa6092bfe249861eff3d56ffca2f.json",
+        "sha256": "3aefae6165e65ce17c63c658d849cad0c4e7b55fc3ece1adc3580b31ee6e39e6"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/contourpy/contourpy\n\n### Packages\n\ncontourpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 25 (contourpy 1.4.0). The RISE index has riscv64 wheels for 1.4.0.\n\n- riscv64 is already built and tested upstream but deliberately kept off PyPI. `@ianthomas23` (MEMBER) on `#517` set three stages: QEMU docker test runs (done in `#521`), riscv64 in `build_wheels.yml` (done in `#527` by `@justeph`, merged 2026-01-21; wheels go weekly to the Scientific Python nightly index), and PyPI upload only after numpy publishes riscv64 wheels (\"once that happens it will be trivial to do the same here\"). numpy's position is in `numpy/numpy#30216` (open); unless that has changed, this is likely park.\n- Topology in `.github/workflows/build_wheels.yml`: aarch64 natively on `ubuntu-26.04-arm`; ppc64le, riscv64 and s390x on `ubuntu-26.04` through `docker/setup-qemu-action` (pinned `tonistiigi/binfmt:qemu-v8.1.5`). `pyproject.toml` skips `*-musllinux_riscv64` and `cp315*_riscv64`, and a `*riscv64*` override installs numpy before testing from the old RISE GitLab registry (`gitlab.com/api/v4/projects/riseproject%2Fpython%2Fwheel_builder/...`), not pypi.riseproject.dev.\n- `test.yml` has a riscv64 `manylinux_2_39_riscv64` QEMU row that uses the same GitLab index.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-contourpy.yml (no patches).\n",
+        "description_digest": "59f8e8bb83a45da2b45c5e648c5acedaeadc7e9b406515477e5d95c7e264b0b3",
+        "id": 7192948519,
+        "number": 663,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/663"
+      }
+    },
+    "contribution_id": "contourpy--contourpy/663",
+    "dedupe_key": "contourpy--contourpy/663@g0.r0:planning",
+    "distributions": [
+      "contourpy"
+    ],
+    "expected_head": "b71cddda3c12ea7c88bd3a886c4c5af80357a034",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/contourpy--contourpy",
+    "fork_name": "contourpy--contourpy",
+    "fork_repository_id": 1507557853,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 663,
+    "upstream": "contourpy/contourpy",
+    "upstream_facing": false,
+    "upstream_repository_id": 340420997
+  },
+  "digests": {
+    "task_id": "3655aa6092bfe249861eff3d56ffca2f00cfa0d5650bef87cf081fe240abe328"
+  },
+  "evidence_id": "task-3655aa6092bfe249861eff3d56ffca2f",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task contourpy--contourpy/663@g0.r0:planning"
+}

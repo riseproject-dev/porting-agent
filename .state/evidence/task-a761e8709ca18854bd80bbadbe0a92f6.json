@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "matplotlib--matplotlib/661",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "context": {
+      "history": {
+        "evidence_id": "history-a761e8709ca18854bd80bbadbe0a92f6",
+        "path": ".state/evidence/history-a761e8709ca18854bd80bbadbe0a92f6.json",
+        "sha256": "afc58918dd660b9901f66f2db5a80f21d95ff2b1b1651fbb3b61768dc8c0c599"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/matplotlib/matplotlib\n\n### Packages\n\nmatplotlib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 21 (matplotlib 3.11.2). The RISE index has riscv64 wheels up to 3.11.1.\n\n- Topology in `.github/workflows/cibuildwheel.yml`: native runners per arch, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with `CIBW_ARCHS` from the matrix; no QEMU rows, and no publish job in the workflow (wheels are uploaded as artifacts). `pyproject.toml` pins `manylinux-x86_64-image = \"manylinux2014\"`; riscv64 would follow the aarch64 row on a native runner with `manylinux_2_39`.\n- riscv64 test fixes already merged: `#32446` by `@hrw` (longer CI timeouts in `test_determinism.py` and `test_sphinxext.py`, NaN handling in `ticker.py`), merged 2026-11-11, backported to v3.11.x in `#32618` by `@QuLogic`.\n- Open issue `#25123` (2023): bundled FreeType failed to build on riscv64. `@tacaswell` (MEMBER) suggested defaulting to system FreeType where the pinned one does not build; no fix recorded. Check whether the pinned FreeType now builds in `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-matplotlib.yml (patches raise the `test_fontcache_thread_safe` subprocess timeout from 10 to 20 s and, for 3.11.0, pin pytest; no test skips).\n",
+        "description_digest": "006ce2f42b68e1a5acb767067dfebdf2c3705380207add9361d1c740cba1fe7a",
+        "id": 7192945719,
+        "number": 661,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/661"
+      }
+    },
+    "contribution_id": "matplotlib--matplotlib/661",
+    "dedupe_key": "matplotlib--matplotlib/661@g0.r0:planning",
+    "distributions": [
+      "matplotlib"
+    ],
+    "expected_head": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/matplotlib--matplotlib",
+    "fork_name": "matplotlib--matplotlib",
+    "fork_repository_id": 1507559329,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 661,
+    "upstream": "matplotlib/matplotlib",
+    "upstream_facing": false,
+    "upstream_repository_id": 1385122
+  },
+  "digests": {
+    "task_id": "a761e8709ca18854bd80bbadbe0a92f6b139d99f5de91b7682394905d637b3ce"
+  },
+  "evidence_id": "task-a761e8709ca18854bd80bbadbe0a92f6",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task matplotlib--matplotlib/661@g0.r0:planning"
+}

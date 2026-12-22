@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pyca--pynacl/664@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/pyca/pynacl\n\n### Packages\n\npynacl\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 28 (pynacl 1.6.2). The RISE index has riscv64 wheels for 1.6.2.\n\n- Topology: `manylinux` job in `.github/workflows/wheel-builder.yml` runs each row natively (x86_64 on `ubuntu-latest`, aarch64 on `ubuntu-24.04-arm`) inside `ghcr.io/pyca/cryptography-manylinux*` and `cryptography-musllinux_1_2` images, and builds the bundled libsodium from source. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, with only the `manylinux_2_39` and `musllinux_1_2` rows (no `manylinux2014`, `2_28` or `2_34` image).\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Same maintainers as `pyca/cryptography`, where `@alex` and `@reaperhulk` declined riscv64 wheels in `pyca/cryptography#14460` until fast, free, ephemeral runners meet their FAQ criteria. Check whether that policy applies here too before proposing anything.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pynacl.yml (no patches).\n- No riscv64 issue or PR found in this repo (`#495`, 2018, only relaxed a Hypothesis health check for slow architectures, riscv64 among them).\n",
+      "description_digest": "291cd9b3ffe66e173b1dae937f47cb50d00915f26e8389408fefd4ad4e37dd36",
+      "id": 7192950015,
+      "number": 664,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/664"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "pynacl"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "8477ca10fa475604c22cb0c398dbd62362b260bd",
+    "name": "riseproject-upstreaming/pyca--pynacl",
+    "pr_number": null,
+    "repository_id": 1507560466
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 664,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/664"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "8477ca10fa475604c22cb0c398dbd62362b260bd",

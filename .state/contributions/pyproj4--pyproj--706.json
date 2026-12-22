@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pyproj4--pyproj/706@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/pyproj4/pyproj\n\n### Packages\n\npyproj\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 97 (pyproj 3.8.0). The RISE index has riscv64 wheels for 3.8.0.\n\n- Topology in `.github/workflows/release.yaml`: cibuildwheel on native runners, x86_64 on `ubuntu-22.04` and aarch64 on `ubuntu-22.04-arm` (`CIBW_ARCHS: ${{ matrix.arch }}`), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row, on `manylinux_2_39` and `musllinux_1_2`.\n- Linux `before-all` (`ci/proj-compile-wheels.sh`) builds PROJ 9.8.1 and its stack (sqlite, libtiff, curl, nghttp2, OpenSSL 3.2.1) from source, and the test command runs the full `pytest` suite, so a riscv64 row is a long native job.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyproj.yml (one patch, packaging the licences of the libraries bundled into the wheel; not riscv64-specific).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "d6fab0f7830416f353f8ba8ebb0d7eb292182697669db7be3c8edd725a68e9a9",
+      "id": 7193011078,
+      "number": 706,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/706"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "pyproj"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",
+    "name": "riseproject-upstreaming/pyproj4--pyproj",
+    "pr_number": null,
+    "repository_id": 1507560658
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 706,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/706"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "64ad8058a370cf86a2f3a0b9dc3a18474656ffcd",

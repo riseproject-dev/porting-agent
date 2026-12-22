@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "opencv--opencv-python/679@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/opencv/opencv-python\n\n### Packages\n\nopencv-python-headless\nopencv-python\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRanks 53 and 82 (opencv-python-headless and opencv-python 5.1.0.95, `cp37-abi3` manylinux2014 and manylinux_2_28 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels for opencv-python-headless 5.1.0.95 and opencv-python 5.0.0.93.\n\n- Topology in `.github/workflows/build_wheels_manylinux.yml`: native runner per arch (`ubuntu-22.04-arm` for aarch64 builds, `ubuntu-24.04-arm` for tests) inside the project's own `quay.io/opencv-ci/opencv-python-manylinux*` images, whose Dockerfiles live in `docker/` (`manylinux2014`, `manylinux_2_28`, `musllinux_1_2`). riscv64 would need a new `manylinux_2_39` image there first, then the aarch64 rows on `ubuntu-24.04-riscv`.\n- `#1093` (closed): building the sdist on riscv64 failed in the bundled patchelf step; `@asmorkalov` (COLLABORATOR) said it was fixed by `#1000`.\n- Downstream recipes: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-opencv-python-headless.yml (one patch, to `opencv/opencv` `modules/python`: PyObject casts so the bindings compile with the limited API raised to 3.11; not riscv64-specific) and https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-opencv-python.yml (no patches).\n",
+      "description_digest": "f58c7f3f0ebc8da7b6ad4e6faf65bad0a545c192ce24f90a44b1b617eb46f197",
+      "id": 7192971953,
+      "number": 679,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/679"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -34,7 +52,13 @@
     "opencv-python"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5",
+    "name": "riseproject-upstreaming/opencv--opencv-python",
+    "pr_number": null,
+    "repository_id": 1507559938
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -53,7 +77,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -80,7 +104,7 @@
     "number": 679,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/679"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "4.x",
     "base_sha": "0d36dfe37d4a6a1903d7c6c9d6a3dd3d0fec9ec5",

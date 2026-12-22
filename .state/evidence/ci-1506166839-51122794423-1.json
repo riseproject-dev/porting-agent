@@ -1,0 +1,238 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "09704ce90df950625b2530a133cc941047d37bb8",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872588441,
+        "name": "check-docs",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872588911,
+        "name": "codecov",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872588971,
+        "name": "wheels / ubuntu-24.04, ppc64le, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589004,
+        "name": "wheels / ubuntu-24.04, aarch64, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589046,
+        "name": "wheels / ubuntu-24.04, ppc64le, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589074,
+        "name": "wheels / ubuntu-24.04, armv7l, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589075,
+        "name": "wheels / ubuntu-24.04, i686, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589108,
+        "name": "wheels / ubuntu-24.04, armv7l, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589122,
+        "name": "wheels / windows-2022, ARM64, win wheels",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589128,
+        "name": "wheels / ubuntu-24.04, riscv64, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589206,
+        "name": "wheels / windows-latest, x86, win wheels",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589224,
+        "name": "wheels / ubuntu-24.04, aarch64, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589279,
+        "name": "wheels / windows-latest, AMD64, win wheels",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589280,
+        "name": "wheels / ubuntu-24.04, riscv64, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589296,
+        "name": "wheels / ubuntu-24.04, i686, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589322,
+        "name": "wheels / ubuntu-24.04, s390x, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589342,
+        "name": "wheels / ubuntu-24.04, x86_64, musllinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589460,
+        "name": "wheels / ubuntu-24.04, x86_64, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157872589478,
+        "name": "wheels / ubuntu-24.04, s390x, manylinux wheels",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157872591965,
+        "name": "pre-commit",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157918430564,
+        "name": "pass",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/msclock--cppcheck-wheel",
+    "repository_id": 1506166839,
+    "run_attempt": 1,
+    "run_id": 51122794423,
+    "test_merge_sha": null,
+    "workflow_id": 462998314,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "debug_present": false,
+  "evidence_id": "ci-1506166839-51122794423-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51122794423 attempt 1: passed"
+}

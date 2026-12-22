@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "pymupdf--pymupdf/389@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/pymupdf/PyMuPDF\n\n### Packages\n\npymupdf\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 24 (pymupdf 2.3, only `cp311-abi3-manylinux_2_28` wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 1.28.2, nothing for 2.x.\n\n- This tracking issue was opened for `pymupdfb`, whose last release is 1.24.10 (2024-09-02); current PyMuPDF ships a single `pymupdf` wheel with MuPDF built in, so the target is `pymupdf`.\n- Wheels are not built by a dedicated release workflow: `.github/workflows/test.yml` (workflow_dispatch only) runs `scripts/test.py` with free-form arguments on `ubuntu-latest`, with `docker/setup-qemu-action` (`platforms: all`) on the x86_64 host. `scripts/test.py` has `--cibw-release-1` (everything except linux-aarch64) and `--cibw-release-2` (linux-aarch64 alone, testing only the first and last Python because emulated runs hit GitHub's 6 h limit). riscv64 would follow the aarch64 QEMU path, which already runs into that time limit; `--cibw-archs-linux` takes the arch list.\n- `CIBW_SKIP` defaults exclude `*musllinux*aarch64*` (libclang not found), so musllinux on a new arch may hit the same libclang issue.\n- No riscv64 issue or PR found in this repo.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pymupdf.yml (no patches).\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- Version analysed: `pymupdfb` 1.24.10. All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE does not host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- Build requirements: none.\n- Runtime dependencies: none.\n- Test requirements used downstream: none.\n",
+      "description_digest": "e31bab6591893a9decf924b2650b7fadf1210092ae6bc305de28ff9d8e8aa301",
+      "id": 6704511896,
+      "number": 389,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/389"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "pymupdf"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "aa721826b31edf59a7f7193dedf97e263a4c6a94",
+    "name": "riseproject-upstreaming/pymupdf--PyMuPDF",
+    "pr_number": null,
+    "repository_id": 1507560616
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 389,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/389"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "aa721826b31edf59a7f7193dedf97e263a4c6a94",

@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "51789f90daa2042723c1a0701d83b2120269f901",
+    "context": {
+      "history": {
+        "evidence_id": "history-20bb3ae4e34f4eaf60047716fe09d806",
+        "path": ".state/evidence/history-20bb3ae4e34f4eaf60047716fe09d806.json",
+        "sha256": "7707b91e1e701adef5b178edb7dcaa7bc94ee17d6c21de972fb7c4121d581206"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/mosquito/caio\n\n### Packages\n\ncaio\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 46 (caio 1.0.0, manylinux_2_34 and musllinux_1_2 wheels for x86_64 and aarch64). The RISE index has riscv64 wheels up to 0.12.10.\n\n- 1.0.0 moved the build to maturin and Rust, so the 0.12.x downstream recipe and patches may not carry over.\n- Topology in `.github/workflows/wheels.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64), `docker run quay.io/pypa/<image>_<arch> bash scripts/make-wheels.sh` with `image: [manylinux_2_34, musllinux_1_2]`. riscv64 would run on `ubuntu-24.04-riscv`, but needs `manylinux_2_39` instead of `manylinux_2_34`, so the image matrix has to be split per arch.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-caio.yml. Its 2 patches (every version from 0.12.4 to 0.12.9) are test-only: a longer completion-wait budget for slower machines, and waiting on what is asserted with a scaled context. Each is a finding to diagnose (slow runner vs flaky test), not to upstream as is.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "bbb7018d616a35f8df7033288ea0732a93ecd5d3488ce51bff405962593a8e60",
+        "id": 7192965844,
+        "number": 675,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/675"
+      }
+    },
+    "contribution_id": "mosquito--caio/675",
+    "dedupe_key": "mosquito--caio/675@g0.r0:planning",
+    "distributions": [
+      "caio"
+    ],
+    "expected_head": "51789f90daa2042723c1a0701d83b2120269f901",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/mosquito--caio",
+    "fork_name": "mosquito--caio",
+    "fork_repository_id": 1507559623,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 675,
+    "upstream": "mosquito/caio",
+    "upstream_facing": false,
+    "upstream_repository_id": 235211272
+  },
+  "digests": {
+    "task_id": "20bb3ae4e34f4eaf60047716fe09d8069b9f94303f6b6cf78bd01885c0c87e05"
+  },
+  "evidence_id": "task-20bb3ae4e34f4eaf60047716fe09d806",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task mosquito--caio/675@g0.r0:planning"
+}

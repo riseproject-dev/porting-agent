@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "aio-libs--frozenlist/650@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/aio-libs/frozenlist\n\n### Packages\n\nfrozenlist\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 8 (frozenlist 1.8.0). The RISE index has riscv64 wheels for 1.8.0.\n\n- riscv64 is already in the release matrix: `#741` by `@justeph` was merged by `@webknjaz` (2026-05-06), adding riscv64 to the `qemu` list of the `build-wheels-for-odd-archs` job in `.github/workflows/ci-cd.yml`, and `#744` was closed with it. No release has been cut since 1.8.0 (2025-10-06), so PyPI has no riscv64 wheel yet. Check whether anything is left to do besides waiting for the next release.\n- Topology: ppc64le, s390x and riscv64 build under `docker/setup-qemu-action` on `ubuntu-latest`; aarch64 builds natively on `ubuntu-24.04-arm`, armv7l under QEMU on `ubuntu-24.04-arm`. riscv64 currently follows the ppc64le/s390x rows.\n- Open PR `#852` by `@threexc` (2026-09-17) moves riscv64 to native RISE runners; no maintainer has responded.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-frozenlist.yml (patches adjust an interface test for Python 3.15 and drop the free-threading cibuildwheel `enable` setting; neither is riscv64-specific).\n",
+      "description_digest": "5d4a9aff66605ba0c994de9a73e817a6a3935660fd36560488a50668f3c2bcba",
+      "id": 7192930201,
+      "number": 650,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/650"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "frozenlist"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "4719288471c295cbc0a5faeaaa1f0c73a1480fa5",
+    "name": "riseproject-upstreaming/aio-libs--frozenlist",
+    "pr_number": null,
+    "repository_id": 1507557344
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 650,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/650"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "4719288471c295cbc0a5faeaaa1f0c73a1480fa5",

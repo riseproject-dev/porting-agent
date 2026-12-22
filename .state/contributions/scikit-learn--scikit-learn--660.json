@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "scikit-learn--scikit-learn/660@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/scikit-learn/scikit-learn\n\n### Packages\n\nscikit-learn\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 20 (scikit-learn 1.10.0). The RISE index has riscv64 wheels up to 1.9.1.\n\n- Wheels are no longer built in this repo: `.github/workflows/wheels.yml` only calls `scikit-learn/scikit-learn-release/.github/workflows/build-wheels.yml@main`. Plan against https://github.com/scikit-learn/scikit-learn-release, whose matrix uses native runners per arch (x86_64 on `ubuntu-latest`, aarch64 on `ubuntu-24.04-arm`), manylinux only. riscv64 would follow the aarch64 rows on a native runner with `manylinux_2_39`.\n- Open PR `#33580` by `@gounthar` (2026-03-19) edits this repo's `wheels.yml`, which is now a stub, so it targets the wrong file; no maintainer review.\n- Earlier issue `#30123` was closed by `@lesteve` (MEMBER, 2024-10-23). `@ogrisel` (MEMBER) set the bar: show the test suite running in under 30 minutes on a public CI service and official riscv64 wheels might be reconsidered. Measure that on `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-learn.yml (no patches).\n",
+      "description_digest": "9bb97f546cbbf6a980f0d356b4679240c68beea51f892a7c0adc058f7465b238",
+      "id": 7192944360,
+      "number": 660,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/660"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "scikit-learn"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "f8b5af7c3b8b4187b2f27417239a2cfda7e332d9",
+    "name": "riseproject-upstreaming/scikit-learn--scikit-learn",
+    "pr_number": null,
+    "repository_id": 1507561195
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 660,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/660"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "f8b5af7c3b8b4187b2f27417239a2cfda7e332d9",

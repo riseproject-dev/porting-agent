@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "python-pendulum--pendulum/684@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/python-pendulum/pendulum\n\n### Packages\n\npendulum\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 59 (pendulum 3.3.0). The RISE index has riscv64 wheels for 3.3.0.\n\n- A riscv64 PR is already open: `#1129` by `@threexc` (2026-12-18, no review or comment yet). It bumps musllinux to `1_2`, `maturin-action` to v1.51.0 and `setup-python` to v7.1.0 with the RISE `python-versions` mirror, and adds a manylinux riscv64 job on the native `ubuntu-24.04-riscv` runner. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/release.yml`: every Linux row runs on `ubuntu-latest` (x86_64) and cross-compiles with `PyO3/maturin-action` (v1.49.4 pinned); ppc64le and s390x are plain `target:` rows there, manylinux only. A riscv64 row added the same way would cross-compile on x86_64, unlike `#1129`, which uses a native runner. musllinux rows still use `musllinux_1_1`, which has no riscv64 image.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pendulum.yml (no patches).\n",
+      "description_digest": "b7405dc373f134007d24b894a86b97c8419ff07d2057e442076245c7ccca151c",
+      "id": 7192979425,
+      "number": 684,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/684"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "pendulum"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "74e7b19cba01de22b8cc44612143243aff4d0813",
+    "name": "riseproject-upstreaming/python-pendulum--pendulum",
+    "pr_number": null,
+    "repository_id": 1507560859
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 684,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/684"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "74e7b19cba01de22b8cc44612143243aff4d0813",

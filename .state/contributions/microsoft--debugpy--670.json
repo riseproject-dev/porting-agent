@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "microsoft--debugpy/670@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/microsoft/debugpy\n\n### Packages\n\ndebugpy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 38 (debugpy 1.8.23, Linux wheels for x86_64 only, plus a `py2.py3-none-any` wheel). The RISE index has riscv64 wheels up to 1.8.22.\n\n- riscv64 users already get the pure `py2.py3-none-any` wheel, without the compiled pydevd speedups and attach helpers. There is no aarch64 Linux wheel either, so riscv64 would be the first non-x86 Linux architecture.\n- Release wheels are not built by GitHub Actions: `.github/workflows/` only holds PR validation, CodeQL and housekeeping, and `azure-pipelines/` only coverage jobs. The release pipeline is not in the public repo, so find out how Microsoft builds the wheels before scoping anything.\n- `#1984` by `@Xeonacid` (merged 2026-01-05 by `@rchiodo`) stopped hard-coding amd64 in `build_attach_binaries.py` and made `compile_linux` warn instead of exit on other arches, \"so the package can be compiled ... on arches like aarch64 and riscv64\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-debugpy.yml (no patches).\n",
+      "description_digest": "9ab108274c91ae553333a847a1e4495d638cb8999d8c7cbd88ab06016f866ceb",
+      "id": 7192958878,
+      "number": 670,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/670"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "debugpy"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "b09d0bd40cc36ec9f84267cca91da17605aeb69c",
+    "name": "riseproject-upstreaming/microsoft--debugpy",
+    "pr_number": null,
+    "repository_id": 1507559383
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 670,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/670"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "b09d0bd40cc36ec9f84267cca91da17605aeb69c",

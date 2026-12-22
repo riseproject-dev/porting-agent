@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "temporalio--sdk-python/686@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/temporalio/sdk-python\n\n### Packages\n\ntemporalio\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 66 (temporalio 1.38.0). The RISE index has riscv64 wheels up to 1.35.0.\n\n- Topology in `.github/workflows/release-publish.yml` (manual `workflow_dispatch`): native runner per arch, one cibuildwheel `cp311` abi3 build each. aarch64 manylinux and musllinux run on the larger `ubuntu-24.04-arm64-2-core` runner. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, and would also need adding to `build` in `[tool.cibuildwheel]` of `pyproject.toml`, which lists every target explicitly.\n- Release wheel testing needs a local Temporal dev server, which ships no riscv64 binary (the bridge raises \"Unsupported arch: riscv64\"). The downstream recipe therefore runs only a server-free subset of the tests, with several `--deselect`s. Each of those is a finding to diagnose, and the dev-server binary is a dependency outside this repo.\n- protoc: `scripts/cibuildwheel_before_build_linux.sh` falls back to `pip install protoc-wheel-0` when no `protoc` is found, and protoc-wheel-0 has no riscv64 wheel or sdist; the downstream recipe installs `protobuf-compiler` from the image's CRB repo instead. The Rust core comes from the recursive submodule `temporalio/bridge/sdk-core` (`temporalio/sdk-rust`).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-temporalio.yml (no patches; overrides before-build, environment and tests).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "e275a9b4fc5aeede4f8208fdfc4a842acaea1b223273fd906e784bf18e67cb7c",
+      "id": 7192982450,
+      "number": 686,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/686"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "temporalio"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "93fc7628e7dffbc14f5e97157a7af50a7bada570",
+    "name": "riseproject-upstreaming/temporalio--sdk-python",
+    "pr_number": null,
+    "repository_id": 1507561487
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 686,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/686"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "93fc7628e7dffbc14f5e97157a7af50a7bada570",

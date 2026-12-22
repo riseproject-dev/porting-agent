@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",
+    "context": {
+      "history": {
+        "evidence_id": "history-ab462c054f4f1fcf35aa009572ca3dcb",
+        "path": ".state/evidence/history-ab462c054f4f1fcf35aa009572ca3dcb.json",
+        "sha256": "95eeedb39feb465b6cab9cc870bd67bd02f5f0d4631ca5fd9711f3efce33c443"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/fonttools/py-zopfli\n\n### Packages\n\nzopfli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 69 (zopfli 0.4.3). The RISE index has riscv64 wheels for 0.4.3.\n\n- Topology in `.github/workflows/ci.yml`: the `build_arch_wheels` job builds aarch64 on `ubuntu-latest` (x86_64) through `docker/setup-qemu-action` and `CIBW_ARCHS: aarch64`, as a single cp310 abi3 wheel plus a PyPy 3.11 wheel. riscv64 would follow the CPython aarch64 row under QEMU (cp310 abi3; riscv64 has `manylinux_2_39` and `musllinux_1_2` images only).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zopfli.yml (cibuildwheel, no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 0.4.3 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools` (`setuptools<72.2.0` on PyPy), `setuptools_scm`\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+        "description_digest": "f1d2e18216369373c8571b3091459b72b875c04374dc3dde8c80436e0e3d457a",
+        "id": 6705038617,
+        "number": 580,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/580"
+      }
+    },
+    "contribution_id": "fonttools--py-zopfli/580",
+    "dedupe_key": "fonttools--py-zopfli/580@g0.r0:planning",
+    "distributions": [
+      "zopfli"
+    ],
+    "expected_head": "9ab72eeb472022ecebdade5a678c42d310743973",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/fonttools--py-zopfli",
+    "fork_name": "fonttools--py-zopfli",
+    "fork_repository_id": 1507558332,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 580,
+    "upstream": "fonttools/py-zopfli",
+    "upstream_facing": false,
+    "upstream_repository_id": 79144052
+  },
+  "digests": {
+    "task_id": "ab462c054f4f1fcf35aa009572ca3dcb9302caf2c23af48d9a4bce279b654756"
+  },
+  "evidence_id": "task-ab462c054f4f1fcf35aa009572ca3dcb",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task fonttools--py-zopfli/580@g0.r0:planning"
+}

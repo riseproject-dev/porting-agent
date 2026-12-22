@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "shapely--shapely/676@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/shapely/shapely\n\n### Packages\n\nshapely\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 48 (shapely 2.2.0). The RISE index has riscv64 wheels for 2.2.0.\n\n- Topology in `.github/workflows/release.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64). Each row first builds a GEOS base image with `docker/build-push-action` (`<baseimage>_geos:<GEOS_VERSION>` from `manylinux_2_28_<arch>` or `musllinux_1_2_<arch>`), then runs cibuildwheel with `CIBW_ARCHS` and per-arch `CIBW_MANYLINUX_*_IMAGE`. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, from `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n- `[tool.cibuildwheel] skip` in `pyproject.toml` explicitly excludes `*_ppc64le` and `*_s390x`; check the history of that line for the maintainers' stance on extra architectures.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-shapely.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+      "description_digest": "86e665862e835a5733520294dde4e6d52b8436e2e533dbfc13dc32fb74900d5d",
+      "id": 7192967345,
+      "number": 676,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/676"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "shapely"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",
+    "name": "riseproject-upstreaming/shapely--shapely",
+    "pr_number": null,
+    "repository_id": 1507561316
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 676,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/676"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",

@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "explosion--spacy/707@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/explosion/spaCy\n\n### Packages\n\nspacy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 98 (spacy 3.8.21). The RISE index has riscv64 wheels up to 3.8.18.\n\n- The release workflow is shared: `.github/workflows/cibuildwheel.yml` calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e` (`# main`), whose fixed OS matrix is `ubuntu-latest`, `ubuntu-24.04-arm`, Windows and macOS, with `archs = [\"native\"]` in `pyproject.toml`. aarch64 is native, so riscv64 would be a native `ubuntu-24.04-riscv` runner. `@honnibal` added an `os-matrix` input to gha-cibuildwheel `main` in 2ade48ac (2026-10-26), so a riscv64 runner can be added by bumping the pin and setting `os-matrix`, without changing the shared workflow.\n- Precedent in the same org: `explosion/cymem#54` (open, opened 2026-12-21) does exactly that for cymem: bumps the pin to 2ade48ac, adds `ubuntu-24.04-riscv` through `os-matrix`, and adds a riscv64 test override. Check its outcome before opening the spaCy PR. No riscv64 issue or PR found in spaCy itself.\n- `pyproject.toml` pins the manylinux image per arch (`manylinux_2_28` for x86_64 and aarch64); riscv64 needs `manylinux-riscv64-image = \"manylinux_2_39\"` (and musllinux `musllinux_1_2`). `before-all` installs Rust with rustup, which supports riscv64gc.\n- Dependencies: the build requires `cymem`, `preshed`, `murmurhash`, `thinc` and `numpy>=2`, and the runtime adds `srsly` and (through thinc) `blis`; none of these has a riscv64 wheel on PyPI today, so an upstream riscv64 build would compile them from sdist unless the explosion ones land first. Order the work with the other explosion repos.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-spacy.yml (no patches).\n",
+      "description_digest": "7fdbcaceb95d786ac909c9af2b13db300b1b00b7d00e09d102fd4bbdccc2f3de",
+      "id": 7193012435,
+      "number": 707,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/707"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "spacy"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "cb8edd4394654eaa430ad217d5a6beed189e34cd",
+    "name": "riseproject-upstreaming/explosion--spaCy",
+    "pr_number": null,
+    "repository_id": 1507558085
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 707,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/707"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "cb8edd4394654eaa430ad217d5a6beed189e34cd",

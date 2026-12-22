@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "explosion--spacy/707",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "cb8edd4394654eaa430ad217d5a6beed189e34cd",
+    "context": {
+      "history": {
+        "evidence_id": "history-dd8543761a2dd4fc46a909c35bfb8675",
+        "path": ".state/evidence/history-dd8543761a2dd4fc46a909c35bfb8675.json",
+        "sha256": "b8165b08577e316ad0853551afd33bdb661d3785ed503e236e85751afa5c2a32"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/explosion/spaCy\n\n### Packages\n\nspacy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 98 (spacy 3.8.21). The RISE index has riscv64 wheels up to 3.8.18.\n\n- The release workflow is shared: `.github/workflows/cibuildwheel.yml` calls `explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@3b35a93e` (`# main`), whose fixed OS matrix is `ubuntu-latest`, `ubuntu-24.04-arm`, Windows and macOS, with `archs = [\"native\"]` in `pyproject.toml`. aarch64 is native, so riscv64 would be a native `ubuntu-24.04-riscv` runner. `@honnibal` added an `os-matrix` input to gha-cibuildwheel `main` in 2ade48ac (2026-10-26), so a riscv64 runner can be added by bumping the pin and setting `os-matrix`, without changing the shared workflow.\n- Precedent in the same org: `explosion/cymem#54` (open, opened 2026-12-21) does exactly that for cymem: bumps the pin to 2ade48ac, adds `ubuntu-24.04-riscv` through `os-matrix`, and adds a riscv64 test override. Check its outcome before opening the spaCy PR. No riscv64 issue or PR found in spaCy itself.\n- `pyproject.toml` pins the manylinux image per arch (`manylinux_2_28` for x86_64 and aarch64); riscv64 needs `manylinux-riscv64-image = \"manylinux_2_39\"` (and musllinux `musllinux_1_2`). `before-all` installs Rust with rustup, which supports riscv64gc.\n- Dependencies: the build requires `cymem`, `preshed`, `murmurhash`, `thinc` and `numpy>=2`, and the runtime adds `srsly` and (through thinc) `blis`; none of these has a riscv64 wheel on PyPI today, so an upstream riscv64 build would compile them from sdist unless the explosion ones land first. Order the work with the other explosion repos.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-spacy.yml (no patches).\n",
+        "description_digest": "7fdbcaceb95d786ac909c9af2b13db300b1b00b7d00e09d102fd4bbdccc2f3de",
+        "id": 7193012435,
+        "number": 707,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/707"
+      }
+    },
+    "contribution_id": "explosion--spacy/707",
+    "dedupe_key": "explosion--spacy/707@g0.r0:planning",
+    "distributions": [
+      "spacy"
+    ],
+    "expected_head": "cb8edd4394654eaa430ad217d5a6beed189e34cd",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/explosion--spaCy",
+    "fork_name": "explosion--spaCy",
+    "fork_repository_id": 1507558085,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 707,
+    "upstream": "explosion/spaCy",
+    "upstream_facing": false,
+    "upstream_repository_id": 21467110
+  },
+  "digests": {
+    "task_id": "dd8543761a2dd4fc46a909c35bfb8675cac90e8118e8c45f2b50bf1f4a76797c"
+  },
+  "evidence_id": "task-dd8543761a2dd4fc46a909c35bfb8675",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task explosion--spacy/707@g0.r0:planning"
+}

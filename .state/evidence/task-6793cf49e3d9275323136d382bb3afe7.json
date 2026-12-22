@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "pymssql--pymssql/388",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "d871a6d5665da3088f5e5064e1c58419d853665d",
+    "context": {
+      "history": {
+        "evidence_id": "history-6793cf49e3d9275323136d382bb3afe7",
+        "path": ".state/evidence/history-6793cf49e3d9275323136d382bb3afe7.json",
+        "sha256": "7f9690d3ecf1f6b87f3037b9aadc59f400bda3e40318f0c376a437bb4191c8de"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pymssql/pymssql\n\n### Packages\n\npymssql\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 74 (pymssql 2.4.8). The RISE index has riscv64 wheels up to 2.4.6.\n\n- Topology in `.github/workflows/build_wheels.yml`: x86_64 and i686 wheels build in `build_wheels` on `ubuntu-latest` with a SQL Server service container for the tests; aarch64 builds natively in `build_wheels_2` on `ubuntu-24.04-arm` (`CIBW_ARCHS_LINUX: auto`, manylinux and musllinux, without the SQL Server service). riscv64 would be another `os:` entry in `build_wheels_2` on `ubuntu-24.04-riscv`. Its `CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28` has no riscv64 counterpart; riscv64 uses `manylinux_2_39`.\n- FreeTDS is downloaded and built statically in cibuildwheel's `before-all` (`dev/build.py --static-freetds`, after `yum install openssl-devel krb5-devel glibc-gconv-extra`), so no prebuilt binary is involved.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pymssql.yml (single patch: ships the FreeTDS licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 2.4.8 (no riscv64 wheel on pypi.org; the snapshot analysed 2.4.6)\n- build requirements: `packaging>=24.2`, `setuptools>80.0`, `setuptools_scm[toml]>=8.0`, `wheel>=0.36.2`, `Cython>=3.1.0`, `tomli`, `standard-distutils` (Python 3.12 and later)\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+        "description_digest": "e92c12dc04966220a853ae5c9ec1d38c155055281b559cee60e6b6bec1018aea",
+        "id": 6704509074,
+        "number": 388,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/388"
+      }
+    },
+    "contribution_id": "pymssql--pymssql/388",
+    "dedupe_key": "pymssql--pymssql/388@g0.r0:planning",
+    "distributions": [
+      "pymssql"
+    ],
+    "expected_head": "d871a6d5665da3088f5e5064e1c58419d853665d",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pymssql--pymssql",
+    "fork_name": "pymssql--pymssql",
+    "fork_repository_id": 1507560568,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 388,
+    "upstream": "pymssql/pymssql",
+    "upstream_facing": false,
+    "upstream_repository_id": 12704584
+  },
+  "digests": {
+    "task_id": "6793cf49e3d9275323136d382bb3afe717ca4e06b69020b126aa8cc45d335e5b"
+  },
+  "evidence_id": "task-6793cf49e3d9275323136d382bb3afe7",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task pymssql--pymssql/388@g0.r0:planning"
+}

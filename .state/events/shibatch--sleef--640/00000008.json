@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T18:11:06.523294+00:00",
+  "cause": {
+    "id": "branch:5700267017d2",
+    "type": "observation"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5700267017d2d24ecdd148335355aed506dde1ba",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51131156225
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

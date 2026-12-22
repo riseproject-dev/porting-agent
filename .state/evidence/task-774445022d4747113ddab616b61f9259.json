@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "pyca--cryptography/643",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0",
+    "context": {
+      "history": {
+        "evidence_id": "history-774445022d4747113ddab616b61f9259",
+        "path": ".state/evidence/history-774445022d4747113ddab616b61f9259.json",
+        "sha256": "431b2c809eccffbad653306483f1f4d1e7c6615601cddf4625bcfab10815d753"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/pyca/cryptography\n\n### Packages\n\ncryptography\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 1 (cryptography 51.0.1). The RISE index has riscv64 wheels up to 50.0.2.\n\n- Earlier request: `pyca/cryptography#14460` (closed). `@alex` and `@reaperhulk` set the bar for a new architecture (FAQ: https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture): free, ephemeral runners operated by someone else as a GitHub integration, at least 3 concurrent jobs, tests in under 10 minutes on every PR. Last word (2026-06-06): reopen \"if/when high performing RISCV is available\". Check whether the RISE `ubuntu-24.04-riscv` runners meet each criterion, with numbers.\n- Topology: native runners per architecture in `.github/workflows/wheel-builder.yml` (aarch64 and armv7l on `ubuntu-24.04-arm`, ppc64le on `ubuntu-24.04-ppc64le-p10`), each inside a `ghcr.io/pyca/cryptography-manylinux*` image. riscv64 follows the ppc64le rows: native runner, `manylinux_2_39`.\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptography.yml (patches under `patches/cryptography/`: abi3 floor and static engine fallbacks).\n",
+        "description_digest": "eb207fddec0add6de4ffcf022cc74b1fcc8b6627803ce02a9ae72f5ce0cd15e1",
+        "id": 7192920644,
+        "number": 643,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/643"
+      }
+    },
+    "contribution_id": "pyca--cryptography/643",
+    "dedupe_key": "pyca--cryptography/643@g0.r0:planning",
+    "distributions": [
+      "cryptography"
+    ],
+    "expected_head": "f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/pyca--cryptography",
+    "fork_name": "pyca--cryptography",
+    "fork_repository_id": 1507560421,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 643,
+    "upstream": "pyca/cryptography",
+    "upstream_facing": false,
+    "upstream_repository_id": 11939484
+  },
+  "digests": {
+    "task_id": "774445022d4747113ddab616b61f9259289379ae3682afbbcf16c86796df5567"
+  },
+  "evidence_id": "task-774445022d4747113ddab616b61f9259",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task pyca--cryptography/643@g0.r0:planning"
+}

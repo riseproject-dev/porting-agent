@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "bastibe--python-soundfile/695",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "master",
+    "base_sha": "e8293394e6b712240f06aea5d074956481abf33e",
+    "context": {
+      "history": {
+        "evidence_id": "history-3163c05e3ab853360fe8b16465a38cdb",
+        "path": ".state/evidence/history-3163c05e3ab853360fe8b16465a38cdb.json",
+        "sha256": "f3e4e13a39f4be281ec5f38b5b04c52d16ed4ce5efadec0f0cac11ab4d60b0e4"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/bastibe/python-soundfile\n\n### Packages\n\nsoundfile\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 79 (soundfile 0.14.0, `py2.py3-none` platform wheels for x86_64 and aarch64 only). The RISE index has riscv64 wheels for 0.14.0.\n\n- Release wheels are not built by GitHub Actions: `python-package.yml` only runs tests, and the wheels are `bdist_wheel` runs that bundle a prebuilt `libsndfile_<arch>.so` from the `_soundfile_data` submodule (https://github.com/bastibe/libsndfile-binaries), selected through `PYSOUNDFILE_PLATFORM` and `PYSOUNDFILE_ARCHITECTURE` in `setup.py`. Find out how `@bastibe` produces and uploads them before scoping anything.\n- libsndfile-binaries already ships `libsndfile_riscv64.so` since its `#41` (merged by `@bastibe`, 2026-01-11), cross-compiled in a `debian:12` container on `ubuntu-22.04` (the `build-libs-linux-riscv64` job, like the arm64 one). This repo's submodule is still pinned at `a3e6f97` (2025-01-02), which has no riscv64 library, so a submodule bump is part of the port.\n- `setup.py` tags every Linux wheel `manylinux_2_28_<arch>`; riscv64 has no `manylinux_2_28`, only `manylinux_2_39`. The single downstream patch, `0001-setup.py-update-to-match-manylinux-2_39.patch`, changes that tag. Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-soundfile.yml.\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "4c44f9c37bc61d4fcedcfbb80231a2c668af922e66b3fd6a3b9f2a723d495ecc",
+        "id": 7192995235,
+        "number": 695,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/695"
+      }
+    },
+    "contribution_id": "bastibe--python-soundfile/695",
+    "dedupe_key": "bastibe--python-soundfile/695@g0.r0:planning",
+    "distributions": [
+      "soundfile"
+    ],
+    "expected_head": "e8293394e6b712240f06aea5d074956481abf33e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/bastibe--python-soundfile",
+    "fork_name": "bastibe--python-soundfile",
+    "fork_repository_id": 1507557624,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 695,
+    "upstream": "bastibe/python-soundfile",
+    "upstream_facing": false,
+    "upstream_repository_id": 12406971
+  },
+  "digests": {
+    "task_id": "3163c05e3ab853360fe8b16465a38cdbaf1c7a05648542907f857f343d279fd2"
+  },
+  "evidence_id": "task-3163c05e3ab853360fe8b16465a38cdb",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task bastibe--python-soundfile/695@g0.r0:planning"
+}

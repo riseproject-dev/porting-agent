@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gmp/119",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "cmeel",
+    "base_sha": "6003331dbe9d90b0f54af4bd46a7755138e02868",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "release:",
+          "pre-commit:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-c778961125af20fa9f4805c5b3079f64",
+        "path": ".state/evidence/history-c778961125af20fa9f4805c5b3079f64.json",
+        "sha256": "467d38dfb28aae8452d1b92f9fa0ca97ea921c97b99818970424f0f66a096d30"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`cmeel-gmp` itself is not indexed in `project-graph`, while its sole runtime and build-backend dependency `cmeel` (`0.62.0`) is indexed with all build/optional dependencies available on public PyPI for `riscv64`.\n\nComparison with the checkout (`pyproject.toml`) and `cmake-wheel/meta/distribution.gv`:\n- **Omission in `project-graph`**: Queries for `core:identityName \"cmeel-gmp\"`, `core:packageName \"cmeel-gmp\"`, and `cmeel_gmp` returned 0 bindings, so `cmeel-gmp`'s own edges are absent from the graph.\n- **Build dependencies** (from `pyproject.toml` and `cmeel/0.62.0` in `project-graph`): `cmeel[build]`, which pulls `cmake>=3.31.2` (native `manylinux_2_35_riscv64` wheels on public PyPI), `git-archive-all`, `packaging>=24.2`, and `wheel>=0.45.1` (all pure-Python wheels on public PyPI).\n- **Runtime dependencies** (from PyPI metadata and `cmeel` backend): `cmeel` only (pure-Python `py3-none-any` wheel; `tomli` only on Python < 3.11).\n- **Optional / CLI dependencies of `cmeel`**: `argcomplete` (only for `cmeel[cli]`, not required by `cmeel-gmp`).\n- **Test dependencies** (from `.github/workflows/release.yml`): `wheel` and `simple503` (both pure-Python wheels on public PyPI).\n- **Reverse dependencies** (from `cmake-wheel/meta/distribution.gv`, since `cmeel-gmp` is absent from `project-graph`): `cmeel-mpfr`, `cmeel-mpc`, and `cmeel-libgfortran` depend on `cmeel-gmp`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`jobs.wheel` in `.github/workflows/release.yml` runs `cibuildwheel` on native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-15`) for `cp313`. Adding `ubuntu-24.04-riscv` to `matrix.os` and pinning `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"` builds `cmeel_gmp-6.3.0-0-py3-none-manylinux_2_39_riscv64.whl`.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`jobs.test-wheel` in `.github/workflows/release.yml` downloads the built wheel on the same `matrix.os`, upgrades `pip`, indexes the wheel with `simple503`, installs `cmeel`, and installs `cmeel-gmp`. Adding `ubuntu-24.04-riscv` to `jobs.test-wheel.strategy.matrix.os` validates the riscv64 wheel and automatically includes it in `jobs.check` (`check-macos-linux`).",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`jobs.release` in `.github/workflows/release.yml` already depends on `[\"test-wheel\", \"test-sdist\"]`, downloads all artifacts with `merge-multiple: true`, attaches `dist/cmeel_gmp*.{whl,tar.gz}` to the GitHub Release, and publishes to PyPI via `pypa/gh-action-pypi-publish@release/v1`. `.cirrus.yml` is a legacy macOS-arm64-only config and needs no changes.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` uses `build-backend = \"cmeel\"`, `requires = [\"cmeel[build]\"]`, `has-sitelib = false`, and `run-tests = false`. It is completely architecture-agnostic and already produces valid `py3-none-manylinux_2_39_riscv64` wheels in `riseproject-dev/python-wheels` without modification.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` is a 5-line project description with PyPI and Release workflow badges and does not list supported platforms or architectures; no documentation files exist under `docs/` or require updates.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`CMakeLists.txt` downloads GNU GMP 6.3.0 via `ExternalProject_Add` and runs standard `./configure --prefix=${CMAKE_INSTALL_PREFIX}`, `make`, and `make install` with no architecture-specific flags or vendored source code. GMP 6.3.0 builds cleanly on `linux/riscv64` as verified by `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-cmake-wheel--cmeel-gmp--119-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-cmake-wheel--cmeel-gmp--119-r0.json",
+            "sha256": "a18dd72d2bae0abbcf4b291100e9a3e528b0c1080a17873f50c99bf052a5a13c"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `cmake-wheel/cmeel-gmp`: PyPI 6.3.0 lacks a `riscv64` wheel, `.github/workflows/release.yml` already uses native per-architecture runners (`ubuntu-24.04`, `ubuntu-24.04-arm`) with `cibuildwheel`, all build/runtime/test dependencies are on public PyPI for `riscv64`, and downstream `riseproject-dev/python-wheels` already builds `v6.3.0.c0` cleanly with zero source patches. Adding `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE` to `.github/workflows/release.yml` enables native riscv64 wheel building, testing, and publishing."
+        },
+        {
+          "evidence_id": "ci-1506165645-51073223595-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/release.yml run 51073223595 attempt 1: passed"
+        }
+      ],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "template_sections": [],
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/cmake-wheel/cmeel-gmp\n\n### Packages\n\ncmeel-gmp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cmeel-gmp.yml (cibuildwheel)\n- version analysed: 6.3.0 (no riscv64 wheel on pypi.org)\n- build requirements: `cmeel[build]`\n- runtime dependencies: `cmeel`\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "1daff8695e6c5a62f9e57b8e43f1d3e47831f3dccf3a70b188ff5710fac3a127",
+        "id": 6703736156,
+        "number": 119,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/119"
+      }
+    },
+    "contribution_id": "cmake-wheel--cmeel-gmp/119",
+    "dedupe_key": "cmake-wheel--cmeel-gmp/119@g0.r5:submission_rewrite",
+    "distributions": [
+      "cmeel-gmp"
+    ],
+    "expected_head": "235d8dac4f33bf748e464984ce4cb92b400f2f61",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/cmake-wheel--cmeel-gmp",
+    "fork_name": "cmake-wheel--cmeel-gmp",
+    "fork_repository_id": 1506165645,
+    "generation": 0,
+    "instructions": "Prepare the upstream submission of the approved riscv64-dev series at expected_head. Reshape its non-debug commits on base_sha after the project's commit conventions (squash only where its contributing instructions or reviewers require it; do not split: report a split the project requires as a reason; keep the final tree identical and every intermediate tree a state of the approved series), and write the upstream PR title and description following the project's pull request template exactly and its contributing instructions. Change no code. Review the committed series and the text with the review loop of the worker prompt before you return them. Return the rewrite and the reshaped series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "plan-cmake-wheel--cmeel-gmp--119-r0",
+      "ci-1506165645-51073223595-1"
+    ],
+    "ref": "riscv64",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "submission_rewrite",
+    "tracking_issue": 119,
+    "upstream": "cmake-wheel/cmeel-gmp",
+    "upstream_facing": false,
+    "upstream_repository_id": 660122191
+  },
+  "digests": {
+    "task_id": "c778961125af20fa9f4805c5b3079f64a6c4d230865fadf66000d5eb8b25dfa4"
+  },
+  "evidence_id": "task-c778961125af20fa9f4805c5b3079f64",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the submission_rewrite task cmake-wheel--cmeel-gmp/119@g0.r5:submission_rewrite"
+}

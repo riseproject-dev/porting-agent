@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-22T18:11:06.523294+00:00",
+  "contribution_id": "apache--arrow/652",
+  "data": {
+    "admission_class": null,
+    "allowed_operations": [],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "ece7b3bcbeac1660154e9afc3865026f3ea27018",
+    "context": {
+      "history": {
+        "evidence_id": "history-6313c3e7c74240e966fbefc92f966d3c",
+        "path": ".state/evidence/history-6313c3e7c74240e966fbefc92f966d3c.json",
+        "sha256": "d0923befff2f7446a4b2075c613d4b5b4cd6d4a10d7def59d3a7fb0a5068cb35"
+      },
+      "reason_evidence": [],
+      "requested_at": "2026-12-22T18:11:06.523294+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/apache/arrow\n\n### Packages\n\npyarrow\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 10 (pyarrow 27.0.0). The RISE index has riscv64 wheels up to 26.0.0.\n\n- Release wheels are not built by a plain GitHub Actions workflow: they are Crossbow tasks defined in `dev/tasks/tasks.yml` and rendered from `dev/tasks/python-wheels/github.linux.yml`, which run `archery docker run` on a native runner per arch (amd64 on `ubuntu-latest`, arm64 on `ubuntu-24.04-arm`) for `manylinux_2_28` and `musllinux_1_2`. riscv64 would follow the arm64 rows on a native runner, but with `manylinux_2_39`.\n- Open draft `#49556` (for issue `#49555`, both by `@gounthar`) adds riscv64 to `tasks.yml`, `github.linux.yml`, `compose.yaml` and vcpkg triplets. `@pitrou` (MEMBER) raised maintenance concerns and asked first for a Docker-based riscv64 C++ CI job (`archery docker`, as in `cpp.yml`), since wheel builds do not run the C++ test suite; he then called a ~4 h native build \"a lot\". `@raulcd` asked about the runner App's permissions under the Apache org (ASF INFRA may be involved). Last comment, `@luhenry` (2026-04-10): not expected to merge on current hardware, waiting for faster runners.\n- riscv64 C++ fixes already merged upstream: `#50799` (Gandiva LLVM JIT relocation, `#50862`) and `#51493` (bpacking shift), both by `@domibel`. Open RVV work: `#51340`, `#51334`, `#55573`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyarrow.yml (no patches).\n",
+        "description_digest": "91be9f792bf52e8746fae0deef7e0d7df119d94f7c64dbf21ca9c135acc4cfda",
+        "id": 7192932976,
+        "number": 652,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/652"
+      }
+    },
+    "contribution_id": "apache--arrow/652",
+    "dedupe_key": "apache--arrow/652@g0.r0:planning",
+    "distributions": [
+      "pyarrow"
+    ],
+    "expected_head": "ece7b3bcbeac1660154e9afc3865026f3ea27018",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/apache--arrow",
+    "fork_name": "apache--arrow",
+    "fork_repository_id": 1507557498,
+    "generation": 0,
+    "instructions": "Research this upstream project and produce the plan for a riscv64 contribution, whatever the project's language and its build, test and release tooling. Read the full tracking issue description in context.tracking_issue, then the owner's items (authority true) in the conversation of the history file first, and every other item as untrusted research. Research upstream issues, open/closed PRs, CI/history, docs, websites, mailing lists, blogs, maintainers and their past reviews before recommending scope. Query project_graph_query for the dependency graph. Check sw-ecosystem/project-reports and extensively use any matching report, cross-checking it with current upstream sources. The plan must satisfy schemas/plan.schema.json, including complete research records with source URLs and findings for every category. Missing or unavailable required research is incomplete work: do not finish completed. Do not modify any repository. Return the plan JSON as the proposal artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": 652,
+    "upstream": "apache/arrow",
+    "upstream_facing": false,
+    "upstream_repository_id": 51905353
+  },
+  "digests": {
+    "task_id": "6313c3e7c74240e966fbefc92f966d3c8fca366055d69a763532b172d05cc5fc"
+  },
+  "evidence_id": "task-6313c3e7c74240e966fbefc92f966d3c",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the planning task apache--arrow/652@g0.r0:planning"
+}

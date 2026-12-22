@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "yaml--pyyaml/644@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/yaml/pyyaml\n\n### Packages\n\npyyaml\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 2 (PyYAML 6.0.5). The RISE index has riscv64 wheels up to 6.0.4.\n\n- Three riscv64 PRs are already open: `#877`, `#909` and `#926`, plus issue `#924`. `@nitzmahone` on `#877` (2025-09-29): \"looks OK\", but probably for 7.0, together with an abi3/abi3t switch. Read all of them before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`, s390x through `docker/setup-qemu-action` on the x86_64 host. riscv64 follows the s390x rows. riscv64 has no `manylinux2014` or `manylinux_2_28` image, only `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyyaml.yml (single patch: ships libyaml's licence).\n",
+      "description_digest": "afcef14154a8988f3a03b45e153325f7c4cec2b232dbd40de2e2b5eb32892e89",
+      "id": 7192921991,
+      "number": 644,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/644"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "pyyaml"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "a93e028b5f193cbd80e188f983fa2ff8d30c02f2",
+    "name": "riseproject-upstreaming/yaml--pyyaml",
+    "pr_number": null,
+    "repository_id": 1507561640
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 644,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/644"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a93e028b5f193cbd80e188f983fa2ff8d30c02f2",

@@ -1,10 +1,28 @@
 {
-  "active_task": null,
-  "activity": "provisioning",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:11:06.523294+00:00",
+    "dedupe_key": "magicstack--uvloop/656@g0.r0:planning",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [],
+    "requested_at": "2026-12-22T18:11:06.523294+00:00",
+    "revision": 0,
+    "task": "planning",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/MagicStack/uvloop\n\n### Packages\n\nuvloop\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 14 (uvloop 0.24.0). The RISE index has riscv64 wheels for 0.24.0.\n\n- Topology in `.github/workflows/release.yml`: a native runner per arch, aarch64 on `ubuntu-22.04-arm` with `CIBW_ARCHS: aarch64`, one job per Python version (cp39 to cp315t). riscv64 would follow the aarch64 row on a native runner, with `manylinux_2_39`.\n- Open issue `#732` (`@gounthar`, 2026-03-12) has no maintainer reply. Its PR `#733` was closed by the author in favour of `#711`, which only raises the `test_issue39_regression` alarm time for Debian riscv64 buildds (`@AdrianBunk`, open, no maintainer reply).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uvloop.yml. Patches: `license-files` including libuv's licence (see open `#684`), `setuptools>=77`, the fork start method in the issue39 regression test, and a skip of failing DNS, sockets and TCP tests; the skip is a finding to diagnose.\n",
+      "description_digest": "dc2c6bbcee914cde1f2a6dfb20ff81b500e7d494fb68e774aaa0fec6dde8c504",
+      "id": 7192938631,
+      "number": 656,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": null,
   "admission_override": null,
   "budget": {
-    "attempts_used": 0,
+    "attempts_used": 1,
     "failed_tasks": 0,
     "github_failures": {
       "at": null,
@@ -33,7 +51,13 @@
     "uvloop"
   ],
   "follows": null,
-  "fork": null,
+  "fork": {
+    "head_ref": "riscv64-dev",
+    "head_sha": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
+    "name": "riseproject-upstreaming/MagicStack--uvloop",
+    "pr_number": null,
+    "repository_id": 1507559262
+  },
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
@@ -52,7 +76,7 @@
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
   "pending_human_action": null,
-  "phase": "queued",
+  "phase": "planning",
   "plan_evidence_id": null,
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -79,7 +103,7 @@
     "number": 656,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
   },
-  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "updated_at": "2026-12-22T18:11:06.523294+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
