@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "approved_head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "artifact": {
+      "artifact_id": 17551049769,
+      "expires_at": "2027-01-21T13:37:54Z",
+      "run_id": "51068316837"
+    },
+    "base_sha": "1d34e096b2b0cae503a6b6779de4c8aa40962539",
+    "body": "Add Linux riscv64 support to the native bindings build and Python wheel\nrelease workflows:\n\n- `.github/workflows/build-bindings-linux.yml`: add\n  `riscv64gc-unknown-linux-gnu` to the `build` and `build-dummies`\n  matrices, install `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu`\n  on `ubuntu-22.04`, and set\n  `CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER`.\n- `.github/workflows/publish-python.yml`: refactor `build-linux-wheels`\n  to a `platform` matrix mapping each Linux architecture to its Rust\n  target triple and wheel platform tag, adding `riscv64` with\n  `manylinux_2_35_riscv64` across Python 3.10 to 3.15 (matching\n  `ubuntu-22.04`'s glibc 2.35, where existing `ubuntu-22.04` Linux\n  wheels reference symbols up to `GLIBC_2.34`; existing `x86_64` and\n  `aarch64` targets and `manylinux_2_31_*` tags are unchanged; wheels\n  per release: 30 -> 36).\n- `crates/breez-sdk/bindings/langs/python/README.md`: add the\n  `GNU/Linux riscv64` column to the `Supported Wheels` table for Python\n  3.10 to 3.15.\n\nVerification:\n- `Build riscv64gc-unknown-linux-gnu` passed on `ubuntu-22.04` in CI\n  alongside `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.\n- `python3 setup.py bdist_wheel --plat-name manylinux_2_35_riscv64` and\n  `pip install` succeeded on `linux/riscv64`, validating `setup.py`\n  wheel packaging and `pip` tag acceptance (without bundling or\n  importing the cross-compiled `.so`).\n- `Lint` (including `check-rules`, `docs-lint`, and\n  `.github/scripts/tests`) passed in CI.\n- Not run on the fork: `publish-python.yml` is `workflow_call`-only via\n  `publish.yml`, so a `publish.yml` dry-run (`publish: false`) and a\n  `readelf -V` symbol-version check on the CI-built `riscv64` `.so`\n  were not executed.",
+    "candidate_tree": "34d185c70542a79ec1a657614ea3fd51558b0bef",
+    "clean_tree": "0910fd1dc3e74da7e3644bd445fb1983e72d387f",
+    "commits": [
+      {
+        "message": "Build Linux riscv64 bindings and Python wheels\n\nAdd Linux riscv64 support to the native bindings build and Python wheel\nrelease workflows:\n\n- `.github/workflows/build-bindings-linux.yml`: add\n  `riscv64gc-unknown-linux-gnu` to the `build` and `build-dummies`\n  matrices, install `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu`\n  on `ubuntu-22.04`, and set\n  `CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER`.\n- `.github/workflows/publish-python.yml`: refactor `build-linux-wheels`\n  to a `platform` matrix mapping each Linux architecture to its Rust\n  target triple and wheel platform tag, adding `riscv64` with\n  `manylinux_2_35_riscv64` across Python 3.10 to 3.15 (matching\n  `ubuntu-22.04`'s glibc 2.35, where existing `ubuntu-22.04` Linux\n  wheels reference symbols up to `GLIBC_2.34`; existing `x86_64` and\n  `aarch64` targets and `manylinux_2_31_*` tags are unchanged; wheels\n  per release: 30 -> 36).\n- `crates/breez-sdk/bindings/langs/python/README.md`: add the\n  `GNU/Linux riscv64` column to the `Supported Wheels` table for Python\n  3.10 to 3.15.\n\nVerification:\n- `Build riscv64gc-unknown-linux-gnu` passed on `ubuntu-22.04` in CI\n  alongside `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.\n- `python3 setup.py bdist_wheel --plat-name manylinux_2_35_riscv64` and\n  `pip install` succeeded on `linux/riscv64`, validating `setup.py`\n  wheel packaging and `pip` tag acceptance (without bundling or\n  importing the cross-compiled `.so`).\n- `Lint` (including `check-rules`, `docs-lint`, and\n  `.github/scripts/tests`) passed in CI.\n- Not run on the fork: `publish-python.yml` is `workflow_call`-only via\n  `publish.yml`, so a `publish.yml` dry-run (`publish: false`) and a\n  `readelf -V` symbol-version check on the CI-built `riscv64` `.so`\n  were not executed.",
+        "tree": "0910fd1dc3e74da7e3644bd445fb1983e72d387f"
+      }
+    ],
+    "head": "271a04e443e8e0052a32e119a5348f3e2ac815e2",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "62578fe591f825b39615acf421362fc7cfb714bed6e52f08f1f967f788756a49",
+    "text_digest": "fca7a024a176f4baf9a522396dad61310e2bf45619193d43f517113bc4009dd5",
+    "title": "Build Linux riscv64 bindings and Python wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "62578fe591f825b39615acf421362fc7cfb714bed6e52f08f1f967f788756a49"
+  },
+  "evidence_id": "submission-rewrite-breez--spark-sdk--94-r4-51068316837",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

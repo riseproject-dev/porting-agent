@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "artifact": {
+      "artifact_id": 17552499256,
+      "run_id": "51068312225"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "53a69883e5fd712aedd8b4dccb098691b7f8e265"
+      },
+      "series": {
+        "bytes": 8218,
+        "sha256": "a93fdb13cd3062d23d4c5708d5fdf7e6ea588a58b45ce32d46bbc6ef0ce76780",
+        "text": "From edc6ea83d98088dd4266dc35a55c20bb440028fc Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 23:17:17 +0000\nSubject: [PATCH] feat: add riscv64 manylinux wheel builds for google-crc32c\n\nAdd Linux riscv64 manylinux_2_39 wheel builds, validation, documentation,\nand CI verification for google-crc32c:\n\n- Replace legacy hypriot/qemu-register with\n  tonistiigi/binfmt --install arm64,riscv64 and add a\n  quay.io/pypa/manylinux_2_39_riscv64 build step (with\n  CRC32C_PURE_PYTHON=0) in\n  packages/google-crc32c/scripts/manylinux/build.sh.\n- Support both dnf (manylinux_2_39_riscv64) and yum (manylinux2014) when\n  installing openssl-devel in\n  packages/google-crc32c/scripts/manylinux/build_on_centos.sh, invoke\n  the pip-installed cmake binary explicitly, and run ldconfig after\n  installing libcrc32c.so.\n- Add riscv64 to the architecture validation loop in\n  packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh.\n- Document manylinux_2_39 riscv64 wheels in\n  packages/google-crc32c/README.md.\n- Add a path-filtered GitHub Actions workflow\n  (.github/workflows/google-crc32c-riscv64-wheels.yml) to build, test,\n  and twine-check manylinux_2_39_riscv64 wheels on pull requests and\n  main pushes touching packages/google-crc32c/.\n---\n .../google-crc32c-riscv64-wheels.yml          | 78 +++++++++++++++++++\n packages/google-crc32c/README.md              |  1 +\n .../google-crc32c/scripts/manylinux/build.sh  | 12 ++-\n .../scripts/manylinux/build_on_centos.sh      |  9 ++-\n .../scripts/manylinux/publish_python_wheel.sh |  2 +-\n 5 files changed, 98 insertions(+), 4 deletions(-)\n create mode 100644 .github/workflows/google-crc32c-riscv64-wheels.yml\n\ndiff --git a/.github/workflows/google-crc32c-riscv64-wheels.yml b/.github/workflows/google-crc32c-riscv64-wheels.yml\nnew file mode 100644\nindex 000000000..8a00bc3fe\n--- /dev/null\n+++ b/.github/workflows/google-crc32c-riscv64-wheels.yml\n@@ -0,0 +1,78 @@\n+# Copyright 2026 Google LLC\n+#\n+# Licensed under the Apache License, Version 2.0 (the \"License\");\n+# you may not use this file except in compliance with the License.\n+# You may obtain a copy of the License at\n+#\n+#     https://www.apache.org/licenses/LICENSE-2.0\n+#\n+# Unless required by applicable law or agreed to in writing, software\n+# distributed under the License is distributed on an \"AS IS\" BASIS,\n+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n+# See the License for the specific language governing permissions and\n+# limitations under the License.\n+\n+name: google-crc32c riscv64 wheels\n+\n+permissions:\n+  contents: read\n+\n+concurrency:\n+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}\n+  cancel-in-progress: true\n+\n+on:\n+  pull_request:\n+    paths:\n+      - 'packages/google-crc32c/**'\n+      - '.github/workflows/google-crc32c-riscv64-wheels.yml'\n+  push:\n+    branches:\n+      - main\n+    paths:\n+      - 'packages/google-crc32c/**'\n+      - '.github/workflows/google-crc32c-riscv64-wheels.yml'\n+\n+jobs:\n+  build-riscv64-wheels:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - name: Checkout code\n+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n+        with:\n+          persist-credentials: false\n+          submodules: recursive\n+\n+      - name: Set up QEMU for riscv64\n+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3\n+        with:\n+          platforms: riscv64\n+\n+      - name: Build and test manylinux_2_39_riscv64 wheels\n+        run: |\n+          docker pull quay.io/pypa/manylinux_2_39_riscv64\n+          docker run \\\n+            --rm \\\n+            --volume \"${PWD}/packages/google-crc32c:/var/code/python-crc32c/\" \\\n+            --env CRC32C_PURE_PYTHON=0 \\\n+            quay.io/pypa/manylinux_2_39_riscv64 \\\n+            /var/code/python-crc32c/scripts/manylinux/build_on_centos.sh\n+\n+      - name: Validate riscv64 wheels\n+        run: |\n+          set -eo pipefail\n+          REPO_ROOT=\"${PWD}/packages/google-crc32c\"\n+          VERSIONS_TO_CHECK=$(awk -F': ' '/^versions:/ {print $2}' \"${REPO_ROOT}/scripts/python_versions.yaml\")\n+          for VER in ${VERSIONS_TO_CHECK}; do\n+            SHORT=$(echo \"${VER}\" | cut -d. -f1,2)\n+            ABI=\"cp${SHORT//.}-cp${SHORT//.}\"\n+            ls \"${REPO_ROOT}/wheels/\"*${ABI}*riscv64*.whl >/dev/null || {\n+              echo \"ERROR: Missing Linux wheel for ${ABI} (riscv64)!\"\n+              exit 1\n+            }\n+          done\n+\n+          CHECK_VENV=\"$(mktemp -d)/venv\"\n+          python3 -m venv \"${CHECK_VENV}\"\n+          \"${CHECK_VENV}/bin/python\" -m pip install --upgrade \"setuptools<71\" twine wheel pkginfo\n+          \"${CHECK_VENV}/bin/python\" -m twine check \"${REPO_ROOT}/wheels/\"*riscv64*.whl\ndiff --git a/packages/google-crc32c/README.md b/packages/google-crc32c/README.md\nindex 13af7e30c..e404aab28 100644\n--- a/packages/google-crc32c/README.md\n+++ b/packages/google-crc32c/README.md\n@@ -20,6 +20,7 @@ Wheels are published for the following platforms / architectures:\n \n - `manylinux2010` platform, `x86_64` and `1686` architectures\n - `manylinux2014` platform, `aarch64` architecture\n+- `manylinux_2_39` platform, `riscv64` architecture\n \n ### Unsupported Platforms\n \ndiff --git a/packages/google-crc32c/scripts/manylinux/build.sh b/packages/google-crc32c/scripts/manylinux/build.sh\nindex f868cfca6..78901edc9 100755\n--- a/packages/google-crc32c/scripts/manylinux/build.sh\n+++ b/packages/google-crc32c/scripts/manylinux/build.sh\n@@ -36,7 +36,7 @@ docker run \\\n     quay.io/pypa/manylinux2014_x86_64 \\\n     /var/code/python-crc32c/scripts/manylinux/build_on_centos.sh\n \n-docker run --rm --privileged hypriot/qemu-register\n+docker run --rm --privileged tonistiigi/binfmt --install arm64,riscv64\n docker pull quay.io/pypa/manylinux2014_aarch64\n docker run \\\n     --rm \\\n@@ -47,6 +47,16 @@ docker run \\\n     quay.io/pypa/manylinux2014_aarch64 \\\n     /var/code/python-crc32c/scripts/manylinux/build_on_centos.sh\n \n+docker pull quay.io/pypa/manylinux_2_39_riscv64\n+docker run \\\n+    --rm \\\n+    --interactive \\\n+    --volume \"${REPO_ROOT}:/var/code/python-crc32c/\" \\\n+    --env BUILD_PYTHON=\"${BUILD_PYTHON}\" \\\n+    --env CRC32C_PURE_PYTHON=0 \\\n+    quay.io/pypa/manylinux_2_39_riscv64 \\\n+    /var/code/python-crc32c/scripts/manylinux/build_on_centos.sh\n+\n docker run \\\n     --rm \\\n     --interactive \\\ndiff --git a/packages/google-crc32c/scripts/manylinux/build_on_centos.sh b/packages/google-crc32c/scripts/manylinux/build_on_centos.sh\nindex 5492a8d3e..8e325bbfc 100755\n--- a/packages/google-crc32c/scripts/manylinux/build_on_centos.sh\n+++ b/packages/google-crc32c/scripts/manylinux/build_on_centos.sh\n@@ -20,7 +20,11 @@ echo \"BUILD_PYTHON: ${BUILD_PYTHON}\"\n REPO_ROOT=/var/code/python-crc32c/\n \n # Install `openssl-devel` so that `cmake` can be built.\n-yum install -y openssl-devel\n+if command -v dnf >/dev/null 2>&1; then\n+    dnf install -y openssl-devel\n+else\n+    yum install -y openssl-devel\n+fi\n \n # Upgrade `pip` before using it.\n ${MAIN_PYTHON_BIN}/python -m pip install --upgrade pip\n@@ -35,7 +39,7 @@ cd ${REPO_ROOT}/google_crc32c/\n rm -rf build\n mkdir build\n cd build/\n-cmake \\\n+\"${MAIN_PYTHON_BIN}/cmake\" \\\n     -DCMAKE_BUILD_TYPE=Release \\\n     -DCRC32C_BUILD_TESTS=no \\\n     -DCRC32C_BUILD_BENCHMARKS=no \\\n@@ -43,6 +47,7 @@ cmake \\\n     -DCMAKE_POLICY_VERSION_MINIMUM=3.12 \\\n     ..\n make all install\n+ldconfig\n \n PYTHON_VERSIONS=\"\"\n if [[ -z ${BUILD_PYTHON} ]]; then\ndiff --git a/packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh b/packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh\nindex 96c965575..1d824fb0e 100755\n--- a/packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh\n+++ b/packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh\n@@ -46,7 +46,7 @@ fi\n for VER in ${VERSIONS_TO_CHECK}; do\n     SHORT=$(echo \"$VER\" | cut -d. -f1,2)\n     ABI=\"cp${SHORT//.}-cp${SHORT//.}\"\n-    for ARCH in x86_64 aarch64; do\n+    for ARCH in x86_64 aarch64 riscv64; do\n         ls \"${REPO_ROOT}/wheels/\"*${ABI}*${ARCH}*.whl >/dev/null || {\n             echo \"ERROR: Missing Linux wheel for ${ABI} (${ARCH})!\"\n             exit 1\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 53a69883e5fd712aedd8b4dccb098691b7f8e265 onto base_sha on branch rewrite, kept the feat: subject prefix matching commit_rules.title_prefixes, wrapped body lines cleanly, and wrote the PR title as feat(crc32c): add riscv64 manylinux wheel builds with the verbatim .github/PULL_REQUEST_TEMPLATE.md checklist and Fixes #16517.",
+          "evidence": "Tree SHA matches 53a69883e5fd712aedd8b4dccb098691b7f8e265 identically; series_problems() returned []; series.mbox sha256 a93fdb13cd3062d23d4c5708d5fdf7e6ea588a58b45ce32d46bbc6ef0ce76780; text.md sha256 8a723b8d17f59c76cf3c5c39fd877a6581930fb6dd52f04224ebd4720bdabd83; Round 2 reviewers both returned OK.",
+          "lesson": "Qualifying PR checklist items against recorded verification evidence prevents overclaiming unrun Python linters when only shell/YAML/README files changed.",
+          "outcome": "adopted",
+          "title": "Single Conventional Commit rewrite + template-faithful PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug commit from 460cb7f1eb60917472c97ea826b26b8ebf6a020d..53a69883e5fd712aedd8b4dccb098691b7f8e265 onto branch rewrite with wrapped Conventional Commits body",
+          "why": "Preserve the exact approved tree while matching task.context.commit_rules and plan.json commit_conventions"
+        },
+        {
+          "what": "Authored upstream PR title and description following .github/PULL_REQUEST_TEMPLATE.md, CONTRIBUTING.rst, and plan.json reviewer expectations, then ran 2 review-loop rounds",
+          "why": "Ensure template compliance, honest checklist answers, accurate workflow/verification claims, and zero unmet reviewer expectations"
+        }
+      ],
+      "contribution_id": "googleapis--google-cloud-python/11",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "0e642705017878057fab358ba8024000f00d22d551ba6e4392581fc9cd1dd325",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md checked [x] Ensure the tests and linter pass without clarifying that bash -n, YAML validation, twine check, and riscv64 wheel tests passed while no Python files checked by nox -s lint were modified.",
+            "resolution": "Added bash -n and YAML validation to Verification and qualified the checklist item honestly in text.md; confirmed OK in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unqualified linter checklist item in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md referred only to PR CI verification and packages/google-crc32c/**, omitting the push-to-main trigger and .github/workflows/google-crc32c-riscv64-wheels.yml self-path filter.",
+            "resolution": "Updated text.md to describe both pull_request and push-to-main triggers and both path filters; confirmed OK in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Workflow trigger and path-filter omission in PR description"
+          }
+        ],
+        "round_digests": [
+          "a93fdb13cd3062d23d4c5708d5fdf7e6ea588a58b45ce32d46bbc6ef0ce76780",
+          "a93fdb13cd3062d23d4c5708d5fdf7e6ea588a58b45ce32d46bbc6ef0ce76780"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers on series.mbox and text.md; commit messages and tree integrity were OK, while text.md had 1 P1 (checklist qualification) and 1 P2 (workflow trigger/path accuracy). Both text edits were applied without changing series.mbox. Round 2 ran 2 fresh reviewers on the final series.mbox and text.md; both returned OK with zero findings.",
+        "text_digest": "8a723b8d17f59c76cf3c5c39fd877a6581930fb6dd52f04224ebd4720bdabd83"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for google-crc32c riscv64 manylinux wheel support: rebuilt the single approved non-debug commit on base_sha with a Conventional Commits message conforming to commit_rules, drafted the PR title and template-compliant description referencing Fixes #16517, and completed a 2-round independent review loop with all findings resolved.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Identical tree between rewrite branch and expected_head 53a69883e5fd712aedd8b4dccb098691b7f8e265",
+          "evidence": "git -C fork rev-parse rewrite^{tree} == 53a69883e5fd712aedd8b4dccb098691b7f8e265^{tree}; git diff empty",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules (task.context.commit_rules)",
+          "evidence": "pipeline.commit_rules.series_problems returned [] for commit edc6ea83d98088dd4266dc35a55c20bb440028fc",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 2-round review loop on series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers) raised 1 P1 and 1 P2 on text.md; both fixed and confirmed OK by Round 2 (2 fresh reviewers)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "googleapis--google-cloud-python/11@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:03:56.609190+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "51068312225"
+    }
+  },
+  "digests": {
+    "report": "285b8c3797838caf50e8ec2640d0c23f1d0039a0a76bf3bfcc29135436c58dd2"
+  },
+  "evidence_id": "report-googleapis--google-cloud-python--11-r2-51068312225",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for google-crc32c riscv64 manylinux wheel support: rebuilt the single approved non-debug commit on base_sha with a Conventional Commits message conforming to commit_rules, drafted the PR title and template-compliant description referencing Fixes #16517, and completed a 2-round independent review loop with all findings resolved."
+}

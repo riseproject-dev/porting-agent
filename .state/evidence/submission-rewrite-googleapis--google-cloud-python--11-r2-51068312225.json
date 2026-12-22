@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "data": {
+    "approved_head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "artifact": {
+      "artifact_id": 17552499256,
+      "expires_at": "2027-01-21T13:41:45Z",
+      "run_id": "51068312225"
+    },
+    "base_sha": "460cb7f1eb60917472c97ea826b26b8ebf6a020d",
+    "body": "Add Linux `riscv64` (`manylinux_2_39_riscv64`) wheel builds, validation, documentation, and CI verification for `google-crc32c`.\n\n### Summary of changes\n\n- **`packages/google-crc32c/scripts/manylinux/build.sh`**: Replace legacy `hypriot/qemu-register` with `tonistiigi/binfmt --install arm64,riscv64` and add a `quay.io/pypa/manylinux_2_39_riscv64` container build step with `CRC32C_PURE_PYTHON=0` and `BUILD_PYTHON` pass-through.\n- **`packages/google-crc32c/scripts/manylinux/build_on_centos.sh`**: Support both `dnf` (`manylinux_2_39_riscv64`) and `yum` (`manylinux2014`) when installing `openssl-devel`, invoke `${MAIN_PYTHON_BIN}/cmake` explicitly, and run `ldconfig` after installing `libcrc32c.so`.\n- **`packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh`**: Add `riscv64` to the wheel presence validation loop (`x86_64`, `aarch64`, `riscv64`) before `twine check`.\n- **`packages/google-crc32c/README.md`**: Document `manylinux_2_39` platform, `riscv64` architecture wheels.\n- **`.github/workflows/google-crc32c-riscv64-wheels.yml`**: Add a path-filtered workflow (`pull_request` and `push` to `main` on `packages/google-crc32c/**` and `.github/workflows/google-crc32c-riscv64-wheels.yml`, with `permissions: contents: read` and SHA-pinned actions) that builds, tests, and runs `twine check` on `manylinux_2_39_riscv64` wheels for every Python version in `packages/google-crc32c/scripts/python_versions.yaml`.\n\n### Verification\n\n- Verified `quay.io/pypa/manylinux_2_39_riscv64` wheel builds, `scripts/check_crc32c_extension.py`, `pytest`, ABI presence checks, and `twine check` across all versions in `scripts/python_versions.yaml` (Python 3.11-3.15) via `.github/workflows/google-crc32c-riscv64-wheels.yml`.\n- Verified `google/crc32c` C++ build, `CRC32C_PURE_PYTHON=0` C extension wheel build, and `pytest` (184 passed, 4 skipped) directly in a `linux/riscv64` container.\n- Verified shell syntax (`bash -n`) for the modified manylinux scripts and YAML syntax for `.github/workflows/google-crc32c-riscv64-wheels.yml`.\n\nThank you for opening a Pull Request! Before submitting your PR, there are a few things you can do to make sure it goes smoothly:\n- [x] Make sure to open an issue as a [bug/issue](https://github.com/googleapis/google-cloud-python/issues) before writing your code!  That way we can discuss the change, evaluate designs, and agree on the general idea\n- [x] Ensure the tests and linter pass *(riscv64 wheel tests, `check_crc32c_extension.py`, `twine check`, `bash -n`, and YAML validation passed; no Python files checked by `nox -s lint` were modified)*\n- [ ] Code coverage does not decrease (if any source code was changed) *(not applicable: no Python or C source code was changed)*\n- [x] Appropriate docs were updated (if necessary)\n\nFixes #16517 🦕",
+    "candidate_tree": "606c0651d27d83faee3618348c51239f67541c0b",
+    "clean_tree": "606c0651d27d83faee3618348c51239f67541c0b",
+    "commits": [
+      {
+        "message": "feat: add riscv64 manylinux wheel builds for google-crc32c\n\nAdd Linux riscv64 manylinux_2_39 wheel builds, validation, documentation,\nand CI verification for google-crc32c:\n\n- Replace legacy hypriot/qemu-register with\n  tonistiigi/binfmt --install arm64,riscv64 and add a\n  quay.io/pypa/manylinux_2_39_riscv64 build step (with\n  CRC32C_PURE_PYTHON=0) in\n  packages/google-crc32c/scripts/manylinux/build.sh.\n- Support both dnf (manylinux_2_39_riscv64) and yum (manylinux2014) when\n  installing openssl-devel in\n  packages/google-crc32c/scripts/manylinux/build_on_centos.sh, invoke\n  the pip-installed cmake binary explicitly, and run ldconfig after\n  installing libcrc32c.so.\n- Add riscv64 to the architecture validation loop in\n  packages/google-crc32c/scripts/manylinux/publish_python_wheel.sh.\n- Document manylinux_2_39 riscv64 wheels in\n  packages/google-crc32c/README.md.\n- Add a path-filtered GitHub Actions workflow\n  (.github/workflows/google-crc32c-riscv64-wheels.yml) to build, test,\n  and twine-check manylinux_2_39_riscv64 wheels on pull requests and\n  main pushes touching packages/google-crc32c/.",
+        "tree": "606c0651d27d83faee3618348c51239f67541c0b"
+      }
+    ],
+    "head": "6690e7a64949a6e95fa34a391fcdf6e2f02ae652",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "a93fdb13cd3062d23d4c5708d5fdf7e6ea588a58b45ce32d46bbc6ef0ce76780",
+    "text_digest": "8a723b8d17f59c76cf3c5c39fd877a6581930fb6dd52f04224ebd4720bdabd83",
+    "title": "feat(crc32c): add riscv64 manylinux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "a93fdb13cd3062d23d4c5708d5fdf7e6ea588a58b45ce32d46bbc6ef0ce76780"
+  },
+  "evidence_id": "submission-rewrite-googleapis--google-cloud-python--11-r2-51068312225",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

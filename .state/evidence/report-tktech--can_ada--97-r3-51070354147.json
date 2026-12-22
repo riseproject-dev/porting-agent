@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "tktech--can_ada/97",
+  "data": {
+    "artifact": {
+      "artifact_id": 17552827540,
+      "run_id": "51070354147"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8"
+      },
+      "series": {
+        "bytes": 1086,
+        "sha256": "9335575c74987ce7182e7053409c3d51aed74bc43cf66306e46f969bf978dfc4",
+        "text": "From 8e09775608cc6d144ff8d56da942036185cf48b8 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:51:09 +0000\nSubject: [PATCH] Add riscv64 to Linux wheel builds\n\nAppend riscv64 to CIBW_ARCHS_LINUX in build_wheels so\ncibuildwheel@v4.3.5 builds and tests manylinux_2_39_riscv64 and\nmusllinux_1_2_riscv64 wheels under QEMU alongside aarch64, ppc64le,\nand s390x.\n---\n .github/workflows/ci.yml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex ebb8b18..b9d27d6 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -111,7 +111,7 @@ jobs:\n       - name: Build & test wheels\n         uses: pypa/cibuildwheel@v4.3.5\n         env:\n-          CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x\n+          CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x riscv64\n           CIBW_ARCHS_MACOS: x86_64 arm64 universal2\n           CIBW_BUILD: \"${{ matrix.py }}-*\"\n           CIBW_TEST_REQUIRES: pytest\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch `rewrite` from `base_sha` (`62f7ed9e54341f0c996fe04a226b4f26c1474574`), cherry-picked `7410c5ef35d2923f97f9e18bde79de3205657441` (omitting `{debug}` commits `d94b9909774385bb3d7d9296e7bbde749b5cce61` and `106bb0dfeff0aaeae2f8723d2261c067ec90e4e8`), wrapped the commit body at <=72 chars while keeping the capitalized plain-English subject, and drafted the PR title and body in `/tmp/gh-aw/agent/review-loop/text.md`.",
+          "evidence": "Tree SHA `8dad5e13557b180ca94176ecdcc5e97da47a3d1b` matches `7410c5ef35d2923f97f9e18bde79de3205657441^{tree}` identically; `series.mbox` SHA-256 `9335575c74987ce7182e7053409c3d51aed74bc43cf66306e46f969bf978dfc4`; all 3 reviewers in Round 1 returned OK with zero findings.",
+          "lesson": "Single-commit plain-English formatting with wrapped body and concise PR description satisfies TkTech/can_ada conventions cleanly.",
+          "outcome": "adopted",
+          "title": "Cherry-pick sole non-debug commit on base_sha and wrap commit body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug commit series on base_sha (branch rewrite) and drafted the upstream PR title and description",
+          "why": "Prepare a clean upstream-ready commit and PR text for TkTech/can_ada matching project commit conventions, reviewer expectations, and tree-identity rules without any fork-only {debug} commits."
+        }
+      ],
+      "contribution_id": "tktech--can_ada/97",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "cc88d8527da9947672bc3bb924527e98955b291f8d9195dee5883e4551fe9f29",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "9335575c74987ce7182e7053409c3d51aed74bc43cf66306e46f969bf978dfc4"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering (1) commit conventions, attribution, and tree integrity, (2) PR title/description, templates, and reviewer expectations, and (3) correctness, scope, and workflow security. All 3 returned OK with zero findings.",
+        "text_digest": "ed067606719f4cecc3bb3df2ced7ba6cf5a8e936b4a3e5b9245839b2feafbbb5"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for TkTech/can_ada: rebuilt the single non-debug commit (7410c5ef35d2923f97f9e18bde79de3205657441) on base_sha (62f7ed9e54341f0c996fe04a226b4f26c1474574) on branch rewrite, dropped both fork-only {debug} commits, wrapped the commit body to 72 columns, wrote the upstream PR title and description, and passed a 1-round 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity against non-debug approved commit",
+          "evidence": "`git -C fork rev-parse HEAD^{tree}` == `7410c5ef35d2923f97f9e18bde79de3205657441^{tree}` == `8dad5e13557b180ca94176ecdcc5e97da47a3d1b`; `riscv64` branch untouched at `106bb0dfeff0aaeae2f8723d2261c067ec90e4e8`.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR templates, contributing docs, and recent PR conventions",
+          "evidence": "Checked `./fork/.github` (only `FUNDING.yml` and `workflows/ci.yml`), `plan.json` (`contribution_guidelines`), and `TkTech/can_ada` PRs (#15, #13, #12, #3, #1) via github-authenticated.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (Round 1)",
+          "evidence": "3 parallel fresh `reviewer` children reviewed `series.mbox` (`9335575c...`) and `text.md` (`ed067606...`) across commit conventions/tree integrity, PR text/expectations, and scope/security; all 3 returned OK with no findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "tktech--can_ada/97@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51070354147"
+    }
+  },
+  "digests": {
+    "report": "f43f16493d5ef5365b73b2e65ce60ab616131891bc799006641f500f494ba24b"
+  },
+  "evidence_id": "report-tktech--can_ada--97-r3-51070354147",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for TkTech/can_ada: rebuilt the single non-debug commit (7410c5ef35d2923f97f9e18bde79de3205657441) on base_sha (62f7ed9e54341f0c996fe04a226b4f26c1474574) on branch rewrite, dropped both fork-only {debug} commits, wrapped the commit body to 72 columns, wrote the upstream PR title and description, and passed a 1-round 3-reviewer independent review loop cleanly."
+}

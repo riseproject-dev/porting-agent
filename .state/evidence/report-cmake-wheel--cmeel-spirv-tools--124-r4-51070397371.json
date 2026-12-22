@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+  "data": {
+    "artifact": {
+      "artifact_id": 17553317836,
+      "run_id": "51070397371"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "cd211cda0adf8195bd82aeee21fac2fd6a3c572c",
+    "head_before": "acf699cf5c5b5812c135a132250e134fa5cf8208",
+    "patch": {
+      "base": "acf699cf5c5b5812c135a132250e134fa5cf8208",
+      "head": "cd211cda0adf8195bd82aeee21fac2fd6a3c572c",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-spirv-tools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev on base_sha d75ced0c592b64f57055c41a6a5b7163d9c5e81d with two commits: aa1aee547de08f16ba11402c4cbac195b91f0633 (add linux riscv64 wheels, 3-line upstream change without mirror) and b3f11e6a7f7de80a3ad46880190703f817a438d6 ({debug} disable macos-15 runner on fork).",
+          "evidence": "Verified /opt/hostedtoolcache/Python/3.13.18/riscv64 + riscv64.complete in ubuntu-24.04-riscv image (exit 0, log sha256 764f1ff2fc318fe6929575cd02eb56e109f7cfeced4073ebf3350e255593cddd), YAML/hygiene/matrix validation passed (exit 0, log sha256 74c28a8738ccb4521a75d259c673fc543c0f61fb68a594355f35b9119e112666), sibling cmake-wheel/cmeel-gklib#21 passed Test cp313 ubuntu-24.04-riscv without mirror (run 49915790597), and 3-reviewer round returned OK with 0 findings.",
+          "lesson": "Python 3.13 is preinstalled in the ubuntu-24.04-riscv hosted toolcache, so actions/setup-python@v7 does not need a mirror input when check-latest is false.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha without actions/setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev from base_sha without the conditional actions/setup-python@v7 mirror input while keeping the fork-only {debug} macos-15 commit",
+          "why": "Owner @luhenry requested changes on review comment 5017705604 asking whether mirror was necessary; Python 3.13.18 is preinstalled in /opt/hostedtoolcache/Python on ubuntu-24.04-riscv and actions/setup-python@v7 resolves it locally without any mirror."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-spirv-tools/124",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "16d98ecd33418e161e24f0a6a1877afc88d08fbdfc8219c99ddefd0d0d323db9",
+      "open_items": [
+        "Observe fork CI on head b3f11e6a7f7de80a3ad46880190703f817a438d6 after push to confirm Test cp313 ubuntu-24.04-riscv and check-macos-linux pass without the mirror input."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "88b0b8cf269454208b61e0bb95767618edbcaa309e429093eb7c48104bae734b"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation/CI: OK; simplicity/scope/security/conventions: OK) on series digest 88b0b8cf269454208b61e0bb95767618edbcaa309e429093eb7c48104bae734b with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review feedback (#5017705604) by removing the unnecessary conditional `mirror:` input from `actions/setup-python@v7` in `jobs.test-wheel` of `.github/workflows/release.yml`, rewriting the series cleanly on `base_sha` while preserving the fork-only `{debug}` commit disabling `macos-15`, validated in the `linux/riscv64` reproduction image and reviewed in a 3-reviewer round with zero findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 uname -m and hosted toolcache Python 3.13.18 check",
+          "evidence": "exit 0, reported riscv64 and Python 3.13.18, log sha256 764f1ff2fc318fe6929575cd02eb56e109f7cfeced4073ebf3350e255593cddd",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 YAML, pre-commit hygiene, matrix, and mirror-removal check on .github/workflows/release.yml",
+          "evidence": "exit 0, verified YAML valid and mirror absent, log sha256 74c28a8738ccb4521a75d259c673fc543c0f61fb68a594355f35b9119e112666",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions CI run on b3f11e6a7f7de80a3ad46880190703f817a438d6",
+          "evidence": "Runs after trusted push of series.bundle to riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-spirv-tools/124@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070397371"
+    }
+  },
+  "digests": {
+    "report": "1fa1fe724ed1216079556ee777c4fedc9a06032be44bf7ddbeda2b718fbd213d"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-spirv-tools--124-r4-51070397371",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review feedback (#5017705604) by removing the unnecessary conditional `mirror:` input from `actions/setup-python@v7` in `jobs.test-wheel` of `.github/workflows/release.yml`, rewriting the series cleanly on `base_sha` while preserving the fork-only `{debug}` commit disabling `macos-15`, validated in the `linux/riscv64` reproduction image and reviewed in a 3-reviewer round with zero findings."
+}

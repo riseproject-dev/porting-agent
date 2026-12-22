@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "cmake-wheel--cmeel-gmp/119",
+  "data": {
+    "artifact": {
+      "artifact_id": 17552229824,
+      "run_id": "51070375866"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "235d8dac4f33bf748e464984ce4cb92b400f2f61",
+    "head_before": "51420faaf15b841660b416f16799ae88d3f64948",
+    "patch": {
+      "base": "51420faaf15b841660b416f16799ae88d3f64948",
+      "head": "235d8dac4f33bf748e464984ce4cb92b400f2f61",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-gmp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt `riscv64-dev` from `6003331dbe9d90b0f54af4bd46a7755138e02868` with 1 non-debug commit (`bec94e18338f13fa0e4bf440ae73649240c3fb89`, `ci: add riscv64 wheels`) adding `ubuntu-24.04-riscv` and `CIBW_MANYLINUX_RISCV64_IMAGE` without `mirror`, followed by cherry-picked `{debug}` commit `20218049c0a1ef2c8a6091ad1f0fa3bdb7eaf0fd` disabling `macos-*` on the fork.",
+          "evidence": "Verified `/opt/hostedtoolcache/Python/3.13.18/riscv64/bin/python3` in `ubuntu-24.04-riscv` container (exit 0, log sha256 `78de2619f2ae3dd552471ad8c31787e3dcef6384deea69c365e914f3fb32f4be`), sibling `cmake-wheel/cmeel-gklib#21` passed `Test cp313 ubuntu-24.04-riscv` without `mirror` in run 49915790597, and all 3 review-loop reviewers returned OK.",
+          "lesson": "`ubuntu-24.04-riscv` pre-caches Python 3.13 locally so `actions/setup-python@v7` does not need a custom `mirror` input for `cp313`, keeping the upstream workflow diff minimal.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha without setup-python mirror"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Remove the `mirror` input from `actions/setup-python@v7` in `jobs.test-wheel` of `.github/workflows/release.yml` and rewrite the series from `base_sha` to keep 1 non-debug commit plus the fork-only `{debug}` commit.",
+          "why": "Address owner review feedback `review-1506165645-1-5017730881` (`luhenry`: \"is this really necessary?\") while satisfying `commit_rules.max_commits: 1` and preserving fork CI greenness after macOS `no_runner` cancellation."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-gmp/119",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "94dfc1722e9c32531e07075f8f8f00d21ce029253ed90f375481131e5c2ee2ee",
+      "open_items": [
+        "Confirm live fork CI passes `Build cp313 ubuntu-24.04-riscv`, `Test cp313 ubuntu-24.04-riscv` (without `mirror`), `ubuntu-24.04`, `ubuntu-24.04-arm`, `sdist`, `Test sdist`, and `check-macos-linux` on head `20218049c0a1ef2c8a6091ad1f0fa3bdb7eaf0fd`."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "66150658621c880a3f0fc95ae5d09807e34ba3654cca90c8c53be6550d78f602"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel (correctness/regressions, tests/validation/security, simplicity/scope/conventions/feedback) against series digest 66150658621c880a3f0fc95ae5d09807e34ba3654cca90c8c53be6550d78f602. All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series on `base_sha` to remove the unnecessary `mirror` input from `actions/setup-python@v7` in `jobs.test-wheel` of `.github/workflows/release.yml` in response to review feedback (`review-1506165645-1-5017730881`), preserving the single non-debug commit (`max_commits: 1`) and the fork-only `{debug}` macOS runner disablement. Verified YAML/TOML/formatting and Python 3.13.18 toolcache in the `linux/riscv64` container and completed 1 clean review round.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML, TOML, pre-commit formatting, matrix values, setup-python step, and Python 3.13.18 toolcache in linux/riscv64 container",
+          "evidence": "Exit 0 with `arch=riscv64` and `Python 3.13.18` (log sha256 `78de2619f2ae3dd552471ad8c31787e3dcef6384deea69c365e914f3fb32f4be`).",
+          "result": "passed"
+        },
+        {
+          "check": "Bundle integrity, net diff against expected_head, and patch digest match",
+          "evidence": "`git -C fork bundle verify ../porting-out/series.bundle` passed; net diff touches only `.github/workflows/release.yml`; `patches.mbox` sha256 matches round 1 digest `66150658621c880a3f0fc95ae5d09807e34ba3654cca90c8c53be6550d78f602`.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run on rewritten head without setup-python mirror",
+          "evidence": "Worker holds no push credentials; fork CI runs automatically after trusted push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-gmp/119@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070375866"
+    }
+  },
+  "digests": {
+    "report": "99755bc3fa5b811fee029b53c9af830075593ac3bed08bd5a3d19fcfeb1f7e84"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-gmp--119-r4-51070375866",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series on `base_sha` to remove the unnecessary `mirror` input from `actions/setup-python@v7` in `jobs.test-wheel` of `.github/workflows/release.yml` in response to review feedback (`review-1506165645-1-5017730881`), preserving the single non-debug commit (`max_commits: 1`) and the fork-only `{debug}` macOS runner disablement. Verified YAML/TOML/formatting and Python 3.13.18 toolcache in the `linux/riscv64` container and completed 1 clean review round."
+}

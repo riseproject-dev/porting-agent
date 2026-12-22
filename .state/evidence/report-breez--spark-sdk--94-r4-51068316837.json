@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-22T13:43:13.942658+00:00",
+  "contribution_id": "breez--spark-sdk/94",
+  "data": {
+    "artifact": {
+      "artifact_id": 17551049769,
+      "run_id": "51068316837"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a"
+      },
+      "series": {
+        "bytes": 8464,
+        "sha256": "62578fe591f825b39615acf421362fc7cfb714bed6e52f08f1f967f788756a49",
+        "text": "From 92896c20a039c349305cac0e146e2390a1d6e72a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 20:14:22 +0000\nSubject: [PATCH] Build Linux riscv64 bindings and Python wheels\n\nAdd Linux riscv64 support to the native bindings build and Python wheel\nrelease workflows:\n\n- `.github/workflows/build-bindings-linux.yml`: add\n  `riscv64gc-unknown-linux-gnu` to the `build` and `build-dummies`\n  matrices, install `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu`\n  on `ubuntu-22.04`, and set\n  `CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER`.\n- `.github/workflows/publish-python.yml`: refactor `build-linux-wheels`\n  to a `platform` matrix mapping each Linux architecture to its Rust\n  target triple and wheel platform tag, adding `riscv64` with\n  `manylinux_2_35_riscv64` across Python 3.10 to 3.15 (matching\n  `ubuntu-22.04`'s glibc 2.35, where existing `ubuntu-22.04` Linux\n  wheels reference symbols up to `GLIBC_2.34`; existing `x86_64` and\n  `aarch64` targets and `manylinux_2_31_*` tags are unchanged; wheels\n  per release: 30 -> 36).\n- `crates/breez-sdk/bindings/langs/python/README.md`: add the\n  `GNU/Linux riscv64` column to the `Supported Wheels` table for Python\n  3.10 to 3.15.\n\nVerification:\n- `Build riscv64gc-unknown-linux-gnu` passed on `ubuntu-22.04` in CI\n  alongside `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`.\n- `python3 setup.py bdist_wheel --plat-name manylinux_2_35_riscv64` and\n  `pip install` succeeded on `linux/riscv64`, validating `setup.py`\n  wheel packaging and `pip` tag acceptance (without bundling or\n  importing the cross-compiled `.so`).\n- `Lint` (including `check-rules`, `docs-lint`, and\n  `.github/scripts/tests`) passed in CI.\n- Not run on the fork: `publish-python.yml` is `workflow_call`-only via\n  `publish.yml`, so a `publish.yml` dry-run (`publish: false`) and a\n  `readelf -V` symbol-version check on the CI-built `riscv64` `.so`\n  were not executed.\n---\n .github/workflows/build-bindings-linux.yml    |  9 +++++++++\n .github/workflows/publish-python.yml          | 19 ++++++++++++++-----\n .../breez-sdk/bindings/langs/python/README.md | 16 ++++++++--------\n 3 files changed, 31 insertions(+), 13 deletions(-)\n\ndiff --git a/.github/workflows/build-bindings-linux.yml b/.github/workflows/build-bindings-linux.yml\nindex 51d313ff..39c20c33 100644\n--- a/.github/workflows/build-bindings-linux.yml\n+++ b/.github/workflows/build-bindings-linux.yml\n@@ -32,6 +32,7 @@ jobs:\n         target: [\n           aarch64-unknown-linux-gnu,\n           x86_64-unknown-linux-gnu,\n+          riscv64gc-unknown-linux-gnu,\n         ]\n     steps:\n       - name: Checkout\n@@ -61,11 +62,18 @@ jobs:\n           sudo apt-get update -y\n           sudo apt-get install -y gcc-x86-64-linux-gnu g++-x86-64-linux-gnu \n \n+      - name: Install gcc-riscv64-linux-gnu\n+        if: matrix.target == 'riscv64gc-unknown-linux-gnu'\n+        run: |\n+          sudo apt-get update -y\n+          sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu\n+\n       - name: Build bindings\n         working-directory: crates/breez-sdk/bindings\n         env:\n             CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: /usr/bin/aarch64-linux-gnu-gcc\n             CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: /usr/bin/x86_64-linux-gnu-gcc\n+            CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER: /usr/bin/riscv64-linux-gnu-gcc\n         run: cargo build --release --target ${{ matrix.target }}\n       \n       - name: Archive bindings\n@@ -83,6 +91,7 @@ jobs:\n         target: [\n           aarch64-unknown-linux-gnu,\n           x86_64-unknown-linux-gnu,\n+          riscv64gc-unknown-linux-gnu,\n         ]\n     steps:\n       - name: Build dummy linux ${{ matrix.target }}\ndiff --git a/.github/workflows/publish-python.yml b/.github/workflows/publish-python.yml\nindex 4896f9ae..fdfa2765 100644\n--- a/.github/workflows/publish-python.yml\n+++ b/.github/workflows/publish-python.yml\n@@ -110,12 +110,21 @@ jobs:\n           path: crates/breez-sdk/bindings/langs/python/dist/*.whl\n \n   build-linux-wheels:\n-    name: Build linux wheels\n+    name: Build linux wheels (${{ matrix.platform.arch }}, ${{ matrix.python }})\n     runs-on: ubuntu-22.04\n     needs: build-language-bindings\n     strategy:\n       matrix:\n-        arch: [x86_64, aarch64]\n+        platform:\n+          - arch: x86_64\n+            target: x86_64-unknown-linux-gnu\n+            plat-name: manylinux_2_31_x86_64\n+          - arch: aarch64\n+            target: aarch64-unknown-linux-gnu\n+            plat-name: manylinux_2_31_aarch64\n+          - arch: riscv64\n+            target: riscv64gc-unknown-linux-gnu\n+            plat-name: manylinux_2_35_riscv64\n         python: [\"3.10\", \"3.11\", \"3.12\", \"3.13\", \"3.14\", \"3.15\"]\n     steps:\n       - name: Checkout\n@@ -131,7 +140,7 @@ jobs:\n \n       - uses: actions/download-artifact@v4\n         with:\n-          name: bindings-${{ matrix.arch }}-unknown-linux-gnu\n+          name: bindings-${{ matrix.platform.target }}\n           path: crates/breez-sdk/bindings/langs/python/src/breez_sdk_spark\n \n       - uses: actions/download-artifact@v4\n@@ -150,12 +159,12 @@ jobs:\n \n       - name: Build wheel\n         working-directory: crates/breez-sdk/bindings/langs/python\n-        run: python3 setup.py bdist_wheel --plat-name manylinux_2_31_${{ matrix.arch }} --verbose\n+        run: python3 setup.py bdist_wheel --plat-name ${{ matrix.platform.plat-name }} --verbose\n \n       - name: Archive wheel\n         uses: actions/upload-artifact@v4\n         with:\n-          name: python-wheel-${{ matrix.python }}-manylinux_2_31_${{ matrix.arch }}\n+          name: python-wheel-${{ matrix.python }}-${{ matrix.platform.plat-name }}\n           path: crates/breez-sdk/bindings/langs/python/dist/*.whl\n \n   build-windows-wheels:\ndiff --git a/crates/breez-sdk/bindings/langs/python/README.md b/crates/breez-sdk/bindings/langs/python/README.md\nindex b22c5125..38fd73ce 100644\n--- a/crates/breez-sdk/bindings/langs/python/README.md\n+++ b/crates/breez-sdk/bindings/langs/python/README.md\n@@ -17,11 +17,11 @@ It will create wheels for the following Python versions and Platforms and upload\n \n ### Supported Wheels\n \n-|                 | GNU/Linux amd64 | GNU/Linux arm64v8 | macOS x86_64 | macOS aarch64 | Windows x86_64 | Windows 32 |\n-|-----------------|-----------------|-------------------|--------------|---------------|----------------|------------|\n-| **Python 3.10** | ✅               | ✅                 | ✅            | ✅             | ✅              | ✅         |\n-| **Python 3.11** | ✅               | ✅                 | ✅            | ✅             | ✅              | ✅         |\n-| **Python 3.12** | ✅               | ✅                 | ✅            | ✅             | ✅              | ✅         |\n-| **Python 3.13** | ✅               | ✅                 | ✅            | ✅             | ✅              | ✅         |\n-| **Python 3.14** | ✅               | ✅                 | ✅            | ✅             | ✅              | ✅         |\n-| **Python 3.15** | ✅               | ✅                 | ✅            | ✅             | ✅              | ✅         |\n+|                 | GNU/Linux amd64 | GNU/Linux arm64v8 | GNU/Linux riscv64 | macOS x86_64 | macOS aarch64 | Windows x86_64 | Windows 32 |\n+|-----------------|-----------------|-------------------|-------------------|--------------|---------------|----------------|------------|\n+| **Python 3.10** | ✅               | ✅                 | ✅                 | ✅            | ✅             | ✅              | ✅         |\n+| **Python 3.11** | ✅               | ✅                 | ✅                 | ✅            | ✅             | ✅              | ✅         |\n+| **Python 3.12** | ✅               | ✅                 | ✅                 | ✅            | ✅             | ✅              | ✅         |\n+| **Python 3.13** | ✅               | ✅                 | ✅                 | ✅            | ✅             | ✅              | ✅         |\n+| **Python 3.14** | ✅               | ✅                 | ✅                 | ✅            | ✅             | ✅              | ✅         |\n+| **Python 3.15** | ✅               | ✅                 | ✅                 | ✅            | ✅             | ✅              | ✅         |\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 213678774abad1bb5877ca65cbc93c7edcb50b26 onto base_sha 1d34e096b2b0cae503a6b6779de4c8aa40962539 on branch rewrite (dropping debug commits 76a4f96c and d38a84b9), verified identical tree 0910fd1dc3e74da7e3644bd445fb1983e72d387f, and matched PR title/body verbatim to commit subject/body per CONTRIBUTING.md. Refined verification wording and GLIBC_2.34 rationale after Round 1 review.",
+          "evidence": "Tree SHA equality verified (0910fd1dc3e74da7e3644bd445fb1983e72d387f); zero U+2014/U+2013 or '@' characters; 2-round 3-reviewer loop passed with no open P0/P1 findings.",
+          "lesson": "Explicitly qualifying local wheel packaging checks and disclosing unrun release-workflow dry-runs prevents reviewers from over-inferring end-to-end runtime verification.",
+          "outcome": "adopted",
+          "title": "Single cherry-picked non-debug commit with verbatim PR title/body parity"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reshape non-debug commits on base_sha and write upstream PR title and description",
+          "why": "Prepare the approved riscv64 series (expected_head d38a84b9) for upstream submission to breez/spark-sdk following commit_conventions, CONTRIBUTING.md, and xtask check-rules."
+        }
+      ],
+      "contribution_id": "breez--spark-sdk/94",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "cd8fa4a91421548b91a002c1e8a460f5ca633120d29efac1553257f5f10c4020",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 Verification bullet did not note that setup.py bdist_wheel + pip install ran without bundling/importing the cross-compiled .so and omitted that publish.yml dry-run (publish: false) and readelf -V on the CI-built riscv64 .so were not run.",
+            "resolution": "Qualified the linux/riscv64 bullet and added an explicit 'Not run on the fork' bullet in both commit body and PR description; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Verification wording overstated linux/riscv64 wheel check and omitted unrun dry-run/readelf"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Commit body and PR description cited ubuntu-22.04 glibc 2.35 but omitted that existing ubuntu-22.04 Linux wheels reference symbols up to GLIBC_2.34.",
+            "resolution": "Added the GLIBC_2.34 observation to the publish-python.yml bullet in both commit body and PR description; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Include GLIBC_2.34 evidence for manylinux_2_35_riscv64 tag choice"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "The 'Not run on the fork' bullet links publish-python.yml being workflow_call-only to not running a publish.yml dry-run and readelf -V with 'so', though publish.yml has workflow_dispatch and build-bindings-linux.yml produces the .so.",
+            "resolution": "Deferred as an optional wording note; all verification facts remain accurate and transparent.",
+            "round": 2,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Optional causal phrasing ('so') in unrun-verification bullet"
+          }
+        ],
+        "round_digests": [
+          "215667a1db86663c7a06c5bf390f64234dbd9ca906bc265f733a3a3fbc673b67",
+          "62578fe591f825b39615acf421362fc7cfb714bed6e52f08f1f967f788756a49"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Ran 2 rounds of 3 fresh reviewers (commit conventions/attribution/tree integrity, PR text/contributing/rules, reviewer expectations/scope). Round 1 found 1 P1 (verification wording) and 1 P2 (GLIBC_2.34 rationale); both were fixed identically in the commit message and PR description. Round 2 confirmed both resolved with 0 P0, 0 P1, and 1 optional P2 phrasing note.",
+        "text_digest": "fca7a024a176f4baf9a522396dad61310e2bf45619193d43f517113bc4009dd5"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rebuilt the single approved non-debug commit (21367877) on base_sha (1d34e096) with both fork-only {debug} commits dropped, aligned commit message and PR title/description verbatim per CONTRIBUTING.md, and passed a 2-round independent 3-reviewer review loop.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite branch and approved non-debug commit 21367877",
+          "evidence": "git rev-parse rewrite^{tree} == git rev-parse 21367877^{tree} == 0910fd1dc3e74da7e3644bd445fb1983e72d387f",
+          "result": "passed"
+        },
+        {
+          "check": "PR title/body and commit message character checks (no U+2014, U+2013, '@', or AI mentions)",
+          "evidence": "Python assertion script passed on /tmp/gh-aw/agent/review-loop/text.md and porting-out/proposal.json; title length 46 <= 77.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent 3-reviewer review loop on series.mbox and text.md",
+          "evidence": "Round 1 raised 1 P1 and 1 P2; both fixed and confirmed resolved by 3 fresh reviewers in Round 2 (0 P0, 0 P1, 1 optional P2 phrasing note).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "breez--spark-sdk/94@g0.r4:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:03:56.609190+00:00",
+      "revision": 4,
+      "task": "submission_rewrite",
+      "worker_run_id": "51068316837"
+    }
+  },
+  "digests": {
+    "report": "37afe3beb7851627da501879ceadcad3b54a21ee9d88bebf18144f1304f7b150"
+  },
+  "evidence_id": "report-breez--spark-sdk--94-r4-51068316837",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rebuilt the single approved non-debug commit (21367877) on base_sha (1d34e096) with both fork-only {debug} commits dropped, aligned commit message and PR title/description verbatim per CONTRIBUTING.md, and passed a 2-round independent 3-reviewer review loop."
+}
