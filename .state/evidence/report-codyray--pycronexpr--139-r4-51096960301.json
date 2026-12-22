@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "codyray--pycronexpr/139",
+  "data": {
+    "artifact": {
+      "artifact_id": 17562784820,
+      "run_id": "51096960301"
+    },
+    "changed_files": [
+      ".github/workflows/deploy.yaml"
+    ],
+    "head_after": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb",
+    "head_before": "1d971005f96aa61730d20e9e6cd887640d2f3daa",
+    "patch": {
+      "base": "1d971005f96aa61730d20e9e6cd887640d2f3daa",
+      "head": "e437ea8b444e6a261efe92ca8a72b73f3a6923bb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/CodyRay--pycronexpr"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev from e39f8f550e3f8f130d6f62a3cc2a46609f160b1d with Commit 1 (cce8dad) adding ubuntu-24.04-riscv, upgrading pypa/cibuildwheel to v4.3.5, and setting CIBW_ENVIRONMENT=\"CMAKE_POLICY_VERSION_MINIMUM=3.5 CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON\" without CIBW_TEST_COMMAND, followed by Commit 2 (ad3b5c1, {debug}) removing macos-13 and macos-14 on the fork.",
+          "evidence": "Local linux/riscv64 Docker build produced cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl and passed smoke checks (exit 0, log sha256 8b6d2dc31f35f79abe8db80b0a70a5e0982d64cd956d4dd25b9b9aa50f7c9587); YAML parsed cleanly on both commits; 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Rewriting on base_sha keeps non-debug commits at max_commits=1 and cleanly removes the unwanted CIBW_TEST_COMMAND without adding extra commits after the {debug} commit.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha removing CIBW_TEST_COMMAND while preserving passing CI config and {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrote the series on base_sha (e39f8f5): Commit 1 (cce8dad) removes CIBW_TEST_COMMAND from .github/workflows/deploy.yaml and its commit message while keeping ubuntu-24.04-riscv, pypa/cibuildwheel@v4.3.5, and CIBW_ENVIRONMENT; Commit 2 (ad3b5c1, {debug}) disables macos-13 and macos-14 on the fork.",
+          "why": "Directly addresses command-authority review comment 5019388216 ('Remove that test, it didn't exist before.') while preserving the passing CI configuration from run 50964421292 and satisfying commit_rules.max_commits=1 for non-debug commits."
+        }
+      ],
+      "contribution_id": "codyray--pycronexpr/139",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "f805c42386609aa27926ee95bd7f6abc0a542a288c2593e39baaf2c9de68d064",
+      "open_items": [
+        "Observe fork CI run of .github/workflows/deploy.yaml on head ad3b5c16f9d77b7cc986476c494b7f35fa920b1a after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0d32004ed4e5642d4f38b738787c9287a2d349d6149620e225953ca7d9961bd5"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/security/conventions) on series.mbox (sha256 0d32004ed4e5642d4f38b738787c9287a2d349d6149620e225953ca7d9961bd5). All 3 reviewers returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5019388216 from luhenry by rewriting the 2-commit series on base_sha (e39f8f5) to remove CIBW_TEST_COMMAND from .github/workflows/deploy.yaml while preserving pypa/cibuildwheel@v4.3.5, ubuntu-24.04-riscv, CIBW_ENVIRONMENT, and the fork-only {debug} commit disabling unsupported macos-13/macos-14 runners. Verified wheel build and smoke test in the linux/riscv64 Docker image and passed 1 round of 3-reviewer independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 Docker wheel build and functional smoke test",
+          "evidence": "docker run --platform linux/riscv64 ... exit 0; built cronexpr-0.30.0-cp312-cp312-linux_riscv64.whl with CMAKE_POLICY_VERSION_MINIMUM=3.5 and CMAKE_ARGS=-DPYBIND11_FINDPYTHON=ON and verified next_fire/prev_fire/ValueError (log sha256 8b6d2dc31f35f79abe8db80b0a70a5e0982d64cd956d4dd25b9b9aa50f7c9587).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/deploy.yaml on both commits",
+          "evidence": "python3 yaml.safe_load parsed Commit 1 (cce8dad) and Commit 2 (ad3b5c1) cleanly with CIBW_TEST_COMMAND removed.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI execution on head ad3b5c16f9d77b7cc986476c494b7f35fa920b1a",
+          "evidence": "Runs automatically on the development PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "codyray--pycronexpr/139@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51096960301"
+    }
+  },
+  "digests": {
+    "report": "84fe73e9a0ade9347b6f4dd3909dde17b43e16f4a9c04f7d0bf1404038579695"
+  },
+  "evidence_id": "report-codyray--pycronexpr--139-r4-51096960301",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5019388216 from luhenry by rewriting the 2-commit series on base_sha (e39f8f5) to remove CIBW_TEST_COMMAND from .github/workflows/deploy.yaml while preserving pypa/cibuildwheel@v4.3.5, ubuntu-24.04-riscv, CIBW_ENVIRONMENT, and the fork-only {debug} commit disabling unsupported macos-13/macos-14 runners. Verified wheel build and smoke test in the linux/riscv64 Docker image and passed 1 round of 3-reviewer independent review cleanly."
+}

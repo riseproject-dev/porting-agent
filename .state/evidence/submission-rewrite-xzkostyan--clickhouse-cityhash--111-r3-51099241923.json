@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "xzkostyan--clickhouse-cityhash/111",
+  "data": {
+    "approved_head": "aa57cac3ae0966045afbbc2ffd288d14bf12e4e7",
+    "artifact": {
+      "artifact_id": 17565907003,
+      "expires_at": "2027-01-21T15:55:11Z",
+      "run_id": "51099241923"
+    },
+    "base_sha": "63c6e5eb39306ba5307de879495e434040e5450e",
+    "body": "Adds `riscv64` to the `wheels-linux-non-x86` matrix in `.github/workflows/actions.yml` so GitHub Actions builds and publishes Linux `riscv64` wheels alongside `aarch64`, `ppc64le`, and `s390x`.\n\n### Details\n\n- Uses the existing `cibuildwheel==3.2.1` and QEMU setup to build `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for CPython 3.9-3.14 (no PyPy on `riscv64`, matching `ppc64le` and `s390x`).\n- Preserves the `dist-linux-${{ matrix.arch }}` artifact naming and tag-based release steps so tagged releases upload `riscv64` wheels to draft GitHub releases and PyPI via `publish-pypi` without workflow changes elsewhere.\n- Requires no changes to `pyproject.toml`, `setup.py`, or native C++/Cython sources (`CityHashCrc256Long` is already guarded by `#ifdef __SSE4_2__`).\n\n### Verification\n\n- Built and tested on `linux/riscv64` (`tests/test_cityhash.py`: 9/9 tests passing).\n- Verified `Wheels for Linux non-x86 (riscv64)` passes in GitHub Actions alongside `aarch64`, `ppc64le`, `s390x`, x86_64 Linux, Windows, and sdist builds.",
+    "candidate_tree": "6be5bceb24aa4ac77f932bd7c659319b41b4beae",
+    "clean_tree": "88eee8bf5cb49250dd067a94d7ee75cc23305d0a",
+    "commits": [
+      {
+        "message": "ci: Build Linux riscv64 wheels\n\nAdd riscv64 to the wheels-linux-non-x86 matrix so cibuildwheel builds\nmanylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheels alongside\naarch64, ppc64le, and s390x and includes them in tagged releases.",
+        "tree": "88eee8bf5cb49250dd067a94d7ee75cc23305d0a"
+      }
+    ],
+    "head": "7f9bf7b0af9d62062db671044fae011833bfbc79",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "e8d184b31378b4f1e5b9f27e4bf74c1d41f5f4f5099d13766d0b7f5993e7f3c4",
+    "text_digest": "502c170c666cf60b1bebafc7b1656c6e29aeb319575daefe49c16246cda838fc",
+    "title": "ci: Build Linux riscv64 wheels",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "e8d184b31378b4f1e5b9f27e4bf74c1d41f5f4f5099d13766d0b7f5993e7f3c4"
+  },
+  "evidence_id": "submission-rewrite-xzkostyan--clickhouse-cityhash--111-r3-51099241923",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T15:53:57.555566+00:00",
+  "cause": {
+    "id": "branch:61255085aaa7",
+    "type": "observation"
+  },
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "61255085aaa7c76532593e1e5446a73db5cbe407",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51101503606
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "revision": 6
+  }
+}

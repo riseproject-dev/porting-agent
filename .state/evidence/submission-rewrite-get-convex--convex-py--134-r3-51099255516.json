@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "get-convex--convex-py/134",
+  "data": {
+    "approved_head": "903bdec00e423dcd2029fa21fb29367f51f86004",
+    "artifact": {
+      "artifact_id": 17565371957,
+      "expires_at": "2027-01-21T15:56:00Z",
+      "run_id": "51099255516"
+    },
+    "base_sha": "fc7a3e65a6feb42579ae804030b9fc029df00ec4",
+    "body": "Add `{runner: ubuntu-22.04, target: riscv64}` to the `linux` job matrix in `.github/workflows/python-client-build.yml` to build and publish `manylinux` `riscv64` wheels (both `cp39-abi3` and free-threaded `python3.14t`).\n\nThis follows the existing `s390x` and `ppc64le` cross-compilation entries on `ubuntu-22.04` using the already-pinned `PyO3/maturin-action` (`v1.51.0`), with no new action pins, workflow permission changes, or source changes. The `release` job automatically picks up the `wheels-linux-riscv64` artifact on `convex-py/*` tags.\n\n### Verification\n\n- `linux (ubuntu-22.04, riscv64)` passed in GitHub Actions within the 10-minute job timeout and uploaded the `wheels-linux-riscv64` artifact.\n- Built a `convex` `0.8.1` `cp39-abi3` `riscv64` wheel locally (dev profile with `--no-default-features --features native-tls,pyo3/extension-module`) and verified installation with public PyPI dependencies, import, and doctests (4/4 passed) on `linux/riscv64`.\n\n----\n\nBy submitting this pull request, I confirm that you can use, modify, copy, and redistribute this contribution, under the terms of your choice.",
+    "candidate_tree": "75dfe9687df94d51e1283fecc756b7c97c52c4e3",
+    "clean_tree": "62f81dd8dfcfd4b9c37fb416babc4da02eb08a48",
+    "commits": [
+      {
+        "message": "Add riscv64 Linux wheel builds to python-client-build workflow\n\nAdd a riscv64 target row to the linux job matrix on ubuntu-22.04,\nmatching the existing s390x and ppc64le cross-compilation entries\nvia the already-pinned PyO3/maturin-action (v1.51.0).",
+        "tree": "62f81dd8dfcfd4b9c37fb416babc4da02eb08a48"
+      }
+    ],
+    "head": "af53f4db342d2971cf4facf103307d3c05c5f402",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "ffaebe9cb24bd70bfd6c531bdb3f82eafeea39b7fdcf4a5ab4d4ba87a242e1e4",
+    "text_digest": "e1f95deef75b3f6a65682422b58efce9a6a6b55e159c0ebf894871356f609239",
+    "title": "Add riscv64 Linux wheel builds to python-client-build workflow",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "ffaebe9cb24bd70bfd6c531bdb3f82eafeea39b7fdcf4a5ab4d4ba87a242e1e4"
+  },
+  "evidence_id": "submission-rewrite-get-convex--convex-py--134-r3-51099255516",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

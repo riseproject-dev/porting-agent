@@ -1,0 +1,116 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "lmmx--comrak/132",
+  "data": {
+    "artifact": {
+      "artifact_id": 17564933300,
+      "run_id": "51099250194"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d82c80ab7195c8fbb978932336798afc96540b06",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "d82c80ab7195c8fbb978932336798afc96540b06"
+      },
+      "series": {
+        "bytes": 1083,
+        "sha256": "1c9c76dadfbcd4de4837208154f0b15c9d2227080548527326407980f6c37ce7",
+        "text": "From 95355bb84bc85912592c948772ed7b5c663a459e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 23:31:42 +0000\nSubject: [PATCH] feat(ci): add riscv64 manylinux wheel build\n\nAdd a riscv64 target row to the linux manylinux wheel build matrix on\nubuntu-22.04, matching the existing s390x and ppc64le entries.\n\nPyO3/maturin-action v1.51.0 maps target: riscv64 with manylinux: auto\non x64 runners to riscv64gc-unknown-linux-gnu using\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64.\n---\n .github/workflows/CI.yml | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/.github/workflows/CI.yml b/.github/workflows/CI.yml\nindex 54fc696..4e386f4 100644\n--- a/.github/workflows/CI.yml\n+++ b/.github/workflows/CI.yml\n@@ -62,6 +62,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-22.04\n             target: ppc64le\n+          - runner: ubuntu-22.04\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@v4\n       - uses: actions/setup-python@v5\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite from base_sha 3019b40cf2eef851730385146f68f4d62d23a881, cherry-picked a0cb8f1f4e0d7b8da57b06c0e5f65aeec9dbde6a, omitted {debug} commit d82c80ab7195c8fbb978932336798afc96540b06, and wrapped the commit body to <=69 columns while preserving the Conventional Commits title and bot attribution.",
+          "evidence": "rewrite tree bb2d9f673e686af94a7ad14a6ff57d83df35c1ee matches a0cb8f1f4e0d7b8da57b06c0e5f65aeec9dbde6a^{tree} identically; series SHA-256 1c9c76dadfbcd4de4837208154f0b15c9d2227080548527326407980f6c37ce7; YAML/whitespace checks exit 0; 3/3 reviewers passed.",
+          "lesson": "Keeping the single minimal 2-line workflow commit cleanly wrapped satisfies conventional-pre-commit and matches lmmx/comrak history.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and wrap Conventional Commits body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuild non-debug commits on base_sha on branch rewrite and verify tree identity against approved non-debug commit a0cb8f1f4e0d7b8da57b06c0e5f65aeec9dbde6a",
+          "why": "Drop the fork-only {debug} commit (d82c80ab7195c8fbb978932336798afc96540b06) and shape commit messages for upstream lmmx/comrak without altering code."
+        },
+        {
+          "what": "Draft upstream PR title and description following lmmx/comrak contributing guidelines and run 3-reviewer independent review loop",
+          "why": "Verify compliance with Conventional Commits, contributing docs, absence of a PR template, security/scope rules, and factual accuracy."
+        }
+      ],
+      "contribution_id": "lmmx--comrak/132",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "30b4126a9b93b478bd122835adbe3c8b418e16f08f084e9fc1859268b0116c93",
+      "open_items": [
+        "Coordinate with open upstream PR lmmx/comrak#91 before opening or merging the upstream PR.",
+        "Fork .github/workflows/CI.yml wheel build was not executed on the fork PR (only test.yml run 50926885006 and local linux/riscv64 container build/pytest ran); PR description states this transparently."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Maintainer expectations note fork CI verification of the build job, whereas history records only test.yml run 50926885006 and local linux/riscv64 container build/pytest.",
+            "resolution": "Deferred as P2 note: PR body accurately states what ran and why CI.yml is gated by check-commit, with no overclaiming; running CI is outside submission_rewrite scope.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Fork CI.yml wheel build run not recorded in history"
+          }
+        ],
+        "round_digests": [
+          "1c9c76dadfbcd4de4837208154f0b15c9d2227080548527326407980f6c37ce7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh parallel read-only reviewers (commit messages/series integrity, PR text/contributing guidelines/expectations, scope/security/cleanliness). Reviewers 1 and 3 returned OK with 0 findings; Reviewer 2 returned OK with 1 P2 note (deferred; no text or series change required).",
+        "text_digest": "9ee0f6d1b4cba48b8ca0fd086aae25f94be13eda516deb63a2bf296f5f369b55"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for lmmx/comrak on branch rewrite from base_sha 3019b40cf2eef851730385146f68f4d62d23a881: dropped the {debug} commit, preserved the exact non-debug tree (2-line riscv64 matrix entry in .github/workflows/CI.yml), wrapped the Conventional Commits message, and drafted the upstream PR title and description. All 3 independent reviewers approved (2 OK, 1 OK with 1 P2 note).",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity between rewrite HEAD (95355bb84bc85912592c948772ed7b5c663a459e) and approved non-debug commit (a0cb8f1f4e0d7b8da57b06c0e5f65aeec9dbde6a)",
+          "evidence": "Both resolve to tree bb2d9f673e686af94a7ad14a6ff57d83df35c1ee; diff against base_sha touches only .github/workflows/CI.yml (+2 lines).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, trailing-whitespace, and EOF newline checks on fork/.github/workflows/CI.yml",
+          "evidence": "python3 yaml.safe_load + whitespace/EOF check exited 0; 7 linux platforms including ubuntu-22.04/riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer submission rewrite review loop (Round 1)",
+          "evidence": "3 fresh read-only reviewers returned OK, OK with notes (1 P2 note), OK on series digest 1c9c76dadfbcd4de4837208154f0b15c9d2227080548527326407980f6c37ce7 and text digest 9ee0f6d1b4cba48b8ca0fd086aae25f94be13eda516deb63a2bf296f5f369b55.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "lmmx--comrak/132@g0.r2:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 2,
+      "task": "submission_rewrite",
+      "worker_run_id": "51099250194"
+    }
+  },
+  "digests": {
+    "report": "dda0ba6a0b61f51fb3867468d99ef62177cd1714ba54a8559210e57b178375fc"
+  },
+  "evidence_id": "report-lmmx--comrak--132-r2-51099250194",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for lmmx/comrak on branch rewrite from base_sha 3019b40cf2eef851730385146f68f4d62d23a881: dropped the {debug} commit, preserved the exact non-debug tree (2-line riscv64 matrix entry in .github/workflows/CI.yml), wrapped the Conventional Commits message, and drafted the upstream PR title and description. All 3 independent reviewers approved (2 OK, 1 OK with 1 P2 note)."
+}

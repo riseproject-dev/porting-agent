@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T15:53:57.555566+00:00",
+  "cause": {
+    "id": "upstream-branch-55a14e1946b68103c1fb5d1c57c6916bd109f4ae",
+    "type": "tick"
+  },
+  "contribution_id": "dcwatson--deflate/157",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build.yml",
+    "from_state": "handoff.preparing",
+    "head": "55a14e1946b68103c1fb5d1c57c6916bd109f4ae",
+    "series_head": "b51dd177ac6d38ee54d8d2e8ef77e729307f3671",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51101503606
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {}
+}

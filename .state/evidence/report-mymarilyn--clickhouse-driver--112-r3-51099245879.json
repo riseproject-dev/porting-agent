@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "data": {
+    "artifact": {
+      "artifact_id": 17566460295,
+      "run_id": "51099245879"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb"
+      },
+      "series": {
+        "bytes": 911,
+        "sha256": "183de20a5a1e36f2ad531ab0712a60c17f3cee2838d0f231cf94b04c143fa7b4",
+        "text": "From 428a6fbc579fad8f0cfc43c570609bf64bba4a1e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 23:03:50 +0000\nSubject: [PATCH] ci: Add riscv64 Linux wheel builds\n\nAdd riscv64 to the wheels-linux-non-x86 matrix in\n.github/workflows/actions.yml so cibuildwheel builds manylinux and\nmusllinux wheels for Linux riscv64 alongside aarch64, ppc64le, and\ns390x.\n---\n .github/workflows/actions.yml | 1 +\n 1 file changed, 1 insertion(+)\n\ndiff --git a/.github/workflows/actions.yml b/.github/workflows/actions.yml\nindex d24cd80..2e761b0 100644\n--- a/.github/workflows/actions.yml\n+++ b/.github/workflows/actions.yml\n@@ -346,6 +346,7 @@ jobs:\n           - aarch64\n           - ppc64le\n           - s390x\n+          - riscv64\n     steps:\n       - uses: actions/checkout@v4\n #      - name: Login to Docker Hub\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt the single non-debug commit on branch rewrite from base_sha b26f18bc01e1527b6e8759dbd40efd5fdc5787cd (commit 428a6fbc579fad8f0cfc43c570609bf64bba4a1e) with identical tree 41eb255a64397679f9445bbf92f4efd8faa6d305, leaving riscv64 checked out. Drafted PR title and body following .github/pull_request_template.md and refined checklist item 2 after Round 1 review.",
+          "evidence": "Tree hash verified identical (41eb255a64397679f9445bbf92f4efd8faa6d305); patches.mbox sha256 183de20a5a1e36f2ad531ab0712a60c17f3cee2838d0f231cf94b04c143fa7b4; text_digest 31eceefbbedecfb0ae1c0a554aa2c6efac56546fb1aceb679a5a6e83d1135dce; Round 2 reviewers (2/2) returned OK with zero findings.",
+          "lesson": "Verify documentation file descriptions against actual repository files (README.rst vs docs/installation.rst) rather than copying plan summaries verbatim.",
+          "outcome": "adopted",
+          "title": "Single clean commit on rewrite branch with template-compliant PR body"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Cherry-pick non-debug commit b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230 onto base_sha on branch rewrite, wrap commit body, and draft upstream PR title and body.",
+          "why": "Drop the fork-only {debug} commit (f082dcbaabd34e6d995964dfa7018ce9c69d41cb) while keeping the exact approved non-debug tree and matching upstream commit conventions, PR template, and reviewer expectations."
+        }
+      ],
+      "contribution_id": "mymarilyn--clickhouse-driver/112",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "b21906c33880cd2b5be2aad69dc36131a723291ee9ef44cf7229aa6a1c3b64ec",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 17 stated that both docs/installation.rst and README.rst describe wheel availability by OS and Python version, but README.rst does not discuss wheels or OS platforms.",
+            "resolution": "Updated checklist item 2 in text.md to state that docs/installation.rst describes wheel availability without enumerating CPU architectures and README.rst does not list wheel platforms or architectures; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Inaccurate claim about README.rst in PR checklist item 2"
+          }
+        ],
+        "round_digests": [
+          "183de20a5a1e36f2ad531ab0712a60c17f3cee2838d0f231cf94b04c143fa7b4",
+          "183de20a5a1e36f2ad531ab0712a60c17f3cee2838d0f231cf94b04c143fa7b4"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review-loop rounds with fresh read-only reviewers. Round 1 (3 reviewers) passed series.mbox cleanly and raised 1 P1 finding on inaccurate README.rst wording in text.md checklist item 2. Fixed text.md and ran Round 2 (2 fresh reviewers) on the exact delivered series.mbox and text.md; both returned OK with zero findings.",
+        "text_digest": "31eceefbbedecfb0ae1c0a554aa2c6efac56546fb1aceb679a5a6e83d1135dce"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared upstream submission rewrite for mymarilyn/clickhouse-driver on branch rewrite from base_sha b26f18bc01e1527b6e8759dbd40efd5fdc5787cd: dropped the fork-only {debug} commit, preserved the exact non-debug tree (1-line riscv64 addition in .github/workflows/actions.yml), drafted the PR title and body matching .github/pull_request_template.md, and completed 2 review-loop rounds cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Rewrite tree matches approved non-debug commit tree",
+          "evidence": "git -C fork rev-parse rewrite^{tree} b99fae08b727d1fe5a2d4f0639a9f4a6bfb33230^{tree} both returned 41eb255a64397679f9445bbf92f4efd8faa6d305.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit message rules and attribution",
+          "evidence": "Subject 'ci: Add riscv64 Linux wheel builds' (34 chars, ci: prefix, capitalized, no trailing period); author matches checkout identity; no AI mentions.",
+          "result": "passed"
+        },
+        {
+          "check": "PR template sections and checklist honesty",
+          "evidence": "Includes ## Checklist: with all 5 items from .github/pull_request_template.md; non-applicable items unchecked with explanations verified against docs/installation.rst and README.rst.",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop on exact delivered series.mbox and text.md",
+          "evidence": "Round 1 (3 reviewers) found 1 P1 on README.rst wording in text.md; fixed and verified in Round 2 (2 fresh reviewers, both OK, 0 open findings).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "mymarilyn--clickhouse-driver/112@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51099245879"
+    }
+  },
+  "digests": {
+    "report": "7e5bd76350b522fbe24f48ae8226c1505787d87bde320837d28a5e1fb437d48f"
+  },
+  "evidence_id": "report-mymarilyn--clickhouse-driver--112-r3-51099245879",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared upstream submission rewrite for mymarilyn/clickhouse-driver on branch rewrite from base_sha b26f18bc01e1527b6e8759dbd40efd5fdc5787cd: dropped the fork-only {debug} commit, preserved the exact non-debug tree (1-line riscv64 addition in .github/workflows/actions.yml), drafted the PR title and body matching .github/pull_request_template.md, and completed 2 review-loop rounds cleanly."
+}

@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "data": {
+    "artifact": {
+      "artifact_id": 17565046186,
+      "run_id": "51096982876"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "1976bd586fef6e242811c315e064d283bae13c05",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "1976bd586fef6e242811c315e064d283bae13c05"
+      },
+      "series": {
+        "bytes": 5146,
+        "sha256": "f421f3275af7d248a36bcf82a44838e920e0cbc52d9edfd77366bf28fec67da4",
+        "text": "From 776d8652c516426bb34a7a71c439131db8e98f0a Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 03:17:22 +0000\nSubject: [PATCH 1/2] build: upgrade cibuildwheel to 4.4.0 and cython to 3.3.2\n\nUpgrade cibuildwheel from 2.16.5 to 4.4.0 because Linux riscv64 wheel\nbuilds require cibuildwheel >= 3.1.2 (which enables official manylinux\nand musllinux riscv64 images by default).\n\nUpdate cibuildwheel configuration for compatibility with cibuildwheel\n>= 3.0.0: replace EOL musllinux_1_1 aliases with musllinux_1_2 and\nremove the obsolete manylinux2010 override in pyproject.toml, and remove\nthe disabled pp39-manylinux* selector from manylinux-x86_64-2_28 in\n.github/workflows/wheels.yml (CIBW_SKIP already skips pp* and\ncibuildwheel >= 3.0.0 rejects selectors for disabled PyPy groups).\n\nUpgrade cython from 3.0.10 to 3.3.2 so generated C++ sources compile\nacross the CPython 3.13, 3.14, 3.15, and free-threaded targets built by\ncibuildwheel 4.4.0.\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\n---\n .github/workflows/wheels.yml |  4 ++--\n pyproject.toml               | 12 +++---------\n tools/wheel-requirements.txt |  4 ++--\n 3 files changed, 7 insertions(+), 13 deletions(-)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex 0dd7720..b91027d 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -136,11 +136,11 @@ jobs:\n           #     build: \"*manylinux*\"\n \n           # additional manylinux variants, not specified in pyproject.toml:\n-          # build with newer 2_28 for cpython >= 3.10, pypy 3.9\n+          # build with newer 2_28 for cpython >= 3.10\n           - name: manylinux-x86_64-2_28\n             cibw:\n               arch: x86_64\n-              build: \"cp31*-manylinux* pp39-manylinux*\"\n+              build: \"cp31*-manylinux*\"\n               manylinux_x86_64_image: manylinux_2_28\n \n           - name: musllinux\ndiff --git a/pyproject.toml b/pyproject.toml\nindex a17c7be..12f9674 100644\n--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -40,9 +40,9 @@ build-verbosity = \"1\"\n manylinux-x86_64-image = \"manylinux2014\"\n manylinux-i686-image = \"manylinux2014\"\n manylinux-aarch64-image = \"manylinux2014\"\n-musllinux-aarch64-image = \"musllinux_1_1\"\n-musllinux-i686-image = \"musllinux_1_1\"\n-musllinux-x86_64-image = \"musllinux_1_1\"\n+musllinux-aarch64-image = \"musllinux_1_2\"\n+musllinux-i686-image = \"musllinux_1_2\"\n+musllinux-x86_64-image = \"musllinux_1_2\"\n \n [tool.cibuildwheel.linux.environment]\n CFLAGS = \"-Wl,-strip-all\"\n@@ -57,11 +57,5 @@ MACOSX_DEPLOYMENT_TARGET = \"10.9\"\n select = \"*macos*{universal2,arm64}*\"\n environment = { MACOSX_DEPLOYMENT_TARGET = \"10.15\" }\n \n-# manylinux2010 for (less) old cp37-9, pp37-8\n-[[tool.cibuildwheel.overrides]]\n-select = \"cp3{7,8,9}-* pp3{7,8}-*\"\n-manylinux-x86_64-image = \"manylinux2010\"\n-manylinux-i686-image = \"manylinux2010\"\n-\n # note: manylinux_2_28 builds are added\n # in .github/workflows/wheels.yml\ndiff --git a/tools/wheel-requirements.txt b/tools/wheel-requirements.txt\nindex 0b5023c..d207579 100644\n--- a/tools/wheel-requirements.txt\n+++ b/tools/wheel-requirements.txt\n@@ -1,3 +1,3 @@\n-cibuildwheel==2.16.5\n-cython==3.0.10\n+cibuildwheel==4.4.0\n+cython==3.3.2\n delvewheel==1.5.2; sys_platform == 'win32'\n-- \n2.56.1\n\n\nFrom ade773a98ab2d014b81237fab278faaaa3096d1c Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:54:53 +0000\nSubject: [PATCH 2/2] build(ci): add linux riscv64 wheel builds\n\nAdd manylinux-riscv64 and musllinux-riscv64 matrix rows to\n.github/workflows/wheels.yml on the existing ubuntu-22.04 default runner\nusing docker/setup-qemu-action@v3 for riscv64.\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\n---\n .github/workflows/wheels.yml | 17 +++++++++++++++++\n 1 file changed, 17 insertions(+)\n\ndiff --git a/.github/workflows/wheels.yml b/.github/workflows/wheels.yml\nindex b91027d..9eeda56 100644\n--- a/.github/workflows/wheels.yml\n+++ b/.github/workflows/wheels.yml\n@@ -143,11 +143,21 @@ jobs:\n               build: \"cp31*-manylinux*\"\n               manylinux_x86_64_image: manylinux_2_28\n \n+          - name: manylinux-riscv64\n+            cibw:\n+              arch: riscv64\n+              build: \"*manylinux*\"\n+\n           - name: musllinux\n             cibw:\n               build: \"*musllinux*\"\n               skip: \"*_i686\"\n \n+          - name: musllinux-riscv64\n+            cibw:\n+              arch: riscv64\n+              build: \"*musllinux*\"\n+\n           - name: win32\n             os: windows-2019\n             architecture: x86\n@@ -189,6 +199,13 @@ jobs:\n       #   with:\n       #     platforms: arm64\n \n+      - name: Set up qemu\n+        id: qemu\n+        if: matrix.cibw.arch == 'riscv64'\n+        uses: docker/setup-qemu-action@v3\n+        with:\n+          platforms: riscv64\n+\n       - name: setup python\n         uses: actions/setup-python@v5\n         with:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked af1db1b4 and 8a990fb8 onto base_sha 7fdeeb48 on branch rewrite without squashing (neither contributing docs nor reviewer expectations require squashing in the PR branch), verified tree SHAs match byte for byte, and wrote PR text documenting changes, test coverage, measured CI runtimes from run 50965093809, and the .circleci/config.yml caveat.",
+          "evidence": "Trees match af1db1b4 (a7e9d1ff75f7ca3803646d03e9230fd606915edf) and 8a990fb8 (18a4dd09d62d7d0e88ab46bcb52d7ac6151bb108); series_digest f421f3275af7d248a36bcf82a44838e920e0cbc52d9edfd77366bf28fec67da4; Round 2 reviewers returned 2/2 OK.",
+          "lesson": "Verify exact CI job durations and avoid unverified claims about third-party CI image default Python versions in upstream PR descriptions.",
+          "outcome": "adopted",
+          "title": "Preserve two-commit non-debug series and write concise PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the 2 non-debug commits (af1db1b4, 8a990fb8) onto base_sha 7fdeeb48 on branch rewrite in ./fork while keeping riscv64 checked out.",
+          "why": "Drop the fork-only {debug} commit (1976bd58) and preserve exact approved commit trees, order, Conventional Commits formatting, and honest Signed-off-by attribution."
+        },
+        {
+          "what": "Queried fork CI run 50965093809 (.github/workflows/wheels.yml) job timings and drafted the upstream PR title and description.",
+          "why": "Meet the maintainer's recorded expectations in plan.json (no PR template or CONTRIBUTING doc exists), including exact QEMU runtime reporting for #26 and the .circleci/config.yml compatibility note."
+        }
+      ],
+      "contribution_id": "timonwong--cyksuid/147",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "646462dbabf6bdeb72501d43262348722f2fba528d4031c2829220cb49b72e12",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md listed '~40 min (2431s)' even though 2431s is 40m 31s (~41 min), and needed direct verification against fork CI run 50965093809.",
+            "resolution": "Updated text.md to report exact formatted durations (29m 12s and 40m 31s) verified from fork CI run 50965093809; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "CI runtime rounding discrepancy in PR description"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "text.md stated that ubuntu-2204:2023.07.1 defaults to Python 3.10 without direct evidence from the repo or history.",
+            "resolution": "Reworded the .circleci/config.yml note to state conditionally that cibuildwheel >= 3.0.0 requires Python >= 3.11 without claiming a default version; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unverified claim about CircleCI ubuntu-2204:2023.07.1 default Python version"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Reviewer suggested noting why QEMU on ubuntu-22.04 is used instead of a native riscv64 runner.",
+            "resolution": "Added one sentence explaining that neither standard GitHub-hosted runners nor CircleCI provide native riscv64 runners and that both riscv64 jobs run in parallel; confirmed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Add brief context for QEMU usage on ubuntu-22.04 (#26)"
+          }
+        ],
+        "round_digests": [
+          "f421f3275af7d248a36bcf82a44838e920e0cbc52d9edfd77366bf28fec67da4",
+          "f421f3275af7d248a36bcf82a44838e920e0cbc52d9edfd77366bf28fec67da4"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh reviewers (commit conventions/attribution: OK; tree equivalence/scope: OK; PR text/expectations: OK with notes raising 2 P1s and 1 P2 on text.md). After fixing all 3 items in text.md, Round 2 ran 2 fresh reviewers on the final series.mbox and text.md; both returned OK with zero findings.",
+        "text_digest": "d5acc8b137735d92dec5c9c04b2818c786c93e73000a4980d52c40fc3ad5370f"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared passing upstream submission rewrite for timonwong/cyksuid: replayed the 2 non-debug commits onto base_sha 7fdeeb48 on branch rewrite (dropping the fork-only {debug} commit 1976bd58), drafted the upstream PR title and description meeting all reviewer expectations, and completed 2 review rounds with zero remaining findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence of rewrite commits against approved non-debug commits",
+          "evidence": "rewrite~1 tree a7e9d1ff75f7ca3803646d03e9230fd606915edf == af1db1b4^{tree}; rewrite tree 18a4dd09d62d7d0e88ab46bcb52d7ac6151bb108 == 8a990fb8^{tree}.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 50965093809 (.github/workflows/wheels.yml) job timings via github-authenticated",
+          "evidence": "musllinux-riscv64: 1752s (29m 12s), manylinux-riscv64: 2431s (40m 31s), manylinux-x86_64-2_28: 160s, manylinux-x86_64: 171s, musllinux: 184s; all succeeded.",
+          "result": "passed"
+        },
+        {
+          "check": "JSON schema validation of porting-out/proposal.json and porting-out/report.json",
+          "evidence": "Validated against schemas/submission_rewrite.schema.json and schemas/worker_report.schema.json; report.json under 32 KiB.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "timonwong--cyksuid/147@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51096982876"
+    }
+  },
+  "digests": {
+    "report": "dff3db7f5403b088b7a54d69bf68c66e414017673cab15ec48841bed61cf0183"
+  },
+  "evidence_id": "report-timonwong--cyksuid--147-r3-51096982876",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared passing upstream submission rewrite for timonwong/cyksuid: replayed the 2 non-debug commits onto base_sha 7fdeeb48 on branch rewrite (dropping the fork-only {debug} commit 1976bd58), drafted the upstream PR title and description meeting all reviewer expectations, and completed 2 review rounds with zero remaining findings."
+}

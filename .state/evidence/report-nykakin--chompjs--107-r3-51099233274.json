@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "nykakin--chompjs/107",
+  "data": {
+    "artifact": {
+      "artifact_id": 17564612870,
+      "run_id": "51099233274"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51"
+      },
+      "series": {
+        "bytes": 1738,
+        "sha256": "5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc",
+        "text": "From 94b6b591e800d68c37b9ac3b9a291528dd29bf91 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:49:03 +0000\nSubject: [PATCH] Add Linux riscv64 wheel builds\n\n---\n .github/workflows/compile.yml | 24 +++++++++++++++++-------\n 1 file changed, 17 insertions(+), 7 deletions(-)\n\ndiff --git a/.github/workflows/compile.yml b/.github/workflows/compile.yml\nindex e201e08..c791aef 100644\n--- a/.github/workflows/compile.yml\n+++ b/.github/workflows/compile.yml\n@@ -4,24 +4,34 @@ on: workflow_call\n \n jobs:\n   build_wheels:\n-    name: Build wheels on ${{ matrix.os }}\n+    name: Build wheels on ${{ matrix.os }}${{ matrix.arch && format(' ({0})', matrix.arch) || '' }}\n     runs-on: ${{ matrix.os }}\n     strategy:\n       matrix:\n-        os:\n-          - ubuntu-latest\n-          - ubuntu-24.04-arm\n-          - windows-latest\n-          - windows-11-arm\n-          - macos-latest\n+        include:\n+          - os: ubuntu-latest\n+          - os: ubuntu-24.04-arm\n+          - os: ubuntu-latest\n+            arch: riscv64\n+          - os: windows-latest\n+          - os: windows-11-arm\n+          - os: macos-latest\n \n     steps:\n       - uses: actions/checkout@v6\n       - uses: actions/setup-python@v6\n       - uses: astral-sh/setup-uv@v7\n \n+      - name: Set up QEMU\n+        if: matrix.arch == 'riscv64'\n+        uses: docker/setup-qemu-action@v4\n+        with:\n+          platforms: riscv64\n+\n       - name: Build wheels\n         run: uvx --from cibuildwheel cibuildwheel --output-dir wheelhouse\n+        env:\n+          CIBW_ARCHS_LINUX: ${{ matrix.arch || 'auto' }}\n \n       - uses: actions/upload-artifact@v6\n         with:\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at abaf795bc9f2de20b182af0ea86c377311653d48, cherry-picked 62a5aadddc18d1101cf55da545ef4a309ce14169 ('Add Linux riscv64 wheel builds') leaving both {debug} commits out, verified tree SHA 994f05728e48b8370efac0d9fe8f0c2c8b11143c matches the approved non-debug commit exactly, and wrote the PR title and body with a before/after wheel target table.",
+          "evidence": "git rev-parse confirmed identical tree 994f05728e48b8370efac0d9fe8f0c2c8b11143c; series.mbox sha256 5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc; 3-reviewer loop round 1 returned OK, OK with notes (1 P2), and OK.",
+          "lesson": "The single non-debug commit already matched Nykakin/chompjs commit conventions verbatim, so clean cherry-pick onto base_sha with a concise #80-style wheel target table met all submission requirements.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha and write #80-style PR description"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on base_sha abaf795bc9f2de20b182af0ea86c377311653d48 in ./fork on branch rewrite via git cherry-pick of 62a5aadddc18d1101cf55da545ef4a309ce14169.",
+          "why": "Drop both fork-only {debug} commits (534a1f74 and 3bf6b4a5) while preserving the exact approved non-debug tree and matching Nykakin/chompjs single-commit imperative subject conventions."
+        },
+        {
+          "what": "Drafted upstream PR title and description matching Nykakin/chompjs reviewer expectations (before/after wheel target table from #80, verification summary, no PR template present).",
+          "why": "Satisfy all recorded contribution guidelines and reviewer expectations without altering code or mentioning users."
+        },
+        {
+          "what": "Ran a 1-round parallel 3-reviewer loop (commit conventions/tree equivalence/attribution, PR text/reviewer expectations, correctness/scope/security) on series.mbox and text.md.",
+          "why": "Independently verify the rewritten commit series and PR text before producing porting-out/ artifacts."
+        }
+      ],
+      "contribution_id": "nykakin--chompjs/107",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "f5e6149c19fd63ddaa3e17fa5740a34f53d44d3b93f01bd285ce44f8993fe2e5",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted that text.md carries over '(cp314t untested)' on the unchanged win_arm64 row from PR #80's table without re-verifying it against run 50934996122's windows-11-arm log.",
+            "resolution": "Deferred as an optional P2 note: the row is explicitly marked unchanged and reflects upstream PR #80's recorded baseline.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Parenthetical (cp314t untested) on unchanged win_arm64 row"
+          }
+        ],
+        "round_digests": [
+          "5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 reviewed series 5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc and PR text 7c430f94509ceaed29036a1e5e9ac7f0abaefe8470250deefd947bd104a4f80c across three independent read-only reviewers (commit conventions/tree equivalence/attribution, PR text/expectations, correctness/scope/security). Two returned OK with 0 findings and one returned OK with notes (1 optional P2 note, deferred); stopped with optional_only.",
+        "text_digest": "7c430f94509ceaed29036a1e5e9ac7f0abaefe8470250deefd947bd104a4f80c"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for Nykakin/chompjs: rebuilt the single non-debug commit on base_sha (dropping both fork-only {debug} commits), drafted the PR title and description with a before/after wheel target table matching #80, and passed a 1-round 3-reviewer loop with 0 P0/P1 findings.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree equivalence against approved non-debug series",
+          "evidence": "git -C fork rev-parse rewrite^{tree} and 62a5aadddc18d1101cf55da545ef4a309ce14169^{tree} both equal 994f05728e48b8370efac0d9fe8f0c2c8b11143c; git diff empty.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and convention compliance",
+          "evidence": "1 commit (max_commits=1), subject 'Add Linux riscv64 wheel builds' (30 chars <= 72, uppercase start, no trailing period, no prefix, no Signed-off-by), no {debug} commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer loop on rewritten series and PR text",
+          "evidence": "Round 1 (series sha256 5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc, text sha256 7c430f94509ceaed29036a1e5e9ac7f0abaefe8470250deefd947bd104a4f80c): 2 reviewers returned OK (0 findings) and 1 returned OK with notes (1 optional P2 note).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "nykakin--chompjs/107@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51099233274"
+    }
+  },
+  "digests": {
+    "report": "6b0c5e2d7b95494e05a9e0d26d16f528e2126523f28427380de0dc280ed1bf3f"
+  },
+  "evidence_id": "report-nykakin--chompjs--107-r3-51099233274",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for Nykakin/chompjs: rebuilt the single non-debug commit on base_sha (dropping both fork-only {debug} commits), drafted the PR title and description with a before/after wheel target table matching #80, and passed a 1-round 3-reviewer loop with 0 P0/P1 findings."
+}

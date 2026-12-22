@@ -1,0 +1,182 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "9ebb7965cebcde61f3653feb5e4d79c9662cdbc8",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "17ded9d25fd51620e935ea558c72a48dbdb8ae84",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157701053947,
+        "name": "Code Quality & Type Checking",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157701054429,
+        "name": "Test Python 3.14t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157701054466,
+        "name": "Test Python 3.13",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157701054486,
+        "name": "Test Python 3.12",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157701054625,
+        "name": "Test Python 3.14",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157701054635,
+        "name": "Test Python 3.11",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157751398822,
+        "name": "linux (ubuntu-latest, s390x)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157751398825,
+        "name": "windows (windows-latest, x64, true)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157751398879,
+        "name": "linux (ubuntu-latest, armv7)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157751398884,
+        "name": "linux (ubuntu-latest, ppc64le)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157751398887,
+        "name": "windows (windows-latest, x86, false)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157751398911,
+        "name": "linux (ubuntu-latest, riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157751398982,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157751402662,
+        "name": "macos",
+        "runner_labels": [],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157801056959,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/hardbyte--python-common-expression-language",
+    "repository_id": 1506166609,
+    "run_attempt": 1,
+    "run_id": 51073840730,
+    "test_merge_sha": null,
+    "workflow_id": 462997592,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "hardbyte--python-common-expression-language/129",
+  "debug_present": false,
+  "evidence_id": "ci-1506166609-51073840730-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'linux (ubuntu-latest, s390x)' failed (failure)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51073840730 attempt 1: failed"
+}

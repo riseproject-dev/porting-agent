@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "data": {
+    "approved_head": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+    "artifact": {
+      "artifact_id": 17564364210,
+      "expires_at": "2027-01-21T15:52:38Z",
+      "run_id": "51099260320"
+    },
+    "base_sha": "845866fe3df26f3d482766484439e2d990a41698",
+    "body": "This PR adds Linux `riscv64` wheel builds to `.github/workflows/build.yml`, following the existing `aarch64` QEMU setup:\n\n- Add `riscv64` to `docker/setup-qemu-action@v4` (`platforms: arm64,riscv64`).\n- Add `riscv64` to `CIBW_ARCHS_LINUX` (`auto aarch64 riscv64`) in the `pypa/cibuildwheel@v4.2.1` step.\n\nWith this change, the existing `Build wheels (ubuntu-22.04)` job builds and tests Linux `riscv64` wheels via `[tool.cibuildwheel]` (verifying `m._usingExtension` and running `pytest {project}/tests`) and includes them in the uploaded `wheels-ubuntu-22.04` artifact for release publishing.\n\nNo changes to the C extension (`lib/_crcfunext.c`), `setup.py`, `pyproject.toml`, or `CHANGELOG.md` are needed.\n",
+    "candidate_tree": "8f1b85d1af12592d24461034fdae903c379ad3ac",
+    "clean_tree": "b89d715f0c8c38e1bc6f94d9014db75dab95feff",
+    "commits": [
+      {
+        "message": "ci: build wheels for riscv64 on Linux",
+        "tree": "b89d715f0c8c38e1bc6f94d9014db75dab95feff"
+      }
+    ],
+    "head": "c6de31b94fb5b214fd8b18f765ebe2c9fe401d18",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "88aed983a4a0f6bf0b84a75602a171344e961feb33682a0e4e006d9fff9d33a8",
+    "text_digest": "a7ed20728da2193877b34801baaa36467607a416000223a3f32b442638c7d19e",
+    "title": "ci: build wheels for riscv64 on Linux",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "88aed983a4a0f6bf0b84a75602a171344e961feb33682a0e4e006d9fff9d33a8"
+  },
+  "evidence_id": "submission-rewrite-ntamas--crcmod-plus--138-r3-51099260320",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

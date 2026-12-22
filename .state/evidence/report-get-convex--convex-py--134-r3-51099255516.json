@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "get-convex--convex-py/134",
+  "data": {
+    "artifact": {
+      "artifact_id": 17565371957,
+      "run_id": "51099255516"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "903bdec00e423dcd2029fa21fb29367f51f86004",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "903bdec00e423dcd2029fa21fb29367f51f86004"
+      },
+      "series": {
+        "bytes": 1155,
+        "sha256": "ffaebe9cb24bd70bfd6c531bdb3f82eafeea39b7fdcf4a5ab4d4ba87a242e1e4",
+        "text": "From 4f92eebe2f7a0bddfa22fb7fc98f7e751557c42e Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 00:40:58 +0000\nSubject: [PATCH] Add riscv64 Linux wheel builds to python-client-build\n workflow\n\nAdd a riscv64 target row to the linux job matrix on ubuntu-22.04,\nmatching the existing s390x and ppc64le cross-compilation entries\nvia the already-pinned PyO3/maturin-action (v1.51.0).\n---\n .github/workflows/python-client-build.yml | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/.github/workflows/python-client-build.yml b/.github/workflows/python-client-build.yml\nindex 5adb1cf..544e655 100644\n--- a/.github/workflows/python-client-build.yml\n+++ b/.github/workflows/python-client-build.yml\n@@ -37,6 +37,8 @@ jobs:\n             target: s390x\n           - runner: ubuntu-22.04\n             target: ppc64le\n+          - runner: ubuntu-22.04\n+            target: riscv64\n     steps:\n       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\n       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 0f8638e7ee1bae8800bcb8f6f2a966d529940e72 onto base_sha fc7a3e65a6feb42579ae804030b9fc029df00ec4 on branch rewrite, wrapped the commit body to <=65 chars while keeping the 62-char imperative subject, and wrote the PR description with the verbatim third-party redistribution confirmation.",
+          "evidence": "Tree SHA 62f81dd8dfcfd4b9c37fb416babc4da02eb08a48 matches 0f8638e7ee1bae8800bcb8f6f2a966d529940e72; series.mbox SHA-256 ffaebe9cb24bd70bfd6c531bdb3f82eafeea39b7fdcf4a5ab4d4ba87a242e1e4; text_digest e1f95deef75b3f6a65682422b58efce9a6a6b55e159c0ebf894871356f609239; Round 2 reviewers returned OK.",
+          "lesson": "Qualifying local QEMU verification caveats (dev profile with --no-default-features --features native-tls,pyo3/extension-module) keeps the upstream PR description strictly accurate.",
+          "outcome": "adopted",
+          "title": "Single non-debug cherry-pick on rewrite branch with wrapped commit body and template-compliant PR text"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the approved non-debug commit on branch rewrite from base_sha and verified exact tree equality with 0f8638e7ee1bae8800bcb8f6f2a966d529940e72.",
+          "why": "Drop the fork-only {debug} commit 903bdec00e423dcd2029fa21fb29367f51f86004 while preserving the exact approved workflow change and formatting the commit message to project conventions."
+        },
+        {
+          "what": "Drafted the upstream PR title and description against convex/.github/.github/PULL_REQUEST_TEMPLATE.md, CONTRIBUTING.md, and recorded reviewer expectations, then ran a 2-round review loop.",
+          "why": "Ensure the PR text satisfies the organization template redistribution confirmation, accurately reflects CI and local verification evidence, and passes independent review."
+        }
+      ],
+      "contribution_id": "get-convex--convex-py/134",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "639cd13ef8931f4b4fdd189265a93e6e393599d72869416d048f9de84b20b672",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "text.md line 10 said 'Built the convex 0.8.1 riscv64 wheel', whereas the local QEMU verification built a dev-profile cp39-abi3 wheel with --no-default-features --features native-tls,pyo3/extension-module.",
+            "resolution": "Qualified line 10 in text.md with the exact dev-profile and feature flags and 4/4 doctests result; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Local linux/riscv64 verification bullet overstated equivalence with release wheel"
+          }
+        ],
+        "round_digests": [
+          "ffaebe9cb24bd70bfd6c531bdb3f82eafeea39b7fdcf4a5ab4d4ba87a242e1e4",
+          "ffaebe9cb24bd70bfd6c531bdb3f82eafeea39b7fdcf4a5ab4d4ba87a242e1e4"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Ran 2 review rounds (3 reviewers in Round 1, 2 in Round 2). Round 1 found 0 P0 and 1 P1 wording accuracy issue on local verification in text.md; fixed text.md and Round 2 confirmed resolution with 0 findings (verdict OK).",
+        "text_digest": "e1f95deef75b3f6a65682422b58efce9a6a6b55e159c0ebf894871356f609239"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared the upstream submission rewrite for convex/convex-py: rebuilt the single approved non-debug commit on base_sha fc7a3e65a6feb42579ae804030b9fc029df00ec4 (dropping the fork-only {debug} commit), verified tree equality, wrote the PR title and description following convex/.github/.github/PULL_REQUEST_TEMPLATE.md, and passed a 2-round independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Exact tree equality between rewrite HEAD and approved non-debug commit 0f8638e7ee1bae8800bcb8f6f2a966d529940e72",
+          "evidence": "git rev-parse HEAD^{tree} == 62f81dd8dfcfd4b9c37fb416babc4da02eb08a48 == 0f8638e7ee1bae8800bcb8f6f2a966d529940e72^{tree}",
+          "result": "passed"
+        },
+        {
+          "check": "Organization PR template fetched from convex/.github/.github/PULL_REQUEST_TEMPLATE.md",
+          "evidence": "Verified exact '----' separator and verbatim redistribution confirmation sentence in proposal.json body.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and schema validation of proposal.json and report.json",
+          "evidence": "1 commit (<=1), 62-char title (<=72), no trailing period, no Signed-off-by or GitOrigin-RevId; both JSON files validated against schemas.",
+          "result": "passed"
+        },
+        {
+          "check": "2-round independent review loop on series.mbox and text.md",
+          "evidence": "Round 1 raised 1 P1 wording caveat on local verification; fixed in text.md; Round 2 returned OK from all reviewers.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "get-convex--convex-py/134@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51099255516"
+    }
+  },
+  "digests": {
+    "report": "495c77dfb7ff735cedc23b6e1294feef428a17fecafac4bf244b1fe194888d42"
+  },
+  "evidence_id": "report-get-convex--convex-py--134-r3-51099255516",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared the upstream submission rewrite for convex/convex-py: rebuilt the single approved non-debug commit on base_sha fc7a3e65a6feb42579ae804030b9fc029df00ec4 (dropping the fork-only {debug} commit), verified tree equality, wrote the PR title and description following convex/.github/.github/PULL_REQUEST_TEMPLATE.md, and passed a 2-round independent review loop cleanly."
+}

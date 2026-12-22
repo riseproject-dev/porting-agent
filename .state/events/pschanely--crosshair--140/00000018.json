@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T15:53:57.555566+00:00",
+  "cause": {
+    "id": "branch:0cf98f389a94",
+    "type": "observation"
+  },
+  "contribution_id": "pschanely--crosshair/140",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "0cf98f389a94922c958e2bf4e834805fc1afcaee",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51101503606
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "revision": 5
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "data": {
+    "approved_head": "1976bd586fef6e242811c315e064d283bae13c05",
+    "artifact": {
+      "artifact_id": 17565046186,
+      "expires_at": "2027-01-21T15:48:39Z",
+      "run_id": "51096982876"
+    },
+    "base_sha": "7fdeeb481f26b064124e9de0a3c1d0da3ad370fd",
+    "body": "Add Linux `riscv64` `manylinux` and `musllinux` wheel builds to `.github/workflows/wheels.yml` so `cyksuid` publishes prebuilt `riscv64` wheels to PyPI alongside the existing architectures.\n\n### Summary of changes\n\n- **`tools/wheel-requirements.txt`**: Upgrade pinned `cibuildwheel` from `2.16.5` to `4.4.0` (`>=3.1.2` is required for official `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` support) and `cython` from `3.0.10` to `3.3.2` for CPython 3.13/3.14/3.15 and free-threaded compatibility.\n- **`pyproject.toml`**: Update `[tool.cibuildwheel.linux]` EOL image aliases (`musllinux_1_1` -> `musllinux_1_2`) and remove the obsolete `manylinux2010` override, which `cibuildwheel >= 3.0.0` rejects.\n- **`.github/workflows/wheels.yml`**:\n  - Remove the disabled `pp39-manylinux*` selector from `manylinux-x86_64-2_28` (`CIBW_SKIP` already skips `pp*`, and `cibuildwheel >= 3.0.0` errors on selectors for disabled PyPy groups).\n  - Add `manylinux-riscv64` and `musllinux-riscv64` matrix rows on the existing `ubuntu-22.04` runner with `docker/setup-qemu-action@v3` (`platforms: riscv64`, gated to `matrix.cibw.arch == 'riscv64'`).\n\n### Testing and CI runtime\n\n- Native `linux/riscv64` verification built the Cython/C++ extension unchanged and passed all 33 tests in `pytest -v`.\n- Both `manylinux-riscv64` and `musllinux-riscv64` wheel jobs run `pytest -v {package}/tests` inside every built wheel via the existing `CIBW_TEST_REQUIRES=pytest` and `CIBW_TEST_COMMAND` settings.\n- Neither standard GitHub-hosted runners nor CircleCI provide native `riscv64` runners, so both `riscv64` jobs use QEMU on `ubuntu-22.04` and run in parallel without slowing other matrix rows. With respect to the QEMU runtime concern noted in #26, measured runtimes on `ubuntu-22.04` were:\n  - `musllinux-riscv64`: 29m 12s\n  - `manylinux-riscv64`: 40m 31s\n  - Existing `x86_64` Linux jobs (`manylinux-x86_64`, `manylinux-x86_64-2_28`, `musllinux`): ~3 min each\n\n### Note on `.circleci/config.yml`\n\n`.circleci/config.yml` is unchanged in this PR, but it installs `tools/wheel-requirements.txt` on `ubuntu-2204:2023.07.1`. With `cibuildwheel==4.4.0`:\n- `cibuildwheel >= 3.0.0` requires Python >= 3.11, so the CircleCI job will need Python >= 3.11 (or a newer machine image if `ubuntu-2204:2023.07.1` does not provide Python >= 3.11 by default).\n- `CIBW_PRERELEASE_PYTHONS=1` is ignored in `cibuildwheel >= 3.0.0` (superseded by `CIBW_ENABLE=cpython-prerelease`), though it does not cause an error.",
+    "candidate_tree": "8d61c9dfbf8058939bc186d857861a8af2f66af9",
+    "clean_tree": "18a4dd09d62d7d0e88ab46bcb52d7ac6151bb108",
+    "commits": [
+      {
+        "message": "build: upgrade cibuildwheel to 4.4.0 and cython to 3.3.2\n\nUpgrade cibuildwheel from 2.16.5 to 4.4.0 because Linux riscv64 wheel\nbuilds require cibuildwheel >= 3.1.2 (which enables official manylinux\nand musllinux riscv64 images by default).\n\nUpdate cibuildwheel configuration for compatibility with cibuildwheel\n>= 3.0.0: replace EOL musllinux_1_1 aliases with musllinux_1_2 and\nremove the obsolete manylinux2010 override in pyproject.toml, and remove\nthe disabled pp39-manylinux* selector from manylinux-x86_64-2_28 in\n.github/workflows/wheels.yml (CIBW_SKIP already skips pp* and\ncibuildwheel >= 3.0.0 rejects selectors for disabled PyPy groups).\n\nUpgrade cython from 3.0.10 to 3.3.2 so generated C++ sources compile\nacross the CPython 3.13, 3.14, 3.15, and free-threaded targets built by\ncibuildwheel 4.4.0.\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "a7e9d1ff75f7ca3803646d03e9230fd606915edf"
+      },
+      {
+        "message": "build(ci): add linux riscv64 wheel builds\n\nAdd manylinux-riscv64 and musllinux-riscv64 matrix rows to\n.github/workflows/wheels.yml on the existing ubuntu-22.04 default runner\nusing docker/setup-qemu-action@v3 for riscv64.\n\nSigned-off-by: riseproject-upstreaming[bot] <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>",
+        "tree": "18a4dd09d62d7d0e88ab46bcb52d7ac6151bb108"
+      }
+    ],
+    "head": "c233287938f391f7bfa7981405d5a415330afee1",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "f421f3275af7d248a36bcf82a44838e920e0cbc52d9edfd77366bf28fec67da4",
+    "text_digest": "d5acc8b137735d92dec5c9c04b2818c786c93e73000a4980d52c40fc3ad5370f",
+    "title": "build(ci): add linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "f421f3275af7d248a36bcf82a44838e920e0cbc52d9edfd77366bf28fec67da4"
+  },
+  "evidence_id": "submission-rewrite-timonwong--cyksuid--147-r3-51096982876",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

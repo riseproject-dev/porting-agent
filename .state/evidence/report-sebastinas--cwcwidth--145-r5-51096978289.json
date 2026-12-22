@@ -1,0 +1,99 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "sebastinas--cwcwidth/145",
+  "data": {
+    "artifact": {
+      "artifact_id": 17565036583,
+      "run_id": "51096978289"
+    },
+    "changed_files": [
+      ".github/workflows/publish-twine.yaml"
+    ],
+    "head_after": "61255085aaa7c76532593e1e5446a73db5cbe407",
+    "head_before": "b532c0e07a0bc2217f719d647995ab44eb6685e0",
+    "patch": {
+      "base": "b532c0e07a0bc2217f719d647995ab44eb6685e0",
+      "head": "61255085aaa7c76532593e1e5446a73db5cbe407",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/sebastinas--cwcwidth"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected actions/setup-python@v7 source (src/find-python.ts) and the ubuntu-24.04-riscv image tool cache. Confirmed CPython 3.10.22..3.15.2 for riscv64 are pre-installed in /opt/hostedtoolcache/Python with riscv64.complete markers, so python-version: \"3.x\" with default check-latest: false resolves locally via tc.find without fetching versions-manifest.json. Rewrote from base_sha so the single non-debug commit adds only ubuntu-24.04-riscv to matrix.os, then cherry-picked the three {debug} commits.",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 f2d5c64e7c852d0c4aaa8ee3d8584e16f5017c699279c07970ed9d18a719a516), showing 6 pre-installed riscv64 CPython versions and 12/12 pytest pass on both standard and cp311-abi3 wheels; fork run 50992614358 job 157426497046 Install Python step took 2s; 3/3 reviewers returned OK.",
+          "lesson": "When a workflow only needs python-version: \"3.x\" (check-latest: false) on ubuntu-24.04-riscv, the runner's pre-installed /opt/hostedtoolcache/Python cache satisfies setup-python without a custom mirror.",
+          "outcome": "adopted",
+          "title": "Remove actions/setup-python mirror input via clean rewrite from base_sha"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified whether actions/setup-python@v7 with python-version: \"3.x\" requires mirror on ubuntu-24.04-riscv",
+          "why": "Review comment 5019349075 from @luhenry (CHANGES_REQUESTED) asked \"Is it really required?\" on the mirror line."
+        },
+        {
+          "what": "Rewrote the series on base_sha to remove the mirror line from the single non-debug commit and re-applied the three {debug} commits",
+          "why": "Removes the unnecessary mirror input while keeping max_commits: 1 and preserving fork PR CI validation without macos-latest no_runner cancellations."
+        }
+      ],
+      "contribution_id": "sebastinas--cwcwidth/145",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "a468df85b6facb304fe36469741b0c8c91aebd2ae6d77c3acc17da2e5bf281c3",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a881ecb149bfac6b81cdd08428800a3cd40c307d3ec38bd2f324bbdef5259d4f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed the rewritten 4-commit series (1 non-debug commit + 3 fork {debug} commits, sha256 a881ecb149bfac6b81cdd08428800a3cd40c307d3ec38bd2f324bbdef5259d4f) with 3 independent reviewers (correctness/regressions, tests/validation, simplicity/scope/conventions/security). All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Removed the unnecessary mirror input from actions/setup-python@v7 in .github/workflows/publish-twine.yaml in response to @luhenry's review comment 5019349075, rewriting the series from base_sha to keep a single clean non-debug commit (max_commits: 1) plus the three fork-only {debug} commits. Verified pre-installed riscv64 CPython tool-cache entries, standard and limited-API linux/riscv64 wheel builds with 12/12 pytest cases, YAML syntax, and a clean 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container tool-cache check, standard + USE_LIMITED_API=1 wheel builds, and pytest (12/12 each)",
+          "evidence": "Exit 0, log sha256 f2d5c64e7c852d0c4aaa8ee3d8584e16f5017c699279c07970ed9d18a719a516",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML syntax check on .github/workflows/publish-twine.yaml and .github/workflows/build.yaml",
+          "evidence": "Exit 0, all expected jobs parsed cleanly",
+          "result": "passed"
+        },
+        {
+          "check": "Review loop round 1 (3 independent read-only reviewers)",
+          "evidence": "Series sha256 a881ecb149bfac6b81cdd08428800a3cd40c307d3ec38bd2f324bbdef5259d4f; 3/3 OK, 0 findings",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "sebastinas--cwcwidth/145@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51096978289"
+    }
+  },
+  "digests": {
+    "report": "2be9ebf98b39c342e344439b0a464913a5270f2dd54e398ebafce26e08622590"
+  },
+  "evidence_id": "report-sebastinas--cwcwidth--145-r5-51096978289",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Removed the unnecessary mirror input from actions/setup-python@v7 in .github/workflows/publish-twine.yaml in response to @luhenry's review comment 5019349075, rewriting the series from base_sha to keep a single clean non-debug commit (max_commits: 1) plus the three fork-only {debug} commits. Verified pre-installed riscv64 CPython tool-cache entries, standard and limited-API linux/riscv64 wheel builds with 12/12 pytest cases, YAML syntax, and a clean 3-reviewer review loop."
+}

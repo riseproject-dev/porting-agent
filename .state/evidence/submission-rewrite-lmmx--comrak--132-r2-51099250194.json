@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "lmmx--comrak/132",
+  "data": {
+    "approved_head": "d82c80ab7195c8fbb978932336798afc96540b06",
+    "artifact": {
+      "artifact_id": 17564933300,
+      "expires_at": "2027-01-21T15:55:55Z",
+      "run_id": "51099250194"
+    },
+    "base_sha": "3019b40cf2eef851730385146f68f4d62d23a881",
+    "body": "## Summary\n\nAdd `riscv64` to the `linux` manylinux wheel build matrix in `.github/workflows/CI.yml`, matching the existing `s390x` and `ppc64le` cross-compilation entries on `ubuntu-22.04`.\n\n- The already-pinned `PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b` (`v1.51.0`) maps `target: riscv64` with `manylinux: auto` on `x86_64` runners to `riscv64gc-unknown-linux-gnu` using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64`.\n- No third-party runner GitHub App, action version changes, or workflow permission changes are needed.\n- `jobs.release` already downloads `wheels-*/*` and uploads all built wheels to PyPI.\n\n## Verification\n\n- Built the `abi3` wheel (`maturin build --generate-stubs`) and ran `pytest` (105 passed) inside a `linux/riscv64` Ubuntu 24.04 container.\n- Verified YAML syntax, trailing-whitespace, and end-of-file newline hygiene on `.github/workflows/CI.yml`.\n- Fork PR `Test` workflow (`.github/workflows/test.yml`) passed: https://github.com/riseproject-upstreaming/lmmx--comrak/actions/runs/50926885006.\n- Note: `.github/workflows/CI.yml` gates wheel builds via `check-commit` on `workflow_dispatch`, `workflow_run`, or qualifying `chore(release)` / `cibuildwheel` commits, so `linux (ubuntu-22.04, riscv64)` will run when triggered by a release or `workflow_dispatch`.",
+    "candidate_tree": "2d666f4f046559b070665dce95b571cf172b7853",
+    "clean_tree": "bb2d9f673e686af94a7ad14a6ff57d83df35c1ee",
+    "commits": [
+      {
+        "message": "feat(ci): add riscv64 manylinux wheel build\n\nAdd a riscv64 target row to the linux manylinux wheel build matrix on\nubuntu-22.04, matching the existing s390x and ppc64le entries.\n\nPyO3/maturin-action v1.51.0 maps target: riscv64 with manylinux: auto\non x64 runners to riscv64gc-unknown-linux-gnu using\nghcr.io/rust-cross/manylinux_2_31-cross:riscv64.",
+        "tree": "bb2d9f673e686af94a7ad14a6ff57d83df35c1ee"
+      }
+    ],
+    "head": "db0c0ab31a3fc61b5122ac02c59e590b13a7d1f2",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "1c9c76dadfbcd4de4837208154f0b15c9d2227080548527326407980f6c37ce7",
+    "text_digest": "9ee0f6d1b4cba48b8ca0fd086aae25f94be13eda516deb63a2bf296f5f369b55",
+    "title": "feat(ci): add riscv64 manylinux wheel build",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "1c9c76dadfbcd4de4837208154f0b15c9d2227080548527326407980f6c37ce7"
+  },
+  "evidence_id": "submission-rewrite-lmmx--comrak--132-r2-51099250194",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

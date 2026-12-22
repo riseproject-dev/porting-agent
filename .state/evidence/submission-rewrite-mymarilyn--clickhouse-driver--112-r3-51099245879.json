@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "mymarilyn--clickhouse-driver/112",
+  "data": {
+    "approved_head": "f082dcbaabd34e6d995964dfa7018ce9c69d41cb",
+    "artifact": {
+      "artifact_id": 17566460295,
+      "expires_at": "2027-01-21T15:57:04Z",
+      "run_id": "51099245879"
+    },
+    "base_sha": "b26f18bc01e1527b6e8759dbd40efd5fdc5787cd",
+    "body": "Add `riscv64` to the `wheels-linux-non-x86` build matrix in `.github/workflows/actions.yml` so `cibuildwheel` builds Linux `riscv64` wheels alongside `aarch64`, `ppc64le`, and `s390x`.\n\n- Existing `docker/setup-qemu-action@v3.2.0` (`platforms: all`) and `cibuildwheel==3.2.1` already support `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` for CPython 3.9 through 3.14 (PyPy has no `riscv64` target and is skipped automatically).\n- All build and runtime dependencies (`setuptools`, `wheel`, `Cython`, `pytz`, `tzlocal`) are available as pure-Python wheels on PyPI, and the four Cython extensions build unchanged on `linux/riscv64`.\n- Artifact naming (`dist-linux-${{ matrix.arch }}`) and `publish-pypi` (`pattern: dist-*`) are unchanged, so tagged releases will include `riscv64` wheels automatically.\n\n## Verification\n\n- Fork CI (`.github/workflows/actions.yml`): `Wheels for Linux non-x86 (riscv64)`, `tests`, and `valgrind` jobs passed.\n- Local `linux/riscv64` Docker validation (Ubuntu 24.04 `riscv64`): built a `cp312-linux_riscv64` wheel with all four Cython extensions, installed it with `--only-binary=:all:`, verified compiled `.so` imports, ran `flake8` with zero issues, and ran the 45 server-independent `pytest` unit tests (45/45 passed).\n\n## Checklist:\n\n- [ ] Add tests that demonstrate the correct behavior of the change. Tests should fail without the change. (Not applicable: CI-only workflow change adding `riscv64` to the existing `wheels-linux-non-x86` wheel matrix; validated by the `Wheels for Linux non-x86 (riscv64)` CI job and local `linux/riscv64` wheel build/import/test verification.)\n- [ ] Add or update relevant docs, in the docs folder and in code. (Not applicable: `docs/installation.rst` describes wheel availability by OS and Python version without enumerating CPU architectures, and `README.rst` does not list wheel platforms or architectures.)\n- [x] Ensure PR doesn't contain untouched code reformatting: spaces, etc.\n- [x] Run `flake8` and fix issues.\n- [x] Run `pytest` no tests failed. See https://clickhouse-driver.readthedocs.io/en/latest/development.html.",
+    "candidate_tree": "3c20df3c53abe3ff4a44fcb23bf3c2100fad3a2f",
+    "clean_tree": "41eb255a64397679f9445bbf92f4efd8faa6d305",
+    "commits": [
+      {
+        "message": "ci: Add riscv64 Linux wheel builds\n\nAdd riscv64 to the wheels-linux-non-x86 matrix in\n.github/workflows/actions.yml so cibuildwheel builds manylinux and\nmusllinux wheels for Linux riscv64 alongside aarch64, ppc64le, and\ns390x.",
+        "tree": "41eb255a64397679f9445bbf92f4efd8faa6d305"
+      }
+    ],
+    "head": "da7e4c1a2a28dd8332f590ae5c87476f167a1e62",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "183de20a5a1e36f2ad531ab0712a60c17f3cee2838d0f231cf94b04c143fa7b4",
+    "text_digest": "31eceefbbedecfb0ae1c0a554aa2c6efac56546fb1aceb679a5a6e83d1135dce",
+    "title": "ci: Add riscv64 Linux wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "183de20a5a1e36f2ad531ab0712a60c17f3cee2838d0f231cf94b04c143fa7b4"
+  },
+  "evidence_id": "submission-rewrite-mymarilyn--clickhouse-driver--112-r3-51099245879",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

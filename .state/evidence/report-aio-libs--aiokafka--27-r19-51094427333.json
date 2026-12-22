@@ -1,0 +1,103 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "aio-libs--aiokafka/27",
+  "data": {
+    "artifact": {
+      "artifact_id": 17566341070,
+      "run_id": "51094427333"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "4285c1614ec812d992b865c228a9ae621f93a680",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of reason_ids and upstream PR aio-libs/aiokafka#1230 state:\n1. review-26046938-1230-7955700362 (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-7955700362, author `@luhenry`, command authority): This conversation comment is a polite review ping to maintainer `@ods` (\"thanks for all the hard work maintaining aiokafka! Please let me know if that change looks good to you, happy to modify any way you see fit. Thanks!\"). It requests no code, workflow, or documentation changes. Verified by reading the complete PR #1230 conversation, reviews, inline review threads, and check runs via github-authenticated: no upstream maintainer has commented or requested changes yet.\n2. ci-1481378663-49585630597-1 (.github/workflows/tests.yml run 49585630597 attempt 1): Passed. All three upstream PR #1230 check runs (Greptile Review, Greptile Security, AgentScan) completed with conclusion success. The only inline review thread is the existing automated `greptile-apps[bot]` P2 security note on `.github/workflows/publish.yml:48` about third-party `ubuntu-24.04-riscv` runners, which is an expected maintainer trust/app-installation decision already documented in the PR description and not a maintainer change request.\n3. plan-aio-libs--aiokafka--27-r0: Verified `./fork` branch `riscv64` at `4285c1614ec812d992b865c228a9ae621f93a680` (`b0dcd9eb..HEAD`) contains only the two approved non-debug commits (`d4fcd3b` and `4285c16`) within allowed paths.\n4. Direct riscv64 Docker reproduction on `4285c1614ec812d992b865c228a9ae621f93a680`: Confirmed `uname -m` == `riscv64`, all workflow YAML files parse cleanly (exit 0), and all dependencies in `requirements-win-test.txt` (including `cramjam==2.14.0`) install strictly from binary wheels (`--only-binary :all:`) on CPython 3.12.3 (exit 0).\n\nConclusion: No change is needed on branch `riscv64`. Delivering `outcome: no_change` with `operation: none` so the contribution can resume awaiting upstream maintainer review.",
+        "expected_head": "4285c1614ec812d992b865c228a9ae621f93a680",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Full C extension build and pytest unit suite in QEMU riscv64 Docker image (no code changed; full build+test was already verified on the same head 4285c1614ec812d992b865c228a9ae621f93a680 in revision 17 and on native ubuntu-24.04-riscv runners in fork publish.yml run 49585630502)",
+          "gh act workflow execution (not needed since no workflow file was modified)"
+        ],
+        "validation_performed": [
+          "Inspected upstream PR aio-libs/aiokafka#1230 details, conversation comments, reviews, inline review threads, and check runs via github-authenticated",
+          "Verified fork riscv64 branch head 4285c1614ec812d992b865c228a9ae621f93a680 commit range b0dcd9eb..HEAD has only the two approved non-debug commits and clean working tree",
+          "Verified uname -m == riscv64 and workflow YAML parsing in pinned riscv64 Docker image (exit 0, log sha256 4b5423d2...)",
+          "Verified requirements-win-test.txt installs strictly from binary wheels (--only-binary :all:, including cramjam 2.14.0) on CPython 3.12.3 in pinned riscv64 Docker image (exit 0, log sha256 84d08a58...)"
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified that review-26046938-1230-7955700362 is only luhenry's polite ping to maintainer ods on aio-libs/aiokafka#1230, that no maintainer has requested changes, and that ci-1481378663-49585630597-1 and all PR #1230 check runs succeeded. Left branch riscv64 untouched at 4285c1614ec812d992b865c228a9ae621f93a680 and delivered outcome no_change with operation none.",
+          "evidence": "PR #1230 comment 7955700362 (luhenry); PR #1230 check runs (Greptile Review, Greptile Security, AgentScan all success); riscv64 Docker YAML check exit 0 (sha256 4b5423d2...); riscv64 Docker binary-wheel requirements-win-test.txt install exit 0 (cramjam 2.14.0, sha256 84d08a58...).",
+          "lesson": "Author review-ping comments on an upstream PR can trigger human_relay; verifying live PR state avoids unnecessary commits on the upstream-facing branch.",
+          "outcome": "adopted",
+          "title": "Deliver no_change after confirming relayed comment is an author review ping"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected task.json, plan.json, history.json, reason_evidence, and live upstream PR aio-libs/aiokafka#1230 state via github-authenticated",
+          "why": "Determine whether any upstream maintainer requested changes or any CI check failed on head 4285c1614ec812d992b865c228a9ae621f93a680"
+        },
+        {
+          "what": "Validated workflow YAML files and binary-wheel installation of requirements-win-test.txt in the pinned riscv64 Docker image",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the existing upstream-facing riscv64 branch remains healthy"
+        }
+      ],
+      "contribution_id": "aio-libs--aiokafka/27",
+      "expected_revision": 19,
+      "failures": [],
+      "history_digest": "3940ab4a991f07713dd16a631934cd3d6ecd8ea9b5ad8b032653d51ec06c830e",
+      "open_items": [
+        "Await human resume on the tracking issue and upstream maintainer review from ods on aio-libs/aiokafka#1230 (including whether aio-libs will install the RISC-V GitHub Runners app)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Audited upstream PR aio-libs/aiokafka#1230 and reason_evidence for revision 19: the relayed comment 7955700362 by luhenry is a polite review ping to maintainer ods rather than a change request, no upstream maintainer has commented, and all CI checks passed. Confirmed the unchanged riscv64 head (4285c161) passes workflow YAML and binary-wheel dependency verification in the pinned riscv64 Docker image, and delivered no_change.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR aio-libs/aiokafka#1230 comments, reviews, inline threads, and check runs",
+          "evidence": "No maintainer feedback or change requests; comment 7955700362 is author ping to ods; 3/3 check runs succeeded",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 Docker uname -m and workflow YAML validation",
+          "evidence": "exit 0; uname -m == riscv64; Python 3.12.3; YAML OK; log sha256 4b5423d244df7dfc7f1fad08d82bf68859ad036e0010860c739977a4e15cca92",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 Docker --only-binary :all: install of requirements-win-test.txt",
+          "evidence": "exit 0; cramjam 2.14.0 and all test deps installed from binary wheels; log sha256 84d08a583d0f6145e92fc56c2adc291b96bdf821e6348e11085b651d48819f6f",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "require_reviewer_answer",
+    "work": {
+      "dedupe_key": "aio-libs--aiokafka/27@g0.r19:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-22T14:54:58.755290+00:00",
+      "revision": 19,
+      "task": "upstream_revision",
+      "worker_run_id": "51094427333"
+    }
+  },
+  "digests": {
+    "report": "e4f1bd3a8fc253e1939ed9c78bb42426aff53a1f21d2b8ff6a44784d54c06907"
+  },
+  "evidence_id": "report-aio-libs--aiokafka--27-r19-51094427333",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Audited upstream PR aio-libs/aiokafka#1230 and reason_evidence for revision 19: the relayed comment 7955700362 by luhenry is a polite review ping to maintainer ods rather than a change request, no upstream maintainer has commented, and all CI checks passed. Confirmed the unchanged riscv64 head (4285c161) passes workflow YAML and binary-wheel dependency verification in the pinned riscv64 Docker image, and delivered no_change."
+}

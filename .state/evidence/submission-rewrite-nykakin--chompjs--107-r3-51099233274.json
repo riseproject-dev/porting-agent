@@ -1,0 +1,38 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "nykakin--chompjs/107",
+  "data": {
+    "approved_head": "3bf6b4a5696d6ba778ea08e7e00ff87f0e939d51",
+    "artifact": {
+      "artifact_id": 17564612870,
+      "expires_at": "2027-01-21T15:54:00Z",
+      "run_id": "51099233274"
+    },
+    "base_sha": "abaf795bc9f2de20b182af0ea86c377311653d48",
+    "body": "Add Linux `riscv64` wheel builds (`manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`) to `.github/workflows/compile.yml`.\n\n### Changes\n\n- Switch `build_wheels` `strategy.matrix` from `os` to `include` and add an `ubuntu-latest` (`arch: riscv64`) row while keeping all existing native rows unchanged.\n- Add `docker/setup-qemu-action@v4` (`platforms: riscv64`) gated on `matrix.arch == 'riscv64'` so `cibuildwheel` builds and tests `riscv64` wheels on standard GitHub-hosted `ubuntu-latest` runners with no extra PyPI indexes or third-party dependencies.\n- Pass `CIBW_ARCHS_LINUX: ${{ matrix.arch || 'auto' }}` to `cibuildwheel`.\n\nArtifacts are uploaded under `chompjs-wheels-${{ matrix.os }}-${{ strategy.job-index }}`, so `deploy.yml` and `test-deploy.yml` pick them up automatically.\n\n### Wheel targets\n\n| Wheel target | Before | After |\n| --- | --- | --- |\n| manylinux x86_64 | built + tested | unchanged |\n| musllinux x86_64 | built + tested | unchanged |\n| manylinux aarch64 | built + tested | unchanged |\n| musllinux aarch64 | built + tested | unchanged |\n| manylinux riscv64 | - | built + tested (CPython, no PyPy) |\n| musllinux riscv64 | - | built + tested (CPython, no PyPy) |\n| macosx_11_0_arm64 | built + tested | unchanged |\n| macosx x86_64 | built, NOT tested (cross-compile) | unchanged |\n| win32 | built + tested | unchanged |\n| win_amd64 | built + tested | unchanged |\n| win_arm64 | built + tested (cp314t untested) | unchanged |\n\n### Verification\n\n- Verified `test-compile.yml` builds and tests `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels (`pytest` and `doctest`) alongside existing Linux (`x86_64`, `aarch64`), Windows (`amd64`, `win32`, `arm64`), and `sdist` jobs without regressions (`macos-latest` row is unchanged).",
+    "candidate_tree": "28aac06b29b989d2744e101e21c1f736daf3aeb6",
+    "clean_tree": "994f05728e48b8370efac0d9fe8f0c2c8b11143c",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 wheel builds",
+        "tree": "994f05728e48b8370efac0d9fe8f0c2c8b11143c"
+      }
+    ],
+    "head": "dba437744f61a3ae50d4f8e24c4c503689333d58",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc",
+    "text_digest": "7c430f94509ceaed29036a1e5e9ac7f0abaefe8470250deefd947bd104a4f80c",
+    "title": "Add Linux riscv64 wheel builds",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "5f5961558b66c55486962cb920494ebe68ee0189db5f75f7218302e628851ccc"
+  },
+  "evidence_id": "submission-rewrite-nykakin--chompjs--107-r3-51099233274",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "chia-network--chiabip158/103",
+  "data": {
+    "artifact": {
+      "artifact_id": 17566065360,
+      "run_id": "51099221174"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Should we wait for `riseproject-dev/porting-agent#641` (`Chia-Network/actions`) to land before removing the `actions/setup-python@v7.1.0` workaround in `.github/workflows/build.yml`, or proceed on `riseproject-upstreaming/Chia-Network--chiabip158#1`?\n\nIn https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/pull/1#discussion_r5019528209 (review https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/pull/1#pullrequestreview-6462957279 on `.github/workflows/build.yml` line 117), you noted this will be fixed via `riseproject-dev/porting-agent#641`.\n\nCurrently `riseproject-dev/porting-agent#641` is still `queued/provisioning`, and `Chia-Network/actions` `main` (https://github.com/Chia-Network/actions/commit/c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d) does not yet pass the RISE `python-versions` mirror in `setup-python/action.yml` (`actions/setup-python@v7` runs without `mirror` on GitHub-hosted runners and falls back to `pyenv` otherwise). Removing the `if: matrix.arch.matrix != 'riscv'` + `actions/setup-python@v7.1.0` step now would cause the four `Wheel - Ubuntu 3.11..3.14 RISC-V` jobs on `ubuntu-24.04-riscv` to fail or build CPython from source via `pyenv`.\n\nOptions:\n1. Pause or park `riseproject-dev/porting-agent#103` until `riseproject-dev/porting-agent#641` merges into `Chia-Network/actions`, then resume so we drop the `actions/setup-python@v7.1.0` workaround and use `Chia-Network/actions/setup-python@main` for `riscv`.\n2. Keep the `actions/setup-python@v7.1.0` workaround on `riseproject-upstreaming/Chia-Network--chiabip158#1` and proceed without waiting for `riseproject-dev/porting-agent#641`.\n\nRecommendation: Option 1, so the upstream PR to `Chia-Network/chiabip158` uses `Chia-Network/actions/setup-python@main` uniformly across all architectures once `riseproject-dev/porting-agent#641` lands.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "42f9275ad0fff7b07d5cb3498cbe86d809fb9087",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Upstream prerequisite riseproject-dev/porting-agent#641 (Chia-Network/actions setup-python riscv64 support) is still queued/provisioning and has not landed in Chia-Network/actions main (c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d)."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Should we wait for `riseproject-dev/porting-agent#641` (`Chia-Network/actions`) to land before removing the `actions/setup-python@v7.1.0` workaround in `.github/workflows/build.yml`, or proceed on `riseproject-upstreaming/Chia-Network--chiabip158#1`?\n\nIn https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/pull/1#discussion_r5019528209 (review https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/pull/1#pullrequestreview-6462957279 on `.github/workflows/build.yml` line 117), you noted this will be fixed via `riseproject-dev/porting-agent#641`.\n\nCurrently `riseproject-dev/porting-agent#641` is still `queued/provisioning`, and `Chia-Network/actions` `main` (https://github.com/Chia-Network/actions/commit/c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d) does not yet pass the RISE `python-versions` mirror in `setup-python/action.yml` (`actions/setup-python@v7` runs without `mirror` on GitHub-hosted runners and falls back to `pyenv` otherwise). Removing the `if: matrix.arch.matrix != 'riscv'` + `actions/setup-python@v7.1.0` step now would cause the four `Wheel - Ubuntu 3.11..3.14 RISC-V` jobs on `ubuntu-24.04-riscv` to fail or build CPython from source via `pyenv`.\n\nOptions:\n1. Pause or park `riseproject-dev/porting-agent#103` until `riseproject-dev/porting-agent#641` merges into `Chia-Network/actions`, then resume so we drop the `actions/setup-python@v7.1.0` workaround and use `Chia-Network/actions/setup-python@main` for `riscv`.\n2. Keep the `actions/setup-python@v7.1.0` workaround on `riseproject-upstreaming/Chia-Network--chiabip158#1` and proceed without waiting for `riseproject-dev/porting-agent#641`.\n\nRecommendation: Option 1, so the upstream PR to `Chia-Network/chiabip158` uses `Chia-Network/actions/setup-python@main` uniformly across all architectures once `riseproject-dev/porting-agent#641` lands.",
+        "expected_head": "42f9275ad0fff7b07d5cb3498cbe86d809fb9087",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code changes or riscv64 reproduction were run because this outcome asks a human whether to wait for upstream prerequisite riseproject-dev/porting-agent#641."
+        ],
+        "validation_performed": [
+          "Inspected review comment 5019528209 and review 6462957279 in /tmp/gh-aw/agent/history.json.",
+          "Checked riseproject-dev/porting-agent#641 and .state/contributions/chia-network--actions--641.json (phase: queued, activity: provisioning).",
+          "Inspected Chia-Network/actions setup-python/action.yml at main (c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d) via github-authenticated and confirmed it does not yet pass the RISE python-versions mirror for riscv64."
+        ]
+      }
+    },
+    "question_evidence_id": "question-chia-network--chiabip158--103-r5-51099221174",
+    "report": {
+      "approaches": [
+        {
+          "description": "Confirm Chia-Network/actions main does not yet support riscv64 in setup-python/action.yml and pause via needs_clarification so the owner can wait/park until #641 lands or authorize keeping the temporary workaround.",
+          "evidence": "riseproject-dev/porting-agent#641 is open with 0 comments and queued/provisioning in .state/contributions/chia-network--actions--641.json; Chia-Network/actions setup-python/action.yml at c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d calls actions/setup-python@v7 without mirror and falls back to pyenv.",
+          "lesson": "Do not remove a working riscv64 workaround before its upstream action prerequisite lands, and do not silently keep it against a CHANGES_REQUESTED review.",
+          "outcome": "adopted",
+          "title": "Ask human whether to wait for riseproject-dev/porting-agent#641"
+        },
+        {
+          "description": "Remove the if: matrix.arch.matrix != 'riscv' guard and actions/setup-python@v7.1.0 step in .github/workflows/build.yml right now.",
+          "evidence": "Chia-Network/actions setup-python/action.yml at c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d does not pass mirror to actions/setup-python@v7 and falls back to pyenv source builds.",
+          "lesson": "Reverting before #641 merges upstream would break Wheel - Ubuntu 3.11..3.14 RISC-V jobs or violate Rule 10 via pyenv source builds.",
+          "outcome": "abandoned",
+          "title": "Immediately revert to Chia-Network/actions/setup-python@main for riscv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified status of riseproject-dev/porting-agent#641 and Chia-Network/actions/setup-python@main",
+          "why": "Owner review comment 5019528209 on .github/workflows/build.yml line 117 stated this workaround will be fixed via riseproject-dev/porting-agent#641."
+        }
+      ],
+      "contribution_id": "chia-network--chiabip158/103",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "2c1eb4a536523b40b3a170ce3625794c928993778bafb0dec41ca09db9b0c100",
+      "open_items": [
+        "Wait for owner decision on riseproject-dev/porting-agent#103: pause/park until riseproject-dev/porting-agent#641 lands in Chia-Network/actions, or keep the actions/setup-python@v7.1.0 workaround."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Reviewed CHANGES_REQUESTED feedback (comment 5019528209) pointing to riseproject-dev/porting-agent#641 (Chia-Network/actions) for setup-python riscv64 support. Verified that #641 is still queued/provisioning and Chia-Network/actions main (c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d) lacks riscv64 mirror support, so removing the actions/setup-python@v7.1.0 workaround now would break riscv64 wheel jobs. Delivered needs_clarification asking whether to wait for #641 or proceed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect riseproject-dev/porting-agent#641 and Chia-Network/actions/setup-python/action.yml at main",
+          "evidence": "Issue #641 is open (queued/provisioning); Chia-Network/actions main is c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d with no riscv64 mirror handling.",
+          "result": "passed"
+        },
+        {
+          "check": "Direct riscv64 reproduction",
+          "evidence": "No patch produced; needs_clarification outcome.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "chia-network--chiabip158/103@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51099221174"
+    }
+  },
+  "digests": {
+    "report": "a7d541a2ee1efebef2b2b405e9d90e39f707e058dacb8e43405dd58afd9a7c7e"
+  },
+  "evidence_id": "report-chia-network--chiabip158--103-r5-51099221174",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Reviewed CHANGES_REQUESTED feedback (comment 5019528209) pointing to riseproject-dev/porting-agent#641 (Chia-Network/actions) for setup-python riscv64 support. Verified that #641 is still queued/provisioning and Chia-Network/actions main (c0622f0fbbf475b3d83a4c5dcdcbc9fe6aa1bb7d) lacks riscv64 mirror support, so removing the actions/setup-python@v7.1.0 workaround now would break riscv64 wheel jobs. Delivered needs_clarification asking whether to wait for #641 or proceed."
+}

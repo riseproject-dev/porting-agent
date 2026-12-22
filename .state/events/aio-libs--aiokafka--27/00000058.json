@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T15:53:57.555566+00:00",
+  "cause": {
+    "id": "51094427333",
+    "type": "result"
+  },
+  "contribution_id": "aio-libs--aiokafka/27",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of reason_ids and upstream PR aio-libs/aiokafka#1230 state:\n1. review-26046938-1230-7955700362 (https://github.com/aio-libs/aiokafka/pull/1230#issuecomment-7955700362, author `@luhenry`, command authority): This conversation comment is a polite review ping to maintainer `@ods` (\"thanks for all the hard work maintaining aiokafka! Please let me know if that change looks good to you, happy to modify any way you see fit. Thanks!\"). It requests no code, workflow, or documentation changes. V",
+    "report_evidence_id": "report-aio-libs--aiokafka--27-r19-51094427333",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51101503606
+  },
+  "schema_version": 1,
+  "sequence": 58,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

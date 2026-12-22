@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "artifact": {
+      "artifact_id": 17564993003,
+      "run_id": "51097004228"
+    },
+    "changed_files": [
+      ".github/workflows/python-distributions.yml"
+    ],
+    "head_after": "419cffaae1df5a548f7f340d5694702a8d53ceb2",
+    "head_before": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+    "patch": {
+      "base": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+      "head": "419cffaae1df5a548f7f340d5694702a8d53ceb2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/jelmer--dulwich"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rewrote the single non-debug commit to change only pyproject.toml ([tool.cibuildwheel.linux].archs = ['auto', 'aarch64', 'riscv64']), dropped {debug} Build a riscv64 Linux wheel on fork PRs, and retained the two fork-CI {debug} commits (disable macos-latest for no_runner; Windows unzip shim for inquest).",
+          "evidence": "cibuildwheel --platform linux --print-build-identifiers + awk '{print $NF}' selected cp315t-manylinux_riscv64; PyYAML parsed both workflows; 377 unit tests passed in ubuntu-24.04-riscv (exit 0, log sha256 2025e4a7fe449a6f3dd7d1493ddcdba23a2258a5b552b6ecc89b8ed81f9d86f5); 3/3 independent reviewers returned OK.",
+          "lesson": "Upstream's unmodified awk '{print $NF}' PR selector already picks cp315t-manylinux_riscv64 when riscv64 is appended to [tool.cibuildwheel.linux].archs, eliminating both the workflow edit and the extra {debug} commit.",
+          "outcome": "adopted",
+          "title": "Keep .github/workflows/python-distributions.yml untouched in the non-debug commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite the development series on base_sha 5e1c4f77c934e23538899d36331453b9f1a0ea2f to remove the PR riscv64 exclusion from .github/workflows/python-distributions.yml and drop the redundant {debug} riscv64 PR commit",
+          "why": "Owner review comment 5017392986 on 65b7d235b52134bcfb620c490a363d2dd0e4127d requested 'Don't exclude riscv64 on PRs', and commit_rules requires max_commits: 1 for non-debug commits."
+        }
+      ],
+      "contribution_id": "dulwich--dulwich/161",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "docker run timed out after 300s before reaching tests; switched to running PyYAML/cibuildwheel validation on the host and running pure Python tomllib + unittest directly in ubuntu-24.04-riscv (completed in 11.66s, exit 0).",
+          "what": "First Docker reproduction attempt timed out at 300s while pip-installing pyyaml from sdist under QEMU riscv64"
+        }
+      ],
+      "history_digest": "d3d894839d11fc81e28b5e33c94aa7d7bb27f2e6120ad930031c3aebb73bffe7",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3836e164a5b611d8f219cb988ca507a56eada36ee0e0cdeb09c8a3aca533918f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/conventions/security/history) on series 3836e164a5b611d8f219cb988ca507a56eada36ee0e0cdeb09c8a3aca533918f. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed owner review feedback 5017392986 ('Don't exclude riscv64 on PRs') by rewriting the series on base_sha so the single non-debug commit only adds 'riscv64' to [tool.cibuildwheel.linux].archs in pyproject.toml and leaves .github/workflows/python-distributions.yml untouched, dropping the redundant {debug} riscv64 PR commit while preserving the two fork-CI {debug} commits. Verified in ubuntu-24.04-riscv and passed independent review cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Mandatory riscv64 reproduction in ubuntu-24.04-riscv (uname -m, pyproject.toml archs check, 377 unit tests)",
+          "evidence": "Exit 0 in 11.66s; uname -m = riscv64; 377 tests OK (skipped=16); log sha256 2025e4a7fe449a6f3dd7d1493ddcdba23a2258a5b552b6ecc89b8ed81f9d86f5.",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel identifier order, select-build-identifiers awk/jq simulation, and PyYAML validation",
+          "evidence": "PR Linux identifier resolved to cp315t-manylinux_riscv64; merged fork PR matrix valid JSON; both workflow YAML files parsed cleanly.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (3 parallel read-only reviewers)",
+          "evidence": "Round 1 on series sha256 3836e164a5b611d8f219cb988ca507a56eada36ee0e0cdeb09c8a3aca533918f: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r4.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:09:50.194439+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51097004228"
+    }
+  },
+  "digests": {
+    "report": "b837757bad81c3f75ec96cce1dc0c69052f9e0c20573540c10dc9dfc3ff7026c"
+  },
+  "evidence_id": "report-dulwich--dulwich--161-r4-51097004228",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed owner review feedback 5017392986 ('Don't exclude riscv64 on PRs') by rewriting the series on base_sha so the single non-debug commit only adds 'riscv64' to [tool.cibuildwheel.linux].archs in pyproject.toml and leaves .github/workflows/python-distributions.yml untouched, dropping the redundant {debug} riscv64 PR commit while preserving the two fork-CI {debug} commits. Verified in ubuntu-24.04-riscv and passed independent review cleanly."
+}

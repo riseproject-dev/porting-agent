@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T15:53:57.555566+00:00",
+  "contribution_id": "ntamas--crcmod-plus/138",
+  "data": {
+    "artifact": {
+      "artifact_id": 17564364210,
+      "run_id": "51099260320"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "737a0fa9b40f7a42027c554a4b28747888a273f2",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "737a0fa9b40f7a42027c554a4b28747888a273f2"
+      },
+      "series": {
+        "bytes": 991,
+        "sha256": "88aed983a4a0f6bf0b84a75602a171344e961feb33682a0e4e006d9fff9d33a8",
+        "text": "From 4b7dc3f6df42deedb3a9f8889d82c426e9946f49 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Mon, 21 Dec 2026 22:48:09 +0000\nSubject: [PATCH] ci: build wheels for riscv64 on Linux\n\n---\n .github/workflows/build.yml | 4 ++--\n 1 file changed, 2 insertions(+), 2 deletions(-)\n\ndiff --git a/.github/workflows/build.yml b/.github/workflows/build.yml\nindex c53ce79..146c235 100644\n--- a/.github/workflows/build.yml\n+++ b/.github/workflows/build.yml\n@@ -73,12 +73,12 @@ jobs:\n         uses: docker/setup-qemu-action@v4\n         if: runner.os == 'Linux'\n         with:\n-          platforms: arm64\n+          platforms: arm64,riscv64\n \n       - name: Build wheels\n         uses: pypa/cibuildwheel@v4.2.1\n         env:\n-          CIBW_ARCHS_LINUX: auto aarch64\n+          CIBW_ARCHS_LINUX: auto aarch64 riscv64\n           CIBW_ARCHS_MACOS: x86_64 universal2\n \n       - uses: actions/upload-artifact@v7\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Created branch rewrite at base_sha 845866fe3df26f3d482766484439e2d990a41698 and cherry-picked 76e2a6d1c6eed074737526b2821ad5a5b25de700 ('ci: build wheels for riscv64 on Linux'), leaving out the fork-only {debug} commit 737a0fa9b40f7a42027c554a4b28747888a273f2. Kept the commit subject verbatim since it already satisfies all commit_rules and matches precedent 5cd8f659.",
+          "evidence": "Tree SHA b89d715f0c8c38e1bc6f94d9014db75dab95feff matches approved non-debug commit 76e2a6d1; diff against riscv64 only restores macos-15; series.mbox SHA-256 88aed983a4a0f6bf0b84a75602a171344e961feb33682a0e4e006d9fff9d33a8; 3/3 reviewers OK.",
+          "lesson": "Keeping the commit message aligned with upstream precedent during development avoids unnecessary rewording at submission time.",
+          "outcome": "adopted",
+          "title": "Cherry-pick single non-debug commit onto base_sha"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rebuilt the non-debug series on base_sha (845866fe) on branch rewrite and drafted upstream PR title and description.",
+          "why": "Prepare an upstream-ready submission following ntamas/crcmod-plus commit conventions and reviewer expectations without debug commits."
+        },
+        {
+          "what": "Ran 3 independent read-only reviewers in parallel on series.mbox and text.md.",
+          "why": "Verify commit conventions, tree integrity, PR text accuracy, hygiene, and scope before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "ntamas--crcmod-plus/138",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "9df3b3082d47f9706c0e1bcbb339dd498724302cfc82a67d1950c908a1d753a4",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "88aed983a4a0f6bf0b84a75602a171344e961feb33682a0e4e006d9fff9d33a8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering (1) commit conventions, attribution, and series integrity, (2) PR title/description against project guidelines and repo facts, and (3) correctness, regressions, security, and scope. All 3 returned OK with no findings.",
+        "text_digest": "a7ed20728da2193877b34801baaa36467607a416000223a3f32b442638c7d19e"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Prepared clean upstream submission rewrite for ntamas/crcmod-plus on branch rewrite from base_sha 845866fe3df26f3d482766484439e2d990a41698 with single non-debug commit 4b7dc3f6df42deedb3a9f8889d82c426e9946f49 ('ci: build wheels for riscv64 on Linux'), dropping the fork-only {debug} commit 737a0fa9b40f7a42027c554a4b28747888a273f2. Passed 3-reviewer independent review loop cleanly.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity against approved non-debug commit 76e2a6d1",
+          "evidence": "git rev-parse 76e2a6d1^{tree} == git rev-parse HEAD^{tree} == b89d715f0c8c38e1bc6f94d9014db75dab95feff",
+          "result": "passed"
+        },
+        {
+          "check": "Pre-commit hygiene on .github/workflows/build.yml (EOF newline, trailing whitespace)",
+          "evidence": "Python byte check confirmed single trailing newline and zero trailing whitespace.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR template, CONTRIBUTING docs, and recent PR reviews (#5, #6)",
+          "evidence": "Verified via fork checkout and github-authenticated API: no PR template or CONTRIBUTING docs exist; PR #6 and commit 5cd8f659 confirm minimal workflow style.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 fresh reviewers returned OK with 0 findings on series_digest 88aed983... and text_digest a7ed20728da2...",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "ntamas--crcmod-plus/138@g0.r3:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 3,
+      "task": "submission_rewrite",
+      "worker_run_id": "51099260320"
+    }
+  },
+  "digests": {
+    "report": "622172536b2051ddb906f1b97105b5dca2df9bdd4678cb06be09c2608a066b77"
+  },
+  "evidence_id": "report-ntamas--crcmod-plus--138-r3-51099260320",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Prepared clean upstream submission rewrite for ntamas/crcmod-plus on branch rewrite from base_sha 845866fe3df26f3d482766484439e2d990a41698 with single non-debug commit 4b7dc3f6df42deedb3a9f8889d82c426e9946f49 ('ci: build wheels for riscv64 on Linux'), dropping the fork-only {debug} commit 737a0fa9b40f7a42027c554a4b28747888a273f2. Passed 3-reviewer independent review loop cleanly."
+}
