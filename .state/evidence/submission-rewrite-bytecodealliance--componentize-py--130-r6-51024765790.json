@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T09:56:20.365760+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "data": {
+    "approved_head": "249919183feebb224d3727c0cd6617cbb7453ca3",
+    "artifact": {
+      "artifact_id": 17533097199,
+      "expires_at": "2027-01-21T09:52:39Z",
+      "run_id": "51024765790"
+    },
+    "base_sha": "d9acde8ccefa32353e6fac348d370a24be261b4c",
+    "body": "This adds Linux `riscv64` (`riscv64gc-unknown-linux-gnu`) cross-compilation to the release workflow and native `linux/riscv64` WASI-SDK auto-download support to `build.rs`.\n\n### Changes\n\n- **`.github/workflows/release.yaml`**:\n  - Add a `riscv64` matrix row on `ubuntu-latest` targeting `riscv64gc-unknown-linux-gnu` with `maturin_target: \"riscv64\"` and `manylinux: \"2_31\"`, following the existing `aarch64` cross-compilation setup.\n  - Parameterize the `PyO3/maturin-action@v1` `manylinux` input per matrix row (`${{ matrix.config.manylinux || '2_28' }}`), keeping `2_28` for existing Linux targets while using `ghcr.io/rust-cross/manylinux_2_31-cross:riscv64` for `riscv64`.\n  - Install `gcc-riscv64-linux-gnu` and `g++-riscv64-linux-gnu` and configure the Cargo linker for `riscv64gc-unknown-linux-gnu` standalone CLI builds.\n- **`build.rs`**:\n  - Add `(\"riscv64\", \"linux\")` to `find_wasi_sdk` so native `linux/riscv64` builds automatically download `wasi-sdk-35.0-riscv64-linux.tar.gz`.\n  - Restrict the `cygpath` invocation in `make_pyo3_config` with `#[cfg(target_os = \"windows\")]` so Linux builds do not fail when `cygpath` is absent.\n\n### Verification\n\n- Ran `bash .github/workflows/lint.sh` (`cargo fmt --all -- --check` and `cargo clippy --all-targets --all-features` in root and `runtime/`) and verified `build.rs` WASI-SDK 35 auto-download and `cargo check --bin componentize-py` on `linux/riscv64`.\n- Verified the Linux `riscv64` wheel and standalone CLI release job alongside existing Linux and Windows test/release jobs in fork CI.",
+    "candidate_tree": "b17fa3dd2be681ce712b03615a91aba4a1d528a7",
+    "clean_tree": "4c8317171f3ef29069abc26f2514e4de7d9cd958",
+    "commits": [
+      {
+        "message": "Add Linux riscv64 support to release workflow and build.rs\n\nAdd Linux riscv64 cross-compilation to .github/workflows/release.yaml\nfollowing the existing aarch64 pattern on ubuntu-latest:\n\n- Add a riscv64 matrix entry targeting riscv64gc-unknown-linux-gnu with\n  maturin_target riscv64 and manylinux 2_39.\n- Parameterize the maturin-action manylinux input per matrix row,\n  defaulting to 2_28 for existing targets.\n- Install gcc-riscv64-linux-gnu and g++-riscv64-linux-gnu and configure\n  the Cargo linker for riscv64gc-unknown-linux-gnu standalone CLI builds.\n\nUpdate build.rs for native linux/riscv64 builds:\n\n- Add (\"riscv64\", \"linux\") to find_wasi_sdk so native Linux riscv64\n  builds automatically download wasi-sdk-35.0-riscv64-linux.tar.gz.\n- Restrict the cygpath invocation in make_pyo3_config to Windows so\n  Linux builds under user-mode emulation do not panic when cygpath is\n  absent.",
+        "tree": "804c025e5d1a3bb7c0701d4b44e495aae66439d9"
+      },
+      {
+        "message": "Use manylinux 2_31 cross image for riscv64 wheel builds\n\nIn PyO3/maturin-action@v1 on x86_64 runners (ubuntu-latest),\nmanylinux: 2_39 selects the native linux/riscv64 image\nquay.io/pypa/manylinux_2_39_riscv64:latest, which fails with exec\nformat error without QEMU.\n\nSwitch the riscv64 matrix entry in .github/workflows/release.yaml to\nmanylinux: 2_31 so maturin-action uses the x86_64 cross-compilation\nimage ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, matching the\nexisting aarch64 cross-compilation topology on ubuntu-latest.",
+        "tree": "4c8317171f3ef29069abc26f2514e4de7d9cd958"
+      }
+    ],
+    "head": "6d7024292b01dca781830adfa8a61404fb84302f",
+    "reasons": [],
+    "rules_from": [],
+    "series_digest": "90a2d8446cf3765493636bfb6306ccccddf2d46ab44c03d0dfd5f39ac3b1f93d",
+    "text_digest": "09d74bf6c4ee7a887cce7964bcc929c91824c9ba89e011ec979a5d0eb1ea8551",
+    "title": "Add Linux riscv64 support to release workflow and build.rs",
+    "verdict": "pass"
+  },
+  "digests": {
+    "series": "90a2d8446cf3765493636bfb6306ccccddf2d46ab44c03d0dfd5f39ac3b1f93d"
+  },
+  "evidence_id": "submission-rewrite-bytecodealliance--componentize-py--130-r6-51024765790",
+  "kind": "submission_rewrite",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "The submission rewrite passed the trusted check."
+}

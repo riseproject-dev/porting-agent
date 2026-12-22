@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-22T09:56:20.365760+00:00",
+  "contribution_id": "bytecodealliance--componentize-py/130",
+  "data": {
+    "artifact": {
+      "artifact_id": 17533097199,
+      "run_id": "51024765790"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "249919183feebb224d3727c0cd6617cbb7453ca3",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "expected_head": "249919183feebb224d3727c0cd6617cbb7453ca3"
+      },
+      "series": {
+        "bytes": 7361,
+        "sha256": "90a2d8446cf3765493636bfb6306ccccddf2d46ab44c03d0dfd5f39ac3b1f93d",
+        "text": "From 3843652189d924f567d0f49ed9924909163727ac Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 00:43:31 +0000\nSubject: [PATCH 1/2] Add Linux riscv64 support to release workflow and\n build.rs\n\nAdd Linux riscv64 cross-compilation to .github/workflows/release.yaml\nfollowing the existing aarch64 pattern on ubuntu-latest:\n\n- Add a riscv64 matrix entry targeting riscv64gc-unknown-linux-gnu with\n  maturin_target riscv64 and manylinux 2_39.\n- Parameterize the maturin-action manylinux input per matrix row,\n  defaulting to 2_28 for existing targets.\n- Install gcc-riscv64-linux-gnu and g++-riscv64-linux-gnu and configure\n  the Cargo linker for riscv64gc-unknown-linux-gnu standalone CLI builds.\n\nUpdate build.rs for native linux/riscv64 builds:\n\n- Add (\"riscv64\", \"linux\") to find_wasi_sdk so native Linux riscv64\n  builds automatically download wasi-sdk-35.0-riscv64-linux.tar.gz.\n- Restrict the cygpath invocation in make_pyo3_config to Windows so\n  Linux builds under user-mode emulation do not panic when cygpath is\n  absent.\n---\n .github/workflows/release.yaml | 21 ++++++++++++++++++-\n build.rs                       | 37 ++++++++++++++++++++++------------\n 2 files changed, 44 insertions(+), 14 deletions(-)\n\ndiff --git a/.github/workflows/release.yaml b/.github/workflows/release.yaml\nindex b505cea..1a46e17 100644\n--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -45,6 +45,17 @@ jobs:\n               target: \"aarch64-unknown-linux-gnu\",\n               targetDir: \"target/aarch64-unknown-linux-gnu/release\",\n             }\n+          - {\n+              os: \"ubuntu-latest\",\n+              arch: \"riscv64\",\n+              maturin_target: \"riscv64\",\n+              manylinux: \"2_39\",\n+              wasiSDK: \"x86_64-linux\",\n+              extension: \"\",\n+              buildArgs: \"--target riscv64gc-unknown-linux-gnu\",\n+              target: \"riscv64gc-unknown-linux-gnu\",\n+              targetDir: \"target/riscv64gc-unknown-linux-gnu/release\",\n+            }\n           - {\n               os: \"macos-latest\",\n               arch: \"amd64\",\n@@ -118,7 +129,7 @@ jobs:\n         with:\n           target: ${{ matrix.config.maturin_target }}\n           args: --release --out dist --features pyo3\n-          manylinux: 2_28\n+          manylinux: ${{ matrix.config.manylinux || '2_28' }}\n           before-script-linux: |\n             rustup target add wasm32-wasip2 wasm32-wasip3\n \n@@ -130,6 +141,14 @@ jobs:\n           echo '[target.aarch64-unknown-linux-gnu]' >> ${HOME}/.cargo/config.toml\n           echo 'linker = \"aarch64-linux-gnu-gcc\"' >> ${HOME}/.cargo/config.toml\n \n+      - name: Set up cross-compiled linux riscv64 build\n+        if: matrix.config.target == 'riscv64gc-unknown-linux-gnu'\n+        run: |\n+          sudo apt update\n+          sudo apt install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu\n+          echo '[target.riscv64gc-unknown-linux-gnu]' >> ${HOME}/.cargo/config.toml\n+          echo 'linker = \"riscv64-linux-gnu-gcc\"' >> ${HOME}/.cargo/config.toml\n+\n       - name: Build\n         shell: bash\n         run: cargo build --release ${{ matrix.config.buildArgs  }}\ndiff --git a/build.rs b/build.rs\nindex 3a58b91..f44cf53 100644\n--- a/build.rs\n+++ b/build.rs\n@@ -128,11 +128,17 @@ fn find_wasi_sdk(out_dir: &Path) -> Result<PathBuf> {\n         };\n         // same as the github release pipeline, allow overriding source repo\n         let source = env::var(\"WASI_SDK_SOURCE\").unwrap_or(\"WebAssembly\".to_string());\n-        // Wasi-sdk currently releases for x86_64 and arm64 linux, macos, and windows\n+        // Wasi-sdk currently releases for x86_64 and arm64 linux, macos, and windows,\n+        // as well as riscv64 linux\n         let (arch, os) = match (env::consts::ARCH, env::consts::OS) {\n             pair @ (\"x86_64\", \"linux\" | \"windows\" | \"macos\") => pair,\n             (\"aarch64\", os @ (\"linux\" | \"windows\" | \"macos\")) => (\"arm64\", os),\n-            _ => bail!(\"Unsupported platform for automatic wasi-sdk download: {} {}\", env::consts::ARCH, env::consts::OS),\n+            pair @ (\"riscv64\", \"linux\") => pair,\n+            _ => bail!(\n+                \"Unsupported platform for automatic wasi-sdk download: {} {}\",\n+                env::consts::ARCH,\n+                env::consts::OS\n+            ),\n         };\n         Ok(format!(\"https://github.com/{source}/wasi-sdk/releases/download/wasi-sdk-{version}/wasi-sdk-{version}.0-{arch}-{os}.tar.gz\"))\n     })?;\n@@ -471,19 +477,24 @@ fn run(command: &mut Command) -> Result<Vec<u8>> {\n \n fn make_pyo3_config(target: &str, repo_dir: &Path) -> Result<()> {\n     let out_dir = env::var(\"OUT_DIR\")?;\n-    let mut cpython_wasi_dir = repo_dir.join(\"cpython/builddir\").join(target);\n-    let mut cygpath = Command::new(\"cygpath\");\n-    cygpath.arg(\"-w\").arg(&cpython_wasi_dir);\n-    if let Ok(output) = cygpath.output() {\n-        if output.status.success() {\n-            cpython_wasi_dir = PathBuf::from(String::from_utf8(output.stdout)?.trim());\n+    let cpython_wasi_dir = repo_dir.join(\"cpython/builddir\").join(target);\n+    #[cfg(target_os = \"windows\")]\n+    let cpython_wasi_dir = {\n+        let mut cygpath = Command::new(\"cygpath\");\n+        cygpath.arg(\"-w\").arg(&cpython_wasi_dir);\n+        if let Ok(output) = cygpath.output() {\n+            if output.status.success() {\n+                PathBuf::from(String::from_utf8(output.stdout)?.trim())\n+            } else {\n+                panic!(\n+                    \"cygpath failed: {}\",\n+                    String::from_utf8_lossy(&output.stderr)\n+                );\n+            }\n         } else {\n-            panic!(\n-                \"cygpath failed: {}\",\n-                String::from_utf8_lossy(&output.stderr)\n-            );\n+            cpython_wasi_dir\n         }\n-    }\n+    };\n \n     let mut pyo3_config = fs::read_to_string(repo_dir.join(\"pyo3-config.txt\"))?;\n     writeln!(\n-- \n2.56.1\n\n\nFrom 5bf59dab8d93c695ec9d94effb2cf04cba743006 Mon Sep 17 00:00:00 2001\nFrom: \"riseproject-upstreaming[bot]\"\n <359135081+riseproject-upstreaming[bot]@users.noreply.github.com>\nDate: Tue, 22 Dec 2026 06:29:28 +0000\nSubject: [PATCH 2/2] Use manylinux 2_31 cross image for riscv64 wheel builds\n\nIn PyO3/maturin-action@v1 on x86_64 runners (ubuntu-latest),\nmanylinux: 2_39 selects the native linux/riscv64 image\nquay.io/pypa/manylinux_2_39_riscv64:latest, which fails with exec\nformat error without QEMU.\n\nSwitch the riscv64 matrix entry in .github/workflows/release.yaml to\nmanylinux: 2_31 so maturin-action uses the x86_64 cross-compilation\nimage ghcr.io/rust-cross/manylinux_2_31-cross:riscv64, matching the\nexisting aarch64 cross-compilation topology on ubuntu-latest.\n---\n .github/workflows/release.yaml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n\ndiff --git a/.github/workflows/release.yaml b/.github/workflows/release.yaml\nindex 1a46e17..e429e25 100644\n--- a/.github/workflows/release.yaml\n+++ b/.github/workflows/release.yaml\n@@ -49,7 +49,7 @@ jobs:\n               os: \"ubuntu-latest\",\n               arch: \"riscv64\",\n               maturin_target: \"riscv64\",\n-              manylinux: \"2_39\",\n+              manylinux: \"2_31\",\n               wasiSDK: \"x86_64-linux\",\n               extension: \"\",\n               buildArgs: \"--target riscv64gc-unknown-linux-gnu\",\n-- \n2.56.1\n\n",
+        "truncated": false
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Cherry-picked 6b54a961 and 24991918 onto base_sha d9acde8c, keeping both commits in order (since neither CONTRIBUTING.md nor reviewer expectations require pre-squashing and upstream squash-merges PRs) and wrapping the second commit body cleanly.",
+          "evidence": "Commit 1 tree 804c025e5d1a3bb7c0701d4b44e495aae66439d9 matches 6b54a961^{tree}; git diff riscv64..rewrite shows only the exact inverse of the 4 {debug} commits; series.mbox sha256 90a2d8446cf3765493636bfb6306ccccddf2d46ab44c03d0dfd5f39ac3b1f93d.",
+          "lesson": "Keeping the approved non-debug commits in order satisfies both tree-state validation and the project's squash-merge workflow.",
+          "outcome": "adopted",
+          "title": "Preserve 2 non-debug commits in order on branch rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched upstream contribution guidelines, PR templates, recent PRs/reviews (#117, #169, #188, #263, #270), and task history.",
+          "why": "Verify commit conventions, squashing expectations, PR template absence, and CI verification facts before shaping the upstream submission."
+        },
+        {
+          "what": "Cherry-picked the 2 non-debug commits (6b54a961 and 24991918) onto base_sha d9acde8c on branch rewrite in ./fork and wrapped commit 2 body lines.",
+          "why": "Drop all 4 {debug} commits while preserving exact approved commit trees and order without introducing any code changes."
+        },
+        {
+          "what": "Wrote the upstream PR title and description and ran 1 parallel review round with 3 fresh reviewer subagents.",
+          "why": "Independently verify commit conventions, PR text factual accuracy, tree integrity, and absence of {debug} leakage before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "bytecodealliance--componentize-py/130",
+      "expected_revision": 6,
+      "failures": [],
+      "history_digest": "9b1cc3a9b96319e0d8bf743efb2104368aa5b105571c8005a1ce61d2af505cdb",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "90a2d8446cf3765493636bfb6306ccccddf2d46ab44c03d0dfd5f39ac3b1f93d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh reviewer subagents in parallel (commit messages/conventions/attribution, PR text/template/expectations/factual accuracy, and tree integrity/scope/security). All 3 returned verdict OK with 0 findings.",
+        "text_digest": "09d74bf6c4ee7a887cce7964bcc929c91824c9ba89e011ec979a5d0eb1ea8551"
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Reshaped the 2 non-debug commits of the approved riscv64 series on base_sha (dropping all 4 {debug} fork-CI commits), drafted the upstream PR title and description matching bytecodealliance/componentize-py conventions, and passed 1 review round with 3 independent reviewers returning OK.",
+      "task": "submission_rewrite",
+      "verification": [
+        {
+          "check": "Tree identity against approved non-debug commits",
+          "evidence": "rewrite~1^{tree} == 6b54a961^{tree} (804c025e5d1a3bb7c0701d4b44e495aae66439d9) and git diff riscv64..rewrite reverts only the 4 {debug} commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Commit rules and attribution compliance",
+          "evidence": "Titles 58 and 55 chars (<=76), no trailing periods, no AI mentions or U+2014, author/committer match checkout config.",
+          "result": "passed"
+        },
+        {
+          "check": "PR title/body digest match and schema validation",
+          "evidence": "text_digest 09d74bf6c4ee7a887cce7964bcc929c91824c9ba89e011ec979a5d0eb1ea8551 matches text.md; series_digest 90a2d8446cf3765493636bfb6306ccccddf2d46ab44c03d0dfd5f39ac3b1f93d matches patches.mbox.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "submission_rewrite",
+    "verb": "accept_submission_rewrite",
+    "work": {
+      "dedupe_key": "bytecodealliance--componentize-py/130@g0.r6:submission_rewrite",
+      "generation": 0,
+      "requested_at": "2026-12-22T09:26:25.107830+00:00",
+      "revision": 6,
+      "task": "submission_rewrite",
+      "worker_run_id": "51024765790"
+    }
+  },
+  "digests": {
+    "report": "043229cdcad7d927abac84b4aba4612d3236a348035a5e4dbcf95ce0549bd7e9"
+  },
+  "evidence_id": "report-bytecodealliance--componentize-py--130-r6-51024765790",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Reshaped the 2 non-debug commits of the approved riscv64 series on base_sha (dropping all 4 {debug} fork-CI commits), drafted the upstream PR title and description matching bytecodealliance/componentize-py conventions, and passed 1 review round with 3 independent reviewers returning OK."
+}
