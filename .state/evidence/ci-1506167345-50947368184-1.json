@@ -1,0 +1,1366 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "52e1735ffdac6ef4613c42b7f4999b10c198e333",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "c2e16ce59b12f50052e4e2c042da81058d649161",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157278062654,
+        "name": "rust",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278062824,
+        "name": "linux (i686)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278062924,
+        "name": "Pre-commit checks",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278062941,
+        "name": "linux-cross (aarch64, 2_24, --platform=linux/arm64 arm64v8/ubuntu:24.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278062992,
+        "name": "windows (windows-2022, x64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157278062999,
+        "name": "linux-cross (riscv64, 2_39, --platform=linux/riscv64 riscv64/ubuntu:24.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063009,
+        "name": "pypy (ubuntu-22.04, aarch64, 3.11)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063030,
+        "name": "sdist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063061,
+        "name": "linux (x86_64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063080,
+        "name": "macos-x86_64",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063090,
+        "name": "musllinux-cross (aarch64-unknown-linux-musl, aarch64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157278063132,
+        "name": "linux-cross (armv7, 2_24, --platform=linux/arm/v7 arm32v7/ubuntu:24.04)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063156,
+        "name": "musllinux (x86_64-unknown-linux-musl)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063159,
+        "name": "Test (stable) on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063206,
+        "name": "Rustfmt",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063227,
+        "name": "musllinux-cross (armv7-unknown-linux-musleabihf, armv7)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063233,
+        "name": "macos-universal",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063239,
+        "name": "windows (windows-11-arm, aarch64)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063246,
+        "name": "Test (stable) on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063248,
+        "name": "Ruby 3.3 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063260,
+        "name": "pyodide (cp314-*, 1.93.0, cp314)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063264,
+        "name": "PHP 8.5 on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063296,
+        "name": "Ruby 3.2 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063297,
+        "name": "WASM module tests",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063302,
+        "name": "musllinux-cross (riscv64gc-unknown-linux-musl, riscv64)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063306,
+        "name": "Test (stable) on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063319,
+        "name": "Ruby 3.2 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063324,
+        "name": "PHP 8.4 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063327,
+        "name": "Ruby 4.0 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063357,
+        "name": "Test (stable) on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063365,
+        "name": "PHP 8.5 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063369,
+        "name": "Ruby 4.0 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063370,
+        "name": "Ruby 4.1.0-preview2 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063376,
+        "name": "Ruby 3.4 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063383,
+        "name": "Ruby 3.4 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063384,
+        "name": "PHP 8.2 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063385,
+        "name": "PHP 8.3 on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063389,
+        "name": "PHP 8.4 on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063390,
+        "name": "Ruby 4.1.0-preview2 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063400,
+        "name": "Ruby Gem Build & Install Test (windows-2022, 3.4)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063401,
+        "name": "windows (windows-2022, x86, x86)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063405,
+        "name": "Ruby 3.3 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063407,
+        "name": "Ruby 3.4 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063427,
+        "name": "Ruby 4.0 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063438,
+        "name": "Ruby 3.2 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063439,
+        "name": "Ruby 3.3 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063451,
+        "name": "PHP 8.3 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063462,
+        "name": "Ruby Gem Build & Install Test (windows-2022, 3.2)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063466,
+        "name": "pypy (macos-15-intel, x86_64, 3.11)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063469,
+        "name": "Ruby Gem Build & Install Test (ubuntu-22.04, 4.1.0-preview2)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063497,
+        "name": "Python 3.15 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063501,
+        "name": "PHP 8.2 on ubuntu-24.04",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063513,
+        "name": "Ruby Gem Build & Install Test (macos-15, 4.1.0-preview2)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157278063515,
+        "name": "Code coverage",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063516,
+        "name": "Ruby Gem Build & Install Test (ubuntu-22.04, 3.4)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063521,
+        "name": "Ruby Gem Build & Install Test (macos-15, 3.4)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063536,
+        "name": "ESLint",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063540,
+        "name": "pyodide (cp313-*, nightly-2025-06-27, cp313)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063544,
+        "name": "Fuzz",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063554,
+        "name": "Python 3.14 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063559,
+        "name": "Python 3.15 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063566,
+        "name": "Ruby Gem Build & Install Test (macos-15, 3.3)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063597,
+        "name": "Ruby Gem Build & Install Test (ubuntu-22.04, 3.3)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063603,
+        "name": "Build PyOdide wheel (cp314-*, 1.93.0, cp314)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278063605,
+        "name": "Python 3.13 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063606,
+        "name": "Python 3.15 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063607,
+        "name": "Python 3.12 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063610,
+        "name": "pypy (ubuntu-22.04, x86_64, 3.11)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063611,
+        "name": "Rails 8.1 / Ruby 3.2",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063614,
+        "name": "Build PyOdide wheel (cp313-*, nightly-2025-05-16, cp313)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063623,
+        "name": "Ruby Gem Build & Install Test (Alpine/musl)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063628,
+        "name": "Python 3.13 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063637,
+        "name": "MSRV",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063639,
+        "name": "Python 3.14 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063663,
+        "name": "Check features",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063681,
+        "name": "Ruby Gem Build & Install Test (macos-15, 3.2)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063683,
+        "name": "Ruby Gem Build & Install Test (windows-2022, 4.0)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063688,
+        "name": "Ruby Gem Build & Install Test (windows-2022, 3.3)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063702,
+        "name": "Ruby Gem Build & Install Test (ubuntu-22.04, 3.2)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063724,
+        "name": "C bindings tests",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063731,
+        "name": "Ruby Gem Build & Install Test (ubuntu-22.04, 4.0)",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063739,
+        "name": "Ruby Gem Build & Install Test (macos-15, 4.0)",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063800,
+        "name": "Python pypy-3.11 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063838,
+        "name": "Rails 7.1 / Ruby 4.0",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063851,
+        "name": "Clippy",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063883,
+        "name": "Rails 8.1 / Ruby 4.0",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063900,
+        "name": "Java 17 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063959,
+        "name": "Java 17 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063971,
+        "name": "Rails head / Ruby 4.0",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063979,
+        "name": "Rails 7.1 / Ruby 3.2",
+        "runner_labels": [
+          "ubuntu-24.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278063986,
+        "name": "NodeJS 22 on x86_64-unknown-linux-musl",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064000,
+        "name": "NodeJS 22 on aarch64-unknown-linux-musl",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064021,
+        "name": "NodeJS 24 on aarch64-linux-android",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064027,
+        "name": "NodeJS 24 on aarch64-apple-darwin",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278064034,
+        "name": "Python 3.12 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064063,
+        "name": "NodeJS 24 on x86_64-unknown-linux-gnu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064083,
+        "name": "Python 3.11 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064094,
+        "name": "NodeJS 24 on x86_64-unknown-linux-musl",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064102,
+        "name": "Python 3.11 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064103,
+        "name": "NodeJS 24 on armv7-linux-androideabi",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064114,
+        "name": "Python 3.13 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278064128,
+        "name": "Python 3.11 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064134,
+        "name": "NodeJS 22 on armv7-linux-androideabi",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064138,
+        "name": "NodeJS 22 on aarch64-linux-android",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278064155,
+        "name": "Java 17 on macos-15",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064156,
+        "name": "Python 3.13 on windows-2022",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064158,
+        "name": "Python 3.14 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064163,
+        "name": "Python 3.12 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064175,
+        "name": "NodeJS 22 on x86_64-unknown-linux-gnu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064211,
+        "name": "NodeJS 22 on armv7-unknown-linux-gnueabihf",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064230,
+        "name": "NodeJS 24 on x86_64-apple-darwin",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064233,
+        "name": "Python pypy-3.11 on ubuntu-22.04",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278064274,
+        "name": "NodeJS 22 on x86_64-apple-darwin",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064288,
+        "name": "Python 3.12 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064345,
+        "name": "NodeJS 24 on x86_64-pc-windows-msvc",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157278064364,
+        "name": "NodeJS 22 on aarch64-apple-darwin",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064378,
+        "name": "Python pypy-3.11 on macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064391,
+        "name": "Python 3.14 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064405,
+        "name": "NodeJS 24 on aarch64-pc-windows-msvc",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064427,
+        "name": "Python 3.11 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064472,
+        "name": "NodeJS 22 on x86_64-pc-windows-msvc",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064500,
+        "name": "NodeJS 22 on aarch64-pc-windows-msvc",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064538,
+        "name": "Python 3.15 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064579,
+        "name": "NodeJS 22 on aarch64-unknown-linux-gnu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157278064582,
+        "name": "NodeJS 24 on aarch64-unknown-linux-gnu",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157278064628,
+        "name": "NodeJS 24 on aarch64-unknown-linux-musl",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157278064969,
+        "name": "Verify commit messages",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157331897371,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/css-inline",
+    "repository_id": 1506167345,
+    "run_attempt": 1,
+    "run_id": 50947368184,
+    "test_merge_sha": null,
+    "workflow_id": 462999724,
+    "workflow_path": ".github/workflows/build.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T05:47:12.872844+00:00",
+  "contribution_id": "stranger6667--css-inline/142",
+  "debug_present": false,
+  "evidence_id": "ci-1506167345-50947368184-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'rust' failed (failure)",
+    "job 'linux-cross (riscv64, 2_39, --platform=linux/riscv64 riscv64/ubuntu:24.04)' failed (failure)",
+    "job 'Code coverage' failed (failure)",
+    "job 'NodeJS 24 on aarch64-unknown-linux-gnu' failed (failure)",
+    "job 'macos-universal' did not execute (cancelled)",
+    "job 'Test (stable) on macos-15' did not execute (cancelled)",
+    "job 'Ruby 3.2 on macos-15' did not execute (cancelled)",
+    "job 'PHP 8.4 on macos-15' did not execute (cancelled)",
+    "job 'Ruby 4.0 on macos-15' did not execute (cancelled)",
+    "job 'PHP 8.2 on macos-15' did not execute (cancelled)",
+    "job 'Ruby 4.1.0-preview2 on macos-15' did not execute (cancelled)",
+    "job 'Ruby 3.3 on macos-15' did not execute (cancelled)",
+    "job 'PHP 8.3 on macos-15' did not execute (cancelled)",
+    "job 'Ruby Gem Build & Install Test (macos-15, 4.1.0-preview2)' did not execute (cancelled)",
+    "job 'Python 3.15 on macos-15' did not execute (cancelled)",
+    "job 'Python 3.13 on macos-15' did not execute (cancelled)",
+    "job 'Python 3.12 on macos-15' did not execute (cancelled)",
+    "job 'Python 3.11 on macos-15' did not execute (cancelled)",
+    "job 'Java 17 on macos-15' did not execute (cancelled)",
+    "job 'NodeJS 22 on x86_64-apple-darwin' did not execute (cancelled)",
+    "job 'NodeJS 22 on aarch64-apple-darwin' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build.yml run 50947368184 attempt 1: failed"
+}

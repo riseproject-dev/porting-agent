@@ -1,0 +1,150 @@
+{
+  "collected_at": "2026-12-22T05:47:12.872844+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      "pyproject.toml",
+      ".github/workflows/python-distributions.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-609818f34d61ccb10adbb07c3c6a8b27",
+        "path": ".state/evidence/history-609818f34d61ccb10adbb07c3c6a8b27.json",
+        "sha256": "7793b7626780915b65c54c4717dd5dff546f0cb205989d8ab940737369880e9d"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506166340-50977156735-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'test (windows-latest, 3.11)' failed (failure)",
+            "job 'test (windows-latest, 3.15)' failed (failure)"
+          ],
+          "summary": ".github/workflows/python-distributions.yml run 50977156735 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "All required runtime and build dependencies of `dulwich` 1.2.22 are pure-Python wheels on public PyPI, and 21 indexed PyPI packages (including `poetry`, `dvc`, `conda-lock`, `reno`) depend directly on `dulwich`. The graph lists 18 direct dependencies on `dulwich/1.2.22`, matching `pyproject.toml`: 2 runtime dependencies (`urllib3>=2.2.2` and `typing-extensions>=4.6.0` for Python < 3.12) plus 16 optional-extra dependencies (`aiohttp`, `atheris`, `codespell`, `dissolve`, `fastimport`, `gpg`, `hypothesis`, `merge3`, `munkres`, `mypy`, `paramiko`, `patiencediff`, `pysequoia`, `rich`, `ruff`, `sha1dc`). Build-system dependencies (`setuptools>=77.0.0`, `setuptools-rust`, `wheel`) are not modeled as `isDirectDependencyOf` edges in the graph, so they were verified directly against `pyproject.toml`, `setup.py`, and PyPI; all are pure-Python `py3-none-any` wheels. No RISE index settings are required."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                "pyproject.toml",
+                ".github/workflows/python-distributions.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`pyproject.toml` defines `[tool.cibuildwheel.linux]` `archs = [\"auto\", \"aarch64\"]` and `before-build`; adding `\"riscv64\"` enables `manylinux_2_39_riscv64` wheel builds. `.github/workflows/python-distributions.yml` computes the matrix via `cibuildwheel --platform linux --print-build-identifiers` and selects PR identifiers in `select-build-identifiers` (needs adjustment if `riscv64` is reserved for `main`/tags per `#2550`).",
+                  "paths": [
+                    "pyproject.toml",
+                    ".github/workflows/python-distributions.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/pythontest.yml` runs on `ubuntu-latest`, `macos-latest`, and `windows-latest`; in `#2550`, `@jelmer` explicitly asked not to add extra architecture runner rows to `pythontest.yml` due to CI resource usage.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `publish` job in `.github/workflows/python-distributions.yml` downloads all `artifact-*` outputs from `build-wheels` and uploads them to PyPI via `pypa/gh-action-pypi-publish@v1.14.3` on `refs/tags/dulwich-*` pushes. No other release workflow or repository exists.",
+                  "paths": [
+                    ".github/workflows/python-distributions.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds the `[tool.cibuildwheel.linux]` table controlling Linux wheel architectures and container build commands; `setup.py` and `MANIFEST.in` are architecture-independent.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "Neither `README.rst`, `CONTRIBUTING.rst`, nor `docs/` lists supported wheel architectures, and recent wheel-architecture PRs (`#2550`, `#2139`) did not modify `NEWS` or docs.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All three Rust PyO3 crates (`crates/objects`, `crates/pack`, `crates/diff-tree`) use pure Rust (`pyo3`, `memchr`, `similar`, `libc`) with zero architecture-specific assembly, intrinsics, or `target_arch` conditionals. The sole `platform.machine()` check in `dulwich/config.py:1442` is Windows registry lookup only.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-dulwich--dulwich--161-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-dulwich--dulwich--161-r0.json",
+            "sha256": "a9a003a7b7a65d99975ab505f11d804a42956a94e4d67a6f4c8291220879bbbf"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `jelmer/dulwich` (`dulwich` 1.2.22). Upstream publishes native PyO3 Rust wheels on PyPI for Linux x86_64/aarch64, macOS, Windows (including win_arm64), and Android plus a pure-Python fallback wheel, but no riscv64 wheels. Upstream already builds Linux aarch64 wheels on shared `ubuntu-latest` runners via `cibuildwheel` and `docker/setup-qemu-action@v4.4.0`, and all build/runtime dependencies are pure-Python wheels on public PyPI. Scoped `allowed_paths` to `pyproject.toml` and `.github/workflows/python-distributions.yml` to add `riscv64` to `[tool.cibuildwheel.linux].archs` and keep normal PR builds lightweight per maintainer `@jelmer`'s precedent in `#2550`."
+        }
+      ],
+      "requested_at": "2026-12-22T05:47:12.872844+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/dulwich/dulwich\n\n### Packages\n\ndulwich\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-dulwich.yml (cibuildwheel)\n- version analysed: 1.2.17 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=77.0.0`\n- runtime dependencies: `urllib3>=2.2.2`\n- test requirements used downstream: none\n- Ubuntu 26.04 riscv64 package: `python3-dulwich`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "623c89f332e74166c88ec43aaa10c03293d5ec67653e1275efa147dc8ab82693",
+        "id": 6703854650,
+        "number": 161,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/161"
+      }
+    },
+    "contribution_id": "dulwich--dulwich/161",
+    "dedupe_key": "dulwich--dulwich/161@g0.r3:development_repair",
+    "distributions": [
+      "dulwich"
+    ],
+    "expected_head": "62a2668dafaa547ddb038b9d00be60eba856a8d6",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/dulwich",
+    "fork_name": "dulwich",
+    "fork_repository_id": 1506166340,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506166340-50977156735-1",
+      "plan-dulwich--dulwich--161-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 3,
+    "task": "development_repair",
+    "tracking_issue": 161,
+    "upstream": "jelmer/dulwich",
+    "upstream_facing": false,
+    "upstream_repository_id": 156187
+  },
+  "digests": {
+    "task_id": "609818f34d61ccb10adbb07c3c6a8b2795c7804198f6c4af14a1e20b605f1759"
+  },
+  "evidence_id": "task-609818f34d61ccb10adbb07c3c6a8b27",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task dulwich--dulwich/161@g0.r3:development_repair"
+}

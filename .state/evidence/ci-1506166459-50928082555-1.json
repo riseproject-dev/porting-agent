@@ -1,0 +1,213 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "e11413cfb56ddf1c42cc6c003d1e1f3b6a3e7993",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "042ed8c6039b58800994e147b17360170ae06c73",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157213190657,
+        "name": "Run tests (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191132,
+        "name": "Run tests (windows-latest, 3.9)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157213191138,
+        "name": "Run tests (ubuntu-24.04-riscv, 3.12)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191178,
+        "name": "Run tests (ubuntu-latest, 3.9)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191186,
+        "name": "Run tests (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157213191249,
+        "name": "Run tests (ubuntu-24.04-riscv, 3.14)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191267,
+        "name": "Run tests (macos-latest, 3.14)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157213191284,
+        "name": "Run tests (ubuntu-24.04-riscv, 3.13)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191301,
+        "name": "Run tests (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191332,
+        "name": "Run tests (macos-latest, 3.13)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191342,
+        "name": "Run tests (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191343,
+        "name": "Run tests (macos-latest, 3.12)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191352,
+        "name": "Run tests (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191357,
+        "name": "Run tests (macos-latest, 3.9)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "fail_fast",
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 157213191466,
+        "name": "Run tests (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unknown",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 157213193190,
+        "name": "Build wheels on ubuntu-24.04-riscv (debug)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157213195244,
+        "name": "build_wheels",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/curated-tokenizers",
+    "repository_id": 1506166459,
+    "run_attempt": 1,
+    "run_id": 50928082555,
+    "test_merge_sha": null,
+    "workflow_id": 462997242,
+    "workflow_path": ".github/workflows/cibuildwheel.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T05:47:12.872844+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "debug_present": false,
+  "evidence_id": "ci-1506166459-50928082555-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'Run tests (ubuntu-latest, 3.12)' failed (failure)",
+    "job 'Build wheels on ubuntu-24.04-riscv (debug)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/cibuildwheel.yml run 50928082555 attempt 1: failed"
+}
