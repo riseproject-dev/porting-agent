@@ -1,0 +1,153 @@
+{
+  "collected_at": "2026-12-22T22:34:36.807047+00:00",
+  "contribution_id": "k9securityio--cedar-py/699",
+  "data": {
+    "artifact": {
+      "artifact_id": 17600867768,
+      "run_id": "51151958257"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "20572d7ee2e88998a117dfbb38912033cd4af4d8",
+    "head_before": "2206c9adad64947770d948f3bee2b3ef471d5254",
+    "patch": {
+      "base": "2206c9adad64947770d948f3bee2b3ef471d5254",
+      "head": "20572d7ee2e88998a117dfbb38912033cd4af4d8",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/k9securityio--cedar-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 bumps SHA-pinned `actions/setup-python` to `v7.1.0`. Commit 2 adds the `ubuntu-24.04-riscv` matrix row with digest-pinned `manylinux_2_39_riscv64:2026.12.08-1`, omits `pypy3.11` on `riscv64`, configures the RISE `mirror` on `ubuntu-24.04-riscv`, and upgrades pip only for `riscv64` Python 3.10 venvs.",
+          "evidence": "`zizmor==1.25.2` exit 0 (0 findings); riscv64 container build+test exit 0 (`sha256:20c2d2bde3a2ca2dcae0e20e8ef3fe392859d1bf6812ad108edba6d4d825d810`, 360 unit tests + 78 integration tests passed); Round 2 review verdicts OK / OK with notes.",
+          "lesson": "Inspecting `python3.10 -m venv` inside the riscv64 image caught that `ensurepip` bundles pip 23.0.1 with zero riscv64 manylinux tags, avoiding a first-run CI failure on 3.10.",
+          "outcome": "adopted",
+          "title": "Two-commit native `ubuntu-24.04-riscv` addition in `.github/workflows/CI.yml`"
+        },
+        {
+          "description": "Ran `maturin build --locked` (dev profile, `CARGO_PROFILE_DEV_DEBUG=0`) followed by full `pytest` under QEMU in the riscv64 reproduction image.",
+          "evidence": "1800s run timed out during the last 3 crates; 3600s run finished building the wheel in 40m39s, failed `test_authorize_basic_perf` (0.5s wall-clock deadline under QEMU dev build), and timed out inside child-process-heavy `test_parse_limits.py`.",
+          "lesson": "Exclude wall-clock perf tests and child-process-heavy stack-limit tests when reproducing unoptimized Rust builds under QEMU; let native `ubuntu-24.04-riscv` CI validate `--release` and timed tests.",
+          "outcome": "inconclusive",
+          "title": "Full unoptimized `pytest` run under QEMU with 1800s and 3600s timeouts"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Bump `actions/setup-python` from `v6.2.0` to `v7.1.0` (`6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`) across all jobs in `.github/workflows/CI.yml`.",
+          "why": "`ubuntu-24.04-riscv`'s toolcache starts at CPython 3.11, so CPython 3.10 requires `actions/setup-python`'s `mirror` input introduced in `v7.1.0` (published 2026-10-22, past the 14-day major cooldown)."
+        },
+        {
+          "what": "Add native `ubuntu-24.04-riscv` / `riscv64` row with digest-pinned `manylinux_2_39_riscv64:2026.12.08-1`, omit `pypy3.11` on riscv64, set RISE `mirror` on `ubuntu-24.04-riscv`, and guard `pip install --upgrade pip` for `riscv64` + Python 3.10.",
+          "why": "Follows the `aarch64` native-runner precedent (`#137`), preserves branch-protection check names and `release` pickup (`wheels-*/*`), and works around CPython 3.10 `ensurepip` bundling pip 23.0.1 (0 manylinux riscv64 tags)."
+        }
+      ],
+      "contribution_id": "k9securityio--cedar-py/699",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Compiled wheel in 40m39s under QEMU with `CARGO_PROFILE_DEV_DEBUG=0`; resolved by running `pytest --ignore=tests/unit/test_parse_limits.py -k \"not test_authorize_basic_perf\"` plus `pytest tests/integration/test_cedar_integration_tests.py` (exit 0, log sha256 `20c2d2bde3a2ca2dcae0e20e8ef3fe392859d1bf6812ad108edba6d4d825d810`).",
+          "what": "Initial QEMU reproduction runs timed out at 1800s (during compilation) and 3600s (during `test_parse_limits.py`), with `test_authorize_basic_perf` failing its 0.5s wall-clock deadline on an unoptimized dev build."
+        }
+      ],
+      "history_digest": "0227265736c3b71fb7e0eb1f945a2ad4142eeaafd47e611d7d5d3859c899bd13",
+      "open_items": [
+        "Verify fork CI on `ubuntu-24.04-riscv` builds all 8 `--release` CPython wheels (`WHEEL_PYTHONS`) inside `manylinux_2_39_riscv64:2026.12.08-1` and passes full `pytest` (including `test_parse_limits.py` and `test_authorize_basic_perf`) and `make integration-tests` across 3.10, 3.13, 3.14t, and 3.15.",
+        "Optional P2 deferred from review: if upstream requests pinning the `actions/setup-python` RISE `mirror` URL to a commit SHA instead of `main`, update `.github/workflows/CI.yml`."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "In `.github/workflows/CI.yml`, `pip install --upgrade pip` ran for all Linux architectures and Python versions without an inline rationale comment, although only riscv64 CPython 3.10's bundled pip 23.0.1 needs it.",
+            "resolution": "Guarded with `if [ \"$(uname -m)\" = \"riscv64\" ] && [ \"$version\" = \"3.10\" ]; then pip install --upgrade pip; fi` and a two-line inline comment in amended Commit 2 (`db301d5`); confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Unconditional `pip install --upgrade pip` affects x86_64/aarch64 and lacks inline comment"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "`.github/workflows/CI.yml` set `mirror:` conditionally for `ubuntu-24.04-riscv` without documenting why `ubuntu-24.04-riscv` needs it while `ubuntu-22.04-arm` does not.",
+            "resolution": "Added an inline comment above `mirror:` in Commit 2 (`db301d5`) noting that `ubuntu-24.04-riscv`'s toolcache starts at 3.11; confirmed fixed in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Missing inline comment explaining `mirror:` on `ubuntu-24.04-riscv`"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "`.github/workflows/CI.yml` uses `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` rather than pinning a commit SHA.",
+            "resolution": "Deferred as optional: `setup-python` runs after `Upload wheels` under `contents: read`, matches `actions/python-versions/main` and `github-ci.md`, and avoids pinning a <7-day commit.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "`actions/setup-python` `mirror` URL points to `main` instead of a commit SHA"
+          }
+        ],
+        "round_digests": [
+          "fb8dbc18a25c464d23786c2e9e4ab31c6c9e6ccd706c6751689dbc2bb0125eee",
+          "b0bcda5f0e05c53c91d0578b580a93c689e9449c556d249c125a4b20cd515bae"
+        ],
+        "rounds": 2,
+        "stopped_because": "optional_only",
+        "summary": "Two rounds of 3 independent read-only reviewers ran on the 2-commit series. Round 1 raised 0 P0, 1 P1 (unconditional pip upgrade and missing comment), and 2 P2 notes. A worker fix pass folded the P1 and comment P2 into Commit 2 (`db301d5`) and re-ran `zizmor==1.25.2`; Round 2 confirmed all fixes clean (verdicts: OK, OK with notes, OK) with only 1 optional deferred P2."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds and tests to `.github/workflows/CI.yml` in a two-commit series (`e3c86e4` bumping `actions/setup-python` to `v7.1.0`, `db301d5` adding the `ubuntu-24.04-riscv` / `manylinux_2_39_riscv64:2026.12.08-1` row), validated with `zizmor==1.25.2`, a riscv64 container build/test run, and two review-loop rounds.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 container architecture (`uname -m`)",
+          "evidence": "`docker run --platform linux/riscv64 ... uname -m` printed `riscv64`, exit 0, log sha256 `94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059`.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build, wheel install, unit tests, and Cedar integration tests",
+          "evidence": "Exit 0 in `ubuntu-24.04-riscv` image; built `cedarpy-4.12.2-cp313-cp313-manylinux_2_34_riscv64.whl`, installed from local dist, 360 unit tests (+ 51 subtests) and 78 integration tests passed, log sha256 `20c2d2bde3a2ca2dcae0e20e8ef3fe392859d1bf6812ad108edba6d4d825d810`.",
+          "result": "passed"
+        },
+        {
+          "check": "CPython 3.10 venv pip manylinux tag check on riscv64",
+          "evidence": "`python3.10 -m venv` produced pip 23.0.1 with 0 `manylinux` tags on riscv64; 3.13/3.14t/3.15 produced pip 26.2.2 with `manylinux_2_39_riscv64` support.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow security lint (`zizmor==1.25.2`)",
+          "evidence": "`pipx run zizmor==1.25.2 --offline fork/.github/workflows/` exited 0 with 0 findings on `CI.yml`.",
+          "result": "passed"
+        },
+        {
+          "check": "Native `ubuntu-24.04-riscv` `--release` 8-wheel build and 4-Python test matrix",
+          "evidence": "Requires fork CI run on native `ubuntu-24.04-riscv` runner.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "k9securityio--cedar-py/699@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:10:08.792721+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51151958257"
+    }
+  },
+  "digests": {
+    "report": "a3f97b8bf6ec9b805dfb9a5a8bb9053bebaafebc02db0bae1b18604808820632"
+  },
+  "evidence_id": "report-k9securityio--cedar-py--699-r1-51151958257",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds and tests to `.github/workflows/CI.yml` in a two-commit series (`e3c86e4` bumping `actions/setup-python` to `v7.1.0`, `db301d5` adding the `ubuntu-24.04-riscv` / `manylinux_2_39_riscv64:2026.12.08-1` row), validated with `zizmor==1.25.2`, a riscv64 container build/test run, and two review-loop rounds."
+}

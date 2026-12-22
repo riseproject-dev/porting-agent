@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T22:34:36.807047+00:00",
+  "contribution_id": "macpython--statsmodels-wheels/710",
+  "data": {
+    "artifact": {
+      "artifact_id": 17599268647,
+      "run_id": "51174693687"
+    },
+    "changed_files": [
+      ".github/workflows/build-wheels.yml"
+    ],
+    "head_after": "17bc4c99f7d03b5e81cd9240c89439bd5fcb4cb2",
+    "head_before": "86650cb4fd448b135661751f06fc36286d8a8f58",
+    "patch": {
+      "base": "86650cb4fd448b135661751f06fc36286d8a8f58",
+      "head": "17bc4c99f7d03b5e81cd9240c89439bd5fcb4cb2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/MacPython--statsmodels-wheels"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added ubuntu-24.04-riscv to matrix.os, excluded musllinux/cp310/cp315/cp315t, added riscv64 to CIBW_TEST_SKIP, scoped CIBW_ENVIRONMENT_LINUX to pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true, gated conda/pwsh steps off riscv64, and added a bash venv anaconda-client upload step guarded by ANACONDA_UPLOAD == 'true'.",
+          "evidence": "Workflow matrix validation passed on riscv64 (exit 0, log sha256 1af5f20a7d23020e9954f59c18a8205435e57bc1292e6fa8f2d0c9ee777cdbe4); cp312 statsmodels main wheel build passed on riscv64 with 26 .so extensions (exit 0, log sha256 9f4c8388d81b1dd4865867d1fdf6a0000c6b315d60b3b3b7eee744b4edbb4e5a); 3/3 reviewers returned OK.",
+          "lesson": "anaconda-client pulls cryptography/cffi which fails to compile from sdist on ubuntu-24.04-riscv without libffi-dev, so the bash upload step also needs PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv row with bash venv upload fallback"
+        },
+        {
+          "description": "Tested installing anaconda-client in a Python 3.12 venv on ubuntu-24.04-riscv using only public PyPI.",
+          "evidence": "docker run exited 1 building cffi (dependency of cryptography <- anaconda-auth <- anaconda-client) due to missing ffi.h/libffi-dev.",
+          "lesson": "Scope PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true on the riscv64 upload step so cryptography, cffi, and pyyaml install as prebuilt riscv64 wheels.",
+          "outcome": "failed",
+          "title": "Plain PyPI pip install anaconda-client in riscv64 venv"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add ubuntu-24.04-riscv to .github/workflows/build-wheels.yml for manylinux cp311-cp314t wheels with RISE index build env and bash upload fallback.",
+          "why": "Follow the verified plan (plan-macpython--statsmodels-wheels--710-r0) and the #225 ubuntu-24.04-arm native-runner precedent while handling missing Miniforge/pwsh on ubuntu-24.04-riscv."
+        }
+      ],
+      "contribution_id": "macpython--statsmodels-wheels/710",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "d2ae9bace9d30836f03e4c8aa2aa4757721e0b28d16c2b8fd20174ab7c42edd8",
+      "open_items": [
+        "Observe fork GitHub Actions CI for all 5 ubuntu-24.04-riscv jobs (cp311-cp314t) and verify numpy/scipy resolve as wheels from pypi.riseproject.dev/simple.",
+        "Upstream main has pre-existing cp310 failures (statsmodels main requires Python >= 3.11) and potential macOS no_runner cancellations on the fork; handle via {debug} commits in repair if they fail on the fork PR."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "f29ef73e89158da6e24bac41e395d6a57afd3e84e84693a408417b8ce0de0386"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer children in parallel covering correctness/regressions, tests/CI coverage, and simplicity/scope/security/conventions on series f29ef73e89158da6e24bac41e395d6a57afd3e84e84693a408417b8ce0de0386. All 3 returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 manylinux wheel builds (cp311-cp314t) on ubuntu-24.04-riscv in .github/workflows/build-wheels.yml following the ubuntu-24.04-arm precedent (#225), with riscv64-scoped RISE index build env, CIBW_TEST_SKIP parity, and a bash venv Anaconda upload step. Validated matrix expansion and built a full cp312 statsmodels wheel (26 .so extensions) on linux/riscv64; 3 independent reviewers returned OK.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Workflow YAML and matrix expansion validation on linux/riscv64",
+          "evidence": "exit 0, log sha256 1af5f20a7d23020e9954f59c18a8205435e57bc1292e6fa8f2d0c9ee777cdbe4 (59 total jobs: 54 existing + 5 ubuntu-24.04-riscv cp311-cp314t).",
+          "result": "passed"
+        },
+        {
+          "check": "Full cp312 statsmodels main wheel build and import on linux/riscv64",
+          "evidence": "exit 0, log sha256 9f4c8388d81b1dd4865867d1fdf6a0000c6b315d60b3b3b7eee744b4edbb4e5a (built 15 MB wheel with 26 .so extensions and imported statsmodels).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions cibuildwheel run on ubuntu-24.04-riscv",
+          "evidence": "Docker-in-Docker is unavailable in this sandbox; will run on fork PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "macpython--statsmodels-wheels/710@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T21:08:08.460481+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51174693687"
+    }
+  },
+  "digests": {
+    "report": "2337b2d2f1d567372541749f5c78b53cb3907358c5bfabeb7e01751f7266453f"
+  },
+  "evidence_id": "report-macpython--statsmodels-wheels--710-r1-51174693687",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 manylinux wheel builds (cp311-cp314t) on ubuntu-24.04-riscv in .github/workflows/build-wheels.yml following the ubuntu-24.04-arm precedent (#225), with riscv64-scoped RISE index build env, CIBW_TEST_SKIP parity, and a bash venv Anaconda upload step. Validated matrix expansion and built a full cp312 statsmodels wheel (26 .so extensions) on linux/riscv64; 3 independent reviewers returned OK."
+}

@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-22T22:34:36.807047+00:00",
+  "cause": {
+    "id": "run-result_unusable",
+    "type": "tick"
+  },
+  "contribution_id": "gorakhargosh--watchdog/667",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "failure_class": "infrastructure",
+    "from_state": "development.agent_running",
+    "reason": "could not prepare the push: could not fetch e927af476ba1: error: object 0bc9713e4ae1664648f1b3fd1915638f28d66236: badTimezone: invalid author/committer line - bad time zone\nfatal: fsck error in packed object\nfatal: fetch-pack: invalid index-pack output\n",
+    "report_evidence_id": "report-gorakhargosh--watchdog--667-r3-51183414306",
+    "result_status": "infra_error",
+    "run_state": "result_unusable",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "why": "could not prepare the push: could not fetch e927af476ba1: error: object 0bc9713e4ae1664648f1b3fd1915638f28d66236: badTimezone: invalid author/committer line - bad time zone fatal: fsck error in packed object fatal: fetch-pack: invalid index-pack output",
+    "work": "gorakhargosh--watchdog/667@g1.r3:development_patch"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51187143349
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 4
+  }
+}
