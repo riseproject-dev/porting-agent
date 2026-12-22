@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T21:53:25.757439+00:00",
+  "cause": {
+    "id": "51154628437",
+    "type": "result"
+  },
+  "contribution_id": "amazon-ion--ion-python/694",
+  "details": {
+    "branch_head": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+    "previous_head": "453abf25542e58fdfdf79440b57492f8a87437b3",
+    "report_evidence_id": "report-amazon-ion--ion-python--694-r1-51154628437",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51178011324
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

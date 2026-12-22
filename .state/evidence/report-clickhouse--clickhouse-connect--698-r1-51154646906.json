@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-22T21:53:25.757439+00:00",
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "data": {
+    "artifact": {
+      "artifact_id": 17596786942,
+      "run_id": "51154646906"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml"
+    ],
+    "head_after": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "head_before": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",
+    "patch": {
+      "base": "aa22abb5ca5630cb6469ccdae96819ae7e3761d0",
+      "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ClickHouse--clickhouse-connect"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added build_riscv64_manylinux_wheels and build_riscv64_musllinux_wheels on ubuntu-24.04-riscv with CIBW_ARCHS_LINUX: riscv64, SHA-pinned actions matching upstream #1433, artifact names build-riscv64-manylinux and build-riscv64-musllinux, and assemble_dist.needs entries, plus a {debug} commit enabling pull_request with permissions: contents: read.",
+          "evidence": "Local linux/riscv64 container build (log sha256 75553b37b9377700cfacb7f78cbd50d4a393f0c8f44211eb7c5ab3c352aa6f01, exit 0) produced clickhouse_connect-1.14.0-cp312-cp312-linux_riscv64.whl with all 4 Cython .so extensions and passed 186 unit tests (3 skipped). 3 independent reviewers returned OK with 0 findings on series sha256 1975f48d4ac7b21067401b2224a777393917f45622e355c4d92876de889a2402.",
+          "lesson": "Using DIST_EXTRA_CONFIG with [build_ext] parallel=4 inside the QEMU reproduction container cuts wheel build time cleanly while preserving exact upstream build behavior.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv cibuildwheel jobs mirroring aarch64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add build_riscv64_manylinux_wheels and build_riscv64_musllinux_wheels to .github/workflows/publish.yml and wire them into assemble_dist.needs.",
+          "why": "Follows the verified plan (plan-clickhouse--clickhouse-connect--698-r0) and the nearest architecture precedent (build_aarch64_manylinux_wheels and build_aarch64_musllinux_wheels) using SHA-pinned actions and pypa/cibuildwheel v4.3.1."
+        },
+        {
+          "what": "Add a {debug} commit adding pull_request (branches: [main]) and top-level permissions: contents: read to .github/workflows/publish.yml.",
+          "why": "Upstream publish.yml only has a workflow_dispatch trigger, so without a {debug} pull_request trigger the new riscv64 wheel jobs would not run on the fork's development PR."
+        }
+      ],
+      "contribution_id": "clickhouse--clickhouse-connect/698",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "5c22923e8d8621227da4aa1a7a9b3a2443ba85d082965fca2320a55426fa3a2e",
+      "open_items": [
+        "Verify fork PR CI execution of .github/workflows/publish.yml on ubuntu-24.04-riscv after push, and handle any fork-only runner cancellations (e.g., macos-15) if observed in CI."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1975f48d4ac7b21067401b2224a777393917f45622e355c4d92876de889a2402"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel across correctness/regressions, security/CI/debug hygiene, and simplicity/scope/commit conventions on series sha256 1975f48d4ac7b21067401b2224a777393917f45622e355c4d92876de889a2402. All three returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 manylinux and musllinux wheel build jobs to .github/workflows/publish.yml on ubuntu-24.04-riscv mirroring the aarch64 jobs, plus a {debug} commit adding a pull_request trigger and read-only top-level permissions so publish.yml runs on the fork PR. Verified wheel compilation and 186 unit tests locally in the linux/riscv64 reproduction container and passed a 3-reviewer review loop cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax validation of .github/workflows/publish.yml",
+          "evidence": "python3 -c 'import yaml; yaml.safe_load(open(\"fork/.github/workflows/publish.yml\"))' exited 0 after both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Linux riscv64 wheel build with CLICKHOUSE_CONNECT_REQUIRE_C=1 and .so verification",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 exited 0 (log sha256 75553b37b9377700cfacb7f78cbd50d4a393f0c8f44211eb7c5ab3c352aa6f01); all 4 driverc .so files built.",
+          "result": "passed"
+        },
+        {
+          "check": "Unit tests against installed riscv64 wheel (test_buffer, test_sqlscan_parity, test_sqltokens)",
+          "evidence": "pytest -q tests/unit_tests/test_driver from /tmp/testroot against site-packages wheel: 186 passed, 3 skipped (same log sha256 75553b37b9377700cfacb7f78cbd50d4a393f0c8f44211eb7c5ab3c352aa6f01).",
+          "result": "passed"
+        },
+        {
+          "check": "Live GitHub Actions CI run of publish.yml on ubuntu-24.04-riscv",
+          "evidence": "Runs on the fork PR after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "clickhouse--clickhouse-connect/698@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154646906"
+    }
+  },
+  "digests": {
+    "report": "4c20fbb96a5d4ddffdd71c35e68ca46ecd1b883b7df9c6ab54823bfcae9c7cc9"
+  },
+  "evidence_id": "report-clickhouse--clickhouse-connect--698-r1-51154646906",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 manylinux and musllinux wheel build jobs to .github/workflows/publish.yml on ubuntu-24.04-riscv mirroring the aarch64 jobs, plus a {debug} commit adding a pull_request trigger and read-only top-level permissions so publish.yml runs on the fork PR. Verified wheel compilation and 186 unit tests locally in the linux/riscv64 reproduction container and passed a 3-reviewer review loop cleanly."
+}

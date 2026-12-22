@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-22T21:53:25.757439+00:00",
+  "contribution_id": "amazon-ion--ion-python/694",
+  "data": {
+    "artifact": {
+      "artifact_id": 17596144404,
+      "run_id": "51154628437"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+    "head_before": "453abf25542e58fdfdf79440b57492f8a87437b3",
+    "patch": {
+      "base": "453abf25542e58fdfdf79440b57492f8a87437b3",
+      "head": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/amazon-ion--ion-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 4d6ec71 changes cibw_arch on ubuntu-24.04 from \"i686 x86_64 aarch64\" to \"i686 x86_64 aarch64 riscv64\". Commit 255f197 ({debug}) adds pull_request: branches: [ master ], top-level permissions: contents: read, fail-fast: false on build-wheels, and gates upload-distributions to github.event_name == 'release' while keeping source-distribution gated to refs/tags/.",
+          "evidence": "riscv64 wheel build and 1025 pytest tests exited 0 (log sha256 62c6827c5f6fe48ba1a305ddf0cc45b7fd11db146cbd42a7248c1f45ae86d252); YAML validated; 3-reviewer round 1 all returned OK with 0 findings on series sha256 23496313ef5789156d63ba7edd8be5113956421a803a980bec54f23408d7d770.",
+          "lesson": "Keeping the upstream commit to the single-line cibw_arch edit and isolating fork PR triggers/permissions/fail-fast in {debug} preserves a clean upstream series.",
+          "outcome": "adopted",
+          "title": "Extend ubuntu-24.04 cibw_arch with riscv64 and add safe {debug} PR trigger"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified linux/riscv64 wheel build, C extension import, and focused pytest suite in the reproduction container",
+          "why": "Confirm amazon-ion 0.16.1 and src/ion-c v1.1.7 compile and pass tests on riscv64 with public PyPI build dependencies before editing."
+        },
+        {
+          "what": "Added riscv64 to cibw_arch in .github/workflows/release.yml and added a {debug} commit to trigger release.yml wheel builds on fork pull requests",
+          "why": "Follow the project's ubuntu-24.04 QEMU topology and #447 precedent while ensuring fork PR CI validates cibuildwheel riscv64 wheel builds safely without running AWS or PyPI publish jobs."
+        }
+      ],
+      "contribution_id": "amazon-ion--ion-python/694",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "67c4353a84f016077645e9a8dad6903d68ab8ede499447ed0c23401e33c3b573",
+      "open_items": [
+        "Observe fork PR CI run of .github/workflows/release.yml (build-wheels on ubuntu-24.04) to confirm all manylinux and musllinux riscv64 wheels build cleanly and record measured QEMU duration."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "23496313ef5789156d63ba7edd8be5113956421a803a980bec54f23408d7d770"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering correctness/regressions, fork CI validation/permissions, and simplicity/scope/security/conventions on series sha256 23496313ef5789156d63ba7edd8be5113956421a803a980bec54f23408d7d770. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 to cibw_arch on ubuntu-24.04 in .github/workflows/release.yml (4d6ec71), plus a fork-only {debug} commit (255f197) enabling safe pull_request validation of release wheel builds. Verified riscv64 wheel build, C extension loading, and 1025 unit tests in the riscv64 container; 3-reviewer round 1 returned OK with no findings.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction container environment check",
+          "evidence": "uname -m=riscv64, Python 3.12.3, GCC 13.3.0, CMake 3.28.3, exit 0, log sha256 53e97429c4759d12e47a01c50ce88db6f9926a06152171387c3673d388780ab6",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, C extension load, Ion round-trip, and 1025 unit tests",
+          "evidence": "Built amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl (799951 bytes), c_ext=True, ionc_version=v1.1.7 (rev: 51d6d75), 1025 passed in 9.09s, exit 0, log sha256 62c6827c5f6fe48ba1a305ddf0cc45b7fd11db146cbd42a7248c1f45ae86d252",
+          "result": "passed"
+        },
+        {
+          "check": "Full 29,216-item pytest suite under QEMU",
+          "evidence": "Skipped running full parameterized test_reader_text.py/test_simpleion.py/test_vectors.py to completion locally due to QEMU wall-time; test_simpleion.py reached 82% with 0 failures before 1200s timeout.",
+          "result": "not_run"
+        },
+        {
+          "check": "YAML syntax check of .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load parsed jobs ['test', 'source-distribution', 'build-wheels', 'upload-distributions'] with triggers ['release', 'pull_request'].",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "amazon-ion--ion-python/694@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154628437"
+    }
+  },
+  "digests": {
+    "report": "7afc6d45e00c521b8d6c34f4bbd976c55533a5960ac83b79889eb21f26d394f3"
+  },
+  "evidence_id": "report-amazon-ion--ion-python--694-r1-51154628437",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 to cibw_arch on ubuntu-24.04 in .github/workflows/release.yml (4d6ec71), plus a fork-only {debug} commit (255f197) enabling safe pull_request validation of release wheel builds. Verified riscv64 wheel build, C extension loading, and 1025 unit tests in the riscv64 container; 3-reviewer round 1 returned OK with no findings."
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T21:53:25.757439+00:00",
+  "cause": {
+    "id": "branch:7a93af1b122d",
+    "type": "observation"
+  },
+  "contribution_id": "amazon-ion--ion-python/694",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51178011324
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

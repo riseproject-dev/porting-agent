@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T21:53:25.757439+00:00",
+  "cause": {
+    "id": "branch:193464ee83f3",
+    "type": "observation"
+  },
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51178011324
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-22T21:53:25.757439+00:00",
+  "contribution_id": "scikit-image--scikit-image/697",
+  "data": {
+    "artifact": {
+      "artifact_id": 17596447386,
+      "run_id": "51154641663"
+    },
+    "changed_files": [
+      ".github/workflows/wheels-recipe.yaml",
+      "pyproject.toml"
+    ],
+    "head_after": "75d0eb839d3f17736a04023459d92ad368572799",
+    "head_before": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
+    "patch": {
+      "base": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
+      "head": "75d0eb839d3f17736a04023459d92ad368572799",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/scikit-image--scikit-image"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (0506c8a) adds build_wheel_linux_riscv64 on ubuntu-24.04-riscv in .github/workflows/wheels-recipe.yaml and [[tool.cibuildwheel.overrides]] for *-manylinux_riscv64 in pyproject.toml. Commit 2 (624c691, {debug}) replaces attestations: write with contents: read on build_sdist in wheels-test-and-release.yaml. Commit 3 (5387c37, {debug}) sets matrix.python to [\"cp312\", \"cp314t\"] in build_wheel_linux_riscv64 on the fork.",
+          "evidence": "Verified cibuildwheel==4.3.5 identifier selection and override resolution on riscv64 (exit 0, log sha256 1dd0586e7e6e0b2da304664ba53f5bccbbaf12bc590f34cfd0492b2d3233a2e5); YAML/TOML/generate_requirements.py clean; 2-round review loop passed with 3/3 OK.",
+          "lesson": "Checking fork workflow states upfront caught that wheels-test-and-release.yaml was disabled_manually due to attestations: write on build_sdist.",
+          "outcome": "adopted",
+          "title": "Dedicated build_wheel_linux_riscv64 job + *-manylinux_riscv64 override + {debug} fork CI commits"
+        },
+        {
+          "description": "Attempted to build scikit-image wheel and run pytest directly inside the ubuntu-24.04-riscv QEMU container using https://pypi.riseproject.dev/simple/ and then falling back to building numpy>=2.2 from PyPI sdist with -Doptimization=0.",
+          "evidence": "curl to https://pypi.riseproject.dev/simple/numpy/ and apt-get update against ports.ubuntu.com returned HTTP 403 from the sandbox egress proxy; building numpy from sdist under QEMU timed out after 1500s.",
+          "lesson": "When RISE index and Ubuntu ports are proxy-blocked in the sandbox, validate cibuildwheel==4.3.5 config resolution directly on riscv64 and rely on native ubuntu-24.04-riscv fork CI for the full wheel build and test run.",
+          "outcome": "abandoned",
+          "title": "Local QEMU riscv64 full wheel build via PyPI sdist fallback"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add native ubuntu-24.04-riscv manylinux wheel job to .github/workflows/wheels-recipe.yaml and *-manylinux_riscv64 override to pyproject.toml, aligning PR #8374 with main's #8411 cp312-abi3 convention and SHA-pinned actions.",
+          "why": "Required by plan-scikit-image--scikit-image--697-r0 to produce cp312-abi3 (CPython 3.12-3.15) and cp314t manylinux riscv64 wheels for PyPI, GitHub Releases, and Anaconda nightly."
+        },
+        {
+          "what": "Add two {debug} commits: drop attestations: write on build_sdist in wheels-test-and-release.yaml, and build both cp312 and cp314t in build_wheel_linux_riscv64 on pull_request.",
+          "why": "wheels-test-and-release.yaml was disabled_manually on the fork due to attestations: write on pull_request, and testing both cp312 and cp314t on the fork PR verifies the full riscv64 matrix before upstreaming."
+        }
+      ],
+      "contribution_id": "scikit-image--scikit-image/697",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "curl -sS https://pypi.riseproject.dev/simple/numpy/ -> curl: (56) CONNECT tunnel failed, response 403; apt-get update -> 403 Forbidden; numpy sdist build under QEMU timed out at 1500s.",
+          "what": "Local QEMU full wheel build timed out because pypi.riseproject.dev and ports.ubuntu.com returned HTTP 403 through the sandbox egress proxy"
+        }
+      ],
+      "history_digest": "17a63f6bb5c9da348f9cc84bfbdb89252c4add055fae65fabc6277713387dc76",
+      "open_items": [
+        "Verify in fork CI on ubuntu-24.04-riscv that both cp312-abi3 and cp314t wheels build, that numpy, scipy, and pillow resolve as wheels from https://pypi.riseproject.dev/simple/, and that pytest --doctest-plus passes.",
+        "Refine timeout-minutes: 120 on build_wheel_linux_riscv64 to measured CI runtime + ~30% after the first green fork CI run."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Because fork CI runs on pull_request, build_wheel_linux_riscv64's PR conditional evaluated to [\"cp312\"] only, leaving cp314t-manylinux_riscv64 untested on the fork despite plan next_steps requiring both.",
+            "resolution": "Added standalone {debug} commit 5387c37 setting matrix.python to [\"cp312\", \"cp314t\"] in build_wheel_linux_riscv64 on the fork while keeping Commit 1 untouched; verified fixed by all 3 Round 2 reviewers.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "cp314t-manylinux_riscv64 untested in fork PR CI"
+          }
+        ],
+        "round_digests": [
+          "27b6571d09395b3943c76eb0b076ced1abe7ae1d1b7f1119ea8dd555366e52d5",
+          "6d6647a31843410f7134fb723a7b49bd59f2dad00de7a92cbceec377585316b6"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 review rounds with 3 fresh reviewers per round (correctness/regressions, tests/CI/security, simplicity/scope/conventions). Round 1 found 1 P1 (cp314t omitted on fork PR CI), fixed via worker child in {debug} commit 5387c37. Round 2 returned 3/3 OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added build_wheel_linux_riscv64 on ubuntu-24.04-riscv to .github/workflows/wheels-recipe.yaml (cp312-abi3 on PRs; cp312-abi3 + cp314t on non-PRs, with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ and timeout-minutes: 120) and a *-manylinux_riscv64 test-extras override in pyproject.toml, plus two {debug} commits to enable fork CI on wheels-test-and-release.yaml and exercise cp314t on fork PRs.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "cibuildwheel==4.3.5 build identifiers and override resolution on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0; uname -m=riscv64; cp312/cp314t resolved test-extras=[test], PIP_EXTRA_INDEX_URL, PIP_PREFER_BINARY=1, PYTHON_GIL=0; log sha256 1dd0586e7e6e0b2da304664ba53f5bccbbaf12bc590f34cfd0492b2d3233a2e5.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML, TOML, and tools/generate_requirements.py consistency",
+          "evidence": "python3 yaml.safe_load on wheels-recipe.yaml and wheels-test-and-release.yaml, tomllib.load on pyproject.toml, and python3 fork/tools/generate_requirements.py all exited 0 with clean git status.",
+          "result": "passed"
+        },
+        {
+          "check": "Full scikit-image wheel build and pytest --doctest-plus in local QEMU container",
+          "evidence": "Blocked in sandbox by HTTP 403 to pypi.riseproject.dev and ports.ubuntu.com; deferred to native ubuntu-24.04-riscv fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "scikit-image--scikit-image/697@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-22T19:25:57.911738+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "51154641663"
+    }
+  },
+  "digests": {
+    "report": "f85ccaa0016bce414782aaebdd94a254d6953d0e67a31786882295846822f604"
+  },
+  "evidence_id": "report-scikit-image--scikit-image--697-r1-51154641663",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added build_wheel_linux_riscv64 on ubuntu-24.04-riscv to .github/workflows/wheels-recipe.yaml (cp312-abi3 on PRs; cp312-abi3 + cp314t on non-PRs, with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ and timeout-minutes: 120) and a *-manylinux_riscv64 test-extras override in pyproject.toml, plus two {debug} commits to enable fork CI on wheels-test-and-release.yaml and exercise cp314t on fork PRs."
+}
