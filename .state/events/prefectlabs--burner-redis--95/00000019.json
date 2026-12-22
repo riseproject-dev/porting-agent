@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-22T14:18:46.505439+00:00",
+  "cause": {
+    "id": "ci-1506166983-50966327818-1",
+    "type": "observation"
+  },
+  "contribution_id": "prefectlabs--burner-redis/95",
+  "details": {
+    "clean_head": "6618c8e9220292436777217a9a63131f93d5e1ba",
+    "evidence_id": "ci-1506166983-50966327818-1",
+    "from_state": "handoff.preparing",
+    "head": "ea1da16fdf0d39e48000adcb499c1bbb7d776e12",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51079907567
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {}
+}

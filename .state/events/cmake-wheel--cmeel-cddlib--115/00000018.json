@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T14:18:46.505439+00:00",
+  "cause": {
+    "id": "branch:6d6b0a383551",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "6d6b0a383551be9dada079d6ecfe816544cf0837",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51079907567
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "revision": 5
+  }
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 2
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166533-50925610283-1",
-    "head": "53a69883e5fd712aedd8b4dccb098691b7f8e265",
+    "command_id": "package-comment-7954477761",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/11#issuecomment-7954477761",
+    "head": "5c43b06de78098e73121d4155b99ccddefaaddf1",
     "revision": 2
   },
   "last_ci_evidence_id": "ci-1506166533-50925610283-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T14:18:46.505439+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-googleapis--google-cloud-python--11-r0",
   "prerequisite_ids": [],
@@ -117,7 +124,7 @@
     "number": 11,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/11"
   },
-  "updated_at": "2026-12-22T14:08:27.017667+00:00",
+  "updated_at": "2026-12-22T14:18:46.505439+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "460cb7f1eb60917472c97ea826b26b8ebf6a020d",

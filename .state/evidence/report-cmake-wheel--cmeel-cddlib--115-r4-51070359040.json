@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-22T14:18:46.505439+00:00",
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "data": {
+    "artifact": {
+      "artifact_id": 17555596699,
+      "run_id": "51070359040"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "6d6b0a383551be9dada079d6ecfe816544cf0837",
+    "head_before": "3988498a6139fc3c20e320ed531dcd3cae2e81be",
+    "patch": {
+      "base": "3988498a6139fc3c20e320ed531dcd3cae2e81be",
+      "head": "6d6b0a383551be9dada079d6ecfe816544cf0837",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmake-wheel--cmeel-cddlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev from base_sha 9801b909dbbe1cbeff0e67e13fc766f4fba0de4e with commit 9195d183c471163de1f6e1ec13bca01a0d0f3c18 adding only ubuntu-24.04-riscv to wheel and test-wheel matrices in .github/workflows/release.yml (removing the mirror input) followed by {debug} commit e073b4f4970e47abdfcc4bc6250d970816e018f0 disabling macos-* runners on the fork.",
+          "evidence": "Probe exit 0 (log sha256 71417b09b64be4b2da688d69c85c464d793e029522457a8867460c5d490fad76) showed /opt/hostedtoolcache/Python/3.13.18 on riscv64; build+test exit 0 (log sha256 438f71e409e649025241860c8d410b35b889517d28d03b8b97a83d309fbaf7f6); sibling run https://github.com/riseproject-upstreaming/cmake-wheel--cmeel-gklib/actions/runs/49915790597 passed without mirror; 3/3 reviewers returned OK.",
+          "lesson": "ubuntu-24.04-riscv preinstalls CPython 3.10-3.15 in /opt/hostedtoolcache/Python, so actions/setup-python@v7 for 3.13 does not need a custom mirror input.",
+          "outcome": "adopted",
+          "title": "Rewrite series to remove unnecessary setup-python mirror input"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched review comment 5017750943, task history, sibling PR cmake-wheel/cmeel-gklib#21 (run 49915790597), and /opt/hostedtoolcache/Python on ubuntu-24.04-riscv.",
+          "why": "Determine whether the actions/setup-python@v7 mirror input is needed for Python 3.13 on ubuntu-24.04-riscv."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha 9801b909dbbe1cbeff0e67e13fc766f4fba0de4e into a clean non-debug commit (9195d183) without mirror plus the fork-only {debug} commit (e073b4f4) disabling macos-* runners.",
+          "why": "Keep the upstream-facing non-debug commit minimal (+2/-2 lines) while preserving fork CI stability against macOS no_runner cancellations."
+        },
+        {
+          "what": "Validated preinstalled Python 3.13.18, full linux/riscv64 cmeel-cddlib wheel build, make check, simple503 install, and libcdd.so ctypes load in the exact reproduction image, then ran a 3-reviewer review loop.",
+          "why": "Verify end-to-end linux/riscv64 build and test after the repair and confirm no correctness, test, scope, security, or convention defects."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "165be74d128514749dfd31b47e2fa8f2aaea2fd653495842343006d4d6eaec4e",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "619c6e9c6327a2f3b8385513a6513b2569a17b0b3d43e94a0d48e945f5265ceb"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewer children in parallel covering correctness/regressions, tests/validation, and simplicity/scope/security/conventions on series digest 619c6e9c6327a2f3b8385513a6513b2569a17b0b3d43e94a0d48e945f5265ceb. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5017750943 from @luhenry by removing the unnecessary actions/setup-python@v7 mirror input from .github/workflows/release.yml. Confirmed Python 3.13.18 is preinstalled in /opt/hostedtoolcache/Python on ubuntu-24.04-riscv and verified sibling PR cmake-wheel/cmeel-gklib#21 passed Test cp313 ubuntu-24.04-riscv without mirror. Rewrote the series from base_sha cleanly, validated linux/riscv64 wheel build and test in the reproduction image, and completed a clean 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 preinstalled Python toolcache probe (uname -m, /opt/hostedtoolcache/Python/3.13.18)",
+          "evidence": "Exit 0, uname -m reported riscv64, Python 3.13.18 verified, log sha256 71417b09b64be4b2da688d69c85c464d793e029522457a8867460c5d490fad76.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, cddlib make check, simple503 install, and libcdd.so ctypes verification",
+          "evidence": "Exit 0, built cmeel_cddlib-0.94.14-2-py3-none-manylinux_2_39_riscv64.whl with --only-binary=:all: deps, verified cdd.h and dd_set_global_constants, log sha256 438f71e409e649025241860c8d410b35b889517d28d03b8b97a83d309fbaf7f6.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, LF line endings, EOF newline, matrix consistency, and mirror removal check",
+          "evidence": "python3 yaml.safe_load and byte assertions passed (YAML_VALID); mirror key absent from actions/setup-python@v7.",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions fork CI run on rewritten head e073b4f4970e47abdfcc4bc6250d970816e018f0",
+          "evidence": "Will execute on the fork PR after trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-cddlib/115@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:14:27.092772+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51070359040"
+    }
+  },
+  "digests": {
+    "report": "8828820440a20b04927bd43da61aad2b58bdd5f702eb5839a705256ce6aa6aa1"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-cddlib--115-r4-51070359040",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5017750943 from @luhenry by removing the unnecessary actions/setup-python@v7 mirror input from .github/workflows/release.yml. Confirmed Python 3.13.18 is preinstalled in /opt/hostedtoolcache/Python on ubuntu-24.04-riscv and verified sibling PR cmake-wheel/cmeel-gklib#21 passed Test cp313 ubuntu-24.04-riscv without mirror. Rewrote the series from base_sha cleanly, validated linux/riscv64 wheel build and test in the reproduction image, and completed a clean 3-reviewer review loop."
+}

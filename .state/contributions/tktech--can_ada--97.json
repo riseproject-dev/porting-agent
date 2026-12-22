@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506167443-50963377665-1",
-    "head": "106bb0dfeff0aaeae2f8723d2261c067ec90e4e8",
+    "command_id": "package-comment-7954481349",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/97#issuecomment-7954481349",
+    "head": "122d3a62258914604a0f45f64f88ad669864002c",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1506167443-50963377665-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T14:18:46.505439+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-tktech--can_ada--97-r0",
   "prerequisite_ids": [],
@@ -114,7 +121,7 @@
     "number": 97,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/97"
   },
-  "updated_at": "2026-12-22T14:08:27.017667+00:00",
+  "updated_at": "2026-12-22T14:18:46.505439+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "62f7ed9e54341f0c996fe04a226b4f26c1474574",

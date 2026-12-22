@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T14:18:46.505439+00:00",
+  "cause": {
+    "id": "package-comment-7954477761",
+    "type": "tick"
+  },
+  "contribution_id": "googleapis--google-cloud-python/11",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "5c43b06de78098e73121d4155b99ccddefaaddf1",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/11#issuecomment-7954477761",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51079907567
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

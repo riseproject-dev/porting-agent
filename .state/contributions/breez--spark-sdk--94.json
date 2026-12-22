@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 4
   },
   "handoff_request": {
-    "command_id": "observation-ci-1505910938-50937415158-1",
-    "head": "d38a84b9643cd9fd26b7530ef341b6a86517e32a",
+    "command_id": "package-comment-7954472861",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/94#issuecomment-7954472861",
+    "head": "f581be4871ab7c69b9c1eda44f37f2e367f1f860",
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1505910938-50937415158-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T14:18:46.505439+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-breez--spark-sdk--94-r0",
   "prerequisite_ids": [],
@@ -118,7 +125,7 @@
     "number": 94,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/94"
   },
-  "updated_at": "2026-12-22T14:08:27.017667+00:00",
+  "updated_at": "2026-12-22T14:18:46.505439+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "1d34e096b2b0cae503a6b6779de4c8aa40962539",

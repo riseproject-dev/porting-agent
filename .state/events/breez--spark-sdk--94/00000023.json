@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T14:18:46.505439+00:00",
+  "cause": {
+    "id": "package-comment-7954472861",
+    "type": "tick"
+  },
+  "contribution_id": "breez--spark-sdk/94",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "f581be4871ab7c69b9c1eda44f37f2e367f1f860",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/94#issuecomment-7954472861",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51079907567
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}
