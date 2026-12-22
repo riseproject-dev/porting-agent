@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T18:56:11.003068+00:00",
+  "cause": {
+    "id": "ci-1506165952-51100036339-2",
+    "type": "observation"
+  },
+  "contribution_id": "cocotb--cocotb/127",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e3b54cad169b438e373be7d4cfe1ddfe3baba9c8",
+    "revision": 7,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51142014215
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

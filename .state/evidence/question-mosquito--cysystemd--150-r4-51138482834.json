@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-22T18:56:11.003068+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the pre-existing `cp38-cp38` failures in `wheels-x86_64` and `wheels-aarch64` in `.github/workflows/publish.yml` so fork PR CI can pass?\n\nIn fork CI run https://github.com/riseproject-upstreaming/mosquito--cysystemd/actions/runs/51069450890 on `ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662`, all six `wheels-riscv64` jobs (`cp39-cp39` through `cp314-cp314`) and `sdist` passed. The only failures were `wheels-x86_64 (cp38-cp38)` and `wheels-aarch64 (cp38-cp38)`, both exiting 127 at `Build wheel` with `/opt/python/cp38-cp38/bin/pip: No such file or directory` (cancelling sibling `x86_64`/`aarch64` legs via `fail-fast: true`).\n\nUpstream's `publish.yml` uses unpinned `quay.io/pypa/manylinux_2_34_{x86_64,aarch64}`, and `pypa/manylinux` has dropped EOL CPython 3.8 from all supported images (https://github.com/pypa/manylinux/blob/main/README.rst). Because `publish.yml` only runs on `release: [published]` and upstream's last release (`2.0.5`) was in March 2026, `mosquito/cysystemd` has no retained upstream runs to compare against.\n\nOptions:\n1. Add a fork-only `{debug}` commit removing `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` so fork CI validates `cp39`-`cp314` across all three architectures, while keeping the upstream series scoped to `wheels-riscv64` (noting the `cp38-cp38` breakage for `@mosquito` in the PR description).\n2. Remove `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` in a separate prerequisite non-debug commit before `wheels-riscv64`, fixing the broken matrix upstream too.\n\nRecommendation: Option 1. It keeps the upstream PR minimal and focused on `riscv64` without unilaterally changing upstream's Python support matrix.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r4:development_repair",
+      "generation": 0,
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51138482834"
+    }
+  },
+  "evidence_id": "question-mosquito--cysystemd--150-r4-51138482834",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the pre-existing `cp38-cp38` failures in `wheels-x86_64` and `wheels-aarch64` in `.github/workflows/publish.yml` so fork PR CI can pass?\n\nIn fork CI run https://github.com/riseproject-upstreaming/mosquito--cysystemd/actions/runs/51069450890 on `ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662`, all six `wheels-riscv64` jobs (`cp39-cp39` through `cp314-cp314`) and `sdist` passed. The only failures were `wheels-x86_64 (cp38-cp38)` and `wheels-aarch64 (cp38-cp38)`, both exiting 127 at `Build wheel` with `/opt/python/cp38-cp38/bin/pip: No such file or directory` (cancelling sibling `x86_64`/`aarch64` legs via `fail-fast: true`).\n\nUpstream's `publish.yml` uses unpinned `quay.io/pypa/manylinux_2_34_{x86_64,aarch64}`, and `pypa/manylinux` has dropped EOL CPython 3.8 from all supported images (https://github.com/pypa/manylinux/blob/main/README.rst). Because `publish.yml` only runs on `release: [published]` and upstream's last release (`2.0.5`) was in March 2026, `mosquito/cysystemd` has no retained upstream runs to compare against.\n\nOptions:\n1. Add a fork-only `{debug}` commit removing `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` so fork CI validates `cp39`-`cp314` across all three architectures, while keeping the upstream series scoped to `wheels-riscv64` (noting the `cp38-cp38` breakage for `@mosquito` in the PR description).\n2. Remove `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` in a separate prerequisite non-debug commit before `wheels-riscv64`, fixing the broken matrix upstream too.\n\nRecommendation: Option 1. It keeps the upstream PR minimal and focused on `riscv64` without unilaterally changing upstream's Python support matrix."
+}

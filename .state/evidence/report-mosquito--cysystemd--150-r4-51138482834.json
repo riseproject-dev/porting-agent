@@ -1,0 +1,117 @@
+{
+  "collected_at": "2026-12-22T18:56:11.003068+00:00",
+  "contribution_id": "mosquito--cysystemd/150",
+  "data": {
+    "artifact": {
+      "artifact_id": 17582830213,
+      "run_id": "51138482834"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the pre-existing `cp38-cp38` failures in `wheels-x86_64` and `wheels-aarch64` in `.github/workflows/publish.yml` so fork PR CI can pass?\n\nIn fork CI run https://github.com/riseproject-upstreaming/mosquito--cysystemd/actions/runs/51069450890 on `ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662`, all six `wheels-riscv64` jobs (`cp39-cp39` through `cp314-cp314`) and `sdist` passed. The only failures were `wheels-x86_64 (cp38-cp38)` and `wheels-aarch64 (cp38-cp38)`, both exiting 127 at `Build wheel` with `/opt/python/cp38-cp38/bin/pip: No such file or directory` (cancelling sibling `x86_64`/`aarch64` legs via `fail-fast: true`).\n\nUpstream's `publish.yml` uses unpinned `quay.io/pypa/manylinux_2_34_{x86_64,aarch64}`, and `pypa/manylinux` has dropped EOL CPython 3.8 from all supported images (https://github.com/pypa/manylinux/blob/main/README.rst). Because `publish.yml` only runs on `release: [published]` and upstream's last release (`2.0.5`) was in March 2026, `mosquito/cysystemd` has no retained upstream runs to compare against.\n\nOptions:\n1. Add a fork-only `{debug}` commit removing `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` so fork CI validates `cp39`-`cp314` across all three architectures, while keeping the upstream series scoped to `wheels-riscv64` (noting the `cp38-cp38` breakage for `@mosquito` in the PR description).\n2. Remove `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` in a separate prerequisite non-debug commit before `wheels-riscv64`, fixing the broken matrix upstream too.\n\nRecommendation: Option 1. It keeps the upstream PR minimal and focused on `riscv64` without unilaterally changing upstream's Python support matrix.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing cp38-cp38 failure in wheels-x86_64 and wheels-aarch64 with no retained upstream workflow runs in mosquito/cysystemd to compare against; human decision required on whether to disable cp38-cp38 in a fork-only {debug} commit or drop it in a prerequisite non-debug commit."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the pre-existing `cp38-cp38` failures in `wheels-x86_64` and `wheels-aarch64` in `.github/workflows/publish.yml` so fork PR CI can pass?\n\nIn fork CI run https://github.com/riseproject-upstreaming/mosquito--cysystemd/actions/runs/51069450890 on `ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662`, all six `wheels-riscv64` jobs (`cp39-cp39` through `cp314-cp314`) and `sdist` passed. The only failures were `wheels-x86_64 (cp38-cp38)` and `wheels-aarch64 (cp38-cp38)`, both exiting 127 at `Build wheel` with `/opt/python/cp38-cp38/bin/pip: No such file or directory` (cancelling sibling `x86_64`/`aarch64` legs via `fail-fast: true`).\n\nUpstream's `publish.yml` uses unpinned `quay.io/pypa/manylinux_2_34_{x86_64,aarch64}`, and `pypa/manylinux` has dropped EOL CPython 3.8 from all supported images (https://github.com/pypa/manylinux/blob/main/README.rst). Because `publish.yml` only runs on `release: [published]` and upstream's last release (`2.0.5`) was in March 2026, `mosquito/cysystemd` has no retained upstream runs to compare against.\n\nOptions:\n1. Add a fork-only `{debug}` commit removing `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` so fork CI validates `cp39`-`cp314` across all three architectures, while keeping the upstream series scoped to `wheels-riscv64` (noting the `cp38-cp38` breakage for `@mosquito` in the PR description).\n2. Remove `cp38-cp38` from `wheels-x86_64` and `wheels-aarch64` in a separate prerequisite non-debug commit before `wheels-riscv64`, fixing the broken matrix upstream too.\n\nRecommendation: Option 1. It keeps the upstream PR minimal and focused on `riscv64` without unilaterally changing upstream's Python support matrix.",
+        "expected_head": "ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662",
+        "failure_cluster": "upstream_manylinux_cp38_removed",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No code edit or review loop performed because outcome is needs_clarification awaiting human decision on handling pre-existing cp38-cp38 failures."
+        ],
+        "validation_performed": [
+          "Inspected all 22 jobs of fork CI run https://github.com/riseproject-upstreaming/mosquito--cysystemd/actions/runs/51069450890: confirmed sdist, wheels-aarch64 (cp312-cp312), and all six wheels-riscv64 jobs (cp39-cp39 through cp314-cp314) passed, and only wheels-x86_64 (cp38-cp38) and wheels-aarch64 (cp38-cp38) failed at Build wheel with /opt/python/cp38-cp38/bin/pip: No such file or directory.",
+          "Checked upstream mosquito/cysystemd workflow runs via github-authenticated actions_list: confirmed 0 retained workflow runs exist.",
+          "Verified pypa/manylinux README.rst on main: all supported manylinux images now ship CPython 3.9 through 3.15 and no longer include cp38-cp38.",
+          "Verified uname -m == riscv64 and .github/workflows/publish.yml matrix definitions in the pinned ubuntu-24.04-riscv reproduction image (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-mosquito--cysystemd--150-r4-51138482834",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified all six wheels-riscv64 jobs passed, traced the only two failures (wheels-x86_64 cp38-cp38 and wheels-aarch64 cp38-cp38) to pypa/manylinux dropping CPython 3.8 from manylinux_2_34, confirmed mosquito/cysystemd has zero retained Actions runs, and asked the owner to choose between a fork-only {debug} removal of cp38-cp38 (Option 1, recommended) or a prerequisite non-debug commit (Option 2).",
+          "evidence": "Run https://github.com/riseproject-upstreaming/mosquito--cysystemd/actions/runs/51069450890 (all 6 wheels-riscv64 passed; cp38-cp38 exited 127 missing /opt/python/cp38-cp38/bin/pip); mosquito/cysystemd list_workflow_runs total_count=0; pypa/manylinux README.rst lists CPython 3.9-3.15.",
+          "lesson": "When a pre-existing upstream CI matrix entry fails due to unpinned container image drift and upstream has no retained workflow runs to compare against, ask the owner via needs_clarification rather than unilaterally modifying upstream's matrix.",
+          "outcome": "adopted",
+          "title": "Escalate pre-existing cp38-cp38 failure with no retained upstream run via needs_clarification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed the failing jobs in fork CI run 51069450890 and checked upstream mosquito/cysystemd workflow history and pypa/manylinux image contents.",
+          "why": "Task requested repairing the CI failure on ebeb71a3bcdf15aec7d6659a8ecd317d9e4d6662 while following Rule 3 for pre-existing failures and upstream run comparison."
+        }
+      ],
+      "contribution_id": "mosquito--cysystemd/150",
+      "expected_revision": 4,
+      "failures": [
+        {
+          "evidence": "Both jobs exited 127 at Build wheel with /opt/python/cp38-cp38/bin/pip: No such file or directory in quay.io/pypa/manylinux_2_34_{x86_64,aarch64}, cancelling remaining x86_64 and aarch64 matrix jobs via fail-fast: true.",
+          "what": "wheels-x86_64 (cp38-cp38) and wheels-aarch64 (cp38-cp38) failed in fork CI run 51069450890"
+        }
+      ],
+      "history_digest": "dc29bf8a62811ae3ddb02c0f67d610469f9bb7c5173f82ea633140acd44a7ec3",
+      "open_items": [
+        "Await owner decision on Option 1 (fork-only {debug} commit removing cp38-cp38 from wheels-x86_64 and wheels-aarch64) vs Option 2 (prerequisite non-debug commit removing cp38-cp38 from publish.yml)."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 51069450890 on ebeb71a3: all six wheels-riscv64 jobs (cp39-cp314) and sdist passed; only pre-existing wheels-x86_64 (cp38-cp38) and wheels-aarch64 (cp38-cp38) failed because quay.io/pypa/manylinux_2_34_* dropped EOL cp38-cp38. Because mosquito/cysystemd has no retained upstream workflow runs, requested human clarification via needs_clarification.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51069450890 job inspection",
+          "evidence": "Confirmed sdist, wheels-aarch64 (cp312-cp312), and all 6 wheels-riscv64 jobs (cp39-cp314) succeeded; only cp38-cp38 failed.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream mosquito/cysystemd workflow runs check",
+          "evidence": "github-authenticated actions_list returned total_count: 0 for publish.yml and for all workflows in mosquito/cysystemd.",
+          "result": "passed"
+        },
+        {
+          "check": "pypa/manylinux supported Python versions check",
+          "evidence": "pypa/manylinux README.rst on main confirms all supported images contain CPython 3.9-3.15 and no longer include cp38-cp38.",
+          "result": "passed"
+        },
+        {
+          "check": "Local riscv64 container check (uname -m and publish.yml YAML parse)",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv reproduction image (log sha256 1664e6f71e01fa50ed24ad3734fea37be5b2adf3ea455d4bb953c933db5a4318).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "mosquito--cysystemd/150@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T18:00:49.348428+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51138482834"
+    }
+  },
+  "digests": {
+    "report": "6ff451dd03defd6dad7e6d3e51bbdd3c437e0eac53dae2e10672315d26da89eb"
+  },
+  "evidence_id": "report-mosquito--cysystemd--150-r4-51138482834",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 51069450890 on ebeb71a3: all six wheels-riscv64 jobs (cp39-cp314) and sdist passed; only pre-existing wheels-x86_64 (cp38-cp38) and wheels-aarch64 (cp38-cp38) failed because quay.io/pypa/manylinux_2_34_* dropped EOL cp38-cp38. Because mosquito/cysystemd has no retained upstream workflow runs, requested human clarification via needs_clarification."
+}

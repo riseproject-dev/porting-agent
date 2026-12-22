@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-22T18:56:11.003068+00:00",
+  "cause": {
+    "id": "source-r0",
+    "type": "observation"
+  },
+  "contribution_id": "confluentinc--confluent-kafka-python/687",
+  "details": {
+    "base_ref": null,
+    "charged": [
+      "github_failures"
+    ],
+    "count": 3,
+    "from_state": "queued.idle",
+    "limit": 3,
+    "minutes": 60,
+    "repository_failures": 0,
+    "since": "2026-12-22T18:00:49.348428+00:00",
+    "to_state": "queued.idle",
+    "verb": "record_source_unavailable",
+    "why": "GET https://api.github.com/repos/confluentinc/confluent-kafka-python/branches/master: HTTP 403"
+  },
+  "from": {},
+  "kind": "record_source_unavailable",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51142014215
+  },
+  "schema_version": 1,
+  "sequence": 3,
+  "to": {}
+}

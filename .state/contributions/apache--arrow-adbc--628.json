@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "waiting_ci",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T12:56:11.003068+00:00",
+    "dedupe_key": "apache--arrow-adbc/628@g0.r6:development_repair",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "ci-1499840871-51067451228-1",
+      "plan-apache--arrow-adbc--628-r0"
+    ],
+    "requested_at": "2026-12-22T18:56:11.003068+00:00",
+    "revision": 6,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/apache/arrow-adbc\n\n### Packages\n\nadbc-driver-manager\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\n**_Important:_**\n> use https://pypi.riseproject.dev/simple to have access to the missing python packages on riscv64, and make sure to build the build docker image like the other platforms. the build has already been attempted in https://github.com/riseproject-dev/porting-agent/issues/61 and it was the blocking issue that it tried to work around this ghcr.io/apache/arrow-adbc docker image\n",
+      "description_digest": "846b3e495b948382df2610db03fb2bd0a2ce8cdda2b6fd86164b455ec12b55b7",
+      "id": 7087341395,
+      "number": 628,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 3,
+    "attempts_used": 4,
     "failed_tasks": 2,
     "github_failures": {
       "at": null,
@@ -43,7 +64,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1499840871-51067451228-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -101,7 +122,7 @@
     "number": 628,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/628"
   },
-  "updated_at": "2026-12-22T13:14:27.092772+00:00",
+  "updated_at": "2026-12-22T18:56:11.003068+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "fbc46e8b6db8cad682533a548c0f5c16041a4638",
