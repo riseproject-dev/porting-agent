@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "pyav-org--pyav/685",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "av"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "pyav-org--pyav",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/PyAV-Org/PyAV\n\n### Packages\n\nav\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 60 (av 19.1.0). The RISE index has riscv64 wheels up to 18.1.0.\n\n- Upstream already builds riscv64 wheels natively on `ubuntu-24.04-riscv` in `.github/workflows/tests.yml` (`continue-on-error`), but attaches them to the GitHub release only: the v19.1.0 release carries 4 riscv64 wheels, PyPI none. This was a deliberate choice by `@WyattBlue` (MEMBER) in `#2443` (2026-10-19): PyPI size limits, numpy and Pillow lacking riscv64 wheels on PyPI, and fear that riscv64 binaries \"may 'deprecate' quickly\". `#2512` (merged 2026-11-08) implemented GitHub-release-only publishing.\n- So the remaining step is a policy change, not a build port: what would move `@WyattBlue` is the open question (e.g. numpy and Pillow now publishing riscv64 wheels, or the PyPI size-limit route raised by `@eshattow` in `#2443`). Without new evidence, this is likely park.\n- Test dependencies come from `pypi.riseproject.dev` for riscv64 (`UV_INDEX` in `CIBW_ENVIRONMENT_LINUX`), and `#2513` skips tests for musllinux riscv64 and cp315t riscv64 because no index has matching numpy or Pillow wheels.\n- History: riscv64 support was first added by `@threexc` in `#2407` (merged 2026-09-16), then removed in 19.0.0, prompting `#2443`. Other arches: aarch64 on native `ubuntu-24.04-arm`; armv7l only as a QEMU smoke test in `smoke.yml`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-av.yml (no patches).\n",
+    "description_digest": "a2a78c149ed809c84b7da134c080298c21a01e9f7d3706d94abe73c100389b9a",
+    "id": 7192981063,
+    "notes": "Rank 60 (av 19.1.0). The RISE index has riscv64 wheels up to 18.1.0.\n\n- Upstream already builds riscv64 wheels natively on `ubuntu-24.04-riscv` in `.github/workflows/tests.yml` (`continue-on-error`), but attaches them to the GitHub release only: the v19.1.0 release carries 4 riscv64 wheels, PyPI none. This was a deliberate choice by `@WyattBlue` (MEMBER) in `#2443` (2026-10-19): PyPI size limits, numpy and Pillow lacking riscv64 wheels on PyPI, and fear that riscv64 binaries \"may 'deprecate' quickly\". `#2512` (merged 2026-11-08) implemented GitHub-release-only publishing.\n- So the remaining step is a policy change, not a build port: what would move `@WyattBlue` is the open question (e.g. numpy and Pillow now publishing riscv64 wheels, or the PyPI size-limit route raised by `@eshattow` in `#2443`). Without new evidence, this is likely park.\n- Test dependencies come from `pypi.riseproject.dev` for riscv64 (`UV_INDEX` in `CIBW_ENVIRONMENT_LINUX`), and `#2513` skips tests for musllinux riscv64 and cp315t riscv64 because no index has matching numpy or Pillow wheels.\n- History: riscv64 support was first added by `@threexc` in `#2407` (merged 2026-09-16), then removed in 19.0.0, prompting `#2443`. Other arches: aarch64 on native `ubuntu-24.04-arm`; armv7l only as a QEMU smoke test in `smoke.yml`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-av.yml (no patches).",
+    "number": 685,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/685"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "c8b082ac034862e8d9286a45eade91b59c9929a7",
+    "full_name": "PyAV-Org/PyAV",
+    "repository_id": 6854611
+  },
+  "upstream_pr": null
+}

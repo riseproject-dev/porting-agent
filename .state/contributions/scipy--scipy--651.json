@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "scipy--scipy/651",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "scipy"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "scipy--scipy",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/scipy/scipy\n\n### Packages\n\nscipy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 9 (scipy 1.18.1). The RISE index has riscv64 wheels for 1.18.1.\n\n- Blocked on numpy: `@rgommers` (MEMBER) on `#27047` (2026-12-07): native riscv64 CI with RISE runners \"can be done now\", but riscv64 wheels depend on numpy moving riscv64 from Tier 3 to Tier 2 and publishing wheels (`numpy/numpy#30216`), and musllinux is a separate decision. On PR `#27048` (by `@eshattow`, open) he said it is \"a bit too early\" until numpy has wheels. `@lucascolley` noted conda-forge already has riscv64 scipy builds.\n- `#27048` also depends on `MacPython/openblas-libs#302` (open PR, riscv64 musl OpenBLAS wheels); `@eshattow` states the glibc riscv64 OpenBLAS wheels already build there.\n- Topology in `.github/workflows/wheels.yml`: a native runner per architecture (`ubuntu-24.04-arm` for manylinux and musllinux aarch64), no QEMU rows. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`.\n- Open riscv64 test issues: `#22753` (`test_nan_inputs[sph_harm]`), `#22839` (tests hanging under QEMU with multiprocessing and fork; `@ev-br` (MEMBER, 2026-09-23) welcomes patches that unblock unsupported platforms).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scipy.yml. Both 1.18.1 patches are test skips (`test_nan_inputs[sph_harm]` and tests that randomly hang on riscv64), findings to diagnose; 1.17.1 also carried a tolerance fix.\n",
+    "description_digest": "927cb7371015d80cedbf5f257e42a62242cdce612c2f73f950d3f16be0f8c698",
+    "id": 7192931648,
+    "notes": "Rank 9 (scipy 1.18.1). The RISE index has riscv64 wheels for 1.18.1.\n\n- Blocked on numpy: `@rgommers` (MEMBER) on `#27047` (2026-12-07): native riscv64 CI with RISE runners \"can be done now\", but riscv64 wheels depend on numpy moving riscv64 from Tier 3 to Tier 2 and publishing wheels (`numpy/numpy#30216`), and musllinux is a separate decision. On PR `#27048` (by `@eshattow`, open) he said it is \"a bit too early\" until numpy has wheels. `@lucascolley` noted conda-forge already has riscv64 scipy builds.\n- `#27048` also depends on `MacPython/openblas-libs#302` (open PR, riscv64 musl OpenBLAS wheels); `@eshattow` states the glibc riscv64 OpenBLAS wheels already build there.\n- Topology in `.github/workflows/wheels.yml`: a native runner per architecture (`ubuntu-24.04-arm` for manylinux and musllinux aarch64), no QEMU rows. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`.\n- Open riscv64 test issues: `#22753` (`test_nan_inputs[sph_harm]`), `#22839` (tests hanging under QEMU with multiprocessing and fork; `@ev-br` (MEMBER, 2026-09-23) welcomes patches that unblock unsupported platforms).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scipy.yml. Both 1.18.1 patches are test skips (`test_nan_inputs[sph_harm]` and tests that randomly hang on riscv64), findings to diagnose; 1.17.1 also carried a tolerance fix.",
+    "number": 651,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/651"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "371676668f0dcb2869f1bea9bad88151b4df39bc",
+    "full_name": "scipy/scipy",
+    "repository_id": 1460385
+  },
+  "upstream_pr": null
+}

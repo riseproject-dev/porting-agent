@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "psycopg--psycopg2/681",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "psycopg2"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "psycopg--psycopg2",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/psycopg/psycopg2\n\n### Packages\n\npsycopg2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 56 (psycopg2 2.9.13). By design, `psycopg2` publishes no Linux wheels; the binary wheel is `psycopg2-binary`.\n\n- `psycopg2-binary` 2.9.13 already ships riscv64 manylinux and musllinux wheels, added by `psycopg/psycopg2#1813` (merged; `@dvarrazzo`: \"riscv64 packages released\"). `CIBW_ARCHS_LINUX` in `.github/workflows/packages.yml` lists riscv64.\n- Confirm there is nothing left to do for `psycopg2` itself before choosing anything other than park.\n",
+    "description_digest": "7c666370475630449c409f2ab7f6dfd6c4fcf57da633086d9f46edd12c9d73b6",
+    "id": 7192974933,
+    "notes": "Rank 56 (psycopg2 2.9.13). By design, `psycopg2` publishes no Linux wheels; the binary wheel is `psycopg2-binary`.\n\n- `psycopg2-binary` 2.9.13 already ships riscv64 manylinux and musllinux wheels, added by `psycopg/psycopg2#1813` (merged; `@dvarrazzo`: \"riscv64 packages released\"). `CIBW_ARCHS_LINUX` in `.github/workflows/packages.yml` lists riscv64.\n- Confirm there is nothing left to do for `psycopg2` itself before choosing anything other than park.",
+    "number": 681,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/681"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "7d0375492ec3707b82b89f632c9654b400466d86",
+    "full_name": "psycopg/psycopg2",
+    "repository_id": 7730829
+  },
+  "upstream_pr": null
+}

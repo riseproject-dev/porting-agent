@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "microsoft--playwright-python/666",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "playwright"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "microsoft--playwright-python",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/microsoft/playwright-python\n\n### Packages\n\nplaywright\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 32 (playwright 1.66.1, `py3-none-manylinux` wheels for x86_64 and aarch64 only). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- The wheel bundles the Playwright Node.js driver and downloads browser builds. Audit every bundled or downloaded binary (Node for linux-riscv64, Chromium, Firefox, WebKit) before anything else: the blocker is probably upstream in `microsoft/playwright`, not this repo.\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "018f9011cb224ea6515b1f2838fdc1447d26d6fb3e6b3520658ff62fafaef54d",
+    "id": 7192953113,
+    "notes": "Rank 32 (playwright 1.66.1, `py3-none-manylinux` wheels for x86_64 and aarch64 only). Not on the RISE index, and riseproject-dev/python-wheels has no recipe.\n\n- The wheel bundles the Playwright Node.js driver and downloads browser builds. Audit every bundled or downloaded binary (Node for linux-riscv64, Chromium, Firefox, WebKit) before anything else: the blocker is probably upstream in `microsoft/playwright`, not this repo.\n- No riscv64 issue or PR found in this repo.",
+    "number": 666,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/666"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "8c29501ba6a16364189f8e0148eeef1e7aa443d8",
+    "full_name": "microsoft/playwright-python",
+    "repository_id": 276414382
+  },
+  "upstream_pr": null
+}

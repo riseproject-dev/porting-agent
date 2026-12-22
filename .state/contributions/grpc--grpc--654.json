@@ -1,0 +1,91 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "grpc--grpc/654",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "grpcio",
+    "grpcio-tools"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "grpc--grpc",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/grpc/grpc\n\n### Packages\n\ngrpcio\ngrpcio-tools\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRanks 12 and 31 (grpcio and grpcio-tools 1.86.1). The RISE index has riscv64 wheels for grpcio 1.86.0 and grpcio-tools 1.85.0.\n\n- `grpc/grpc#41591` was closed by `@sergiitk` (2026-07-15), citing the Google OSS support policy, which does not cover riscv64: https://opensource.google/documentation/policies/cplusplus-support#cpu_architectures. Continued in discussion `grpc/grpc#43605`.\n- Earlier riscv64 build bugs: `#37791` (SIGILL), `#35839` (`__atomic_compare_exchange_1`), `#36112`.\n- Release wheels are not built by GitHub Actions in this repo. Find the real release path before scoping anything.\n- Downstream recipes: `build-grpcio.yml` and `build-grpcio-tools.yml` in riseproject-dev/python-wheels. They carry 5 patches, test skips among them; each skip is a finding to diagnose, not to upstream as is.\n",
+    "description_digest": "c09cc5a1c5b50fdcee8353cdb5b2ca925f7335659ffbf46e9723fdfc086e57e9",
+    "id": 7192935832,
+    "notes": "Ranks 12 and 31 (grpcio and grpcio-tools 1.86.1). The RISE index has riscv64 wheels for grpcio 1.86.0 and grpcio-tools 1.85.0.\n\n- `grpc/grpc#41591` was closed by `@sergiitk` (2026-07-15), citing the Google OSS support policy, which does not cover riscv64: https://opensource.google/documentation/policies/cplusplus-support#cpu_architectures. Continued in discussion `grpc/grpc#43605`.\n- Earlier riscv64 build bugs: `#37791` (SIGILL), `#35839` (`__atomic_compare_exchange_1`), `#36112`.\n- Release wheels are not built by GitHub Actions in this repo. Find the real release path before scoping anything.\n- Downstream recipes: `build-grpcio.yml` and `build-grpcio-tools.yml` in riseproject-dev/python-wheels. They carry 5 patches, test skips among them; each skip is a finding to diagnose, not to upstream as is.",
+    "number": 654,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/654"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "076b1cb980353eed12f4d18daa58ab00345c0119",
+    "full_name": "grpc/grpc",
+    "repository_id": 27729880
+  },
+  "upstream_pr": null
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T18:00:49.348428+00:00",
+  "cause": {
+    "id": "tick-r0",
+    "type": "tick"
+  },
+  "contribution_id": "pytorch--pytorch/683",
+  "details": {
+    "from_state": "queued.idle",
+    "to_state": "queued.provisioning",
+    "verb": "begin_provisioning"
+  },
+  "from": {
+    "activity": "idle"
+  },
+  "kind": "begin_provisioning",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51129959631
+  },
+  "schema_version": 1,
+  "sequence": 1,
+  "to": {
+    "activity": "provisioning"
+  }
+}

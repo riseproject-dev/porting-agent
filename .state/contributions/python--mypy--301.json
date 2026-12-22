@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "python--mypy/301",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "mypy"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "python--mypy",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/python/mypy\n\n### Packages\n\nmypy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 22 (mypy 2.5.0). The RISE index has riscv64 wheels up to 2.4.1.\n\n- Release wheels are not built in this repo: `.github/workflows/build_wheels.yml` runs `misc/trigger_wheel_build.sh`, which pushes a tag to https://github.com/mypyc/mypy_mypyc-wheels, and that repo's `.github/workflows/build.yml` builds with cibuildwheel and `cibuildwheel.toml`. Plan against that repo.\n- Topology there: a matrix from `cibuildwheel --print-build-identifiers` per arch; x86_64 on `ubuntu-latest`, aarch64 natively on `ubuntu-24.04-arm`, no QEMU anywhere. riscv64 would follow the aarch64 row (native `ubuntu-24.04-riscv`, `manylinux_2_39` instead of the `manylinux_2_28` set in `cibuildwheel.toml`); Linux builds use clang from `yum install llvm-toolset`.\n- Earlier request: `mypyc/mypy_mypyc-wheels#123` (`@mr-c`, closed by the author on 2026-08-29). `@cdce8p` (CONTRIBUTOR): \"not enough downloads to justify the additional CI load at this point\", with pypinfo numbers; `@mr-c` replied that release-only wheels would do and that mypyc under QEMU takes about an hour for schema-salad.\n- riscv64 fix upstream: `#21988` (`@mr-c`, merged) raised `WORKER_START_TIMEOUT` on riscv64 for `#21969`. `@JukkaL` (COLLABORATOR) there: \"I don't think having a riscv build is important yet\", but more riscv-specific regressions would argue for one. `@mr-c` offered a `ubuntu-24.04-riscv` entry in `test.yml` if the RISE runner App were installed.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-mypy.yml (no patches).\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- Version analysed: 2.4.1. All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels, so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- Build requirements: `setuptools>=77.0.3`, `typing_extensions>=4.6.0` (Python < 3.15), `mypy_extensions>=1.0.0`, `pathspec>=1.0.0`, `librt>=0.16.0` (not PyPy), `types-psutil`, `types-setuptools`, `ast-serialize>=0.12.1,<1.0.0`. Current `pyproject.toml` raises these to `mypy_extensions>=1.2.0`, `librt>=0.17.0` and `ast-serialize>=0.13.1`; librt 0.17.0 and ast-serialize 0.13.1 both have riscv64 manylinux and musllinux wheels on PyPI.\n- Runtime dependencies: the same as the build requirements minus `setuptools` and the `types-*` stubs.\n- Test requirements used downstream: none.\n- Ubuntu 26.04 riscv64 package: `python3-mypy`.\n",
+    "description_digest": "1ee77b767c2dd474a07cc8e9184b62669e2b3d2d6d8dc5eaf231f76ca1f59b24",
+    "id": 6704257288,
+    "notes": "Rank 22 (mypy 2.5.0). The RISE index has riscv64 wheels up to 2.4.1.\n\n- Release wheels are not built in this repo: `.github/workflows/build_wheels.yml` runs `misc/trigger_wheel_build.sh`, which pushes a tag to https://github.com/mypyc/mypy_mypyc-wheels, and that repo's `.github/workflows/build.yml` builds with cibuildwheel and `cibuildwheel.toml`. Plan against that repo.\n- Topology there: a matrix from `cibuildwheel --print-build-identifiers` per arch; x86_64 on `ubuntu-latest`, aarch64 natively on `ubuntu-24.04-arm`, no QEMU anywhere. riscv64 would follow the aarch64 row (native `ubuntu-24.04-riscv`, `manylinux_2_39` instead of the `manylinux_2_28` set in `cibuildwheel.toml`); Linux builds use clang from `yum install llvm-toolset`.\n- Earlier request: `mypyc/mypy_mypyc-wheels#123` (`@mr-c`, closed by the author on 2026-08-29). `@cdce8p` (CONTRIBUTOR): \"not enough downloads to justify the additional CI load at this point\", with pypinfo numbers; `@mr-c` replied that release-only wheels would do and that mypyc under QEMU takes about an hour for schema-salad.\n- riscv64 fix upstream: `#21988` (`@mr-c`, merged) raised `WORKER_START_TIMEOUT` on riscv64 for `#21969`. `@JukkaL` (COLLABORATOR) there: \"I don't think having a riscv build is important yet\", but more riscv-specific regressions would argue for one. `@mr-c` offered a `ubuntu-24.04-riscv` entry in `test.yml` if the RISE runner App were installed.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-mypy.yml (no patches).\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- Version analysed: 2.4.1. All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels, so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- Build requirements: `setuptools>=77.0.3`, `typing_extensions>=4.6.0` (Python < 3.15), `mypy_extensions>=1.0.0`, `pathspec>=1.0.0`, `librt>=0.16.0` (not PyPy), `types-psutil`, `types-setuptools`, `ast-serialize>=0.12.1,<1.0.0`. Current `pyproject.toml` raises these to `mypy_extensions>=1.2.0`, `librt>=0.17.0` and `ast-serialize>=0.13.1`; librt 0.17.0 and ast-serialize 0.13.1 both have riscv64 manylinux and musllinux wheels on PyPI.\n- Runtime dependencies: the same as the build requirements minus `setuptools` and the `types-*` stubs.\n- Test requirements used downstream: none.\n- Ubuntu 26.04 riscv64 package: `python3-mypy`.",
+    "number": 301,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/301"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "1d182d47b9c9fce41c7e87b10db022dccc7550ea",
+    "full_name": "python/mypy",
+    "repository_id": 7053637
+  },
+  "upstream_pr": null
+}

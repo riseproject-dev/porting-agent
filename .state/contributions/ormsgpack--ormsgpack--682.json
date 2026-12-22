@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "ormsgpack--ormsgpack/682",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "ormsgpack"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "ormsgpack--ormsgpack",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/ormsgpack/ormsgpack\n\n### Packages\n\normsgpack\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 57 (ormsgpack 1.13.1). The RISE index has riscv64 wheels up to 1.12.2.\n\n- Already refused: `#694` by `@threexc` (add a riscv64 glibc build to `release.yml`). `@exg` (COLLABORATOR) first asked for evidence of downstream demand, then (2026-12-10) \"I am not fine with adding ~30 minutes of CI\", citing the run on `ubuntu-24.04-riscv`; `@threexc` closed it, asking what duration ceiling would be acceptable (no answer). Likely park until riscv64 jobs are much faster.\n- Topology in `.github/workflows/release.yml`: `PyO3/maturin-action` on native runners per arch (`ubuntu-24.04-arm` for aarch64, glibc and musllinux_1_2 jobs); armv7 was dropped after GitHub retired arm32 runners. riscv64 would follow the aarch64 rows.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ormsgpack.yml (no patches).\n",
+    "description_digest": "a53aa5eac50a28b8e441521dd92f31f5b9dd611b30d6ace62703c399d2dc0e07",
+    "id": 7192976532,
+    "notes": "Rank 57 (ormsgpack 1.13.1). The RISE index has riscv64 wheels up to 1.12.2.\n\n- Already refused: `#694` by `@threexc` (add a riscv64 glibc build to `release.yml`). `@exg` (COLLABORATOR) first asked for evidence of downstream demand, then (2026-12-10) \"I am not fine with adding ~30 minutes of CI\", citing the run on `ubuntu-24.04-riscv`; `@threexc` closed it, asking what duration ceiling would be acceptable (no answer). Likely park until riscv64 jobs are much faster.\n- Topology in `.github/workflows/release.yml`: `PyO3/maturin-action` on native runners per arch (`ubuntu-24.04-arm` for aarch64, glibc and musllinux_1_2 jobs); armv7 was dropped after GitHub retired arm32 runners. riscv64 would follow the aarch64 rows.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-ormsgpack.yml (no patches).",
+    "number": 682,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/682"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "4423427b4e6abb703f6d25bcd90b998e9c1bb362",
+    "full_name": "ormsgpack/ormsgpack",
+    "repository_id": 373971276
+  },
+  "upstream_pr": null
+}

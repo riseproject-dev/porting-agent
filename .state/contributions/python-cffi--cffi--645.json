@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "python-cffi--cffi/645",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "cffi"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "python-cffi--cffi",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/python-cffi/cffi\n\n### Packages\n\ncffi\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 3 (cffi 2.1.1). The RISE index has riscv64 wheels for 2.1.1.\n\n- riscv64 manylinux is already merged: `#227` (by `@justeph`, merged by `@mattip` on 2026-09-09) added `cp3*-manylinux_riscv64` rows to `.github/workflows/ci.yaml` with `CIBW_MANYLINUX_RISCV64_IMAGE` defaulting to `manylinux_2_39`. cffi 2.1.1 was uploaded on 2026-08-03, before that merge, so the next release is the first that can carry riscv64 wheels. Check whether anything is left to do before choosing anything other than park.\n- Topology in `ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`; ppc64le, s390x and riscv64 build through `docker/setup-qemu-action` on the x86_64 host, and are skipped on push and pull_request (`skip_slow_jobs`), so they only run on schedule or workflow_dispatch. Wheels come from the `upload-artifact` steps; there is no publish job in this workflow.\n- Maintainer positions: `@nitzmahone` (MEMBER) on `#186` was \"+0.5\", worried about stacking emulated builds that are not part of normal CI and can block releases; `@mattip` on `#234` accepted QEMU (\"if qemu is good enough for NumPy\") over the native RISE runner PR, which was closed. `#186` (`@ffgan`) and the duplicate issue `#233` are closed.\n- Open follow-up `#277` (`@threexc`, draft) adds riscv64 musllinux and stable ABI builds; `@mattip` asked for download evidence, pointed out 26 workflows already, and is inclined \"to leave riscv64-muslinux out of the mix for now\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml (patches only for 1.17.0 and 1.17.1: install test_zintegration snippets with no build isolation; none for 2.x).\n",
+    "description_digest": "d5e527c72f55f7d2059de872ddcb1b4602cecb971da1f11aa64ebd3f983742f0",
+    "id": 7192923370,
+    "notes": "Rank 3 (cffi 2.1.1). The RISE index has riscv64 wheels for 2.1.1.\n\n- riscv64 manylinux is already merged: `#227` (by `@justeph`, merged by `@mattip` on 2026-09-09) added `cp3*-manylinux_riscv64` rows to `.github/workflows/ci.yaml` with `CIBW_MANYLINUX_RISCV64_IMAGE` defaulting to `manylinux_2_39`. cffi 2.1.1 was uploaded on 2026-08-03, before that merge, so the next release is the first that can carry riscv64 wheels. Check whether anything is left to do before choosing anything other than park.\n- Topology in `ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`; ppc64le, s390x and riscv64 build through `docker/setup-qemu-action` on the x86_64 host, and are skipped on push and pull_request (`skip_slow_jobs`), so they only run on schedule or workflow_dispatch. Wheels come from the `upload-artifact` steps; there is no publish job in this workflow.\n- Maintainer positions: `@nitzmahone` (MEMBER) on `#186` was \"+0.5\", worried about stacking emulated builds that are not part of normal CI and can block releases; `@mattip` on `#234` accepted QEMU (\"if qemu is good enough for NumPy\") over the native RISE runner PR, which was closed. `#186` (`@ffgan`) and the duplicate issue `#233` are closed.\n- Open follow-up `#277` (`@threexc`, draft) adds riscv64 musllinux and stable ABI builds; `@mattip` asked for download evidence, pointed out 26 workflows already, and is inclined \"to leave riscv64-muslinux out of the mix for now\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml (patches only for 1.17.0 and 1.17.1: install test_zintegration snippets with no build isolation; none for 2.x).",
+    "number": 645,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "full_name": "python-cffi/cffi",
+    "repository_id": 696427398
+  },
+  "upstream_pr": null
+}

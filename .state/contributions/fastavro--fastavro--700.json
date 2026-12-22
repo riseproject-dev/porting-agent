@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "fastavro--fastavro/700",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "fastavro"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "fastavro--fastavro",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/fastavro/fastavro\n\n### Packages\n\nfastavro\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 85 (fastavro 1.14.0). The RISE index has riscv64 wheels up to 1.13.1.\n\n- Topology in `.github/workflows/build_linux.yml`: one job on `ubuntu-latest` with `docker/setup-qemu-action`, matrix `qemu: [x86_64, aarch64]` x `libc: [manylinux, musllinux]` x Python, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`. aarch64 is emulated, so riscv64 would join the `qemu` list on the same x86_64 host, on `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastavro.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "c9b8fb82e76f555647944b859e03af4344235858c256eeff59989b9f66e56b8f",
+    "id": 7193002615,
+    "notes": "Rank 85 (fastavro 1.14.0). The RISE index has riscv64 wheels up to 1.13.1.\n\n- Topology in `.github/workflows/build_linux.yml`: one job on `ubuntu-latest` with `docker/setup-qemu-action`, matrix `qemu: [x86_64, aarch64]` x `libc: [manylinux, musllinux]` x Python, `CIBW_ARCHS_LINUX: ${{ matrix.qemu }}`. aarch64 is emulated, so riscv64 would join the `qemu` list on the same x86_64 host, on `manylinux_2_39` and `musllinux_1_2`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastavro.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
+    "number": 700,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/700"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "39f0391d4c688aa780e55f49c441111f5becbffc",
+    "full_name": "fastavro/fastavro",
+    "repository_id": 3845895
+  },
+  "upstream_pr": null
+}

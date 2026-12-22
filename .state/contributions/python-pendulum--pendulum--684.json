@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "python-pendulum--pendulum/684",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "pendulum"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "python-pendulum--pendulum",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/python-pendulum/pendulum\n\n### Packages\n\npendulum\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 59 (pendulum 3.3.0). The RISE index has riscv64 wheels for 3.3.0.\n\n- A riscv64 PR is already open: `#1129` by `@threexc` (2026-12-18, no review or comment yet). It bumps musllinux to `1_2`, `maturin-action` to v1.51.0 and `setup-python` to v7.1.0 with the RISE `python-versions` mirror, and adds a manylinux riscv64 job on the native `ubuntu-24.04-riscv` runner. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/release.yml`: every Linux row runs on `ubuntu-latest` (x86_64) and cross-compiles with `PyO3/maturin-action` (v1.49.4 pinned); ppc64le and s390x are plain `target:` rows there, manylinux only. A riscv64 row added the same way would cross-compile on x86_64, unlike `#1129`, which uses a native runner. musllinux rows still use `musllinux_1_1`, which has no riscv64 image.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pendulum.yml (no patches).\n",
+    "description_digest": "b7405dc373f134007d24b894a86b97c8419ff07d2057e442076245c7ccca151c",
+    "id": 7192979425,
+    "notes": "Rank 59 (pendulum 3.3.0). The RISE index has riscv64 wheels for 3.3.0.\n\n- A riscv64 PR is already open: `#1129` by `@threexc` (2026-12-18, no review or comment yet). It bumps musllinux to `1_2`, `maturin-action` to v1.51.0 and `setup-python` to v7.1.0 with the RISE `python-versions` mirror, and adds a manylinux riscv64 job on the native `ubuntu-24.04-riscv` runner. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/release.yml`: every Linux row runs on `ubuntu-latest` (x86_64) and cross-compiles with `PyO3/maturin-action` (v1.49.4 pinned); ppc64le and s390x are plain `target:` rows there, manylinux only. A riscv64 row added the same way would cross-compile on x86_64, unlike `#1129`, which uses a native runner. musllinux rows still use `musllinux_1_1`, which has no riscv64 image.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pendulum.yml (no patches).",
+    "number": 684,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/684"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "74e7b19cba01de22b8cc44612143243aff4d0813",
+    "full_name": "python-pendulum/pendulum",
+    "repository_id": 62095504
+  },
+  "upstream_pr": null
+}

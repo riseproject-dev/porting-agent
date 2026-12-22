@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "idle",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": "2026-12-22T18:00:49.348428+00:00",
+      "count": 1,
+      "reads": 1,
+      "repository": 0,
+      "since": "2026-12-22T18:00:49.348428+00:00"
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "confluentinc--confluent-kafka-python/687",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "confluent-kafka"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "confluentinc--confluent-kafka-python",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/confluentinc/confluent-kafka-python\n\n### Packages\n\nconfluent-kafka\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 67 (confluent-kafka 2.16.2). The RISE index has riscv64 wheels up to 2.16.1.\n\n- Release wheels are not built by GitHub Actions: `.semaphore/semaphore.yml` (Semaphore CI) builds them with `tools/wheels/build-wheels.sh` on a native machine per arch (`s1-prod-ubuntu24-04-arm64-1` for arm64, `s1-ubuntu-24-s390x-4` for s390x), manylinux only (`*musllinux*` is skipped). riscv64 would follow the s390x row, which needs a riscv64 Semaphore machine type; GitHub Actions here only holds `publish-pypi.yml` and `publish-test-pypi.yml`.\n- The wheels bundle a prebuilt librdkafka from the `librdkafka.redist` NuGet package (`tools/wheels/install-librdkafka.sh`), which has no linux-riscv64 runtime. Either `confluentinc/librdkafka` ships one first, or riscv64 uses the source-build path; the downstream recipe does the latter via `tools/prepare-cibuildwheel-linux.sh`, at the cost of a 58 MB unstripped library.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-confluent-kafka.yml. Patches for 2.16.1: add zstd and curl licences to the wheel, and `0002-tests-make-the-raising-callbacks-in-test_error_callb.patch`, a race in `tests/test_Consumer.py` (callbacks that raise on every retry escape `close()`), reproduced on x86_64 and not yet submitted because confluentinc requires a signed CLA. 2.15.0 also carried a reference-counting fix in the `delete_records` Admin API. Downstream skips the schema_registry tests (tink and google-re2 have no riscv64 build).\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "b043793600b05c7f93052fcb57555b8b5ce92f6f3d9f85ad5927d04d527ae6bd",
+    "id": 7192983911,
+    "notes": "Rank 67 (confluent-kafka 2.16.2). The RISE index has riscv64 wheels up to 2.16.1.\n\n- Release wheels are not built by GitHub Actions: `.semaphore/semaphore.yml` (Semaphore CI) builds them with `tools/wheels/build-wheels.sh` on a native machine per arch (`s1-prod-ubuntu24-04-arm64-1` for arm64, `s1-ubuntu-24-s390x-4` for s390x), manylinux only (`*musllinux*` is skipped). riscv64 would follow the s390x row, which needs a riscv64 Semaphore machine type; GitHub Actions here only holds `publish-pypi.yml` and `publish-test-pypi.yml`.\n- The wheels bundle a prebuilt librdkafka from the `librdkafka.redist` NuGet package (`tools/wheels/install-librdkafka.sh`), which has no linux-riscv64 runtime. Either `confluentinc/librdkafka` ships one first, or riscv64 uses the source-build path; the downstream recipe does the latter via `tools/prepare-cibuildwheel-linux.sh`, at the cost of a 58 MB unstripped library.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-confluent-kafka.yml. Patches for 2.16.1: add zstd and curl licences to the wheel, and `0002-tests-make-the-raising-callbacks-in-test_error_callb.patch`, a race in `tests/test_Consumer.py` (callbacks that raise on every retry escape `close()`), reproduced on x86_64 and not yet submitted because confluentinc requires a signed CLA. 2.15.0 also carried a reference-counting fix in the `delete_records` Admin API. Downstream skips the schema_registry tests (tink and google-re2 have no riscv64 build).\n- No riscv64 issue or PR found in this repo.",
+    "number": 687,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/687"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": null,
+    "base_sha": null,
+    "full_name": "confluentinc/confluent-kafka-python",
+    "repository_id": null
+  },
+  "upstream_pr": null
+}

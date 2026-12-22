@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "indygreg--python-zstandard/662",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "zstandard"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "indygreg--python-zstandard",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/indygreg/python-zstandard\n\n### Packages\n\nzstandard\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 23 (zstandard 0.26.0). The RISE index has riscv64 wheels up to 0.25.0.\n\n- `#289` (`@gounthar`, open, no review) adds six `manylinux_2_39` include entries on the native `ubuntu-24.04-riscv` runner; with tracking issue `#288` and `#334` (`@eshattow`, asking to install the RISE runner App), none has a reply from `@indygreg`, who released 0.26.0 on 2026-12-04 while they were open. Read them and decide whether to build on `#289` or replace it, not add a parallel PR.\n- Topology in `.github/workflows/wheel.yml`: one cibuildwheel matrix of `py` x `arch` x `image`; aarch64 runs natively on `ubuntu-26.04-arm`, ppc64le and s390x through `docker/setup-qemu-action` on `ubuntu-26.04`. riscv64 would follow the ppc64le/s390x rows, but the matrix still uses `manylinux2014`/`manylinux_2_28` and `musllinux_1_1`, so riscv64 (only `manylinux_2_39` and `musllinux_1_2`) cannot be just another `arch` value. `#330` (`@eshattow`, open) proposes raising the images, which would remove that mismatch.\n- The workflow only uploads artifacts; there is no publish job, so releases are uploaded from outside this workflow.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zstandard.yml (single patch for 0.25.0 and 0.26.0: drops `cpython-freethreading` from cibuildwheel `enable`, not riscv64-specific).\n",
+    "description_digest": "4a09cf72a339dd46714736daf2e6c8df98e24dda119264d040d4b5174c044b14",
+    "id": 7192947082,
+    "notes": "Rank 23 (zstandard 0.26.0). The RISE index has riscv64 wheels up to 0.25.0.\n\n- `#289` (`@gounthar`, open, no review) adds six `manylinux_2_39` include entries on the native `ubuntu-24.04-riscv` runner; with tracking issue `#288` and `#334` (`@eshattow`, asking to install the RISE runner App), none has a reply from `@indygreg`, who released 0.26.0 on 2026-12-04 while they were open. Read them and decide whether to build on `#289` or replace it, not add a parallel PR.\n- Topology in `.github/workflows/wheel.yml`: one cibuildwheel matrix of `py` x `arch` x `image`; aarch64 runs natively on `ubuntu-26.04-arm`, ppc64le and s390x through `docker/setup-qemu-action` on `ubuntu-26.04`. riscv64 would follow the ppc64le/s390x rows, but the matrix still uses `manylinux2014`/`manylinux_2_28` and `musllinux_1_1`, so riscv64 (only `manylinux_2_39` and `musllinux_1_2`) cannot be just another `arch` value. `#330` (`@eshattow`, open) proposes raising the images, which would remove that mismatch.\n- The workflow only uploads artifacts; there is no publish job, so releases are uploaded from outside this workflow.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zstandard.yml (single patch for 0.25.0 and 0.26.0: drops `cpython-freethreading` from cibuildwheel `enable`, not riscv64-specific).",
+    "number": 662,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/662"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "3e8f0e6f9bbfc416bb78786a59631b8b6cb5d1e3",
+    "full_name": "indygreg/python-zstandard",
+    "repository_id": 67307930
+  },
+  "upstream_pr": null
+}

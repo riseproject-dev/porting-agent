@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "google--re2/206",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "google-re2"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "google--re2",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/google/re2\n\n### Packages\n\ngoogle-re2\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 96 (google-re2 1.1.20261208). The RISE index has riscv64 wheels up to 1.1.20251105.\n\n- Topology in `.github/workflows/python.yml`: one job per arch and Python, natively on `ubuntu-latest` and `ubuntu-24.04-arm`, inside digest-pinned `manylinux_2_28` containers, building with `python -m build` and `auditwheel repair`, then running `re2_test.py`. No cibuildwheel, no QEMU, manylinux only. riscv64 would be a native `ubuntu-24.04-riscv` row in a pinned `manylinux_2_39_riscv64` container.\n- The extension is built with Bazel (bazelisk via `bazel-contrib/setup-bazel`), and Bazel releases ship no linux-riscv64 binary (9.4.0 has x86_64 and arm64 only). This is the main blocker for the upstream path.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-google-re2.yml (no patches). It avoids Bazel: `setup.py`'s other path links a system RE2, so it builds abseil-cpp 20250512.1 (the version `MODULE.bazel` pins) and RE2 with CMake in `before-all`, and uses pybind11 3.1.0 because upstream's pinned 2.13.6 predates CPython 3.14.\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 1.1.20261208 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `absl-py`\n",
+    "description_digest": "f6394f4b5d07240312854d1967cc601ff5980e53a60fab7a84a474bdcc392aec",
+    "id": 6703983590,
+    "notes": "Rank 96 (google-re2 1.1.20261208). The RISE index has riscv64 wheels up to 1.1.20251105.\n\n- Topology in `.github/workflows/python.yml`: one job per arch and Python, natively on `ubuntu-latest` and `ubuntu-24.04-arm`, inside digest-pinned `manylinux_2_28` containers, building with `python -m build` and `auditwheel repair`, then running `re2_test.py`. No cibuildwheel, no QEMU, manylinux only. riscv64 would be a native `ubuntu-24.04-riscv` row in a pinned `manylinux_2_39_riscv64` container.\n- The extension is built with Bazel (bazelisk via `bazel-contrib/setup-bazel`), and Bazel releases ship no linux-riscv64 binary (9.4.0 has x86_64 and arm64 only). This is the main blocker for the upstream path.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-google-re2.yml (no patches). It avoids Bazel: `setup.py`'s other path links a system RE2, so it builds abseil-cpp 20250512.1 (the version `MODULE.bazel` pins) and RE2 with CMake in `before-all`, and uses pybind11 3.1.0 because upstream's pinned 2.13.6 predates CPython 3.14.\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 1.1.20261208 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `absl-py`",
+    "number": 206,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/206"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "f8d59480c652c6ced3de7de5a54f43769c6feb1a",
+    "full_name": "google/re2",
+    "repository_id": 23086893
+  },
+  "upstream_pr": null
+}

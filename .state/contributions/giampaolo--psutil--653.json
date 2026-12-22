@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "giampaolo--psutil/653",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "psutil"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "giampaolo--psutil",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/giampaolo/psutil\n\n### Packages\n\npsutil\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 11 (psutil 7.2.2). The RISE index has riscv64 wheels for 7.2.2.\n\n- The owner has refused riscv64 twice. `#2714` (2026-01-29): `@giampaolo` (OWNER) \"No thanks\", the architecture is too niche and the CI burden too much for one maintainer. On `#2834` (runner `ubuntu-24.04-riscv`, by `@eshattow`, closed unmerged 2026-08-12, with issue `#2833`), he cited riscv64 at about 2,200 downloads per 30 days against 340K for ppc64le plus s390x, and closed with \"for 2 archs that together don't make 3000 downloads / month it's just not worth it\" (2026-08-13). Likely park unless that number changes.\n- Topology in `.github/workflows/wheels.yml`: aarch64 builds natively on `ubuntu-24.04-arm`; ppc64le and s390x (added by `#2976`, 2026-08-12, not yet on PyPI 7.2.2) build abi3 wheels through `docker/setup-qemu-action` on `ubuntu-latest`. riscv64 would follow the ppc64le/s390x rows.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-psutil.yml. Patches: a `cpu_freq()` fix for shared cpufreq policies (upstream `#2562`, closed unmerged), ignoring the `Name` line in `/proc/pid/smaps`, an abi3 floor of CPython 3.11, and two test skips (`test_emulate_multi_cpu`, `test_heap_info` on free-threaded); the skips are findings to diagnose.\n- Other riscv64 threads: `#2561` (skip `test_emulate_use_cpuinfo` on riscv64, merged), `#2550` (closed unmerged), and open Debian report `#2557`.\n",
+    "description_digest": "1fe2c94ca9a5628c8f7c91ac108269f2ebe935c577282c9e91220b9c08f71df5",
+    "id": 7192934359,
+    "notes": "Rank 11 (psutil 7.2.2). The RISE index has riscv64 wheels for 7.2.2.\n\n- The owner has refused riscv64 twice. `#2714` (2026-01-29): `@giampaolo` (OWNER) \"No thanks\", the architecture is too niche and the CI burden too much for one maintainer. On `#2834` (runner `ubuntu-24.04-riscv`, by `@eshattow`, closed unmerged 2026-08-12, with issue `#2833`), he cited riscv64 at about 2,200 downloads per 30 days against 340K for ppc64le plus s390x, and closed with \"for 2 archs that together don't make 3000 downloads / month it's just not worth it\" (2026-08-13). Likely park unless that number changes.\n- Topology in `.github/workflows/wheels.yml`: aarch64 builds natively on `ubuntu-24.04-arm`; ppc64le and s390x (added by `#2976`, 2026-08-12, not yet on PyPI 7.2.2) build abi3 wheels through `docker/setup-qemu-action` on `ubuntu-latest`. riscv64 would follow the ppc64le/s390x rows.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-psutil.yml. Patches: a `cpu_freq()` fix for shared cpufreq policies (upstream `#2562`, closed unmerged), ignoring the `Name` line in `/proc/pid/smaps`, an abi3 floor of CPython 3.11, and two test skips (`test_emulate_multi_cpu`, `test_heap_info` on free-threaded); the skips are findings to diagnose.\n- Other riscv64 threads: `#2561` (skip `test_emulate_use_cpuinfo` on riscv64, merged), `#2550` (closed unmerged), and open Debian report `#2557`.",
+    "number": 653,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/653"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c",
+    "full_name": "giampaolo/psutil",
+    "repository_id": 20101515
+  },
+  "upstream_pr": null
+}

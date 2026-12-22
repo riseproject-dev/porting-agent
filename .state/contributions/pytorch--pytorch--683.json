@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "pytorch--pytorch/683",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "torch"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "pytorch--pytorch",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/pytorch/pytorch\n\n### Packages\n\ntorch\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 58 (torch 2.16.0). The RISE index has riscv64 wheels up to 2.15.0+cpu.\n\n- Release wheels come from the generated `generated-linux-*-binary-manywheel-nightly.yml` workflows through `_binary-build-linux.yml`: aarch64 on self-hosted `l-arm64g3-*` runners, s390x on self-hosted `linux.s390x` runners in the `manylinuxs390x-builder` image (s390x is built nightly but not published to PyPI). riscv64 would follow the s390x row, native, with a `manylinux_2_39` builder image; `riscv64.yml` today is only a `ciflow/riscv64/*` cross-build CI job.\n- Builder image: `#191225` (`@luhenry`, manywheel Dockerfile for riscv64) was merged, then reverted by `@malfet` (COLLABORATOR, 2026-07-28), who objected to one more Dockerfile flavour and requested changes: split it into a script generalisation plus a justified new image. It is now marked Stale. `#190887` (native build image for linux-riscv64) was merged on 2026-07-27.\n- Upstream coordination: tracking issue `#180975` (XuanTie and Ruyi, open) and RFC `#171659`, where `@malfet` (2026-01-05) said RISC-V either needs a more direct partnership or can run out of tree. `@zklaus` (COLLABORATOR) restored the in-tree cross job in `#194880` and argues for keeping cross coverage, while `@luhenry` wants the native path (2026-08-28). Open test-side PRs: `#195345` (riscv64 test blocklist, draft), `#193334`, `#207223`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-torch.yml. Patches for 2.15.0+cpu carry only `0001-CI-Add-manywheel-Dockerfile-for-riscv64.patch` (the reverted `#191225`); older versions also carried `0002-CI-Add-cpu-riscv64-support-to-manywheel-scripts.patch` and, for 2.13.0, `0003-CI-Add-native-build-image-for-linux-riscv64.patch` (same title as the merged `#190887`).\n",
+    "description_digest": "67bcc7a9e3b8aff268274a32fcfd63447109c19cab3724b2326fdcbad4a8c325",
+    "id": 7192977983,
+    "notes": "Rank 58 (torch 2.16.0). The RISE index has riscv64 wheels up to 2.15.0+cpu.\n\n- Release wheels come from the generated `generated-linux-*-binary-manywheel-nightly.yml` workflows through `_binary-build-linux.yml`: aarch64 on self-hosted `l-arm64g3-*` runners, s390x on self-hosted `linux.s390x` runners in the `manylinuxs390x-builder` image (s390x is built nightly but not published to PyPI). riscv64 would follow the s390x row, native, with a `manylinux_2_39` builder image; `riscv64.yml` today is only a `ciflow/riscv64/*` cross-build CI job.\n- Builder image: `#191225` (`@luhenry`, manywheel Dockerfile for riscv64) was merged, then reverted by `@malfet` (COLLABORATOR, 2026-07-28), who objected to one more Dockerfile flavour and requested changes: split it into a script generalisation plus a justified new image. It is now marked Stale. `#190887` (native build image for linux-riscv64) was merged on 2026-07-27.\n- Upstream coordination: tracking issue `#180975` (XuanTie and Ruyi, open) and RFC `#171659`, where `@malfet` (2026-01-05) said RISC-V either needs a more direct partnership or can run out of tree. `@zklaus` (COLLABORATOR) restored the in-tree cross job in `#194880` and argues for keeping cross coverage, while `@luhenry` wants the native path (2026-08-28). Open test-side PRs: `#195345` (riscv64 test blocklist, draft), `#193334`, `#207223`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-torch.yml. Patches for 2.15.0+cpu carry only `0001-CI-Add-manywheel-Dockerfile-for-riscv64.patch` (the reverted `#191225`); older versions also carried `0002-CI-Add-cpu-riscv64-support-to-manywheel-scripts.patch` and, for 2.13.0, `0003-CI-Add-native-build-image-for-linux-riscv64.patch` (same title as the merged `#190887`).",
+    "number": 683,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/683"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "f3f9249c8037c5fdc725277e7ef2b5d4a764de83",
+    "full_name": "pytorch/pytorch",
+    "repository_id": 65600975
+  },
+  "upstream_pr": null
+}

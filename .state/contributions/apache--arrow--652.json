@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "apache--arrow/652",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "pyarrow"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "apache--arrow",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/apache/arrow\n\n### Packages\n\npyarrow\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 10 (pyarrow 27.0.0). The RISE index has riscv64 wheels up to 26.0.0.\n\n- Release wheels are not built by a plain GitHub Actions workflow: they are Crossbow tasks defined in `dev/tasks/tasks.yml` and rendered from `dev/tasks/python-wheels/github.linux.yml`, which run `archery docker run` on a native runner per arch (amd64 on `ubuntu-latest`, arm64 on `ubuntu-24.04-arm`) for `manylinux_2_28` and `musllinux_1_2`. riscv64 would follow the arm64 rows on a native runner, but with `manylinux_2_39`.\n- Open draft `#49556` (for issue `#49555`, both by `@gounthar`) adds riscv64 to `tasks.yml`, `github.linux.yml`, `compose.yaml` and vcpkg triplets. `@pitrou` (MEMBER) raised maintenance concerns and asked first for a Docker-based riscv64 C++ CI job (`archery docker`, as in `cpp.yml`), since wheel builds do not run the C++ test suite; he then called a ~4 h native build \"a lot\". `@raulcd` asked about the runner App's permissions under the Apache org (ASF INFRA may be involved). Last comment, `@luhenry` (2026-04-10): not expected to merge on current hardware, waiting for faster runners.\n- riscv64 C++ fixes already merged upstream: `#50799` (Gandiva LLVM JIT relocation, `#50862`) and `#51493` (bpacking shift), both by `@domibel`. Open RVV work: `#51340`, `#51334`, `#55573`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyarrow.yml (no patches).\n",
+    "description_digest": "91be9f792bf52e8746fae0deef7e0d7df119d94f7c64dbf21ca9c135acc4cfda",
+    "id": 7192932976,
+    "notes": "Rank 10 (pyarrow 27.0.0). The RISE index has riscv64 wheels up to 26.0.0.\n\n- Release wheels are not built by a plain GitHub Actions workflow: they are Crossbow tasks defined in `dev/tasks/tasks.yml` and rendered from `dev/tasks/python-wheels/github.linux.yml`, which run `archery docker run` on a native runner per arch (amd64 on `ubuntu-latest`, arm64 on `ubuntu-24.04-arm`) for `manylinux_2_28` and `musllinux_1_2`. riscv64 would follow the arm64 rows on a native runner, but with `manylinux_2_39`.\n- Open draft `#49556` (for issue `#49555`, both by `@gounthar`) adds riscv64 to `tasks.yml`, `github.linux.yml`, `compose.yaml` and vcpkg triplets. `@pitrou` (MEMBER) raised maintenance concerns and asked first for a Docker-based riscv64 C++ CI job (`archery docker`, as in `cpp.yml`), since wheel builds do not run the C++ test suite; he then called a ~4 h native build \"a lot\". `@raulcd` asked about the runner App's permissions under the Apache org (ASF INFRA may be involved). Last comment, `@luhenry` (2026-04-10): not expected to merge on current hardware, waiting for faster runners.\n- riscv64 C++ fixes already merged upstream: `#50799` (Gandiva LLVM JIT relocation, `#50862`) and `#51493` (bpacking shift), both by `@domibel`. Open RVV work: `#51340`, `#51334`, `#55573`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pyarrow.yml (no patches).",
+    "number": 652,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/652"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "ece7b3bcbeac1660154e9afc3865026f3ea27018",
+    "full_name": "apache/arrow",
+    "repository_id": 51905353
+  },
+  "upstream_pr": null
+}

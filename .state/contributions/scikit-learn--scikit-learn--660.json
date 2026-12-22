@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "scikit-learn--scikit-learn/660",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "scikit-learn"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "scikit-learn--scikit-learn",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/scikit-learn/scikit-learn\n\n### Packages\n\nscikit-learn\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 20 (scikit-learn 1.10.0). The RISE index has riscv64 wheels up to 1.9.1.\n\n- Wheels are no longer built in this repo: `.github/workflows/wheels.yml` only calls `scikit-learn/scikit-learn-release/.github/workflows/build-wheels.yml@main`. Plan against https://github.com/scikit-learn/scikit-learn-release, whose matrix uses native runners per arch (x86_64 on `ubuntu-latest`, aarch64 on `ubuntu-24.04-arm`), manylinux only. riscv64 would follow the aarch64 rows on a native runner with `manylinux_2_39`.\n- Open PR `#33580` by `@gounthar` (2026-03-19) edits this repo's `wheels.yml`, which is now a stub, so it targets the wrong file; no maintainer review.\n- Earlier issue `#30123` was closed by `@lesteve` (MEMBER, 2024-10-23). `@ogrisel` (MEMBER) set the bar: show the test suite running in under 30 minutes on a public CI service and official riscv64 wheels might be reconsidered. Measure that on `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-learn.yml (no patches).\n",
+    "description_digest": "9bb97f546cbbf6a980f0d356b4679240c68beea51f892a7c0adc058f7465b238",
+    "id": 7192944360,
+    "notes": "Rank 20 (scikit-learn 1.10.0). The RISE index has riscv64 wheels up to 1.9.1.\n\n- Wheels are no longer built in this repo: `.github/workflows/wheels.yml` only calls `scikit-learn/scikit-learn-release/.github/workflows/build-wheels.yml@main`. Plan against https://github.com/scikit-learn/scikit-learn-release, whose matrix uses native runners per arch (x86_64 on `ubuntu-latest`, aarch64 on `ubuntu-24.04-arm`), manylinux only. riscv64 would follow the aarch64 rows on a native runner with `manylinux_2_39`.\n- Open PR `#33580` by `@gounthar` (2026-03-19) edits this repo's `wheels.yml`, which is now a stub, so it targets the wrong file; no maintainer review.\n- Earlier issue `#30123` was closed by `@lesteve` (MEMBER, 2024-10-23). `@ogrisel` (MEMBER) set the bar: show the test suite running in under 30 minutes on a public CI service and official riscv64 wheels might be reconsidered. Measure that on `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-learn.yml (no patches).",
+    "number": 660,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/660"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "f8b5af7c3b8b4187b2f27417239a2cfda7e332d9",
+    "full_name": "scikit-learn/scikit-learn",
+    "repository_id": 843222
+  },
+  "upstream_pr": null
+}

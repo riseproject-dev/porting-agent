@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "nodejs-wheel-binaries"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "njzjz--nodejs-wheel",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/njzjz/nodejs-wheel\n\n### Packages\n\nnodejs-wheel-binaries\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 87 (nodejs-wheel-binaries 24.19.0). The RISE index has a riscv64 development build, 24.19.1.dev0+g0a3c599f0.d20260908.\n\n- The wheel compiles Node.js from source: `CMakeLists.txt` downloads the `nodejs/node` tag and runs its `configure` and `make` through scikit-build-core. That is a long build, which favours a native runner over QEMU.\n- Topology in `.github/workflows/build_wheel.yml`: x86_64 manylinux and musllinux on `ubuntu-latest`, aarch64 manylinux and musllinux on the native `ubuntu-24.04-arm`, `CIBW_ARCHS: all` with a per-row `platform_id`. riscv64 would be `ubuntu-24.04-riscv` rows for `manylinux_riscv64` and `musllinux_riscv64` (`manylinux_2_39` and `musllinux_1_2`). The repo builds two Node.js lines, `master` and `current` (`sync-branch.yml` syncs the first into the second); say which the change targets.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-nodejs-wheel-binaries.yml. Its one patch passes `--openssl-no-asm` to Node's `configure` on riscv64, because Node's `deps/openssl/openssl_asm.gypi` has no riscv64 branch and falls back to the x86_64 asm config with `-m64`; marked \"To upstream\", not yet submitted.\n- No riscv64 issue or PR found in this repo. A stale branch `more-linux-arches` (one commit by `@njzjz`, 2024-04-28, 90 commits behind `master`) tried aarch64, ppc64le and s390x under QEMU on `ubuntu-latest`; only aarch64 shipped, and natively.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 24.19.0 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core>=0.3.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n",
+    "description_digest": "55bc3ba26aa512ffa09adc89db492cd5a882674a8947bce750b99b72d32baef9",
+    "id": 6704290394,
+    "notes": "Rank 87 (nodejs-wheel-binaries 24.19.0). The RISE index has a riscv64 development build, 24.19.1.dev0+g0a3c599f0.d20260908.\n\n- The wheel compiles Node.js from source: `CMakeLists.txt` downloads the `nodejs/node` tag and runs its `configure` and `make` through scikit-build-core. That is a long build, which favours a native runner over QEMU.\n- Topology in `.github/workflows/build_wheel.yml`: x86_64 manylinux and musllinux on `ubuntu-latest`, aarch64 manylinux and musllinux on the native `ubuntu-24.04-arm`, `CIBW_ARCHS: all` with a per-row `platform_id`. riscv64 would be `ubuntu-24.04-riscv` rows for `manylinux_riscv64` and `musllinux_riscv64` (`manylinux_2_39` and `musllinux_1_2`). The repo builds two Node.js lines, `master` and `current` (`sync-branch.yml` syncs the first into the second); say which the change targets.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-nodejs-wheel-binaries.yml. Its one patch passes `--openssl-no-asm` to Node's `configure` on riscv64, because Node's `deps/openssl/openssl_asm.gypi` has no riscv64 branch and falls back to the x86_64 asm config with `-m64`; marked \"To upstream\", not yet submitted.\n- No riscv64 issue or PR found in this repo. A stale branch `more-linux-arches` (one commit by `@njzjz`, 2024-04-28, 90 commits behind `master`) tried aarch64, ppc64le and s390x under QEMU on `ubuntu-latest`; only aarch64 shipped, and natively.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 24.19.0 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core>=0.3.0`\n- runtime dependencies: none\n- test requirements used downstream: none",
+    "number": 312,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/312"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "11762ea4a3585c5e10f576dbddf21564da61a7cf",
+    "full_name": "njzjz/nodejs-wheel",
+    "repository_id": 699178029
+  },
+  "upstream_pr": null
+}

@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "jquast--wcwidth/655",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "wcwidth"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "jquast--wcwidth",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/jquast/wcwidth\n\n### Packages\n\nwcwidth\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 13 (wcwidth 0.9.6). The RISE index has riscv64 wheels for 0.9.6.\n\n- Topology in `.github/workflows/wheels.yml`: one native runner per architecture by design (the comment says emulation \"would build them fine but skip or fake the tests\"), aarch64 on `ubuntu-24.04-arm`. riscv64 would join as a native `ubuntu-24.04-riscv` row; QEMU goes against the stated policy.\n- `pyproject.toml` pins `manylinux2014` images and lists Linux archs `x86_64 i686 aarch64`; riscv64 needs its arch added and `manylinux_2_39`. A `py3-none-any` wheel built with `WCWIDTH_NO_EXTENSION=1` already installs on riscv64 without compiling.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-wcwidth.yml (single patch raising the abi3 floor from cp310 to cp311, marked RISE-only).\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "0729172f213bfb03c58b396b5aa12ff5974c4ce25ffabbf0ae3f77430dfac637",
+    "id": 7192937242,
+    "notes": "Rank 13 (wcwidth 0.9.6). The RISE index has riscv64 wheels for 0.9.6.\n\n- Topology in `.github/workflows/wheels.yml`: one native runner per architecture by design (the comment says emulation \"would build them fine but skip or fake the tests\"), aarch64 on `ubuntu-24.04-arm`. riscv64 would join as a native `ubuntu-24.04-riscv` row; QEMU goes against the stated policy.\n- `pyproject.toml` pins `manylinux2014` images and lists Linux archs `x86_64 i686 aarch64`; riscv64 needs its arch added and `manylinux_2_39`. A `py3-none-any` wheel built with `WCWIDTH_NO_EXTENSION=1` already installs on riscv64 without compiling.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-wcwidth.yml (single patch raising the abi3 floor from cp310 to cp311, marked RISE-only).\n- No riscv64 issue or PR found in this repo.",
+    "number": 655,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/655"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "441aad3cf5164ed0d3453f4fb9c9bfc4db15662f",
+    "full_name": "jquast/wcwidth",
+    "repository_id": 18464187
+  },
+  "upstream_pr": null
+}

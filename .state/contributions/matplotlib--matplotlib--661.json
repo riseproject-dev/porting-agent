@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "matplotlib--matplotlib/661",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "matplotlib"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "matplotlib--matplotlib",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/matplotlib/matplotlib\n\n### Packages\n\nmatplotlib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 21 (matplotlib 3.11.2). The RISE index has riscv64 wheels up to 3.11.1.\n\n- Topology in `.github/workflows/cibuildwheel.yml`: native runners per arch, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with `CIBW_ARCHS` from the matrix; no QEMU rows, and no publish job in the workflow (wheels are uploaded as artifacts). `pyproject.toml` pins `manylinux-x86_64-image = \"manylinux2014\"`; riscv64 would follow the aarch64 row on a native runner with `manylinux_2_39`.\n- riscv64 test fixes already merged: `#32446` by `@hrw` (longer CI timeouts in `test_determinism.py` and `test_sphinxext.py`, NaN handling in `ticker.py`), merged 2026-11-11, backported to v3.11.x in `#32618` by `@QuLogic`.\n- Open issue `#25123` (2023): bundled FreeType failed to build on riscv64. `@tacaswell` (MEMBER) suggested defaulting to system FreeType where the pinned one does not build; no fix recorded. Check whether the pinned FreeType now builds in `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-matplotlib.yml (patches raise the `test_fontcache_thread_safe` subprocess timeout from 10 to 20 s and, for 3.11.0, pin pytest; no test skips).\n",
+    "description_digest": "006ce2f42b68e1a5acb767067dfebdf2c3705380207add9361d1c740cba1fe7a",
+    "id": 7192945719,
+    "notes": "Rank 21 (matplotlib 3.11.2). The RISE index has riscv64 wheels up to 3.11.1.\n\n- Topology in `.github/workflows/cibuildwheel.yml`: native runners per arch, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with `CIBW_ARCHS` from the matrix; no QEMU rows, and no publish job in the workflow (wheels are uploaded as artifacts). `pyproject.toml` pins `manylinux-x86_64-image = \"manylinux2014\"`; riscv64 would follow the aarch64 row on a native runner with `manylinux_2_39`.\n- riscv64 test fixes already merged: `#32446` by `@hrw` (longer CI timeouts in `test_determinism.py` and `test_sphinxext.py`, NaN handling in `ticker.py`), merged 2026-11-11, backported to v3.11.x in `#32618` by `@QuLogic`.\n- Open issue `#25123` (2023): bundled FreeType failed to build on riscv64. `@tacaswell` (MEMBER) suggested defaulting to system FreeType where the pinned one does not build; no fix recorded. Check whether the pinned FreeType now builds in `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-matplotlib.yml (patches raise the `test_fontcache_thread_safe` subprocess timeout from 10 to 20 s and, for 3.11.0, pin pytest; no test skips).",
+    "number": 661,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/661"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "full_name": "matplotlib/matplotlib",
+    "repository_id": 1385122
+  },
+  "upstream_pr": null
+}

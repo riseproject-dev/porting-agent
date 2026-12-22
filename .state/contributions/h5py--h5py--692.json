@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "h5py--h5py/692",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "h5py"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "h5py--h5py",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/h5py/h5py\n\n### Packages\n\nh5py\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 76 (h5py 3.16.0). The RISE index has riscv64 wheels for 3.16.0.\n\n- Topology in `.github/workflows/build_wheels.yml`: native runner per arch (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row.\n- The build images bundle a prebuilt HDF5: `[tool.cibuildwheel]` in `pyproject.toml` sets `ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`, built by https://github.com/h5py/hdf5-manylinux (`build-image.yml`, native runners for x86_64, aarch64 and ppc64le, the latter on `ubuntu-24.04-ppc64le`). riscv64 needs `manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5` images from that repo first, following the ppc64le rows; h5py itself publishes no ppc64le wheels yet.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-h5py.yml (single patch: packages the libaec SZIP licence with the wheels).\n- No riscv64 issue or PR found in this repo or in h5py/hdf5-manylinux.\n",
+    "description_digest": "80a397e4ee88257fccc47e4123980699983e7c58750ec0e8b45d92d384334946",
+    "id": 7192990941,
+    "notes": "Rank 76 (h5py 3.16.0). The RISE index has riscv64 wheels for 3.16.0.\n\n- Topology in `.github/workflows/build_wheels.yml`: native runner per arch (`ubuntu-latest` x86_64, `ubuntu-24.04-arm` aarch64), manylinux and musllinux. riscv64 would be a native `ubuntu-24.04-riscv` row.\n- The build images bundle a prebuilt HDF5: `[tool.cibuildwheel]` in `pyproject.toml` sets `ghcr.io/h5py/manylinux_2_28_<arch>-hdf5` and `ghcr.io/h5py/musllinux_1_2_<arch>-hdf5`, built by https://github.com/h5py/hdf5-manylinux (`build-image.yml`, native runners for x86_64, aarch64 and ppc64le, the latter on `ubuntu-24.04-ppc64le`). riscv64 needs `manylinux_2_39_riscv64-hdf5` and `musllinux_1_2_riscv64-hdf5` images from that repo first, following the ppc64le rows; h5py itself publishes no ppc64le wheels yet.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-h5py.yml (single patch: packages the libaec SZIP licence with the wheels).\n- No riscv64 issue or PR found in this repo or in h5py/hdf5-manylinux.",
+    "number": 692,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/692"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "d3f5dd4a6cee982b77d7542355755d747806a83c",
+    "full_name": "h5py/h5py",
+    "repository_id": 5894962
+  },
+  "upstream_pr": null
+}

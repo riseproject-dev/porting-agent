@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "temporalio--sdk-python/686",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "temporalio"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "temporalio--sdk-python",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/temporalio/sdk-python\n\n### Packages\n\ntemporalio\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 66 (temporalio 1.38.0). The RISE index has riscv64 wheels up to 1.35.0.\n\n- Topology in `.github/workflows/release-publish.yml` (manual `workflow_dispatch`): native runner per arch, one cibuildwheel `cp311` abi3 build each. aarch64 manylinux and musllinux run on the larger `ubuntu-24.04-arm64-2-core` runner. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, and would also need adding to `build` in `[tool.cibuildwheel]` of `pyproject.toml`, which lists every target explicitly.\n- Release wheel testing needs a local Temporal dev server, which ships no riscv64 binary (the bridge raises \"Unsupported arch: riscv64\"). The downstream recipe therefore runs only a server-free subset of the tests, with several `--deselect`s. Each of those is a finding to diagnose, and the dev-server binary is a dependency outside this repo.\n- protoc: `scripts/cibuildwheel_before_build_linux.sh` falls back to `pip install protoc-wheel-0` when no `protoc` is found, and protoc-wheel-0 has no riscv64 wheel or sdist; the downstream recipe installs `protobuf-compiler` from the image's CRB repo instead. The Rust core comes from the recursive submodule `temporalio/bridge/sdk-core` (`temporalio/sdk-rust`).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-temporalio.yml (no patches; overrides before-build, environment and tests).\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "e275a9b4fc5aeede4f8208fdfc4a842acaea1b223273fd906e784bf18e67cb7c",
+    "id": 7192982450,
+    "notes": "Rank 66 (temporalio 1.38.0). The RISE index has riscv64 wheels up to 1.35.0.\n\n- Topology in `.github/workflows/release-publish.yml` (manual `workflow_dispatch`): native runner per arch, one cibuildwheel `cp311` abi3 build each. aarch64 manylinux and musllinux run on the larger `ubuntu-24.04-arm64-2-core` runner. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, and would also need adding to `build` in `[tool.cibuildwheel]` of `pyproject.toml`, which lists every target explicitly.\n- Release wheel testing needs a local Temporal dev server, which ships no riscv64 binary (the bridge raises \"Unsupported arch: riscv64\"). The downstream recipe therefore runs only a server-free subset of the tests, with several `--deselect`s. Each of those is a finding to diagnose, and the dev-server binary is a dependency outside this repo.\n- protoc: `scripts/cibuildwheel_before_build_linux.sh` falls back to `pip install protoc-wheel-0` when no `protoc` is found, and protoc-wheel-0 has no riscv64 wheel or sdist; the downstream recipe installs `protobuf-compiler` from the image's CRB repo instead. The Rust core comes from the recursive submodule `temporalio/bridge/sdk-core` (`temporalio/sdk-rust`).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-temporalio.yml (no patches; overrides before-build, environment and tests).\n- No riscv64 issue or PR found in this repo.",
+    "number": 686,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/686"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "93fc7628e7dffbc14f5e97157a7af50a7bada570",
+    "full_name": "temporalio/sdk-python",
+    "repository_id": 451613653
+  },
+  "upstream_pr": null
+}

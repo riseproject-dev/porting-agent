@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "shapely--shapely/676",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "shapely"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "shapely--shapely",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/shapely/shapely\n\n### Packages\n\nshapely\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 48 (shapely 2.2.0). The RISE index has riscv64 wheels for 2.2.0.\n\n- Topology in `.github/workflows/release.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64). Each row first builds a GEOS base image with `docker/build-push-action` (`<baseimage>_geos:<GEOS_VERSION>` from `manylinux_2_28_<arch>` or `musllinux_1_2_<arch>`), then runs cibuildwheel with `CIBW_ARCHS` and per-arch `CIBW_MANYLINUX_*_IMAGE`. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, from `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n- `[tool.cibuildwheel] skip` in `pyproject.toml` explicitly excludes `*_ppc64le` and `*_s390x`; check the history of that line for the maintainers' stance on extra architectures.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-shapely.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "86e665862e835a5733520294dde4e6d52b8436e2e533dbfc13dc32fb74900d5d",
+    "id": 7192967345,
+    "notes": "Rank 48 (shapely 2.2.0). The RISE index has riscv64 wheels for 2.2.0.\n\n- Topology in `.github/workflows/release.yml`: native runner per arch (`ubuntu-24.04-arm` for aarch64). Each row first builds a GEOS base image with `docker/build-push-action` (`<baseimage>_geos:<GEOS_VERSION>` from `manylinux_2_28_<arch>` or `musllinux_1_2_<arch>`), then runs cibuildwheel with `CIBW_ARCHS` and per-arch `CIBW_MANYLINUX_*_IMAGE`. riscv64 would follow the aarch64 rows on `ubuntu-24.04-riscv`, from `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.\n- `[tool.cibuildwheel] skip` in `pyproject.toml` explicitly excludes `*_ppc64le` and `*_s390x`; check the history of that line for the maintainers' stance on extra architectures.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-shapely.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
+    "number": 676,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/676"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",
+    "full_name": "shapely/shapely",
+    "repository_id": 3080613
+  },
+  "upstream_pr": null
+}

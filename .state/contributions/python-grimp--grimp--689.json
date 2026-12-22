@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "python-grimp--grimp/689",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "grimp"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "python-grimp--grimp",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/python-grimp/grimp\n\n### Packages\n\ngrimp\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 71 (grimp 3.21). The RISE index has riscv64 wheels up to 3.18.\n\n- Topology in `.github/workflows/release.yml` (`PyO3/maturin-action@v1`): aarch64 builds natively on `ubuntu-24.04-arm`; armv7, s390x and ppc64le cross-compile on `ubuntu-24.04` in `ghcr.io/rust-cross/manylinux2014-cross` images, limited to Python 3.11 to 3.14t because those images lack 3.15. The musllinux job cross-compiles every target (aarch64 too) on `ubuntu-latest` with `musllinux_1_2`. riscv64 would join the s390x and ppc64le cross rows plus a musllinux row; check which image `manylinux: auto` picks for riscv64, or use the native `ubuntu-24.04-riscv` runner like aarch64 to get 3.15.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grimp.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
+    "description_digest": "13f7b52846398436ff6d52d43961229b62fb5e58147ae6d07804d16bbdf8e1cb",
+    "id": 7192986777,
+    "notes": "Rank 71 (grimp 3.21). The RISE index has riscv64 wheels up to 3.18.\n\n- Topology in `.github/workflows/release.yml` (`PyO3/maturin-action@v1`): aarch64 builds natively on `ubuntu-24.04-arm`; armv7, s390x and ppc64le cross-compile on `ubuntu-24.04` in `ghcr.io/rust-cross/manylinux2014-cross` images, limited to Python 3.11 to 3.14t because those images lack 3.15. The musllinux job cross-compiles every target (aarch64 too) on `ubuntu-latest` with `musllinux_1_2`. riscv64 would join the s390x and ppc64le cross rows plus a musllinux row; check which image `manylinux: auto` picks for riscv64, or use the native `ubuntu-24.04-riscv` runner like aarch64 to get 3.15.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-grimp.yml (no patches).\n- No riscv64 issue or PR found in this repo.",
+    "number": 689,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/689"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "058037822cd84a2a2ea0cd1fe611348263c30121",
+    "full_name": "python-grimp/grimp",
+    "repository_id": 156248550
+  },
+  "upstream_pr": null
+}

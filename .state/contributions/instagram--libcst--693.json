@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "instagram--libcst/693",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "libcst"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "instagram--libcst",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/Instagram/LibCST\n\n### Packages\n\nlibcst\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 77 (libcst 1.10.0). The RISE index has riscv64 wheels up to 1.9.0.\n\n- A riscv64 PR is already open: `#1453` by `@justeph` (2026-05-21), adding a native `ubuntu-24.04-riscv` row and skipping musllinux riscv64. The Meta CLA was signed on 2026-05-27 (`CLA Signed` label), but no maintainer has reviewed or commented in seven months. The PR reports 1h39 per native build against 3h under QEMU. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/build.yml`: one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, macOS, Windows) running cibuildwheel v4.2.0 with the default archs; Rust is installed in `before-all` of `[tool.cibuildwheel.linux]` in `pyproject.toml`, which also skips musllinux for ppc64le, s390x and armv7l. riscv64 would follow the `ubuntu-24.04-arm` row.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-libcst.yml (no patches).\n",
+    "description_digest": "466230fc7e8487cb2aa74aaa416e5fd6d03754563d7f13493be9dd44c9ddfc75",
+    "id": 7192992316,
+    "notes": "Rank 77 (libcst 1.10.0). The RISE index has riscv64 wheels up to 1.9.0.\n\n- A riscv64 PR is already open: `#1453` by `@justeph` (2026-05-21), adding a native `ubuntu-24.04-riscv` row and skipping musllinux riscv64. The Meta CLA was signed on 2026-05-27 (`CLA Signed` label), but no maintainer has reviewed or commented in seven months. The PR reports 1h39 per native build against 3h under QEMU. Read it before proposing anything, and say whether a new PR helps or only adds noise.\n- Topology in `.github/workflows/build.yml`: one native runner per platform (`ubuntu-latest`, `ubuntu-24.04-arm`, macOS, Windows) running cibuildwheel v4.2.0 with the default archs; Rust is installed in `before-all` of `[tool.cibuildwheel.linux]` in `pyproject.toml`, which also skips musllinux for ppc64le, s390x and armv7l. riscv64 would follow the `ubuntu-24.04-arm` row.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-libcst.yml (no patches).",
+    "number": 693,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/693"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "d4a31cd559b6720e846856739525a8a9cc2b929f",
+    "full_name": "Instagram/LibCST",
+    "repository_id": 200896124
+  },
+  "upstream_pr": null
+}

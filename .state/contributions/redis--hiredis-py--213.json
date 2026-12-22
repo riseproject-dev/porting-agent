@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "redis--hiredis-py/213",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "hiredis"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "redis--hiredis-py",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/redis/hiredis-py\n\n### Packages\n\nhiredis\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 73 (hiredis 3.5.0). The RISE index has riscv64 wheels up to 3.4.2.\n\n- Topology in `.github/workflows/REUSABLE-wheeler.yaml` (called by `pypi-publish.yaml` and `wheelbuild-labeled.yaml`): a single `ubuntu-latest` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`, manylinux and musllinux. riscv64 would join that list under QEMU.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hiredis.yml (single patch: ships the vendored hiredis licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 3.5.0 (no riscv64 wheel on pypi.org; the snapshot analysed 3.4.2)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+    "description_digest": "923e05df6e58738d7cf2831a927a98c5641fe61643729303a42bbdbbf21aea87",
+    "id": 6704003768,
+    "notes": "Rank 73 (hiredis 3.5.0). The RISE index has riscv64 wheels up to 3.4.2.\n\n- Topology in `.github/workflows/REUSABLE-wheeler.yaml` (called by `pypi-publish.yaml` and `wheelbuild-labeled.yaml`): a single `ubuntu-latest` (x86_64) job runs `docker/setup-qemu-action` and cibuildwheel with `CIBW_ARCHS_LINUX: auto aarch64 ppc64le s390x`, manylinux and musllinux. riscv64 would join that list under QEMU.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-hiredis.yml (single patch: ships the vendored hiredis licence next to the package's own).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 3.5.0 (no riscv64 wheel on pypi.org; the snapshot analysed 3.4.2)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.",
+    "number": 213,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/213"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "49f0d3e7813cfaf561a1fb80ca7e2bb28d56f3dc",
+    "full_name": "redis/hiredis-py",
+    "repository_id": 1303362
+  },
+  "upstream_pr": null
+}

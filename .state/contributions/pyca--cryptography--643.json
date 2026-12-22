@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "pyca--cryptography/643",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "cryptography"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "pyca--cryptography",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/pyca/cryptography\n\n### Packages\n\ncryptography\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 1 (cryptography 51.0.1). The RISE index has riscv64 wheels up to 50.0.2.\n\n- Earlier request: `pyca/cryptography#14460` (closed). `@alex` and `@reaperhulk` set the bar for a new architecture (FAQ: https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture): free, ephemeral runners operated by someone else as a GitHub integration, at least 3 concurrent jobs, tests in under 10 minutes on every PR. Last word (2026-06-06): reopen \"if/when high performing RISCV is available\". Check whether the RISE `ubuntu-24.04-riscv` runners meet each criterion, with numbers.\n- Topology: native runners per architecture in `.github/workflows/wheel-builder.yml` (aarch64 and armv7l on `ubuntu-24.04-arm`, ppc64le on `ubuntu-24.04-ppc64le-p10`), each inside a `ghcr.io/pyca/cryptography-manylinux*` image. riscv64 follows the ppc64le rows: native runner, `manylinux_2_39`.\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptography.yml (patches under `patches/cryptography/`: abi3 floor and static engine fallbacks).\n",
+    "description_digest": "eb207fddec0add6de4ffcf022cc74b1fcc8b6627803ce02a9ae72f5ce0cd15e1",
+    "id": 7192920644,
+    "notes": "Rank 1 (cryptography 51.0.1). The RISE index has riscv64 wheels up to 50.0.2.\n\n- Earlier request: `pyca/cryptography#14460` (closed). `@alex` and `@reaperhulk` set the bar for a new architecture (FAQ: https://cryptography.io/en/latest/faq/#will-you-upload-wheels-for-my-non-x86-non-arm64-cpu-architecture): free, ephemeral runners operated by someone else as a GitHub integration, at least 3 concurrent jobs, tests in under 10 minutes on every PR. Last word (2026-06-06): reopen \"if/when high performing RISCV is available\". Check whether the RISE `ubuntu-24.04-riscv` runners meet each criterion, with numbers.\n- Topology: native runners per architecture in `.github/workflows/wheel-builder.yml` (aarch64 and armv7l on `ubuntu-24.04-arm`, ppc64le on `ubuntu-24.04-ppc64le-p10`), each inside a `ghcr.io/pyca/cryptography-manylinux*` image. riscv64 follows the ppc64le rows: native runner, `manylinux_2_39`.\n- Those images come from `pyca/infra`, whose port is parked (porting-agent issue `riseproject-dev/porting-agent#630`). The images need riscv64 first.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cryptography.yml (patches under `patches/cryptography/`: abi3 floor and static engine fallbacks).",
+    "number": 643,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/643"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "main",
+    "base_sha": "f8c0d6767bb0963fda9fa8408bd7cf15a4db8dd0",
+    "full_name": "pyca/cryptography",
+    "repository_id": 11939484
+  },
+  "upstream_pr": null
+}

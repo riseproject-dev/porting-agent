@@ -1,0 +1,90 @@
+{
+  "active_task": null,
+  "activity": "provisioning",
+  "admission_class": null,
+  "admission_override": null,
+  "budget": {
+    "attempts_used": 0,
+    "failed_tasks": 0,
+    "github_failures": {
+      "at": null,
+      "count": 0,
+      "reads": 0,
+      "repository": 0,
+      "since": null
+    },
+    "policy_id": "2026-11-18.1-proposed",
+    "reruns": {
+      "count": 0,
+      "head_sha": null
+    },
+    "spent_estimate_usd_cents": 0
+  },
+  "ci_bootstrap_head": null,
+  "ci_rerun": null,
+  "clean_head_ci_dispatch": null,
+  "clean_head_ci_evidence_id": null,
+  "clean_head_ci_since": null,
+  "clean_head_sha": null,
+  "contribution_id": "fastuuid--fastuuid/673",
+  "created_at": "2026-12-22T18:00:49.348428+00:00",
+  "debug_commits": [],
+  "distributions": [
+    "fastuuid"
+  ],
+  "follows": null,
+  "fork": null,
+  "generation": 0,
+  "handoff_approval": null,
+  "handoff_request": null,
+  "last_ci_evidence_id": null,
+  "merge": null,
+  "owners": {
+    "backup": null,
+    "handoff_reviewer": null,
+    "primary": null,
+    "submitter": null
+  },
+  "parked_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "paused_reason": null,
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
+  "phase": "queued",
+  "plan_evidence_id": null,
+  "prerequisite_ids": [],
+  "previous_phase": null,
+  "processed_pr_conversation_comment_ids": [],
+  "processed_results": [],
+  "processed_review_comment_ids": [],
+  "processed_review_ids": [],
+  "project_id": "fastuuid--fastuuid",
+  "refresh": null,
+  "release_acceptance": null,
+  "retirement": null,
+  "revision": 0,
+  "schema_version": 1,
+  "scope_coverage_complete": false,
+  "scope_paths": null,
+  "submission_rewrite_id": null,
+  "target_contract_id": null,
+  "terminal_reason": null,
+  "tracking_issue": {
+    "description": "### Upstream repository\n\nhttps://github.com/fastuuid/fastuuid\n\n### Packages\n\nfastuuid\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 42 (fastuuid 0.14.0). The RISE index has riscv64 wheels for 0.14.0.\n\n- Open `#70` by `@threexc` (RISE, 2026-08-21) enables free-threaded builds and cleans up `ci-cd.yml`, as a first step before a riscv64 PR. No maintainer has reviewed it; the last commit on the default branch is from 2025-10-19 (`@andersk`). Read it and decide whether to build on it or wait for a response.\n- Topology in `.github/workflows/ci-cd.yml`: every Linux target (x86_64, i686, aarch64, glibc and musl) is cross-compiled by `PyO3/maturin-action` on `ubuntu-latest`, and only x86_64 wheels are tested. riscv64 would be one more `riscv64gc-unknown-linux-gnu` row; testing it would need QEMU or `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastuuid.yml (no patches).\n",
+    "description_digest": "f3af3e1dcc6b5140f77142fcd83c48c9fa69a7c1bbcc9557011325aceb750634",
+    "id": 7192962971,
+    "notes": "Rank 42 (fastuuid 0.14.0). The RISE index has riscv64 wheels for 0.14.0.\n\n- Open `#70` by `@threexc` (RISE, 2026-08-21) enables free-threaded builds and cleans up `ci-cd.yml`, as a first step before a riscv64 PR. No maintainer has reviewed it; the last commit on the default branch is from 2025-10-19 (`@andersk`). Read it and decide whether to build on it or wait for a response.\n- Topology in `.github/workflows/ci-cd.yml`: every Linux target (x86_64, i686, aarch64, glibc and musl) is cross-compiled by `PyO3/maturin-action` on `ubuntu-latest`, and only x86_64 wheels are tested. riscv64 would be one more `riscv64gc-unknown-linux-gnu` row; testing it would need QEMU or `ubuntu-24.04-riscv`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fastuuid.yml (no patches).",
+    "number": 673,
+    "url": "https://github.com/riseproject-dev/porting-agent/issues/673"
+  },
+  "updated_at": "2026-12-22T18:00:49.348428+00:00",
+  "upstream": {
+    "base_ref": "master",
+    "base_sha": "d33252258c7e9d2ece27fa18f5beca5ad71d9d55",
+    "full_name": "fastuuid/fastuuid",
+    "repository_id": 186404415
+  },
+  "upstream_pr": null
+}
