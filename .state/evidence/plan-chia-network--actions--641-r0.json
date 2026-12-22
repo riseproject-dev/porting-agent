@@ -1,0 +1,834 @@
+{
+  "collected_at": "2026-12-22T16:16:41.026972+00:00",
+  "contribution_id": "chia-network--actions/641",
+  "data": {
+    "ci": {
+      "workflows": [
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "./setup-python/"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/test-setup-python.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            },
+            {
+              "custom": false,
+              "label": "ubuntu-24.04-arm"
+            },
+            {
+              "custom": false,
+              "label": "macos-latest"
+            },
+            {
+              "custom": false,
+              "label": "macos-15-intel"
+            },
+            {
+              "custom": false,
+              "label": "windows-latest"
+            },
+            {
+              "custom": true,
+              "label": "blacksmith-4vcpu-ubuntu-2404"
+            },
+            {
+              "custom": true,
+              "label": "blacksmith-4vcpu-ubuntu-2404-arm"
+            },
+            {
+              "custom": true,
+              "label": "blacksmith-6vcpu-macos-15"
+            },
+            {
+              "custom": true,
+              "label": "macOS, ARM64"
+            },
+            {
+              "custom": true,
+              "label": "macos-13-intel"
+            },
+            {
+              "custom": true,
+              "label": "ubuntu-24.04-riscv"
+            }
+          ],
+          "toolchain_setup": [
+            "./setup-python/ (wraps actions/setup-python@v7 with pyenv fallback)"
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "github/super-linter",
+              "version": "v7"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/super-linter.yaml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        },
+        {
+          "actions": [
+            {
+              "name": "actions/checkout",
+              "version": "v7"
+            },
+            {
+              "name": "./check-commit-signing"
+            }
+          ],
+          "origin": "hand_written",
+          "path": ".github/workflows/check-commit-signing.yml",
+          "runners": [
+            {
+              "custom": false,
+              "label": "ubuntu-latest"
+            }
+          ]
+        }
+      ]
+    },
+    "contribution_guidelines": {
+      "commit_conventions": {
+        "examples": [
+          "setup-python: use upstream actions/setup-python on Blacksmith runners",
+          "setup-python: fix dead inputs and outputs, tidy the pyenv path, repair tests",
+          "Drop end-of-life Python 3.9 and 3.10.8 from the action test matrices",
+          "feat: add opt-in Blacksmith Docker caching",
+          "Add platform to cache tag (#302)"
+        ],
+        "observations": "Recent human commits touching `setup-python/` use concise imperative titles, often prefixed with `setup-python:` (e.g. `#318`, `#319`) or Conventional Commits (`feat:`, `fix:`, `docs:`), with optional explanatory bodies. Out of 100 non-merge commits, 80 start with an uppercase letter (mostly `Bump ...` Dependabot commits), 20 start lowercase (mostly prefixed human commits), only 2 end with a period, and 43 include `Signed-off-by:` (not required). Cryptographic commit signing (GPG or SSH) IS strictly required on every commit by `.github/workflows/check-commit-signing.yml`.",
+        "rules": {
+          "body_line_max_length": null,
+          "body_required": false,
+          "max_commits": null,
+          "signed_off_by_required": false,
+          "title_capitalization": "any",
+          "title_max_length": null,
+          "title_prefix_required": false,
+          "title_prefixes": [
+            "setup-python:",
+            "feat:",
+            "fix:",
+            "docs:"
+          ],
+          "title_trailing_period": "any"
+        },
+        "sample": {
+          "commits": 100,
+          "range": "28b88c4749dc..259e5fda6ece (last 100 non-merge commits on main)"
+        },
+        "sources": [
+          {
+            "finding": "Sampled the last 100 non-merge commits on `main` (`28b88c4749dc..259e5fda6ece`) and the last 15 commits touching `setup-python/` and `.github/workflows/test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/commits/main"
+          }
+        ],
+        "title_lengths": {
+          "max": 89,
+          "median": 47,
+          "p90": 71
+        }
+      },
+      "contributing": {
+        "documents": [
+          {
+            "path": "README.md",
+            "summary": "Repository overview and contribution conventions: each `action.yml` directory must have its own `readme.md` describing its usage and behavior, and `README.md` lists a brief summary of each action.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/README.md"
+          }
+        ],
+        "instructions": [
+          "Maintain `setup-python/readme.md` alongside `setup-python/action.yml` whenever action inputs or runner behavior change.",
+          "Keep the action summary in root `README.md` accurate.",
+          "Sign every commit with GPG or SSH so `.github/workflows/check-commit-signing.yml` passes.",
+          "Ensure all modified YAML and shell scripts pass `.github/workflows/super-linter.yaml` (`github/super-linter@v7` and `.github/linters/.yaml-lint.yml`).",
+          "Keep `.github/dependabot.yml` consistent if action directories or external action references change (verified by `.github/workflows/check-dependabot-config.yml`)."
+        ],
+        "searched": [
+          "CONTRIBUTING.md",
+          "CONTRIBUTING.rst",
+          ".github/CONTRIBUTING.md",
+          ".github/CONTRIBUTING.rst",
+          "docs/contributing",
+          "DEVELOPMENT.md",
+          "README.md"
+        ],
+        "sources": [
+          {
+            "finding": "States repository contribution rules: follow the established directory naming convention and maintain a `readme.md` alongside each `action.yml` describing its use and functionality.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/README.md"
+          },
+          {
+            "finding": "Requires every commit in a PR to be cryptographically signed (OpenPGP or SSH signature checked by `./check-commit-signing`).",
+            "url": "https://github.com/Chia-Network/actions/blob/main/.github/workflows/check-commit-signing.yml"
+          },
+          {
+            "finding": "Runs `github/super-linter@v7` across the codebase (YAML lint rules in `.github/linters/.yaml-lint.yml`, shellcheck, markdownlint, etc.).",
+            "url": "https://github.com/Chia-Network/actions/blob/main/.github/workflows/super-linter.yaml"
+          }
+        ],
+        "status": "found"
+      },
+      "pull_request_template": {
+        "searched": [
+          "PULL_REQUEST_TEMPLATE.md",
+          "pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE.md",
+          ".github/pull_request_template.md",
+          ".github/PULL_REQUEST_TEMPLATE/",
+          "docs/PULL_REQUEST_TEMPLATE.md",
+          "docs/pull_request_template.md"
+        ],
+        "sources": [
+          {
+            "finding": "Directory listing of `.github/` contains only `dependabot.yml`, `linters/`, and `workflows/`; no pull request template exists.",
+            "url": "https://github.com/Chia-Network/actions/tree/main/.github"
+          },
+          {
+            "finding": "Repository root contains no `PULL_REQUEST_TEMPLATE.md`, `pull_request_template.md`, or `docs/` directory.",
+            "url": "https://github.com/Chia-Network/actions"
+          }
+        ],
+        "status": "none_found",
+        "templates": []
+      },
+      "reviewers": {
+        "expectations": [
+          "When enabling `actions/setup-python@v7` on a non-GitHub-hosted runner, preserve `continue-on-error` fallback to `pyenv` so missing versions still succeed.",
+          "Pass action inputs to shell steps via `env:` rather than interpolating `${{ inputs.* }}` directly into shell scripts.",
+          "Update `setup-python/readme.md` (and root `README.md` if the summary changes) in the same PR as `setup-python/action.yml`.",
+          "Test new runner/architecture paths in `.github/workflows/test-setup-python.yml` across the active Python matrix (`3.11`, `3.12`, `3.13`, `3.13.14`, `3.14`).",
+          "Keep commits signed so `.github/workflows/check-commit-signing.yml` passes, and ensure YAML/shell changes pass `.github/workflows/super-linter.yaml`."
+        ],
+        "paths": [
+          {
+            "codeowners": [],
+            "path": "setup-python/action.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects `continue-on-error` fallback to `pyenv` when enabling `actions/setup-python@v7` on self-hosted runner services, inputs passed via `env` rather than shell interpolation, and focused scope.",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/actions/pull/318#pullrequestreview-6180391503",
+                  "https://github.com/Chia-Network/actions/pull/319#pullrequestreview-6180401319"
+                ],
+                "role": "Reviewer and approver on `setup-python` PRs (`#318`, `#319`)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "setup-python/readme.md",
+            "reviewers": [
+              {
+                "expectations": "Expects `setup-python/readme.md` to accurately document which runners use upstream `actions/setup-python`, fallback behavior, and any new inputs.",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/actions/pull/318#pullrequestreview-6180391503",
+                  "https://github.com/Chia-Network/actions/pull/319#pullrequestreview-6180401319"
+                ],
+                "role": "Reviewer and approver on `setup-python` documentation updates (`#318`, `#319`)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": "README.md",
+            "reviewers": [
+              {
+                "expectations": "Expects concise, accurate action summaries in `README.md` matching current action capabilities.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/actions/pull/312#pullrequestreview-5447779184",
+                  "https://github.com/Chia-Network/actions/pull/322#pullrequestreview-6245988193"
+                ],
+                "role": "Organization member and reviewer on repository-wide changes (`#312`, `#322`)"
+              }
+            ]
+          },
+          {
+            "codeowners": [],
+            "path": ".github/workflows/test-setup-python.yml",
+            "reviewers": [
+              {
+                "expectations": "Expects new runner paths in `setup-python/action.yml` to be exercised in `test-setup-python.yml` across supported Python versions (3.11-3.14 and exact patch `3.13.14`).",
+                "login": "emlowe",
+                "review_urls": [
+                  "https://github.com/Chia-Network/actions/pull/318#pullrequestreview-6180391503",
+                  "https://github.com/Chia-Network/actions/pull/319#pullrequestreview-6180401319"
+                ],
+                "role": "Reviewer and approver on `test-setup-python.yml` (`#318`, `#319`)"
+              },
+              {
+                "expectations": "Expects test matrices to stay current with active Python versions and avoid regressions on existing OS/arch combinations.",
+                "login": "hoffmang9",
+                "review_urls": [
+                  "https://github.com/Chia-Network/actions/pull/322#pullrequestreview-6245988193"
+                ],
+                "role": "Reviewer and approver on `test-setup-python.yml` (`#322`)"
+              }
+            ]
+          }
+        ],
+        "searched": [
+          "CODEOWNERS",
+          ".github/CODEOWNERS",
+          "docs/CODEOWNERS",
+          "Recent merged PRs touching setup-python/, README.md, and .github/workflows/test-setup-python.yml (#318, #319, #322, #289, #238)"
+        ],
+        "sources": [
+          {
+            "finding": "`@emlowe` reviewed and approved `#318` touching `setup-python/action.yml`, `setup-python/readme.md`, and `.github/workflows/test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/318#pullrequestreview-6180391503"
+          },
+          {
+            "finding": "`@emlowe` reviewed and approved `#319` touching `setup-python/action.yml`, `setup-python/readme.md`, and `.github/workflows/test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/319#pullrequestreview-6180401319"
+          },
+          {
+            "finding": "`@hoffmang9` reviewed and approved `#322` touching `.github/workflows/test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/322#pullrequestreview-6245988193"
+          },
+          {
+            "finding": "`@cmmarslender` reviewed and approved `#238` touching `.github/workflows/test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/238#pullrequestreview-3325226631"
+          }
+        ],
+        "status": "found"
+      },
+      "series_requirements": [
+        {
+          "description": "Update `setup-python/readme.md` to document riscv64 runner support and the `mirror` input, as required by `README.md`.",
+          "id": "update-setup-python-readme",
+          "paths": [
+            "setup-python/readme.md"
+          ],
+          "source_url": "https://github.com/Chia-Network/actions/blob/main/README.md"
+        }
+      ]
+    },
+    "contribution_id": "chia-network--actions/641",
+    "dependency_graph": {
+      "assessment": "`Chia-Network/actions` is absent from the project graph because it is a GitHub Actions repository with no published package, while 6 sibling Chia-Network repositories that consume its CI actions are indexed. Comparing with the checkout, `setup-python/action.yml` depends directly on `actions/setup-python@v7` (which resolves to `v7.1.0` and runs on Node 24) and `pyenv/pyenv` (for fallback source builds), and `.github/workflows/test-setup-python.yml` depends on `actions/checkout@v7` and Python CPython distributions (served on riscv64 by `https://raw.githubusercontent.com/riseproject-dev/python-versions/main`). None of these runtime CI dependencies are missing on linux/riscv64 once the RISE `python-versions` mirror is configured.",
+      "canonical_project": "Chia-Network/actions",
+      "query": {
+        "query": "PREFIX vcs: <https://purl.org/packagegraph/ontology/vcs#>\nSELECT DISTINCT ?repo WHERE {\n  ?repo a vcs:Repository .\n  FILTER(CONTAINS(LCASE(STR(?repo)), \"chia-network\"))\n} ORDER BY ?repo LIMIT 50"
+      },
+      "result": {
+        "head": {
+          "vars": [
+            "repo"
+          ]
+        },
+        "results": {
+          "bindings": [
+            {
+              "repo": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/repo/github.com%2FChia-Network%2Fchia_rs"
+              }
+            },
+            {
+              "repo": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/repo/github.com%2FChia-Network%2Fchiabip158"
+              }
+            },
+            {
+              "repo": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/repo/github.com%2FChia-Network%2Fchiapos"
+              }
+            },
+            {
+              "repo": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/repo/github.com%2FChia-Network%2Fchiavdf"
+              }
+            },
+            {
+              "repo": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/repo/github.com%2FChia-Network%2Fclvm"
+              }
+            },
+            {
+              "repo": {
+                "type": "uri",
+                "value": "https://packagegraph.github.io/d/repo/github.com%2FChia-Network%2Fclvm_rs"
+              }
+            }
+          ]
+        }
+      },
+      "success": true,
+      "tool": "project_graph_query"
+    },
+    "ecosystem_report": {
+      "status": "absent"
+    },
+    "expected_revision": 0,
+    "highlights": [
+      "`Chia-Network/actions` provides shared GitHub Actions (including `setup-python`) consumed across Chia-Network repositories by git ref.",
+      "`setup-python` currently skips `actions/setup-python@v7` on `ubuntu-24.04-riscv` (self-hosted pod) and lacks a `mirror` input for riscv64 CPython builds.",
+      "Decision: `develop` (`configuration_integration`) to support riscv64 runners with the RISE `python-versions` mirror and add `ubuntu-24.04-riscv` CI coverage.",
+      "Next: patch `setup-python/action.yml`, update `setup-python/readme.md` and `README.md`, and add RISC-V jobs to `.github/workflows/test-setup-python.yml`."
+    ],
+    "history": [],
+    "maintainers": [
+      {
+        "name": "Jude Allred (`@judeallred`)",
+        "role": "Active contributor and merger of `setup-python` and test matrix PRs (`#318`, `#319`, `#322`).",
+        "sources": [
+          "https://github.com/Chia-Network/actions/pull/318",
+          "https://github.com/Chia-Network/actions/pull/319",
+          "https://github.com/Chia-Network/actions/pull/322"
+        ]
+      },
+      {
+        "name": "Earle Lowe (`@emlowe`)",
+        "role": "Reviewer and approver of `setup-python` and workflow PRs (`#318`, `#319`, `#310`), author of `#324` and `#312`.",
+        "sources": [
+          "https://github.com/Chia-Network/actions/pull/318#pullrequestreview-6180391503",
+          "https://github.com/Chia-Network/actions/pull/319#pullrequestreview-6180401319",
+          "https://github.com/Chia-Network/actions/pull/324"
+        ]
+      },
+      {
+        "name": "Gene Hoffman (`@hoffmang9`)",
+        "role": "Chia-Network organization member and reviewer/approver on `#322` and `#312`.",
+        "sources": [
+          "https://github.com/Chia-Network/actions/pull/322#pullrequestreview-6245988193",
+          "https://github.com/Chia-Network/actions/pull/312#pullrequestreview-5447779184"
+        ]
+      },
+      {
+        "name": "Chris Marslender (`@cmmarslender`)",
+        "role": "Chia-Network organization member and maintainer of Python action tests (`#289`, `#238`, `#302`).",
+        "sources": [
+          "https://github.com/Chia-Network/actions/pull/238#pullrequestreview-3325226631",
+          "https://github.com/Chia-Network/actions/pull/289"
+        ]
+      }
+    ],
+    "project": {
+      "build_and_test": "Actions are tested directly in GitHub Actions workflows under `.github/workflows/`: `test-setup-python.yml` (runs `./setup-python/` across OS, architecture, runner environment, and Python 3.11-3.14 plus exact patch `3.13.14`, verifying interpreter version via `python ./setup-python/test_check_version.py`, `python-version` output, shim existence, and prerelease version string), `test-create-venv.yml`, `test-activate-venv.yml`, `test-cache-pip.yml`, `test-poetry.yml`, `test-check-commit-signing.yml`, `test-label-conflict.yml`, `super-linter.yaml` (`github/super-linter@v7` with `.github/linters/.yaml-lint.yml`), `check-commit-signing.yml`, and `check-dependabot-config.yml` (`./update-dependabot-config.sh`).",
+      "build_systems": [
+        "GitHub Actions composite actions",
+        "npm (label-conflict only)"
+      ],
+      "languages": [
+        "YAML",
+        "Shell",
+        "Python",
+        "TypeScript"
+      ],
+      "release_channels": [],
+      "riscv64_toolchain": "Composite actions in `setup-python/` run POSIX `sh`/`bash` and Node 24 (via `actions/setup-python@v7`, which supports `linux/riscv64` on the RISE runner). On `ubuntu-24.04-riscv` (`https://ci.riseproject.dev/`), `/opt/hostedtoolcache/Python/<ver>/riscv64` is pre-populated for Python 3.11-3.14 from `https://github.com/riseproject-dev/python-versions`, and `https://raw.githubusercontent.com/riseproject-dev/python-versions/main/versions-manifest.json` publishes 179 riscv64 entries covering Python 3.11, 3.12, 3.13 (including exact patch `3.13.14`), and 3.14 for Ubuntu 24.04 and 26.04. Upstream `actions/python-versions` does not publish riscv64 CPython tarballs, so `actions/setup-python@v7` requires `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main` when fetching non-cached riscv64 Python versions."
+    },
+    "proposal": {
+      "admission_class": "configuration_integration",
+      "allowed_paths": [
+        "setup-python/action.yml",
+        "setup-python/readme.md",
+        "README.md",
+        ".github/workflows/test-setup-python.yml"
+      ],
+      "decision": "develop",
+      "next_steps": [
+        "Implement the `setup-python/action.yml`, documentation, and `.github/workflows/test-setup-python.yml` changes on the `riscv64-dev` branch.",
+        "Verify `test-setup-python.yml` passes on `ubuntu-24.04-riscv` across Python 3.11-3.14 and `3.13.14` (confirming `actions/setup-python@v7` runs without falling back to `pyenv` source builds) and that `super-linter.yaml` and `check-commit-signing.yml` pass."
+      ],
+      "path_coverage": [
+        {
+          "area": "build",
+          "assessment": "`setup-python/action.yml` is the composite action that sets up Python across Chia-Network workflows; it needs riscv64 Linux runner detection, `mirror` (and `mirror-token`) input forwarding defaulting to `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` on riscv64, and `continue-on-error` pyenv fallback. Other actions (`clean-workspace`, `create-venv`, `activate-venv`, `cache-pip`, `poetry`) are architecture-neutral shell/Python wrappers that do not block riscv64.",
+          "paths": [
+            "setup-python/action.yml"
+          ]
+        },
+        {
+          "area": "test",
+          "assessment": "`.github/workflows/test-setup-python.yml` tests `./setup-python/` across OS, architecture, environment, and Python 3.11-3.14 plus exact patch `3.13.14` and needs a `RISC-V` (`ubuntu-24.04-riscv`) matrix entry. Sibling workflows (`test-create-venv.yml`, `test-activate-venv.yml`, `test-cache-pip.yml`, `test-poetry.yml`) are undergoing separate Python 3.10 retirement in open PR `#324` and do not need changes to fix `setup-python` on riscv64.",
+          "paths": [
+            ".github/workflows/test-setup-python.yml"
+          ]
+        },
+        {
+          "area": "release",
+          "assessment": "No release or publish workflow exists; `Chia-Network/actions` has 0 GitHub releases and 0 tags, and callers reference actions directly by git ref (`@main`).",
+          "paths": []
+        },
+        {
+          "area": "packaging",
+          "assessment": "No package manifest governs `setup-python/` (composite YAML action). `label-conflict/package.json` belongs to an unrelated TypeScript action.",
+          "paths": []
+        },
+        {
+          "area": "documentation",
+          "assessment": "`README.md` requires every action's `readme.md` to document its usage and inputs, and its own summary for `setup-python` currently mentions only ARM64 Mac and ARM64 Linux; both files should document riscv64 support and `mirror`.",
+          "paths": [
+            "setup-python/readme.md",
+            "README.md"
+          ]
+        },
+        {
+          "area": "native_sources",
+          "assessment": "The repository contains YAML composite actions, POSIX shell scripts, a small Python version-check helper (`setup-python/test_check_version.py`), and one unrelated TypeScript action (`label-conflict`); there are no native C/C++/Rust/Go/assembly sources.",
+          "paths": []
+        }
+      ],
+      "rationale": "A concrete, bounded `configuration_integration` patch advances official riscv64 support in `Chia-Network/actions` and unblocks downstream Chia-Network repositories (including `Chia-Network/chiabip158`, linked in tracking issue `riseproject-dev/porting-agent#641`):\n\n- **Root cause in `setup-python/action.yml`**: Upstream `actions/setup-python@v7` (currently `v7.1.0`) supports `linux/riscv64` and accepts a `mirror` input (defaulting to `https://raw.githubusercontent.com/actions/python-versions/main`, which has no riscv64 tarballs). On RISE `ubuntu-24.04-riscv` runners (`https://ci.riseproject.dev/`), jobs run as JIT `self-hosted` runners inside a Kubernetes pod with `/opt/hostedtoolcache/Python/<ver>/riscv64` pre-populated from `riseproject-dev/python-versions`. Currently, `setup-python/action.yml` skips `actions/setup-python@v7` whenever `runner.environment != 'github-hosted'` and `!startsWith(runner.name, 'blacksmith-')` (or when `detect-container` detects `kubepods`/`containerd`/`/.dockerenv`), falling back to slow `pyenv` source builds, and it neither exposes a `mirror` input nor defaults `mirror` to `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` on riscv64 Linux.\n- **Precedent**: Merged PR `#318` ('setup-python: use upstream actions/setup-python on Blacksmith runners') solved the exact same problem for Blacksmith runners by enabling `actions/setup-python@v7` with `continue-on-error` fallback to `pyenv`, updating `setup-python/readme.md`, and adding runner coverage to `.github/workflows/test-setup-python.yml`. All existing Linux architectures in `.github/workflows/test-setup-python.yml` use dedicated native per-architecture runner rows (`ubuntu-latest`, `ubuntu-24.04-arm`, `blacksmith-4vcpu-ubuntu-2404`, `blacksmith-4vcpu-ubuntu-2404-arm`), so adding `ubuntu-24.04-riscv` follows the established native-per-architecture topology.\n- **Design**:\n  - Add optional `mirror` (and `mirror-token`) inputs to `setup-python/action.yml` matching `actions/setup-python@v7`.\n  - In the environment detection step (passing inputs via `env`), detect `riscv64` Linux (`uname -m` = `riscv64`) and distinguish a runner with a hosted tool cache (e.g. `RUNNER_TOOL_CACHE` / `/opt/hostedtoolcache/Python` on `ubuntu-24.04-riscv`) from an arbitrary `container:` job like `chianetwork/ubuntu-22.04-builder`.\n  - Allow `actions/setup-python@v7` on riscv64 Linux runners when `inputs.force-pyenv == 'false'`, with `continue-on-error: true` so any missing version still falls back cleanly to `pyenv`, and pass `mirror` defaulting to `https://raw.githubusercontent.com/riseproject-dev/python-versions/main` on riscv64 Linux when `inputs.mirror` is empty (and `''` on other architectures so `actions/setup-python@v7` uses its built-in `DEFAULT_MIRROR`).\n  - Update `setup-python/readme.md` and `README.md` to document riscv64 support and the `mirror` input.\n  - Add a `RISC-V` (`ubuntu-24.04-riscv`) row to `.github/workflows/test-setup-python.yml` (excluding macOS, Windows, Debian, Rocky, Blacksmith, and Chia) to verify Python 3.11, 3.12, 3.13, exact patch `3.13.14` (downloaded from the RISE mirror), and 3.14.\n- **Risks and CI notes**:\n  - `.github/workflows/test-setup-python.yml` has no fork guard, so on the development fork `github` (`ubuntu-latest`, `ubuntu-24.04-arm`, `macos-latest`, `windows-latest`) and `ubuntu-24.04-riscv` jobs will execute, while `blacksmith` and `chia` self-hosted runner jobs will remain queued/unscheduled on the fork because those runners are private to `Chia-Network`. Upstream maintainers will also need the RISE RISC-V Runners GitHub App installed on `Chia-Network` for `ubuntu-24.04-riscv` jobs in `test-setup-python.yml` to run upstream (or they can scope/gate the matrix row during upstream review).\n  - Every commit must be cryptographically signed for `.github/workflows/check-commit-signing.yml`, and all changes must pass `.github/workflows/super-linter.yaml`.",
+      "required_changes": [
+        "Add optional `mirror` (and `mirror-token`) inputs to `setup-python/action.yml`, enable `actions/setup-python@v7` on riscv64 Linux runners with hosted tool cache (defaulting `mirror` to `https://raw.githubusercontent.com/riseproject-dev/python-versions/main`), and keep `continue-on-error` fallback to `pyenv`.",
+        "Document riscv64 runner support and the `mirror` input in `setup-python/readme.md` and update the `setup-python` summary in `README.md`.",
+        "Add a native `ubuntu-24.04-riscv` matrix row to `.github/workflows/test-setup-python.yml` covering Python 3.11, 3.12, 3.13, `3.13.14`, and 3.14."
+      ],
+      "why": [
+        "`Chia-Network/actions/setup-python` currently skips `actions/setup-python@v7` on `ubuntu-24.04-riscv` and does not pass the RISE `python-versions` mirror, forcing downstream Chia repos like `Chia-Network/chiabip158` to bypass it.",
+        "Recent merged PR `#318` established the exact precedent for self-hosted runner services with a hosted tool cache (enabling `actions/setup-python@v7` with `continue-on-error` pyenv fallback).",
+        "A bounded 4-file `configuration_integration` change adds riscv64 support and `mirror` forwarding to `setup-python`, updates its docs, and verifies it natively on `ubuntu-24.04-riscv`."
+      ]
+    },
+    "research": {
+      "blogs": {
+        "coverage": {
+          "complete": true,
+          "scope": "Fetched the Chia Network blog index and searched site:chia.net/blog for riscv, riscv64, and GitHub Actions posts."
+        },
+        "findings": "The official Chia Network blog (`https://www.chia.net/blog/`) has no posts discussing riscv64 support or constraints on `Chia-Network/actions`.",
+        "queries": [
+          "pi-web-access fetch_content https://www.chia.net/blog/",
+          "pi-web-access web_search 'site:chia.net/blog riscv OR riscv64 OR actions'"
+        ],
+        "sources": [
+          {
+            "finding": "Official Chia Network blog index (posts through December 2026); covers blockchain releases, PoS2, and security updates, with no riscv64 or `Chia-Network/actions` posts.",
+            "url": "https://www.chia.net/blog/"
+          },
+          {
+            "finding": "Historical 2021 blog post describing Chia's move to GitHub Actions release automation; no riscv64 constraints or objections.",
+            "url": "https://www.chia.net/blog/30-hours-to-30-minutes-chias-release-automation-story/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ci_history": {
+        "coverage": {
+          "complete": true,
+          "scope": "Inspected all 11 workflows in Chia-Network/actions, recent workflow runs, actions/setup-python@v7 mirror implementation, riseproject-dev/python-versions manifest, and RISE riscv-runner pod/toolcache architecture."
+        },
+        "findings": "All workflows in `Chia-Network/actions` use dedicated native per-architecture runner rows (no QEMU emulation matrix). `test-setup-python.yml` has no fork guard (`if: github.repository == ...`), though its `blacksmith` and `chia` self-hosted runner jobs require org-specific runners unavailable on forks while GitHub-hosted and `ubuntu-24.04-riscv` jobs run on the RISE fork. Two critical technical details govern `setup-python/action.yml` on `ubuntu-24.04-riscv`: (1) RISE runners register as JIT `self-hosted` runners inside a Kubernetes pod, so both the `runner.environment == 'github-hosted' || startsWith(runner.name, 'blacksmith-')` guard and potentially `detect-container` (`kubepods`/`containerd`/`/.dockerenv`) currently prevent `actions/setup-python@v7` from running; and (2) `actions/setup-python@v7` needs `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main` on riscv64 Linux so non-cached versions like `3.13.14` download prebuilt riscv64 tarballs instead of failing against `actions/python-versions`. Additionally, `check-commit-signing.yml` requires signed commits and `super-linter.yaml` lints all YAML and shell code.",
+        "queries": [
+          "Inspect all workflows in fork/.github/workflows/ and fork/.github/linters/.yaml-lint.yml",
+          "github-authenticated actions_list list_workflow_runs Chia-Network/actions perPage=15",
+          "github-authenticated get_file_contents actions/setup-python@v7 action.yml, src/setup-python.ts, src/install-python.ts, docs/advanced-usage.md",
+          "github-authenticated get_file_contents riseproject-dev/python-versions versions-manifest.json and riseproject-dev/riscv-runner runner/images/Dockerfile.ubuntu, control-plane/internal/k8s.go, runner/images/riscv-runner-entrypoint.sh",
+          "github-authenticated get_file_contents riseproject-dev/riscv-runner-sample .github/workflows/setup-python.yml"
+        ],
+        "sources": [
+          {
+            "finding": "Tests `./setup-python/` across `os` (macOS, Ubuntu, Windows, Debian container, Rocky container), `arch` (ARM, Intel), `environment` (Blacksmith, Chia, GitHub), and `python` (3.11, 3.12, 3.13, `3.13.14`, 3.14). Uses dedicated native per-architecture runner rows (`ubuntu-24.04-arm`, `ubuntu-latest`, `blacksmith-4vcpu-ubuntu-2404-arm`, `blacksmith-4vcpu-ubuntu-2404`). Has no fork guard.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/.github/workflows/test-setup-python.yml"
+          },
+          {
+            "finding": "Runs `github/super-linter@v7` with `.github/linters/.yaml-lint.yml` on all pushes and PRs (excluding `label-conflict/.*`, with `VALIDATE_GITHUB_ACTIONS: false`). All YAML and shell changes must pass super-linter.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/.github/workflows/super-linter.yaml"
+          },
+          {
+            "finding": "Runs `./check-commit-signing` on all pushes to `main` and all PRs, requiring every commit in a PR to have an OpenPGP or SSH git signature.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/.github/workflows/check-commit-signing.yml"
+          },
+          {
+            "finding": "`actions/setup-python@v7` (`v7.1.0`, published 2026-10-22) accepts `mirror` (default `https://raw.githubusercontent.com/actions/python-versions/main`) and `mirror-token`; `src/install-python.ts` falls back to `DEFAULT_MIRROR` when `mirror` is empty.",
+            "url": "https://github.com/actions/setup-python/blob/v7/action.yml"
+          },
+          {
+            "finding": "Contains 179 riscv64 entries including Python 3.11, 3.12, 3.13 (including exact patch `3.13.14`), and 3.14 for Ubuntu 24.04 and 26.04.",
+            "url": "https://github.com/riseproject-dev/python-versions/blob/main/versions-manifest.json"
+          },
+          {
+            "finding": "RISE `ubuntu-24.04-riscv` runners run in a Kubernetes pod (`control-plane/internal/k8s.go`) as JIT `self-hosted` runners with `/opt/hostedtoolcache/Python/<ver>/riscv64` pre-populated for Python 3.11-3.14 from `riseproject-dev/python-versions`.",
+            "url": "https://github.com/riseproject-dev/riscv-runner/blob/main/runner/images/Dockerfile.ubuntu"
+          },
+          {
+            "finding": "Demonstrates `actions/setup-python` on `ubuntu-24.04-riscv` passing `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main` across Python 3.10-3.14 and verifying `/opt/hostedtoolcache/Python/...`.",
+            "url": "https://github.com/riseproject-dev/riscv-runner-sample/blob/main/.github/workflows/setup-python.yml"
+          }
+        ],
+        "status": "searched"
+      },
+      "documentation": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read repository README.md, setup-python/readme.md, setup-python/action.yml, verified absence of Chia-Network/.github and standalone CONTRIBUTING/CODEOWNERS/PR template files, and read docs.chia.net and RISE runner docs."
+        },
+        "findings": "Repository documentation lives in `README.md` and per-action `readme.md` files (`setup-python/readme.md`). `README.md` states the repository's contributing rule that every `action.yml` must have a matching `readme.md`. Neither `Chia-Network/actions` nor a `Chia-Network/.github` repository (404) contains standalone `CONTRIBUTING.md`, `CODEOWNERS`, or pull request templates. Both `README.md` and `setup-python/readme.md` currently document ARM64 and Blacksmith support but do not mention riscv64 or `mirror`.",
+        "highlights": [
+          "`README.md` requires every action directory to maintain its own `readme.md` and currently lists only ARM64 Mac and ARM64 Linux for `setup-python`.",
+          "`setup-python/readme.md` documents the GitHub-hosted and Blacksmith upstream fast path vs. pyenv fallback and should be updated for riscv64 and `mirror`.",
+          "No standalone `CONTRIBUTING.md`, `CODEOWNERS`, or PR template exists in `Chia-Network/actions` or `Chia-Network/.github` (404)."
+        ],
+        "queries": [
+          "Read fork/README.md, fork/setup-python/readme.md, fork/setup-python/action.yml",
+          "Check Chia-Network/.github and root/docs for CONTRIBUTING, CODEOWNERS, PR templates",
+          "pi-web-access fetch_content https://docs.chia.net/ and https://ci.riseproject.dev/docs/getting-started/configure"
+        ],
+        "sources": [
+          {
+            "finding": "Documents all reusable actions and workflows, requires each action directory to maintain its own `readme.md`, and currently describes `setup-python` as supporting ARM64 Mac and ARM64 Linux (omitting riscv64).",
+            "url": "https://github.com/Chia-Network/actions/blob/main/README.md"
+          },
+          {
+            "finding": "Documents that GitHub-hosted and Blacksmith runners use upstream `actions/setup-python` (with pyenv fallback on Blacksmith), while other self-hosted runners and container jobs build Python with pyenv.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/setup-python/readme.md"
+          },
+          {
+            "finding": "Documents `ubuntu-24.04-riscv` and `ubuntu-26.04-riscv` runner labels, pre-installed Python 3.10-3.15 in the runner image, and ephemeral pod lifecycle.",
+            "url": "https://ci.riseproject.dev/docs/getting-started/configure"
+          },
+          {
+            "finding": "Official Chia documentation portal linking Chia Docs, Chialisp, Chia Academy, Discord (`https://discord.gg/chia`), and X (`https://x.com/chia_project`); contains no `Chia-Network/actions` or riscv64 documentation.",
+            "url": "https://docs.chia.net/"
+          }
+        ],
+        "status": "searched"
+      },
+      "ecosystem_report": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked the entire projects.yml (6571 lines) and all 584 entries in project-reports/ of riseproject-dev/sw-ecosystem."
+        },
+        "findings": "No ecosystem report exists for `Chia-Network/actions` (or any Chia-Network project) in `riseproject-dev/sw-ecosystem`.",
+        "justification": "Verified by inspecting both `projects.yml` (6571 lines, 0 matches) and `project-reports/` (584 entries, 0 matches) in `riseproject-dev/sw-ecosystem` that no report exists for `Chia-Network/actions`.",
+        "queries": [
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem projects.yml (searched all 6571 lines for 'chia')",
+          "github-authenticated get_file_contents riseproject-dev/sw-ecosystem project-reports (listed all 584 reports, filtered for 'chia')"
+        ],
+        "sources": [
+          {
+            "finding": "0 entries matching `chia` or `Chia-Network/actions` across all 6571 lines.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/blob/main/projects.yml"
+          },
+          {
+            "finding": "0 reports matching `chia` or `Chia-Network/actions` across all 584 report files.",
+            "url": "https://github.com/riseproject-dev/sw-ecosystem/tree/main/project-reports"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "mailing_lists": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked Chia Network's official documentation portal and web search for community channels to verify whether a mailing list exists."
+        },
+        "findings": "Chia Network does not maintain a developer or user mailing list; official community channels listed on `docs.chia.net` are Discord, X, and GitHub.",
+        "justification": "Verified via `https://docs.chia.net/` and web search that Chia Network uses Discord (`https://discord.gg/chia`), X, and GitHub rather than a mailing list; no mailing-list archive exists to search.",
+        "queries": [
+          "pi-web-access web_search '\"Chia Network\" mailing list OR forum OR discord community'",
+          "pi-web-access fetch_content https://docs.chia.net/"
+        ],
+        "sources": [
+          {
+            "finding": "Lists Chia's official community channels as Discord (`https://discord.gg/chia`) and X (`https://x.com/chia_project`), with no mailing list.",
+            "url": "https://docs.chia.net/"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "maintainer_reviews": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read all reviews, inline review threads, and comments on recent setup-python and workflow PRs (#318, #319, #322, #324, #312, #310, #289, #238)."
+        },
+        "findings": "Recent reviews on `#318`, `#319`, `#322`, and `#238` show that `@emlowe`, `@hoffmang9`, `@judeallred`, and `@cmmarslender` maintain `setup-python/` and its test workflow. Their established standards are: keep changes tightly scoped, pass inputs via `env` instead of direct shell interpolation, preserve `pyenv` fallback via `continue-on-error` when a non-GitHub-hosted runner uses `actions/setup-python@v7`, keep `setup-python/readme.md` in sync, and cover new runner paths in `.github/workflows/test-setup-python.yml`.",
+        "highlights": [
+          "`@judeallred`, `@emlowe`, `@hoffmang9`, and `@cmmarslender` actively maintain and review `setup-python/` and `.github/workflows/test-setup-python.yml`.",
+          "Review precedent in `#318` and `#319` expects a `continue-on-error` pyenv fallback when enabling `actions/setup-python@v7` on self-hosted runner services, inputs passed via `env`, and matching `readme.md` updates.",
+          "Automated review (Cursor Bugbot) also runs on PRs and flags missing fallback paths or edge cases."
+        ],
+        "queries": [
+          "github-authenticated pull_request_read get_reviews and get_review_comments on Chia-Network/actions #318, #319, #322, #324, #312, #310, #289, #238"
+        ],
+        "sources": [
+          {
+            "finding": "`@emlowe` approved `#318` after `@judeallred` added `continue-on-error` pyenv fallback for Blacksmith runners in response to automated review feedback (`#318#pullrequestreview-6177439858`) and added Blacksmith test matrix rows to `test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/318#pullrequestreview-6180391503"
+          },
+          {
+            "finding": "`@emlowe` approved `#319`, which passed action inputs through `env` (avoiding shell interpolation), wired outputs cleanly, updated `setup-python/readme.md`, and kept scope focused.",
+            "url": "https://github.com/Chia-Network/actions/pull/319#pullrequestreview-6180401319"
+          },
+          {
+            "finding": "`@hoffmang9` approved `#322` keeping `test-setup-python.yml` aligned with supported Python versions (3.11-3.14 plus exact patch `3.13.14`).",
+            "url": "https://github.com/Chia-Network/actions/pull/322#pullrequestreview-6245988193"
+          },
+          {
+            "finding": "`@cmmarslender` approved `#238` adding matrix parametrizations to `test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/238#pullrequestreview-3325226631"
+          }
+        ],
+        "status": "searched"
+      },
+      "release_repositories": {
+        "coverage": {
+          "complete": true,
+          "scope": "Checked GitHub Releases, git tags, README.md, and all workflows in Chia-Network/actions for any publication channel or separate release repository."
+        },
+        "findings": "`Chia-Network/actions` has no GitHub releases, no git tags, no package registry publications (PyPI, npm, crates.io, etc.), and no separate release repository. Downstream Chia-Network workflows reference actions directly via `@main`.",
+        "justification": "Verified via GitHub Releases/tags API (0 releases, 0 tags) and inspection of all workflows and `README.md` that `Chia-Network/actions` publishes no artifacts to any registry or separate release repository; callers reference actions directly by git ref.",
+        "queries": [
+          "github-authenticated list_releases and list_tags Chia-Network/actions",
+          "Inspect fork/README.md and fork/.github/workflows/ for release or publish jobs"
+        ],
+        "sources": [
+          {
+            "finding": "0 GitHub Releases and 0 git tags; actions are consumed directly by branch ref (e.g. `Chia-Network/actions/setup-python@main`).",
+            "url": "https://github.com/Chia-Network/actions/releases"
+          },
+          {
+            "finding": "Confirms repository stores reusable GitHub Actions and workflows referenced directly by Chia-Network repositories, with no external package registry or release repo.",
+            "url": "https://github.com/Chia-Network/actions/blob/main/README.md"
+          }
+        ],
+        "status": "not_applicable"
+      },
+      "tracking_issue": {
+        "coverage": {
+          "complete": true,
+          "scope": "Read the full immutable issue description, all 5 conversation items in history.json, live comments on issue #641, and the linked PR diff and review thread on riseproject-upstreaming/Chia-Network--chiabip158#1."
+        },
+        "findings": "The owner (`@luhenry`, `authority: true`) opened `riseproject-dev/porting-agent#641` specifically so Chia-Network repositories (starting with `Chia-Network/chiabip158`) can use `Chia-Network/actions/setup-python@main` directly on `ubuntu-24.04-riscv` instead of bypassing it with `actions/setup-python@v7.1.0` and a manual `mirror` input. There are no prior plans, worker reports, or comments on `#641`.",
+        "queries": [
+          "Read /tmp/gh-aw/agent/task.json and /tmp/gh-aw/agent/history.json for riseproject-dev/porting-agent#641",
+          "github-authenticated issue_read get_comments riseproject-dev/porting-agent#641",
+          "github-authenticated pull_request_read and get_commit on riseproject-upstreaming/Chia-Network--chiabip158#1 commit 24ee42e9bb3e1045ebb16aab0d381157659630d4"
+        ],
+        "sources": [
+          {
+            "finding": "Tracking issue opened by `@luhenry` (command authority) requesting riscv64 support in `Chia-Network/actions`, linking `riseproject-upstreaming/Chia-Network--chiabip158#1` commit `24ee42e9bb3e1045ebb16aab0d381157659630d4` line 117. Zero issue comments.",
+            "url": "https://github.com/riseproject-dev/porting-agent/issues/641"
+          },
+          {
+            "finding": "Review comment by `@luhenry` on `.github/workflows/build.yml` line 117 (where riscv64 had to bypass `Chia-Network/actions/setup-python@main` and call `actions/setup-python@v7.1.0` with `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main`): 'We are going to fix that with https://github.com/riseproject-dev/porting-agent/issues/641'.",
+            "url": "https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/pull/1#discussion_r5019528209"
+          },
+          {
+            "finding": "Shows the exact workaround needed in `Chia-Network/chiabip158` when `Chia-Network/actions/setup-python@main` is used on `ubuntu-24.04-riscv`: splitting into `if: matrix.arch.matrix != 'riscv'` for `Chia-Network/actions/setup-python@main` and `if: matrix.arch.matrix == 'riscv'` for `actions/setup-python@v7.1.0` with the RISE `python-versions` mirror.",
+            "url": "https://github.com/riseproject-upstreaming/Chia-Network--chiabip158/commit/24ee42e9bb3e1045ebb16aab0d381157659630d4"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_issues": {
+        "coverage": {
+          "complete": true,
+          "scope": "Listed all issues in Chia-Network/actions (totalCount: 0) and ran semantic issue search for riscv/riscv64/rv64."
+        },
+        "findings": "No upstream issues exist in `Chia-Network/actions` (0 total issues across all states), and semantic search for `riscv`, `riscv64`, and `rv64` returned 0 results.",
+        "queries": [
+          "github-authenticated list_issues Chia-Network/actions perPage=100 (all states)",
+          "github-authenticated search_issues Chia-Network/actions query='riscv riscv64 rv64'"
+        ],
+        "sources": [
+          {
+            "finding": "The repository has 0 issues (open or closed); issue tracking is empty or unused, and work is coordinated directly through pull requests.",
+            "url": "https://github.com/Chia-Network/actions/issues"
+          }
+        ],
+        "status": "searched"
+      },
+      "upstream_pull_requests": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched all PRs in Chia-Network/actions for riscv/riscv64/rv64 (0 matches), all 27 setup-python PRs, all 10 architecture/arm64 PRs, and inspected recent PRs #318, #319, #322, #324, #312, #310, #289, #238 in full."
+        },
+        "findings": "There are 0 prior RISC-V/riscv64 pull requests in `Chia-Network/actions`. However, recent merged PRs `#318` and `#319` establish a clear, directly applicable architecture and review precedent for `setup-python`: runners that report `runner.environment == 'self-hosted'` but provide a GitHub-compatible hosted tool cache (like Blacksmith in `#318`) are admitted to the `actions/setup-python@v7` fast path with `continue-on-error` fallback to `pyenv`, accompanied by test matrix coverage in `.github/workflows/test-setup-python.yml` and documentation updates in `setup-python/readme.md`.",
+        "queries": [
+          "github-authenticated list_pull_requests Chia-Network/actions state=all perPage=100",
+          "github-authenticated search_pull_requests Chia-Network/actions query='riscv OR riscv64 OR rv64'",
+          "github-authenticated search_pull_requests Chia-Network/actions query='setup-python'",
+          "github-authenticated search_pull_requests Chia-Network/actions query='arm64 OR aarch64 OR architecture'"
+        ],
+        "sources": [
+          {
+            "finding": "Merged PR by `@judeallred` (approved by `@emlowe`, 2026-12-03): 'setup-python: use upstream actions/setup-python on Blacksmith runners'. Establishes the exact precedent for self-hosted runner services that mirror GitHub's tool cache: add runner check to `actions/setup-python@v7` `if:` condition, set `continue-on-error` so missing versions fall back to `pyenv`, and add the new runner to `.github/workflows/test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/318"
+          },
+          {
+            "finding": "Merged PR by `@judeallred` (approved by `@emlowe`, 2026-12-03): 'setup-python: fix dead inputs and outputs, tidy the pyenv path, repair tests'. Wired `python-version` and `cache-hit` outputs, passed inputs via `env` instead of shell interpolation, added `pyenv-ref`, and updated `setup-python/readme.md`.",
+            "url": "https://github.com/Chia-Network/actions/pull/319"
+          },
+          {
+            "finding": "Merged PR by `@judeallred` (approved by `@hoffmang9`, 2026-12-08): 'Drop end-of-life Python 3.9 and 3.10.8 from the action test matrices'. Updated `test-setup-python.yml` to test Python 3.11, 3.12, 3.13, `3.13.14` (exact patch), and 3.14.",
+            "url": "https://github.com/Chia-Network/actions/pull/322"
+          },
+          {
+            "finding": "Open PR by `@emlowe` (2026-12-16): 'Retire Python 3.10 from the remaining action test matrices' (`test-activate-venv`, `test-create-venv`, `test-cache-pip`, `test-poetry`). Does not modify `setup-python/` or `test-setup-python.yml`.",
+            "url": "https://github.com/Chia-Network/actions/pull/324"
+          }
+        ],
+        "status": "searched"
+      },
+      "website": {
+        "coverage": {
+          "complete": true,
+          "scope": "Searched chia.net and docs.chia.net for riscv/riscv64/actions/contributing and fetched docs.chia.net."
+        },
+        "findings": "The official Chia Network website (`chia.net`) and documentation site (`docs.chia.net`) do not document `Chia-Network/actions` or state any policy against riscv64 support. Notably, `pypi.chia.net/simple/` previously hosted `linux_riscv64` wheels for `maturin`, consistent with openness to Linux architecture expansion.",
+        "queries": [
+          "pi-web-access web_search 'site:chia.net riscv OR riscv64'",
+          "pi-web-access web_search 'site:docs.chia.net contributing OR actions OR riscv'",
+          "pi-web-access fetch_content https://docs.chia.net/"
+        ],
+        "sources": [
+          {
+            "finding": "Chia documentation landing page; no pages for `Chia-Network/actions` or riscv64 CI.",
+            "url": "https://docs.chia.net/"
+          },
+          {
+            "finding": "Official Chia downloads page lists Windows x64, Linux x86_64/arm64, and macOS builds; no riscv64 binaries or `Chia-Network/actions` references.",
+            "url": "https://www.chia.net/farm/downloads/"
+          },
+          {
+            "finding": "Chia's custom PyPI index hosts wheels for Chia native dependencies (including historic `maturin` linux_riscv64 wheels), showing prior community/internal interest in riscv64 within the Chia ecosystem.",
+            "url": "https://pypi.chia.net/simple/"
+          }
+        ],
+        "status": "searched"
+      }
+    },
+    "schema_version": 4,
+    "summary": "`Chia-Network/actions` is Chia Network's repository of reusable GitHub Actions and workflows (no published packages or GitHub releases; callers reference actions by git ref such as `Chia-Network/actions/setup-python@main`). Tracking issue `riseproject-dev/porting-agent#641` was filed because downstream riscv64 porting work in `riseproject-upstreaming/Chia-Network--chiabip158#1` had to bypass `Chia-Network/actions/setup-python@main` and call `actions/setup-python@v7.1.0` directly with `mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main`.\n\nIn `setup-python/action.yml`, upstream `actions/setup-python@v7` (which resolves to `v7.1.0` and supports the `mirror` input) only runs when `(runner.environment == 'github-hosted' || startsWith(runner.name, 'blacksmith-')) && inputs.force-pyenv == 'false' && steps.detect-container.outputs.in_container == 'false'`. On RISE `ubuntu-24.04-riscv` runners (`https://ci.riseproject.dev/`), jobs run as JIT `self-hosted` runners inside a Kubernetes pod whose image already mirrors GitHub's hosted tool cache (`/opt/hostedtoolcache/Python/<ver>/riscv64` populated from `riseproject-dev/python-versions`). Because `setup-python/action.yml` gates on `github-hosted` / `blacksmith-` and `detect-container`, and does not pass `mirror`, `setup-python` skips `actions/setup-python@v7` and falls back to building CPython from source with `pyenv` (or fails to download non-cached patch versions because `actions/python-versions` lacks riscv64 tarballs). Following the recent Blacksmith precedent in `#318`, a bounded `configuration_integration` patch can enable `actions/setup-python@v7` on riscv64 Linux runners with the RISE `python-versions` mirror (and pyenv fallback via `continue-on-error`), document it, and test it on `ubuntu-24.04-riscv` in `.github/workflows/test-setup-python.yml`.",
+    "tracking_issue_description_digest": "b0f052ad4da8e560ef61585565ec9a15832bcf76cd41201d406c122d9ea3939b"
+  },
+  "digests": {
+    "artifact": "sha256:ff7d26c5b18a10ebae191052b6ffada7546d1061beef18c3b7cf3396ea7113de"
+  },
+  "evidence_id": "plan-chia-network--actions--641-r0",
+  "kind": "plan",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Researched Chia-Network/actions and tracking issue riseproject-dev/porting-agent#641. Recommended develop (configuration_integration) across setup-python/action.yml, setup-python/readme.md, README.md, and .github/workflows/test-setup-python.yml so setup-python uses actions/setup-python@v7 with the RISE python-versions mirror (and pyenv fallback) on ubuntu-24.04-riscv runners."
+}

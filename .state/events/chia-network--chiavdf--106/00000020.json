@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T16:16:41.026972+00:00",
+  "cause": {
+    "id": "51099228020",
+    "type": "result"
+  },
+  "contribution_id": "chia-network--chiavdf/106",
+  "details": {
+    "branch_head": "0ef4ce0bfa44cad0347f01b3877479f48b416e22",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "0ef4ce0bfa44cad0347f01b3877479f48b416e22",
+    "previous_head": "426983807c1a849babbaa81b6ede66fa2c7e3529",
+    "report_evidence_id": "report-chia-network--chiavdf--106-r5-51099228020",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51106735850
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

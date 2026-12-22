@@ -1,0 +1,134 @@
+{
+  "collected_at": "2026-12-22T16:16:41.026972+00:00",
+  "contribution_id": "chia-network--chiavdf/106",
+  "data": {
+    "artifact": {
+      "artifact_id": 17568595303,
+      "run_id": "51099228020"
+    },
+    "changed_files": [
+      "pyproject.toml"
+    ],
+    "head_after": "0ef4ce0bfa44cad0347f01b3877479f48b416e22",
+    "head_before": "426983807c1a849babbaa81b6ede66fa2c7e3529",
+    "patch": {
+      "base": "426983807c1a849babbaa81b6ede66fa2c7e3529",
+      "head": "0ef4ce0bfa44cad0347f01b3877479f48b416e22",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Chia-Network--chiavdf"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Hoisted curl -L https://download.chia.net/vdf/gmp-6.3.0.tar.lz and sha256sum verification above the uname -m branch in pyproject.toml, installed boost-devel bsdtar and ran bsdtar -xf gmp-6.3.0.tar.lz on riscv64, and kept epel-release/boost-devel/lzip/tar x --lzip unchanged on x86_64 and aarch64.",
+          "evidence": "Commit 2966440ad822f5bce02df4fd22a6314df25785bc; Rocky Linux 10 AppStream lists bsdtar-3.7.7-11.el10_2.riscv64.rpm and c10s libarchive.spec builds with xz-devel (liblzma); riscv64 reproduction image TOML/sh -n, pip wheel, and 680 pytest tests exited 0 (log sha256 08e508bd757ae5accf2796a0f770a3eac1fd4affbf0713a81613badd5823d45d); 3 reviewers returned OK / OK with notes.",
+          "lesson": "Rocky Linux 10 lacks EPEL and lzip on riscv64, but AppStream provides bsdtar (libarchive + liblzma), which extracts .tar.lz natively so riscv64 can use the exact same Chia mirror tarball as x86_64 and aarch64.",
+          "outcome": "adopted",
+          "title": "Share download.chia.net GMP .tar.lz and extract with bsdtar on riscv64"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched why upstream switched to download.chia.net/vdf/gmp-6.3.0.tar.lz (PR #505) and whether manylinux_2_39_riscv64 (Rocky Linux 10) can extract .tar.lz without EPEL/lzip.",
+          "why": "Owner review comment 5019493722 asked why riscv64 did not download https://download.chia.net/vdf/gmp-6.3.0.tar.lz like the other platforms."
+        },
+        {
+          "what": "Updated pyproject.toml [tool.cibuildwheel.linux] before-all in commit 2966440ad822f5bce02df4fd22a6314df25785bc to share the download.chia.net .tar.lz download and SHA-256 check across all Linux architectures and extract with bsdtar on riscv64.",
+          "why": "Rocky Linux 10 AppStream ships bsdtar-3.7.7-11.el10_2.riscv64.rpm linked against libarchive with xz-devel/liblzma, enabling native lzip extraction while eliminating flaky ftp.gnu.org/gmplib.org mirrors."
+        }
+      ],
+      "contribution_id": "chia-network--chiavdf/106",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "apt-get update exited 100 because ports.ubuntu.com returned 403 Forbidden from the sandbox proxy (log sha256 22dea8b6bd99618ecc1de62bdc97f8c834efadff2e1859b4e094247b4140386f).",
+          "what": "Installing libarchive-tools via apt inside the reproduction image to test bsdtar locally"
+        }
+      ],
+      "history_digest": "93d7d45b80a4e8bbcf14622eae8710bba635caa83765ea57291a610c7b952f02",
+      "open_items": [
+        "Confirm end-to-end yum -y install boost-devel bsdtar and bsdtar -xf gmp-6.3.0.tar.lz inside quay.io/pypa/manylinux_2_39_riscv64 on ubuntu-24.04-riscv in the fork's build.yml GitHub Actions run."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "pyproject.toml:19 uses upstream's curl -L instead of curl -fsSL --retry 5; sha256sum -c - under set -eu still catches any bad download.",
+            "resolution": "Deferred to keep the shared curl invocation identical to upstream main.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Shared curl omits -f and --retry flags"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Docker-in-Docker is unsupported in the sandbox, so yum install boost-devel bsdtar and bsdtar -xf gmp-6.3.0.tar.lz inside manylinux_2_39_riscv64 rely on fork CI.",
+            "resolution": "Deferred to fork GitHub Actions CI run of .github/workflows/build.yml on ubuntu-24.04-riscv.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "manylinux_2_39_riscv64 bsdtar extraction not executed locally"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Commit message refers to matching x86_64, aarch64 and macOS; macOS wheels use Homebrew in pyproject.toml while scripts/build-macos-gmp.sh uses download.chia.net.",
+            "resolution": "Deferred as optional wording polish; can be tightened during submission_rewrite.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit body mentions macOS alongside x86_64 and aarch64"
+          }
+        ],
+        "round_digests": [
+          "6d40de0a1ce19f2c971b0d3fe68b7dd2b62c0e67cad7f76168f2bf47a197fbbd"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 parallel read-only reviewers (correctness/regressions, tests/validation, simplicity/scope/feedback): 0 P0, 0 P1, 3 deferred P2 notes (verdicts: OK, OK with notes, OK with notes)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Addressed review comment 5019493722 on pyproject.toml by unifying the GMP 6.3.0 download on https://download.chia.net/vdf/gmp-6.3.0.tar.lz (with the same pinned SHA-256) across all Linux architectures and using bsdtar from Rocky Linux 10 AppStream on riscv64 to extract .tar.lz without EPEL or lzip. Verified TOML/POSIX shell syntax, riscv64 wheel build, 680 pytest tests in the riscv64 reproduction image, and a 1-round 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "TOML and POSIX sh -n validation, riscv64 wheel build, and 680 pytest tests in reproduction image",
+          "evidence": "docker run --platform linux/riscv64 ... exited 0 (680 passed in 17.88s, log sha256 08e508bd757ae5accf2796a0f770a3eac1fd4affbf0713a81613badd5823d45d).",
+          "result": "passed"
+        },
+        {
+          "check": "Rocky Linux 10 AppStream bsdtar availability and libarchive lzip support",
+          "evidence": "Verified bsdtar-3.7.7-11.el10_2.riscv64.rpm in Rocky 10 AppStream, BuildRequires: xz-devel in c10s libarchive.spec, and HAVE_LIBLZMA lzip filter in libarchive v3.7.7.",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel manylinux_2_39_riscv64 before-all execution",
+          "evidence": "Docker-in-Docker is unsupported in this sandbox; exercised by fork GitHub Actions build.yml on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "chia-network--chiavdf/106@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:23:20.758457+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51099228020"
+    }
+  },
+  "digests": {
+    "report": "544bf54bdf4d45f4e9c2c4b0548c9f9614f96f8adfa67fab8859b6ebdf42e08f"
+  },
+  "evidence_id": "report-chia-network--chiavdf--106-r5-51099228020",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Addressed review comment 5019493722 on pyproject.toml by unifying the GMP 6.3.0 download on https://download.chia.net/vdf/gmp-6.3.0.tar.lz (with the same pinned SHA-256) across all Linux architectures and using bsdtar from Rocky Linux 10 AppStream on riscv64 to extract .tar.lz without EPEL or lzip. Verified TOML/POSIX shell syntax, riscv64 wheel build, 680 pytest tests in the riscv64 reproduction image, and a 1-round 3-reviewer review loop."
+}

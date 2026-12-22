@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-22T16:16:41.026972+00:00",
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "data": {
+    "artifact": {
+      "artifact_id": 17567403100,
+      "run_id": "51101465617"
+    },
+    "changed_files": [
+      ".github/workflows/publish.yml",
+      "CLAUDE.md"
+    ],
+    "head_after": "e1084d3f1421cf20d362333d3c46e9e716eece3f",
+    "head_before": "9b12fe1213962875108be27892c9bb237efe70ae",
+    "patch": {
+      "base": "9b12fe1213962875108be27892c9bb237efe70ae",
+      "head": "e1084d3f1421cf20d362333d3c46e9e716eece3f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/pwndbg--capstone6pwndbg"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev from base_sha 26c5a775 with 1 non-debug commit (6f9f1af: 1-line matrix.os addition in publish.yml and 1-word Linux arch update in CLAUDE.md) followed by 2 {debug} commits (1e002b9: add pull_request trigger and gate twine/uv publish steps; c64aaa8: remove macOS runners from matrix.os).",
+          "evidence": "Verified YAML/matrix and built+smoke-tested capstone6pwndbg-8.0.0-cp38-abi3-linux_riscv64.whl + sdist in exact linux/riscv64 reproduction image (both exit 0; log digests 6d654ed8... and 55d34f96...). Review loop round 1 with 3 reviewers returned OK, OK, OK with 1 deferred P2 wording note.",
+          "lesson": "For tag-only upstream release workflows, keep upstream-bound commits strictly minimal and isolate fork PR triggers and publish guards into {debug} commits.",
+          "outcome": "adopted",
+          "title": "Minimal upstream commit + trailing {debug} commits for fork CI"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Rewrite riscv64-dev on base_sha 26c5a775 dropping workflow restructuring commit 35de3d45b8b7e724a70d921605db2c76a8e8ecb8",
+          "why": "Owner review 6463052645 instructed to drop 35de3d45 entirely rather than rewriting upstream's release workflow just for riscv64."
+        },
+        {
+          "what": "Isolate fork PR CI trigger/publish guard and macOS runner disablement into two trailing {debug} commits",
+          "why": "Upstream publish.yml only triggers on v* tags and workflow_dispatch, and prior fork CI run 50924239759 hit no_runner on macos-latest; {debug} commits allow fork PR validation and are dropped before upstream submission."
+        }
+      ],
+      "contribution_id": "pwndbg--capstone6pwndbg/98",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "c51461c71c215fbc20ab27040f2cfcb824349d2a42e5db7104cd0c6b6a837735",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Commit c64aaa8 body says no GitHub-hosted macOS runner was available, whereas run 50924239759 ran macos-15-intel successfully and only cancelled macos-latest with no_runner.",
+            "resolution": "Deferred: fork-only {debug} commit dropped before upstream submission; both macOS entries are intentionally disabled per Rule 3.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Imprecise macOS runner phrasing in {debug} commit 3/3 body"
+          }
+        ],
+        "round_digests": [
+          "f8d962acddcd35d7780b230bc6ed04f3adc46dac8c04dd70293dfc5454d77688"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "1 round with 3 parallel reviewers (correctness/feedback compliance: OK; tests/CI/workflow security: OK; simplicity/scope/conventions/docs: OK with 1 optional P2 note on {debug} commit 3/3 body wording, deferred). Zero P0 or P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the series on base_sha 26c5a775 to drop commit 35de3d45b8b7e724a70d921605db2c76a8e8ecb8 per owner review 6463052645. The sole upstream commit now only adds ubuntu-24.04-riscv to .github/workflows/publish.yml and riscv64 to CLAUDE.md, while two trailing {debug} commits enable fork PR CI validation and disable macOS runners.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 reproduction image architecture, toolchain, and publish.yml YAML/matrix check",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, cmake 3.28.3, triggers=['push', 'pull_request', 'workflow_dispatch'], os=['ubuntu-latest', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv'], log sha256 6d654ed822d0f43b8cf91f8ed634d34180d6b867a0cc944ad77223740faad9c3",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 reproduction image sdist + wheel build and x86_64/riscv64 disassembly smoke test",
+          "evidence": "exit 0, built capstone6pwndbg-8.0.0.tar.gz and capstone6pwndbg-8.0.0-cp38-abi3-linux_riscv64.whl, smoke test printed 'capstone6pwndbg smoke test ok: 8.0.0 6.0.0', log sha256 55d34f961958b9282320ce0e1f44fb358224fb254a298c4520c934ddd534a63b",
+          "result": "passed"
+        },
+        {
+          "check": "cibuildwheel nested Docker build via gh act",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; covered by fork PR CI on ubuntu-24.04-riscv.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pwndbg--capstone6pwndbg/98@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T15:34:11.894154+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51101465617"
+    }
+  },
+  "digests": {
+    "report": "fdd98deeb658a214ea02028a1e51f97267e39f9210416ce19ba10dc3d6e1908e"
+  },
+  "evidence_id": "report-pwndbg--capstone6pwndbg--98-r4-51101465617",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the series on base_sha 26c5a775 to drop commit 35de3d45b8b7e724a70d921605db2c76a8e8ecb8 per owner review 6463052645. The sole upstream commit now only adds ubuntu-24.04-riscv to .github/workflows/publish.yml and riscv64 to CLAUDE.md, while two trailing {debug} commits enable fork PR CI validation and disable macOS runners."
+}

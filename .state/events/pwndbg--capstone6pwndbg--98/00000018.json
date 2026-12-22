@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T16:16:41.026972+00:00",
+  "cause": {
+    "id": "branch:e1084d3f1421",
+    "type": "observation"
+  },
+  "contribution_id": "pwndbg--capstone6pwndbg/98",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e1084d3f1421cf20d362333d3c46e9e716eece3f",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 4
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51106735850
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "revision": 5
+  }
+}

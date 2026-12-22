@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-22T16:16:41.026972+00:00",
+  "cause": {
+    "id": "package-comment-7958504716",
+    "type": "tick"
+  },
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "details": {
+    "existing": false,
+    "from_state": "handoff.preparing",
+    "head": "14cbef2d376922616c420ef1956cec66c1615e44",
+    "package_url": "https://github.com/riseproject-dev/porting-agent/issues/137#issuecomment-7958504716",
+    "to_state": "handoff.waiting_upstream_pr",
+    "verb": "confirm_submission_package"
+  },
+  "from": {
+    "activity": "preparing"
+  },
+  "kind": "confirm_submission_package",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51106735850
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "waiting_upstream_pr"
+  }
+}

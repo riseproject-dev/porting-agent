@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "preparing",
+  "activity": "waiting_upstream_pr",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -61,8 +61,9 @@
     "revision": 3
   },
   "handoff_request": {
-    "command_id": "observation-ci-1506166201-50932921734-1",
-    "head": "c3831feb409cb36a20e6a9305347b90163c451fc",
+    "command_id": "package-comment-7958502820",
+    "comment_url": "https://github.com/riseproject-dev/porting-agent/issues/157#issuecomment-7958502820",
+    "head": "55a14e1946b68103c1fb5d1c57c6916bd109f4ae",
     "revision": 3
   },
   "last_ci_evidence_id": "ci-1506166201-50932921734-1",
@@ -79,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "open_upstream_pr",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T16:16:41.026972+00:00"
+  },
   "phase": "handoff",
   "plan_evidence_id": "plan-dcwatson--deflate--157-r0",
   "prerequisite_ids": [],
@@ -115,7 +122,7 @@
     "number": 157,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/157"
   },
-  "updated_at": "2026-12-22T16:06:25.399115+00:00",
+  "updated_at": "2026-12-22T16:16:41.026972+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "009771737430efe37be54a25fc9b22bebbcba247",

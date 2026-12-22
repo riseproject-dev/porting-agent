@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T16:16:41.026972+00:00",
+  "cause": {
+    "id": "tick-r6",
+    "type": "tick"
+  },
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "details": {
+    "cluster": "build-MacOS",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51106735850
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
