@@ -9,40 +9,10 @@
       {
         "conclusion": "success",
         "executed": true,
-        "job_id": 157657612191,
-        "name": "Build source distribution",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
         "job_id": 157657612542,
         "name": "test (3.13)",
         "runner_labels": [
           "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157657612744,
-        "name": "Build wheels on windows-11-arm",
-        "runner_labels": [
-          "windows-11-arm"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157657612916,
-        "name": "Build wheels on ubuntu-24.04-riscv",
-        "runner_labels": [
-          "ubuntu-24.04-riscv"
         ],
         "status": "completed"
       },
@@ -61,36 +31,6 @@
         "executed": true,
         "job_id": 157657612965,
         "name": "test (3.15)",
-        "runner_labels": [
-          "ubuntu-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157657612985,
-        "name": "Build wheels on windows-latest",
-        "runner_labels": [
-          "windows-latest"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "failure",
-        "executed": true,
-        "job_id": 157657612988,
-        "name": "Build wheels on ubuntu-24.04-arm",
-        "runner_labels": [
-          "ubuntu-24.04-arm"
-        ],
-        "status": "completed"
-      },
-      {
-        "conclusion": "success",
-        "executed": true,
-        "job_id": 157657613008,
-        "name": "Build wheels on ubuntu-latest",
         "runner_labels": [
           "ubuntu-latest"
         ],
@@ -177,9 +117,69 @@
         "status": "completed"
       },
       {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 157860047059,
+        "name": "Build wheels on ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157860049219,
+        "name": "Build wheels on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157860050168,
+        "name": "Build wheels on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157860051238,
+        "name": "Build wheels on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157860139801,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157860153992,
+        "name": "Build wheels on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
         "conclusion": "skipped",
         "executed": false,
-        "job_id": 157840341965,
+        "job_id": 157878132631,
         "name": "Publish distribution 📦 to PyPI",
         "runner_labels": [
           "ubuntu-latest"
@@ -196,7 +196,7 @@
     "workflow_path": ".github/workflows/pythonpackage.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-22T16:41:24.584766+00:00",
+  "collected_at": "2026-12-22T17:33:32.897135+00:00",
   "contribution_id": "eerimoq--bitstruct/91",
   "debug_present": false,
   "evidence_id": "ci-1506166386-51061182134-1",

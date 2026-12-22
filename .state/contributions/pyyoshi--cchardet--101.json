@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1506167139-51104318036-1",
+    "head": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b",
+    "revision": 6
+  },
+  "last_ci_evidence_id": "ci-1506167139-51104318036-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T17:33:32.897135+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-pyyoshi--cchardet--101-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -98,7 +108,7 @@
     "number": 101,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/101"
   },
-  "updated_at": "2026-12-22T16:06:25.399115+00:00",
+  "updated_at": "2026-12-22T17:33:32.897135+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "8078fc98b7f43c369b5917e4652be9aef1404d8a",

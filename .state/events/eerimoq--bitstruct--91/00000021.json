@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T17:33:32.897135+00:00",
+  "cause": {
+    "id": "tick-r4",
+    "type": "tick"
+  },
+  "contribution_id": "eerimoq--bitstruct/91",
+  "details": {
+    "cluster": "Build wheels on ubuntu-24.04-arm",
+    "count": 3,
+    "counter": "failed_tasks",
+    "from_state": "development.fix_needed",
+    "limit": 3,
+    "to_state": "development.waiting_human",
+    "verb": "exhaust_failed_tasks"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "exhaust_failed_tasks",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51123015839
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

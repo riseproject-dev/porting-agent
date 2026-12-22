@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-22T17:33:32.897135+00:00",
+  "cause": {
+    "id": "51122121634",
+    "type": "result"
+  },
+  "contribution_id": "pschanely--crosshair/140",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: How should `ubuntu-24.04-riscv` test wheels in `.github/workflows/build_wheels.yml` now that installing `[dev]` with the RISE index failed on `cp310`?\n\nPer https://github.com/riseproject-upstreaming/pschanely--CrossHair/pull/1#discussion_r5019379821, commit `8866579612248e5f0532d4f999fcfa52295a8224` kept `CIBW_TEST_EXTRAS: \"dev\"` and set `CIBW_TEST_ENVIRONMENT` on `ubuntu-24.04-riscv` to `PIP_EXTRA_INDEX_URL` (`pypi.riseproject.dev/simple`) + `PIP_PREFER_BINARY=true`. In https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51101853749 (`Build wheels on ubuntu-24.04-riscv`), `pip install ...cp310...whl[dev]` spent 1476s building `numpy==1.24.0` and `pyyaml` from source, then failed building `pillow` (`RequiredDependencyException: jpeg`).\n\nWheel gaps in `pypi.riseproject.dev/simple` for `pyproject.toml` `[dev]`:\n- `pillow` (via `rst2pdf` -> `reportlab`): wheels for `cp311`-`cp314` only (no `cp310` or `cp315`).\n- `numpy`: pinned to `1.24.0` (`<3.12`) and `2.5.3` (`>=3.12`); RISE index has `2.0.0`-`2.4.3` only, so `numpy` builds from source on every tested Python.\n- `pyyaml`: no `cp310` wheel (`cp311`-`cp315` only).\n\nOptions:\n1. Skip `[dev]` on `ubuntu-24.04-riscv` and set `CIBW_TEST_REQUIRES: \"pytest hypothesis\"` (matching `build_pyodide_wheel`), using public PyPI wheels only. This passed all `cp310`-`cp315` smoke tests in 32m in https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/50973296211.\n2. Add `riscv64` to `CIBW_TEST_SKIP` (matching `aarch64`), avoiding `[dev]` and the RISE index.\n3. Keep `[dev]` + the RISE index and publish the missing `pillow` (`cp310`/`cp315`), `pyyaml` (`cp310`), `numpy==1.24.0`, and `numpy==2.5.3` wheels first.\n\nRecommendation: Option 1. It smoke-tests all `cp310`-`cp315` riscv64 wheels with zero source builds and no external index.",
+    "question_evidence_id": "question-pschanely--crosshair--140-r5-51122121634",
+    "reason": "QUESTION FOR A HUMAN: How should `ubuntu-24.04-riscv` test wheels in `.github/workflows/build_wheels.yml` now that installing `[dev]` with the RISE index failed on `cp310`?\n\nPer https://github.com/riseproject-upstreaming/pschanely--CrossHair/pull/1#discussion_r5019379821, commit `8866579612248e5f0532d4f999fcfa52295a8224` kept `CIBW_TEST_EXTRAS: \"dev\"` and set `CIBW_TEST_ENVIRONMENT` on `ubuntu-24.04-riscv` to `PIP_EXTRA_INDEX_URL` (`pypi.riseproject.dev/simple`) + `PIP_PREFER_BINARY=true`. In ht",
+    "report_evidence_id": "report-pschanely--crosshair--140-r5-51122121634",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51123015839
+  },
+  "schema_version": 1,
+  "sequence": 21,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

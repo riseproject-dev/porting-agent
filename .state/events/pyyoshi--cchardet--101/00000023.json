@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T17:33:32.897135+00:00",
+  "cause": {
+    "id": "ci-1506167139-51104318036-1",
+    "type": "observation"
+  },
+  "contribution_id": "pyyoshi--cchardet/101",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "01249fddbd3a12dcff0d22f8ebf23365113bdf3b",
+    "revision": 6,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51123015839
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

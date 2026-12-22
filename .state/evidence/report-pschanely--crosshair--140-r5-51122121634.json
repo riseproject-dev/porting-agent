@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-22T17:33:32.897135+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "artifact": {
+      "artifact_id": 17574623050,
+      "run_id": "51122121634"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should `ubuntu-24.04-riscv` test wheels in `.github/workflows/build_wheels.yml` now that installing `[dev]` with the RISE index failed on `cp310`?\n\nPer https://github.com/riseproject-upstreaming/pschanely--CrossHair/pull/1#discussion_r5019379821, commit `8866579612248e5f0532d4f999fcfa52295a8224` kept `CIBW_TEST_EXTRAS: \"dev\"` and set `CIBW_TEST_ENVIRONMENT` on `ubuntu-24.04-riscv` to `PIP_EXTRA_INDEX_URL` (`pypi.riseproject.dev/simple`) + `PIP_PREFER_BINARY=true`. In https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51101853749 (`Build wheels on ubuntu-24.04-riscv`), `pip install ...cp310...whl[dev]` spent 1476s building `numpy==1.24.0` and `pyyaml` from source, then failed building `pillow` (`RequiredDependencyException: jpeg`).\n\nWheel gaps in `pypi.riseproject.dev/simple` for `pyproject.toml` `[dev]`:\n- `pillow` (via `rst2pdf` -> `reportlab`): wheels for `cp311`-`cp314` only (no `cp310` or `cp315`).\n- `numpy`: pinned to `1.24.0` (`<3.12`) and `2.5.3` (`>=3.12`); RISE index has `2.0.0`-`2.4.3` only, so `numpy` builds from source on every tested Python.\n- `pyyaml`: no `cp310` wheel (`cp311`-`cp315` only).\n\nOptions:\n1. Skip `[dev]` on `ubuntu-24.04-riscv` and set `CIBW_TEST_REQUIRES: \"pytest hypothesis\"` (matching `build_pyodide_wheel`), using public PyPI wheels only. This passed all `cp310`-`cp315` smoke tests in 32m in https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/50973296211.\n2. Add `riscv64` to `CIBW_TEST_SKIP` (matching `aarch64`), avoiding `[dev]` and the RISE index.\n3. Keep `[dev]` + the RISE index and publish the missing `pillow` (`cp310`/`cp315`), `pyyaml` (`cp310`), `numpy==1.24.0`, and `numpy==2.5.3` wheels first.\n\nRecommendation: Option 1. It smoke-tests all `cp310`-`cp315` riscv64 wheels with zero source builds and no external index.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "0cf98f389a94922c958e2bf4e834805fc1afcaee",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Build wheels on ubuntu-24.04-riscv (run 51101853749) failed installing crosshair-tool[dev] on cp310: pillow has no cp310/cp315 riscv64 wheel on PyPI or pypi.riseproject.dev and fails source build without libjpeg headers; numpy==1.24.0 and numpy==2.5.3 also lack riscv64 wheels on both indexes."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should `ubuntu-24.04-riscv` test wheels in `.github/workflows/build_wheels.yml` now that installing `[dev]` with the RISE index failed on `cp310`?\n\nPer https://github.com/riseproject-upstreaming/pschanely--CrossHair/pull/1#discussion_r5019379821, commit `8866579612248e5f0532d4f999fcfa52295a8224` kept `CIBW_TEST_EXTRAS: \"dev\"` and set `CIBW_TEST_ENVIRONMENT` on `ubuntu-24.04-riscv` to `PIP_EXTRA_INDEX_URL` (`pypi.riseproject.dev/simple`) + `PIP_PREFER_BINARY=true`. In https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/51101853749 (`Build wheels on ubuntu-24.04-riscv`), `pip install ...cp310...whl[dev]` spent 1476s building `numpy==1.24.0` and `pyyaml` from source, then failed building `pillow` (`RequiredDependencyException: jpeg`).\n\nWheel gaps in `pypi.riseproject.dev/simple` for `pyproject.toml` `[dev]`:\n- `pillow` (via `rst2pdf` -> `reportlab`): wheels for `cp311`-`cp314` only (no `cp310` or `cp315`).\n- `numpy`: pinned to `1.24.0` (`<3.12`) and `2.5.3` (`>=3.12`); RISE index has `2.0.0`-`2.4.3` only, so `numpy` builds from source on every tested Python.\n- `pyyaml`: no `cp310` wheel (`cp311`-`cp315` only).\n\nOptions:\n1. Skip `[dev]` on `ubuntu-24.04-riscv` and set `CIBW_TEST_REQUIRES: \"pytest hypothesis\"` (matching `build_pyodide_wheel`), using public PyPI wheels only. This passed all `cp310`-`cp315` smoke tests in 32m in https://github.com/riseproject-upstreaming/pschanely--CrossHair/actions/runs/50973296211.\n2. Add `riscv64` to `CIBW_TEST_SKIP` (matching `aarch64`), avoiding `[dev]` and the RISE index.\n3. Keep `[dev]` + the RISE index and publish the missing `pillow` (`cp310`/`cp315`), `pyyaml` (`cp310`), `numpy==1.24.0`, and `numpy==2.5.3` wheels first.\n\nRecommendation: Option 1. It smoke-tests all `cp310`-`cp315` riscv64 wheels with zero source builds and no external index.",
+        "expected_head": "0cf98f389a94922c958e2bf4e834805fc1afcaee",
+        "failure_cluster": "missing_riscv64_dev_wheels",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No patch was committed or tested because choosing between reverting review feedback 5019379821 (skipping [dev]), skipping riscv64 tests, or publishing missing wheels to pypi.riseproject.dev requires human decision."
+        ],
+        "validation_performed": [
+          "Inspected CI failure log ci-1506167015-51101853767-1 / run 51101853749 job 157798824690 (Build wheels on ubuntu-24.04-riscv).",
+          "Audited pypi.riseproject.dev/simple and pypi.org wheel availability for pillow, numpy (1.24.0 and 2.5.3), pyyaml, ruff (0.17.4), mypy (2.4.0), and z3-solver (5.4.1.0).",
+          "Verified pyproject.toml [project.optional-dependencies].dev pins and uname -m == riscv64 in the pinned linux/riscv64 Docker image (exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-pschanely--crosshair--140-r5-51122121634",
+    "report": {
+      "approaches": [
+        {
+          "description": "Checked wheel availability for pillow, numpy (1.24.0, 2.5.3), pyyaml, ruff (0.17.4), mypy (2.4.0), and z3-solver (5.4.1.0) across cp310-cp315 manylinux_riscv64, and compared against passing run 50973296211 and owner review comment 5019379821.",
+          "evidence": "Run 51101853749 log (cilog-ci-1506167015-51101853767-1) shows 1475.89s compiling numpy==1.24.0 and pyyaml from source on cp310 followed by pillow RequiredDependencyException: jpeg. RISE index has pillow/pyyaml only for cp311-cp314 (pyyaml cp311-cp315) and numpy 2.0.0-2.4.3 only (no 1.24.0 or 2.5.3). Docker linux/riscv64 check exited 0 (log sha256 5411a30856b0801905b3861272338734768d9979b33d3a199d39519a281595b2).",
+          "lesson": "Reverting owner steering (5019379821) or skipping riscv64 tests requires explicit human confirmation; needs_clarification surfaces the exact wheel gaps and options.",
+          "outcome": "adopted",
+          "title": "Audit [dev] wheel coverage on PyPI and pypi.riseproject.dev/simple"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed job Build wheels on ubuntu-24.04-riscv failure (job 157798824690, run 51101853749) and audited all [dev] dependencies against PyPI and pypi.riseproject.dev/simple.",
+          "why": "Task ci-1506167015-51101853767-1 requested diagnosing and repairing the failing fork CI after r4 added CIBW_TEST_ENVIRONMENT with pypi.riseproject.dev/simple per owner review comment 5019379821."
+        }
+      ],
+      "contribution_id": "pschanely--crosshair/140",
+      "expected_revision": 5,
+      "failures": [
+        {
+          "evidence": "cilog-ci-1506167015-51101853767-1 (job 157798824690, run 51101853749): 1475.89s, Successfully built numpy pyyaml, Failed to build pillow (__main__.RequiredDependencyException: jpeg).",
+          "what": "pip install crosshair_tool[dev] on cp310-manylinux_riscv64 in run 51101853749 failed building pillow from source (missing jpeg headers) after compiling numpy==1.24.0 and pyyaml from source."
+        }
+      ],
+      "history_digest": "7cdcdf6dded4456a2453e5b2771ae27b2f5eb352642fbd940a7364d860d096e6",
+      "open_items": [
+        "Owner decision needed on whether to (1) revert to CIBW_TEST_EXTRAS='' and CIBW_TEST_REQUIRES='pytest hypothesis' on ubuntu-24.04-riscv (passed in run 50973296211), (2) add riscv64 to CIBW_TEST_SKIP like aarch64, or (3) publish missing pillow/pyyaml/numpy wheels to pypi.riseproject.dev/simple."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed Build wheels on ubuntu-24.04-riscv failure in run 51101853749: installing [dev] with pypi.riseproject.dev fails on cp310 because pillow lacks cp310/cp315 riscv64 wheels (and fails source build without libjpeg) and exact-pinned numpy==1.24.0/2.5.3 lack riscv64 wheels on both PyPI and RISE index. Returned needs_clarification to ask the owner whether to revert to skipping [dev] (as in passing run 50973296211), skip riscv64 tests like aarch64, or publish missing wheels.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "CI log analysis for ci-1506167015-51101853767-1 / run 51101853749",
+          "evidence": "Confirmed cp310 failed building pillow (missing jpeg) after compiling numpy and pyyaml; all other jobs in run 51101853749 passed.",
+          "result": "passed"
+        },
+        {
+          "check": "RISE index and PyPI wheel audit for [dev] dependencies",
+          "evidence": "Fetched pypi.riseproject.dev/simple/{pillow,numpy,pyyaml,mypy,z3-solver,ruff,reportlab} and pypi.org JSON for pinned versions; confirmed missing cp310/cp315 pillow, cp310 pyyaml, and numpy 1.24.0/2.5.3.",
+          "result": "passed"
+        },
+        {
+          "check": "Docker linux/riscv64 environment and pyproject.toml [dev] check",
+          "evidence": "Exit 0; uname -m == riscv64; confirmed exact [dev] pins (log sha256 5411a30856b0801905b3861272338734768d9979b33d3a199d39519a281595b2).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "pschanely--crosshair/140@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T17:08:07.903946+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51122121634"
+    }
+  },
+  "digests": {
+    "report": "2ba16ffe076cead1df930140edf4f33024e3c83f91d85104b898c86cb20aa44b"
+  },
+  "evidence_id": "report-pschanely--crosshair--140-r5-51122121634",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed Build wheels on ubuntu-24.04-riscv failure in run 51101853749: installing [dev] with pypi.riseproject.dev fails on cp310 because pillow lacks cp310/cp315 riscv64 wheels (and fails source build without libjpeg) and exact-pinned numpy==1.24.0/2.5.3 lack riscv64 wheels on both PyPI and RISE index. Returned needs_clarification to ask the owner whether to revert to skipping [dev] (as in passing run 50973296211), skip riscv64 tests like aarch64, or publish missing wheels."
+}
