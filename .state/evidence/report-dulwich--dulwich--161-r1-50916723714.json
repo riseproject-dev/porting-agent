@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-21T23:58:11.088860+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "data": {
+    "artifact": {
+      "artifact_id": 17491383337,
+      "run_id": "50916723714"
+    },
+    "changed_files": [
+      ".github/workflows/python-distributions.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "c0755417cfc7218d545df78f7c51f2e1355d47ab",
+    "head_before": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",
+    "patch": {
+      "base": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",
+      "head": "c0755417cfc7218d545df78f7c51f2e1355d47ab",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/dulwich"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added \"riscv64\" to [tool.cibuildwheel.linux].archs in pyproject.toml and filtered riscv64 out of the PR else branch of select-build-identifiers in commit 65b7d235, layered with {debug} commit c0755417 adding one riscv64 identifier on PRs for fork CI verification.",
+          "evidence": "cibuildwheel 4.4.0 listed cp310-manylinux_riscv64..cp315t-manylinux_riscv64; CIBUILDWHEEL=1 pip wheel built dulwich-1.2.22-cp312-cp312-linux_riscv64.whl; 4559 tests in tests.nocompat_test_suite passed (exit 0, log sha256 9851f4d3931349ac3f70da5c4251734235ed73e774df4df930ab4aeef0aceb55); 3/3 reviewers returned OK.",
+          "lesson": "Running unittest in an isolated /tmp/work copy as nobody with proxy env vars unset avoids container Squid proxy interception of localhost LFS tests and root permission-check bypasses.",
+          "outcome": "adopted",
+          "title": "Shared ubuntu-latest QEMU cibuildwheel topology with PR filter and {debug} fork verification"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add riscv64 to [tool.cibuildwheel.linux].archs in pyproject.toml and filter riscv64 out of normal PR builds in .github/workflows/python-distributions.yml.",
+          "why": "Follows plan-dulwich--dulwich--161-r0 and @jelmer's precedent in jelmer/dulwich#2550 so main/master/tags publish manylinux_2_39_riscv64 wheels via the existing ubuntu-latest QEMU workflow while keeping normal PR CI fast."
+        },
+        {
+          "what": "Add a separate {debug} commit touching only .github/workflows/python-distributions.yml to include one riscv64 build identifier on fork PRs.",
+          "why": "Ensures development CI on the fork PR exercises build-wheels for manylinux_2_39_riscv64 end-to-end while keeping the upstream commit clean once {debug} commits are dropped."
+        },
+        {
+          "what": "Build a linux_riscv64 wheel with Rust PyO3 extensions and run dulwich's unit test suite inside the ubuntu-24.04-riscv reproduction image.",
+          "why": "Satisfies mandatory riscv64 local reproduction and verifies that cibuildwheel identifiers, Rust extension compilation, and tests pass on riscv64."
+        }
+      ],
+      "contribution_id": "dulwich--dulwich/161",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "8cff14782e9359058ec8a0072b1dd739aa0afbbcbe7fbd45ec9f6a36478e7a73",
+      "open_items": [
+        "Observe GitHub Actions build-wheels for cp315t-manylinux_riscv64 on the fork development PR to confirm manylinux_2_39_riscv64 before-build and QEMU wheel build time end-to-end."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "5a2f760cd414fb22b8eece85c16b14a62332f29bbc737c1650f0736cccedef3c"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/validation/CI coverage, simplicity/scope/conventions/security) on series 5a2f760cd414fb22b8eece85c16b14a62332f29bbc737c1650f0736cccedef3c. All 3 returned OK with no findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux wheel support in pyproject.toml and .github/workflows/python-distributions.yml following upstream's ubuntu-latest QEMU topology and #2550 PR-filtering precedent, plus a {debug} commit to build one riscv64 wheel on fork PR CI. Verified native riscv64 wheel build and 4559 unit tests in the ubuntu-24.04-riscv image and passed independent review cleanly.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "riscv64 wheel build, Rust extension import (_objects, _pack, _diff_tree), cibuildwheel identifier check, and tests.nocompat_test_suite in ubuntu-24.04-riscv image",
+          "evidence": "Exit 0; 4559 tests OK (skipped=180, expected failures=1); log sha256 9851f4d3931349ac3f70da5c4251734235ed73e774df4df930ab4aeef0aceb55.",
+          "result": "passed"
+        },
+        {
+          "check": "TOML, YAML, and select-build-identifiers shell/jq validation",
+          "evidence": "tomllib parsed pyproject.toml; PyYAML parsed .github/workflows/python-distributions.yml; shell/jq output verified for both commits.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (3 parallel read-only reviewers)",
+          "evidence": "Round 1 on series sha256 5a2f760cd414fb22b8eece85c16b14a62332f29bbc737c1650f0736cccedef3c: all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "dulwich--dulwich/161@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:18:30.289931+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50916723714"
+    }
+  },
+  "digests": {
+    "report": "8f6b00fa733926be76d985f9b0c7be8c974c10b42e8242f299f50a6ea2c239da"
+  },
+  "evidence_id": "report-dulwich--dulwich--161-r1-50916723714",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux wheel support in pyproject.toml and .github/workflows/python-distributions.yml following upstream's ubuntu-latest QEMU topology and #2550 PR-filtering precedent, plus a {debug} commit to build one riscv64 wheel on fork PR CI. Verified native riscv64 wheel build and 4559 unit tests in the ubuntu-24.04-riscv image and passed independent review cleanly."
+}

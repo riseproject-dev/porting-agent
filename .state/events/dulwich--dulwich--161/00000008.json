@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T23:58:11.088860+00:00",
+  "cause": {
+    "id": "branch:c0755417cfc7",
+    "type": "observation"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "c0755417cfc7218d545df78f7c51f2e1355d47ab",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50930127737
+  },
+  "schema_version": 1,
+  "sequence": 8,
+  "to": {
+    "revision": 2
+  }
+}

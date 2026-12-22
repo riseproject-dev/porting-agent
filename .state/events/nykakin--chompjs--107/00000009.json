@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-21T23:58:11.088860+00:00",
+  "cause": {
+    "id": "ci-1506166949-50920932071-1",
+    "type": "observation"
+  },
+  "contribution_id": "nykakin--chompjs/107",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "compile / Build wheels on macos-latest"
+      }
+    ],
+    "evidence_id": "ci-1506166949-50920932071-1",
+    "from_state": "development.waiting_ci",
+    "head": "534a1f74cbd89111014e48f7a7bbf0bea2fce234",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50930127737
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

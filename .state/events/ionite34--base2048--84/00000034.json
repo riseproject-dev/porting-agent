@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-21T23:58:11.088860+00:00",
+  "cause": {
+    "id": "comment-7930996169",
+    "type": "command"
+  },
+  "contribution_id": "ionite34--base2048/84",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "verb": "resume_upstream_review"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 7
+  },
+  "kind": "resume_upstream_review",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 50930127737
+  },
+  "schema_version": 1,
+  "sequence": 34,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "revision": 8
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-21T23:58:11.088860+00:00",
+  "cause": {
+    "id": "ci-633956952-50926453380-2",
+    "type": "observation"
+  },
+  "contribution_id": "biscuit-auth--biscuit-python/89",
+  "details": {
+    "evidence_id": "ci-633956952-50926453380-2",
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "record_upstream_ci_failure"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review"
+  },
+  "kind": "record_upstream_ci_failure",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50930127737
+  },
+  "schema_version": 1,
+  "sequence": 25,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

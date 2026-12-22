@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-21T23:58:11.088860+00:00",
+  "contribution_id": "pschanely--crosshair/140",
+  "data": {
+    "artifact": {
+      "artifact_id": 17492744502,
+      "run_id": "50918416443"
+    },
+    "changed_files": [
+      ".github/workflows/build_wheels.yml",
+      "doc/changes/linux-riscv64-wheels.rst"
+    ],
+    "head_after": "17c90cac58870defabb6152fe1b17e49fd69ac42",
+    "head_before": "7b3628b87684b4f0ad2cd89460f2e80e4515ec59",
+    "patch": {
+      "base": "7b3628b87684b4f0ad2cd89460f2e80e4515ec59",
+      "head": "17c90cac58870defabb6152fe1b17e49fd69ac42",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/CrossHair"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `ubuntu-24.04-riscv` to `matrix.os` in `.github/workflows/build_wheels.yml`, set `CIBW_TEST_EXTRAS: ${{ matrix.os != 'ubuntu-24.04-riscv' && 'dev' || '' }}` and `CIBW_TEST_REQUIRES: ${{ matrix.os == 'ubuntu-24.04-riscv' && 'pytest hypothesis' || 'pytest' }}`, and added `doc/changes/linux-riscv64-wheels.rst`.",
+          "evidence": "Docker linux/riscv64 wheel build + `pytest crosshair -m smoke -v` passed (13 passed, 2 skipped, exit 0, log sha256 91b9a05e8b86ad97ceaabf367c07c4e17cd3c8047c4899a2bee91860066bc520); all deps resolved as public PyPI wheels; 3/3 reviewers returned OK.",
+          "lesson": "In GitHub Actions expressions, `cond && '' || 'dev'` falls through to `'dev'` because `''` is falsy; inverting to `!= 'ubuntu-24.04-riscv' && 'dev' || ''` evaluates to `''` on riscv64 and `'dev'` elsewhere.",
+          "outcome": "adopted",
+          "title": "Native ubuntu-24.04-riscv matrix row with inverted GHA ternary for CIBW_TEST_EXTRAS"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add `ubuntu-24.04-riscv` native runner row and riscv64 smoke-test env expressions to `.github/workflows/build_wheels.yml`, and add `doc/changes/linux-riscv64-wheels.rst`.",
+          "why": "Follows the verified plan (`plan-pschanely--crosshair--140-r0`), upstream PR #656 (`ubuntu-24.04-arm`, `CIBW_ARCHS_LINUX: native`), PR #510 (`pytest hypothesis` smoke test without `[dev]`), and `doc/source/contributing.rst` changelog requirements."
+        }
+      ],
+      "contribution_id": "pschanely--crosshair/140",
+      "expected_revision": 1,
+      "failures": [],
+      "history_digest": "5fb46676b2796f75118b2d8f9920a4bcd2353701bbfc72b915c1eadd64c1e110",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b5592b8b0ad7580231f59fd8d43d0d6d3823f67c44e256846eeee363bf87be06"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering (1) correctness/regressions and GHA expression semantics, (2) tests/validation/workflow security, and (3) simplicity/scope/conventions. All 3 reviewers returned OK with 0 findings on series b5592b8b0ad7580231f59fd8d43d0d6d3823f67c44e256846eeee363bf87be06."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel builds (`ubuntu-24.04-riscv`) and public-PyPI smoke testing to `.github/workflows/build_wheels.yml`, plus changelog fragment `doc/changes/linux-riscv64-wheels.rst`. Verified wheel build and all 13 smoke tests in the riscv64 Docker image and completed a clean 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "Docker linux/riscv64 wheel build and `pytest crosshair -m smoke -v` (Python 3.12.3, public PyPI wheels only)",
+          "evidence": "Exit 0; built crosshair_tool-0.0.118-cp312-cp312-linux_riscv64.whl; installed z3-solver 5.5.0.0 (manylinux_2_38_riscv64) and hypothesis 6.177.1 (manylinux_2_31_riscv64) as wheels; 13 passed in 81.58s (log sha256 91b9a05e8b86ad97ceaabf367c07c4e17cd3c8047c4899a2bee91860066bc520).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of `.github/workflows/build_wheels.yml`",
+          "evidence": "python3 yaml.safe_load parsed matrix.os and CIBW_TEST_* expressions cleanly.",
+          "result": "passed"
+        },
+        {
+          "check": "Doctest and line-length check on `doc/changes/linux-riscv64-wheels.rst`",
+          "evidence": "`python3 -m doctest fork/doc/changes/linux-riscv64-wheels.rst` exited 0; lines are 75 and 44 chars (<= 88).",
+          "result": "passed"
+        },
+        {
+          "check": "Full cibuildwheel multi-version matrix (`cp39`-`cp315`) and Sphinx docs build",
+          "evidence": "Docker-in-Docker is not supported in this sandbox; deferred to fork GitHub Actions CI on the development PR.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "pschanely--crosshair/140@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T22:30:18.169635+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50918416443"
+    }
+  },
+  "digests": {
+    "report": "146b2178fd8732f5fe2cea94312c528f07287bfe7af8f9e9e72236ef62bd51e0"
+  },
+  "evidence_id": "report-pschanely--crosshair--140-r1-50918416443",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel builds (`ubuntu-24.04-riscv`) and public-PyPI smoke testing to `.github/workflows/build_wheels.yml`, plus changelog fragment `doc/changes/linux-riscv64-wheels.rst`. Verified wheel build and all 13 smoke tests in the riscv64 Docker image and completed a clean 3-reviewer review loop."
+}

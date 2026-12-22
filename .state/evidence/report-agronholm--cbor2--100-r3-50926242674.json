@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-21T23:58:11.088860+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "artifact": {
+      "artifact_id": 17492233299,
+      "run_id": "50926242674"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failure in `test (windows-latest, 3.11)` on `agronholm/cbor2#392` (https://github.com/agronholm/cbor2/pull/392)?\n\nIn `.github/workflows/test.yml` run https://github.com/agronholm/cbor2/actions/runs/50921318547 (job https://github.com/agronholm/cbor2/actions/runs/50921318547/job/157190493103), 12 of 13 executed jobs passed and only `test (windows-latest, 3.11)` failed at step 5 with `Windows fatal exception: stack overflow` in `tests/test_encoder.py::test_deeply_nested_tags`.\n\nOur series (https://github.com/riseproject-upstreaming/cbor2/commit/017a43c80c292144087b3d8fe46843cf15a854ee) only edits `.github/workflows/publish.yml` and `docs/versionhistory.rst`. The same job fails at the same step on upstream `master` (https://github.com/agronholm/cbor2/commit/7c554276859a2a1f73e884a150a362899fb1b223) in run https://github.com/agronholm/cbor2/actions/runs/49174210322 (job https://github.com/agronholm/cbor2/actions/runs/49174210322/job/151271830252) and previously failed on the fork in run https://github.com/riseproject-upstreaming/cbor2/actions/runs/50854121702. Because `upstream_facing` is true, `{debug}` commits are forbidden, and editing `tests/test_encoder.py` or `.github/workflows/test.yml` is outside `allowed_paths`. Full `linux/riscv64` reproduction passed (606 passed).\n\nOptions:\n1. Leave `agronholm/cbor2#392` unchanged and wait for upstream maintainer review (optionally noting that the Windows 3.11 failure already reproduces on `master`).\n2. Rebase `agronholm/cbor2#392` once upstream fixes `test (windows-latest, 3.11)` on `master` so PR CI turns green.\n3. Explicitly widen scope to fix `tests/test_encoder.py` in this PR (not recommended for a riscv64 wheel PR).\n\nRecommendation: Option 1 (followed by Option 2 if upstream fixes `master` before merging `agronholm/cbor2#392`).",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "017a43c80c292144087b3d8fe46843cf15a854ee",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Pre-existing upstream CI failure in test (windows-latest, 3.11) on master (https://github.com/agronholm/cbor2/actions/runs/49174210322) reproduces identically on agronholm/cbor2#392 (https://github.com/agronholm/cbor2/actions/runs/50921318547); {debug} commits are forbidden because upstream_facing is true, and tests/test_encoder.py is outside allowed_paths."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failure in `test (windows-latest, 3.11)` on `agronholm/cbor2#392` (https://github.com/agronholm/cbor2/pull/392)?\n\nIn `.github/workflows/test.yml` run https://github.com/agronholm/cbor2/actions/runs/50921318547 (job https://github.com/agronholm/cbor2/actions/runs/50921318547/job/157190493103), 12 of 13 executed jobs passed and only `test (windows-latest, 3.11)` failed at step 5 with `Windows fatal exception: stack overflow` in `tests/test_encoder.py::test_deeply_nested_tags`.\n\nOur series (https://github.com/riseproject-upstreaming/cbor2/commit/017a43c80c292144087b3d8fe46843cf15a854ee) only edits `.github/workflows/publish.yml` and `docs/versionhistory.rst`. The same job fails at the same step on upstream `master` (https://github.com/agronholm/cbor2/commit/7c554276859a2a1f73e884a150a362899fb1b223) in run https://github.com/agronholm/cbor2/actions/runs/49174210322 (job https://github.com/agronholm/cbor2/actions/runs/49174210322/job/151271830252) and previously failed on the fork in run https://github.com/riseproject-upstreaming/cbor2/actions/runs/50854121702. Because `upstream_facing` is true, `{debug}` commits are forbidden, and editing `tests/test_encoder.py` or `.github/workflows/test.yml` is outside `allowed_paths`. Full `linux/riscv64` reproduction passed (606 passed).\n\nOptions:\n1. Leave `agronholm/cbor2#392` unchanged and wait for upstream maintainer review (optionally noting that the Windows 3.11 failure already reproduces on `master`).\n2. Rebase `agronholm/cbor2#392` once upstream fixes `test (windows-latest, 3.11)` on `master` so PR CI turns green.\n3. Explicitly widen scope to fix `tests/test_encoder.py` in this PR (not recommended for a riscv64 wheel PR).\n\nRecommendation: Option 1 (followed by Option 2 if upstream fixes `master` before merging `agronholm/cbor2#392`).",
+        "expected_head": "017a43c80c292144087b3d8fe46843cf15a854ee",
+        "failure_cluster": "upstream_windows_311_stack_overflow",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "gh act was not run (not needed; no workflow or code edits were made).",
+          "Windows 3.11 coverage-instrumented test run was not reproduced locally (only linux/riscv64 image is available)."
+        ],
+        "validation_performed": [
+          "Verified upstream PR agronholm/cbor2#392 has no maintainer reviews or comments and only touches .github/workflows/publish.yml and docs/versionhistory.rst.",
+          "Verified .github/workflows/test.yml run 50921318547 failed only on test (windows-latest, 3.11) at step 5 with Windows fatal exception: stack overflow in tests/test_encoder.py::test_deeply_nested_tags, identically to upstream master run 49174210322 on base_sha 7c554276859a2a1f73e884a150a362899fb1b223.",
+          "Built Rust extension with RUSTFLAGS='--deny warnings' and ran pytest -v tests (606 passed) directly in pinned linux/riscv64 image."
+        ]
+      }
+    },
+    "question_evidence_id": "question-agronholm--cbor2--100-r3-50926242674",
+    "report": {
+      "approaches": [
+        {
+          "description": "Leave the upstream-facing riscv64 branch unchanged (operation: none) and ask a human how to proceed with the pre-existing upstream Windows 3.11 CI failure, since {debug} commits are disallowed on upstream_facing branches and editing tests/test_encoder.py is outside allowed_paths and unrelated to riscv64 support.",
+          "evidence": "PR run https://github.com/agronholm/cbor2/actions/runs/50921318547 (job 157190493103) and master run https://github.com/agronholm/cbor2/actions/runs/49174210322 (job 151271830252) both fail at step 5 in tests/test_encoder.py::test_deeply_nested_tags with Windows fatal exception: stack overflow. Upstream master is still at base_sha 7c554276859a2a1f73e884a150a362899fb1b223. No reviews or comments on agronholm/cbor2#392. linux/riscv64 pytest 606 passed (exit 0).",
+          "lesson": "When a pre-existing upstream-failing CI job recurs on an upstream_facing PR where Rule 3 {debug} commits are forbidden, escalating via needs_clarification avoids futile reruns or out-of-scope edits.",
+          "outcome": "adopted",
+          "title": "Deliver needs_clarification with human decision options"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect history, upstream PR agronholm/cbor2#392 comments/reviews, and failing CI run 50921318547 against upstream master run 49174210322",
+          "why": "Determine whether any maintainer feedback exists and whether the test (windows-latest, 3.11) failure was caused by our riscv64 wheel series."
+        },
+        {
+          "what": "Inspect tests/test_encoder.py around line 509 and upstream master commit history",
+          "why": "Confirm the stack overflow in test_deeply_nested_tags under coverage instrumentation is a pre-existing upstream issue and check whether master has moved past base_sha."
+        },
+        {
+          "what": "Reproduce full build and pytest suite on PR head 017a43c80c292144087b3d8fe46843cf15a854ee in the pinned linux/riscv64 image",
+          "why": "Verify the current upstream PR head still builds cleanly with RUSTFLAGS='--deny warnings' and passes all 606 tests on linux/riscv64."
+        }
+      ],
+      "contribution_id": "agronholm--cbor2/100",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "https://github.com/agronholm/cbor2/actions/runs/50921318547/job/157190493103 (exit code 127). Identical pre-existing failure on upstream master https://github.com/agronholm/cbor2/actions/runs/49174210322/job/151271830252 and fork run https://github.com/riseproject-upstreaming/cbor2/actions/runs/50854121702.",
+          "what": "Upstream PR CI job test (windows-latest, 3.11) failed with Windows fatal exception: stack overflow in tests/test_encoder.py::test_deeply_nested_tags"
+        }
+      ],
+      "history_digest": "95cd752aa6a0a6d395b4b58aebdade95f1a91f4a25c55c44ab2a3258a8cf6395",
+      "open_items": [
+        "Await human decision on handling the pre-existing upstream test (windows-latest, 3.11) failure on agronholm/cbor2#392.",
+        "Await upstream maintainer review on agronholm/cbor2#392."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Confirmed that the sole CI failure on upstream PR agronholm/cbor2#392 (test (windows-latest, 3.11) in run 50921318547) is a pre-existing upstream master failure (run 49174210322) unrelated to our riscv64 wheel series. Because upstream_facing is true ({debug} commits forbidden) and tests/test_encoder.py is outside allowed_paths, delivered needs_clarification with a question for a human.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "linux/riscv64 architecture and toolchain check in pinned image",
+          "evidence": "exit 0, uname -m = riscv64, Python 3.12.3, rustc 1.100.1, log sha256 2f94d26e0ffb04b5db29ea0796fe50714a0b8bc5e32e55805912a1574259859b",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 build with RUSTFLAGS='--deny warnings' and pytest -v tests",
+          "evidence": "exit 0, 606 passed in 47.62s, log sha256 eb69f8b3ec6c4b14de2002e4d7d3df5b02742f4018bcb203ae952db28afadd38",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream PR #392 reviews, comments, and master CI comparison",
+          "evidence": "0 reviews, 0 comments on agronholm/cbor2#392; master HEAD is still 7c554276859a2a1f73e884a150a362899fb1b223; run 49174210322 fails identically on test (windows-latest, 3.11)",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "agronholm--cbor2/100@g0.r3:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-21T23:18:28.277401+00:00",
+      "revision": 3,
+      "task": "upstream_revision",
+      "worker_run_id": "50926242674"
+    }
+  },
+  "digests": {
+    "report": "b65058ada6bf52ae124b48395e017f164d4485774eef2c846cd30f50c85b74d8"
+  },
+  "evidence_id": "report-agronholm--cbor2--100-r3-50926242674",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Confirmed that the sole CI failure on upstream PR agronholm/cbor2#392 (test (windows-latest, 3.11) in run 50921318547) is a pre-existing upstream master failure (run 49174210322) unrelated to our riscv64 wheel series. Because upstream_facing is true ({debug} commits forbidden) and tests/test_encoder.py is outside allowed_paths, delivered needs_clarification with a question for a human."
+}

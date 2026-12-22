@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-21T23:58:11.088860+00:00",
+  "cause": {
+    "id": "upstream-branch-8995ef4b1a2ea7370a6e9e5b60ceed5db8f0450f",
+    "type": "tick"
+  },
+  "contribution_id": "akoumjian--datefinder/152",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/python-package.yml, .github/workflows/release-candidate-validation.yml",
+    "from_state": "handoff.preparing",
+    "head": "8995ef4b1a2ea7370a6e9e5b60ceed5db8f0450f",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 50930127737
+  },
+  "schema_version": 1,
+  "sequence": 20,
+  "to": {}
+}

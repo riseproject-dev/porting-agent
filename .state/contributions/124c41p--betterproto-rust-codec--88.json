@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -79,16 +79,8 @@
   "paused_at": null,
   "paused_by": null,
   "paused_reason": null,
-  "pending_feedback_evidence_ids": [
-    "review-723656355-5-7920218270"
-  ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-21T22:30:18.169635+00:00"
-  },
+  "pending_feedback_evidence_ids": [],
+  "pending_human_action": null,
   "phase": "upstream_review",
   "plan_evidence_id": "plan-124c41p--betterproto-rust-codec--88-r1",
   "prerequisite_ids": [],
@@ -118,7 +110,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 12,
+  "revision": 13,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_grant": {
@@ -151,7 +143,7 @@
     "number": 88,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/88"
   },
-  "updated_at": "2026-12-21T22:30:18.169635+00:00",
+  "updated_at": "2026-12-21T23:58:11.088860+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a4ad4da4da637e3bd86e15d17361126c3e1e6072",

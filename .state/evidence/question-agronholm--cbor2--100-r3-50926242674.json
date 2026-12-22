@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-21T23:58:11.088860+00:00",
+  "contribution_id": "agronholm--cbor2/100",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failure in `test (windows-latest, 3.11)` on `agronholm/cbor2#392` (https://github.com/agronholm/cbor2/pull/392)?\n\nIn `.github/workflows/test.yml` run https://github.com/agronholm/cbor2/actions/runs/50921318547 (job https://github.com/agronholm/cbor2/actions/runs/50921318547/job/157190493103), 12 of 13 executed jobs passed and only `test (windows-latest, 3.11)` failed at step 5 with `Windows fatal exception: stack overflow` in `tests/test_encoder.py::test_deeply_nested_tags`.\n\nOur series (https://github.com/riseproject-upstreaming/cbor2/commit/017a43c80c292144087b3d8fe46843cf15a854ee) only edits `.github/workflows/publish.yml` and `docs/versionhistory.rst`. The same job fails at the same step on upstream `master` (https://github.com/agronholm/cbor2/commit/7c554276859a2a1f73e884a150a362899fb1b223) in run https://github.com/agronholm/cbor2/actions/runs/49174210322 (job https://github.com/agronholm/cbor2/actions/runs/49174210322/job/151271830252) and previously failed on the fork in run https://github.com/riseproject-upstreaming/cbor2/actions/runs/50854121702. Because `upstream_facing` is true, `{debug}` commits are forbidden, and editing `tests/test_encoder.py` or `.github/workflows/test.yml` is outside `allowed_paths`. Full `linux/riscv64` reproduction passed (606 passed).\n\nOptions:\n1. Leave `agronholm/cbor2#392` unchanged and wait for upstream maintainer review (optionally noting that the Windows 3.11 failure already reproduces on `master`).\n2. Rebase `agronholm/cbor2#392` once upstream fixes `test (windows-latest, 3.11)` on `master` so PR CI turns green.\n3. Explicitly widen scope to fix `tests/test_encoder.py` in this PR (not recommended for a riscv64 wheel PR).\n\nRecommendation: Option 1 (followed by Option 2 if upstream fixes `master` before merging `agronholm/cbor2#392`).",
+    "source": "result",
+    "work": {
+      "dedupe_key": "agronholm--cbor2/100@g0.r3:upstream_revision",
+      "generation": 0,
+      "revision": 3,
+      "task": "upstream_revision",
+      "worker_run_id": "50926242674"
+    }
+  },
+  "evidence_id": "question-agronholm--cbor2--100-r3-50926242674",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we handle the pre-existing upstream CI failure in `test (windows-latest, 3.11)` on `agronholm/cbor2#392` (https://github.com/agronholm/cbor2/pull/392)?\n\nIn `.github/workflows/test.yml` run https://github.com/agronholm/cbor2/actions/runs/50921318547 (job https://github.com/agronholm/cbor2/actions/runs/50921318547/job/157190493103), 12 of 13 executed jobs passed and only `test (windows-latest, 3.11)` failed at step 5 with `Windows fatal exception: stack overflow` in `tests/test_encoder.py::test_deeply_nested_tags`.\n\nOur series (https://github.com/riseproject-upstreaming/cbor2/commit/017a43c80c292144087b3d8fe46843cf15a854ee) only edits `.github/workflows/publish.yml` and `docs/versionhistory.rst`. The same job fails at the same step on upstream `master` (https://github.com/agronholm/cbor2/commit/7c554276859a2a1f73e884a150a362899fb1b223) in run https://github.com/agronholm/cbor2/actions/runs/49174210322 (job https://github.com/agronholm/cbor2/actions/runs/49174210322/job/151271830252) and previously failed on the fork in run https://github.com/riseproject-upstreaming/cbor2/actions/runs/50854121702. Because `upstream_facing` is true, `{debug}` commits are forbidden, and editing `tests/test_encoder.py` or `.github/workflows/test.yml` is outside `allowed_paths`. Full `linux/riscv64` reproduction passed (606 passed).\n\nOptions:\n1. Leave `agronholm/cbor2#392` unchanged and wait for upstream maintainer review (optionally noting that the Windows 3.11 failure already reproduces on `master`).\n2. Rebase `agronholm/cbor2#392` once upstream fixes `test (windows-latest, 3.11)` on `master` so PR CI turns green.\n3. Explicitly widen scope to fix `tests/test_encoder.py` in this PR (not recommended for a riscv64 wheel PR).\n\nRecommendation: Option 1 (followed by Option 2 if upstream fixes `master` before merging `agronholm/cbor2#392`)."
+}

@@ -1,0 +1,132 @@
+{
+  "collected_at": "2026-12-21T23:58:11.088860+00:00",
+  "contribution_id": "cmake-wheel--cmeel-fmt/117",
+  "data": {
+    "artifact": {
+      "artifact_id": 17491993202,
+      "run_id": "50907484406"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "239e7df5fdc962c5bfbd0bc4044722d0f27ff619",
+    "head_before": "23d9398130b74a407b9713c202479b1c3d9f689b",
+    "patch": {
+      "base": "23d9398130b74a407b9713c202479b1c3d9f689b",
+      "head": "239e7df5fdc962c5bfbd0bc4044722d0f27ff619",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/cmeel-fmt"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added `ubuntu-24.04-riscv` to `jobs.wheel` and `jobs.test-wheel` matrices, added `CIBW_MANYLINUX_RISCV64_IMAGE: \"quay.io/pypa/manylinux_2_39_riscv64\"`, and set `actions/setup-python@v7` `mirror` conditionally for `ubuntu-24.04-riscv` in a single commit (`239e7df5`).",
+          "evidence": "YAML/pre-commit checks exit 0; riscv64 wheel build + `simple503` + `pip` + `CDLL` exit 0 (`c088844c`); `fmt` ctest 5/5 passed (`a4087640`); 3-reviewer review loop passed with 0 P0, 0 P1, 1 P2 note.",
+          "lesson": "Using `actions/setup-python@v7` conditional `mirror` satisfies Rule 10 while keeping the repository's existing action pin.",
+          "outcome": "adopted",
+          "title": "Minimal native-runner addition to .github/workflows/release.yml"
+        },
+        {
+          "description": "Ran `python -m build --wheel` with default `FMT_TEST=ON` inside the QEMU-emulated `ubuntu-24.04-riscv` container.",
+          "evidence": "Timed out at 36% after 900s and at 83% after 3600s due to QEMU user-mode emulation overhead compiling ~25 C++ gtest binaries; `libfmt.so` itself built cleanly at 5%.",
+          "lesson": "For local QEMU reproduction, decouple wheel packaging (`CMEEL_RUN_TESTS=0 CMEEL_CMAKE_ARGS=-DFMT_TEST=OFF`) from targeted `ctest` execution, leaving the full gtest suite to native `ubuntu-24.04-riscv` CI.",
+          "outcome": "inconclusive",
+          "title": "Full unmodified cmeel wheel build with all 25 fmt gtest binaries under QEMU"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Researched repository history, sibling `cmake-wheel` riscv64 PRs (`cmeel-gklib#21`, `cmeel-zlib#23`), `actions/setup-python@v7` `mirror` support, and `riseproject-dev/python-versions` manifest.",
+          "why": "Confirm the minimal workflow diff matching upstream native-per-architecture conventions, plan `plan-cmake-wheel--cmeel-fmt--117-r0`, and Rule 10."
+        },
+        {
+          "what": "Edited `.github/workflows/release.yml` to add `ubuntu-24.04-riscv` to `jobs.wheel` and `jobs.test-wheel`, set `CIBW_MANYLINUX_RISCV64_IMAGE`, and set conditional `mirror` on `actions/setup-python@v7`.",
+          "why": "Enable native `manylinux_2_39_riscv64` wheel building, testing, and release publication without modifying other architectures."
+        },
+        {
+          "what": "Ran riscv64 wheel build, `simple503` + `pip` install, `ctypes.CDLL` load, and `fmt` `ctest` subset in the pinned `ubuntu-24.04-riscv` image, then ran a 3-reviewer review loop.",
+          "why": "Verify riscv64 build/test behavior and review the final committed series before publishing."
+        }
+      ],
+      "contribution_id": "cmake-wheel--cmeel-fmt/117",
+      "expected_revision": 1,
+      "failures": [
+        {
+          "evidence": "Reached 83% after 3600s in `ubuntu-24.04-riscv` container; resolved for local validation by building the wheel with `-DFMT_TEST=OFF` and running a 5-target `ctest` suite separately (all 5 passed in 0.36s).",
+          "what": "Full 25-binary `fmt` gtest compilation timed out under QEMU user-mode emulation"
+        }
+      ],
+      "history_digest": "2db2f87104092ee5dd446cb86524afbbad3ec6ae5b4d3e43294cf2ccefc60908",
+      "open_items": [
+        "Verify full native `cibuildwheel` + `ctest` + `test-wheel` + `check-macos-linux` execution in fork CI on `ubuntu-24.04-riscv`."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Reviewer 2 noted `.github/workflows/release.yml:62` adds `mirror` for `ubuntu-24.04-riscv` whereas `plan.json` listed a 3-line diff and noted `cmeel-gklib#21` passed without `mirror`.",
+            "resolution": "Kept intentionally to comply with worker Rule 10 requiring `actions/setup-python` `mirror` on `ubuntu-24.04-riscv` (with empty string fallback on other runners); fork CI will verify all 5 matrix runners.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Conditional setup-python mirror input adds 1 line beyond 3-line plan excerpt"
+          }
+        ],
+        "round_digests": [
+          "df7438ff12e0a84c9db110aef45cfb477a3caa28f5ae0cae6d20732b8b744576"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation/CI: OK with 1 P2 note; simplicity/scope/security/conventions: OK) on series digest `df7438ff12e0a84c9db110aef45cfb477a3caa28f5ae0cae6d20732b8b744576`. No P0 or P1 findings; loop stopped as `optional_only`."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added native Linux riscv64 wheel build and test support to `.github/workflows/release.yml` using `ubuntu-24.04-riscv`, `CIBW_MANYLINUX_RISCV64_IMAGE`, and conditional `actions/setup-python@v7` `mirror` for riscv64. Validated wheel build, `simple503` install, `libfmt.so` load, and `fmt` ctest subset in the `linux/riscv64` reproduction image, and passed a 3-reviewer review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "YAML syntax and pre-commit formatting checks on .github/workflows/release.yml",
+          "evidence": "PyYAML safe_load succeeded; no CRLF, no trailing whitespace, single trailing EOF newline.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 wheel build, simple503 indexing, pip install, and ctypes.CDLL load",
+          "evidence": "Exit 0 in pinned ubuntu-24.04-riscv image (`uname -m` = riscv64); built `cmeel_fmt-12.2.0-0-py3-none-manylinux_2_39_riscv64.whl` and loaded `libfmt.so.12.2.0`; log sha256 `c088844cd6a562882e4bf80c73f32c695c32e2ffa49cef1c33fc8018bc2f4aae`.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 CMake build and ctest subset (args-test, assert-test, color-test, os-test, c-test)",
+          "evidence": "Exit 0 in pinned ubuntu-24.04-riscv image; 5/5 tests passed in 0.36s; log sha256 `a4087640ddc56f80ecedaf7ededdfc0550a2f7e574abd0241864f2829b0f6b78`.",
+          "result": "passed"
+        },
+        {
+          "check": "Full 25-binary fmt gtest suite under QEMU user-mode emulation",
+          "evidence": "Timed out at 83% after 3600s under QEMU; full native suite will run on ubuntu-24.04-riscv in fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cmake-wheel--cmeel-fmt/117@g0.r1:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-21T21:12:48.066797+00:00",
+      "revision": 1,
+      "task": "development_patch",
+      "worker_run_id": "50907484406"
+    }
+  },
+  "digests": {
+    "report": "d9ff15fe99e9538516854babea551ddaf98d1c9ead7ec5498cb2e4fb0d86e1ff"
+  },
+  "evidence_id": "report-cmake-wheel--cmeel-fmt--117-r1-50907484406",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added native Linux riscv64 wheel build and test support to `.github/workflows/release.yml` using `ubuntu-24.04-riscv`, `CIBW_MANYLINUX_RISCV64_IMAGE`, and conditional `actions/setup-python@v7` `mirror` for riscv64. Validated wheel build, `simple503` install, `libfmt.so` load, and `fmt` ctest subset in the `linux/riscv64` reproduction image, and passed a 3-reviewer review loop."
+}
