@@ -154,12 +154,13 @@ def render_index() -> str:
         "and `closed.idle` end or pause that path as the table defines.", "",
         "## Operator rules", "",
         "- A state is `phase.activity`; only a table row may change it.",
-        "- Use `/upstreaming` commands only with the record's current revision and only when the "
-        "table admits them.",
+        "- Use `/upstreaming` commands only where the table admits them. Commands that "
+        "authorize new work require the current revision; stop commands may use a stale one.",
         "- Human waits name their pending action and counter. Correct the cause, then resume; "
         "the resume restarts only its named counter.",
         "- `pause` clears requested work without changing phase; `park` ends the generation; "
-        "`refresh` starts planning for a parked contribution; `abandon` closes it.",
+        "`refresh` returns eligible work to complete planning (and starts a new generation when parked); "
+        "`abandon` closes an eligible contribution.",
         "- Results and remote effects fold only when their identity and read-back match the "
         "current record. Everything else is late or retried by its row.", "",
         "## References", "",
@@ -176,8 +177,8 @@ def render_index() -> str:
         "| `/upstreaming pause` | Stop new work in the current state. |",
         "| `/upstreaming resume` | Clear a pause or leave the matching human wait. |",
         "| `/upstreaming park` | End the current generation without deleting fork resources. |",
-        "| `/upstreaming refresh` | Start complete planning from a parked contribution. |",
-        "| `/upstreaming abandon` | Close a parked contribution. |",
+        "| `/upstreaming refresh` | Return eligible work to complete planning; parked work starts a new generation. |",
+        "| `/upstreaming abandon` | Close an eligible contribution. |",
         "| `/upstreaming submit-upstream` | Start handoff for the specified reviewed head. |",
         "| `/upstreaming retract-pr` | Return a locked submission to development. |", "",
     ]

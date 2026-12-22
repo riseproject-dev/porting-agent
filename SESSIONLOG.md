@@ -461,3 +461,4 @@ One bullet per commit, oldest first: what changed and how.
 - Condenses the operations and security documentation to operational guarantees, trust boundaries, and recovery actions, with detailed behavior linked to its authoritative source.
 - Shortened the generated lifecycle table and decisions pages to compact indexes that retain stable state anchors and decision titles, with `pipeline/lifecycle.py` named as the authority.
 - Shortens the documentation home page while retaining its navigation, behavior, and link targets.
+- Clarifies generated command guidance so revision checks, refreshes, and abandonment match the lifecycle table.

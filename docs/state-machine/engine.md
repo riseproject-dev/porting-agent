@@ -86,7 +86,7 @@ Accepted task Results retain trusted report evidence and the conversation releva
 
 ## Commands
 
-Use `/upstreaming pause`, `resume`, `park`, `refresh`, `abandon`, `submit-upstream`, and `retract-pr` only where the table admits them, with the record revision. `request-handoff`, `approve-handoff`, `register-upstream-pr`, `block`, `approve-scope`, `provision`, `restart`, `clarify`, `revise-scope`, and `force-develop` are retired.
+Use `/upstreaming pause`, `resume`, `park`, `refresh`, `abandon`, `submit-upstream`, and `retract-pr` only where the table admits them. Commands that authorize new work require the current revision; stop commands may use a stale one. `request-handoff`, `approve-handoff`, `register-upstream-pr`, `block`, `approve-scope`, `provision`, `restart`, `clarify`, `revise-scope`, and `force-develop` are retired.
 
 ## Tracking issue entries and the status page
 
