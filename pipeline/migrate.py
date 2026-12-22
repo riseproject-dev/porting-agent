@@ -151,8 +151,8 @@ def command(root: Path, policy: dict, *, report: str | None = None, push: bool =
     """``python -m pipeline migrate``: run the pending migrations, and make
     the migration commit in the checkout: the state they wrote and the
     removal of their files, on top of ``HEAD``, as the tick makes its state
-    commit (``commit.commit``). With ``push`` it pushes that commit; the
-    ``migrate`` job pushes it in a step of its own. Under a ``read_only``
+    commit (``commit.commit``). With ``push``, which the ``migrate`` job
+    passes, it pushes that commit (``commit.push``). Under a ``read_only``
     policy the migrated state is not committed.
 
     The report (``report``, printed when unset) gives ``migrated`` (whether
@@ -181,8 +181,12 @@ def command(root: Path, policy: dict, *, report: str | None = None, push: bool =
             result["state_commit"] = commit.commit(
                 root, policy, f"porting-agent: migrate state ({run_label(environ)})", author,
                 migration=True)
-            if push and result["state_commit"]:
-                commit.push(root, policy)
+            if push and not result["state_commit"]:
+                # The migration changed the checkout: without a commit the
+                # run that reads the migrated state never starts.
+                raise commit.CommitError("the migration made no commit")
+            if push:
+                result["state_commit"] = commit.push(root, policy)
                 result["pushed"] = True
         except (commit.CommitError, collect.CollectError, OSError,
                 state_commit.subprocess.CalledProcessError) as error:

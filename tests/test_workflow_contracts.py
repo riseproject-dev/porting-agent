@@ -225,15 +225,15 @@ class TestControllerJobs(unittest.TestCase):
         self.assertIn("github.event_name == 'issue_comment'", job["if"])
         self.assertIn("github.event.issue.pull_request == null", job["if"])
 
-    def test_the_tick_commits_and_a_step_of_its_own_pushes_it_as_a_fast_forward(self):
+    def test_the_tick_commits_and_pushes_its_state_in_one_step(self):
         steps = controller_jobs()["tick"]["steps"]
-        [push] = running(steps, "python -m pipeline push")
-        self.assertGreater(steps.index(push), steps.index(tick_step()))
-        self.assertIn(READ_ONLY_GUARD, push["if"])
-        self.assertEqual(push["env"]["GH_TOKEN"], token_of(mints(steps)[0]))
-        self.assertIn('python -m pipeline push "$sha"', push["run"])
-        self.assertNotRegex(push["run"], r"--force|\s\+\S+:refs/")
-        subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
+        step = tick_step()
+        self.assertIn("python -m pipeline tick --push", step["run"])
+        self.assertEqual(step["env"]["GH_TOKEN"], token_of(mints(steps)[0]))
+        self.assertIn('x-access-token:${GH_TOKEN}@github.com', step["run"])
+        self.assertNotRegex(step["run"], r"--force|\s\+\S+:refs/")
+        self.assertFalse(running(steps, "python -m pipeline push"))
+        self.assertFalse(running(steps, "git push"))
         # The push of the state starts the next tick: nothing else launches one.
         self.assertFalse(running(steps, "gh workflow run"))
 
@@ -250,9 +250,9 @@ class TestControllerJobs(unittest.TestCase):
         self.assertLess(bound, 3600)
 
     def test_a_run_that_migrated_the_state_pushes_its_commit_and_does_not_tick(self):
-        """The migration commit is made in the checkout and pushed by a step
-        of its own, like the state commit of the tick; the push starts the
-        run that reads the migrated state."""
+        """The migration commit is made and pushed by the step that migrates,
+        like the state commit of the tick; the push starts the run that reads
+        the migrated state."""
         jobs = controller_jobs()
         job, tick = jobs["migrate"], jobs["tick"]
         self.assertEqual(tick["needs"], "migrate")
@@ -266,21 +266,16 @@ class TestControllerJobs(unittest.TestCase):
                      if "--pending" not in s["run"]]
         self.assertEqual(migrate["id"], output.group(1))
         self.assertNotIn("if", migrate)
-        self.assertNotIn("--push", migrate["run"])
+        self.assertIn("python -m pipeline migrate --push", migrate["run"])
+        self.assertNotRegex(migrate["run"], r"--force|\s\+\S+:refs/")
         subprocess.run(["bash", "-n"], input=migrate["run"].encode(), check=True)
         # The token is minted only when a migration is pending, before it.
         [mint] = mints(steps)
         self.assertIn("pending", mint["if"])
         self.assertLess(steps.index(mint), steps.index(migrate))
         self.assertEqual(migrate["env"]["GH_TOKEN"], token_of(mint))
-        [push] = running(steps, "python -m pipeline push")
-        self.assertGreater(steps.index(push), steps.index(migrate))
-        self.assertIn(READ_ONLY_GUARD, push["if"])
-        self.assertIn(f"steps.{migrate['id']}.outputs.migrated == 'true'", push["if"])
-        self.assertEqual(push["env"]["GH_TOKEN"], token_of(mint))
-        self.assertIn('python -m pipeline push "$sha"', push["run"])
-        self.assertNotRegex(push["run"], r"--force|\s\+\S+:refs/")
-        subprocess.run(["bash", "-n"], input=push["run"].encode(), check=True)
+        self.assertFalse(running(steps, "python -m pipeline push"))
+        self.assertFalse(running(steps, "git push"))
         # The push starts the next run: nothing else launches one.
         self.assertFalse(running(steps, "gh workflow run"))
         self.assertFalse(running(tick["steps"], "pipeline migrate"))

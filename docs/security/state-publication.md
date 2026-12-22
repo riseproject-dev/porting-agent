@@ -28,7 +28,9 @@ Every requested task is committed as immutable task evidence with its history be
 
 ## Moving `main`
 
-Publication never force-pushes, merges, bypasses rulesets, or deletes state outside an allowed migration. If `main` moves, the publisher fetches the tip and replays only when neither state nor affected paths changed. It validates the replay and retries boundedly. If state moved, it fails and a later tick recomputes it. Replays repeat publication only, never remote effects.
+Publication never force-pushes, merges, bypasses rulesets, or deletes state outside an allowed migration. If `main` moves, the publisher fetches the tip and rebases the commit on it only when neither state nor affected paths changed. It validates the rebased commit and retries boundedly. If state moved, it drops the commit, moves the checkout to the tip, and fails; a later tick recomputes the state. Rebases repeat publication only, never remote effects.
+
+The tick and the migration push their own commit (`--push`), in the step that made it, and the checked-out branch then follows the commit that landed. The checkout moves only when its `HEAD` is the state commit and no change in the working tree is in the way.
 
 ## The ruleset
 

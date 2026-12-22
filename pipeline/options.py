@@ -26,8 +26,9 @@ class TickOptions:
     manual: bool = False
     # Every write is logged and not sent, and the state is not written.
     dry_run: bool = False
-    # Push the state commit of the tick to origin/main (the workflow pushes
-    # it in a step of its own).
+    # Push the state commit of the tick to origin/main, rebased on its tip
+    # when main moved, and move the checkout to what landed (the workflow
+    # passes it).
     push: bool = False
     # The SQLite file of the HTTP cache of the reads; uncached when unset.
     http_cache: str | None = None

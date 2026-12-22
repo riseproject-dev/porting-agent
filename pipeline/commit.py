@@ -5,12 +5,11 @@
 The tick (and ``python -m pipeline migrate``) writes its state into the
 checkout, then makes one validated commit on top of ``HEAD``
 (``state_commit.build`` with a private index, checked by
-``state.validate_state_diff``) and moves the checked-out branch to it. It
-does not push: the ``tick`` and ``migrate`` jobs push the commit in a step of
-their own (``python -m pipeline push``), and ``--push`` pushes it from a
-workstation. A push is a plain fast-forward of ``main``; when ``main`` moved
-while the tick ran, the commit is replayed on its new tip
-(``state_commit.push``).
+``state.validate_state_diff``) and moves the checked-out branch to it. With
+``--push``, which the ``tick`` and ``migrate`` jobs pass, it then pushes the
+commit: a plain fast-forward of ``main``, rebased on its new tip when
+``main`` moved while the tick ran, and dropped when that tip moved the
+state (``state_commit.push``). The checked-out branch follows ``main``.
 """
 
 from __future__ import annotations
@@ -83,7 +82,7 @@ def push(root: Path, policy: dict, sha: str | None = None, remote: str = "origin
          branch: str = "main") -> str:
     """Push the state commit ``sha`` (``HEAD`` when unset) to
     ``remote/branch`` as a fast-forward, with the credentials git has for
-    ``remote``, replayed on the tip when another commit landed there first
+    ``remote``, rebased on the tip when another commit landed there first
     (``state_commit.push``). Returns the sha that landed."""
     sha = sha or state_commit._git(root, "rev-parse", "HEAD").stdout.strip()
     collect.write("PUSH", f"{CONTROL_REPO} {sha}:{branch}")
@@ -93,19 +92,3 @@ def push(root: Path, policy: dict, sha: str | None = None, remote: str = "origin
         detail = getattr(error, "stderr", None) or str(error)
         raise CommitError(f"the push of the state commit failed: {detail.strip()[:300]}") from error
 
-
-def command(root: Path, policy: dict, sha: str) -> int:
-    """``python -m pipeline push SHA``: the step of the ``tick`` and
-    ``migrate`` jobs that publishes their commit. Prints the sha that
-    landed; exits 1 when it could not be pushed."""
-    import sys
-    logging.basicConfig(level=logging.INFO, stream=sys.stderr,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    collect.configure(dry_run=bool(policy.get("read_only", True)))
-    try:
-        landed = push(root, policy, sha)
-    except (CommitError, collect.CollectError) as error:
-        print(f"::error::{error}", file=sys.stderr)
-        return 1
-    print(landed)
-    return 0

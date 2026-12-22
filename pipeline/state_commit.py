@@ -9,11 +9,16 @@
   that ran, in that same commit (``state.MIGRATION_FILE``).
 * Validate: ``state.validate_state_diff`` against the trusted parent.
 * Publish (``push``): a plain fast-forward push of that exact commit. On
-  rejection (an unrelated commit landed on ``main``), refetch, replay the
-  commit on the new tip when that tip left ``.state`` and every path of the
-  commit as the commit's parent had them, validate, and push again a bounded
-  number of times. Never force, never merge conflicting machine state, never
+  rejection (an unrelated commit landed on ``main``), refetch, rebase the
+  commit on the new tip (``replay``) when that tip left ``.state`` and every
+  path of the commit as the commit's parent had them, validate, and push
+  again a bounded number of times. When the tip moved them, the commit is
+  dropped: the checkout moves to the tip, and the next tick computes the
+  state from it. Never force, never merge conflicting machine state, never
   repeat a remote effect to obtain a receipt.
+* Follow (``follow``): the checked-out branch moves to the commit that
+  landed, or to the tip when the commit was dropped, so the next tick in the
+  same checkout (``python -m pipeline loop``) starts from ``main``.
 
 Publishing is refused unless the reviewed policy has ``read_only: false``.
 The App token with ``contents: write`` and the ``protect-main-history``
@@ -44,6 +49,11 @@ FETCH_BACKOFF = (3, 6)
 
 class PublishError(RuntimeError):
     pass
+
+
+class StateMoved(PublishError):
+    """The tip of ``main`` moved ``.state`` or a path of the commit since its
+    parent: the commit was computed from a state ``main`` no longer has."""
 
 
 def _git(repo: Path, *args: str, env: dict | None = None, input: str | None = None,
@@ -119,13 +129,11 @@ def replay(repo: Path, commit: str, tip: str) -> str:
     next tick may compute it from the tip."""
     parent = _git(repo, "rev-parse", f"{commit}^").stdout.strip()
     if _entry(repo, tip, state.STATE_ROOT) != _entry(repo, parent, state.STATE_ROOT):
-        raise PublishError(f"the state on main changed since {parent[:12]}; "
-                           "the next tick computes it again")
+        raise StateMoved(f"the state on main changed since {parent[:12]}")
     changes = _changes(repo, parent, commit)
     for path, _mode, _blob in changes:
         if _entry(repo, tip, path) != _entry(repo, parent, path):
-            raise PublishError(f"{path} changed on main since {parent[:12]}; "
-                               "the next tick computes it again")
+            raise StateMoved(f"{path} changed on main since {parent[:12]}")
     fmt = "%an%x00%ae%x00%cn%x00%ce%x00%B"
     an, ae, cn, ce, message = _git(repo, "log", "-1", f"--format={fmt}", commit).stdout.split("\0", 4)
     env = {"GIT_AUTHOR_NAME": an, "GIT_AUTHOR_EMAIL": ae,
@@ -148,9 +156,14 @@ def push(repo: Path, commit: str, policy: dict, *, remote: str = "origin",
     """Push the state commit ``commit`` to ``remote/branch`` as a plain
     fast-forward, and return the sha that landed. When ``branch`` moved
     since the parent of ``commit`` (another commit landed while the tick
-    ran), fetch the new tip, replay the commit on it (``replay``), validate
+    ran), fetch the new tip, rebase the commit on it (``replay``), validate
     the result against the tip, and push again, at most ``MAX_ATTEMPTS``
-    pushes in all. Never forces and never merges."""
+    pushes in all. Never forces and never merges.
+
+    The checked-out branch follows the commit that landed (``follow``).
+    When the tip moved ``.state`` or a path of the commit (``StateMoved``),
+    the commit is dropped and the checkout follows the tip instead, so the
+    next tick computes the state from ``main``."""
     if policy.get("read_only", True):
         raise PublishError("policy is read-only; state publication disabled")
     original = commit
@@ -160,6 +173,7 @@ def push(repo: Path, commit: str, policy: dict, *, remote: str = "origin",
         p = _git(repo, "push", "--porcelain", remote, f"{commit}:refs/heads/{branch}", check=False)
         if p.returncode == 0:
             LOG.info("pushed %s to %s/%s", commit[:12], remote, branch)
+            follow(repo, original, commit)
             return commit
         said = p.stdout + p.stderr
         if not any(word in said for word in ("rejected", "non-fast-forward", "fetch first")):
@@ -171,7 +185,13 @@ def push(repo: Path, commit: str, policy: dict, *, remote: str = "origin",
         tip = _git(repo, "rev-parse", "refs/porting-agent/tip").stdout.strip()
         removed = tuple(path for path, mode, _blob in _changes(repo, f"{original}^", original)
                         if not mode)
-        commit = replay(repo, original, tip)
+        try:
+            commit = replay(repo, original, tip)
+        except StateMoved as error:
+            moved = follow(repo, original, tip)
+            raise StateMoved(f"{error}; the commit is dropped"
+                             + (f", the checkout moved to {tip[:12]}" if moved else "")
+                             + ", and the next tick computes the state again") from None
         rep = state.validate_state_diff(repo, tip, commit, policy, removed)
         if not rep.ok:
             raise PublishError("the replayed state commit failed final-tree validation: "
@@ -179,6 +199,32 @@ def push(repo: Path, commit: str, policy: dict, *, remote: str = "origin",
         LOG.info("replayed %s on the new tip %s as %s", original[:12], tip[:12], commit[:12])
     raise PublishError(f"{branch} kept moving; the push of {original[:12]} gave up after "
                        f"{MAX_ATTEMPTS} attempts")
+
+
+def follow(repo: Path, original: str, target: str) -> bool:
+    """Move the checked-out branch from the state commit ``original`` to
+    ``target``: the commit that landed on ``main``, or its tip when
+    ``original`` was dropped. The working tree and the index follow, as a
+    checkout does. Nothing moves when ``HEAD`` is not ``original`` (the
+    commit was not made in this checkout), or when a change in the working
+    tree is in the way; returns whether the branch moved."""
+    head = _git(repo, "rev-parse", "HEAD").stdout.strip()
+    if head == target:
+        return True
+    if head != original:
+        LOG.warning("HEAD is not %s: the checkout stays at %s", original[:12], head[:12])
+        return False
+    # A two-tree merge needs the index up to date with the working tree; the
+    # state commit reset it from HEAD (``commit.commit``).
+    _git(repo, "update-index", "-q", "--refresh", check=False)
+    moved = _git(repo, "read-tree", "-m", "-u", original, target, check=False)
+    if moved.returncode:
+        LOG.warning("the checkout stays at %s: %s", original[:12], moved.stderr.strip()[:300])
+        return False
+    _git(repo, "update-ref", "-m", f"porting-agent: follow main to {target[:12]}", "HEAD",
+         target, original)
+    LOG.info("the checkout moved from %s to %s", original[:12], target[:12])
+    return True
 
 
 def records_from_checkout(root: Path, base: str, repo: Path | None = None, *,

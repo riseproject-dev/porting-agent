@@ -3148,12 +3148,15 @@ def _run(options: TickOptions, scratch: Path) -> int:
                                 f"({run_label()})", commit.identity(api))
             output.report["state_commit"] = sha
             if sha and options.push:
-                commit.push(root, policy)
+                # The commit that landed: the state commit, or the same
+                # change rebased on a main that moved.
+                output.report["state_commit"] = commit.push(root, policy)
                 output.report["pushed"] = True
         except (commit.CommitError, collect.CollectError, OSError,
                 commit.state_commit.subprocess.CalledProcessError) as error:
-            # The state stays written in the checkout; nothing is pushed, and
-            # the next tick computes it again.
+            # Nothing is pushed, and the next tick computes the state again:
+            # from the checkout's own commit, or from main when the push
+            # dropped it.
             print(f"::error::the state commit of the tick failed: {error}", file=sys.stderr)
             output.report["state_commit_error"] = str(error)[:500]
             code = 1

@@ -118,8 +118,8 @@ class TestTrustedPublicationWorkflow(unittest.TestCase):
         self.assertEqual(token["with"]["repositories"], "porting-agent")
         self.assertEqual(token["with"]["permission-contents"],
                          "${{ steps.policy.outputs.read_only == 'false' && 'write' || 'read' }}")
-        push = next(step for step in steps if step.get("name") == "Push the state commit")
-        self.assertIn('python -m pipeline push "$sha"', push["run"])
+        push = next(step for step in steps if step.get("name") == "Tick")
+        self.assertIn("python -m pipeline tick --push", push["run"])
         for text in (push["run"], (ROOT / "pipeline/state_commit.py").read_text(),
                      (ROOT / "pipeline/commit.py").read_text()):
             self.assertNotIn("--force", text)
