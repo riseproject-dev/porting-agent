@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-22T17:24:34.337920+00:00",
+  "contribution_id": "chia-network--clvm_rs/113",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/*"
+    ],
+    "base_ref": "main",
+    "base_sha": "59134619e1583cb76b40f230b9450bcbf9780d28",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-90987bc4993ca4b89fc64728682b6500",
+        "path": ".state/evidence/history-90987bc4993ca4b89fc64728682b6500.json",
+        "sha256": "f855502b96866e67108a640c2de618146b698421e27b343ecf3f69f772c60a3e"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506073842-51095881323-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'dependency-review' failed (failure)",
+            "job 'Build wheel on Mac M1' did not execute (cancelled)",
+            "job 'Unit tests (macos-15-intel, 3.12)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/build-riscv64-wheels.yml run 51095881323 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`clvm-rs` is a leaf (Level-0) PyPI package with zero runtime dependencies and three direct PyPI reverse dependents (`chia-puzzles-py`, `chia-base`, `chialisp-loader`).\n\nComparison with the checkout confirms full consistency: `wheel/pyproject.toml` declares only `requires = [\"maturin>=0.13.0\"]` as the PEP 517 build backend and no Python runtime dependencies, while `wheel/Cargo.toml` links the Rust `clvmr` workspace crate and `pyo3` (`0.29.3`, `abi3-py310`). Project-graph records all 5 binary wheels of `0.24.0` (`macosx_15_0_x86_64`, `macosx_15_0_arm64`, `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `win_amd64`) and confirms no `riscv64` wheel exists. Rust Cargo dependencies (`chia-bls`, `chia-sha2`, `k256`, `p256`, `sha3`, `malachite-bigint`, optional `openssl`) are not indexed as PyPI edges in project-graph and were audited separately from `Cargo.toml` and `Cargo.lock`."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/*"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add a dedicated `.github/workflows/build-riscv64-wheels.yml` workflow modeled on `.github/workflows/build-arm64-wheels.yml` that builds the `cp310-abi3` `manylinux_2_39_riscv64` wheel natively on `ubuntu-24.04-riscv` inside `quay.io/pypa/manylinux_2_39_riscv64` using Python 3.12, Rust `1.92.0`, and `maturin==1.12.2`.",
+                  "paths": [
+                    ".github/workflows/build-riscv64-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Install the built `clvm_rs` wheel and pure-Python `pytest` (omitting unused `blspy`) in `.github/workflows/build-riscv64-wheels.yml` and run `cd wheel/python && pytest --import-mode append tests` on `ubuntu-24.04-riscv` to verify the compiled extension end-to-end.",
+                  "paths": [
+                    ".github/workflows/build-riscv64-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "Include a `publish` job on `ubuntu-latest` gated on `if: startsWith(github.event.ref, 'refs/tags')` using `actions/download-artifact@v8` and `pypa/gh-action-pypi-publish@release/v1` with `skip-existing: true` and `id-token: write`, matching `.github/workflows/build-arm64-wheels.yml`.",
+                  "paths": [
+                    ".github/workflows/build-riscv64-wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "No changes required to `wheel/pyproject.toml`, `wheel/Cargo.toml`, or `Cargo.toml`: `maturin>=0.13.0` and `pyo3` `0.29.3` (`abi3-py310`) already produce valid `cp310-abi3-manylinux_2_39_riscv64` wheels as proven by `riseproject-dev/python-wheels`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No changes required to `README.md`, `RELEASE.md`, or `docs/`: none of those documents maintain an architecture support table, and `RELEASE.md` already describes tag-triggered PyPI publishing generically.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No changes required to `src/` or `wheel/src/`: grep confirms zero `target_arch` conditionals or inline assembly in `clvm_rs`, and all Rust dependencies (`blst` `0.3.17`, `sha3` `0.10.9`, `malachite-bigint` `0.12.0`, `openssl` `0.10.81`) support `riscv64gc-unknown-linux-gnu`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-chia-network--clvm_rs--113-r3",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-chia-network--clvm_rs--113-r3.json",
+            "sha256": "2a5cbf377306336db44ea263ec5c4d795c5e8a03b8a45c0dc28d0ce8aac222c2"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `Chia-Network/clvm_rs`: latest PyPI release `clvm-rs==0.24.0` ships `cp310-abi3` wheels for Linux `x86_64` and `aarch64`, macOS, and Windows, but lacks a `riscv64` wheel. Upstream uses dedicated native-runner workflows (`.github/workflows/build-arm64-wheels.yml` on `ubuntu-24.04-arm`), all build and test dependencies (`maturin==1.12.2`, `pytest`) are on public PyPI for `riscv64`, and downstream `riseproject-dev/python-wheels` already proved `clvm-rs` builds and passes tests on `ubuntu-24.04-riscv` with zero `riscv64` source changes. Recommended scope: `.github/workflows/*` to add `.github/workflows/build-riscv64-wheels.yml` using `ubuntu-24.04-riscv` and `quay.io/pypa/manylinux_2_39_riscv64`."
+        }
+      ],
+      "requested_at": "2026-12-22T17:24:34.337920+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/Chia-Network/clvm_rs\n\n### Packages\n\nclvm-rs\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clvm-rs.yml (cibuildwheel)\n- downstream patches: https://github.com/riseproject-dev/python-wheels/tree/main/patches/clvm-rs\n- version analysed: 0.21.0 (no riscv64 wheel on pypi.org)\n- build requirements: `maturin>=0.13.0`\n- runtime dependencies: none\n- test requirements used downstream: `pytest`\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "aa6ea446a02797f35f60b3b95e855bab0d1c7395a7d6e687f43dd350ce0581cd",
+        "id": 6703718876,
+        "number": 113,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/113"
+      }
+    },
+    "contribution_id": "chia-network--clvm_rs/113",
+    "dedupe_key": "chia-network--clvm_rs/113@g0.r5:development_repair",
+    "distributions": [
+      "clvm-rs"
+    ],
+    "expected_head": "681c37992413cf49399a578e81edfb971122cc86",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/Chia-Network--clvm_rs",
+    "fork_name": "Chia-Network--clvm_rs",
+    "fork_repository_id": 1506073842,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506073842-51095881323-1",
+      "plan-chia-network--clvm_rs--113-r3"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 5,
+    "task": "development_repair",
+    "tracking_issue": 113,
+    "upstream": "Chia-Network/clvm_rs",
+    "upstream_facing": false,
+    "upstream_repository_id": 335020641
+  },
+  "digests": {
+    "task_id": "90987bc4993ca4b89fc64728682b6500b9cefbadaa0cc00d5b3e82328f9444f8"
+  },
+  "evidence_id": "task-90987bc4993ca4b89fc64728682b6500",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task chia-network--clvm_rs/113@g0.r5:development_repair"
+}

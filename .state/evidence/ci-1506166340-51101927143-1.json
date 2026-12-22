@@ -1,0 +1,278 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "5e1c4f77c934e23538899d36331453b9f1a0ea2f",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "419cffaae1df5a548f7f340d5694702a8d53ceb2",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799078494,
+        "name": "apidocs",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799078836,
+        "name": "test-minimal (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079500,
+        "name": "test (ubuntu-latest, 3.12)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079543,
+        "name": "test-minimal (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079643,
+        "name": "test-minimal (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079695,
+        "name": "test-minimal (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079703,
+        "name": "build-android-wheels",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079924,
+        "name": "test (ubuntu-latest, 3.10)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079981,
+        "name": "test (windows-latest, 3.12)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799079989,
+        "name": "test (windows-latest, 3.15)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080043,
+        "name": "test (ubuntu-latest, 3.13)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080059,
+        "name": "test (windows-latest, 3.10)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080149,
+        "name": "test (ubuntu-latest, 3.15)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080167,
+        "name": "test (windows-latest, 3.11)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080244,
+        "name": "test (windows-latest, 3.13)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080250,
+        "name": "test (ubuntu-latest, 3.11)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080265,
+        "name": "build-sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080341,
+        "name": "define-matrix",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080373,
+        "name": "test (windows-latest, 3.14)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080409,
+        "name": "build-pure-wheels",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157799080454,
+        "name": "test (ubuntu-latest, 3.14)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157821697997,
+        "name": "test-sdist",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157829160416,
+        "name": "build-wheels (ubuntu-latest, cp315t-manylinux_riscv64)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 157829160633,
+        "name": "build-wheels (windows-latest, cp315t-win_amd64)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 157875360670,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/jelmer--dulwich",
+    "repository_id": 1506166340,
+    "run_attempt": 1,
+    "run_id": 51101927143,
+    "test_merge_sha": null,
+    "workflow_id": 462996971,
+    "workflow_path": ".github/workflows/python-distributions.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-22T17:24:34.337920+00:00",
+  "contribution_id": "dulwich--dulwich/161",
+  "debug_present": false,
+  "evidence_id": "ci-1506166340-51101927143-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/python-distributions.yml run 51101927143 attempt 1: passed"
+}

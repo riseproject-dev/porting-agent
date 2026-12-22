@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-22T17:24:34.337920+00:00",
+  "cause": {
+    "id": "branch:1d10b982c76d",
+    "type": "observation"
+  },
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 5
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51121952439
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "revision": 6
+  }
+}

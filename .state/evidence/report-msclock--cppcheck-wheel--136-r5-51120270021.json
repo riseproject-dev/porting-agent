@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-22T17:24:34.337920+00:00",
+  "contribution_id": "msclock--cppcheck-wheel/136",
+  "data": {
+    "artifact": {
+      "artifact_id": 17573898971,
+      "run_id": "51120270021"
+    },
+    "changed_files": [
+      ".github/workflows/reuseable_cibuildwheel.yml"
+    ],
+    "head_after": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d",
+    "head_before": "b6e9681ccac37a6672be3d87dbb31e4d7f5fb469",
+    "patch": {
+      "base": "b6e9681ccac37a6672be3d87dbb31e4d7f5fb469",
+      "head": "1d10b982c76d8d913cb588cee5b4cd1fc3b63d3d",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/msclock--cppcheck-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 1bfabe08a0afa408363808c0afa8fcb0f5a2b439 ({debug} ci: disable macos runners on fork) deleting the macos-15-intel and macos-15 entries from strategy.matrix.include in .github/workflows/reuseable_cibuildwheel.yml per Rule 3 (no_runner).",
+          "evidence": "Run 51083039515 cancelled only macos-15-intel (job 157732889475) and macos-15 (job 157732889539) with no_runner while riscv64 manylinux (157732889322) and musllinux (157732889291) passed; riscv64 container check exited 0 (log sha256 76982f35ab24aa6778d655788128ced55127028fd638744785fb58f93a72ce85); PyYAML exited 0; 3/3 reviewers returned OK.",
+          "lesson": "When GitHub cancels macOS runner jobs with cause no_runner on a fork, removing all macos-* matrix entries in one {debug} commit unblocks green fork CI without altering the upstream series.",
+          "outcome": "adopted",
+          "title": "Remove macOS matrix include rows in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose cancelled jobs in fork CI run 51083039515 and disable GitHub-hosted macOS runners in a fork-only {debug} commit on .github/workflows/reuseable_cibuildwheel.yml.",
+          "why": "CI run https://github.com/riseproject-upstreaming/msclock--cppcheck-wheel/actions/runs/51083039515 passed all Linux (including riscv64 manylinux and musllinux), Windows, codecov, and check-docs jobs, but GitHub cancelled both macOS jobs (macos-15-intel, macos-15) with cause no_runner."
+        }
+      ],
+      "contribution_id": "msclock--cppcheck-wheel/136",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "95ac6451c380f9c4035f35b765231f8bb3315517b675affaa98e03c9465a9e3a",
+      "open_items": [
+        "Observe fork PR CI run of .github/workflows/ci.yml after push to confirm all remaining jobs complete cleanly."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "58b8fc4347052eb2c2fc5295777fe4b681b072deab8285a44e98945b8f1a53ad"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh parallel reviewer subagents covering (1) correctness and regressions, (2) tests, validation, and workflow security, and (3) simplicity, scope, commit conventions, and history adherence. All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing the macos-15-intel and macos-15 matrix include rows from .github/workflows/reuseable_cibuildwheel.yml after both macOS jobs were cancelled with cause no_runner in fork CI run 51083039515 (while all Linux including riscv64 manylinux/musllinux, Windows, codecov, and check-docs jobs succeeded). Verified in the riscv64 container, with PyYAML, and via 1 round of 3 independent reviewers (all OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container validation of reuseable_cibuildwheel.yml, ci.yml, pyproject.toml, and pcre portfile",
+          "evidence": "docker run --platform linux/riscv64 ubuntu-24.04-riscv exited 0 (uname -m=riscv64, log sha256 76982f35ab24aa6778d655788128ced55127028fd638744785fb58f93a72ce85).",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML syntax validation of fork/.github/workflows/ci.yml and fork/.github/workflows/reuseable_cibuildwheel.yml",
+          "evidence": "python3 yaml.safe_load exited 0 for both files (log sha256 cfb5b7cad3da4906b613fbb4c343cb0476acf672343dbb78f1bb1512f30b6485).",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork PR CI execution of .github/workflows/ci.yml on GitHub Actions",
+          "evidence": "Runs on GitHub Actions after push; Docker-in-Docker is not supported in this sandbox.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "msclock--cppcheck-wheel/136@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:59:08.366436+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51120270021"
+    }
+  },
+  "digests": {
+    "report": "3404d75f6b3dc6e7d5b9ce9372696d302b475655f3c928698b32508b6637ee4e"
+  },
+  "evidence_id": "report-msclock--cppcheck-wheel--136-r5-51120270021",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing the macos-15-intel and macos-15 matrix include rows from .github/workflows/reuseable_cibuildwheel.yml after both macOS jobs were cancelled with cause no_runner in fork CI run 51083039515 (while all Linux including riscv64 manylinux/musllinux, Windows, codecov, and check-docs jobs succeeded). Verified in the riscv64 container, with PyYAML, and via 1 round of 3 independent reviewers (all OK)."
+}

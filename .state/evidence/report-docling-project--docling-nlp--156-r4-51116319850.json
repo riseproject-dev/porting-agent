@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T17:24:34.337920+00:00",
+  "contribution_id": "docling-project--docling-nlp/156",
+  "data": {
+    "artifact": {
+      "artifact_id": 17575021141,
+      "run_id": "51116319850"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+    "head_before": "8dd290c6d869d3c0019fec0dcd24fc335ad0886d",
+    "patch": {
+      "base": "8dd290c6d869d3c0019fec0dcd24fc335ad0886d",
+      "head": "f3f80da094ac29a986f7fd3b088b92645efd7d7f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/docling-project--docling-nlp"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt 6 commits on base_sha b9107f1b: (1) upgrade setup-uv to v7, (2) switch Build wheels [linux] to uv sync --only-group build, (3) add ubuntu-24.04-riscv matrix row, (4) {debug} lower contents permission and enable fork PR jobs, (5) {debug} remove unsupported macos-14 runner, (6) {debug} disable win_arm64 and code-checks already failing upstream in run 50965651782.",
+          "evidence": "linux/riscv64 container YAML check passed (exit 0, sha256 20b9900ff42143b399e54a50121afe1f5efa9f7e5ea650c20028901bb0599f98); uv sync --only-group build installed 18 pure-Python build packages and cibuildwheel resolved cp311-cp314 manylinux_riscv64 (exit 0, sha256 c8c047780ab01c982d6269f1b8d184aad77e8e045e20d7424ad6f0f763b9c510); Round 1 review loop 3/3 OK.",
+          "lesson": "uv sync --no-install-project still installs [project].dependencies; use --only-group build to install only build-group tooling on host wheel runners.",
+          "outcome": "adopted",
+          "title": "Rewrite series on base_sha with uv sync --only-group build and Rule 3 {debug} commits"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected all 6 failing jobs and 5 cancelled jobs in fork CI run 51071479290 and cross-checked upstream main CI runs 50965651782 and 50723139012.",
+          "why": "To separate riscv64 patch defects from unsupported_runner cancellations and pre-existing upstream failures per Rule 3."
+        },
+        {
+          "what": "Changed Build wheels [linux] in .github/workflows/wheels.yml to uv sync --only-group build in a dedicated non-debug commit before the riscv64 commit, and added separate {debug} commits for unsupported macos-14 and upstream-failing win_arm64/code-checks.",
+          "why": "Fix the riscv64 host uv sync failure cleanly without installing runtime dependencies, keep non-debug commits before {debug} commits via rewrite, and satisfy Rule 3."
+        },
+        {
+          "what": "Validated workflow YAML invariants and ran uv sync --only-group build + cibuildwheel --print-build-identifiers for cp311-cp314 manylinux_riscv64 inside the linux/riscv64 reproduction container, followed by a 3-reviewer review loop.",
+          "why": "Verify the fix directly on riscv64 and ensure zero regressions or rule violations before delivery."
+        }
+      ],
+      "contribution_id": "docling-project--docling-nlp/156",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "54b8516b948eba4c3e7aef6f55d42239ea5060d3c34e4f47e1933e80a39ab31d",
+      "open_items": [
+        "Fork CI run on development PR #1 will validate live cibuildwheel manylinux_2_39_riscv64 wheel builds for Python 3.11-3.14 on ubuntu-24.04-riscv after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0d5d128339a58b2957a85507dfcd212fcf33982f603f702421c9522c81f37e63"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, scope/security/conventions) on series digest 0d5d128339a58b2957a85507dfcd212fcf33982f603f702421c9522c81f37e63. All 3 returned Verdict: OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired CI run 51071479290 by switching Build wheels [linux] in .github/workflows/wheels.yml from uv sync --no-default-groups --no-install-project --group build to uv sync --only-group build (fixing pillow sdist build failures on ubuntu-24.04-riscv for py3.11-3.14), and adding two fork-only {debug} commits per Rule 3 to disable unsupported macos-14 and jobs already failing upstream on main (win_arm64 and code-checks in run 50965651782). Rewrote cleanly on base_sha b9107f1b so non-debug commits precede {debug} commits.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container workflow YAML and invariants check",
+          "evidence": "exit 0, ARCH=riscv64, MATRIX_OS=['ubuntu-24.04', 'ubuntu-24.04-arm', 'ubuntu-24.04-riscv', 'windows-2025'], log sha256 20b9900ff42143b399e54a50121afe1f5efa9f7e5ea650c20028901bb0599f98",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container uv sync --only-group build and cibuildwheel --print-build-identifiers (cp311-cp314)",
+          "evidence": "exit 0, 18 pure-Python packages installed (cibuildwheel 3.4.1, zero runtime deps), resolved cp311-manylinux_riscv64 through cp314-manylinux_riscv64, log sha256 c8c047780ab01c982d6269f1b8d184aad77e8e045e20d7424ad6f0f763b9c510",
+          "result": "passed"
+        },
+        {
+          "check": "Live cibuildwheel manylinux_2_39_riscv64 container wheel build",
+          "evidence": "Docker-in-Docker is unsupported in the sandbox; will run in fork CI on ubuntu-24.04-riscv after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "docling-project--docling-nlp/156@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:41:24.584766+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51116319850"
+    }
+  },
+  "digests": {
+    "report": "4b8f7abae49c0c5de596a1deba6f67febc6b9c5338af548ac292d283624f9958"
+  },
+  "evidence_id": "report-docling-project--docling-nlp--156-r4-51116319850",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired CI run 51071479290 by switching Build wheels [linux] in .github/workflows/wheels.yml from uv sync --no-default-groups --no-install-project --group build to uv sync --only-group build (fixing pillow sdist build failures on ubuntu-24.04-riscv for py3.11-3.14), and adding two fork-only {debug} commits per Rule 3 to disable unsupported macos-14 and jobs already failing upstream on main (win_arm64 and code-checks in run 50965651782). Rewrote cleanly on base_sha b9107f1b so non-debug commits precede {debug} commits."
+}

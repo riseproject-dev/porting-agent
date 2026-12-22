@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-22T17:24:34.337920+00:00",
+  "cause": {
+    "id": "51116314192",
+    "type": "result"
+  },
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "details": {
+    "branch_head": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+    "previous_head": "a953065c6a68b002f6e03adbc0356392e573261b",
+    "report_evidence_id": "report-bluetooth-devices--convertertools--133-r3-51116314192",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51121952439
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

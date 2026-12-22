@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T17:24:34.337920+00:00",
+  "cause": {
+    "id": "ci-1506109999-51079584123-1",
+    "type": "observation"
+  },
+  "contribution_id": "cmake-wheel--cmeel-cddlib/115",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "6d6b0a383551be9dada079d6ecfe816544cf0837",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51121952439
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

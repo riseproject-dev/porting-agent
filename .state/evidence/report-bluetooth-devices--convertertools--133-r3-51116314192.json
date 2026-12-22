@@ -1,0 +1,131 @@
+{
+  "collected_at": "2026-12-22T17:24:34.337920+00:00",
+  "contribution_id": "bluetooth-devices--convertertools/133",
+  "data": {
+    "artifact": {
+      "artifact_id": 17575280046,
+      "run_id": "51116314192"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+    "head_before": "a953065c6a68b002f6e03adbc0356392e573261b",
+    "patch": {
+      "base": "a953065c6a68b002f6e03adbc0356392e573261b",
+      "head": "9629c04531b842aa3ee3660fa9695db0786c3e1b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/Bluetooth-Devices--convertertools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Initial Patch 3 (3d576b3) added with: failOnErrors: false on wagoid/commitlint-github-action@v6.2.1 to allow {debug} commits on the fork.",
+          "evidence": "Round 1 reviewers raised a P0 finding recommending native GitHub Actions continue-on-error: true instead of an action-specific input.",
+          "lesson": "Native GitHub Actions step-level continue-on-error: true is simpler, self-contained, and does not rely on action-specific input schemas.",
+          "outcome": "abandoned",
+          "title": "commitlint with failOnErrors: false input"
+        },
+        {
+          "description": "Appended ba0924c (remove macOS-latest from jobs.test matrix), bbc0f69 (if: false on jobs.benchmark citing upstream run 50869758131), and 115d2e7 (continue-on-error: true on commitlint action step) on top of a953065.",
+          "evidence": "Series SHA-256 14a98da80ac7dffa6ab01ecf13400fd1539083b97241be690b2f8afe76f89ec1; python3 yaml.safe_load exit 0; riscv64 Docker build+test exit 0 (log sha256 c8369da0b225050493d87cdaaa67716c11fb4ef2904b865fe50bab15e3d23d6c); Round 2 review 3/3 OK.",
+          "lesson": "Keeping each Rule 3 fork-only adjustment in its own single-line {debug} commit preserves clean reversibility to a953065 and allows release-dry-run to execute on the fork PR.",
+          "outcome": "adopted",
+          "title": "Three single-purpose {debug} commits (macOS-latest, benchmark, commitlint continue-on-error)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected fork CI run 51065324733 and upstream Bluetooth-Devices/convertertools CI runs 50869758131 and 40377421532 via github-authenticated.",
+          "why": "Classify the 9 cancelled macOS-latest test jobs and the failing benchmark job under Rule 3 before modifying .github/workflows/ci.yml."
+        },
+        {
+          "what": "Ran mandatory riscv64 wheel build (REQUIRE_CYTHON=1) and pytest in the pinned ubuntu-24.04-riscv Docker image.",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm convertertools compiles impl.cpython-312-riscv64-linux-gnu.so and passes unit tests."
+        },
+        {
+          "what": "Appended 3 {debug} commits to .github/workflows/ci.yml and ran a 2-round independent review loop.",
+          "why": "Fix fork CI failures cleanly under Rule 3 while keeping a953065 untouched and verifying YAML/Prettier/CI behavior."
+        }
+      ],
+      "contribution_id": "bluetooth-devices--convertertools/133",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "subagent returned error: 'Forked subagent context requires a persisted parent session.'; applied the single-line commitlint fix directly and verified in Round 2.",
+          "what": "Subagent worker launch with context: 'fork' failed."
+        }
+      ],
+      "history_digest": "872c798806654bcae36dc33410e4785af5238197010804d7d130323fa0a14d29",
+      "open_items": [],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 reviewers flagged with: failOnErrors: false on wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed and recommended native GitHub Actions step-level continue-on-error: true.",
+            "resolution": "Amended Patch 3 (115d2e7900745c5d244b8d3a470b6366bf293f7c) to use continue-on-error: true on the commitlint step; all 3 Round 2 reviewers confirmed it resolved and returned OK.",
+            "round": 1,
+            "severity": "P0",
+            "status": "fixed",
+            "title": "Use native continue-on-error: true instead of failOnErrors: false on commitlint"
+          }
+        ],
+        "round_digests": [
+          "b17f566b30e0b9fe707a4b32720a829813161c092928d23c76674b105ea8d676",
+          "14a98da80ac7dffa6ab01ecf13400fd1539083b97241be690b2f8afe76f89ec1"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "2 rounds with 3 fresh reviewers per round. Round 1 raised 1 P0 on Patch 3 using with: failOnErrors: false on wagoid/commitlint-github-action. Amended Patch 3 to native continue-on-error: true and re-reviewed in Round 2; all 3 reviewers confirmed the P0 resolved with no issues found and returned OK."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended 3 single-purpose {debug} commits to .github/workflows/ci.yml on top of a953065 to disable macOS-latest runners (9 no_runner cancellations in fork run 51065324733), disable benchmark (already failing upstream on Ubuntu 26.04 in run 50869758131), and set continue-on-error: true on commitlint so fork-only {debug} commits do not fail linting or skip release-dry-run; verified riscv64 Cython build and 9/9 pytest pass.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Mandatory riscv64 wheel build (REQUIRE_CYTHON=1) and unit tests in ubuntu-24.04-riscv",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log sha256 c8369da0b225050493d87cdaaa67716c11fb4ef2904b865fe50bab15e3d23d6c); built convertertools-1.1.0-cp312-cp312-linux_riscv64.whl with impl.cpython-312-riscv64-linux-gnu.so; 9/9 pytest passed.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax and workflow structure of fork/.github/workflows/ci.yml",
+          "evidence": "python3 yaml.safe_load exited 0; test os=['ubuntu-latest', 'windows-latest'], benchmark if=False, commitlint step continue-on-error=True.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream CI verification for benchmark job failure",
+          "evidence": "Bluetooth-Devices/convertertools run 50869758131 job 157013245921 (benchmark) failed at step 'Run benchmarks', matching fork run 51065324733.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork development PR GitHub Actions CI run on new head 115d2e7",
+          "evidence": "Will execute on the fork PR after trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bluetooth-devices--convertertools/133@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T16:41:24.584766+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51116314192"
+    }
+  },
+  "digests": {
+    "report": "89753a3a95c97d23e2b972a711e72ab6ec721f0c230901b89c4d40760043465f"
+  },
+  "evidence_id": "report-bluetooth-devices--convertertools--133-r3-51116314192",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended 3 single-purpose {debug} commits to .github/workflows/ci.yml on top of a953065 to disable macOS-latest runners (9 no_runner cancellations in fork run 51065324733), disable benchmark (already failing upstream on Ubuntu 26.04 in run 50869758131), and set continue-on-error: true on commitlint so fork-only {debug} commits do not fail linting or skip release-dry-run; verified riscv64 Cython build and 9/9 pytest pass."
+}
