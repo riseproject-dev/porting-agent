@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-22T12:54:46.457232+00:00",
+  "contribution_id": "developmentseed--cql2-rs/137",
+  "data": {
+    "artifact": {
+      "artifact_id": 17547849542,
+      "run_id": "51059416197"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml"
+    ],
+    "head_after": "54cd9e3c4dc610deb32b94682f73a8d0afc4edf0",
+    "head_before": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+    "patch": {
+      "base": "7d959cf45a655988af9cf6e085fc9c5e76fb5df1",
+      "head": "54cd9e3c4dc610deb32b94682f73a8d0afc4edf0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/developmentseed--cql2-rs"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended 3f546a50d8f22738f81936e5f9c81ca43021e077 (if: false on jobs.macos) and 99bb93f9ee5f763ef0b6111ca69ef7a3043fff99 (remove - x86 from jobs.linux.strategy.matrix.target, citing actions/runner-images#14790, actions/runner-images#15205, and PyO3/maturin-action#484) on top of 7d959cf45a655988af9cf6e085fc9c5e76fb5df1, leaving the upstream commit cbdd3a25e569237708567f4e82450546a66724fd untouched.",
+          "evidence": "Direct linux/riscv64 container YAML validation exited 0 (log sha256 068aa5f18370f61688a2df459179f37e0a54d86d459b7ed9c7670e18e2b23a89); 3/3 parallel reviewers returned OK on series.mbox (sha256 a45f1bf5fdab04fc0b5f7ee7062dd24ae2425682ee13807f5709c9847ea99f4f).",
+          "lesson": "Using if: false on jobs.macos cleanly disables all macos-* matrix entries without producing an invalid empty matrix or breaking jobs.release.needs, and keeping linux on ubuntu-latest matches upstream behavior for linux (riscv64).",
+          "outcome": "adopted",
+          "title": "Two separate fork-only {debug} commits on .github/workflows/pypi.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Disable jobs.macos on the fork in a dedicated {debug} commit (3f546a50d8f22738f81936e5f9c81ca43021e077)",
+          "why": "macos (macos-latest, aarch64) was cancelled with no_runner in fork CI run 50943742761; both matrix entries use macos-* runners, so if: false disables all macos-* entries per Rule 3 without creating an empty matrix."
+        },
+        {
+          "what": "Drop x86 from jobs.linux.strategy.matrix.target on the fork in a dedicated {debug} commit (99bb93f9ee5f763ef0b6111ca69ef7a3043fff99)",
+          "why": "Owner approved Option 1 on riseproject-dev/porting-agent#137 so linux (riscv64) executes on ubuntu-latest without being cancelled by linux (x86) fail-fast caused by the Ubuntu 26.04 Docker 29.4.2 socketcall(2) bug."
+        },
+        {
+          "what": "Validate .github/workflows/pypi.yml in the exact linux/riscv64 reproduction container and run the independent review loop",
+          "why": "Confirm YAML syntax, matrix targets, and job conditions on riscv64 and ensure independent verification of the delivered series."
+        }
+      ],
+      "contribution_id": "developmentseed--cql2-rs/137",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "a54a9d1ebd1555780dc9ffb47858f73b15497f0e21c2da69083bc28ae3b4ec43",
+      "open_items": [
+        "Fork PR CI validation of linux (riscv64) on ubuntu-latest in .github/workflows/pypi.yml will run after trusted push of head 99bb93f9ee5f763ef0b6111ca69ef7a3043fff99."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a45f1bf5fdab04fc0b5f7ee7062dd24ae2425682ee13807f5709c9847ea99f4f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions) against series.mbox (a45f1bf5fdab04fc0b5f7ee7062dd24ae2425682ee13807f5709c9847ea99f4f). All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended two fork-only {debug} commits to .github/workflows/pypi.yml per owner steering on riseproject-dev/porting-agent#137 (Option 1): disabled jobs.macos via if: false (Rule 3 no_runner) and dropped x86 from jobs.linux.strategy.matrix.target (naming actions/runner-images#14790, #15205 and PyO3/maturin-action#484) while keeping linux (riscv64) on ubuntu-latest. Validated YAML in the linux/riscv64 reproduction container and passed 1 clean review round (3/3 reviewers OK).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Direct linux/riscv64 container YAML and matrix/condition validation of .github/workflows/pypi.yml",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:b33f2c5ff... reported uname -m = riscv64 and passed assertions on jobs.macos.if, jobs.linux, and jobs.musllinux (exit 0, log sha256 068aa5f18370f61688a2df459179f37e0a54d86d459b7ed9c7670e18e2b23a89).",
+          "result": "passed"
+        },
+        {
+          "check": "Verify upstream issues and workflow history via github-authenticated",
+          "evidence": "Confirmed actions/runner-images#14790, actions/runner-images#15205, PyO3/maturin-action#484, and upstream developmentseed/cql2-rs pypi.yml run 41932645909.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (Round 1, 3 reviewers)",
+          "evidence": "3 parallel reviewer children reviewed series.mbox (sha256 a45f1bf5fdab04fc0b5f7ee7062dd24ae2425682ee13807f5709c9847ea99f4f); all 3 returned OK with 0 findings.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "developmentseed--cql2-rs/137@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:23:07.842734+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51059416197"
+    }
+  },
+  "digests": {
+    "report": "2164d91627e985428bda027cb51d39508570afee29dbcd122c0078a6d9de7661"
+  },
+  "evidence_id": "report-developmentseed--cql2-rs--137-r3-51059416197",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended two fork-only {debug} commits to .github/workflows/pypi.yml per owner steering on riseproject-dev/porting-agent#137 (Option 1): disabled jobs.macos via if: false (Rule 3 no_runner) and dropped x86 from jobs.linux.strategy.matrix.target (naming actions/runner-images#14790, #15205 and PyO3/maturin-action#484) while keeping linux (riscv64) on ubuntu-latest. Validated YAML in the linux/riscv64 reproduction container and passed 1 clean review round (3/3 reviewers OK)."
+}

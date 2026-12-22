@@ -1,0 +1,101 @@
+{
+  "collected_at": "2026-12-22T12:54:46.457232+00:00",
+  "contribution_id": "hoffstadt--dearpygui/155",
+  "data": {
+    "artifact": {
+      "artifact_id": 17547503671,
+      "run_id": "51060908693"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "Checklist by reason_id:\n\n1. submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256 (submission_rewrite failed check: missing '**Description:**' and '**Concerning Areas:**' sections from .github/PULL_REQUEST_TEMPLATE.md): No change on riscv64-dev. In riseproject-dev/porting-agent#155 (conversation seq 18 and 19), the owner (luhenry) explicitly selected Option 1 and resumed with reason \"no change on riscv64-dev; only the rewrite's PR text needs the template sections\", instructing that the approved branch at d774a6cb6ea300311265fcd50afc3077208b5bda stay unchanged so the green head returns to handoff for another submission_rewrite run that preserves the exact bold '**Description:**' and '**Concerning Areas:**' headings from .github/PULL_REQUEST_TEMPLATE.md. Verified in the pinned ubuntu-24.04-riscv container that .github/PULL_REQUEST_TEMPLATE.md contains both '**Description:**' and '**Concerning Areas:**'.\n2. ci-1506166681-50922682468-1 (.github/workflows/static-analysis.yml run 50922682468): Passed. Verified via github-authenticated actions_list on riseproject-upstreaming/hoffstadt--DearPyGui that all fork CI runs on head d774a6cb6ea300311265fcd50afc3077208b5bda succeeded: Embedded Build (https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/50922682436, conclusion=success) and Static Analysis (https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/50922682468, conclusion=success). No CI failure exists to repair.\n3. plan-hoffstadt--dearpygui--155-r0 (verified plan): Verified the two committed patches on riscv64-dev (cf43d75 and d774a6c) remain intact and valid YAML for both .github/workflows/Deployment.yml (with build-linux-riscv64-wheels) and .github/workflows/EmbeddedBuild.yml (with build-riscv64-Linux).",
+      "stage": "no_change"
+    },
+    "head_after": null,
+    "head_before": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist by reason_id:\n\n1. submission-rewrite-hoffstadt--dearpygui--155-r2-50936741256 (submission_rewrite failed check: missing '**Description:**' and '**Concerning Areas:**' sections from .github/PULL_REQUEST_TEMPLATE.md): No change on riscv64-dev. In riseproject-dev/porting-agent#155 (conversation seq 18 and 19), the owner (luhenry) explicitly selected Option 1 and resumed with reason \"no change on riscv64-dev; only the rewrite's PR text needs the template sections\", instructing that the approved branch at d774a6cb6ea300311265fcd50afc3077208b5bda stay unchanged so the green head returns to handoff for another submission_rewrite run that preserves the exact bold '**Description:**' and '**Concerning Areas:**' headings from .github/PULL_REQUEST_TEMPLATE.md. Verified in the pinned ubuntu-24.04-riscv container that .github/PULL_REQUEST_TEMPLATE.md contains both '**Description:**' and '**Concerning Areas:**'.\n2. ci-1506166681-50922682468-1 (.github/workflows/static-analysis.yml run 50922682468): Passed. Verified via github-authenticated actions_list on riseproject-upstreaming/hoffstadt--DearPyGui that all fork CI runs on head d774a6cb6ea300311265fcd50afc3077208b5bda succeeded: Embedded Build (https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/50922682436, conclusion=success) and Static Analysis (https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/50922682468, conclusion=success). No CI failure exists to repair.\n3. plan-hoffstadt--dearpygui--155-r0 (verified plan): Verified the two committed patches on riscv64-dev (cf43d75 and d774a6c) remain intact and valid YAML for both .github/workflows/Deployment.yml (with build-linux-riscv64-wheels) and .github/workflows/EmbeddedBuild.yml (with build-riscv64-Linux).",
+        "expected_head": "d774a6cb6ea300311265fcd50afc3077208b5bda",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "none",
+        "validation_not_performed": [
+          "Did not rebuild DearPyGui native C++/X11 binaries in the sandboxed container because no code or workflow changes are made and Embedded Build already passed natively on ubuntu-24.04-riscv (https://github.com/riseproject-upstreaming/hoffstadt--DearPyGui/actions/runs/50922682436).",
+          "Did not run gh act because no workflow changes are made."
+        ],
+        "validation_performed": [
+          "Verified in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (uname -m = riscv64, exit 0, log sha256 22ead6bf0cfc99ea405c8981db77bdfd1126ad1bc6133e717dd0ed84214e540c) that .github/workflows/Deployment.yml and .github/workflows/EmbeddedBuild.yml parse cleanly as YAML with build-linux-riscv64-wheels and build-riscv64-Linux present, and that .github/PULL_REQUEST_TEMPLATE.md contains '**Description:**' and '**Concerning Areas:**'.",
+          "Verified via github-authenticated actions_list on riseproject-upstreaming/hoffstadt--DearPyGui that all fork CI runs at d774a6cb6ea300311265fcd50afc3077208b5bda succeeded: Embedded Build (run 50922682436) and Static Analysis (run 50922682468).",
+          "Verified ./fork is clean at d774a6cb6ea300311265fcd50afc3077208b5bda with the two approved commits cf43d75 and d774a6c on top of base_sha 4ce7337c64935fa752d3b025c674b5934a83d42b."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Keep the already-approved, green two-commit series (cf43d75, d774a6c) on riscv64-dev unchanged and return outcome=no_change with operation=none so the contribution returns to handoff for a fresh submission_rewrite run.",
+          "evidence": "Owner comments seq 18 and 19 on riseproject-dev/porting-agent#155 chose Option 1 (no change on riscv64-dev; only the rewrite's PR text needs '**Description:**' and '**Concerning Areas:**'). Fork CI runs 50922682436 and 50922682468 both succeeded; riscv64 container validation exited 0 (log sha256 22ead6bf0cfc99ea405c8981db77bdfd1126ad1bc6133e717dd0ed84214e540c).",
+          "lesson": "When the owner explicitly answers a worker_question choosing no_change on the development branch, deliver no_change with mandatory riscv64 container verification rather than asking again or churning commits.",
+          "outcome": "adopted",
+          "title": "Deliver no_change on riscv64-dev per owner decision"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Read task.json, history.json (including new owner comments seq 18 and 19), fork git state, and fork CI runs via github-authenticated actions_list.",
+          "why": "Follow the owner's decision answering the previous worker_question and verify that no CI failure or code defect exists on d774a6cb6ea300311265fcd50afc3077208b5bda."
+        },
+        {
+          "what": "Ran workflow YAML and PR template validation inside the pinned ubuntu-24.04-riscv container.",
+          "why": "Satisfy mandatory riscv64 reproduction for a no_change Result and confirm the branch artifacts and .github/PULL_REQUEST_TEMPLATE.md headings are intact."
+        }
+      ],
+      "contribution_id": "hoffstadt--dearpygui/155",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "15e023d2248867746b798f160335da59d233f6f9bbed9a001b813e8e64e07043",
+      "open_items": [
+        "In the next submission_rewrite run on d774a6cb6ea300311265fcd50afc3077208b5bda, ensure the generated upstream PR description includes the exact bold '**Description:**' and '**Concerning Areas:**' sections from .github/PULL_REQUEST_TEMPLATE.md."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Delivered no_change with operation none on riscv64-dev at d774a6cb6ea300311265fcd50afc3077208b5bda per owner instruction in riseproject-dev/porting-agent#155 (seq 18 and 19), since all fork CI passed and only the previous submission_rewrite PR description missed the bold '**Description:**' and '**Concerning Areas:**' template sections.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI status on riseproject-upstreaming/hoffstadt--DearPyGui at d774a6cb6ea300311265fcd50afc3077208b5bda",
+          "evidence": "actions_list confirmed Embedded Build run 50922682436 (success) and Static Analysis run 50922682468 (success).",
+          "result": "passed"
+        },
+        {
+          "check": "ubuntu-24.04-riscv container YAML and PR template validation",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702 (uname -m = riscv64, log sha256 22ead6bf0cfc99ea405c8981db77bdfd1126ad1bc6133e717dd0ed84214e540c).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "reject_patch_proposal",
+    "work": {
+      "dedupe_key": "hoffstadt--dearpygui/155@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T12:30:57.790107+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51060908693"
+    }
+  },
+  "digests": {
+    "report": "d94022e7e403a1cbbc141fb9e7dc1fd616d269bb1ba5b69f975a9c56302e39b3"
+  },
+  "evidence_id": "report-hoffstadt--dearpygui--155-r4-51060908693",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Delivered no_change with operation none on riscv64-dev at d774a6cb6ea300311265fcd50afc3077208b5bda per owner instruction in riseproject-dev/porting-agent#155 (seq 18 and 19), since all fork CI passed and only the previous submission_rewrite PR description missed the bold '**Description:**' and '**Concerning Areas:**' template sections."
+}

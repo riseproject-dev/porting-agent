@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-22T12:54:46.457232+00:00",
+  "cause": {
+    "id": "ci-1506312322-50934929051-1",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--build-images/637",
+  "details": {
+    "clean_head": "8c13535d16f71e56bbdf9fa08eec32cae9ea4ca6",
+    "evidence_id": "ci-1506312322-50934929051-1",
+    "from_state": "handoff.preparing",
+    "head": "1598328a9c35027f266d32b5b1662eb3d9e582cd",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51062343512
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {}
+}

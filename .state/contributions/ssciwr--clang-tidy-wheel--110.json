@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -20,7 +20,7 @@
     },
     "spent_estimate_usd_cents": 0
   },
-  "ci_bootstrap_head": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+  "ci_bootstrap_head": null,
   "ci_rerun": null,
   "clean_head_ci_dispatch": null,
   "clean_head_ci_evidence_id": null,
@@ -57,13 +57,7 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "head_ci_missing",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T01:41:26.179794+00:00"
-  },
+  "pending_human_action": null,
   "phase": "development",
   "plan_evidence_id": "plan-ssciwr--clang-tidy-wheel--110-r0",
   "prerequisite_ids": [],
@@ -79,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -96,7 +90,7 @@
     "number": 110,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/110"
   },
-  "updated_at": "2026-12-22T10:25:24.822742+00:00",
+  "updated_at": "2026-12-22T12:54:46.457232+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "a1435bc1047506274f72993ca7d3d5aa76cd00c4",
