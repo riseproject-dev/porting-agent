@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-22T14:45:50.060771+00:00",
+  "cause": {
+    "id": "upstream-head:1ecdaed257b7",
+    "type": "observation"
+  },
+  "contribution_id": "adamchainz--time-machine/57",
+  "details": {
+    "from_state": "upstream_review.waiting_ci_or_review",
+    "head": "1ecdaed257b720f122a317de261d0aaea0bcbbb5",
+    "previous_head": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "activity": "waiting_ci_or_review",
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51085889868
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_human",
+    "revision": 4
+  }
+}

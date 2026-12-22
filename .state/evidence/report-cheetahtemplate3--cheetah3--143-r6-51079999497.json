@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-22T14:45:50.060771+00:00",
+  "contribution_id": "cheetahtemplate3--cheetah3/143",
+  "data": {
+    "artifact": {
+      "artifact_id": 17559501591,
+      "run_id": "51079999497"
+    },
+    "changed_files": [
+      ".github/workflows/test-publish.yaml"
+    ],
+    "head_after": "d57db5d284c813478ec18c6cc53abb44c76e13e0",
+    "head_before": "3976fce6ca15a107fb096739b706717698ec778c",
+    "patch": {
+      "base": "3976fce6ca15a107fb096739b706717698ec778c",
+      "head": "d57db5d284c813478ec18c6cc53abb44c76e13e0",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/CheetahTemplate3--cheetah3"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed TWINE_USERNAME and TWINE_PASSWORD from with.env of Build and publish wheel on Linux/riscv64 in a new fork-only {debug} commit appended on top of 3976fce6ca15a107fb096739b706717698ec778c, leaving PY_VER and RUNNER_OS.",
+          "evidence": "uraimo/run-on-arch-action@v3 src/run-on-arch.js parses with.env via YAML.parse and throws when typeof value === 'object' (which matches YAML null for empty secret expansions). PyYAML expansion check confirmed remaining entries are flat non-null strings; ubuntu-24.04-riscv Docker Python 3.15 run exited 0 (sha256 fe15267900c5b07174ad3c7f7eb61babeec251b31f10c9a30ca2d3fdbc1e4db5) producing ct3-3.4.1a1-cp315-cp315-manylinux_2_31_riscv64.whl and passing 595 NameMapper tests; 3/3 independent reviewers returned OK.",
+          "lesson": "When a fork-only {debug} commit drops a refs/tags/ guard on uraimo/run-on-arch-action@v3, any unset ${{ secrets.* }} entries in with.env must also be removed because empty YAML values parse as null and fail run-on-arch's flat-value check.",
+          "outcome": "adopted",
+          "title": "Drop unset TWINE_* lines from run-on-arch with.env in an appended {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnosed CI failure in run 51068503262 by reading history.json, cilog-ci-1505954072-51068503262-1, and uraimo/run-on-arch-action@v3 src/run-on-arch.js.",
+          "why": "Confirm why uraimo/run-on-arch-action@v3 rejected TWINE_USERNAME on the fork PR and ensure no other with.env keys would fail."
+        },
+        {
+          "what": "Appended fork-only {debug} commit f52e21e063db3d8824fea912ec11d6a73cf0017f removing TWINE_USERNAME and TWINE_PASSWORD from with.env in Build and publish wheel on Linux/riscv64.",
+          "why": "Prevent unset fork secrets from expanding to YAML null in run-on-arch-action@v3 while keeping the clean upstream commits untouched per owner Option 2."
+        },
+        {
+          "what": "Ran full linux/riscv64 Docker end-to-end reproduction for Python 3.15 (Miniforge3 + gcc_linux-riscv64 + cryptography + stubbed twine + devscripts/CI/ghactions-release + NameMapper + test_abs_import.py).",
+          "why": "Verify the exact PR container flow for Python 3.15 (which had been cancelled by fail-fast in run 51068503262 and only repodata-checked in r5)."
+        }
+      ],
+      "contribution_id": "cheetahtemplate3--cheetah3/143",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "repro-py314-315.log confirmed Python 3.14 built ct3-3.4.1a1-cp314-cp314-manylinux_2_31_riscv64.whl and ran 595 NameMapper tests OK in 0.843s; re-running Python 3.15 standalone in repro-py315.log completed with exit 0 (sha256 fe15267900c5b07174ad3c7f7eb61babeec251b31f10c9a30ca2d3fdbc1e4db5).",
+          "what": "Combined single-container Docker run testing both Python 3.14 and Python 3.15 sequentially timed out at 600s during Python 3.15 auditwheel installation after Python 3.14 passed."
+        }
+      ],
+      "history_digest": "ecd57bc037bea143a5715b4d00e43a94ce1a33a6b5208cb2f2d74cf9d452851a",
+      "open_items": [
+        "Observe fork PR CI on head f52e21e063db3d8824fea912ec11d6a73cf0017f to confirm all 22 Linux and Windows jobs (including Linux/riscv64 on Python 3.14 and 3.15) pass."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "b111030a29a6bd3571605689fc7cf53b895bda060ba548f189990ef786c84f60"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions/history) on series SHA-256 b111030a29a6bd3571605689fc7cf53b895bda060ba548f189990ef786c84f60: 3/3 OK with 0 findings. Stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed fork CI run 51068503262 failure in Python 3.14 @ Linux ('run-on-arch: env TWINE_USERNAME value must be flat.') by appending a fork-only {debug} commit removing unset TWINE_USERNAME and TWINE_PASSWORD from uraimo/run-on-arch-action@v3's with.env on the development branch where twine is stubbed. Verified end-to-end Python 3.15 wheel build, auditwheel>=6 repair, and 595 NameMapper tests in ubuntu-24.04-riscv Docker; 1-round 3-reviewer loop finished clean (3/3 OK, 0 findings).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML parse of .github/workflows/test-publish.yaml and flat with.env expansion check",
+          "evidence": "exit 0; parsed with.env {'PY_VER': '3.14', 'RUNNER_OS': 'Linux'}, all flat non-null strings",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker uname -m and POSIX shell syntax check (sh -n devscripts/CI/ghactions-release)",
+          "evidence": "exit 0, riscv64, log sha256 94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker end-to-end Miniforge3 Python 3.15 + gcc_linux-riscv64 + cryptography + stubbed twine + auditwheel>=6 + NameMapper + test_abs_import.py",
+          "evidence": "exit 0, ct3-3.4.1a1-cp315-cp315-manylinux_2_31_riscv64.whl, 595 tests OK in 0.869s, log sha256 fe15267900c5b07174ad3c7f7eb61babeec251b31f10c9a30ca2d3fdbc1e4db5",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify porting-out/series.bundle and format-patch SHA-256 match",
+          "evidence": "exit 0; bundle head f52e21e063db3d8824fea912ec11d6a73cf0017f, patches.mbox sha256 b111030a29a6bd3571605689fc7cf53b895bda060ba548f189990ef786c84f60",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "cheetahtemplate3--cheetah3/143@g0.r6:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T13:52:41.197907+00:00",
+      "revision": 6,
+      "task": "development_repair",
+      "worker_run_id": "51079999497"
+    }
+  },
+  "digests": {
+    "report": "992da3f847dccf8ccc0d0e4d6c3a7580374eea69b0b04970716298c5f8b5d61b"
+  },
+  "evidence_id": "report-cheetahtemplate3--cheetah3--143-r6-51079999497",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed fork CI run 51068503262 failure in Python 3.14 @ Linux ('run-on-arch: env TWINE_USERNAME value must be flat.') by appending a fork-only {debug} commit removing unset TWINE_USERNAME and TWINE_PASSWORD from uraimo/run-on-arch-action@v3's with.env on the development branch where twine is stubbed. Verified end-to-end Python 3.15 wheel build, auditwheel>=6 repair, and 595 NameMapper tests in ubuntu-24.04-riscv Docker; 1-round 3-reviewer loop finished clean (3/3 OK, 0 findings)."
+}

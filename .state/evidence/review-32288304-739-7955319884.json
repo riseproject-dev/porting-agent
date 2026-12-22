@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-22T14:45:50.060771+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [
+      7955319884
+    ],
+    "conversation_comments": [
+      {
+        "author_association": "NONE",
+        "body": "@skirpichev I pushed a34ff1b657b4c0b8c2dd5b598c3657e53054793f: musllinux is now skipped on riscv64 (`skip = \"*-musllinux_riscv64\"` in `pyproject.toml`), and GMP is configured with `--disable-assembly` on riscv64 in `scripts/cibw_before_all.sh`. The CI run on it is waiting for a maintainer to approve it: https://github.com/gmpy2/gmpy2/actions/runs/51057027104. Once it has run, I'll compare the test times with the previous run.",
+        "commit_id": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+        "created_at": "2026-12-22T14:46:44Z",
+        "id": 7955319884,
+        "intent": "repair",
+        "reviewer": "luhenry",
+        "reviewer_id": 660779,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/gmpy2/gmpy2/pull/739#issuecomment-7955319884",
+        "version": "2026-12-22T14:46:44Z"
+      }
+    ],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [],
+    "reviews": []
+  },
+  "digests": {
+    "head": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f"
+  },
+  "evidence_id": "review-32288304-739-7955319884",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "@skirpichev I pushed a34ff1b657b4c0b8c2dd5b598c3657e53054793f: musllinux is now skipped on riscv64 (`skip = \"*-musllinux_riscv64\"` in `pyproject.toml`), and GMP is configured with `--disable-assembly` on riscv64 in `scripts/cibw_before_all.sh`. The CI run on it is waiting for a maintainer to approve it: https://github.com/gmpy2/gmpy2/actions/runs/51057027104. Once it has run, I'll compare the test times with the previous run."
+}

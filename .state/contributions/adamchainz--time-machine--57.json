@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci_or_review",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -66,7 +66,7 @@
     "head": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
     "revision": 3
   },
-  "last_ci_evidence_id": "ci-1499814318-49938860992-1",
+  "last_ci_evidence_id": null,
   "merge": null,
   "owners": {
     "backup": null,
@@ -80,7 +80,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "upstream_head_changed",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T14:45:50.060771+00:00"
+  },
   "phase": "upstream_review",
   "plan_evidence_id": "plan-adamchainz--time-machine--57-r0",
   "prerequisite_ids": [],
@@ -98,7 +104,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -117,7 +123,7 @@
     "number": 57,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/57"
   },
-  "updated_at": "2026-12-22T10:25:24.822742+00:00",
+  "updated_at": "2026-12-22T14:45:50.060771+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "3c7a1cbef06cd650e5bb0619ea26e9ffe0df1102",
@@ -128,7 +134,7 @@
     "base_ref": "main",
     "head_ref": "riscv64",
     "head_repository_id": 1499814318,
-    "head_sha": "8dbe0e9f02f4c04df8c8be5cc5c3e676f3b764ca",
+    "head_sha": "1ecdaed257b720f122a317de261d0aaea0bcbbb5",
     "id": 5885828351,
     "number": 720,
     "registered_by": {
