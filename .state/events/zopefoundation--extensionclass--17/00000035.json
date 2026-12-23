@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T09:31:01.343500+00:00",
+  "cause": {
+    "id": "zopefoundation--extensionclass/17@g0.r9:upstream_revision",
+    "type": "tick"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "charged": [
+      "task_total"
+    ],
+    "from_state": "upstream_review.fix_needed",
+    "task": "upstream_revision",
+    "to_state": "upstream_review.agent_running",
+    "verb": "request_review_revision",
+    "work": "zopefoundation--extensionclass/17@g0.r9:upstream_revision"
+  },
+  "from": {
+    "activity": "fix_needed"
+  },
+  "kind": "request_review_revision",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51298212045
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "agent_running"
+  }
+}
