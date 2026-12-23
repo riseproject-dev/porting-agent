@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T08:50:12.089435+00:00",
+  "cause": {
+    "id": "ci-1507557794-51178252318-1",
+    "type": "observation"
+  },
+  "contribution_id": "clickhouse--clickhouse-connect/698",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "193464ee83f3f7cfd6f273bc4a509cd5232823f2",
+    "revision": 2,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51289967932
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
