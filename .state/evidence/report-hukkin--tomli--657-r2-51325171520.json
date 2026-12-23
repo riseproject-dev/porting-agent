@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-23T12:01:13.536731+00:00",
+  "contribution_id": "hukkin--tomli/657",
+  "data": {
+    "artifact": {
+      "artifact_id": 17660450818,
+      "run_id": "51325171520"
+    },
+    "changed_files": [
+      ".github/workflows/tests.yaml"
+    ],
+    "head_after": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+    "head_before": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+    "patch": {
+      "base": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+      "head": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/hukkin--tomli"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 90a61b0d9940f08be0c1e0a0d9593f9f3751195e ({debug} Disable macos-latest runners on fork CI) removing macos-latest from jobs.tests.strategy.matrix.os and jobs.binary-wheels.strategy.matrix.os in .github/workflows/tests.yaml, leaving the non-debug commit 030f378e and prior {debug} commit 020e48ff intact.",
+          "evidence": "Run 51166342024 had failing_jobs=[] and 9 cancelled_jobs all with cause=no_runner on macos-latest; Binary wheels for Linux (riscv64) passed and uploaded artifact-binary-ubuntu-latest-riscv64 (4,803,592 bytes). YAML valid; linux/riscv64 unittest passed (18 tests, 1 skipped, exit 0); 3 independent reviewers returned OK with zero findings.",
+          "lesson": "Disabling macos-latest across every matrix in .github/workflows/tests.yaml in an isolated {debug} commit unblocks allgood on fork CI without touching the upstreamable riscv64 commit.",
+          "outcome": "adopted",
+          "title": "Remove macos-latest from tests and binary-wheels matrices in a separate {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose CI run 51166342024 (ci-1507558841-51166342024-1) on head 020e48ffbc370773dcfee073e81bfe875a1f3061",
+          "why": "Identify every failing or cancelled job before modifying the workflow so the repair resolves all deterministic fork CI blockers in one push."
+        },
+        {
+          "what": "Validate package build and unittest suite inside the pinned linux/riscv64 container",
+          "why": "Satisfy mandatory riscv64 reproduction requirements before delivering the repair series."
+        },
+        {
+          "what": "Append a single {debug} commit removing macos-latest from tests and binary-wheels matrices in .github/workflows/tests.yaml",
+          "why": "Per Rule 3, disable GitHub-hosted macos-* runners cancelled with no_runner on the fork without altering the non-debug riscv64 commit."
+        }
+      ],
+      "contribution_id": "hukkin--tomli/657",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "28f5abf56bc591216cd6749f2b0f2b5906373049b093bfa4edffe691056c9ee5",
+      "open_items": [
+        "Observe fork PR CI on head 90a61b0d9940f08be0c1e0a0d9593f9f3751195e to confirm all remaining jobs and allgood pass.",
+        "Before upstream submission, coordinate with @gounthar on open PR hukkin/tomli#284 rather than opening a duplicate PR, and offer ubuntu-24.04-riscv as a native alternative if @hukkin prefers it."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "727799f49dc6d7f65fb39b2d33377a8f93251be8a8f2c2edb4ccd7866a159629"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent reviewer subagents in parallel against series.mbox (sha256 727799f49dc6d7f65fb39b2d33377a8f93251be8a8f2c2edb4ccd7866a159629): (1) correctness and regressions verified every macos-latest matrix entry is removed with no dangling include/exclude or artifact consumer references and all non-macOS jobs preserved; (2) tests, validation and CI coverage verified check-yaml/zizmor safety, allgood reachability, and riscv64 coverage; (3) simplicity, scope, security and conventions verified allowed_paths, {debug} ordering, commit hygiene, and security invariants. All 3 reviewers returned verdict OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit disabling macos-latest runners in .github/workflows/tests.yaml after GitHub cancelled 9 macos-latest jobs with no_runner in run 51166342024 (all non-macOS jobs including Binary wheels for Linux (riscv64) already passed). Verified on linux/riscv64 and passed a 1-round, 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container pip install and unittest suite",
+          "evidence": "uname -m = riscv64; built tomli-2.5.0-py3-none-any.whl; 18 tests OK (1 skipped); exit 0, log sha256 2d6c8b54936e0fbe15b5c4b7644c688f79c0c172349e7b993afb6ed0de2a6ead.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML syntax and matrix expansion check",
+          "evidence": "python3 yaml.safe_load on fork/.github/workflows/tests.yaml exited 0; tests os=[ubuntu-latest, windows-latest], binary-wheels os=[ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm] plus riscv64 include.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI run 51166342024 artifact verification",
+          "evidence": "GitHub API list_workflow_run_artifacts confirmed artifact-binary-ubuntu-latest-riscv64 (4,803,592 bytes) uploaded cleanly.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI execution on updated head",
+          "evidence": "Deferred to fork PR GitHub Actions CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "hukkin--tomli/657@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T11:30:29.816656+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51325171520"
+    }
+  },
+  "digests": {
+    "report": "4294a55cd8629ff86eae281170f3c1327faf654eb8d512f5c26fbc2675ef3e5e"
+  },
+  "evidence_id": "report-hukkin--tomli--657-r2-51325171520",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit disabling macos-latest runners in .github/workflows/tests.yaml after GitHub cancelled 9 macos-latest jobs with no_runner in run 51166342024 (all non-macOS jobs including Binary wheels for Linux (riscv64) already passed). Verified on linux/riscv64 and passed a 1-round, 3-reviewer review loop cleanly."
+}

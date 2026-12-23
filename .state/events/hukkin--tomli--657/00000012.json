@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T12:01:13.536731+00:00",
+  "cause": {
+    "id": "branch:f83eb5aa4ba8",
+    "type": "observation"
+  },
+  "contribution_id": "hukkin--tomli/657",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51325990689
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
