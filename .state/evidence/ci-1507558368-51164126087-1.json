@@ -1,0 +1,301 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "08f09eda118b6ee050f93fe645711f5d7051c2ed",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "57dd4a6251444503339e5335d35e256f29d6bb17",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016785040,
+        "name": "test_no_embed (3.14, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016785559,
+        "name": "test (3.11, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016785561,
+        "name": "test (3.15-dev, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016785627,
+        "name": "test (3.15-dev, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016785723,
+        "name": "test (3.10, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016785804,
+        "name": "test (3.14.5, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016785819,
+        "name": "test (3.11, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016785835,
+        "name": "test (3.13, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158016785860,
+        "name": "test (3.12, macos-14)",
+        "runner_labels": [
+          "macos-14"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016785870,
+        "name": "test (3.12, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158016785897,
+        "name": "test (3.14.5, macos-14)",
+        "runner_labels": [
+          "macos-14"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016785927,
+        "name": "test (3.14.5, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158016785947,
+        "name": "test (3.15-dev, macos-14)",
+        "runner_labels": [
+          "macos-14"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016785995,
+        "name": "test (3.13.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016786016,
+        "name": "test (3.13, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016786022,
+        "name": "test (pypy-3.11-v7.3.21, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016786024,
+        "name": "test (3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016786042,
+        "name": "test (3.14.5, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016786043,
+        "name": "test (3.10.20, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158016786063,
+        "name": "test (3.12, windows-latest)",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "unsupported_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158016786096,
+        "name": "test (3.13.12, macos-14)",
+        "runner_labels": [
+          "macos-14"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016786098,
+        "name": "test (3.11.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158016786100,
+        "name": "test (3.15-dev, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158174456588,
+        "name": "matrix.image",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158174457477,
+        "name": "coveralls_finish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/gevent--gevent",
+    "repository_id": 1507558368,
+    "run_attempt": 1,
+    "run_id": 51164126087,
+    "test_merge_sha": null,
+    "workflow_id": 464334056,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T00:33:19.022868+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "debug_present": false,
+  "evidence_id": "ci-1507558368-51164126087-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test_no_embed (3.14, ubuntu-latest)' failed (failure)",
+    "job 'test (3.15-dev, windows-11-arm)' failed (failure)",
+    "job 'test (3.15-dev, windows-latest)' failed (failure)",
+    "job 'test (3.14.5, ubuntu-latest)' failed (failure)",
+    "job 'test (3.13.12, ubuntu-latest)' failed (failure)",
+    "job 'test (3.12, ubuntu-latest)' failed (failure)",
+    "job 'test (3.10.20, ubuntu-latest)' failed (failure)",
+    "job 'test (3.11.15, ubuntu-latest)' failed (failure)",
+    "job 'test (3.15-dev, ubuntu-latest)' failed (failure)",
+    "job 'test (3.12, macos-14)' did not execute (cancelled)",
+    "job 'test (3.14.5, macos-14)' did not execute (cancelled)",
+    "job 'test (3.15-dev, macos-14)' did not execute (cancelled)",
+    "job 'test (3.13.12, macos-14)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51164126087 attempt 1: failed"
+}
