@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-23T19:03:42.722456+00:00",
+  "cause": {
+    "id": "ci-1507211919-51323461219-1",
+    "type": "observation"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "clean_head": "66cfc9fd513c7509b3cacf53de3fc53f4e98837b",
+    "evidence_id": "ci-1507211919-51323461219-1",
+    "from_state": "handoff.preparing",
+    "head": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "to_state": "handoff.preparing",
+    "verb": "accept_clean_head_ci"
+  },
+  "from": {},
+  "kind": "accept_clean_head_ci",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51412339603
+  },
+  "schema_version": 1,
+  "sequence": 30,
+  "to": {}
+}
