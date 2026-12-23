@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T16:23:53.163850+00:00",
+  "cause": {
+    "id": "51377942399",
+    "type": "result"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist for revision 7 (upstream_revision on jelmer/dulwich#2641):\n\n1. Review feedback `review-156187-2641-7966146241` (https://github.com/jelmer/dulwich/pull/2641#issuecomment-7966146241): `@jelmer` wrote \"Please make PR description more readable - it's very verbose right now.\" No code, workflow, or commit changes were requested.\n   - Resolution: Following the prior `needs_clarification` escalation (`question-dulwich--dulwich--161-r6-51165113257`), the owner `@luhenry` selected Option 1 on ht",
+    "report_evidence_id": "report-dulwich--dulwich--161-r7-51377942399",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51380554357
+  },
+  "schema_version": 1,
+  "sequence": 35,
+  "to": {
+    "activity": "waiting_human"
+  }
+}

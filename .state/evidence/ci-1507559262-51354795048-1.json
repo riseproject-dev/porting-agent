@@ -1,0 +1,398 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "012b49e7b6290a23916eb31cd324e94a58c09191",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659405300,
+        "name": "test (3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659405963,
+        "name": "test (3.10, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659406029,
+        "name": "test (3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659406035,
+        "name": "test (3.14t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659406074,
+        "name": "test (3.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659406098,
+        "name": "test (3.14, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659406102,
+        "name": "test (3.13, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659406393,
+        "name": "test (3.15t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407093,
+        "name": "build-wheels (ubuntu-latest, cp311)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407267,
+        "name": "build-wheels (ubuntu-latest, cp39)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407299,
+        "name": "build-wheels (ubuntu-latest, cp314t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407307,
+        "name": "build-wheels (ubuntu-latest, cp315t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407330,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407332,
+        "name": "build-wheels (ubuntu-22.04-arm, cp315t)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407335,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407371,
+        "name": "build-wheels (ubuntu-latest, cp314)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407431,
+        "name": "build-wheels (ubuntu-22.04-arm, cp314t)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407437,
+        "name": "build-wheels (ubuntu-22.04-arm, cp39)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407453,
+        "name": "build-wheels (ubuntu-latest, cp312)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407458,
+        "name": "build-wheels (ubuntu-latest, cp315)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407498,
+        "name": "build-wheels (ubuntu-22.04-arm, cp314)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407505,
+        "name": "build-wheels (ubuntu-22.04-arm, cp313)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407518,
+        "name": "build-wheels (ubuntu-22.04-arm, cp312)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407529,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407531,
+        "name": "build-wheels (ubuntu-22.04-arm, cp310)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407542,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407550,
+        "name": "build-wheels (ubuntu-latest, cp313)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407578,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407610,
+        "name": "build-wheels (ubuntu-22.04-arm, cp315)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407650,
+        "name": "build-wheels (ubuntu-latest, cp310)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407731,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659407811,
+        "name": "build-wheels (ubuntu-22.04-arm, cp311)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158659408038,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158659409658,
+        "name": "build-sdist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158659410049,
+        "name": "validate-release-request",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158673607486,
+        "name": "Regression Tests",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158754365341,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/MagicStack--uvloop",
+    "repository_id": 1507559262,
+    "run_attempt": 1,
+    "run_id": 51354795048,
+    "test_merge_sha": null,
+    "workflow_id": 464336269,
+    "workflow_path": ".github/workflows/release.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T16:23:53.163850+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "debug_present": false,
+  "evidence_id": "ci-1507559262-51354795048-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/release.yml run 51354795048 attempt 1: passed"
+}
