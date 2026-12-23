@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-23T00:13:56.583628+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "jax-ml--ml_dtypes/691",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "development.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "jax-ml--ml_dtypes/691@g0.r1:development_patch",
+    "worker_run": "51154624490"
+  },
+  "from": {
+    "revision": 1
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51205711760
+  },
+  "schema_version": 1,
+  "sequence": 6,
+  "to": {
+    "revision": 2
+  }
+}

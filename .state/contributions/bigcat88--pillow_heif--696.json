@@ -1,31 +1,11 @@
 {
-  "active_task": {
-    "attempt": 1,
-    "deadline_at": "2026-12-23T13:25:57.911738+00:00",
-    "dedupe_key": "bigcat88--pillow_heif/696@g0.r1:development_patch",
-    "feedback_evidence_ids": [],
-    "generation": 0,
-    "launched_at": "2026-12-22T19:42:52.547319+00:00",
-    "reason_ids": [
-      "plan-bigcat88--pillow_heif--696-r0"
-    ],
-    "requested_at": "2026-12-22T19:25:57.911738+00:00",
-    "revision": 1,
-    "task": "development_patch",
-    "tracking_issue": {
-      "description": "### Upstream repository\n\nhttps://github.com/bigcat88/pillow_heif\n\n### Packages\n\npillow-heif\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 80 (pillow-heif 1.9.0). The RISE index has riscv64 wheels up to 1.8.1.\n\n- Topology in `.github/workflows/wheels.yml`: the Linux job is a `libc: [manylinux, musllinux]` x `arch: [x86_64, aarch64]` matrix, aarch64 on the native `ubuntu-24.04-arm` runner, x86_64 on `ubuntu-24.04`, no QEMU. riscv64 would be a native `ubuntu-24.04-riscv` row in that matrix, on `manylinux_2_39` and `musllinux_1_2`.\n- `CIBW_BEFORE_ALL_LINUX` builds the libheif stack from source with `libheif/build_libs.py` after `pip install cmake==3.31.6`. PyPI has riscv64 `cmake` wheels only from 4.1.0, so that pin would build cmake from source on riscv64.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-pillow-heif.yml (no patches).\n- No riscv64 issue or PR found in this repo.\n",
-      "description_digest": "5f072703e5e6f551c1feba2e1f95afec6632501b5e117a75f285c28f7d9e60f5",
-      "id": 7192996707,
-      "number": 696,
-      "url": "https://github.com/riseproject-dev/porting-agent/issues/696"
-    }
-  },
-  "activity": "agent_running",
+  "active_task": null,
+  "activity": "waiting_ci",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 0,
+    "failed_tasks": 1,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -36,7 +16,7 @@
     "policy_id": "2026-11-18.1-proposed",
     "reruns": {
       "count": 0,
-      "head_sha": null
+      "head_sha": "466bf48e2090338a36d73665a9e418d0904183bb"
     },
     "spent_estimate_usd_cents": 0
   },
@@ -55,7 +35,7 @@
   "follows": null,
   "fork": {
     "head_ref": "riscv64-dev",
-    "head_sha": "43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e",
+    "head_sha": "466bf48e2090338a36d73665a9e418d0904183bb",
     "name": "riseproject-upstreaming/bigcat88--pillow_heif",
     "pr_number": 1,
     "repository_id": 1507557743
@@ -84,7 +64,8 @@
   "previous_phase": null,
   "processed_pr_conversation_comment_ids": [],
   "processed_results": [
-    17584547322
+    17584547322,
+    17609445605
   ],
   "processed_review_comment_ids": [],
   "processed_review_ids": [],
@@ -92,7 +73,7 @@
   "refresh": null,
   "release_acceptance": null,
   "retirement": null,
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "scope_coverage_complete": true,
   "scope_paths": [
@@ -111,7 +92,7 @@
     "number": 696,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/696"
   },
-  "updated_at": "2026-12-23T00:02:03.516584+00:00",
+  "updated_at": "2026-12-23T00:13:56.583628+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e",
