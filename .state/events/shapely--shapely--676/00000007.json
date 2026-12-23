@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-23T00:43:26.392576+00:00",
+  "cause": {
+    "id": "run-completed",
+    "type": "tick"
+  },
+  "contribution_id": "shapely--shapely/676",
+  "details": {
+    "charged": [
+      "failed_tasks",
+      "task_total"
+    ],
+    "from_state": "development.agent_running",
+    "result": "missing",
+    "run_conclusion": "failure",
+    "run_state": "completed",
+    "to_state": "development.agent_running",
+    "verb": "allocate_task_retry",
+    "work": "shapely--shapely/676@g0.r2:development_patch",
+    "worker_run": "51162742177"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "allocate_task_retry",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51210822342
+  },
+  "schema_version": 1,
+  "sequence": 7,
+  "to": {
+    "revision": 3
+  }
+}
