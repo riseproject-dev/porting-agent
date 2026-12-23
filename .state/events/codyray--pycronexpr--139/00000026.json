@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-23T23:45:20.135811+00:00",
+  "cause": {
+    "id": "upstream-pr-6015140605",
+    "type": "observation"
+  },
+  "contribution_id": "codyray--pycronexpr/139",
+  "details": {
+    "author": "luhenry",
+    "from_state": "handoff.waiting_upstream_pr",
+    "head": "6acc0f047c980f3d29d137611ade9a1550780050",
+    "pr_number": 1,
+    "to_state": "upstream_review.waiting_ci_or_review",
+    "url": "https://github.com/CodyRay/pycronexpr/pull/1",
+    "verb": "verify_upstream_pr"
+  },
+  "from": {
+    "activity": "waiting_upstream_pr",
+    "phase": "handoff"
+  },
+  "kind": "verify_upstream_pr",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51465787196
+  },
+  "schema_version": 1,
+  "sequence": 26,
+  "to": {
+    "activity": "waiting_ci_or_review",
+    "phase": "upstream_review"
+  }
+}

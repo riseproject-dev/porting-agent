@@ -1,0 +1,171 @@
+{
+  "collected_at": "2026-12-23T23:45:20.135811+00:00",
+  "contribution_id": "njzjz--nodejs-wheel/312",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/build_wheel.yml",
+      "CMakeLists.txt",
+      "pyproject.toml",
+      "README.md",
+      "cmd/README.md"
+    ],
+    "base_ref": "master",
+    "base_sha": "11762ea4a3585c5e10f576dbddf21564da61a7cf",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "feat:",
+          "fix:",
+          "ci:",
+          "CI:",
+          "docs:",
+          "chore:",
+          "chore(deps):"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-d14ea8d17e89a53878d8e4a69e557d61",
+        "path": ".state/evidence/history-d14ea8d17e89a53878d8e4a69e557d61.json",
+        "sha256": "7005d410f790aeb8eb99e5cb8241027ee7c2a9605551e097b017cc59405d9391"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507559751-51168869990-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build wheels for cp311-manylinux_x86_64' failed (failure)",
+            "job 'Build wheels for cp311-win_amd64' failed (failure)",
+            "job 'Build wheels for cp311-win_arm64' failed (failure)"
+          ],
+          "summary": ".github/workflows/build_wheel.yml run 51168869990 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`nodejs-wheel-binaries` has no mandatory runtime dependencies on Python >= 3.8, is directly depended on by 5 PyPI packages (`nodejs-wheel`, `pyright`, `basedpyright`, `pytubefix`, `galaxy`), and all of its build dependencies are available on public PyPI for riscv64.\n\n- **Graph vs checkout comparison:** `project_graph_query` records `typing-extensions` as the only direct runtime dependency of `nodejs-wheel-binaries` `24.19.0`, matching `pyproject.toml` (`typing-extensions;python_version<'3.8'`), and confirms `nodejs-wheel` `24.22.1` directly depends on `nodejs-wheel-binaries`.\n- **Build dependencies (omitted from runtime graph):** `pyproject.toml` specifies `scikit-build-core>=0.3.0` as the build backend (plus `setuptools_scm` metadata provider, and `cmake`/`ninja` when not preinstalled in the container); `cmd/pyproject.toml` uses `hatchling` and `hatch-vcs`. All of these publish pure-Python (`py3-none-any`) or `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI.\n- **Native source dependency:** `CMakeLists.txt` downloads and compiles the upstream `nodejs/node` release tarball (`v24.22.2` on `master`), which has no external Python dependencies."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/build_wheel.yml",
+                "CMakeLists.txt",
+                "pyproject.toml",
+                "README.md",
+                "cmd/README.md"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/build_wheel.yml` defines the `build_wheels` matrix (adding `ubuntu-24.04-riscv` rows for `manylinux_riscv64` and `musllinux_riscv64` plus a riscv64-scoped `timeout-minutes: 2880`). `CMakeLists.txt` runs Node.js `configure` and `make`; `v24.22.2` includes `nodejs/node#62606` OpenSSL riscv64 asm, but `CMakeLists.txt` is included in case `--openssl-no-asm` is still needed in either container.",
+                  "paths": [
+                    ".github/workflows/build_wheel.yml",
+                    "CMakeLists.txt"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Tests run automatically inside `pypa/cibuildwheel@v3.4` via `[tool.cibuildwheel]` `before-test` and `test-command` in `pyproject.toml` (`node -h`, `npm --version`, `npx --version`, `python -m nodejs_wheel --version`, `tests/test_api.py`). No separate test workflow exists; `pyproject.toml` is included in case a riscv64 cibuildwheel override is needed.",
+                  "paths": [
+                    ".github/workflows/build_wheel.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `upload_pypi` job in `.github/workflows/build_wheel.yml` depends on `[build_wheels, build_sdist]`, runs on `refs/tags/v*`, downloads `pattern: cibw-*`, and publishes via `pypa/gh-action-pypi-publish@release/v1`. New `cibw-wheels-cp311-manylinux_riscv64-*` and `cibw-wheels-cp311-musllinux_riscv64-*` artifacts match `cibw-*` automatically.",
+                  "paths": [
+                    ".github/workflows/build_wheel.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` configures `scikit-build-core` (`wheel.py-api = \"py2.py3\"`) and `[tool.cibuildwheel]` for `nodejs-wheel-binaries`. `cmd/pyproject.toml` builds the pure-Python `py3-none-any` `nodejs-wheel` CLI wrapper and needs no riscv64 changes.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` lists supported platforms in the `Available Builds` table (updated in `#101` for `musllinux_aarch64`), and `.pre-commit-config.yaml` enforces keeping `cmd/README.md` identical to `README.md`.",
+                  "paths": [
+                    "README.md",
+                    "cmd/README.md"
+                  ]
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The repository contains no native C, C++, or assembly source files of its own; `CMakeLists.txt` downloads and compiles the upstream `nodejs/node` release tarball (`v${CMAKE_PROJECT_VERSION}.tar.gz`).",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-njzjz--nodejs-wheel--312-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-njzjz--nodejs-wheel--312-r0.json",
+            "sha256": "41c849bfe482d700f9940f4134365b5c916d18b59a3a072b313ef364906d629b"
+          },
+          "summary": "Planned `develop` (`configuration_integration`) for `njzjz/nodejs-wheel` (`nodejs-wheel-binaries`) targeting `master` (Node.js `v24.22.2`, auto-synced to `current` by `sync-branch.yml`). Upstream `.github/workflows/build_wheel.yml` uses a native-runner-per-architecture topology (`ubuntu-24.04-arm`) with `pypa/cibuildwheel@v3.4` and rejected QEMU due to 6h timeouts (`#27`, `#169`). All Python build dependencies exist on public PyPI without `pypi.riseproject.dev`, and `v24.22.2` includes `nodejs/node#62606` (OpenSSL riscv64 asm). Adding `ubuntu-24.04-riscv` rows for `manylinux_riscv64` and `musllinux_riscv64` with a riscv64-scoped `timeout-minutes: 2880` is a minimal, bounded patch."
+        }
+      ],
+      "requested_at": "2026-12-23T23:45:20.135811+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/njzjz/nodejs-wheel\n\n### Packages\n\nnodejs-wheel-binaries\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 87 (nodejs-wheel-binaries 24.19.0). The RISE index has a riscv64 development build, 24.19.1.dev0+g0a3c599f0.d20260908.\n\n- The wheel compiles Node.js from source: `CMakeLists.txt` downloads the `nodejs/node` tag and runs its `configure` and `make` through scikit-build-core. That is a long build, which favours a native runner over QEMU.\n- Topology in `.github/workflows/build_wheel.yml`: x86_64 manylinux and musllinux on `ubuntu-latest`, aarch64 manylinux and musllinux on the native `ubuntu-24.04-arm`, `CIBW_ARCHS: all` with a per-row `platform_id`. riscv64 would be `ubuntu-24.04-riscv` rows for `manylinux_riscv64` and `musllinux_riscv64` (`manylinux_2_39` and `musllinux_1_2`). The repo builds two Node.js lines, `master` and `current` (`sync-branch.yml` syncs the first into the second); say which the change targets.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-nodejs-wheel-binaries.yml. Its one patch passes `--openssl-no-asm` to Node's `configure` on riscv64, because Node's `deps/openssl/openssl_asm.gypi` has no riscv64 branch and falls back to the x86_64 asm config with `-m64`; marked \"To upstream\", not yet submitted.\n- No riscv64 issue or PR found in this repo. A stale branch `more-linux-arches` (one commit by `@njzjz`, 2024-04-28, 90 commits behind `master`) tried aarch64, ppc64le and s390x under QEMU on `ubuntu-latest`; only aarch64 shipped, and natively.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 24.19.0 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core>=0.3.0`\n- runtime dependencies: none\n- test requirements used downstream: none\n",
+        "description_digest": "55bc3ba26aa512ffa09adc89db492cd5a882674a8947bce750b99b72d32baef9",
+        "id": 6704290394,
+        "number": 312,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/312"
+      }
+    },
+    "contribution_id": "njzjz--nodejs-wheel/312",
+    "dedupe_key": "njzjz--nodejs-wheel/312@g0.r2:development_repair",
+    "distributions": [
+      "nodejs-wheel-binaries"
+    ],
+    "expected_head": "a46c171f1c93ea9905e7144e01bf08fc9dd76f38",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/njzjz--nodejs-wheel",
+    "fork_name": "njzjz--nodejs-wheel",
+    "fork_repository_id": 1507559751,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507559751-51168869990-1",
+      "plan-njzjz--nodejs-wheel--312-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 312,
+    "upstream": "njzjz/nodejs-wheel",
+    "upstream_facing": false,
+    "upstream_repository_id": 699178029
+  },
+  "digests": {
+    "task_id": "d14ea8d17e89a53878d8e4a69e557d61efd600fbb8a63b431f92c4daa47a5b9f"
+  },
+  "evidence_id": "task-d14ea8d17e89a53878d8e4a69e557d61",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task njzjz--nodejs-wheel/312@g0.r2:development_repair"
+}

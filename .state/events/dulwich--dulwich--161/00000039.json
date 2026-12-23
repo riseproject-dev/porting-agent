@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T23:45:20.135811+00:00",
+  "cause": {
+    "id": "51464385531",
+    "type": "result"
+  },
+  "contribution_id": "dulwich--dulwich/161",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist for revision 9 (upstream_revision on jelmer/dulwich#2641):\n\n1. Review feedback `review-156187-2641-7998938761` (https://github.com/jelmer/dulwich/pull/2641#issuecomment-7998938761): `@luhenry` (owner / command authority) wrote \"Thanks, I shortened it.\" in reply to `@jelmer`'s earlier comment `7966146241` asking for a shorter PR description. No code, workflow, or commit change was requested.\n   - Resolution: Confirmed via live GitHub API on https://github.com/jelmer/dulwich/pull/2641 th",
+    "report_evidence_id": "report-dulwich--dulwich--161-r9-51464385531",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51465787196
+  },
+  "schema_version": 1,
+  "sequence": 39,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
