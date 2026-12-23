@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 2,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1507560568-51168882346-1",
+    "head": "7d4777c120aceff99361216247ac778ae8257e90",
+    "revision": 2
+  },
+  "last_ci_evidence_id": "ci-1507560568-51168882346-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-23T07:05:47.114577+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-pymssql--pymssql--388-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -91,7 +101,7 @@
     "number": 388,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/388"
   },
-  "updated_at": "2026-12-22T21:08:08.460481+00:00",
+  "updated_at": "2026-12-23T07:05:47.114577+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "d871a6d5665da3088f5e5064e1c58419d853665d",

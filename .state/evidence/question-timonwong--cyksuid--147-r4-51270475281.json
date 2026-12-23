@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-23T07:05:47.114577+00:00",
+  "contribution_id": "timonwong--cyksuid/147",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we rebase `riseproject-upstreaming/timonwong--cyksuid:riscv64` onto `timonwong/cyksuid`'s updated `master` and update `timonwong/cyksuid#49`'s description?\n\nIn https://github.com/timonwong/cyksuid/pull/49#issuecomment-7982543006, `@timonwong` noted that `timonwong/cyksuid#50` (https://github.com/timonwong/cyksuid/commit/715cde5e6574fc02f63bf3751bb555d100630718; passing CI: https://github.com/timonwong/cyksuid/actions/runs/51266849551, https://github.com/timonwong/cyksuid/actions/runs/51266849285) replaced retired runners, moved Linux `aarch64` wheels to `ubuntu-24.04-arm`, and removed `.circleci/config.yml`. They asked to rebase on or merge `master`, resolve the `.github/workflows/wheels.yml` conflict (keeping both `aarch64` and `riscv64`), and drop the `.circleci/config.yml` note from `timonwong/cyksuid#49`.\n\nThis worker cannot do this:\n- `allowed_operations` is `[\"append\"]` and `base_sha` is frozen at `7fdeeb481f26b064124e9de0a3c1d0da3ad370fd`, preventing rebase onto `715cde5e6574fc02f63bf3751bb555d100630718`.\n- Merging `master` via `append` deletes `.circleci/config.yml` (outside `allowed_paths`, `review_scope_extension: false`) and cannot be represented in `patches.mbox`.\n- The worker cannot edit `timonwong/cyksuid#49`'s description.\n\nOptions:\n1. Manually rebase `riseproject-upstreaming/timonwong--cyksuid:riscv64` onto `715cde5e6574fc02f63bf3751bb555d100630718` (or merge `master`), keep both `musllinux-aarch64` and `musllinux-riscv64` in `.github/workflows/wheels.yml`, remove the `.circleci/config.yml` note from `timonwong/cyksuid#49`, and post `/upstreaming resume`.\n2. Close `timonwong/cyksuid#49`, post `/upstreaming park`, and restart with `/upstreaming refresh` to replan from `715cde5e6574fc02f63bf3751bb555d100630718`.\n\nRecommendation: Option 1. `@timonwong` confirmed `riscv64` builds already passed and the PR is ready to merge once rebased onto `master`.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "timonwong--cyksuid/147@g0.r4:upstream_revision",
+      "generation": 0,
+      "revision": 4,
+      "task": "upstream_revision",
+      "worker_run_id": "51270475281"
+    }
+  },
+  "evidence_id": "question-timonwong--cyksuid--147-r4-51270475281",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we rebase `riseproject-upstreaming/timonwong--cyksuid:riscv64` onto `timonwong/cyksuid`'s updated `master` and update `timonwong/cyksuid#49`'s description?\n\nIn https://github.com/timonwong/cyksuid/pull/49#issuecomment-7982543006, `@timonwong` noted that `timonwong/cyksuid#50` (https://github.com/timonwong/cyksuid/commit/715cde5e6574fc02f63bf3751bb555d100630718; passing CI: https://github.com/timonwong/cyksuid/actions/runs/51266849551, https://github.com/timonwong/cyksuid/actions/runs/51266849285) replaced retired runners, moved Linux `aarch64` wheels to `ubuntu-24.04-arm`, and removed `.circleci/config.yml`. They asked to rebase on or merge `master`, resolve the `.github/workflows/wheels.yml` conflict (keeping both `aarch64` and `riscv64`), and drop the `.circleci/config.yml` note from `timonwong/cyksuid#49`.\n\nThis worker cannot do this:\n- `allowed_operations` is `[\"append\"]` and `base_sha` is frozen at `7fdeeb481f26b064124e9de0a3c1d0da3ad370fd`, preventing rebase onto `715cde5e6574fc02f63bf3751bb555d100630718`.\n- Merging `master` via `append` deletes `.circleci/config.yml` (outside `allowed_paths`, `review_scope_extension: false`) and cannot be represented in `patches.mbox`.\n- The worker cannot edit `timonwong/cyksuid#49`'s description.\n\nOptions:\n1. Manually rebase `riseproject-upstreaming/timonwong--cyksuid:riscv64` onto `715cde5e6574fc02f63bf3751bb555d100630718` (or merge `master`), keep both `musllinux-aarch64` and `musllinux-riscv64` in `.github/workflows/wheels.yml`, remove the `.circleci/config.yml` note from `timonwong/cyksuid#49`, and post `/upstreaming resume`.\n2. Close `timonwong/cyksuid#49`, post `/upstreaming park`, and restart with `/upstreaming refresh` to replan from `715cde5e6574fc02f63bf3751bb555d100630718`.\n\nRecommendation: Option 1. `@timonwong` confirmed `riscv64` builds already passed and the PR is ready to merge once rebased onto `master`."
+}
