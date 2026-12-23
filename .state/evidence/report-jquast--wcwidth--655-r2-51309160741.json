@@ -1,0 +1,120 @@
+{
+  "collected_at": "2026-12-23T10:36:59.104034+00:00",
+  "contribution_id": "jquast--wcwidth/655",
+  "data": {
+    "artifact": {
+      "artifact_id": 17651074998,
+      "run_id": "51309160741"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: Should fork CI disable `.github/workflows/codspeed.yml` and the Codecov upload step in `.github/workflows/ci.yml` via `{debug}` commits alongside removing `macos-*` runners so fork PR CI can go green?\n\nOn `05c8f04469c715a16d402ea1f9621033073afac4` (`riseproject-upstreaming/jquast--wcwidth#1`), the native riscv64 wheel job passed in 18m 44s (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215/job/158007914545), along with all Linux and Windows jobs. Remaining failures are fork-environment issues:\n\n- `macos-latest` `no_runner` cancellations in `wheels.yml` (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215) and `ci.yml` (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566060).\n- `codspeed.yml` (`Run benchmarks`, https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566056/job/158007913768): all 146 benchmarks passed, then OIDC upload failed (`401 Unauthorized`) because the fork is not registered on CodSpeed (upstream passes: https://github.com/jquast/wcwidth/actions/runs/50884636951).\n- `ci.yml` `Combine & check coverage.`: once `macos-latest` is removed, `Upload coverage to Codecov` (`secrets.CODECOV_TOKEN`, `fail_ci_if_error: true`) will fail without the secret (https://github.com/jquast/wcwidth/commit/c1d731daa4cf6e404609cbdb80bd4f9739274af0).\n\nOptions:\n1. Add `{debug}` commits removing `macos-*` from `wheels.yml` and `ci.yml`, disabling `codspeed.yml` (`if: false`), and skipping the Codecov upload step in `ci.yml` (keeping the `<100%` coverage check), then re-run fork CI.\n2. Remove `macos-*` only and leave `codspeed.yml` and Codecov upload unchanged (fork CI stays red on those steps).\n3. Accept the green `ubuntu-24.04-riscv` wheel and Linux/Windows CI evidence as-is.\n\nRecommendation: Option 1, to get clean green fork CI (including the 100% coverage check) before submission rewrite.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "05c8f04469c715a16d402ea1f9621033073afac4",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "codspeed.yml ('Run benchmarks', run 51161566056) fails with 401 Unauthorized on OIDC upload because riseproject-upstreaming/jquast--wcwidth is not registered on CodSpeed; upstream passes on master (run 50884636951).",
+          "ci.yml ('Combine & check coverage.') runs codecov/codecov-action@v7 with secrets.CODECOV_TOKEN and fail_ci_if_error: true, which will fail on the credentialless fork once macos-latest no_runner cancellations are removed.",
+          "Rule 3 requires human clarification (needs_clarification) before disabling jobs that depend on secrets or external service registration, and forbids pushing a partial macos-only {debug} commit while another deterministic failure remains."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: Should fork CI disable `.github/workflows/codspeed.yml` and the Codecov upload step in `.github/workflows/ci.yml` via `{debug}` commits alongside removing `macos-*` runners so fork PR CI can go green?\n\nOn `05c8f04469c715a16d402ea1f9621033073afac4` (`riseproject-upstreaming/jquast--wcwidth#1`), the native riscv64 wheel job passed in 18m 44s (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215/job/158007914545), along with all Linux and Windows jobs. Remaining failures are fork-environment issues:\n\n- `macos-latest` `no_runner` cancellations in `wheels.yml` (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215) and `ci.yml` (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566060).\n- `codspeed.yml` (`Run benchmarks`, https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566056/job/158007913768): all 146 benchmarks passed, then OIDC upload failed (`401 Unauthorized`) because the fork is not registered on CodSpeed (upstream passes: https://github.com/jquast/wcwidth/actions/runs/50884636951).\n- `ci.yml` `Combine & check coverage.`: once `macos-latest` is removed, `Upload coverage to Codecov` (`secrets.CODECOV_TOKEN`, `fail_ci_if_error: true`) will fail without the secret (https://github.com/jquast/wcwidth/commit/c1d731daa4cf6e404609cbdb80bd4f9739274af0).\n\nOptions:\n1. Add `{debug}` commits removing `macos-*` from `wheels.yml` and `ci.yml`, disabling `codspeed.yml` (`if: false`), and skipping the Codecov upload step in `ci.yml` (keeping the `<100%` coverage check), then re-run fork CI.\n2. Remove `macos-*` only and leave `codspeed.yml` and Codecov upload unchanged (fork CI stays red on those steps).\n3. Accept the green `ubuntu-24.04-riscv` wheel and Linux/Windows CI evidence as-is.\n\nRecommendation: Option 1, to get clean green fork CI (including the 100% coverage check) before submission rewrite.",
+        "expected_head": "05c8f04469c715a16d402ea1f9621033073afac4",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local linux/riscv64 Docker reproduction was not re-run because no code or workflow files were modified and the native ubuntu-24.04-riscv wheel job already passed on 05c8f04469c715a16d402ea1f9621033073afac4."
+        ],
+        "validation_performed": [
+          "Inspected all 3 fork CI workflow runs on 05c8f04469c715a16d402ea1f9621033073afac4: wheels.yml (run 51161566215), ci.yml (run 51161566060), and codspeed.yml (run 51161566056).",
+          "Confirmed native riscv64 wheel job (job 158007914545) succeeded in 18m 44s on ubuntu-24.04-riscv, well within bin/check-release.py's 45-minute POLL_TIMEOUT.",
+          "Compared codspeed.yml and ci.yml against upstream jquast/wcwidth master runs (50884636951 and 50884636722) and git history (commit c1d731daa4cf6e404609cbdb80bd4f9739274af0) confirming both CodSpeed OIDC upload and Codecov upload require upstream-only external service registration/secrets."
+        ]
+      }
+    },
+    "question_evidence_id": "question-jquast--wcwidth--655-r2-51309160741",
+    "report": {
+      "approaches": [
+        {
+          "description": "Audited wheels.yml, ci.yml, codspeed.yml, codeql.yml, and release.yml on the fork against upstream master runs (50884636951, 50884636722) and git history. Confirmed ubuntu-24.04-riscv wheels passed in 18m 44s; identified macos-latest no_runner cancellations and two external-service auth blockers (CodSpeed OIDC and Codecov CODECOV_TOKEN).",
+          "evidence": "Fork runs 51161566215 (riscv64 job 158007914545 success in 18m 44s; macos-latest cancelled no_runner), 51161566060 (all Linux/Windows pass; 7 macos-latest cancelled no_runner; coverage skipped), 51161566056 (146 benchmarks pass, CodSpeed OIDC 401). Upstream master passes in 50884636951 and 50884636722.",
+          "lesson": "Do not push a macOS-only {debug} commit while CodSpeed OIDC and Codecov upload with fail_ci_if_error: true will keep fork CI deterministically red; ask the human owner for approval to disable them in {debug} commits.",
+          "outcome": "inconclusive",
+          "title": "Classify fork CI failures and escalate external-service auth blockers"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Classified every failing and cancelled job across all 3 fork workflow runs (wheels.yml 51161566215, ci.yml 51161566060, codspeed.yml 51161566056) against upstream jquast/wcwidth runs and workflow definitions.",
+          "why": "Rule 3 requires classifying every deterministic failure before pushing and escalating jobs that require secrets or external service registration via needs_clarification rather than pushing a partial macOS-only fix."
+        }
+      ],
+      "contribution_id": "jquast--wcwidth/655",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Run 51161566056 job 158007913768: 146 passed in 62.69s, then 'Failed to retrieve upload data: 401 Unauthorized -> Repository not found or the user does not have access to it.' Upstream master run 50884636951 passed.",
+          "what": "codspeed.yml 'Run benchmarks' failed on OIDC upload to CodSpeed"
+        },
+        {
+          "evidence": "wheels.yml run 51161566215 job 158007914901 and ci.yml run 51161566060 (7 macos-latest matrix jobs) cancelled with cancel_cause: no_runner; ci.yml 'Combine & check coverage.' was skipped.",
+          "what": "macos-latest jobs cancelled with cause no_runner in wheels.yml and ci.yml"
+        },
+        {
+          "evidence": "ci.yml lines 377-387 run codecov/codecov-action@v7 with token: secrets.CODECOV_TOKEN and fail_ci_if_error: true (gated only on github.actor != 'dependabot[bot]', per commit c1d731daa4cf6e404609cbdb80bd4f9739274af0); fork has no secrets.",
+          "what": "ci.yml 'Combine & check coverage.' will fail on Upload coverage to Codecov once macos-latest is removed"
+        }
+      ],
+      "history_digest": "8318f4d58731fe1c963ac6493f1788af2244f946969bf30ff62a1c55dc223c27",
+      "open_items": [
+        "Human decision needed on whether to add {debug} commits disabling codspeed.yml and skipping the Codecov upload step in ci.yml alongside removing macos-* runners in wheels.yml and ci.yml."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged all fork CI failures on 05c8f04469c715a16d402ea1f9621033073afac4. The native ubuntu-24.04-riscv wheel job passed in 18m 44s along with all Linux and Windows jobs. Remaining failures are macos-latest no_runner cancellations (wheels.yml, ci.yml) plus fork-only external-service authentication failures (codspeed.yml OIDC 401, and ci.yml Codecov upload with fail_ci_if_error: true once tests pass). Requested human clarification per Rule 3.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork wheels.yml native riscv64 wheel build (run 51161566215, job 158007914545)",
+          "evidence": "cp310-abi3 cp314t cp315t riscv64 wheels on ubuntu-24.04-riscv succeeded in 18m 44s (20:32:52Z to 20:51:36Z), well within bin/check-release.py's 45-minute POLL_TIMEOUT.",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream comparison for codspeed.yml and ci.yml on master base 441aad3cf5164ed0d3453f4fb9c9bfc4db15662f",
+          "evidence": "Upstream jquast/wcwidth runs 50884636951 (codspeed.yml) and 50884636722 (ci.yml) both succeeded on master, confirming the fork failures are fork-environment issues.",
+          "result": "passed"
+        },
+        {
+          "check": "Local linux/riscv64 Docker reproduction",
+          "evidence": "No files were modified; returning needs_clarification with operation: none.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "jquast--wcwidth/655@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T10:01:49.125301+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51309160741"
+    }
+  },
+  "digests": {
+    "report": "b67e78243a92d7f720544ed09eb864c4546d6bc39152d161e50647e89ba9f056"
+  },
+  "evidence_id": "report-jquast--wcwidth--655-r2-51309160741",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged all fork CI failures on 05c8f04469c715a16d402ea1f9621033073afac4. The native ubuntu-24.04-riscv wheel job passed in 18m 44s along with all Linux and Windows jobs. Remaining failures are macos-latest no_runner cancellations (wheels.yml, ci.yml) plus fork-only external-service authentication failures (codspeed.yml OIDC 401, and ci.yml Codecov upload with fail_ci_if_error: true once tests pass). Requested human clarification per Rule 3."
+}

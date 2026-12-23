@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T10:36:59.104034+00:00",
+  "cause": {
+    "id": "51309160741",
+    "type": "result"
+  },
+  "contribution_id": "jquast--wcwidth/655",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: Should fork CI disable `.github/workflows/codspeed.yml` and the Codecov upload step in `.github/workflows/ci.yml` via `{debug}` commits alongside removing `macos-*` runners so fork PR CI can go green?\n\nOn `05c8f04469c715a16d402ea1f9621033073afac4` (`riseproject-upstreaming/jquast--wcwidth#1`), the native riscv64 wheel job passed in 18m 44s (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215/job/158007914545), along with all Linux and Windows jobs. Remaining failures are fork-environment issues:\n\n- `macos-latest` `no_runner` cancellations in `wheels.yml` (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215) and `ci.yml` (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566060).\n- `codspeed.yml` (`Run benchmarks`, https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566056/job/158007913768): all 146 benchmarks passed, then OIDC upload failed (`401 Unauthorized`) because the fork is not registered on CodSpeed (upstream passes: https://github.com/jquast/wcwidth/actions/runs/50884636951).\n- `ci.yml` `Combine & check coverage.`: once `macos-latest` is removed, `Upload coverage to Codecov` (`secrets.CODECOV_TOKEN`, `fail_ci_if_error: true`) will fail without the secret (https://github.com/jquast/wcwidth/commit/c1d731daa4cf6e404609cbdb80bd4f9739274af0).\n\nOptions:\n1. Add `{debug}` commits removing `macos-*` from `wheels.yml` and `ci.yml`, disabling `codspeed.yml` (`if: false`), and skipping the Codecov upload step in `ci.yml` (keeping the `<100%` coverage check), then re-run fork CI.\n2. Remove `macos-*` only and leave `codspeed.yml` and Codecov upload unchanged (fork CI stays red on those steps).\n3. Accept the green `ubuntu-24.04-riscv` wheel and Linux/Windows CI evidence as-is.\n\nRecommendation: Option 1, to get clean green fork CI (including the 100% coverage check) before submission rewrite.",
+    "question_evidence_id": "question-jquast--wcwidth--655-r2-51309160741",
+    "reason": "QUESTION FOR A HUMAN: Should fork CI disable `.github/workflows/codspeed.yml` and the Codecov upload step in `.github/workflows/ci.yml` via `{debug}` commits alongside removing `macos-*` runners so fork PR CI can go green?\n\nOn `05c8f04469c715a16d402ea1f9621033073afac4` (`riseproject-upstreaming/jquast--wcwidth#1`), the native riscv64 wheel job passed in 18m 44s (https://github.com/riseproject-upstreaming/jquast--wcwidth/actions/runs/51161566215/job/158007914545), along with all Linux and Windows",
+    "report_evidence_id": "report-jquast--wcwidth--655-r2-51309160741",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51310043789
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
