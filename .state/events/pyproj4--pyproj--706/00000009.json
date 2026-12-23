@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-23T11:30:29.816656+00:00",
+  "cause": {
+    "id": "ci-1507560658-51182556937-1",
+    "type": "observation"
+  },
+  "contribution_id": "pyproj4--pyproj/706",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Conda macos-latest | python=3.14 | PROJ=*"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Conda macos-latest | python=3.12 | PROJ=*"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Conda macos-latest | python=3.13 | PROJ=*"
+      }
+    ],
+    "evidence_id": "ci-1507560658-51182556937-1",
+    "from_state": "development.waiting_ci",
+    "head": "dc257766a4fc3e53ccc6328980d5a7f34d38a73c",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51320630657
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-23T11:30:29.816656+00:00",
+  "cause": {
+    "id": "ci-1507558841-51166342024-1",
+    "type": "observation"
+  },
+  "contribution_id": "hukkin--tomli/657",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "tests (3.8, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.9, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.12, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.10, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.11, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.14, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.15-dev, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "tests (3.13, macos-latest)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Binary wheels for macOS"
+      }
+    ],
+    "evidence_id": "ci-1507558841-51166342024-1",
+    "from_state": "development.waiting_ci",
+    "head": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51320630657
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

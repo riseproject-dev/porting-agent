@@ -1,0 +1,148 @@
+{
+  "collected_at": "2026-12-23T11:30:29.816656+00:00",
+  "contribution_id": "hukkin--tomli/657",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/tests.yaml"
+    ],
+    "base_ref": "master",
+    "base_sha": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 78,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-4734c1a519b46a89631292e3f0bf856e",
+        "path": ".state/evidence/history-4734c1a519b46a89631292e3f0bf856e.json",
+        "sha256": "28f5abf56bc591216cd6749f2b0f2b5906373049b093bfa4edffe691056c9ee5"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507558841-51166342024-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'tests (3.8, macos-latest)' did not execute (cancelled)",
+            "job 'tests (3.9, macos-latest)' did not execute (cancelled)",
+            "job 'tests (3.12, macos-latest)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/tests.yaml run 51166342024 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Tomli 2.5.0 has zero runtime dependencies and 378 direct reverse dependents on PyPI in the project graph, and every binary-wheel build dependency is available as a wheel on public PyPI for `linux/riscv64`.\n\nThe project graph matches `pyproject.toml` (`requires-python >= 3.8`, zero `dependencies`). Build-time dependencies are omitted from PyPI runtime metadata and were audited directly from the checkout: the default backend `flit_core>=3.12,<5` (`flit_core-4.2.0-py3-none-any.whl`) is pure Python; the binary-wheel helper `tomli-w` (`tomli_w-1.2.0-py3-none-any.whl`) and swapped backend `setuptools>=77.0.3` (`setuptools-84.2.1-py3-none-any.whl`) and `mypy[mypyc]>=1.15` (`mypy-2.5.0-py3-none-any.whl`) are pure-Python wheels on public PyPI; `mypy`'s transitive dependencies `typing_extensions` (4.16.0), `mypy_extensions` (1.2.0), and `pathspec` (1.1.1) are pure-Python wheels on public PyPI, while its compiled dependencies `librt` (0.17.0: 16 `riscv64` wheels for `cp310`..`cp315`/`cp314t`/`cp315t` on `manylinux_2_34`/`2_39` and `musllinux_1_2`) and `ast-serialize` (0.13.1: 6 `riscv64` wheels for `cp39-abi3`, `cp314t`, `cp315-abi3/abi3t` on `manylinux_2_31` and `musllinux_1_2`) ship `riscv64` wheels directly on public PyPI. Tests use stdlib `unittest` only. Therefore, no `https://pypi.riseproject.dev/simple` extra index is required."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/tests.yaml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`binary-wheels` in `.github/workflows/tests.yaml` is the sole place defining the `cibuildwheel` matrix, runner selection, QEMU setup, and `CIBW_ARCHS_LINUX`; `scripts/use_setuptools.py` and `setup.py` are architecture-independent.",
+                  "paths": [
+                    ".github/workflows/tests.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel testing runs automatically inside `cibuildwheel` via `CIBW_TEST_COMMAND: python -m unittest discover --start-directory {project}` in `.github/workflows/tests.yaml`; no separate `riscv64` unit test job is needed because `aarch64` does not have one.",
+                  "paths": [
+                    ".github/workflows/tests.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`pypi-publish` in `.github/workflows/tests.yaml` downloads `pattern: artifact-*` from `allgood` (which depends on `binary-wheels`), so ensuring the `riscv64` row uploads a unique `artifact-binary-*` name wires it into PyPI Trusted Publishing automatically.",
+                  "paths": [
+                    ".github/workflows/tests.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `setup.py`, and `scripts/use_setuptools.py` contain no architecture lists or platform-specific configuration; `cibuildwheel` v4.3.0 automatically targets `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` describes mypyc binary wheels generically without a platform table, and `CHANGELOG.md` is updated by `@hukkin` at release time rather than in contributor PRs (confirmed by `#272` and `#276`).",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/tomli/` contains pure Python code compiled to C extensions by `mypyc` at wheel-build time; there are no hand-written C, assembly, or architecture-specific source files.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-hukkin--tomli--657-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-hukkin--tomli--657-r0.json",
+            "sha256": "e60ba72c1136d93a0ed83239e402067ea0a3ed85b7c29fedb7b37eea6eb28049"
+          },
+          "summary": "Completed upstream research for hukkin/tomli (v2.5.0). PyPI ships 63 mypyc binary wheels (x86_64/aarch64/Windows/macOS) plus a py3-none-any fallback wheel, with zero riscv64 binary wheels. All build and test dependencies resolve as wheels from public PyPI on linux/riscv64 without needing pypi.riseproject.dev. Open PR #284 by @gounthar already demonstrates that a QEMU riscv64 row in .github/workflows/tests.yaml builds and tests all riscv64 wheels in 67.5 minutes while passing zizmor and avoiding a personal-account third-party GitHub App in the PyPI Trusted Publishing workflow. Recommended develop (configuration_integration) scoped to .github/workflows/tests.yaml, with coordination on #284 prior to upstream submission."
+        }
+      ],
+      "requested_at": "2026-12-23T11:30:29.816656+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/hukkin/tomli\n\n### Packages\n\ntomli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 16 (tomli 2.5.0). The RISE index has riscv64 wheels for 2.5.0.\n\n- The binary wheels are mypyc-compiled (`TOMLI_USE_MYPYC: '1'`); a `py3-none-any` wheel is also published, so riscv64 users already get a working pure-Python install. The gain is speed only.\n- Topology in `.github/workflows/tests.yaml` (`binary-wheels` job): native runners only, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with default Linux archs. No QEMU row exists, so riscv64 would be the first emulated or the first third-party native row; riscv64 needs `manylinux_2_39` or `musllinux_1_2`.\n- Open PR `#284` by `@gounthar` (2026-03-18) adds a QEMU riscv64 row on `ubuntu-latest`. No maintainer review; the only human comment is a rebase request from `@threexc` (2026-11-10). Decide whether to revive it or replace it rather than open a duplicate.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-tomli.yml (no patches).\n",
+        "description_digest": "120f6b54b5a90a618e0517892729750a9e7f22a80710993e882bcc52c49574c0",
+        "id": 7192940057,
+        "number": 657,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/657"
+      }
+    },
+    "contribution_id": "hukkin--tomli/657",
+    "dedupe_key": "hukkin--tomli/657@g0.r2:development_repair",
+    "distributions": [
+      "tomli"
+    ],
+    "expected_head": "020e48ffbc370773dcfee073e81bfe875a1f3061",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/hukkin--tomli",
+    "fork_name": "hukkin--tomli",
+    "fork_repository_id": 1507558841,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507558841-51166342024-1",
+      "plan-hukkin--tomli--657-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 657,
+    "upstream": "hukkin/tomli",
+    "upstream_facing": false,
+    "upstream_repository_id": 370616797
+  },
+  "digests": {
+    "task_id": "4734c1a519b46a89631292e3f0bf856e5cbc9f2bce624fe78604fa949b551fd8"
+  },
+  "evidence_id": "task-4734c1a519b46a89631292e3f0bf856e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task hukkin--tomli/657@g0.r2:development_repair"
+}
