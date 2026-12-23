@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T12:57:36.782669+00:00",
+  "cause": {
+    "id": "ci-1507558841-51327569416-1",
+    "type": "observation"
+  },
+  "contribution_id": "hukkin--tomli/657",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "f83eb5aa4ba827e4c3df4cb65c8c087a533f7ae1",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51337572768
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}

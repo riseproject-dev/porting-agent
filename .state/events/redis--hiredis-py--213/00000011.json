@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T12:57:36.782669+00:00",
+  "cause": {
+    "id": "51333834187",
+    "type": "result"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "branch_head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "previous_head": "5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8",
+    "report_evidence_id": "report-redis--hiredis-py--213-r2-51333834187",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51337572768
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

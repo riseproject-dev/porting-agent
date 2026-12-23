@@ -1,0 +1,115 @@
+{
+  "collected_at": "2026-12-23T12:57:36.782669+00:00",
+  "contribution_id": "redis--hiredis-py/213",
+  "data": {
+    "artifact": {
+      "artifact_id": 17664162186,
+      "run_id": "51333834187"
+    },
+    "changed_files": [
+      ".github/workflows/REUSABLE-wheeler.yaml"
+    ],
+    "head_after": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "head_before": "5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8",
+    "patch": {
+      "base": "5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8",
+      "head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/redis--hiredis-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.build_wheels.strategy.matrix.os in .github/workflows/REUSABLE-wheeler.yaml and jobs.run-tests.strategy.matrix.os in .github/workflows/integration.yaml in one {debug} commit appended onto 5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8.",
+          "evidence": "All non-macOS jobs in runs 51158639189, 51158639160 (including ubuntu-latest-wheels), and 51158639333 passed; all 9 cancelled jobs were macos-latest (no_runner). linux/riscv64 container build and pytest passed (65/65, log sha256 926b1bf5db5a8584b55b0b2da6b7aa89b3db3521a63a34afd9a366f5e3f1d2ad). PyYAML validation passed. All 3 reviewers returned OK with 0 findings on series sha256 d42b502916143114a0290232cd5f33a4cab80a0acde6e044a4745f0ca64f9a90.",
+          "lesson": "Both REUSABLE-wheeler.yaml and integration.yaml run on development PRs and include macos-latest; disabling macos-latest across both matrices in one {debug} commit resolves all no_runner cancellations at once.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macos-latest matrix entries"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited all CI workflow runs on head 5db7ae31100e76021fcfd2fc3b7a8b02a4ccd1e8",
+          "why": "Classify every cancelled or failing job across integration.yaml, wheelbuild-labeled.yaml, and freebsd.yaml before making a repair"
+        },
+        {
+          "what": "Reproduced linux/riscv64 wheel build and pytest suite in the exact reproduction image",
+          "why": "Verify the extension compiles and passes all tests on linux/riscv64 and satisfy the mandatory reproduction gate"
+        },
+        {
+          "what": "Appended a single {debug} commit removing macos-latest from REUSABLE-wheeler.yaml and integration.yaml",
+          "why": "Follow Rule 3 for no_runner cancellations on GitHub-hosted macos-latest runners without modifying the non-debug riscv64 commit"
+        }
+      ],
+      "contribution_id": "redis--hiredis-py/213",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "The vendor/hiredis git submodule was not initialized in ./fork; running git -C fork submodule update --init --recursive resolved it and the subsequent build and 65/65 pytest run exited 0.",
+          "what": "Initial linux/riscv64 container build failed with missing hiredis/read.h"
+        }
+      ],
+      "history_digest": "192adfc31756ba9e793d0d03d2b7fbe5c06d5dc68ee9999737b048a279a46a64",
+      "open_items": [
+        "Observe fork development PR CI runs of integration.yaml, wheelbuild-labeled.yaml, and freebsd.yaml on head b533aa40896900b3906e9cb27ec8052497da6bce to confirm green CI."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "d42b502916143114a0290232cd5f33a4cab80a0acde6e044a4745f0ca64f9a90"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel covering correctness/regressions, tests/CI coverage/security, and simplicity/scope/rules compliance on series sha256 d42b502916143114a0290232cd5f33a4cab80a0acde6e044a4745f0ca64f9a90. All 3 returned OK with 0 findings; loop stopped clean."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a fork-only {debug} commit removing macos-latest from the os matrices in .github/workflows/REUSABLE-wheeler.yaml and .github/workflows/integration.yaml to resolve all 9 no_runner job cancellations from CI runs 51158639333 and 51158639160, after verifying linux/riscv64 wheel build and 65/65 pytest tests in the reproduction image and completing a clean 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction environment check (uname -m == riscv64)",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, gcc 13.3.0, log sha256 c7e7e2401d85f864c0cac3044178280cc8a0e93474cd17b0cd11001bdd71d3b3",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build and installed-wheel pytest suite",
+          "evidence": "exit 0, built hiredis-3.6.0.dev0-cp312-cp312-linux_riscv64.whl, 65 passed in 4.62s, log sha256 926b1bf5db5a8584b55b0b2da6b7aa89b3db3521a63a34afd9a366f5e3f1d2ad",
+          "result": "passed"
+        },
+        {
+          "check": "PyYAML syntax validation on modified workflow files",
+          "evidence": "yaml.safe_load succeeded on REUSABLE-wheeler.yaml, integration.yaml, and wheelbuild-labeled.yaml",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop (round 1)",
+          "evidence": "All 3 reviewers (correctness/regressions, CI/security, simplicity/scope) returned OK with 0 findings on series sha256 d42b502916143114a0290232cd5f33a4cab80a0acde6e044a4745f0ca64f9a90",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "redis--hiredis-py/213@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T12:15:43.057950+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51333834187"
+    }
+  },
+  "digests": {
+    "report": "41da29a39846dc3596b5c6113b3c3412d1ec14dff6d1a646426985728fc4c003"
+  },
+  "evidence_id": "report-redis--hiredis-py--213-r2-51333834187",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a fork-only {debug} commit removing macos-latest from the os matrices in .github/workflows/REUSABLE-wheeler.yaml and .github/workflows/integration.yaml to resolve all 9 no_runner job cancellations from CI runs 51158639333 and 51158639160, after verifying linux/riscv64 wheel build and 65/65 pytest tests in the reproduction image and completing a clean 3-reviewer review loop."
+}

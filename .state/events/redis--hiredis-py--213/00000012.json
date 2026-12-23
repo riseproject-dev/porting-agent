@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T12:57:36.782669+00:00",
+  "cause": {
+    "id": "branch:d53d9fb8b038",
+    "type": "observation"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51337572768
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
