@@ -1,0 +1,106 @@
+{
+  "collected_at": "2026-12-23T05:15:46.692751+00:00",
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "data": {
+    "artifact": {
+      "artifact_id": 17629703742,
+      "run_id": "51252887365"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we handle the deterministic `Python 3.9 tests` failure in `.github/workflows/tox.yml` on `ubuntu-latest` (Ubuntu 26.04), since `tox.yml` is outside `allowed_paths` and no upstream run has failed there yet?\n\nOn `ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64` (`riseproject-upstreaming/tusharsadhwani--pytokens#1`):\n- `.github/workflows/wheels.yml` passed (16/16 jobs, including all 9 `riscv64` wheels `cp39`-`cp315t` on `ubuntu-24.04-riscv`): https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51168923349\n- `.github/workflows/tox.yml` failed only on `Python 3.9 tests` in `Setup python` (`actions/setup-python@v6`): `The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04.` (https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51168923372). `Python 3.14 tests` was cancelled by `fail-fast`; 3.10-3.13 and 3.15 passed.\n\nOur series does not touch `tox.yml`. Upstream's last executed `tox.yml` runs passed in Oct 2026 before `ubuntu-latest` moved to 26.04 (https://github.com/tusharsadhwani/pytokens/actions/runs/40477223789, https://github.com/tusharsadhwani/pytokens/actions/runs/38125943930); newer PR runs ended in `action_required` (https://github.com/tusharsadhwani/pytokens/actions/runs/51141412277). Rerunning (`no_change`) fails identically, and Rule 3 forbids a `{debug}` disable without a failing upstream run or a `{debug}` fix upstream also needs.\n\nOptions:\n1. Extend scope to `.github/workflows/tox.yml` and add a prerequisite commit pinning `runs-on: ubuntu-24.04` before the riscv64 commit.\n2. Authorize a fork-only `{debug}` commit disabling `Python 3.9 tests` in `.github/workflows/tox.yml`.\n3. Wait for upstream to fix `tox.yml` and refresh the base.\n\nRecommendation: Option 1, since upstream PR CI will hit the same Ubuntu 26.04 / Python 3.9 failure; Option 2 to keep `tox.yml` untouched upstream.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "Deterministic failure in .github/workflows/tox.yml ('Python 3.9 tests' on ubuntu-latest -> Ubuntu 26.04) is outside allowed_paths and has no failing upstream run to qualify for a {debug} disable under Rule 3."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we handle the deterministic `Python 3.9 tests` failure in `.github/workflows/tox.yml` on `ubuntu-latest` (Ubuntu 26.04), since `tox.yml` is outside `allowed_paths` and no upstream run has failed there yet?\n\nOn `ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64` (`riseproject-upstreaming/tusharsadhwani--pytokens#1`):\n- `.github/workflows/wheels.yml` passed (16/16 jobs, including all 9 `riscv64` wheels `cp39`-`cp315t` on `ubuntu-24.04-riscv`): https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51168923349\n- `.github/workflows/tox.yml` failed only on `Python 3.9 tests` in `Setup python` (`actions/setup-python@v6`): `The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04.` (https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51168923372). `Python 3.14 tests` was cancelled by `fail-fast`; 3.10-3.13 and 3.15 passed.\n\nOur series does not touch `tox.yml`. Upstream's last executed `tox.yml` runs passed in Oct 2026 before `ubuntu-latest` moved to 26.04 (https://github.com/tusharsadhwani/pytokens/actions/runs/40477223789, https://github.com/tusharsadhwani/pytokens/actions/runs/38125943930); newer PR runs ended in `action_required` (https://github.com/tusharsadhwani/pytokens/actions/runs/51141412277). Rerunning (`no_change`) fails identically, and Rule 3 forbids a `{debug}` disable without a failing upstream run or a `{debug}` fix upstream also needs.\n\nOptions:\n1. Extend scope to `.github/workflows/tox.yml` and add a prerequisite commit pinning `runs-on: ubuntu-24.04` before the riscv64 commit.\n2. Authorize a fork-only `{debug}` commit disabling `Python 3.9 tests` in `.github/workflows/tox.yml`.\n3. Wait for upstream to fix `tox.yml` and refresh the base.\n\nRecommendation: Option 1, since upstream PR CI will hit the same Ubuntu 26.04 / Python 3.9 failure; Option 2 to keep `tox.yml` untouched upstream.",
+        "expected_head": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+        "failure_cluster": "ubuntu-26.04-python-3.9-unavailable",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "No local Docker reproduction or code edits were performed because no patch is proposed while awaiting human decision on .github/workflows/tox.yml (all 9 riscv64 wheel jobs already passed in fork CI run 51168923349)."
+        ],
+        "validation_performed": [
+          "Inspected fork CI run 51168923349 (.github/workflows/wheels.yml): all 16/16 jobs passed, including all 9 riscv64 wheels (cp39-cp315t) on ubuntu-24.04-riscv.",
+          "Inspected fork CI run 51168923372 (.github/workflows/tox.yml) and its job log in history.json: Python 3.9 tests failed at Setup python because ubuntu-latest resolved to Ubuntu 26.04 (20261214.36.1) which has no Python 3.9 x64 build; Python 3.14 tests was cancelled by fail-fast; Python 3.10-3.13 and 3.15 passed.",
+          "Inspected upstream tusharsadhwani/pytokens workflow runs and git history for .github/workflows/tox.yml: newest executed runs 40477223789 (2026-10-27) and 38125943930 (2026-10-11) passed before ubuntu-latest moved to 26.04; newer PR runs 51141412277 and 48949293550 ended in action_required."
+        ]
+      }
+    },
+    "question_evidence_id": "question-tusharsadhwani--pytokens--432-r2-51252887365",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified wheels.yml run 51168923349 passed completely (all 9 riscv64 wheels built on ubuntu-24.04-riscv) and tox.yml run 51168923372 failed solely because ubuntu-latest moved to Ubuntu 26.04 where actions/setup-python@v6 lacks Python 3.9. Delivered needs_clarification with options to extend scope for a prerequisite ubuntu-24.04 pin commit, authorize a fork-only {debug} disable, or wait for upstream.",
+          "evidence": "Fork runs https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51168923349 (16/16 success) and https://github.com/riseproject-upstreaming/tusharsadhwani--pytokens/actions/runs/51168923372 (Python 3.9 tests failed at Setup python on Ubuntu 26.04); upstream tox.yml runs 40477223789 and 38125943930 passed in Oct 2026 while 51141412277 and 48949293550 ended in action_required.",
+          "lesson": "When ubuntu-latest (26.04) breaks an untouched workflow outside allowed_paths with no failing upstream run yet, ask a human rather than triggering a deterministic failing rerun (no_change) or an unauthorized {debug} disable.",
+          "outcome": "adopted",
+          "title": "Ask human for decision on .github/workflows/tox.yml ubuntu-26.04 / Python 3.9 failure"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose failing fork CI run 51168923372 (.github/workflows/tox.yml) and verify all other workflows on head ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+          "why": "Classify whether the failure was caused by the riscv64 series, is transient, already fails upstream, or requires a scope/policy decision."
+        }
+      ],
+      "contribution_id": "tusharsadhwani--pytokens/432",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "actions/setup-python@v6 on ubuntu-latest (Ubuntu 26.04 image 20261214.36.1) failed with: The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04. Python 3.14 tests was cancelled by fail-fast; Python 3.10-3.13 and 3.15 passed.",
+          "what": "Fork CI run 51168923372 (.github/workflows/tox.yml) failed on Python 3.9 tests"
+        }
+      ],
+      "history_digest": "8a8bc9c791366c91dd0c9c2653739f9d618af6130fc59907e8f30a3d719551b6",
+      "open_items": [
+        "Awaiting human decision on how to handle the deterministic Python 3.9 tests failure in .github/workflows/tox.yml on ubuntu-latest (Ubuntu 26.04): extend scope for a prerequisite ubuntu-24.04 pin commit, authorize a fork-only {debug} disable, or wait for upstream."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the .github/workflows/tox.yml failure on head ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64: all 16/16 jobs in wheels.yml (including all 9 riscv64 wheels) passed, while tox.yml failed deterministically on Python 3.9 tests because ubuntu-latest moved to Ubuntu 26.04. Requested human clarification since tox.yml is outside allowed_paths and no upstream run has failed there yet.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork Build wheels workflow run 51168923349 on ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+          "evidence": "16/16 jobs succeeded including all 9 riscv64 wheel jobs (cp39-cp315t) on ubuntu-24.04-riscv, 4 x86_64 wheel jobs, sdist/pure wheel, and Join artifacts.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork Tox workflow run 51168923372 and upstream tusharsadhwani/pytokens Tox runs",
+          "evidence": "Confirmed deterministic Ubuntu 26.04 / Python 3.9 failure on fork; upstream runs 40477223789 and 38125943930 passed in Oct 2026 and 51141412277 / 48949293550 ended in action_required.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "tusharsadhwani--pytokens/432@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T04:48:02.172452+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51252887365"
+    }
+  },
+  "digests": {
+    "report": "fb08b22118b26cce0c97214c9f67b57df038a19ba0912b3cbd99e3d5fc1da485"
+  },
+  "evidence_id": "report-tusharsadhwani--pytokens--432-r2-51252887365",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the .github/workflows/tox.yml failure on head ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64: all 16/16 jobs in wheels.yml (including all 9 riscv64 wheels) passed, while tox.yml failed deterministically on Python 3.9 tests because ubuntu-latest moved to Ubuntu 26.04. Requested human clarification since tox.yml is outside allowed_paths and no upstream run has failed there yet."
+}
