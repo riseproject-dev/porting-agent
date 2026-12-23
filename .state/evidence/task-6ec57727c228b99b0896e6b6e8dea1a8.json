@@ -1,0 +1,160 @@
+{
+  "collected_at": "2026-12-23T06:06:35.008340+00:00",
+  "contribution_id": "matplotlib--matplotlib/661",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/cibuildwheel.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "f0f561f78a85c3cf04c7560b9891dca1a4573e0a",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 79,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:",
+          "BLD:",
+          "MNT:",
+          "FIX:",
+          "DOC:",
+          "TST:",
+          "ENH:",
+          "TYP:",
+          "ci:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-6ec57727c228b99b0896e6b6e8dea1a8",
+        "path": ".state/evidence/history-6ec57727c228b99b0896e6b6e8dea1a8.json",
+        "sha256": "3714b0a4cd443ca6c00e2a2819ac045c3811a3fbf8f009293865e983de6535ce"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507559329-51173630555-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build wheels on macos-15 for arm64' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/wasm.yml run 51173630555 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "Matplotlib 3.11.2 has 9 direct runtime dependencies and 1,038 direct reverse dependents in the graph, matching `pyproject.toml` runtime dependencies exactly. Of the 9 direct runtime dependencies, 6 already install cleanly from public PyPI on `riscv64` (`cycler`, `fonttools`, `packaging`, `pyparsing`, `python-dateutil` are pure Python; `kiwisolver` 1.5.1 ships `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` wheels for `cp311`-`cp315t`), while 3 compiled dependencies (`numpy`, `pillow`, `contourpy`) have no public PyPI `riscv64` wheels. The RISE index (`https://pypi.riseproject.dev/simple`) provides `manylinux_riscv64` wheels for `numpy` 2.4.3 (`cp311`-`cp314t`), `pillow` 12.2.0/12.3.0 (`cp311`-`cp314t`), and `contourpy` 1.4.0 (`cp312`-`cp314t`), and `musllinux_1_2_riscv64` wheels for `numpy` and `pillow` only; neither index has `cp315`/`cp315t` wheels for those three. Note that the graph does not separate optional/dev extras on transitive packages (for example `contourpy` and `pillow` test/doc extras appear alongside runtime edges) and omits build-system requirements (`meson-python`, `pybind11`, `setuptools_scm`, `meson`, `ninja`), all of which are pure Python or have `riscv64` wheels on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/cibuildwheel.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/cibuildwheel.yml` defines the per-architecture native runner matrix (`ubuntu-24.04-arm` precedent) and `pypa/cibuildwheel@v4.4.0` steps; `pyproject.toml` holds `[tool.cibuildwheel]` and `[[tool.cibuildwheel.overrides]]`. `meson.build`, `extern/meson.build`, and `src/meson.build` already build cleanly on `riscv64` with bundled FreeType 2.14.3 and need no edits.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel verification tests (`ci/check_wheel_licenses.py` and `ci/check_version_number.py`) are configured in `pyproject.toml` under `[tool.cibuildwheel]` and need a `riscv64` `test-environment` override pointing at `https://pypi.riseproject.dev/simple` for `numpy`, `pillow`, and `contourpy`. `.github/workflows/tests.yml` (which runs on every PR with heavy TeX/GUI packages and optional PyQt/PySide/wxPython wheels absent on riscv64) is intentionally left out of this initial wheel-build PR.",
+                  "paths": [
+                    ".github/workflows/cibuildwheel.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/nightlies.yml` automatically collects `cibw-wheels-*` artifacts from `cibuildwheel.yml` and uploads them to Anaconda Cloud without requiring any workflow edit. Official PyPI releases are built in the separate `matplotlib/matplotlib-release` repository, which is outside this repository and currently forbids self-hosted runners.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` contains all `cibuildwheel` packaging, image, skip, and test-environment settings; no package metadata or dependency specifiers in `[project]` need changes for `riscv64`.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`doc/install/index.rst` and `doc/install/dependencies.rst` do not list per-architecture wheel tables, and recent architecture PRs (`#28554`, `#30586`, `#32406`) did not modify documentation or add release notes.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/` and `extern/` contain portable C/C++17 with zero architecture-specific `#if` guards, `#32446` already merged the riscv64 NaN fix in `lib/matplotlib/ticker.py`, and `subprojects/freetype2.wrap` builds FreeType 2.14.3 via Meson rather than legacy autotools.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-matplotlib--matplotlib--661-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-matplotlib--matplotlib--661-r0.json",
+            "sha256": "4281bcb6f06277de1c54c2b2a64f0a5099fdeaaac481a491f04780acc93f2f39"
+          },
+          "summary": "Planned riscv64 CI and nightly wheel support for matplotlib/matplotlib: recommend develop (configuration_integration) scoped to .github/workflows/cibuildwheel.yml and pyproject.toml, following the native ubuntu-24.04-arm precedent, with RISE index test-environment overrides for numpy/pillow/contourpy and clear disclosure of the separate matplotlib/matplotlib-release PyPI repository policy."
+        }
+      ],
+      "requested_at": "2026-12-23T06:06:35.008340+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/matplotlib/matplotlib\n\n### Packages\n\nmatplotlib\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 21 (matplotlib 3.11.2). The RISE index has riscv64 wheels up to 3.11.1.\n\n- Topology in `.github/workflows/cibuildwheel.yml`: native runners per arch, x86_64 on `ubuntu-latest` and aarch64 on `ubuntu-24.04-arm`, cibuildwheel with `CIBW_ARCHS` from the matrix; no QEMU rows, and no publish job in the workflow (wheels are uploaded as artifacts). `pyproject.toml` pins `manylinux-x86_64-image = \"manylinux2014\"`; riscv64 would follow the aarch64 row on a native runner with `manylinux_2_39`.\n- riscv64 test fixes already merged: `#32446` by `@hrw` (longer CI timeouts in `test_determinism.py` and `test_sphinxext.py`, NaN handling in `ticker.py`), merged 2026-11-11, backported to v3.11.x in `#32618` by `@QuLogic`.\n- Open issue `#25123` (2023): bundled FreeType failed to build on riscv64. `@tacaswell` (MEMBER) suggested defaulting to system FreeType where the pinned one does not build; no fix recorded. Check whether the pinned FreeType now builds in `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-matplotlib.yml (patches raise the `test_fontcache_thread_safe` subprocess timeout from 10 to 20 s and, for 3.11.0, pin pytest; no test skips).\n",
+        "description_digest": "006ce2f42b68e1a5acb767067dfebdf2c3705380207add9361d1c740cba1fe7a",
+        "id": 7192945719,
+        "number": 661,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/661"
+      }
+    },
+    "contribution_id": "matplotlib--matplotlib/661",
+    "dedupe_key": "matplotlib--matplotlib/661@g0.r2.rerun1:development_repair",
+    "distributions": [
+      "matplotlib"
+    ],
+    "expected_head": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/matplotlib--matplotlib",
+    "fork_name": "matplotlib--matplotlib",
+    "fork_repository_id": 1507559329,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507559329-51173630555-1",
+      "plan-matplotlib--matplotlib--661-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 661,
+    "upstream": "matplotlib/matplotlib",
+    "upstream_facing": false,
+    "upstream_repository_id": 1385122
+  },
+  "digests": {
+    "task_id": "6ec57727c228b99b0896e6b6e8dea1a8d340da981c157453220531185f9994b8"
+  },
+  "evidence_id": "task-6ec57727c228b99b0896e6b6e8dea1a8",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task matplotlib--matplotlib/661@g0.r2.rerun1:development_repair"
+}
