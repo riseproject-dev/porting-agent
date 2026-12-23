@@ -1,0 +1,23 @@
+{
+  "collected_at": "2026-12-23T16:34:42.578903+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "question": "QUESTION FOR A HUMAN: How should we proceed on `sergey-dryabzhinsky/python-zstd#326` now that upstream CI ran on `6e3706561b65f8ea8b3967ce88e713f1c13ea461` with all modified and `riscv64` jobs passing, zero maintainer comments, and only pre-existing unrelated upstream jobs failing?\n\nUpstream maintainer `@sergey-dryabzhinsky` approved the workflow runs on `sergey-dryabzhinsky/python-zstd#326` (68/99 check runs passed, 0 comments/reviews):\n\n- In `.github/workflows/build-wheels.yml` (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141), all 3 Linux `riscv64` jobs (`cp312-*`, `cp313-*`, `cp314-*` Ubuntu 24.04) and all modified `cp312-*`/`cp313-*` Windows and macOS jobs passed.\n- The 13 failures in that run are untouched `i686` Linux rows (`cp27-*`..`cp311-*`, `pp37-*`..`pp311-*`) hitting `NewConnectionError: [Errno -2] Name or service not known` inside 32-bit `manylinux` containers (same as fork run https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923). 14 macOS jobs were cancelled.\n- The other 4 failures are untouched legacy workflows outside `allowed_paths`: https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030169, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030346, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030100, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030119.\n\nNone are caused by our series, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave `sergey-dryabzhinsky/python-zstd#326` unchanged at `6e3706561b65f8ea8b3967ce88e713f1c13ea461` and wait for maintainer review/merge.\n2. Expand scope to fix the pre-existing `i686` and legacy workflow failures upstream.\n\nRecommendation: Option 1. All `riscv64` and modified jobs passed upstream, and touching unrelated legacy rows/workflows without maintainer request exceeds minimal scope.",
+    "source": "result",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r6:upstream_revision",
+      "generation": 0,
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "51372924733"
+    }
+  },
+  "evidence_id": "question-sergey-dryabzhinsky--python-zstd--25-r6-51372924733",
+  "kind": "worker_question",
+  "limitations": [
+    "The question is the worker's own text: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "QUESTION FOR A HUMAN: How should we proceed on `sergey-dryabzhinsky/python-zstd#326` now that upstream CI ran on `6e3706561b65f8ea8b3967ce88e713f1c13ea461` with all modified and `riscv64` jobs passing, zero maintainer comments, and only pre-existing unrelated upstream jobs failing?\n\nUpstream maintainer `@sergey-dryabzhinsky` approved the workflow runs on `sergey-dryabzhinsky/python-zstd#326` (68/99 check runs passed, 0 comments/reviews):\n\n- In `.github/workflows/build-wheels.yml` (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141), all 3 Linux `riscv64` jobs (`cp312-*`, `cp313-*`, `cp314-*` Ubuntu 24.04) and all modified `cp312-*`/`cp313-*` Windows and macOS jobs passed.\n- The 13 failures in that run are untouched `i686` Linux rows (`cp27-*`..`cp311-*`, `pp37-*`..`pp311-*`) hitting `NewConnectionError: [Errno -2] Name or service not known` inside 32-bit `manylinux` containers (same as fork run https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923). 14 macOS jobs were cancelled.\n- The other 4 failures are untouched legacy workflows outside `allowed_paths`: https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030169, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030346, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030100, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030119.\n\nNone are caused by our series, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave `sergey-dryabzhinsky/python-zstd#326` unchanged at `6e3706561b65f8ea8b3967ce88e713f1c13ea461` and wait for maintainer review/merge.\n2. Expand scope to fix the pre-existing `i686` and legacy workflow failures upstream.\n\nRecommendation: Option 1. All `riscv64` and modified jobs passed upstream, and touching unrelated legacy rows/workflows without maintainer request exceeds minimal scope."
+}

@@ -1,0 +1,119 @@
+{
+  "collected_at": "2026-12-23T16:34:42.578903+00:00",
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "data": {
+    "artifact": {
+      "artifact_id": 17683857849,
+      "run_id": "51372924733"
+    },
+    "changed_files": [],
+    "check": {
+      "reason": "QUESTION FOR A HUMAN: How should we proceed on `sergey-dryabzhinsky/python-zstd#326` now that upstream CI ran on `6e3706561b65f8ea8b3967ce88e713f1c13ea461` with all modified and `riscv64` jobs passing, zero maintainer comments, and only pre-existing unrelated upstream jobs failing?\n\nUpstream maintainer `@sergey-dryabzhinsky` approved the workflow runs on `sergey-dryabzhinsky/python-zstd#326` (68/99 check runs passed, 0 comments/reviews):\n\n- In `.github/workflows/build-wheels.yml` (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141), all 3 Linux `riscv64` jobs (`cp312-*`, `cp313-*`, `cp314-*` Ubuntu 24.04) and all modified `cp312-*`/`cp313-*` Windows and macOS jobs passed.\n- The 13 failures in that run are untouched `i686` Linux rows (`cp27-*`..`cp311-*`, `pp37-*`..`pp311-*`) hitting `NewConnectionError: [Errno -2] Name or service not known` inside 32-bit `manylinux` containers (same as fork run https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923). 14 macOS jobs were cancelled.\n- The other 4 failures are untouched legacy workflows outside `allowed_paths`: https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030169, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030346, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030100, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030119.\n\nNone are caused by our series, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave `sergey-dryabzhinsky/python-zstd#326` unchanged at `6e3706561b65f8ea8b3967ce88e713f1c13ea461` and wait for maintainer review/merge.\n2. Expand scope to fix the pre-existing `i686` and legacy workflow failures upstream.\n\nRecommendation: Option 1. All `riscv64` and modified jobs passed upstream, and touching unrelated legacy rows/workflows without maintainer request exceeds minimal scope.",
+      "stage": "needs_clarification"
+    },
+    "head_after": null,
+    "head_before": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "blockers": [
+          "13 untouched i686 Ubuntu 24.04 jobs in build-wheels.yml (run 50835030141) fail with DNS NewConnectionError inside 32-bit manylinux containers, and 4 untouched legacy workflow files outside allowed_paths fail (runs 50835030169, 50835030346, 50835030100, 50835030119); {debug} commits are forbidden on the upstream-facing riscv64 branch."
+        ],
+        "diagnosis": "QUESTION FOR A HUMAN: How should we proceed on `sergey-dryabzhinsky/python-zstd#326` now that upstream CI ran on `6e3706561b65f8ea8b3967ce88e713f1c13ea461` with all modified and `riscv64` jobs passing, zero maintainer comments, and only pre-existing unrelated upstream jobs failing?\n\nUpstream maintainer `@sergey-dryabzhinsky` approved the workflow runs on `sergey-dryabzhinsky/python-zstd#326` (68/99 check runs passed, 0 comments/reviews):\n\n- In `.github/workflows/build-wheels.yml` (https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141), all 3 Linux `riscv64` jobs (`cp312-*`, `cp313-*`, `cp314-*` Ubuntu 24.04) and all modified `cp312-*`/`cp313-*` Windows and macOS jobs passed.\n- The 13 failures in that run are untouched `i686` Linux rows (`cp27-*`..`cp311-*`, `pp37-*`..`pp311-*`) hitting `NewConnectionError: [Errno -2] Name or service not known` inside 32-bit `manylinux` containers (same as fork run https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923). 14 macOS jobs were cancelled.\n- The other 4 failures are untouched legacy workflows outside `allowed_paths`: https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030169, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030346, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030100, https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030119.\n\nNone are caused by our series, and `{debug}` commits are forbidden on `riscv64`.\n\nOptions:\n1. Leave `sergey-dryabzhinsky/python-zstd#326` unchanged at `6e3706561b65f8ea8b3967ce88e713f1c13ea461` and wait for maintainer review/merge.\n2. Expand scope to fix the pre-existing `i686` and legacy workflow failures upstream.\n\nRecommendation: Option 1. All `riscv64` and modified jobs passed upstream, and touching unrelated legacy rows/workflows without maintainer request exceeds minimal scope.",
+        "expected_head": "6e3706561b65f8ea8b3967ce88e713f1c13ea461",
+        "failure_cluster": "upstream_unrelated_ci_failures",
+        "operation": "none",
+        "outcome": "needs_clarification",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Local full -O3 C extension build in QEMU timed out at 600s during sequential compilation of zstd/lib/compress/zstd_lazy.c; full riscv64 wheel builds and unittest suites already passed in upstream CI run https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141 and fork CI run https://github.com/riseproject-upstreaming/python-zstd/actions/runs/50129391923.",
+          "gh act was not run (not needed when no workflow edits are made)."
+        ],
+        "validation_performed": [
+          "Inspected all 99 check runs on sergey-dryabzhinsky/python-zstd#326 (head 6e3706561b65f8ea8b3967ce88e713f1c13ea461): confirmed all 3 Linux riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all modified cp312-*/cp313-* Windows/macOS jobs passed in https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141.",
+          "Confirmed zero comments and zero reviews on sergey-dryabzhinsky/python-zstd#326.",
+          "Verified .github/workflows/build-wheels.yml YAML and riscv64 matrix rows (cp312-*, cp313-*, cp314-*) inside the linux/riscv64 reproduction image (uname -m=riscv64, exit 0)."
+        ]
+      }
+    },
+    "question_evidence_id": "question-sergey-dryabzhinsky--python-zstd--25-r6-51372924733",
+    "report": {
+      "approaches": [
+        {
+          "description": "Verified via GitHub API that all 3 Linux riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all modified cp312-*/cp313-* Windows and macOS jobs passed in upstream run 50835030141, while all 17 failures are untouched i686 manylinux container DNS failures (13) or untouched legacy workflows outside allowed_paths (4). Delivered needs_clarification with operation: none.",
+          "evidence": "sergey-dryabzhinsky/python-zstd#326 check runs: 68 success, 17 failure (13 untouched i686 in run 50835030141 + 4 untouched legacy workflows in runs 50835030169, 50835030346, 50835030100, 50835030119), 14 cancelled macOS; 0 comments, 0 reviews.",
+          "lesson": "On an upstream-facing branch where {debug} commits are forbidden and all modified and riscv64 jobs already passed in upstream CI, pre-existing unrelated upstream failures cannot be fixed within scope and should be escalated to a human.",
+          "outcome": "adopted",
+          "title": "Classify upstream PR #326 CI failures and escalate for human decision"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited all 99 check runs, PR comments, and reviews on sergey-dryabzhinsky/python-zstd#326 and failing CI logs in cilog-ci-32665798-50835030670-2.json",
+          "why": "Determine whether any upstream CI failure or maintainer feedback requires changes to the upstream-facing riscv64 branch"
+        },
+        {
+          "what": "Validated .github/workflows/build-wheels.yml on head 6e3706561b65f8ea8b3967ce88e713f1c13ea461 inside the linux/riscv64 reproduction container",
+          "why": "Confirm the branch YAML and riscv64 matrix configuration remain valid on riscv64"
+        }
+      ],
+      "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+      "expected_revision": 6,
+      "failures": [
+        {
+          "evidence": "cilog-ci-32665798-50835030670-2.json shows NewConnectionError ([Errno -2] Name or service not known) during pip install virtualenv / build inside 32-bit manylinux i686 containers for cp27-cp311 and pp37-pp311.",
+          "what": "13 untouched i686 Ubuntu 24.04 jobs failed in upstream build-wheels.yml run 50835030141"
+        },
+        {
+          "evidence": "Runs 50835030169, 50835030346, 50835030100, and 50835030119 in untouched workflow files outside allowed_paths.",
+          "what": "4 untouched legacy CPython 3.10/3.11 Ubuntu 16/24 workflows failed on upstream PR #326"
+        },
+        {
+          "evidence": "13 untouched macOS jobs plus cp314-* macOS Latest cancelled; cp312-* and cp313-* macOS Latest and macOS old, plus cp314-* macOS old, all passed.",
+          "what": "14 macOS jobs cancelled in upstream build-wheels.yml run 50835030141"
+        }
+      ],
+      "history_digest": "c14fd54817fde55dfa1c9bdde17b8a3c28e2eabc4b7ccf58a3da08e4eff3c95f",
+      "open_items": [
+        "Human decision needed on whether to leave sergey-dryabzhinsky/python-zstd#326 unchanged at 6e3706561b65f8ea8b3967ce88e713f1c13ea461 awaiting maintainer review/merge (recommended) or expand scope to fix pre-existing upstream i686/legacy CI failures."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed upstream CI failures on sergey-dryabzhinsky/python-zstd#326 (head 6e3706561b65f8ea8b3967ce88e713f1c13ea461): all 3 Linux riscv64 jobs and all modified cp312-*/cp313-* jobs passed in build-wheels.yml run 50835030141, with zero maintainer comments; all 17 failures are pre-existing unrelated i686 and legacy workflow failures. Requested human clarification.",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "Upstream PR #326 check runs and review audit",
+          "evidence": "All 3 riscv64 jobs (cp312-*, cp313-*, cp314-* Ubuntu 24.04) and all modified cp312-*/cp313-* Windows/macOS jobs passed in https://github.com/sergey-dryabzhinsky/python-zstd/actions/runs/50835030141; 0 PR comments, 0 reviews.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker workflow YAML and matrix verification",
+          "evidence": "exit 0, uname -m=riscv64, Python 3.12.3, riscv64_rows=['cp312-*', 'cp313-*', 'cp314-*'] (log SHA-256 2b2055d0b0db92a8ab455cc4fd5181d8059f0f5eae7c1606c633c934fdb0266c).",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "needs_clarification",
+    "verb": "require_clarification",
+    "work": {
+      "dedupe_key": "sergey-dryabzhinsky--python-zstd/25@g0.r6:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-23T15:27:13.273783+00:00",
+      "revision": 6,
+      "task": "upstream_revision",
+      "worker_run_id": "51372924733"
+    }
+  },
+  "digests": {
+    "report": "62b74e935f1303ae7e049a6d1d01bc339fca819d4a3e51f7a8044f75b2d0e92f"
+  },
+  "evidence_id": "report-sergey-dryabzhinsky--python-zstd--25-r6-51372924733",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed upstream CI failures on sergey-dryabzhinsky/python-zstd#326 (head 6e3706561b65f8ea8b3967ce88e713f1c13ea461): all 3 Linux riscv64 jobs and all modified cp312-*/cp313-* jobs passed in build-wheels.yml run 50835030141, with zero maintainer comments; all 17 failures are pre-existing unrelated i686 and legacy workflow failures. Requested human clarification."
+}

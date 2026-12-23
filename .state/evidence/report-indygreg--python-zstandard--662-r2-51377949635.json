@@ -1,0 +1,125 @@
+{
+  "collected_at": "2026-12-23T16:34:42.578903+00:00",
+  "contribution_id": "indygreg--python-zstandard/662",
+  "data": {
+    "artifact": {
+      "artifact_id": 17684121486,
+      "run_id": "51377949635"
+    },
+    "changed_files": [
+      ".github/workflows/wheel.yml"
+    ],
+    "head_after": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7",
+    "head_before": "56c4e619fa0499276dd18025a06f4f37acf60801",
+    "patch": {
+      "base": "56c4e619fa0499276dd18025a06f4f37acf60801",
+      "head": "afc6c6a20c8d769b621dad4c1bb17f4935e4c4f7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/indygreg--python-zstandard"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Kept the passing non-debug commits (269fac9, 56c4e61) intact and appended two single-concern {debug} commits touching only .github/workflows/*: 2e480a2 disables macOS runners across all four workflows, and 89d9507 excludes i686 manylinux and s390x musllinux in wheel.yml.",
+          "evidence": "PyYAML + matrix simulation confirmed exact removals (external-zstd macOS disabled, pypy 3->2 x2, test 49->35, wheel linux 90->76 preserving all 14 riscv64 rows); linux/riscv64 build + pytest passed (251 passed, 44 skipped, 8 subtests passed, log sha256 ba08e315b47d205d9294c039b4db1d96428c20175ccee19bd1496943035f4392); 3-reviewer loop had 0 P0 findings.",
+          "lesson": "Classifying all fork workflows and comparing against the newest upstream main runs before pushing allows disabling all no_runner and pre-existing upstream failures in one repair cycle.",
+          "outcome": "adopted",
+          "title": "Rule 3 fork-only {debug} commits for no_runner macOS and upstream-failing wheel jobs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended {debug} commit 2e480a2 disabling GitHub-hosted macOS runners across external-zstd.yml, pypy.yml, test.yml, and wheel.yml",
+          "why": "15 macos-26 jobs were cancelled with cause no_runner on the fork (runs 51168819848, 51168819829, 51168819817, 51168819769), and 2 macos-26-intel jobs failed in test.yml; Rule 3 requires disabling all macos-* matrix entries across workflows that run on the fork."
+        },
+        {
+          "what": "Appended {debug} commit 89d9507 excluding i686/manylinux (7 jobs) and s390x/musllinux (7 jobs) from wheel.yml on the fork",
+          "why": "All 14 jobs fail identically at step Build wheels in the newest completed upstream main run (https://github.com/indygreg/python-zstandard/actions/runs/51155430770, tracked in upstream PRs #391 and #395), unrelated to our non-debug commits."
+        }
+      ],
+      "contribution_id": "indygreg--python-zstandard/662",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Exit 1 (ModuleNotFoundError: No module named 'setuptools', log sha256 45c7a109b3d6c00c785905cf5e4da2414f5df20353693f6b0813716745d3be81); adding setuptools>=77.0.0 and packaging resolved it immediately (exit 0).",
+          "what": "Initial local reproduction command omitted setuptools>=77.0.0 with --no-build-isolation"
+        }
+      ],
+      "history_digest": "7b4ba52b2fb6d9daddd6216a28cc25de9cbfb81c0cda7fc5d2d0d90ee710808d",
+      "open_items": [
+        "Confirm all active fork PR workflows (external-zstd.yml, pypy.yml, test.yml, wheel.yml, plus already-passing sdist.yml, typing.yml, sphinx.yml, anaconda.yml, ruff.yml) pass green after push."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 2 noted that wheel.yml jobs.macos disables both arm64 (macos-26) and x86_64 (macos-26-intel) via if: false, whereas only macos-26 had no_runner cancellations.",
+            "resolution": "Deferred: Rule 3 explicitly directs disabling every macos-* entry when a GitHub-hosted macos-* runner hits no_runner, and macos-26-intel also failed upstream in wheel.yml run 51155430770 and in fork test.yml run 51168819848.",
+            "round": 1,
+            "severity": "P1",
+            "status": "deferred",
+            "title": "wheel.yml jobs.macos disables x86_64 (macos-26-intel) along with arm64 (macos-26)"
+          },
+          {
+            "closed_in_round": 1,
+            "detail": "Reviewer 2 noted that test.yml macos-26-intel jobs failed (3.13 HTTP 404, 3.15t Hypothesis DeadlineExceeded) rather than being cancelled with no_runner.",
+            "resolution": "Deferred: fork-only {debug} commit is dropped before upstream submission, and the full macos-26-intel failure details are recorded in proposal.json diagnosis.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit 2e480a2 message attributes macos-26-intel removal to macos-26 no_runner"
+          }
+        ],
+        "round_digests": [
+          "be0ce10fa232074d1d31d39e5c061604e5ee5438aa602ce42e672ae9bd2137bc"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel on series digest be0ce10fa232074d1d31d39e5c061604e5ee5438aa602ce42e672ae9bd2137bc (correctness/regressions, tests/CI/security, simplicity/scope/conventions). Reviewers 1 and 3 returned OK with 0 findings; Reviewer 2 returned OK with notes (1 P1, 1 P2 regarding macos-26-intel), both deferred because Rule 3 requires disabling every macos-* entry when macos-* hits no_runner. 0 P0 findings; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "All 14 Linux riscv64 wheel jobs passed in fork CI run 51168819769; every non-passing job was either a macos-26 no_runner cancellation (plus 2 macos-26-intel flakes/404s) or one of 14 pre-existing upstream failures (7 i686 manylinux, 7 s390x musllinux). Appended two {debug} workflow commits per Rule 3 to disable those jobs on the fork, verified on linux/riscv64 and through a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "PyYAML syntax and matrix expansion diff vs expected_head (56c4e61)",
+          "evidence": "All 4 modified workflow files parsed cleanly; only macOS jobs and the 14 upstream-failing i686 manylinux / s390x musllinux jobs were removed, with all 14 riscv64 jobs untouched.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 C backend wheel build and pytest suite in pinned reproduction image",
+          "evidence": "Exit 0; 251 passed, 44 skipped, 8 subtests passed in 67.19s; log sha256 ba08e315b47d205d9294c039b4db1d96428c20175ccee19bd1496943035f4392.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI verification of all 14 riscv64 wheel jobs on head 56c4e61",
+          "evidence": "All 14 riscv64 jobs (manylinux_2_39 and musllinux_1_2 across cp311-cp315t) passed in https://github.com/riseproject-upstreaming/indygreg--python-zstandard/actions/runs/51168819769.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "indygreg--python-zstandard/662@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:42:32.756680+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51377949635"
+    }
+  },
+  "digests": {
+    "report": "0ecb6f89ad66bc5aff59c7bfd715bdbe1f925f196eab0359e60e1a44b1bd3f33"
+  },
+  "evidence_id": "report-indygreg--python-zstandard--662-r2-51377949635",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "All 14 Linux riscv64 wheel jobs passed in fork CI run 51168819769; every non-passing job was either a macos-26 no_runner cancellation (plus 2 macos-26-intel flakes/404s) or one of 14 pre-existing upstream failures (7 i686 manylinux, 7 s390x musllinux). Appended two {debug} workflow commits per Rule 3 to disable those jobs on the fork, verified on linux/riscv64 and through a 3-reviewer review loop."
+}
