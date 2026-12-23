@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-23T14:01:19.018375+00:00",
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "data": {
+    "artifact": {
+      "artifact_id": 17669509728,
+      "run_id": "51348109766"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Both failures in fork CI run 51201535331 (https://github.com/riseproject-upstreaming/ssciwr--clang-tidy-wheel/actions/runs/51201535331) on expected head c64298eb91e7dad31c27b9e189e2590bfe40a97f are transient infrastructure failures not caused by the series. No code or workflow change is needed; trusted code should rerun the failed jobs.\n\nChecklist of failing CI constraints:\n1. `Build wheels on ubuntu-24.04-riscv :: platform=musllinux arch=riscv64` (https://github.com/riseproject-upstreaming/ssciwr--clang-tidy-wheel/actions/runs/51201535331/job/158145574587):\n   - Classification: Transient runner disconnection (not caused by the series).\n   - Evidence: Ran on `rise-riscv-runner-tdbadtmve` from 2026-12-22T23:50:34Z to 2026-12-23T09:19:46Z (~9h29m, well below the 1080m/18h `timeout-minutes` limit). Step 8 (`Build wheels`) has `conclusion: null` and `completed_at: null`; subsequent steps (`upload-artifact`, `Post Build wheels`, `Post checkout`) never started; there is no `Complete job` step; and the GitHub Actions job log endpoint returned HTTP 404. Meanwhile, the sibling job `Build wheels on ubuntu-24.04-riscv :: platform=manylinux arch=riscv64` (https://github.com/riseproject-upstreaming/ssciwr--clang-tidy-wheel/actions/runs/51201535331/job/158145591794) completed in 12h43m (2026-12-22T23:50:34Z to 2026-12-23T12:34:04Z) with `conclusion: success` and uploaded `artifacts-wheels-manylinux-riscv64` (46,973,608 bytes).\n   - Action: No change; rerun the failed job.\n2. `Build wheels on ubuntu-24.04-arm :: platform=manylinux arch=armv7l` (https://github.com/riseproject-upstreaming/ssciwr--clang-tidy-wheel/actions/runs/51201535331/job/158145574488):\n   - Classification: Transient GitHub Actions heterogeneous `ubuntu-24.04-arm` runner-pool flake (not caused by the series).\n   - Evidence: Failed in 27s during `cibuildwheel` container probe (`docker run --rm --platform=linux/arm/v7 ... quay.io/pypa/manylinux_2_31_armv7l ... uname -m` exited 255 with `exec /usr/local/bin/manylinu [truncated: 2057 more characters]",
+        "expected_head": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full LLVM 23.1.8 C++ compilation via cibuildwheel in the local QEMU riscv64 container (~12h43m natively on ubuntu-24.04-riscv; manylinux riscv64 already passed in fork CI run 51201535331, and musllinux riscv64 will be validated when trusted code reruns the failed jobs).",
+          "gh act local workflow execution (optional; not needed for a no_change rerun diagnosis)."
+        ],
+        "validation_performed": [
+          "Inspected all 14 jobs and 10 artifacts of fork CI run 51201535331 via github-authenticated actions_list: confirmed manylinux riscv64 passed (12h43m, artifact 46,973,608 bytes), musllinux riscv64 disconnected mid-step 8 at 9h29m with conclusion=null/no Complete job/HTTP 404 log, and manylinux armv7l hit exec format error while musllinux armv7l passed.",
+          "Compared against upstream ssciwr/clang-tidy-wheel release.yml runs on main (a1435bc10475): newest completed run 50740749297 passed both armv7l jobs (156575143026, 156575142987); earlier run 47761907564 hit the same armv7l flake (146438089683).",
+          "Validated .github/workflows/release.yml YAML syntax, 11-row matrix (2 ubuntu-24.04-riscv rows, 0 macos rows), timeout-minutes expression, and fail-fast: false inside the pinned ubuntu-24.04-riscv container (uname -m=riscv64, exit 0).",
+          "Verified public PyPI binary wheel resolution (--only-binary=:all: for scikit-build-core, cmake>=3.16.0, ninja>=1.10.0) and sdist build (clang_tidy-19.1.6.tar.gz) inside the pinned ubuntu-24.04-riscv container (uname -m=riscv64, exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Keep expected head c64298eb91e7 unchanged and report both failures in run 51201535331 as transient infrastructure failures so trusted code reruns the failed jobs.",
+          "evidence": "musllinux riscv64 job 158145574587 on rise-riscv-runner-tdbadtmve terminated at 9h29m (<18h timeout) with step 8 conclusion=null, no Post/Complete job steps, and HTTP 404 log while sibling manylinux riscv64 job 158145591794 succeeded in 12h43m (artifact 46,973,608 bytes). manylinux armv7l job 158145574488 hit exec format error while sibling musllinux armv7l job 158145574542 and upstream run 50740749297 (jobs 156575143026, 156575142987) passed.",
+          "lesson": "A step stuck with conclusion=null, missing Complete job step, and HTTP 404 log is a runner disconnection; do not drop musllinux riscv64 without an actual build/link failure log.",
+          "outcome": "adopted",
+          "title": "Deliver no_change to rerun transient runner failures"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect all 14 jobs, step timelines, and 10 artifacts of fork CI run 51201535331 and compare against upstream ssciwr/clang-tidy-wheel release.yml runs on main",
+          "why": "Classify whether musllinux riscv64 and manylinux armv7l failures were caused by the series, upstream breakage, or transient runner infrastructure."
+        },
+        {
+          "what": "Run mandatory riscv64 container validation (workflow YAML/matrix check, public PyPI binary wheel resolution, and sdist build) in the pinned ubuntu-24.04-riscv image",
+          "why": "Verify the current head c64298eb91e7 on riscv64 before delivering a no_change rerun result."
+        }
+      ],
+      "contribution_id": "ssciwr--clang-tidy-wheel/110",
+      "expected_revision": 4,
+      "failures": [],
+      "history_digest": "0500327d4e8b6f9affd75b14d829f216951bd8fb87eacc7960b71caecf721d83",
+      "open_items": [
+        "Observe rerun of musllinux riscv64 and manylinux armv7l on c64298eb91e7; if musllinux riscv64 fails deterministically with a build/link error in its log, drop musllinux riscv64 while keeping manylinux riscv64."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed both failures in fork CI run 51201535331 on c64298eb91e7 as transient infrastructure failures not caused by the series: musllinux riscv64 disconnected mid-step 8 at 9h29m (conclusion=null, no Complete job, HTTP 404 log) while manylinux riscv64 passed in 12h43m, and manylinux armv7l hit an ubuntu-24.04-arm runner-pool exec format error flake that passes upstream in run 50740749297. Delivered no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51201535331 and upstream runs 50740749297, 47761907564 inspection",
+          "evidence": "manylinux riscv64 job 158145591794 succeeded (12h43m, artifacts-wheels-manylinux-riscv64 46,973,608 bytes); musllinux riscv64 job 158145574587 disconnected at 9h29m (HTTP 404 log); armv7l passed upstream in run 50740749297.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML and matrix validation in pinned ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m=riscv64, YAML_AND_MATRIX_OK rows=11 riscv=2 macos=0, log sha256 f577bba7c3196d1225fd1cfdf98381c3cfedd0168d25f326bf1a4706ff92b0dd",
+          "result": "passed"
+        },
+        {
+          "check": "Public PyPI binary wheel resolution (--only-binary=:all:) and sdist build in pinned ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m=riscv64, built clang_tidy-19.1.6.tar.gz, log sha256 f20d1baa15260c5f1cf2fbffd7f96e1a5966768c483be8742b4233f5afc91797",
+          "result": "passed"
+        },
+        {
+          "check": "Full LLVM 23.1.8 C++ compilation in local QEMU riscv64 container",
+          "evidence": "Takes ~12h43m natively on ubuntu-24.04-riscv; manylinux riscv64 already succeeded in run 51201535331 and musllinux riscv64 is deferred to CI rerun.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "ssciwr--clang-tidy-wheel/110@g0.r4:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T12:26:08.097391+00:00",
+      "revision": 4,
+      "task": "development_repair",
+      "worker_run_id": "51348109766"
+    }
+  },
+  "digests": {
+    "report": "0350b3481792ee91b3136646ae4d5cb49be592f5e08b2dd367515b893eb3bb64"
+  },
+  "evidence_id": "report-ssciwr--clang-tidy-wheel--110-r4-51348109766",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed both failures in fork CI run 51201535331 on c64298eb91e7 as transient infrastructure failures not caused by the series: musllinux riscv64 disconnected mid-step 8 at 9h29m (conclusion=null, no Complete job, HTTP 404 log) while manylinux riscv64 passed in 12h43m, and manylinux armv7l hit an ubuntu-24.04-arm runner-pool exec format error flake that passes upstream in run 50740749297. Delivered no_change so trusted code reruns the failed jobs."
+}
