@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T16:11:25.249407+00:00",
+  "cause": {
+    "id": "ci-1507561135-51364687213-1",
+    "type": "observation"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "5c0394d64ceb67c1473ef13945c88c8bf3d9dabb",
+    "revision": 5,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51377517998
+  },
+  "schema_version": 1,
+  "sequence": 19,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
