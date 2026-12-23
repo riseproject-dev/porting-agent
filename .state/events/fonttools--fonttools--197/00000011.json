@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T09:51:41.730724+00:00",
+  "cause": {
+    "id": "51292301286",
+    "type": "result"
+  },
+  "contribution_id": "fonttools--fonttools/197",
+  "details": {
+    "branch_head": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+    "previous_head": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+    "report_evidence_id": "report-fonttools--fonttools--197-r2-51292301286",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51302064673
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

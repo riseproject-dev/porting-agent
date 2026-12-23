@@ -1,0 +1,111 @@
+{
+  "collected_at": "2026-12-23T09:51:41.730724+00:00",
+  "contribution_id": "bigcat88--pillow_heif/696",
+  "data": {
+    "artifact": {
+      "artifact_id": 17649142682,
+      "run_id": "51300388070"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "bc2272916af1f121cf5dbd4aec3797ea9377e772",
+    "head_before": "466bf48e2090338a36d73665a9e418d0904183bb",
+    "patch": {
+      "base": "466bf48e2090338a36d73665a9e418d0904183bb",
+      "head": "bc2272916af1f121cf5dbd4aec3797ea9377e772",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/bigcat88--pillow_heif"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added if: false to build-macos (whose matrix contains only macos-latest and macos-15-intel) and removed build-macos from needs in check-dists, coverage-upload, and success, leaving commit 466bf48e2090338a36d73665a9e418d0904183bb untouched.",
+          "evidence": "Fork run 51204502385 passed all Linux/riscv64/Windows/sdist jobs; upstream runs 50433276661 and 49953829436 confirm pre-existing macosx • x86_64 failure at Install dependencies for Pillow; validated in linux/riscv64 container (exit 0, log sha256 30bf8ca19d248724ea59a05b2c7e2a0b16461c93e514b69b136bbf4dc81b2b51); Round 1 review loop passed with 0 P0/P1.",
+          "lesson": "When a job matrix has only macos-* runners, setting if: false on the job and removing it from downstream needs cleanly disables macOS on the fork while keeping check-dists and coverage-upload active.",
+          "outcome": "adopted",
+          "title": "Append {debug} commit disabling build-macos and updating downstream needs"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspect fork CI run 51204502385 and compare failing macOS jobs against upstream bigcat88/pillow_heif wheels.yml runs on master.",
+          "why": "Classify every failing/cancelled job under Rule 3 before deciding whether to change the series or append a fork-only {debug} commit."
+        },
+        {
+          "what": "Append a fork-only {debug} commit (1016d6088dba9c2f2c09f035650be5719f16da27) setting if: false on build-macos and removing build-macos from needs of check-dists, coverage-upload, and success in .github/workflows/wheels.yml.",
+          "why": "Disable unavailable/pre-broken macOS runners on the fork per Rule 3 while allowing check-dists, coverage-upload, and Wheels Successful to run and pass on the fork PR."
+        }
+      ],
+      "contribution_id": "bigcat88--pillow_heif/696",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "fd165e1c8404244360ab4d28df79da146a0545d879e6a55711e9e57bb315cfd2",
+      "open_items": [
+        "Observe the next fork PR CI run on head 1016d6088dba9c2f2c09f035650be5719f16da27 to confirm build-macos is skipped and all Linux (including riscv64), Windows, sdist, check-dists, coverage-upload, and Wheels Successful jobs pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Check dists count is skipped on pull_request (if: github.event_name != 'pull_request'), so fork PR CI passes, but a manual workflow_dispatch run on the fork while build-macos is disabled would see 63 dists instead of 81.",
+            "resolution": "Deferred: fork development CI runs on pull_request, and keeping EXPECTED_DISTS untouched in the {debug} commit follows Rule 3 minimal-diff guidance.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "EXPECTED_DISTS remains 81 if workflow_dispatch is run with {debug} active"
+          }
+        ],
+        "round_digests": [
+          "d3ba17377c76ef3f9ef0fbab193e94d0aec01381ea633e6ba2f32556eca477d7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Ran 1 review round with 3 fresh reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) on series digest d3ba17377c76ef3f9ef0fbab193e94d0aec01381ea633e6ba2f32556eca477d7. All 3 returned OK / OK with notes (0 P0, 0 P1, 1 deferred P2 note about workflow_dispatch EXPECTED_DISTS)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed fork CI run 51204502385: all Linux (including manylinux • riscv64 and musllinux • riscv64), Windows, and sdist jobs passed, while only build-macos failed (macosx • arm64 cancelled with no_runner; macosx • x86_64 already failing upstream on master). Appended a single {debug} commit disabling build-macos on the fork and removing it from downstream needs lists.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream CI comparison on bigcat88/pillow_heif wheels.yml",
+          "evidence": "Runs 50433276661 (master, base_sha 43c45d46a2f8d1fa89a47bedf9a988b3a684cc4e) and 49953829436 (PR #531) both fail in macosx • x86_64 at step 8 Install dependencies for Pillow.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container validation of .github/workflows/wheels.yml and git diff --check",
+          "evidence": "exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (uname -m = riscv64); log sha256 30bf8ca19d248724ea59a05b2c7e2a0b16461c93e514b69b136bbf4dc81b2b51.",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and patches.mbox digest check",
+          "evidence": "series.bundle verified OK; patches.mbox sha256 d3ba17377c76ef3f9ef0fbab193e94d0aec01381ea633e6ba2f32556eca477d7 matches Round 1 review series.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "bigcat88--pillow_heif/696@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T09:20:15.430458+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51300388070"
+    }
+  },
+  "digests": {
+    "report": "66216f3953c67c3441720e194dba1e8a5c420b541f6b6ff2dc82e2ea6af4c7a4"
+  },
+  "evidence_id": "report-bigcat88--pillow_heif--696-r2-51300388070",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed fork CI run 51204502385: all Linux (including manylinux • riscv64 and musllinux • riscv64), Windows, and sdist jobs passed, while only build-macos failed (macosx • arm64 cancelled with no_runner; macosx • x86_64 already failing upstream on master). Appended a single {debug} commit disabling build-macos on the fork and removing it from downstream needs lists."
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T09:51:41.730724+00:00",
+  "cause": {
+    "id": "51298221996",
+    "type": "result"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "branch_head": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+    "previous_head": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "report_evidence_id": "report-apache--thrift--500-r2-51298221996",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51302064673
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

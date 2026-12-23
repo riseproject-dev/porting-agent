@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-23T09:51:41.730724+00:00",
+  "contribution_id": "apache--thrift/500",
+  "data": {
+    "artifact": {
+      "artifact_id": 17648177796,
+      "run_id": "51298221996"
+    },
+    "changed_files": [
+      ".github/workflows/pypi.yml"
+    ],
+    "head_after": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+    "head_before": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "patch": {
+      "base": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+      "head": "0459f781653c1a8f2731724a337cdb92b2adf70a",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/apache--thrift"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-x86_64 (macos-15-intel) and macos-arm64 (macos-15) from jobs.build-wheels.strategy.matrix.include in .github/workflows/pypi.yml and added if: false to jobs.compiler-macos in .github/workflows/build.yml (automatically skipping lib-python-macos and lib-ruby-macos while preserving &macos_versions).",
+          "evidence": "Commit eeea586f5f0af70d6a0c16d8a9a780a0c2967393 appended onto 917ac78a9cfc578baa18b8057a5bdb0a26189ecb (+1/-8 lines); PyYAML parse and git diff --check passed; riscv64 container build and 46/46 tests passed (exit 0, log sha256 9a005d88d344ed1b365e3f0a058f32d3173bf0f29128fc17c0a9a78261e78c24); 3-reviewer round returned OK with 0 findings.",
+          "lesson": "Disabling all macOS runners across both build.yml and pypi.yml in one {debug} commit clears the no_runner cancellations on the fork without altering the clean non-debug riscv64 commit.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commit disabling macOS runners in pypi.yml and build.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Append a single {debug} commit removing macos-x86_64 and macos-arm64 from .github/workflows/pypi.yml and setting if: false on jobs.compiler-macos in .github/workflows/build.yml.",
+          "why": "CI runs 51158455299 (build.yml) and 51158455296 (pypi.yml) on 917ac78a9cfc578baa18b8057a5bdb0a26189ecb passed all Linux (including riscv64) and Windows jobs, failing only because GitHub-hosted macos-15 jobs were cancelled with no_runner."
+        }
+      ],
+      "contribution_id": "apache--thrift/500",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "ac5d3a73d83388835d3d7521e3fe6ac73c71b76ccf07e01b94b1fc9bbb688da0",
+      "open_items": [
+        "Observe fork PR CI on head eeea586f5f0af70d6a0c16d8a9a780a0c2967393 to confirm all workflows pass with macOS jobs disabled on the fork."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "ebb0e4f07a3e41139bd69c88f5ed1d82b7a3f200c08a9fc3aeb6206ac019d06d"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers in parallel (correctness/regressions, CI coverage/linters/security, simplicity/scope/{debug} rules) against series digest ebb0e4f07a3e41139bd69c88f5ed1d82b7a3f200c08a9fc3aeb6206ac019d06d; all 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit disabling GitHub-hosted macOS runners in .github/workflows/pypi.yml and .github/workflows/build.yml after both macos-15 jobs were cancelled with no_runner while all Linux (including manylinux-riscv64 and musllinux-riscv64) and Windows jobs passed. Re-validated lib/py build and 46 unit tests in the riscv64 container and passed a 3-reviewer round with zero findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and git diff --check on .github/workflows/pypi.yml and .github/workflows/build.yml",
+          "evidence": "PyYAML parsed pypi.yml (3 jobs, 8 build-wheels matrix rows) and build.yml (26 jobs, compiler-macos if: False); git diff --check exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 container build (CIBUILDWHEEL=1) and accelerated protocol unit tests",
+          "evidence": "docker run --platform linux/riscv64 in ubuntu-24.04-riscv@sha256:e6639e0e49... built fastbinary.cpython-312-riscv64-linux-gnu.so, imported thrift.protocol.fastbinary, and passed 46/46 tests (exit 0, log sha256 9a005d88d344ed1b365e3f0a058f32d3173bf0f29128fc17c0a9a78261e78c24).",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI runs on eeea586f5f0af70d6a0c16d8a9a780a0c2967393",
+          "evidence": "Will run automatically on riseproject-upstreaming/apache--thrift PR #1 after trusted code pushes series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "apache--thrift/500@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T09:10:18.048437+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51298221996"
+    }
+  },
+  "digests": {
+    "report": "9ced8c89edc3bc06566c16eb659ff27a7b597b0a77c2ec97f4ac5076fb36d881"
+  },
+  "evidence_id": "report-apache--thrift--500-r2-51298221996",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit disabling GitHub-hosted macOS runners in .github/workflows/pypi.yml and .github/workflows/build.yml after both macos-15 jobs were cancelled with no_runner while all Linux (including manylinux-riscv64 and musllinux-riscv64) and Windows jobs passed. Re-validated lib/py build and 46 unit tests in the riscv64 container and passed a 3-reviewer round with zero findings."
+}

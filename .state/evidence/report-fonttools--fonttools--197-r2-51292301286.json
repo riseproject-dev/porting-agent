@@ -1,0 +1,97 @@
+{
+  "collected_at": "2026-12-23T09:51:41.730724+00:00",
+  "contribution_id": "fonttools--fonttools/197",
+  "data": {
+    "artifact": {
+      "artifact_id": 17649437257,
+      "run_id": "51292301286"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+    "head_before": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+    "patch": {
+      "base": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+      "head": "521e696217f58f0d8d7b73c0a41e34434b37f6d7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/fonttools--fonttools"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 9a5cf2c52dd9a694bf0ea6a013bdb96b75ac46f9 ('{debug} Disable macOS runners on fork') on top of 4f3a4b1039dc31b5c32c0257e8958bca453fad99 removing macos-15-intel and macos-latest from wheels.yml and macos-latest from test and test-cython matrices in test.yml, leaving non-debug commit f5ca768 and all Linux/Windows/riscv64 jobs intact.",
+          "evidence": "All 29 non-macOS jobs passed in runs 51161528829 and 51161528811; YAML verified (exit 0, log sha256 55e610fa307c7f1ff66e3cca4ab4557c8b058bcb9c8bc4cb98e9ac0443c0afa6); linux/riscv64 Cython 3.3.2 wheel build + 139 pytest cases passed (exit 0, log sha256 a4f86924ea1b3c0b61e70a667d04d53629a7c0df3699c3df48a3410106f41db4); 3-reviewer Round 1 returned OK.",
+          "lesson": "Disabling macOS runners across both wheels.yml and test.yml in one {debug} commit satisfies Rule 3 and avoids a second CI cycle while keeping test.yml out of upstream scope.",
+          "outcome": "adopted",
+          "title": "Single {debug} commit removing macOS runners from wheels.yml and test.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork PR CI runs 51161528829 (wheels.yml) and 51161528811 (test.yml) and disabled all no_runner macOS matrix entries in a single {debug} commit.",
+          "why": "Every non-macOS job including all 14 native ubuntu-24.04-riscv wheel jobs succeeded; only the 4 GitHub-hosted macOS jobs were cancelled due to no_runner on the fork."
+        }
+      ],
+      "contribution_id": "fonttools--fonttools/197",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "6390436c544e00f2bd9cfd61e70121ef4dd876e899c4bcf4dc43f48443f6d46d",
+      "open_items": [
+        "Observe green fork PR CI across wheels.yml and test.yml after pushing 9a5cf2c52dd9a694bf0ea6a013bdb96b75ac46f9; note that all 14 ubuntu-24.04-riscv jobs already passed in run 51161528829 in ~30-40 min each."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "3ccc93c3e0cb5bef36b49d3b2db27afe8e49a843fcbee83c24c6be5cc248a0b9"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh independent read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) against series.mbox (sha256 3ccc93c3e0cb5bef36b49d3b2db27afe8e49a843fcbee83c24c6be5cc248a0b9). All 3 returned OK with zero P0/P1/P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended a single {debug} commit removing GitHub-hosted macOS runners (macos-latest, macos-15-intel) from .github/workflows/wheels.yml and .github/workflows/test.yml on the fork after all 4 macOS jobs were cancelled with no_runner while all 29 non-macOS jobs (including all 14 ubuntu-24.04-riscv jobs) passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML and matrix validation in linux/riscv64 container",
+          "evidence": "exit 0; workflows YAML OK for wheels.yml and test.yml; log sha256 55e610fa307c7f1ff66e3cca4ab4557c8b058bcb9c8bc4cb98e9ac0443c0afa6",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container Cython 3.3.2 wheel build and 7-extension pytest suite",
+          "evidence": "exit 0; built fonttools-4.69.2.dev0-cp312-cp312-linux_riscv64.whl (7 .so extensions), 139 passed, 4 skipped; log sha256 a4f86924ea1b3c0b61e70a667d04d53629a7c0df3699c3df48a3410106f41db4",
+          "result": "passed"
+        },
+        {
+          "check": "Independent subagent review loop (Round 1, 3 reviewers)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions) returned OK with 0 findings on series digest 3ccc93c3e0cb5bef36b49d3b2db27afe8e49a843fcbee83c24c6be5cc248a0b9",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "fonttools--fonttools/197@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T08:40:05.941724+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51292301286"
+    }
+  },
+  "digests": {
+    "report": "14b078e20daedb0603989eb45bea1998d5e7bdbb5dc68698a8bb46c0dffb3d28"
+  },
+  "evidence_id": "report-fonttools--fonttools--197-r2-51292301286",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended a single {debug} commit removing GitHub-hosted macOS runners (macos-latest, macos-15-intel) from .github/workflows/wheels.yml and .github/workflows/test.yml on the fork after all 4 macOS jobs were cancelled with no_runner while all 29 non-macOS jobs (including all 14 ubuntu-24.04-riscv jobs) passed."
+}

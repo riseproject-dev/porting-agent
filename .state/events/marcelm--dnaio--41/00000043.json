@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-23T09:51:41.730724+00:00",
+  "cause": {
+    "id": "51296307530",
+    "type": "result"
+  },
+  "contribution_id": "marcelm--dnaio/41",
+  "details": {
+    "from_state": "upstream_review.agent_running",
+    "reason": "Checklist of task constraints:\n1. Human-relay conversation comment 7986388654 (https://github.com/marcelm/dnaio/pull/162#issuecomment-7986388654) by `@rhpvorderman` (upstream collaborator, `untrusted_upstream_maintainer`): positive hardware discussion reacting to `@luhenry`'s link to the free RISC-V GitHub Runners (https://ci.riseproject.dev/), expressing interest in looking into them for other maintained projects (python-zlib-ng and others), comparing Scaleway EM-RV1 RISC-V servers with AMD EPY",
+    "report_evidence_id": "report-marcelm--dnaio--41-r14-51296307530",
+    "result_status": "no_change",
+    "to_state": "upstream_review.waiting_human",
+    "verb": "require_reviewer_answer"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_reviewer_answer",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51302064673
+  },
+  "schema_version": 1,
+  "sequence": 43,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
