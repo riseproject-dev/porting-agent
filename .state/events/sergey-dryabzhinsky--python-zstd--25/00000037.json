@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-23T22:54:40.117672+00:00",
+  "cause": {
+    "id": "comment-8012077805",
+    "type": "command"
+  },
+  "contribution_id": "sergey-dryabzhinsky--python-zstd/25",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "upstream_review.fix_needed",
+    "verb": "resume_upstream_revision"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "revision": 6
+  },
+  "kind": "resume_upstream_revision",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51456662875
+  },
+  "schema_version": 1,
+  "sequence": 37,
+  "to": {
+    "activity": "fix_needed",
+    "revision": 7
+  }
+}

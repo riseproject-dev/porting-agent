@@ -1,0 +1,129 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "05e3a7c5568b5e21c92f50aa7b916fe25e674b61",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "d90266166af32eb4fefe5c06af6d0f9755fd8bf8",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158114432302,
+        "name": "Prepare",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158114677898,
+        "name": "lint",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158114682302,
+        "name": "clang-tidy",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158115141135,
+        "name": "doc",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158115141178,
+        "name": "macos-latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158115141302,
+        "name": "ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158115141323,
+        "name": "windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "cancelled",
+        "executed": false,
+        "job_id": 158115141324,
+        "name": "ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158115141337,
+        "name": "ubuntu-24.04-arm",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158115143566,
+        "name": "orcjit ${{ matrix.os }} (${{ matrix.arch }})",
+        "runner_labels": [],
+        "status": "completed"
+      }
+    ],
+    "repository": "apache/tvm-ffi",
+    "repository_id": 1056345548,
+    "run_attempt": 2,
+    "run_id": 50926610032,
+    "test_merge_sha": null,
+    "workflow_id": 189058684,
+    "workflow_path": ".github/workflows/ci_test.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T22:54:40.117672+00:00",
+  "contribution_id": "apache--tvm-ffi/19",
+  "debug_present": false,
+  "evidence_id": "ci-1056345548-50926610032-2",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'ubuntu-24.04-riscv' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci_test.yml run 50926610032 attempt 2: not_executed"
+}

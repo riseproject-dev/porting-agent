@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T22:54:40.117672+00:00",
+  "cause": {
+    "id": "comment-8011993505",
+    "type": "command"
+  },
+  "contribution_id": "zopefoundation--extensionclass/17",
+  "details": {
+    "actor": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "from_state": "upstream_review.waiting_human",
+    "to_state": "parked.idle",
+    "verb": "park_contribution"
+  },
+  "from": {
+    "activity": "waiting_human",
+    "parked_reason": null,
+    "phase": "upstream_review"
+  },
+  "kind": "park_contribution",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51456662875
+  },
+  "schema_version": 1,
+  "sequence": 37,
+  "to": {
+    "activity": "idle",
+    "parked_reason": "dataflake declined riscv64 wheels in ExtensionClass; only an opt-in with-riscv64 option in zopefoundation/meta, by someone who can sign the Zope agreement",
+    "phase": "parked"
+  }
+}
