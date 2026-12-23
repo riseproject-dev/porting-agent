@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T14:32:18.689207+00:00",
+  "cause": {
+    "id": "ci-1507561007-51337803954-1",
+    "type": "observation"
+  },
+  "contribution_id": "redis--hiredis-py/213",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "d53d9fb8b038c00bf498cf1d718d3483f9c425e1",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51356349668
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
