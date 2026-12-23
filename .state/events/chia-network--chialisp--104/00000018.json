@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-22T23:52:02.184552+00:00",
+  "cause": {
+    "id": "ci-1506015759-51068019384-1",
+    "type": "observation"
+  },
+  "contribution_id": "chia-network--chialisp/104",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "Build wheel on Mac M1"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Test wheel on macos-15-intel Python 3.12"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Test wheel on macos-15-intel Python 3.14"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Test wheel on macos-15-intel Python 3.11"
+      },
+      {
+        "cause": "unknown",
+        "name": "Build riscv64 crate and run tests"
+      }
+    ],
+    "evidence_id": "ci-1506015759-51068019384-1",
+    "from_state": "development.waiting_ci",
+    "head": "434e7f05f542258f9b189dd400c86e86851dfcda",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51201746095
+  },
+  "schema_version": 1,
+  "sequence": 18,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

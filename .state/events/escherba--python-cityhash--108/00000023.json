@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-22T23:52:02.184552+00:00",
+  "cause": {
+    "id": "release-2c55461f6624-aab32ebe399b965d",
+    "type": "observation"
+  },
+  "contribution_id": "escherba--python-cityhash/108",
+  "details": {
+    "channel": "pypi_riscv64_wheel",
+    "from_state": "release_wait.idle",
+    "incomplete": "cityhash: no official release after the merge whose tag contains the merge commit",
+    "observation_key": "aab32ebe399b965d",
+    "to_state": "release_wait.idle",
+    "verb": "record_release_incomplete"
+  },
+  "from": {},
+  "kind": "record_release_incomplete",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51201746095
+  },
+  "schema_version": 1,
+  "sequence": 23,
+  "to": {}
+}

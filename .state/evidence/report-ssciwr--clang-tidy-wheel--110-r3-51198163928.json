@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-22T23:52:02.184552+00:00",
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "data": {
+    "artifact": {
+      "artifact_id": 17608505388,
+      "run_id": "51198163928"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+    "head_before": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+    "patch": {
+      "base": "286522d58809e4f4b6f5a40a147315a15ee8e35c",
+      "head": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/ssciwr--clang-tidy-wheel"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Commit 1 (67c904dd9306) adds ubuntu-24.04-riscv manylinux/musllinux rows and timeout-minutes: ${{ matrix.os == 'ubuntu-24.04-riscv' && 1080 || 360 }}. Commit 2 (eb9e25e16558, {debug}) enables pull_request CI with 23.1.8.0 override and fail-fast: false. Commit 3 (e2afc0b7a831, {debug}) removes macos-15-intel and macos-latest matrix rows.",
+          "evidence": "YAML/matrix validation passed in ubuntu-24.04-riscv (exit 0, sha256 c4eb55736c1e); pip 26.3.1 binary wheel resolution and sdist build passed in ubuntu-24.04-riscv (exit 0, sha256 0a5f12dc4a32); Round 1 review loop (3 reviewers) returned 3/3 OK with notes (0 P0, 0 P1).",
+          "lesson": "Both ubuntu-24.04-riscv jobs timed out at exactly 360m because native LLVM clang-tidy compilation takes ~13.1-13.5h on ubuntu-24.04-riscv; self-hosted runners support timeout-minutes > 360 when explicitly configured.",
+          "outcome": "adopted",
+          "title": "Rewrite series with riscv64 1080m timeout-minutes in Commit 1 and macOS removal in Commit 3 ({debug})"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose all four non-passing jobs in fork CI run 51065395270 against upstream run 50740749297 and riseproject-dev/python-wheels run 40519049155",
+          "why": "Identify whether each failure/cancellation was caused by the series, fork runner availability, or transient infrastructure before changing the workflow."
+        },
+        {
+          "what": "Rewrite the series from base a1435bc10475 with timeout-minutes folded into Commit 1, fork PR trigger in Commit 2 ({debug}), and macOS runner removal in Commit 3 ({debug})",
+          "why": "Keep non-debug changes before {debug} commits, give ubuntu-24.04-riscv 1080m (18h) headroom over measured 790-807m builds, and remove GitHub-hosted macos-* rows after macos-latest no_runner."
+        }
+      ],
+      "contribution_id": "ssciwr--clang-tidy-wheel/110",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "8e025d0bc845bd64a98b9b7a461f8fad36b9b1b29844409571c55d1ea7799714",
+      "open_items": [
+        "Observe native ubuntu-24.04-riscv manylinux and musllinux riscv64 builds in fork PR CI with the 1080m timeout; drop musllinux riscv64 if LLVM/musl fails while keeping manylinux riscv64.",
+        "Monitor ubuntu-24.04-arm manylinux armv7l for repeat exec format error flakes from GitHub's heterogeneous ARM64 runner pool (passed upstream in run 50740749297 and musllinux armv7l passed in run 51065395270)."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Run 51065395270 failed on manylinux armv7l with exec format error while musllinux armv7l passed in the same run and both armv7l jobs passed upstream in run 50740749297.",
+            "resolution": "Deferred per Rule 3: job passes upstream on main, so do not disable it; fail-fast: false protects the riscv64 jobs if the runner-pool flake recurs.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "ubuntu-24.04-arm manylinux armv7l exec format error flake left active in fork PR CI"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "Only macos-latest was cancelled with no_runner in run 51065395270 while macos-15-intel passed.",
+            "resolution": "Intentional per Rule 3: for a GitHub-hosted macos-* runner cancelled with no_runner, disable every macos-* entry of that matrix on the fork.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Commit 3 removes both macos-15-intel and macos-latest on the fork"
+          }
+        ],
+        "round_digests": [
+          "ccf1325e73e9da8d80e997e6d6efb1c13e7d67101679591320fdb09c94ff6222"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 (3 fresh reviewers: correctness/regressions, CI coverage/failure repair, simplicity/scope/security/conventions) returned 3/3 OK with notes, 0 P0 findings, and 0 P1 findings. Both P2 notes (leaving transient armv7l untouched per Rule 3 and removing all macos-* rows on the fork per Rule 3) were triaged as deferred/intentional; loop stopped cleanly."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Repaired fork CI failures from run 51065395270 by rewriting the series from base a1435bc10475: folded timeout-minutes (1080m for ubuntu-24.04-riscv, 360m otherwise) into Commit 1 because native LLVM builds take ~13.5h and hit the 6h default limit, kept fork PR trigger in Commit 2 ({debug}), and disabled macOS runners in Commit 3 ({debug}) for no_runner.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML, timeout-minutes expression, riscv64 rows, and macOS removal in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0, uname -m=riscv64, YAML_AND_MATRIX_OK 11 rows (2 riscv64, 0 macos), log sha256 c4eb55736c1e5d18c412a14652f9612b59fe5dfeed193c3f1f943d270bfc9d3b",
+          "result": "passed"
+        },
+        {
+          "check": "Public PyPI binary wheel resolution (--only-binary=:all:) and sdist build in ubuntu-24.04-riscv container",
+          "evidence": "Exit 0 with pip 26.3.1 (cmake 4.5.1 and ninja 1.13.2 manylinux_2_31_riscv64 wheels) and clang_tidy-19.1.6.tar.gz sdist, log sha256 0a5f12dc4a3279307bf9f33623e0ed5b4045ede4c345d285b214114f0979cb87",
+          "result": "passed"
+        },
+        {
+          "check": "Full LLVM 23.1.8 C++ compilation via cibuildwheel on native ubuntu-24.04-riscv",
+          "evidence": "Takes ~13.1-13.5h natively (riseproject-dev/python-wheels run 40519049155) and exceeds local container run timeout; deferred to fork PR CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "ssciwr--clang-tidy-wheel/110@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-22T23:10:55.756429+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51198163928"
+    }
+  },
+  "digests": {
+    "report": "aef43ec90b3a4f6cc6491bde05e5b336304460faf6dc14970ab0745ad11a6909"
+  },
+  "evidence_id": "report-ssciwr--clang-tidy-wheel--110-r3-51198163928",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Repaired fork CI failures from run 51065395270 by rewriting the series from base a1435bc10475: folded timeout-minutes (1080m for ubuntu-24.04-riscv, 360m otherwise) into Commit 1 because native LLVM builds take ~13.5h and hit the 6h default limit, kept fork PR trigger in Commit 2 ({debug}), and disabled macOS runners in Commit 3 ({debug}) for no_runner."
+}

@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "waiting_human",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -43,7 +43,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1506015759-51068019384-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,7 +57,13 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
+  "pending_human_action": {
+    "counter": "failed_tasks",
+    "escalated_at": null,
+    "kind": "repair_budget_exhausted",
+    "reminded_at": null,
+    "requested_at": "2026-12-22T23:52:02.184552+00:00"
+  },
   "phase": "development",
   "plan_evidence_id": "plan-chia-network--chialisp--104-r0",
   "prerequisite_ids": [],
@@ -94,7 +100,7 @@
     "number": 104,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/104"
   },
-  "updated_at": "2026-12-22T13:24:03.626343+00:00",
+  "updated_at": "2026-12-22T23:52:02.184552+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "9d16044fb6c07905479ae5255486d5d4ffff18cd",
