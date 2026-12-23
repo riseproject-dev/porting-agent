@@ -1,0 +1,128 @@
+{
+  "collected_at": "2026-12-23T03:51:47.183721+00:00",
+  "contribution_id": "shapely--shapely/676",
+  "data": {
+    "artifact": {
+      "artifact_id": 17623837910,
+      "run_id": "51214490153"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1",
+    "head_before": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",
+    "patch": {
+      "base": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",
+      "head": "a0df2d5c9a5d6ba2c5589c0201c0444dc092aeb1",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/shapely--shapely"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added manylinux_2_39_riscv64 and musllinux_1_2_riscv64 rows, CIBW_MANYLINUX_RISCV64_IMAGE and CIBW_MUSLLINUX_RISCV64_IMAGE, riscv64-only actions/setup-python@v7.1.0 (Python 3.14 with RISE mirror), and riscv64-only CIBW_ENVIRONMENT/CIBW_TEST_ENVIRONMENT pointing to https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.",
+          "evidence": "Local linux/riscv64 container build of GEOS 3.14.1, NumPy 2.5.5, and Shapely wheel passed pytest --pyargs shapely.tests -q (exit 0); cibuildwheel 4.4.0 --print-build-identifiers listed cp312-cp315t for manylinux_riscv64, musllinux_riscv64, and x86_64 (exit 0, sha256 811a232c3c1b4f51e36acc9a27e7b7a7fe6c39f20e02468a38fdd5e07eb35b35); 2-round review loop returned OK.",
+          "lesson": "pypa/cibuildwheel v4.4.0 skips actions/setup-python on non-X64/ARM64 runners and requires pip >= 26.2; adding a riscv64-scoped setup-python 3.14 step reuses the runner toolcache (pip 26.2.2) without changing x86_64/aarch64.",
+          "outcome": "adopted",
+          "title": "Extend build_wheels_linux in .github/workflows/release.yml with ubuntu-24.04-riscv rows"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Add manylinux_2_39_riscv64 and musllinux_1_2_riscv64 matrix rows, riscv64-scoped Python 3.14 setup for cibuildwheel 4.4.0, and riscv64-scoped RISE index env vars in .github/workflows/release.yml",
+          "why": "Follow the native-runner-per-arch topology of build_wheels_linux (aarch64 precedent #2204/#2363), ensure pypa/cibuildwheel v4.4.0 has pip >= 26.2 on ubuntu-24.04-riscv, and resolve numpy as a wheel until PyPI ships riscv64 numpy wheels (numpy/numpy#30216)."
+        }
+      ],
+      "contribution_id": "shapely--shapely/676",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "repro-build-test.log (exit 100, sha256 ba0f07e7fdc8b7acf93ab3457e3b02b0abb369afc119828c2441cf3a3a1d182d): ports.ubuntu.com and pypi.riseproject.dev blocked by sandbox proxy; worked around locally by building GEOS 3.14.1 from GitHub release tarball and numpy from PyPI sdist.",
+          "what": "apt-get update and pip access to pypi.riseproject.dev inside local reproduction container returned HTTP 403 from sandbox egress proxy"
+        }
+      ],
+      "history_digest": "dc99ad3de566f57fd37e99f2a452aebb7b57b215bfd9969d632168ac6cda85ad",
+      "open_items": [
+        "Verify live fork CI on ubuntu-24.04-riscv for both manylinux_2_39_riscv64 and musllinux_1_2_riscv64 (GEOS 3.14.1 ctest, numpy wheel resolution from https://pypi.riseproject.dev/simple, and total job wall time).",
+        "Verify pre-commit.yml and macOS/Windows matrix runners on the fork PR."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 simplicity/conventions reviewer noted that mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main lacked an inline workflow comment and commit-message rationale explaining why upstream actions/python-versions cannot be used.",
+            "resolution": "Added a 2-line comment above Set up Python in .github/workflows/release.yml and explained the mirror rationale in the amended commit message; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "Document rationale for setup-python mirror URL in workflow comment and commit message"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Round 1 simplicity/conventions reviewer noted the commit message referred to 'the linux/riscv64 reproduction container' using harness-specific phrasing.",
+            "resolution": "Rephrased to 'a linux/riscv64 Ubuntu 24.04 container' in the amended commit message; confirmed resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Neutral phrasing for local container validation note in commit message"
+          }
+        ],
+        "round_digests": [
+          "ce141c1bc60c65f9fd378547ae62e1bb1c09bc553c3def7ff4dff4a954302330",
+          "74630ebf09dcd6d7f88af5abf6a2fd5bc2dd7e566a2bfa78b9233738ef022883"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers: correctness/regressions, tests/CI/security, simplicity/scope/conventions) returned OK, OK, and OK with notes (1 P1, 1 P2). Both notes were fixed by adding a concise workflow comment and updating the commit message. Round 2 (2 fresh reviewers) confirmed both findings resolved with 0 open issues and verdict OK."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Added Linux riscv64 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel builds to .github/workflows/release.yml on ubuntu-24.04-riscv following the aarch64 precedent, validated locally on linux/riscv64, and passed a 2-round review loop.",
+      "task": "development_patch",
+      "verification": [
+        {
+          "check": "linux/riscv64 build of GEOS 3.14.1 + NumPy 2.5.5 + Shapely wheel and pytest --pyargs shapely.tests -q",
+          "evidence": "Container exited 0 on riscv64 (Python 3.12.16); captured prefix log sha256 a9a8f07b4154928f7534a3d2f47302479defb424f55236233a4f73a68304220f.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 cibuildwheel 4.4.0 build identifier resolution and toolcache Python 3.14.10 pip version",
+          "evidence": "Exit 0, log sha256 811a232c3c1b4f51e36acc9a27e7b7a7fe6c39f20e02468a38fdd5e07eb35b35; pip 26.2.2 verified and cp312-cp315t selected for manylinux_riscv64, musllinux_riscv64, and x86_64.",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax, trailing whitespace, and EOF newline check on .github/workflows/release.yml",
+          "evidence": "python3 yaml.safe_load + formatting assertions exited 0.",
+          "result": "passed"
+        },
+        {
+          "check": "Live fork CI run on ubuntu-24.04-riscv and pre-commit.yml",
+          "evidence": "Will execute automatically after trusted code pushes riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "shapely--shapely/676@g0.r3:development_patch",
+      "generation": 0,
+      "requested_at": "2026-12-23T00:43:26.392576+00:00",
+      "revision": 3,
+      "task": "development_patch",
+      "worker_run_id": "51214490153"
+    }
+  },
+  "digests": {
+    "report": "f6cb0a59bdb43d4b7c29f0fc43bedd8efe4674d0fb7ec712495e2681ece0261d"
+  },
+  "evidence_id": "report-shapely--shapely--676-r3-51214490153",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Added Linux riscv64 manylinux_2_39_riscv64 and musllinux_1_2_riscv64 wheel builds to .github/workflows/release.yml on ubuntu-24.04-riscv following the aarch64 precedent, validated locally on linux/riscv64, and passed a 2-round review loop."
+}
