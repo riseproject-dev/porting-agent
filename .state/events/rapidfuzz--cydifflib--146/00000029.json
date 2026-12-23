@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T16:56:49.800900+00:00",
+  "cause": {
+    "id": "branch:9f6eac682371",
+    "type": "observation"
+  },
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 7
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51387648608
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {
+    "revision": 8
+  }
+}

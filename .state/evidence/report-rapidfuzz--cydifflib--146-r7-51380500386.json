@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-23T16:56:49.800900+00:00",
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "data": {
+    "artifact": {
+      "artifact_id": 17686670039,
+      "run_id": "51380500386"
+    },
+    "changed_files": [
+      ".github/workflows/build.yml"
+    ],
+    "head_after": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+    "head_before": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+    "patch": {
+      "base": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+      "head": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/rapidfuzz--CyDifflib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Rebuilt riscv64-dev on f91239d8 with: (1) 5f260169 CMake 4.5 fix in src/cydifflib/CMakeLists.txt; (2) d8d3e284 upgrade pypa/cibuildwheel to v3.4.1 in build_wheels_linux only; (3) f5fd081d add riscv64 to build_wheels_linux; (4) ccd0a3ef {debug} disable build_wheels_macos; (5) b0b4853a {debug} disable build_wheels_pyodide.",
+          "evidence": "Pinned linux/riscv64 container sdist+wheel+pytest exit 0 (29 passed in 12.84s, log sha256 3d4a2f1592e6bfcba9932394c76947de160439e74863bb0d2618f9f868b98eb0); PyYAML check exit 0; Round 1 review 3/3 Verdict OK (series.mbox sha256 8cd981cb79e0771a3c2e5d2151fb4253d1c088cbd419e236af9b449b1170e5d7).",
+          "lesson": "Scoping the cibuildwheel v3.4.1 upgrade strictly to build_wheels_linux keeps build_wheels_pyodide unchanged upstream while a dedicated {debug} commit cleanly isolates the pre-existing Pyodide v2.23.2 404 on the fork.",
+          "outcome": "adopted",
+          "title": "5-commit rewrite implementing owner Option 1 (build_wheels_linux on v3.4.1, build_wheels_pyodide on v2.23.2 upstream + {debug} disabled on fork)"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited history.json (including owner steering seq 31-32 selecting Option 1), CI run 51115620426, .github/workflows/build.yml, and upstream rapidfuzz/CyDifflib main.",
+          "why": "Confirm exact requirements for keeping build_wheels_pyodide on v2.23.2 upstream and disabling it on the fork without affecting deploy-wheels or other jobs."
+        },
+        {
+          "what": "Rewrote riscv64-dev from base_sha f91239d8 into 5 atomic commits (3 non-debug commits + 2 single-concern {debug} commits).",
+          "why": "Follow owner steering, Rule 3, and Rule 9 cleanly without revert or fixup commits."
+        },
+        {
+          "what": "Ran mandatory linux/riscv64 container reproduction (sdist, wheel build, install, pytest) and 1 round of 3 parallel independent reviewers.",
+          "why": "Verify riscv64 build and test functionality and obtain independent review sign-off before delivering porting-out/."
+        }
+      ],
+      "contribution_id": "rapidfuzz--cydifflib/146",
+      "expected_revision": 7,
+      "failures": [
+        {
+          "evidence": "Raised timeout to 900s and re-ran; completed cleanly with exit 0, 29 passed in 12.84s, log sha256 3d4a2f1592e6bfcba9932394c76947de160439e74863bb0d2618f9f868b98eb0.",
+          "what": "First local linux/riscv64 container reproduction hit the 600s timeout (exit 124) right after pytest reported 29 passed."
+        }
+      ],
+      "history_digest": "587f9a39aaa17157678c385e1b9e6d270355b5e959ffe6e5d728c83cade67261",
+      "open_items": [
+        "Observe fork CI on pushed head b0b4853a8393f7388d191e446307e6645f27f1b6 to confirm build_sdist, build_wheels_windows, and all 31 build_wheels_linux jobs (including all 5 riscv64 jobs) pass with build_wheels_macos and build_wheels_pyodide skipped."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8cd981cb79e0771a3c2e5d2151fb4253d1c088cbd419e236af9b449b1170e5d7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 across 3 parallel fresh reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions/steering) on series.mbox sha256 8cd981cb79e0771a3c2e5d2151fb4253d1c088cbd419e236af9b449b1170e5d7 returned 3/3 Verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Implemented owner-selected Option 1 from riseproject-dev/porting-agent#146 via a clean 5-commit rewrite from base_sha f91239d8: preserved Commit 1 (CMake 4.5 rf_add_library fix), scoped Commit 2 (pypa/cibuildwheel@v3.4.1 upgrade with CIBW_ENABLE='pypy pypy-eol') to build_wheels_linux only so build_wheels_pyodide stays on v2.23.2 upstream, preserved Commit 3 (riscv64 Linux wheel builds) and Commit 4 ({debug} macOS disable), and added Commit 5 ({debug} disable pyodide wheel job on fork). Validated sdist+wheel+pytest (29 passed, exit 0) in the pinned linux/riscv64 container and passed Round 1 independent review (3/3 Verdict OK, 0 findings).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Mandatory linux/riscv64 container sdist build, wheel compilation, installation, and pytest",
+          "evidence": "exit 0, uname -m=riscv64, built cydifflib-1.2.0-cp312-cp312-linux_riscv64.whl, 29 passed in 12.84s, log sha256 3d4a2f1592e6bfcba9932394c76947de160439e74863bb0d2618f9f868b98eb0",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML validation (.github/workflows/build.yml)",
+          "evidence": "python3 yaml.safe_load exit 0; all 6 expected jobs parsed with build_wheels_macos.if=False, build_wheels_pyodide.if=False, riscv64 in build_wheels_linux.strategy.matrix.arch",
+          "result": "passed"
+        },
+        {
+          "check": "Full GitHub Actions cibuildwheel matrix via gh act",
+          "evidence": "Not run locally; will be validated by fork CI on push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "rapidfuzz--cydifflib/146@g0.r7:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:00:19.547890+00:00",
+      "revision": 7,
+      "task": "development_repair",
+      "worker_run_id": "51380500386"
+    }
+  },
+  "digests": {
+    "report": "b3aeebe5928add0031f8e0ccfa3f2b712f7e4b5fd1ddbfbdb5f49e7379ef31ac"
+  },
+  "evidence_id": "report-rapidfuzz--cydifflib--146-r7-51380500386",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Implemented owner-selected Option 1 from riseproject-dev/porting-agent#146 via a clean 5-commit rewrite from base_sha f91239d8: preserved Commit 1 (CMake 4.5 rf_add_library fix), scoped Commit 2 (pypa/cibuildwheel@v3.4.1 upgrade with CIBW_ENABLE='pypy pypy-eol') to build_wheels_linux only so build_wheels_pyodide stays on v2.23.2 upstream, preserved Commit 3 (riscv64 Linux wheel builds) and Commit 4 ({debug} macOS disable), and added Commit 5 ({debug} disable pyodide wheel job on fork). Validated sdist+wheel+pytest (29 passed, exit 0) in the pinned linux/riscv64 container and passed Round 1 independent review (3/3 Verdict OK, 0 findings)."
+}

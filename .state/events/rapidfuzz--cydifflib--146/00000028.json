@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T16:56:49.800900+00:00",
+  "cause": {
+    "id": "51380500386",
+    "type": "result"
+  },
+  "contribution_id": "rapidfuzz--cydifflib/146",
+  "details": {
+    "branch_head": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "9f6eac6823712e912a51e432e343cb6e08da4dd3",
+    "previous_head": "b96fb7b70cf7863021317c4b658975b2c0d4bcb0",
+    "report_evidence_id": "report-rapidfuzz--cydifflib--146-r7-51380500386",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51387648608
+  },
+  "schema_version": 1,
+  "sequence": 28,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

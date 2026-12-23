@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-23T16:56:49.800900+00:00",
+  "cause": {
+    "id": "51380504535",
+    "type": "result"
+  },
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "details": {
+    "branch_head": "25f8ea46030440476d759b8b186e1acd891079a2",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "25f8ea46030440476d759b8b186e1acd891079a2",
+    "previous_head": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+    "report_evidence_id": "report-tusharsadhwani--pytokens--432-r3-51380504535",
+    "result_status": "pushed",
+    "scope_extension": [
+      ".github/workflows/tox.yml"
+    ],
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51387648608
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

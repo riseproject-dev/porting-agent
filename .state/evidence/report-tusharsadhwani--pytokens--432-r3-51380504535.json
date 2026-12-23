@@ -1,0 +1,102 @@
+{
+  "collected_at": "2026-12-23T16:56:49.800900+00:00",
+  "contribution_id": "tusharsadhwani--pytokens/432",
+  "data": {
+    "artifact": {
+      "artifact_id": 17686291267,
+      "run_id": "51380504535"
+    },
+    "changed_files": [
+      ".github/workflows/tox.yml"
+    ],
+    "head_after": "25f8ea46030440476d759b8b186e1acd891079a2",
+    "head_before": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+    "patch": {
+      "base": "ce1cb8c1e64f090debbcdbc0caeae22e9ebf6f64",
+      "head": "25f8ea46030440476d759b8b186e1acd891079a2",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/tusharsadhwani--pytokens"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Reset riscv64-dev to base_sha e087823d, committed a 1-line pin of runs-on: ubuntu-24.04 in .github/workflows/tox.yml, then cherry-picked the validated riscv64 wheel commit (bfaa6503 -> 97d9afab) and trailing {debug} PR-matrix commit (ce1cb8c1 -> a75dbd34).",
+          "evidence": "YAML syntax OK; linux/riscv64 Docker reproduction passed editable install, pytest (4 passed), and pure-Python sdist/wheel build (exit 0, log sha256 0a7872332c60fc375c81e7ce7ebfa02aa97d07cf476f1537aeaf4cce8a862824); 3/3 fresh reviewers returned OK.",
+          "lesson": "Rewriting on base_sha keeps prerequisite CI fixes cleanly ordered before the riscv64 commit so upstream can review or drop the prerequisite independently.",
+          "outcome": "adopted",
+          "title": "Prerequisite ubuntu-24.04 pin in .github/workflows/tox.yml via series rewrite"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Insert prerequisite commit pinning jobs.build.runs-on to ubuntu-24.04 in .github/workflows/tox.yml before the riscv64 wheel and {debug} commits via rewrite on base_sha",
+          "why": "Fork CI run 51168923372 failed on Python 3.9 tests because ubuntu-latest moved to Ubuntu 26.04 without Python 3.9; owner selected Option 1 and granted scope for .github/workflows/tox.yml."
+        }
+      ],
+      "contribution_id": "tusharsadhwani--pytokens/432",
+      "expected_revision": 3,
+      "failures": [
+        {
+          "evidence": "First Docker run exited 1 on cffi (log sha256 86c8847b500cc5fdc3469d32c18f7bffba2c5319d222f03f9aa939d579f6f42a); installing build/test deps directly resolved all wheels from public PyPI and passed pytest + build in <60s (exit 0, log sha256 0a7872332c60fc375c81e7ce7ebfa02aa97d07cf476f1537aeaf4cce8a862824).",
+          "what": "Installing full .[dev] extra in linux/riscv64 Docker failed building cryptography/cffi for twine (missing libffi-dev); mypy . timed out at 300s under QEMU"
+        }
+      ],
+      "history_digest": "a7d34251a05073cd87fcc78dabd61563cb50edee90c18c7f9b491ac0dccfe4f2",
+      "open_items": [
+        "Observe fork PR CI on pushed head a75dbd34e3e7628cad7aade41cc5cbf9c65e7c8c to confirm all 7 tox.yml jobs (Python 3.9-3.15 including py314-type) pass on ubuntu-24.04 alongside all 16 wheels.yml jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "11e0cfd78a84f2afbcaa456dc785bd8ca52761d53b3c239d2628c8cb3554e8b7"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 round with 3 fresh read-only reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions/steering) on series digest 11e0cfd78a84f2afbcaa456dc785bd8ca52761d53b3c239d2628c8cb3554e8b7: all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote the riscv64-dev series on base_sha e087823d with a prerequisite commit pinning .github/workflows/tox.yml to ubuntu-24.04 before the existing riscv64 wheel commit and {debug} fork PR commit, per the owner's Option 1 decision on #432. Validated in the linux/riscv64 reproduction image and passed 1 review loop round (3/3 OK, 0 findings).",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML validation of .github/workflows/tox.yml and .github/workflows/wheels.yml",
+          "evidence": "python3 yaml.safe_load parsed both workflow files with exit 0.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker editable install, pytest, and sdist/wheel build",
+          "evidence": "Exit 0 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e... (uname -m == riscv64); 4 passed in 5.83s; built pytokens-0.4.1.tar.gz and py3-none-any.whl; log sha256 0a7872332c60fc375c81e7ce7ebfa02aa97d07cf476f1537aeaf4cce8a862824.",
+          "result": "passed"
+        },
+        {
+          "check": "gh act local workflow run",
+          "evidence": "Optional; tox.yml x64 ubuntu-24.04 matrix will be verified directly by GitHub Actions on the pushed head.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "tusharsadhwani--pytokens/432@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:00:19.547890+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51380504535"
+    }
+  },
+  "digests": {
+    "report": "67d7da6845f75749389c4ee07b63208e4e9826b590a34369f9ad69f23797e94a"
+  },
+  "evidence_id": "report-tusharsadhwani--pytokens--432-r3-51380504535",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote the riscv64-dev series on base_sha e087823d with a prerequisite commit pinning .github/workflows/tox.yml to ubuntu-24.04 before the existing riscv64 wheel commit and {debug} fork PR commit, per the owner's Option 1 decision on #432. Validated in the linux/riscv64 reproduction image and passed 1 review loop round (3/3 OK, 0 findings)."
+}
