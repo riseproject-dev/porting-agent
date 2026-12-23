@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-23T16:45:24.566324+00:00",
+  "cause": {
+    "id": "51380528882",
+    "type": "result"
+  },
+  "contribution_id": "opennmt--ctranslate2/705",
+  "details": {
+    "branch_head": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+    "previous_head": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+    "report_evidence_id": "report-opennmt--ctranslate2--705-r3-51380528882",
+    "result_status": "pushed",
+    "scope_extension": [
+      "python/tests/test_transformers.py"
+    ],
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51385173466
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

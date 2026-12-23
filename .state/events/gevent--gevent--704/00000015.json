@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T16:45:24.566324+00:00",
+  "cause": {
+    "id": "branch:253149634de7",
+    "type": "observation"
+  },
+  "contribution_id": "gevent--gevent/704",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "253149634de7822ce7785cfb67b7da5e5505efc7",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 3
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51385173466
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 4
+  }
+}

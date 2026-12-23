@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T16:45:24.566324+00:00",
+  "cause": {
+    "id": "51380508212",
+    "type": "result"
+  },
+  "contribution_id": "fonttools--py-zopfli/580",
+  "details": {
+    "branch_head": "08e4edd9c146d7d043e4cb5bd6c4a3dcebd09d5b",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "08e4edd9c146d7d043e4cb5bd6c4a3dcebd09d5b",
+    "previous_head": "54977c8cceb885170224d73772374aa0d48a3dbe",
+    "report_evidence_id": "report-fonttools--py-zopfli--580-r3-51380508212",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51385173466
+  },
+  "schema_version": 1,
+  "sequence": 14,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

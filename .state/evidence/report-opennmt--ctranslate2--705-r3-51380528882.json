@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-23T16:45:24.566324+00:00",
+  "contribution_id": "opennmt--ctranslate2/705",
+  "data": {
+    "artifact": {
+      "artifact_id": 17684142610,
+      "run_id": "51380528882"
+    },
+    "changed_files": [
+      "python/tests/test_transformers.py"
+    ],
+    "head_after": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+    "head_before": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+    "patch": {
+      "base": "9ec4dda7231a7f1d2c79c224c53b24a2f05979cc",
+      "head": "e2a4be03d5b4d3708658809b0b438786562a9d4e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/OpenNMT--CTranslate2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added import platform and probs_abs_tol = 1e-2 if platform.machine() == 'riscv64' else 1e-3 in TestWhisper::test_transformers_whisper_align, preserving exact result.alignments assertions and abs=1e-3 on all non-riscv64 architectures. Rewrote the series from base_sha to fold this into commit 3 (ed597a0) and replayed the {debug} commit (bffe1bc) on top.",
+          "evidence": "linux/riscv64 container check (exit 0, log sha256 b26c66b5f2b205e8fa1342e88ba3c2165c2165c0b96363b83dfe2281d3d72f20) verified uname -m=riscv64, py_compile, black==22.12.0, isort==5.13.2, flake8==7.5.0, and pytest.approx tolerance on the CI-recorded jfk/mr_quilter sums. 3-reviewer loop returned 2 OK, 1 OK with optional P2 note.",
+          "lesson": "Rewriting from base_sha kept non-debug commits at 3 (within max_commits=3) and preserved {debug} commit ordering while producing a single-file net diff against expected_head.",
+          "outcome": "adopted",
+          "title": "riscv64-only tolerance relaxation in python/tests/test_transformers.py folded into riscv64 commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Relaxed TestWhisper::test_transformers_whisper_align text_token_probs sum tolerance to abs=1e-2 when platform.machine() == 'riscv64' (keeping abs=1e-3 on all other platforms and exact result.alignments checks) and folded the change into the riscv64 commit via rewrite from base_sha.",
+          "why": "Resolve the 3 failing TestWhisper::test_transformers_whisper_align cases in fork CI run 51164166302 on ubuntu-24.04-riscv per the owner's authority answer on tracking issue #705 while staying within max_commits=3 and keeping the {debug} commit last."
+        }
+      ],
+      "contribution_id": "opennmt--ctranslate2/705",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "7251f60b058b6c92ef815f280b2d39803e75597a259299f126317d1550397eae",
+      "open_items": [
+        "Verify full native ubuntu-24.04-riscv test-python-wheels pytest execution (including exact result.alignments checks in TestWhisper::test_transformers_whisper_align) on the next fork CI run."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Lines 31-32 of python/tools/prepare_build_environment_linux.sh retain two comments about NUM_THREADS and NUM_PARALLEL copied from the aarch64 branch (lines 17-18) above a make invocation that does not set those variables.",
+            "resolution": "Deferred as optional style note from an earlier unchanged hunk; not touching prepare_build_environment_linux.sh keeps the repair net diff strictly to python/tests/test_transformers.py.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Pre-existing unused OpenBLAS thread comments in riscv64 branch of prepare_build_environment_linux.sh"
+          }
+        ],
+        "round_digests": [
+          "7a3125d6285d779e419c8c0c1169e1a7ec7631f5f87745c145d9ec7704a8469a"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 fresh read-only reviewers (correctness/regressions, tests/CI/style, simplicity/scope/commit-rules) on series.mbox (sha256 7a3125d6285d779e419c8c0c1169e1a7ec7631f5f87745c145d9ec7704a8469a). Two returned OK with no issues and one returned OK with one optional P2 note on pre-existing comments in prepare_build_environment_linux.sh; 0 P0 and 0 P1 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Relaxed the text_token_probs sum tolerance in TestWhisper::test_transformers_whisper_align (python/tests/test_transformers.py) from abs=1e-3 to abs=1e-2 on riscv64 only per owner scope grant on issue #705, folded into the riscv64 commit via rewrite (3 non-debug commits + 1 {debug} commit), validated Python style and riscv64 tolerance in the linux/riscv64 container, and passed a 3-reviewer review loop.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container Python compile, check-python-style (black/isort/flake8), and riscv64 tolerance verification",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (uname -m=riscv64, black 22.12.0, isort 5.13.2, flake8 7.5.0, pytest.approx checks passed; log sha256 b26c66b5f2b205e8fa1342e88ba3c2165c2165c0b96363b83dfe2281d3d72f20).",
+          "result": "passed"
+        },
+        {
+          "check": "Net diff vs expected_head and commit_rules compliance",
+          "evidence": "git diff --name-only --no-renames 9ec4dda7231a7f1d2c79c224c53b24a2f05979cc bffe1bc82ac8eaab40fc9e0180418ff38ba1ee9a returned only python/tests/test_transformers.py; 3 non-debug commits + 1 trailing {debug} commit.",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end Whisper alignment pytest on native ubuntu-24.04-riscv",
+          "evidence": "No C++/CMake/workflow changes relative to expected_head (which already passed native C++ tests, wheel build, and 359/362 pytest cases in CI run 51164166302); deferred to native fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "opennmt--ctranslate2/705@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:00:19.547890+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51380528882"
+    }
+  },
+  "digests": {
+    "report": "be49089a94dda651db30865a24f1ee61d28c7fc668ad518cadfc84248eb886cd"
+  },
+  "evidence_id": "report-opennmt--ctranslate2--705-r3-51380528882",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Relaxed the text_token_probs sum tolerance in TestWhisper::test_transformers_whisper_align (python/tests/test_transformers.py) from abs=1e-3 to abs=1e-2 on riscv64 only per owner scope grant on issue #705, folded into the riscv64 commit via rewrite (3 non-debug commits + 1 {debug} commit), validated Python style and riscv64 tolerance in the linux/riscv64 container, and passed a 3-reviewer review loop."
+}

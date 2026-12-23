@@ -1,0 +1,104 @@
+{
+  "collected_at": "2026-12-23T16:45:24.566324+00:00",
+  "contribution_id": "jquast--wcwidth/655",
+  "data": {
+    "artifact": {
+      "artifact_id": 17684797517,
+      "run_id": "51380512558"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "4268d874e4b834bec5a4d087b7b43ae3eb852a6e",
+    "head_before": "05c8f04469c715a16d402ea1f9621033073afac4",
+    "patch": {
+      "base": "05c8f04469c715a16d402ea1f9621033073afac4",
+      "head": "4268d874e4b834bec5a4d087b7b43ae3eb852a6e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/jquast--wcwidth"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added three separate {debug} commits on top of 05c8f04469c715a16d402ea1f9621033073afac4: (1) remove macos-latest and macos-26-intel from wheels.yml and macos-latest from ci.yml; (2) add if: false to jobs.codspeed in codspeed.yml; (3) set if: false on Upload coverage to Codecov in ci.yml while preserving the <100% coverage gate.",
+          "evidence": "Commits 3f8dbee0, 71f7d9e9, 03a80002 (series SHA-256 8dfe100d4de1c0a7f13b0f5239a9081df8e19c2e0eddc16ab0e8962416827087). yaml.safe_load passed; linux/riscv64 C11 and Python pytest (2049 passed, 14 skipped) passed; 3/3 reviewers returned OK.",
+          "lesson": "Grouping all macos-* removals in one {debug} commit and isolating each approved external-service disable in its own {debug} commit keeps the series clean and easy to strip at submission rewrite.",
+          "outcome": "adopted",
+          "title": "Append one {debug} commit per fork-CI concern per owner Option 1 approval"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended three {debug} commits (.github/workflows/wheels.yml, .github/workflows/ci.yml, .github/workflows/codspeed.yml) to resolve fork-environment CI failures per owner steering on issue #655.",
+          "why": "On 05c8f04469c715a16d402ea1f9621033073afac4, the native ubuntu-24.04-riscv wheel job passed, while fork CI failed due to macos-latest no_runner cancellations (wheels.yml, ci.yml), CodSpeed OIDC 401 on the unregistered fork, and Codecov upload requiring CODECOV_TOKEN."
+        },
+        {
+          "what": "Validated workflow YAML syntax, ran direct linux/riscv64 C11 and Python wheel build/test reproduction in Docker, and completed 1 round of 3 parallel read-only subagent reviewers.",
+          "why": "Ensure the appended {debug} workflow series is syntactically valid, preserves the working riscv64 build/tests and 100% coverage check, and satisfies Rule 3 and the review loop gate."
+        }
+      ],
+      "contribution_id": "jquast--wcwidth/655",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "655fd9d73ea225666e47a8b5fc0f74650967e3e0be9defa02fc5e8c473fc3dff",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "8dfe100d4de1c0a7f13b0f5239a9081df8e19c2e0eddc16ab0e8962416827087"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 fresh read-only reviewers in parallel on series 8dfe100d4de1c0a7f13b0f5239a9081df8e19c2e0eddc16ab0e8962416827087 (correctness/regressions, tests/validation/security, and simplicity/scope/conventions). All 3 verified the diffs against task.json, plan.json, history.json, and the workflow files and returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended three focused {debug} workflow commits on top of 05c8f04469c715a16d402ea1f9621033073afac4 implementing Option 1 as approved by @luhenry on issue #655: removing macos-* runners from wheels.yml and ci.yml, disabling codspeed.yml, and skipping the Codecov upload step in ci.yml while keeping the 100% coverage check.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax check of modified workflows",
+          "evidence": "python3 yaml.safe_load succeeded on .github/workflows/wheels.yml, .github/workflows/ci.yml, and .github/workflows/codspeed.yml.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker libwcwidth C11 build and test",
+          "evidence": "Exit 0 in ubuntu-24.04-riscv container (uname -m = riscv64, GCC 13.3.0); log SHA-256 fe21d604eaed7498b917f57eb1ae403ba367e90f2cbabb6db1ee35e913aaec18.",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 Docker wheel build and pytest suite",
+          "evidence": "Built wcwidth-0.9.6-cp310-abi3-linux_riscv64.whl, verified _wcwidth_c.abi3.so import from /tmp, 2049 passed, 14 skipped in 44.86s; log SHA-256 662ec9ebe8d91de9d862a55f1fcf0121455ed5c550f2163400429b0a035b19aa.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent review loop (Round 1, 3 reviewers)",
+          "evidence": "All 3 reviewers (correctness/regressions, tests/validation/security, simplicity/scope/conventions) returned OK with no findings on series SHA-256 8dfe100d4de1c0a7f13b0f5239a9081df8e19c2e0eddc16ab0e8962416827087.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "jquast--wcwidth/655@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:00:19.547890+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51380512558"
+    }
+  },
+  "digests": {
+    "report": "12cb38203b06e86dfc6c007e7a3ef6687f8841405b483b3e1c4648e27e671491"
+  },
+  "evidence_id": "report-jquast--wcwidth--655-r3-51380512558",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended three focused {debug} workflow commits on top of 05c8f04469c715a16d402ea1f9621033073afac4 implementing Option 1 as approved by @luhenry on issue #655: removing macos-* runners from wheels.yml and ci.yml, disabling codspeed.yml, and skipping the Codecov upload step in ci.yml while keeping the 100% coverage check."
+}

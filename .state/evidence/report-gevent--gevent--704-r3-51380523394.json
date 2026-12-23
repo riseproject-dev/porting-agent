@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-23T16:45:24.566324+00:00",
+  "contribution_id": "gevent--gevent/704",
+  "data": {
+    "artifact": {
+      "artifact_id": 17683887928,
+      "run_id": "51380523394"
+    },
+    "changed_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "head_after": "253149634de7822ce7785cfb67b7da5e5505efc7",
+    "head_before": "57dd4a6251444503339e5335d35e256f29d6bb17",
+    "patch": {
+      "base": "57dd4a6251444503339e5335d35e256f29d6bb17",
+      "head": "253149634de7822ce7785cfb67b7da5e5505efc7",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/gevent--gevent"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Keep the two reviewed non-debug commits untouched and append three {debug} commits: (1) disable unsupported macos-14 and its exclude entries, (2) disable the 7 upstream-failing ubuntu-latest CPython jobs plus orphaned coveralls_finish while retaining passing pypy-3.11-v7.3.21, (3) disable 3.15-dev in test_win.",
+          "evidence": "Validated in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba (exit 0, log sha256 345c98f847d59c6260c4bcbed47e19e9e8034ff6d9bf1e4c19d7f25f495bbf0e); Round 2 review loop passed unanimously (3/3 Verdict: OK).",
+          "lesson": "When disabling all coverage-uploading legs of a matrix on a fork, also check downstream coverage-finalization jobs (like coveralls_finish) that omit fail-on-error: false.",
+          "outcome": "adopted",
+          "title": "Append three one-concern-per-commit {debug} commits to .github/workflows/ci.yml"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Verified all 7 upstream-failing ubuntu-latest jobs in upstream run 45981362106 and appended three {debug} commits to .github/workflows/ci.yml.",
+          "why": "Unblock manylinux (needs: test) and allow fork CI to go green per owner Option 1 approval on riseproject-dev/porting-agent#704."
+        },
+        {
+          "what": "Ran a 2-round independent review loop and fixed Round 1 findings (disabling orphaned coveralls_finish and citing fork run URL in commit 2/3).",
+          "why": "Ensure no fork CI breakage from coveralls_finish running with zero Coveralls Parallel uploads and full commit traceability."
+        }
+      ],
+      "contribution_id": "gevent--gevent/704",
+      "expected_revision": 3,
+      "failures": [],
+      "history_digest": "8c04bb6f0dede4f12cf63001b1522a27a58c4583be43092b88d54556ffedd768",
+      "open_items": [
+        "Observe GitHub Actions fork CI on the pushed head c338cbd185726cbb09867b08f3f2b429cbbee949 to confirm manylinux_2_39_riscv64 and musllinux_1_2_riscv64 build, smoke-test, and pass."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": 2,
+            "detail": "After Patch 2/3 removes all CPython legs from jobs.test, only pypy-3.11-v7.3.21 remains (which skips Coveralls Parallel), while jobs.coveralls_finish (needs: test) omits fail-on-error: false and risks failing fork CI.",
+            "resolution": "Added if: false to jobs.coveralls_finish in Patch 2/3 (fb33315c) and documented the reason in its commit message; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P1",
+            "status": "fixed",
+            "title": "coveralls_finish remains enabled with zero Coveralls Parallel uploads"
+          },
+          {
+            "closed_in_round": 2,
+            "detail": "Patch 2/3 cited upstream run 45981362106 but omitted fork run 51164126087.",
+            "resolution": "Added fork run URL https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51164126087 to Patch 2/3 commit message; verified resolved in Round 2.",
+            "round": 1,
+            "severity": "P2",
+            "status": "fixed",
+            "title": "Commit 2/3 message omits fork run URL"
+          }
+        ],
+        "round_digests": [
+          "13ea29b4719912857599cbd20efd11db9efc2f78db1e64900155f690e9599dcc",
+          "70a648e8e7d397fd19e6c5e163f92c1fb4ae3dfb6cd68b602118b53981468ca6"
+        ],
+        "rounds": 2,
+        "stopped_because": "clean",
+        "summary": "Round 1 (3 reviewers) raised 1 P1 (orphaned coveralls_finish job without fail-on-error: false) and 1 P2 (missing fork run URL in commit 2/3). Both were fixed in Patch 2/3 via a worker fix pass. Round 2 (3 fresh reviewers) confirmed both resolved with no regressions (3/3 Verdict: OK)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended three fork-only {debug} commits to .github/workflows/ci.yml on top of 57dd4a6251444503339e5335d35e256f29d6bb17 per owner @luhenry's Option 1 approval on issue #704: disabled retired macos-14, the 7 upstream-failing ubuntu-latest CPython jobs (plus orphaned coveralls_finish), and test_win 3.15-dev. Validated in ubuntu-24.04-riscv and passed a 2-round review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Upstream CI run 45981362106 job conclusions and failing steps",
+          "evidence": "Queried gevent/gevent run 45981362106 via GitHub Actions API; confirmed all 7 ubuntu-latest CPython jobs fail at identical steps.",
+          "result": "passed"
+        },
+        {
+          "check": "riscv64 container validation of ci.yml YAML/matrices and make-manylinux syntax",
+          "evidence": "docker run --platform linux/riscv64 on ubuntu-24.04-riscv@sha256:e6639e0e... exited 0 (log sha256 345c98f847d59c6260c4bcbed47e19e9e8034ff6d9bf1e4c19d7f25f495bbf0e).",
+          "result": "passed"
+        },
+        {
+          "check": "GitHub Actions CI run of manylinux_2_39_riscv64 and musllinux_1_2_riscv64 on fork PR",
+          "evidence": "Deferred to fork CI after push of c338cbd185726cbb09867b08f3f2b429cbbee949.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "gevent--gevent/704@g0.r3:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:00:19.547890+00:00",
+      "revision": 3,
+      "task": "development_repair",
+      "worker_run_id": "51380523394"
+    }
+  },
+  "digests": {
+    "report": "8981a5682a73faf502a135a7943140868bf231372dad2053606938d69d365ddc"
+  },
+  "evidence_id": "report-gevent--gevent--704-r3-51380523394",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended three fork-only {debug} commits to .github/workflows/ci.yml on top of 57dd4a6251444503339e5335d35e256f29d6bb17 per owner @luhenry's Option 1 approval on issue #704: disabled retired macos-14, the 7 upstream-failing ubuntu-latest CPython jobs (plus orphaned coveralls_finish), and test_win 3.15-dev. Validated in ubuntu-24.04-riscv and passed a 2-round review loop cleanly."
+}
