@@ -1,0 +1,159 @@
+{
+  "collected_at": "2026-12-23T10:01:49.125301+00:00",
+  "contribution_id": "jquast--wcwidth/655",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml",
+      "pyproject.toml",
+      "tox.ini",
+      ".github/workflows/release.yml",
+      "bin/check-release.py"
+    ],
+    "base_ref": "master",
+    "base_sha": "441aad3cf5164ed0d3453f4fb9c9bfc4db15662f",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-3d97301178fb6bbc2d48be1b7c67ad2e",
+        "path": ".state/evidence/history-3d97301178fb6bbc2d48be1b7c67ad2e.json",
+        "sha256": "8318f4d58731fe1c963ac6493f1788af2244f946969bf30ff62a1c55dc223c27"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507559151-51161566215-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Run benchmarks' failed (failure)",
+            "job 'cp310-abi3 cp314t cp315t arm64 wheels on macos-latest' did not execute (cancelled)",
+            "job 'tests (macos-latest, 3.9)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/wheels.yml run 51161566215 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`wcwidth` has zero runtime dependencies and 34 direct reverse dependencies in the project graph, matching `pyproject.toml`.\n\n- Runtime dependencies: both `project_graph_query` and `pyproject.toml` confirm zero third-party runtime dependencies.\n- Build and test dependencies (not modeled as runtime edges in the graph, verified against `pyproject.toml`, PyPI, and a `linux/riscv64` container install): `setuptools>=61`, `wheel`, `pytest`, `pytest-cov`, and their transitive dependencies (`coverage`, `iniconfig`, `packaging`, `pluggy`, `pygments`) all resolve as `py3-none-any` wheels from public PyPI.\n- Reverse dependencies: 34 packages in the graph depend directly on `wcwidth` (including `prompt-toolkit`, `tabulate`, `prettytable`, `blessed`, `ftfy`, `urwid`, and `visidata`), underscoring the ecosystem benefit of shipping compiled `riscv64` wheels on PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml",
+                "pyproject.toml",
+                "tox.ini",
+                ".github/workflows/release.yml",
+                "bin/check-release.py"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/wheels.yml` adds the `ubuntu-24.04-riscv` (`archs: riscv64`) row next to `ubuntu-24.04-arm`; `pyproject.toml` adds `\"riscv64\"` to `[tool.cibuildwheel.linux] archs` (leaving `manylinux-riscv64-image` unset so `cibuildwheel@v4.3.5` selects `manylinux_2_39`); `tox.ini` `[testenv:build-wheels]` `commands_pre` currently registers `qemu-aarch64` binfmt for local x86_64 builds and may optionally register `qemu-riscv64` too.",
+                  "paths": [
+                    ".github/workflows/wheels.yml",
+                    "pyproject.toml",
+                    "tox.ini"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`cibuildwheel` runs `test-command` from `pyproject.toml` natively inside the `ubuntu-24.04-riscv` wheel job, matching `ubuntu-24.04-arm`. `.github/workflows/ci.yml` has no `aarch64` job, so no separate `riscv64` CI test job is added.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/release.yml` calls `bin/check-release.py`, which dynamically discovers expected wheels from `cibuildwheel --print-build-identifiers` and validates `wheels-*` artifacts automatically. Both paths are included in scope only in case measured `ubuntu-24.04-riscv` build time exceeds `POLL_TIMEOUT` (45 minutes).",
+                  "paths": [
+                    ".github/workflows/release.yml",
+                    "bin/check-release.py"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` holds `[tool.cibuildwheel.linux] archs`, which must include `\"riscv64\"`. `setup.py` needs no changes because `cp310-abi3` builds natively in `cibuildwheel@v4.3.5`'s `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`docs/developing.rst`, `docs/intro.rst`, `docs/libwcwidth.rst`, and `docs/history.rst` do not list wheel architectures, and `@jquast` updates `docs/history.rst` at release time rather than in CI/packaging PRs.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`wcwidth/_wcwidth_c.c` and `libwcwidth/src/*.c` are portable ISO C11 with zero architecture-specific code, assembly, or intrinsics; all 181 C11 tests and 1,915 Python tests passed on `linux/riscv64`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-jquast--wcwidth--655-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-jquast--wcwidth--655-r0.json",
+            "sha256": "93a66dbcccf5589f37ef4f6c5a32bd1d9da6d19523f221a571427e9e8baf061f"
+          },
+          "summary": "Completed upstream and local riscv64 research for jquast/wcwidth (0.9.6). PyPI publishes 27 compiled C11 extension wheels across x86_64/i686/aarch64/macOS/Windows plus a py3-none-any fallback, but no riscv64 binary wheels. Verified in linux/riscv64 Docker that all 181 libwcwidth C11 tests and 1,915 Python tests pass against _wcwidth_c.abi3.so, all build/test dependencies resolve as py3-none-any wheels from public PyPI, and cibuildwheel@v4.3.5 supports cp310-abi3 (manylinux_2_39 and musllinux_1_2), cp314t, and cp315t for riscv64 without patching setup.py. Recommending develop (configuration_integration) to add a native ubuntu-24.04-riscv row to .github/workflows/wheels.yml and riscv64 to pyproject.toml."
+        }
+      ],
+      "requested_at": "2026-12-23T10:01:49.125301+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/jquast/wcwidth\n\n### Packages\n\nwcwidth\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 13 (wcwidth 0.9.6). The RISE index has riscv64 wheels for 0.9.6.\n\n- Topology in `.github/workflows/wheels.yml`: one native runner per architecture by design (the comment says emulation \"would build them fine but skip or fake the tests\"), aarch64 on `ubuntu-24.04-arm`. riscv64 would join as a native `ubuntu-24.04-riscv` row; QEMU goes against the stated policy.\n- `pyproject.toml` pins `manylinux2014` images and lists Linux archs `x86_64 i686 aarch64`; riscv64 needs its arch added and `manylinux_2_39`. A `py3-none-any` wheel built with `WCWIDTH_NO_EXTENSION=1` already installs on riscv64 without compiling.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-wcwidth.yml (single patch raising the abi3 floor from cp310 to cp311, marked RISE-only).\n- No riscv64 issue or PR found in this repo.\n",
+        "description_digest": "0729172f213bfb03c58b396b5aa12ff5974c4ce25ffabbf0ae3f77430dfac637",
+        "id": 7192937242,
+        "number": 655,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/655"
+      }
+    },
+    "contribution_id": "jquast--wcwidth/655",
+    "dedupe_key": "jquast--wcwidth/655@g0.r2:development_repair",
+    "distributions": [
+      "wcwidth"
+    ],
+    "expected_head": "05c8f04469c715a16d402ea1f9621033073afac4",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/jquast--wcwidth",
+    "fork_name": "jquast--wcwidth",
+    "fork_repository_id": 1507559151,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507559151-51161566215-1",
+      "plan-jquast--wcwidth--655-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 655,
+    "upstream": "jquast/wcwidth",
+    "upstream_facing": false,
+    "upstream_repository_id": 18464187
+  },
+  "digests": {
+    "task_id": "3d97301178fb6bbc2d48be1b7c67ad2e327db211cfc10f92fb997e711befafc0"
+  },
+  "evidence_id": "task-3d97301178fb6bbc2d48be1b7c67ad2e",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task jquast--wcwidth/655@g0.r2:development_repair"
+}

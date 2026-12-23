@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_human",
+  "activity": "idle",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -67,7 +67,12 @@
     "revision": 4
   },
   "last_ci_evidence_id": "ci-1505910938-50937415158-1",
-  "merge": null,
+  "merge": {
+    "evidence_id": "merge-1003233658-1537-988a7a289224",
+    "merge_sha": "988a7a2892249c48be9024f477a82a1d3af24f0b",
+    "merged_at": "2026-12-23T10:05:06Z",
+    "target_ref": "main"
+  },
   "owners": {
     "backup": null,
     "handoff_reviewer": null,
@@ -82,14 +87,8 @@
   "pending_feedback_evidence_ids": [
     "review-1003233658-1537-7958254366"
   ],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "answer_reviewer",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T16:41:24.584766+00:00"
-  },
-  "phase": "upstream_review",
+  "pending_human_action": null,
+  "phase": "release_wait",
   "plan_evidence_id": "plan-breez--spark-sdk--94-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -130,7 +129,7 @@
     "number": 94,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/94"
   },
-  "updated_at": "2026-12-22T16:41:24.584766+00:00",
+  "updated_at": "2026-12-23T10:01:49.125301+00:00",
   "upstream": {
     "base_ref": "main",
     "base_sha": "1d34e096b2b0cae503a6b6779de4c8aa40962539",
