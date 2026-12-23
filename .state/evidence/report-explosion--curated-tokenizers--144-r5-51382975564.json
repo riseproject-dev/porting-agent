@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-23T17:30:04.047176+00:00",
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "data": {
+    "artifact": {
+      "artifact_id": 17689350288,
+      "run_id": "51382975564"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml",
+      ".github/workflows/test.yml",
+      "pyproject.toml"
+    ],
+    "head_after": "335ca461e9e6d3ac37c0e69647c9fb5b67ab03bb",
+    "head_before": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+    "patch": {
+      "base": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+      "head": "335ca461e9e6d3ac37c0e69647c9fb5b67ab03bb",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/explosion--curated-tokenizers"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Added build_wheels_riscv64 on ubuntu-24.04-riscv with strategy.matrix.libc: [manylinux, musllinux] and CIBW_BUILD: \"*-${{ matrix.libc }}_riscv64\", uploading cibw-wheels-ubuntu-24.04-riscv-${{ matrix.libc }}. Added needs: [build_wheels_riscv64] on build_wheels so explosion/gha-cibuildwheel's create_release downloads cibw-* including both riscv64 artifacts.",
+          "evidence": "Verified explosion/gha-cibuildwheel@2ade48ac uses pattern: cibw-* and pypa/cibuildwheel@v4.3.3 defines 9 manylinux_riscv64 + 9 musllinux_riscv64 targets; PyYAML passed; 3/3 reviewers returned OK.",
+          "lesson": "Calling explosion/gha-cibuildwheel multiple times would collide on cibw-sdist and cibw-wheels-ubuntu-24.04-riscv-0 artifact names; a dedicated matrix job feeding build_wheels via needs avoids duplication and collisions.",
+          "outcome": "adopted",
+          "title": "Split riscv64 wheel builds into manylinux and musllinux matrix legs in cibuildwheel.yml"
+        },
+        {
+          "description": "Dropped commit 18b43001 ([tool.cibuildwheel.linux] DIST_EXTRA_CONFIG) via rewrite on base e11413c so pyproject.toml stays unchanged from upstream.",
+          "evidence": "Run 51084190461 proved setuptools per-Extension parallel left 42 .cc files in _spp serial (5h 59m 44s timeout); riscv64 container build + mypy + pytest (29 passed, 1 skipped) passed cleanly without it (log sha256 8f039929617df312cac4d01d7e80eee0265c410b4b67b0fe584254a1301b4524).",
+          "lesson": "Once riscv64 is split into ~2.1h manylinux and musllinux jobs, modifying pyproject.toml is unnecessary and keeping it untouched minimizes upstream diff.",
+          "outcome": "adopted",
+          "title": "Remove ineffective pyproject.toml parallel build_ext workaround"
+        },
+        {
+          "description": "Commit f711e42 adds pull_request trigger and gates build_wheels to tags so fork PR CI runs build_wheels_riscv64 directly; commit de16ba7 disables ubuntu-latest (base run 50893085801) and macos-latest (no_runner run 51084188277) in test.yml.",
+          "evidence": "Both {debug} commits touch only .github/workflows/* and appear strictly after non-debug commits; 3/3 reviewers confirmed clean isolation and tag-gating of contents: write.",
+          "lesson": "Running the actual build_wheels_riscv64 job on pull_request via a 2-line {debug} diff avoids duplicating workflow logic in debug commits.",
+          "outcome": "adopted",
+          "title": "Fork-only {debug} commits for cibuildwheel pull_request and test.yml runner disables"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Inspected explosion/gha-cibuildwheel/.github/workflows/cibuildwheel.yml@2ade48ac and pypa/cibuildwheel@v4.3.3 build-platforms.toml to design a clean manylinux/musllinux split for riscv64 without duplicating release logic or colliding on artifact names.",
+          "why": "Follow @luhenry's Option 3 directive in riseproject-dev/porting-agent#144 while preserving explosion/gha-cibuildwheel draft release bundling."
+        },
+        {
+          "what": "Rewrote the series on base e11413c into 2 non-debug commits (520989a setup-python upgrade, 1b21189 riscv64 test + split wheel builds) followed by 2 {debug} commits (f711e42 pull_request trigger for cibuildwheel.yml, de16ba7 disabling ubuntu-latest and macos-latest in test.yml).",
+          "why": "Keep {debug} commits strictly after non-debug commits, remove the ineffective pyproject.toml DIST_EXTRA_CONFIG workaround, stay within max_commits=3, and address macos-latest no_runner cancellations."
+        },
+        {
+          "what": "Reproduced mypy, sdist/wheel build, and pytest --pyargs curated_tokenizers in the linux/riscv64 container image and ran 1 review loop round with 3 fresh read-only reviewers.",
+          "why": "Validate the rewritten series on riscv64 and verify correctness, CI coverage, scope, security, and commit rules before delivering."
+        }
+      ],
+      "contribution_id": "explosion--curated-tokenizers/144",
+      "expected_revision": 5,
+      "failures": [],
+      "history_digest": "ce9d7cd089e9ccf55e119eaf1fdcdd3d4b24805eb9b2e9a21444ac07909d9b24",
+      "open_items": [
+        "Observe fork PR CI for test.yml (ubuntu-24.04-riscv 3.12-3.14, windows-latest 3.9-3.14) and cibuildwheel.yml (build_wheels_riscv64 manylinux and musllinux legs) after push."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "910e8be97c994eb23ca57359a5231bff7a976ee7b4c3deac3f66e586588422f8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Ran 1 review round with 3 fresh read-only reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/security/conventions). All 3 returned OK with 0 P0, 0 P1, and 0 P2 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Rewrote riscv64-dev cleanly on base e11413c per @luhenry's Option 3 directive: split riscv64 wheel builds into parallel manylinux and musllinux jobs in .github/workflows/cibuildwheel.yml, dropped the ineffective pyproject.toml parallel build_ext workaround, and disabled ubuntu-latest and no_runner macos-latest jobs in .github/workflows/test.yml via {debug} commits after all non-debug commits.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 container arch and pyproject.toml check",
+          "evidence": "exit 0; uname -m=riscv64, Python 3.12.3, g++ 13.3.0, pyproject.toml has no [tool] section; log sha256 1f3ef3fd6213f31aab937e625aee0f38490c6544f939d82fa5ddfe1194b89c53",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 container mypy, sdist/wheel build, and pytest --pyargs curated_tokenizers",
+          "evidence": "exit 0; mypy 0 issues, built curated_tokenizers-2.0.1-cp312-cp312-linux_riscv64.whl and sdist, pytest 29 passed 1 skipped; log sha256 8f039929617df312cac4d01d7e80eee0265c410b4b67b0fe584254a1301b4524",
+          "result": "passed"
+        },
+        {
+          "check": "YAML syntax validation of .github/workflows/cibuildwheel.yml and .github/workflows/test.yml",
+          "evidence": "PyYAML yaml.safe_load succeeded on both workflow files.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR GitHub Actions CI run on ubuntu-24.04-riscv",
+          "evidence": "Will run after trusted push of series.bundle to riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "explosion--curated-tokenizers/144@g0.r5:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T16:11:25.249407+00:00",
+      "revision": 5,
+      "task": "development_repair",
+      "worker_run_id": "51382975564"
+    }
+  },
+  "digests": {
+    "report": "cbd8c68e8cd4895fb572d0beb19a6321369e2772ea4df18d27b7959aab9b112d"
+  },
+  "evidence_id": "report-explosion--curated-tokenizers--144-r5-51382975564",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Rewrote riscv64-dev cleanly on base e11413c per @luhenry's Option 3 directive: split riscv64 wheel builds into parallel manylinux and musllinux jobs in .github/workflows/cibuildwheel.yml, dropped the ineffective pyproject.toml parallel build_ext workaround, and disabled ubuntu-latest and no_runner macos-latest jobs in .github/workflows/test.yml via {debug} commits after all non-debug commits."
+}

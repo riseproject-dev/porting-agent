@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T17:30:04.047176+00:00",
+  "cause": {
+    "id": "51382975564",
+    "type": "result"
+  },
+  "contribution_id": "explosion--curated-tokenizers/144",
+  "details": {
+    "branch_head": "335ca461e9e6d3ac37c0e69647c9fb5b67ab03bb",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "335ca461e9e6d3ac37c0e69647c9fb5b67ab03bb",
+    "previous_head": "18a8378c03fe7c2b1a572259bc13686487eb1c62",
+    "report_evidence_id": "report-explosion--curated-tokenizers--144-r5-51382975564",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51394576120
+  },
+  "schema_version": 1,
+  "sequence": 22,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}
