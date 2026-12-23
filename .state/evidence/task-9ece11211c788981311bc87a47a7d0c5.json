@@ -1,0 +1,151 @@
+{
+  "collected_at": "2026-12-23T01:04:52.231225+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yml",
+      "pyproject.toml"
+    ],
+    "base_ref": "master",
+    "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-9ece11211c788981311bc87a47a7d0c5",
+        "path": ".state/evidence/history-9ece11211c788981311bc87a47a7d0c5.json",
+        "sha256": "66ad8b19a7aa09a10baebfd62b47c9ecd1acdb9afae4f7eeb67c9645ce154279"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507558332-51161543834-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'manylinux2014 auto on ubuntu-latest' failed (failure)"
+          ],
+          "summary": ".github/workflows/ci.yml run 51161543834 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`zopfli` has zero runtime dependencies, one optional `test` dependency (`pytest`), and pure-Python build dependencies (`setuptools`, `setuptools_scm`), all available as `py3-none-any` wheels on PyPI.\n\n- **Graph vs checkout comparison:** `project_graph_query` records `pytest` as a direct dependency of `zopfli` `0.4.3` without marking it as an optional extra, whereas `setup.py` declares `extras_require={'test': ['pytest']}` and no `install_requires`.\n- **Omissions in graph:** PEP 517 build-system requirements from `pyproject.toml` (`setuptools`, `setuptools_scm`, and transitive `vcs-versioning`/`packaging`) and the `cibuildwheel` repair tool (`abi3audit`) are not represented as package edges in the graph.\n- **Transitive union:** The graph's transitive list unions optional/dev dependencies across all `pytest` versions (e.g., `numpy`, `hypothesis`); actual Linux `pytest` 9.2.0 installation on riscv64 pulls only pure-Python wheels (`iniconfig`, `packaging`, `pluggy`, `pygments`, plus `tomli`/`exceptiongroup` on Python 3.10).\n- **Reverse dependencies:** `fonttools` and `gpt-researcher` directly depend on `zopfli` in the graph (upstream issue `#24` also highlights WeasyPrint relying on `zopfli` through `fonttools`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/ci.yml` defines the `build_arch_wheels` matrix where the `riscv64` `cp310-*` QEMU row must be added. `pyproject.toml` holds `[[tool.cibuildwheel.overrides]]` (including `pipx run abi3audit --strict --report {wheel}` on `cp*-{linux,macosx}*`); no edit is expected there, but it is included in case `musllinux_1_2_riscv64` needs an override.",
+                  "paths": [
+                    ".github/workflows/ci.yml",
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`.github/workflows/ci.yml` sets `CIBW_TEST_EXTRAS: test` and `CIBW_TEST_COMMAND: pytest {package}/tests -v` globally, so adding the `riscv64` row to `build_arch_wheels` automatically runs the full 61-test `pytest` suite against the installed `cp310-abi3` wheel inside both manylinux and musllinux containers.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `deploy` job in `.github/workflows/ci.yml` already has `needs: [build_wheels, build_arch_wheels, build_sdist]` and downloads all artifacts with `merge-multiple: true`, so uploading `wheels-${{ matrix.arch }}-${{ matrix.name }}` from the new `riscv64` row automatically publishes riscv64 wheels to PyPI on release.",
+                  "paths": [
+                    ".github/workflows/ci.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` declares PEP 517 build requirements and `cibuildwheel` overrides. `setup.py` and `setup.cfg` contain no architecture-specific lists or platform conditionals that exclude `riscv64` (`compiler_type in 'unix'` already adds `-lm` on Linux riscv64).",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` contains usage instructions and a Python 3.10+ note with no supported-architecture or wheel-platform list, and no other documentation files exist in the repository; therefore no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "`src/zopflimodule.c` and the vendored `fonttools/zopfli` submodule are portable C/C++ with no architecture-specific assembly, intrinsics, or `#ifdef` dispatch (strict-alignment unaligned access was already fixed in `fonttools/zopfli#1`), verified by building cleanly on `linux/riscv64` in Docker and in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-fonttools--py-zopfli--580-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-fonttools--py-zopfli--580-r0.json",
+            "sha256": "96ddd2c8d81d4f5f97698c299f090be4176b8e9baa35dd5e6c4c3b5ad14c61bc"
+          },
+          "summary": "Research complete for fonttools/py-zopfli (zopfli 0.4.3). Recommending develop (configuration_integration) with allowed_paths ['.github/workflows/ci.yml', 'pyproject.toml'] to add a CPython cp310-abi3 riscv64 row to build_arch_wheels under QEMU, matching the existing aarch64 precedent with no source patches or extra package indexes required."
+        }
+      ],
+      "requested_at": "2026-12-23T01:04:52.231225+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/fonttools/py-zopfli\n\n### Packages\n\nzopfli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 69 (zopfli 0.4.3). The RISE index has riscv64 wheels for 0.4.3.\n\n- Topology in `.github/workflows/ci.yml`: the `build_arch_wheels` job builds aarch64 on `ubuntu-latest` (x86_64) through `docker/setup-qemu-action` and `CIBW_ARCHS: aarch64`, as a single cp310 abi3 wheel plus a PyPy 3.11 wheel. riscv64 would follow the CPython aarch64 row under QEMU (cp310 abi3; riscv64 has `manylinux_2_39` and `musllinux_1_2` images only).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zopfli.yml (cibuildwheel, no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 0.4.3 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools` (`setuptools<72.2.0` on PyPy), `setuptools_scm`\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+        "description_digest": "f1d2e18216369373c8571b3091459b72b875c04374dc3dde8c80436e0e3d457a",
+        "id": 6705038617,
+        "number": 580,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/580"
+      }
+    },
+    "contribution_id": "fonttools--py-zopfli/580",
+    "dedupe_key": "fonttools--py-zopfli/580@g0.r2:development_repair",
+    "distributions": [
+      "zopfli"
+    ],
+    "expected_head": "54977c8cceb885170224d73772374aa0d48a3dbe",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/fonttools--py-zopfli",
+    "fork_name": "fonttools--py-zopfli",
+    "fork_repository_id": 1507558332,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507558332-51161543834-1",
+      "plan-fonttools--py-zopfli--580-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 580,
+    "upstream": "fonttools/py-zopfli",
+    "upstream_facing": false,
+    "upstream_repository_id": 79144052
+  },
+  "digests": {
+    "task_id": "9ece11211c788981311bc87a47a7d0c556ba3e5e6576402a43508523d780b081"
+  },
+  "evidence_id": "task-9ece11211c788981311bc87a47a7d0c5",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task fonttools--py-zopfli/580@g0.r2:development_repair"
+}

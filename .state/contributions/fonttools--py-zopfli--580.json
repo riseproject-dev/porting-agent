@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "waiting_ci",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-23T19:04:52.231225+00:00",
+    "dedupe_key": "fonttools--py-zopfli/580@g0.r2:development_repair",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "ci-1507558332-51161543834-1",
+      "plan-fonttools--py-zopfli--580-r0"
+    ],
+    "requested_at": "2026-12-23T01:04:52.231225+00:00",
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/fonttools/py-zopfli\n\n### Packages\n\nzopfli\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 69 (zopfli 0.4.3). The RISE index has riscv64 wheels for 0.4.3.\n\n- Topology in `.github/workflows/ci.yml`: the `build_arch_wheels` job builds aarch64 on `ubuntu-latest` (x86_64) through `docker/setup-qemu-action` and `CIBW_ARCHS: aarch64`, as a single cp310 abi3 wheel plus a PyPy 3.11 wheel. riscv64 would follow the CPython aarch64 row under QEMU (cp310 abi3; riscv64 has `manylinux_2_39` and `musllinux_1_2` images only).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-zopfli.yml (cibuildwheel, no patches).\n- No riscv64 issue or PR found in this repo.\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\n- version analysed: 0.4.3 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools` (`setuptools<72.2.0` on PyPy), `setuptools_scm`\n- runtime dependencies: none\n- test requirements used downstream: none\n- All runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host), so upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n",
+      "description_digest": "f1d2e18216369373c8571b3091459b72b875c04374dc3dde8c80436e0e3d457a",
+      "id": 6705038617,
+      "number": 580,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/580"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
+    "attempts_used": 3,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -43,7 +64,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1507558332-51161543834-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -91,7 +112,7 @@
     "number": 580,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/580"
   },
-  "updated_at": "2026-12-22T20:34:28.581240+00:00",
+  "updated_at": "2026-12-23T01:04:52.231225+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",

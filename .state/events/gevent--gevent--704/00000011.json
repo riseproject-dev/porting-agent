@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-23T01:04:52.231225+00:00",
+  "cause": {
+    "id": "51212774127",
+    "type": "result"
+  },
+  "contribution_id": "gevent--gevent/704",
+  "details": {
+    "from_state": "development.agent_running",
+    "question": "QUESTION FOR A HUMAN: May we also disable `3.15-dev` in `test_win` (alongside `macos-14` and the 7 upstream-failing `ubuntu-latest` CPython jobs) in `{debug}` commits on the fork so `.github/workflows/ci.yml` can pass and run the `manylinux` riscv64 jobs?\n\nIn https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51164126087, `manylinux` (`manylinux_2_39_riscv64`, `musllinux_1_2_riscv64`) was skipped because `needs: test` did not succeed. None of the 13 non-passing jobs are caused by our series (which only edits `scripts/releases/make-manylinux` and `jobs.manylinux.strategy.matrix.image`):\n- 4 cancelled (`unsupported_runner`): `test (3.12|3.13.12|3.14.5|3.15-dev, macos-14)`.\n- 7 failing identically in the newest completed upstream run https://github.com/gevent/gevent/actions/runs/45981362106 (2026-11-27, gevent/gevent#2200): `test (3.13.12|3.14.5, ubuntu-latest)` (`Set up Python`, missing on Ubuntu 26.04), `test (3.10.20|3.11.15|3.12|3.15-dev, ubuntu-latest)` (`Tests: Basic`), and `test_no_embed (3.14, ubuntu-latest)` (`test non-embedded`).\n- 2 deterministic failures with no newer completed upstream run (all 11 newer PR runs are `action_required`; `master` is unchanged since 2026-09-16): `test (3.15-dev, windows-11-arm)` and `test (3.15-dev, windows-latest)`. Both passed in https://github.com/gevent/gevent/actions/runs/45981362106 before Python 3.15.3 shipped, and now fail twice in `Tests: Basic` on `test_urllib2_localnet.py` (`HTTP Error 407`).\n\nOptions:\n1. Disable `macos-14`, the 7 upstream-failing `ubuntu-latest` jobs, and `3.15-dev` in `test_win` via `{debug}` commits so `manylinux` riscv64 runs and fork CI can go green.\n2. Disable only `macos-14` and the 7 `ubuntu-latest` jobs so `manylinux` runs (`needs: test`), leaving `test_win` (`3.15-dev`) red.\n3. Park until upstream updates CI for Ubuntu 26.04, `macos-14`, and Python 3.15.3.\n\nRecommendation: Option 1, so `manylinux` riscv64 validates and fork CI goes green.",
+    "question_evidence_id": "question-gevent--gevent--704-r2-51212774127",
+    "reason": "QUESTION FOR A HUMAN: May we also disable `3.15-dev` in `test_win` (alongside `macos-14` and the 7 upstream-failing `ubuntu-latest` CPython jobs) in `{debug}` commits on the fork so `.github/workflows/ci.yml` can pass and run the `manylinux` riscv64 jobs?\n\nIn https://github.com/riseproject-upstreaming/gevent--gevent/actions/runs/51164126087, `manylinux` (`manylinux_2_39_riscv64`, `musllinux_1_2_riscv64`) was skipped because `needs: test` did not succeed. None of the 13 non-passing jobs are cause",
+    "report_evidence_id": "report-gevent--gevent--704-r2-51212774127",
+    "result_status": "needs_clarification",
+    "to_state": "development.waiting_human",
+    "verb": "require_clarification"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "require_clarification",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51214502336
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_human"
+  }
+}
