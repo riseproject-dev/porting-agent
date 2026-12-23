@@ -1,0 +1,148 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370248,
+        "name": "Build source distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370506,
+        "name": "Test docstub",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370516,
+        "name": "Wheels recipe / Build cp312 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370554,
+        "name": "Wheels recipe / Build cp312 musllinux on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370564,
+        "name": "Wheels recipe / Build cp312 manylinux on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370586,
+        "name": "Wheels recipe / Build pyodide on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370641,
+        "name": "Wheels recipe / Build cp312 manylinux on ubuntu-22.04-arm",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370645,
+        "name": "Wheels recipe / Build cp314t manylinux on ubuntu-24.04-riscv",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370673,
+        "name": "Wheels recipe / Build cp312 musllinux on ubuntu-22.04-arm",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370676,
+        "name": "Wheels recipe / Build cp312 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158328370702,
+        "name": "Wheels recipe / Build cp312 manylinux on ubuntu-latest",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158437343601,
+        "name": "Release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/scikit-image--scikit-image",
+    "repository_id": 1507561135,
+    "run_attempt": 1,
+    "run_id": 51256574988,
+    "test_merge_sha": null,
+    "workflow_id": 464342107,
+    "workflow_path": ".github/workflows/typing.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T08:40:05.941724+00:00",
+  "contribution_id": "scikit-image--scikit-image/697",
+  "debug_present": false,
+  "evidence_id": "ci-1507561135-51256574988-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/typing.yml run 51256574988 attempt 1: passed"
+}

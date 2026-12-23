@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-23T08:40:05.941724+00:00",
+  "cause": {
+    "id": "ci-1507558293-51161528829-1",
+    "type": "observation"
+  },
+  "contribution_id": "fonttools--fonttools/197",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "universal2 on macos-latest"
+      },
+      {
+        "cause": "no_runner",
+        "name": "auto64 on macos-15-intel"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test-cython (macos-latest, 3.14)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test (macos-latest, 3.14)"
+      }
+    ],
+    "evidence_id": "ci-1507558293-51161528829-1",
+    "from_state": "development.waiting_ci",
+    "head": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51288393517
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

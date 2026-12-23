@@ -1,0 +1,157 @@
+{
+  "collected_at": "2026-12-23T08:40:05.941724+00:00",
+  "contribution_id": "fonttools--fonttools/197",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "7f6be17b88606f33e5a3c6e83da47bc292fb0f0b",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "[ci]",
+          "[setup.py]"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-821cfc998dc4d5c01863f087aee65f00",
+        "path": ".state/evidence/history-821cfc998dc4d5c01863f087aee65f00.json",
+        "sha256": "6390436c544e00f2bd9cfd61e70121ef4dd876e899c4bcf4dc43f48443f6d46d"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507558293-51161528829-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'universal2 on macos-latest' did not execute (cancelled)",
+            "job 'auto64 on macos-15-intel' did not execute (cancelled)",
+            "job 'test-cython (macos-latest, 3.14)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/wheels.yml run 51161528829 attempt 1: not_executed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`fonttools` has zero required runtime dependencies and 106 direct reverse dependencies in the project graph (including `matplotlib`, `weasyprint`, `pypdf`, and `fpdf2`). The 15 `directlyDependsOn` edges recorded in `project_graph_query` for `fonttools/4.69.1` (`brotli`, `brotlicffi`, `contourpy`, `lxml`, `lz4`, `matplotlib`, `munkres`, `pycairo`, `scipy`, `skia-pathops`, `sympy`, `uharfbuzz`, `unicodedata2`, `xattr`, `zopfli`) are all optional `extras_require` dependencies in `setup.py` and PyPI metadata (none are required at runtime, and `wheels.yml` intentionally tests with `tox -e py-cy-noextra` without extras). The graph omits `setup_requires` build dependencies (`setuptools`, `wheel`, `cython`) and test dependencies (`tox`, `pytest`, `pytest-randomly`); auditing all of those directly against PyPI confirms every one ships a `py3-none-any` wheel on public PyPI."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "All compiled wheel builds are driven by `build_wheels` in `.github/workflows/wheels.yml` via `cibuildwheel`. Adding parallel `ubuntu-24.04-riscv` rows, upgrading host `pip`, and setting `CIBW_BUILD` per split row live entirely in this file.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Wheel testing runs inside `cibuildwheel` via `CIBW_TEST_COMMAND: \"tox -c {package}/tox.ini -e py-cy-noextra --installpkg {wheel}\"` in `.github/workflows/wheels.yml`. `.github/workflows/test.yml` does not run on `aarch64`, so per architecture precedent `test.yml` is not modified.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "The `deploy` job in `.github/workflows/wheels.yml` depends on `build_wheels`, downloads all artifacts using `actions/download-artifact@v8` with `merge-multiple: true`, and publishes to PyPI via `pypa/gh-action-pypi-publish@v1.14.3` with `skip-existing: true`. Unique artifact names per split riscv64 row ensure every wheel is collected automatically.",
+                  "paths": [
+                    ".github/workflows/wheels.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`setup.py`, `setup.cfg`, `pyproject.toml`, and `MANIFEST.in` contain no architecture-specific lists or platform restrictions (`platforms=['Any']`, POSIX `libraries=['m']`). No packaging metadata changes are required unless Cython 3.3.2 triggers a `qu2cu` build error on `main`.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.rst` and `Doc/` contain no supported-architecture or wheel-platform table, and recent `wheels.yml` PRs (`#4366`, `#4461`) did not edit `README.rst` or `NEWS.rst`.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "All 7 optional extensions are standard Cython-compiled Python modules with no architecture-specific C, assembly, SIMD intrinsics, or CPU dispatch; they already compile and pass `py-cy-noextra` cleanly on `riscv64` in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ],
+              "risks": [
+                "PyPI project size limit: `fonttools 4.69.0` hit PyPI's 10 GB cap (`#4461`, `pypi/support#13294`); 14 riscv64 wheels add ~95 MB per release (~34 MB for 5 manylinux GIL wheels), so the upstream PR should present the exact size trade-off.",
+                "Cython 3.3.x compatibility: `riseproject-dev/python-wheels` pins `cython<3.3.0` due to PEP-484 annotation strictness in `qu2cu`; the fork run must verify whether current `main` compiles cleanly with unpinned `cython 3.3.2`.",
+                "Parallel runner concurrency: splitting riscv64 into multiple simultaneous `ubuntu-24.04-riscv` jobs depends on available RISE runner concurrency during a tagged release; queuing delay should be observed during fork testing."
+              ],
+              "target_matrix": "Native `ubuntu-24.04-riscv` runners (`CIBW_ARCHS: riscv64`, default `manylinux_2_39_riscv64` and `musllinux_1_2_riscv64` images) covering CPython `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`, `cp315`, `cp315t` split across parallel jobs (or manylinux GIL `cp311`-`cp315` as a reduced option if `@anthrotype` prefers fewer wheels for PyPI storage)."
+            }
+          },
+          "evidence_id": "plan-fonttools--fonttools--197-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-fonttools--fonttools--197-r0.json",
+            "sha256": "e6996729db04f8601922986c936600f973639c711f0f85f22a82bc76a27767f5"
+          },
+          "summary": "Planned riscv64 wheel support for fonttools/fonttools (4.69.1 on PyPI ships 63 compiled wheels plus a pure-Python fallback, with zero riscv64 wheels). Maintainer @anthrotype already installed the RISE RISC-V Runners GitHub App and opened #4071, which stalled because building 12 wheels sequentially in one ubuntu-24.04-riscv job took 2h 43m (after QEMU #4069 took >4h). Recent native ubuntu-24.04-riscv measurements for 4.69.1 (riseproject-dev/python-wheels run 49973919992, 2026-12-17) show 29-39 min per wheel (so 14 sequential wheels would exceed GitHub's 6h limit), while splitting riscv64 across parallel ubuntu-24.04-riscv matrix entries keeps wall-clock time at ~30-39 min, faster than ubuntu-24.04-arm (50.7 min). All build and test dependencies resolve as py3-none-any wheels on public PyPI. Decision: develop (configuration_integration) scoped to .github/workflows/wheels.yml."
+        }
+      ],
+      "requested_at": "2026-12-23T08:40:05.941724+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/fonttools/fonttools\n\n### Packages\n\nfonttools\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 15 (fonttools 4.69.1). The RISE index has riscv64 wheels for 4.69.1.\n\n- Open `#4071` by maintainer `@anthrotype` (MEMBER) adds riscv64 on the RISE native runners, but he judged it too slow: 2 h 43 min for 12 wheels, and still over an hour without 3.14t and musllinux (2026-03-23). The earlier QEMU attempt `#4069` (`@gounthar`) took over 4 hours and was closed in favour of `#4071`. Measure current build time on today's runners, and what a reduced matrix would cost, before proposing anything.\n- Topology in `.github/workflows/wheels.yml`: aarch64 builds natively on `ubuntu-24.04-arm` with `CIBW_ARCHS: aarch64`; no QEMU rows. riscv64 would follow the aarch64 row, with `manylinux_2_39`.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-fonttools.yml (cibuildwheel, no patches).\n\nDependency snapshot (python-wheels@1fabedb, 2026-11-30):\nAll of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n- version analysed: 4.69.1 (no riscv64 wheel on pypi.org)\n- build requirements: `setuptools>=40.8.0`\n- runtime dependencies: none\n- test requirements used downstream: `tox`\n- Ubuntu 26.04 riscv64 package: `python3-fonttools`\n",
+        "description_digest": "a3e4770fc2a070fce40106b2555cb03208ff64dc12c93f37663f7d52530868d3",
+        "id": 6703957932,
+        "number": 197,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/197"
+      }
+    },
+    "contribution_id": "fonttools--fonttools/197",
+    "dedupe_key": "fonttools--fonttools/197@g0.r2:development_repair",
+    "distributions": [
+      "fonttools"
+    ],
+    "expected_head": "4f3a4b1039dc31b5c32c0257e8958bca453fad99",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/fonttools--fonttools",
+    "fork_name": "fonttools--fonttools",
+    "fork_repository_id": 1507558293,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507558293-51161528829-1",
+      "plan-fonttools--fonttools--197-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 197,
+    "upstream": "fonttools/fonttools",
+    "upstream_facing": false,
+    "upstream_repository_id": 11639637
+  },
+  "digests": {
+    "task_id": "821cfc998dc4d5c01863f087aee65f00572fc0d3ea087c0fb20f617f7c56e7b9"
+  },
+  "evidence_id": "task-821cfc998dc4d5c01863f087aee65f00",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task fonttools--fonttools/197@g0.r2:development_repair"
+}
