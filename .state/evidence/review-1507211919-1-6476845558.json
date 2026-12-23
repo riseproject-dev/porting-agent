@@ -1,0 +1,40 @@
+{
+  "collected_at": "2026-12-23T09:41:56.168007+00:00",
+  "contribution_id": "shibatch--sleef/640",
+  "data": {
+    "comment_ids": [],
+    "comments": [],
+    "conversation_comment_ids": [],
+    "conversation_comments": [],
+    "inquiry_comment_ids": [],
+    "inquiry_comments": [],
+    "inquiry_conversation_comment_ids": [],
+    "inquiry_conversation_comments": [],
+    "review_ids": [
+      6476845558
+    ],
+    "reviews": [
+      {
+        "author_association": "NONE",
+        "body": "Thanks! I reviewed and benchmarked both commits against my own version of the rounding fix. I used gem5 (O3 model, VLEN 128) and QEMU, building with GCC 15, GCC trunk and Clang 22 with distro flags.\n\n8d80e1b (dynamic rounding): LGTM. It removes every frrm/fsrm from the single-precision RVVM1 library, and max ulp error is unchanged. Weighted expf/logf goes from 0.40 to 0.79 of Arm with GCC, and from 0.51 to 0.72 with Clang. The double-precision helpers can follow in a separate PR.\n\n5700267 (tuple types): please drop it.\n- It changes the public type Sleef_vfloat32m1_t_2 from vfloat32m2_t to vfloat32m1x2_t. That is a source API change for callers of the pair-returning functions, and would need upstream discussion.\n- With GCC 15 the measured gain is negligible: weighted 0.79 vs 0.78, expf unchanged, logf 0.51 vs 0.52. Vector spills in the library go up by about 25%.\n- With GCC trunk the library gets about 1% larger. Trunk already removes the vsetvli around whole-register moves (6b770d84867).\n- With Clang there is no gain.",
+        "commit_id": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a",
+        "id": 6476845558,
+        "reviewer": "christian-herber-qcom",
+        "reviewer_id": 101172126,
+        "role": "owner of the porting work (command authority)",
+        "trust": "authority",
+        "url": "https://github.com/riseproject-upstreaming/shibatch--sleef/pull/1#pullrequestreview-6476845558",
+        "version": "2026-12-23T09:48:23Z#25d2ac68d08b268b"
+      }
+    ]
+  },
+  "digests": {
+    "head": "2d7737df5e49c37f4eca5fc6de2caaef47eb270a"
+  },
+  "evidence_id": "review-1507211919-1-6476845558",
+  "kind": "human_relay",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Thanks! I reviewed and benchmarked both commits against my own version of the rounding fix. I used gem5 (O3 model, VLEN 128) and QEMU, building with GCC 15, GCC trunk and Clang 22 with distro flags.\n\n8d80e1b (dynamic rounding): LGTM. It removes every frrm/fsrm from the single-precision RVVM1 library, and max ulp error is unchanged. Weighted expf/logf goes from 0.40 to 0.79 of Arm with GCC, and from 0.51 to 0.72 with Clang. The double-precision helpers can follow in a separate PR.\n\n5700267 (tuple types): please drop it.\n- It changes the public type Sleef_vfloat32m1_t_2 from vfloat32m2_t to vfloat32m1x2_t. That is a source API change for callers of the pair-returning functions, and would need upstream discussion.\n- With GCC 15 the measured gain is negligible: weighted 0.79 vs 0.78, expf unchanged, logf 0.51 vs 0.52. Vector spills in the library go up by about 25%.\n- With GCC trunk the library gets about 1% larger. Trunk already removes the vsetvli around whole-register moves (6b770d84867).\n- With Clang there is no gain."
+}

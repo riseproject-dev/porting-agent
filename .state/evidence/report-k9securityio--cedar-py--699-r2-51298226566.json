@@ -1,0 +1,122 @@
+{
+  "collected_at": "2026-12-23T09:41:56.168007+00:00",
+  "contribution_id": "k9securityio--cedar-py/699",
+  "data": {
+    "artifact": {
+      "artifact_id": 17648683418,
+      "run_id": "51298226566"
+    },
+    "changed_files": [
+      ".github/workflows/CI.yml"
+    ],
+    "head_after": "436febe58096bbf363363b210e6897b65866055e",
+    "head_before": "20572d7ee2e88998a117dfbb38912033cd4af4d8",
+    "patch": {
+      "base": "20572d7ee2e88998a117dfbb38912033cd4af4d8",
+      "head": "436febe58096bbf363363b210e6897b65866055e",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/k9securityio--cedar-py"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed `jobs.macos` (`macos-15` and `macos-15-intel`) and updated `jobs.release.needs` to `[linux, windows, sdist]` in a single `{debug}` commit appended on `20572d7ee2e88998a117dfbb38912033cd4af4d8`, leaving all non-debug commits and `jobs.linux` untouched.",
+          "evidence": "YAML validation in riscv64 container exit 0 (`sha256:aafbab3c617cbf0abb29082f557f50075619a207c095eb8436e39455ac811756`), `zizmor==1.25.2` exit 0 with 0 findings (`sha256:dec6fed0747e7ad4ea282ff1e30fdac1601b45cb774fb708deee3f8f02538ef3`), Round 1 review verdicts OK / OK / OK with notes.",
+          "lesson": "Deleting the `macos` job and removing it from `release.needs` satisfies Rule 3 for `no_runner` macOS cancels while keeping `zizmor` clean and leaving the non-debug series untouched.",
+          "outcome": "adopted",
+          "title": "Delete `macos` job in a `{debug}` commit and rerun `linux (ubuntu-22.04, riscv64)` unchanged"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Appended `{debug} ci: disable macos job on fork` (`788df251121bc274e4645d94bb3657a6b1da7968`) removing the `macos` job (both `macos-15` and `macos-15-intel`) and dropping `macos` from `release.needs` in `.github/workflows/CI.yml`.",
+          "why": "Rule 3 requires disabling all `macos-*` matrix entries in a `{debug}` commit when a GitHub-hosted macOS runner is cancelled with `no_runner` (run 51186464721), and deleting the job keeps `lint-workflows` (`zizmor==1.25.2`) clean."
+        },
+        {
+          "what": "Left the non-debug Linux `riscv64` configuration in `.github/workflows/CI.yml` unchanged so the new push re-runs `linux (ubuntu-22.04, riscv64)` cleanly.",
+          "why": "`linux (ubuntu-22.04, riscv64)` already compiled `pyo3 v0.29.2` and `cedarpy` cleanly for CPython 3.10 in 24m34s before `rustc 1.100.1` aborted with glibc `corrupted double-linked list` (`SIGABRT`) on a single `pyo3` compile for CPython 3.11; this matches sporadic riscv64 `rustc` heap-check aborts (`riseproject-dev/python-wheels#2709`), not a workflow defect."
+        }
+      ],
+      "contribution_id": "k9securityio--cedar-py/699",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Resolved by setting `PIPX_HOME=/tmp/gh-aw/agent/pipx PIPX_BIN_DIR=/tmp/gh-aw/agent/pipx/bin`; `zizmor==1.25.2 --offline fork/.github/workflows/` then exited 0 with 0 findings (`sha256:dec6fed0747e7ad4ea282ff1e30fdac1601b45cb774fb708deee3f8f02538ef3`).",
+          "what": "Initial host `pipx run zizmor==1.25.2` failed with `OSError: [Errno 30] Read-only file system` writing to `/opt/pipx/logs`."
+        }
+      ],
+      "history_digest": "5a2f0b818f22b5a76037a814e913acda6ca1386ecd29af2448a86062454ec734",
+      "open_items": [
+        "Verify fork CI on pushed head `788df251121bc274e4645d94bb3657a6b1da7968` passes `linux (ubuntu-22.04, riscv64)` across all 8 `--release` CPython wheels and all 4 test Python versions without recurring `rustc 1.100.1` `SIGABRT` crashes.",
+        "If `rustc 1.100.1-riscv64gc-unknown-linux-gnu` aborts with glibc heap corruption again on the rerun, investigate whether it is reproducible across interpreters or requires human clarification on toolchain version."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Line 11 of `series.mbox` (`https://github.com/riseproject-upstreaming/k9securityio--cedar-py/actions/runs/51186464721`) is 90 characters, exceeding `commit_rules.body_line_max_length: 80`.",
+            "resolution": "Deferred as optional: `{debug}` commits are excluded from non-debug commit rules and dropped before upstream submission, and standalone URLs are standard Git practice.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Bare run URL in `{debug}` commit body exceeds 80 characters"
+          }
+        ],
+        "round_digests": [
+          "87a1ea41c45b8c8d1c3d09f4ed5df82e1a3b242f6284dea2d656f88391e82ca7"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 independent read-only reviewers on commit `788df251121bc274e4645d94bb3657a6b1da7968` (`series.mbox` sha256 `87a1ea41c45b8c8d1c3d09f4ed5df82e1a3b242f6284dea2d656f88391e82ca7`): correctness/regressions OK (0 findings), tests/CI coverage OK (0 findings), simplicity/scope/security OK with notes (1 optional P2 on bare URL line length in the `{debug}` commit body, deferred)."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Triaged fork CI run 51186464721 on head 20572d7ee2e88998a117dfbb38912033cd4af4d8 and appended `{debug} ci: disable macos job on fork` (`788df251121bc274e4645d94bb3657a6b1da7968`) to eliminate the `no_runner` cancel on `macos (macos-15, aarch64)` while triggering a clean rerun of the sporadic `rustc` `corrupted double-linked list` (`SIGABRT`) crash in `linux (ubuntu-22.04, riscv64)`.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "riscv64 container architecture (`uname -m`)",
+          "evidence": "`docker run --platform linux/riscv64 ... uname -m` printed `riscv64`, exit 0, log sha256 `94d9294580a98956313c8a7bce4b50b77536b205ec13afc61dc56fef560f2059`.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow YAML validity and job graph in riscv64 container",
+          "evidence": "Parsed `.github/workflows/CI.yml` in riscv64 container; confirmed `macos` absent from `jobs` and `release.needs` and `riscv64` row intact, exit 0, log sha256 `aafbab3c617cbf0abb29082f557f50075619a207c095eb8436e39455ac811756`.",
+          "result": "passed"
+        },
+        {
+          "check": "Workflow security lint (`zizmor==1.25.2`)",
+          "evidence": "`pipx run zizmor==1.25.2 --offline fork/.github/workflows/` exited 0 with 0 findings on `CI.yml`, log sha256 `dec6fed0747e7ad4ea282ff1e30fdac1601b45cb774fb708deee3f8f02538ef3`.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI rerun of `linux (ubuntu-22.04, riscv64)` on native `ubuntu-24.04-riscv`",
+          "evidence": "Requires fork CI execution after push of `788df251121bc274e4645d94bb3657a6b1da7968`.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "k9securityio--cedar-py/699@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T09:10:18.048437+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51298226566"
+    }
+  },
+  "digests": {
+    "report": "99d2f6e1a7e61d362e69cb8b892f75a3c72ae571f30d13c3bc21ab37963faf4f"
+  },
+  "evidence_id": "report-k9securityio--cedar-py--699-r2-51298226566",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Triaged fork CI run 51186464721 on head 20572d7ee2e88998a117dfbb38912033cd4af4d8 and appended `{debug} ci: disable macos job on fork` (`788df251121bc274e4645d94bb3657a6b1da7968`) to eliminate the `no_runner` cancel on `macos (macos-15, aarch64)` while triggering a clean rerun of the sporadic `rustc` `corrupted double-linked list` (`SIGABRT`) crash in `linux (ubuntu-22.04, riscv64)`."
+}

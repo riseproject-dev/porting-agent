@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T09:41:56.168007+00:00",
+  "cause": {
+    "id": "branch:436febe58096",
+    "type": "observation"
+  },
+  "contribution_id": "k9securityio--cedar-py/699",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "436febe58096bbf363363b210e6897b65866055e",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51300403532
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}
