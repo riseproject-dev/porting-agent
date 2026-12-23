@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T06:33:47.522167+00:00",
+  "cause": {
+    "id": "branch:e9ee4ad82d65",
+    "type": "observation"
+  },
+  "contribution_id": "matplotlib--matplotlib/661",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "e9ee4ad82d651b6b50699603bd88963a506fe93b",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51265359081
+  },
+  "schema_version": 1,
+  "sequence": 15,
+  "to": {
+    "revision": 3
+  }
+}

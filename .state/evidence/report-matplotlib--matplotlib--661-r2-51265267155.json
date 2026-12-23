@@ -1,0 +1,108 @@
+{
+  "collected_at": "2026-12-23T06:33:47.522167+00:00",
+  "contribution_id": "matplotlib--matplotlib/661",
+  "data": {
+    "artifact": {
+      "artifact_id": 17635411452,
+      "run_id": "51265267155"
+    },
+    "changed_files": [
+      ".github/workflows/cibuildwheel.yml"
+    ],
+    "head_after": "e9ee4ad82d651b6b50699603bd88963a506fe93b",
+    "head_before": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+    "patch": {
+      "base": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+      "head": "e9ee4ad82d651b6b50699603bd88963a506fe93b",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/matplotlib--matplotlib"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-15-intel (x86_64) and macos-15 (arm64) from jobs.build_wheels.strategy.matrix.include in .github/workflows/cibuildwheel.yml in a new {debug} commit appended onto d6eadd2ba7e251d51abc20652f62363a9925e39e.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/matplotlib--matplotlib/actions/runs/51173630312 attempt 2 had Build wheels on ubuntu-24.04-riscv for riscv64 succeed (artifact cibw-wheels-Linux-riscv64, 120.5 MB) and only macos-15 cancelled with no_runner (job 158215896177). Reproduction validation exited 0 (log sha256 87a6b6a2fdf5c5dbd7b5ca364dd291f0fb63b8e0d1abd38523dcb4168e1d98d2); 3-reviewer loop returned OK with 0 findings.",
+          "lesson": "When a GitHub-hosted macos-* job is cancelled with no_runner on the fork, removing all macos-* rows from that workflow's matrix in a {debug} commit unblocks green fork CI while keeping upstream commits intact.",
+          "outcome": "adopted",
+          "title": "Disable macOS matrix entries on fork via a single {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited Build CI wheels run 51173630312 attempt 2, its artifacts, and all active workflows on riseproject-upstreaming/matplotlib--matplotlib",
+          "why": "Confirm the exact cause of ci-1507559329-51173630555-1 and verify whether any other fork workflow or downstream job depended on macOS runners or artifacts."
+        },
+        {
+          "what": "Appended {debug} commit fdf37e91381b8db8441ee3e4f22a64d9ad2ea5ad removing macos-15-intel and macos-15 from jobs.build_wheels.strategy.matrix.include in .github/workflows/cibuildwheel.yml",
+          "why": "Follow Rule 3 for GitHub-hosted macos-* no_runner cancellations so fork CI completes cleanly without altering the non-debug upstream commit."
+        },
+        {
+          "what": "Validated workflow YAML, .yamllint.yml rules, and pyproject.toml override in the linux/riscv64 reproduction container and ran Round 1 of the 3-reviewer loop",
+          "why": "Verify the updated workflow parses cleanly on riscv64 and pass independent review before delivering the patch series."
+        }
+      ],
+      "contribution_id": "matplotlib--matplotlib/661",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "3714b0a4cd443ca6c00e2a2819ac045c3811a3fbf8f009293865e983de6535ce",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "49f3f0379fce354b56072aa6ba2ac46cb54c6c0954103e05ca010aa27c9cbbac"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions: OK; tests/validation/security: OK; simplicity/scope/conventions: OK) against series digest 49f3f0379fce354b56072aa6ba2ac46cb54c6c0954103e05ca010aa27c9cbbac with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one {debug} commit removing both GitHub-hosted macOS matrix rows (macos-15-intel and macos-15) from .github/workflows/cibuildwheel.yml after 'Build wheels on macos-15 for arm64' was cancelled with no_runner in run 51173630312 attempt 2 while ubuntu-24.04-riscv and all other wheel jobs succeeded.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Inspect fork CI runs, jobs, artifacts, and enabled workflows for d6eadd2ba7e251d51abc20652f62363a9925e39e",
+          "evidence": "Run 51173630312 attempt 2: ubuntu-24.04-riscv (158215895725) and all non-macOS jobs passed; only macos-15 (158215896177) cancelled with no_runner; tests.yml and linting.yml are disabled on fork.",
+          "result": "passed"
+        },
+        {
+          "check": "Validate .github/workflows/cibuildwheel.yml YAML, .yamllint.yml rules, matrix entries, and pyproject.toml override in linux/riscv64 reproduction container",
+          "evidence": "exit 0, log sha256 87a6b6a2fdf5c5dbd7b5ca364dd291f0fb63b8e0d1abd38523dcb4168e1d98d2.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer loop on series.mbox",
+          "evidence": "Round 1 reviewed series sha256 49f3f0379fce354b56072aa6ba2ac46cb54c6c0954103e05ca010aa27c9cbbac; all 3 reviewers returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "Full fork CI re-run on updated head fdf37e91381b8db8441ee3e4f22a64d9ad2ea5ad",
+          "evidence": "Runs automatically on fork after trusted push of series.bundle.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "matplotlib--matplotlib/661@g0.r2.rerun1:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T06:06:35.008340+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51265267155"
+    }
+  },
+  "digests": {
+    "report": "33eb4fbe3172fc108fba4d214195573ed7738c5c9677ad237d087c18bfa5cb04"
+  },
+  "evidence_id": "report-matplotlib--matplotlib--661-r2-51265267155",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one {debug} commit removing both GitHub-hosted macOS matrix rows (macos-15-intel and macos-15) from .github/workflows/cibuildwheel.yml after 'Build wheels on macos-15 for arm64' was cancelled with no_runner in run 51173630312 attempt 2 while ubuntu-24.04-riscv and all other wheel jobs succeeded."
+}
