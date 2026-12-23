@@ -1,0 +1,145 @@
+{
+  "collected_at": "2026-12-23T13:31:28.745202+00:00",
+  "contribution_id": "ssciwr--clang-tidy-wheel/110",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/release.yml"
+    ],
+    "base_ref": "main",
+    "base_sha": "a1435bc1047506274f72993ca7d3d5aa76cd00c4",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": null,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": null,
+        "title_prefix_required": false,
+        "title_prefixes": [],
+        "title_trailing_period": "any"
+      },
+      "history": {
+        "evidence_id": "history-f60781b7f846ae7e0bc078e93912fcc3",
+        "path": ".state/evidence/history-f60781b7f846ae7e0bc078e93912fcc3.json",
+        "sha256": "0500327d4e8b6f9affd75b14d829f216951bd8fb87eacc7960b71caecf721d83"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1506167315-51201535331-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'Build wheels on ubuntu-24.04-arm :: platform=manylinux arch=armv7l' failed (failure)",
+            "job 'Build wheels on ubuntu-24.04-riscv :: platform=musllinux arch=riscv64' failed (failure)"
+          ],
+          "summary": ".github/workflows/release.yml run 51201535331 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "`clang-tidy` has zero runtime dependencies and one recorded PyPI reverse dependency (`esphome` 2026.12.2), with all build and test dependencies available for `riscv64` on public PyPI.\n\nThe project graph (which indexes up to `clang-tidy` 23.1.7; PyPI has since published 23.1.8) confirms zero `core:directlyDependsOn` and zero `core:hasDependency` runtime edges for `clang-tidy`, matching `pyproject.toml` and PyPI metadata (`requires_dist: null`). Because the graph indexes runtime PyPI metadata rather than PEP 517 build backends or `cibuildwheel` test requirements, it omits the build dependencies declared in `pyproject.toml` (`scikit-build-core`, `cmake>=3.16.0`, `ninja>=1.10.0`) and test dependencies (`pytest`, `pytest-git`). Direct PyPI verification confirms every one of those build and test dependencies is available on public PyPI as pure-Python (`py3-none-any`) or `riscv64` wheels (`cmake` 4.5.1, `ninja` 1.13.2)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/release.yml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Adding `ubuntu-24.04-riscv` matrix entries for `manylinux` and `musllinux` `riscv64` to `build-wheels` in `.github/workflows/release.yml` enables `pypa/cibuildwheel@v4.3` to build `cp311-manylinux_riscv64` and `cp311-musllinux_riscv64` wheels natively.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`test/test_executable.py` and `pyproject.toml` test configuration are architecture-agnostic; `release.yml` already sets `CIBW_TEST_SKIP: \"*linux*\"` per `#30`, and `test-sdist` runs on `ubuntu-latest`.",
+                  "paths": []
+                },
+                {
+                  "area": "release",
+                  "assessment": "`upload_pypi` in `.github/workflows/release.yml` automatically collects `artifacts-wheels-${{ matrix.platform }}-${{ matrix.arch }}` via `pattern: artifacts-*` and publishes all wheels to PyPI; `.github/workflows/check-llvm-release.yml` dispatches `release.yml` without needing changes.",
+                  "paths": [
+                    ".github/workflows/release.yml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml`, `CMakeLists.txt`, and `clang_tidy/__init__.py` are completely architecture-agnostic and already build `py2.py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64` wheels cleanly in `riseproject-dev/python-wheels` with zero patches.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`README.md` does not enumerate supported target architectures or runner labels, so no documentation changes are needed.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "The repository contains no C/C++ source files of its own; `CMakeLists.txt` downloads and builds unmodified upstream LLVM `clang-tidy` and `clang-apply-replacements` sources.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-ssciwr--clang-tidy-wheel--110-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-ssciwr--clang-tidy-wheel--110-r0.json",
+            "sha256": "f9d19153bfdbfff0da68ba694a318744a361f8016854976b80b1605692123d6f"
+          },
+          "summary": "Planned develop (configuration_integration) for ssciwr/clang-tidy-wheel scoped to .github/workflows/release.yml: PyPI clang-tidy 23.1.8 lacks riscv64 wheels, all build/test dependencies are on public PyPI, and release.yml uses native-per-architecture runners (ubuntu-24.04-arm) because QEMU times out compiling LLVM; adding ubuntu-24.04-riscv matrix rows enables native riscv64 wheel builds."
+        }
+      ],
+      "requested_at": "2026-12-23T12:26:08.097391+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/ssciwr/clang-tidy-wheel\n\n### Packages\n\nclang-tidy\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nLevel-0 riscv64 upstreaming candidate from the python-wheels dependency graph (snapshot 2026-11-30, riseproject-dev/python-wheels@1fabedb). All of its runtime, build and test dependencies are on pypi.org as pure-Python or riscv64 wheels (or as sdists RISE doesn't host). Upstream can build and test riscv64 wheels without pypi.riseproject.dev.\n\n- downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-clang-tidy.yml (cibuildwheel)\n- version analysed: 23.1.4 (no riscv64 wheel on pypi.org)\n- build requirements: `scikit-build-core`\n- runtime dependencies: none\n- test requirements used downstream: none\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "description_digest": "c45121060c0f0857eb198390c217d45d41f29e1638dfa4271ca96f3763aa6ec8",
+        "id": 6703709934,
+        "number": 110,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/110"
+      }
+    },
+    "contribution_id": "ssciwr--clang-tidy-wheel/110",
+    "dedupe_key": "ssciwr--clang-tidy-wheel/110@g0.r4:development_repair",
+    "distributions": [
+      "clang-tidy"
+    ],
+    "expected_head": "c64298eb91e7dad31c27b9e189e2590bfe40a97f",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/ssciwr--clang-tidy-wheel",
+    "fork_name": "ssciwr--clang-tidy-wheel",
+    "fork_repository_id": 1506167315,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1506167315-51201535331-1",
+      "plan-ssciwr--clang-tidy-wheel--110-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 110,
+    "upstream": "ssciwr/clang-tidy-wheel",
+    "upstream_facing": false,
+    "upstream_repository_id": 507850024
+  },
+  "digests": {
+    "task_id": "f60781b7f846ae7e0bc078e93912fcc3f3e26c58904e90ca511b5d091ffb07b6"
+  },
+  "evidence_id": "task-f60781b7f846ae7e0bc078e93912fcc3",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task ssciwr--clang-tidy-wheel/110@g0.r4:development_repair"
+}

@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-23T13:31:28.745202+00:00",
+  "cause": {
+    "id": "ci-1507558160-51171255955-1",
+    "type": "observation"
+  },
+  "contribution_id": "fastavro--fastavro/700",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "test 3.12 - macos"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test 3.15 - macos"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test 3.14 - macos"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test pypy-3.11 - macos"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test 3.13 - macos"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test 3.11 - macos"
+      },
+      {
+        "cause": "no_runner",
+        "name": "test 3.14t - macos"
+      }
+    ],
+    "evidence_id": "ci-1507558160-51171255955-1",
+    "from_state": "development.waiting_ci",
+    "head": "db61a935f86fdebb50c30c87f0be0b0df098614d",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51343960729
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "optimized_backend",
   "admission_override": null,
   "budget": {
     "attempts_used": 5,
-    "failed_tasks": 1,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -40,8 +40,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1507211919-51323461219-1",
+    "head": "7d51abce1ef00f23b479162482661c5b6fbf9e16",
+    "revision": 6
+  },
+  "last_ci_evidence_id": "ci-1507211919-51323461219-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -55,8 +59,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-23T13:31:28.745202+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-shibatch--sleef--640-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -96,7 +106,7 @@
     "number": 640,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/640"
   },
-  "updated_at": "2026-12-23T11:40:46.746185+00:00",
+  "updated_at": "2026-12-23T13:31:28.745202+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7623d6cfa2712462880fa63a4d0f0b5f775d1a83",

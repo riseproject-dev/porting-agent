@@ -1,0 +1,110 @@
+{
+  "collected_at": "2026-12-23T13:31:28.745202+00:00",
+  "contribution_id": "amazon-ion--ion-python/694",
+  "data": {
+    "artifact": {
+      "artifact_id": 17667076391,
+      "run_id": "51331593223"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml"
+    ],
+    "head_after": "6b76cf3c80206b4994fb31450a0156793ed1f973",
+    "head_before": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+    "patch": {
+      "base": "7a93af1b122d346deed5d2e4dd310d901ea7237f",
+      "head": "6b76cf3c80206b4994fb31450a0156793ed1f973",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/amazon-ion--ion-python"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 1d0207de7d66d78db5872e4cff450e3b3ecca1af removing macos-26-intel and macos-latest from build-wheels.strategy.matrix.include in .github/workflows/release.yml and removing macos-latest from test.strategy.matrix.os in .github/workflows/main.yml.",
+          "evidence": "YAML validated for both workflows; riscv64 wheel build and 4960 pytest tests exited 0 (log sha256 728b469c83df6b54908f537f64b01f2ded9fb48ccb1b68c2f901edbc4c7c0871); 3-reviewer round 1 all returned OK with zero findings on series sha256 0d9ad7d7d9ce3b2f8725876b4d2464177773a273da866f61a50ecb252e92aed8.",
+          "lesson": "Disabling every macos-* entry across all PR workflows in one {debug} commit avoids repeated fork CI no_runner cancellations while keeping Linux (including riscv64) and Windows coverage intact.",
+          "outcome": "adopted",
+          "title": "Disable GitHub-hosted macOS runners in a single fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited fork CI runs 51178303911 (.github/workflows/release.yml) and 51178303606 (.github/workflows/main.yml) on head 7a93af1b122d346deed5d2e4dd310d901ea7237f",
+          "why": "Classify every failing or cancelled job before making a fork-only repair."
+        },
+        {
+          "what": "Reproduced linux/riscv64 wheel build, C extension loading, and 4960 pytest tests in the exact riscv64 container image",
+          "why": "Satisfy mandatory riscv64 reproduction and confirm the C extension and wheel build remain healthy."
+        },
+        {
+          "what": "Appended {debug} commit 1d0207d removing macos-26-intel and macos-latest from release.yml and macos-latest from main.yml",
+          "why": "Resolve all 6 no_runner macos-latest cancellations per Rule 3 without modifying the upstream riscv64 commit or non-macOS CI legs."
+        }
+      ],
+      "contribution_id": "amazon-ion--ion-python/694",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "93bf7efd1549eb69e90a454825e438ccf483a57759e12f2a0c3632a805566c64",
+      "open_items": [
+        "Observe fork PR CI on head 1d0207de7d66d78db5872e4cff450e3b3ecca1af to confirm both .github/workflows/release.yml and .github/workflows/main.yml complete green with no cancelled jobs."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "0d9ad7d7d9ce3b2f8725876b4d2464177773a273da866f61a50ecb252e92aed8"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers covering correctness/regressions, CI/test validation coverage, and simplicity/scope/security/conventions on series sha256 0d9ad7d7d9ce3b2f8725876b4d2464177773a273da866f61a50ecb252e92aed8. All 3 returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended fork-only {debug} commit 1d0207d disabling GitHub-hosted macos-* runners in .github/workflows/release.yml and .github/workflows/main.yml after 6 macos-latest jobs were cancelled with no_runner while all 22 executed jobs (including Build wheels on ubuntu-24.04 with riscv64) passed. Reproduced riscv64 wheel build and 4960 pytest tests in the riscv64 image; 3-reviewer round 1 returned OK with zero findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "linux/riscv64 reproduction container environment check",
+          "evidence": "uname -m=riscv64, Python 3.12.3, GCC 13.3.0, CMake 3.28.3, exit 0, log sha256 2d888fa13e4fa1bddd6dff69bc5c254b8adc15e299d4facc9daaeb9c04ed8d81",
+          "result": "passed"
+        },
+        {
+          "check": "linux/riscv64 wheel build, C extension load, and 4960 pytest unit tests",
+          "evidence": "Built amazon_ion-0.16.1-cp312-cp312-linux_riscv64.whl (799943 bytes), c_ext=True, ionc_version='v1.1.7 (rev: 51d6d75)', 4960 passed in 32.31s, exit 0, log sha256 728b469c83df6b54908f537f64b01f2ded9fb48ccb1b68c2f901edbc4c7c0871",
+          "result": "passed"
+        },
+        {
+          "check": "YAML validation of .github/workflows/release.yml and .github/workflows/main.yml",
+          "evidence": "python3 yaml.safe_load succeeded for both workflows; remaining matrices cover ubuntu-latest, windows-latest, and ubuntu-24.04 (with riscv64).",
+          "result": "passed"
+        },
+        {
+          "check": "Full parameterized pytest files (test_reader_text.py, test_simpleion.py, test_vectors.py) under local QEMU",
+          "evidence": "Skipped locally due to QEMU wall-time; full pytest suite runs natively in fork CI.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "amazon-ion--ion-python/694@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T12:01:13.536731+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51331593223"
+    }
+  },
+  "digests": {
+    "report": "a954e51bc00cc56b46493605e3e716dce9f223cb49571072128c6525d425d06a"
+  },
+  "evidence_id": "report-amazon-ion--ion-python--694-r2-51331593223",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended fork-only {debug} commit 1d0207d disabling GitHub-hosted macos-* runners in .github/workflows/release.yml and .github/workflows/main.yml after 6 macos-latest jobs were cancelled with no_runner while all 22 executed jobs (including Build wheels on ubuntu-24.04 with riscv64) passed. Reproduced riscv64 wheel build and 4960 pytest tests in the riscv64 image; 3-reviewer round 1 returned OK with zero findings."
+}
