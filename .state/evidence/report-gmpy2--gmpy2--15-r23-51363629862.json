@@ -1,0 +1,100 @@
+{
+  "collected_at": "2026-12-23T15:16:54.295950+00:00",
+  "contribution_id": "gmpy2--gmpy2/15",
+  "data": {
+    "artifact": {
+      "artifact_id": 17677171114,
+      "run_id": "51363629862"
+    },
+    "changed_files": [
+      "scripts/cibw_before_all.sh"
+    ],
+    "head_after": "97b432bc639152506d44c9b79de01f115bddfb7f",
+    "head_before": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+    "patch": {
+      "base": "a34ff1b657b4c0b8c2dd5b598c3657e53054793f",
+      "head": "97b432bc639152506d44c9b79de01f115bddfb7f",
+      "kind": "pushed",
+      "ref": "riscv64",
+      "repository": "riseproject-upstreaming/gmpy2--gmpy2"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed lines 54-56 (elif [ \"$(uname -m)\" = \"riscv64\" ] / then / CONFIG_ARGS=\"${CONFIG_ARGS} --disable-assembly\") from scripts/cibw_before_all.sh in commit 55f98182dedca8125e8eefb9d0aaaaf7853d7ecc on top of a34ff1b657b4c0b8c2dd5b598c3657e53054793f, restoring scripts/cibw_before_all.sh to upstream master while preserving pyproject.toml and .github/workflows/wheels.yml.",
+          "evidence": "git diff 2f1bda0278c64bfed9dd358084b14dbb01f716b4 -- scripts/cibw_before_all.sh is empty; bash -n and CONFIG_ARGS evaluation in pinned ubuntu-24.04-riscv container exited 0 (log SHA-256 b7f05efb14403d0430d40634db912d75f70ebf9e7ff76e02f06ad61bc4feb5c0); 3-reviewer loop Round 1 returned OK.",
+          "lesson": "Keeping the revision strictly scoped to the maintainer's requested revert avoids regressing the approved musllinux skip and wheels.yml configuration.",
+          "outcome": "adopted",
+          "title": "Append revert commit for --disable-assembly in scripts/cibw_before_all.sh"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Reverted the 3-line riscv64 --disable-assembly branch in scripts/cibw_before_all.sh in an append commit on branch riscv64",
+          "why": "Upstream maintainer @skirpichev approved gmpy2/gmpy2#739 and requested reverting --disable-assembly (comments 5024047202 and 5024122266) after upstream CI run 51057027104 showed no measurable timing difference; owner @luhenry resumed the contribution to apply it."
+        }
+      ],
+      "contribution_id": "gmpy2--gmpy2/15",
+      "expected_revision": 23,
+      "failures": [],
+      "history_digest": "109955417a4a33c1edb5fa17f889b1ff42ef8c969d68c55dd2f492a3c14fc049",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "42d38704a51cd7f4bb600ff234aa5dec4f729650cbe41c701d21e9280787fa89"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 reviewed series SHA-256 42d38704a51cd7f4bb600ff234aa5dec4f729650cbe41c701d21e9280787fa89 (commit 55f98182dedca8125e8eefb9d0aaaaf7853d7ecc) with 3 independent reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/commit rules); all 3 returned OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended commit 55f98182dedca8125e8eefb9d0aaaaf7853d7ecc on branch riscv64 to revert the riscv64 --disable-assembly branch in scripts/cibw_before_all.sh, addressing maintainer @skirpichev's suggestion and reply on gmpy2/gmpy2#739 (review-32288304-739-5024122266).",
+      "task": "upstream_revision",
+      "verification": [
+        {
+          "check": "scripts/cibw_before_all.sh syntax and riscv64 CONFIG_ARGS evaluation in pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log SHA-256 b7f05efb14403d0430d40634db912d75f70ebf9e7ff76e02f06ad61bc4feb5c0): uname -m == riscv64, bash -n passed, CONFIG_ARGS evaluated with --enable-fat and without --disable-assembly.",
+          "result": "passed"
+        },
+        {
+          "check": "pyproject.toml cibuildwheel skip configuration check in pinned ubuntu-24.04-riscv image",
+          "evidence": "docker run --platform linux/riscv64 exited 0 (log SHA-256 bfa93847ba206c6dd2714f2f65bc035963aeb3a04892f46865de4f4381dbcd7a): tomllib loaded pyproject.toml and verified skip == *-musllinux_riscv64.",
+          "result": "passed"
+        },
+        {
+          "check": "Independent 3-reviewer review loop on series.mbox",
+          "evidence": "Round 1 on series SHA-256 42d38704a51cd7f4bb600ff234aa5dec4f729650cbe41c701d21e9280787fa89: all 3 reviewers (correctness/regressions, tests/CI coverage, simplicity/scope/commit rules) returned OK with 0 findings.",
+          "result": "passed"
+        },
+        {
+          "check": "End-to-end GMP/MPFR/MPC build and cibuildwheel pytest/test_cython suite",
+          "evidence": "Not runnable locally due to sandbox egress blocking ftp.gnu.org/ports.ubuntu.com and absent system GMP/MPFR/MPC headers; will run in GitHub Actions CI after push (unmodified script already passed in fork CI run 49890908256 and upstream CI run 50044935293).",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_revision",
+    "work": {
+      "dedupe_key": "gmpy2--gmpy2/15@g0.r23:upstream_revision",
+      "generation": 0,
+      "requested_at": "2026-12-23T14:42:32.756680+00:00",
+      "revision": 23,
+      "task": "upstream_revision",
+      "worker_run_id": "51363629862"
+    }
+  },
+  "digests": {
+    "report": "8afc06324e793df4d83049a99e3a99aceb8699df45a5adae03f4259b0fa2bdf9"
+  },
+  "evidence_id": "report-gmpy2--gmpy2--15-r23-51363629862",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended commit 55f98182dedca8125e8eefb9d0aaaaf7853d7ecc on branch riscv64 to revert the riscv64 --disable-assembly branch in scripts/cibw_before_all.sh, addressing maintainer @skirpichev's suggestion and reply on gmpy2/gmpy2#739 (review-32288304-739-5024122266)."
+}

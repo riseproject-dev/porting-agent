@@ -1,0 +1,152 @@
+{
+  "collected_at": "2026-12-23T15:16:54.295950+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/ci.yaml"
+    ],
+    "base_ref": "main",
+    "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": 1,
+        "signed_off_by_required": false,
+        "title_capitalization": "any",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "ci:",
+          "setup.py:",
+          "pyproject.toml:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-2b2812e46ba3e9c0e307c78a4c893278",
+        "path": ".state/evidence/history-2b2812e46ba3e9c0e307c78a4c893278.json",
+        "sha256": "51b4c867846d951137e9155e24bf1f92ccbb64311bb2e924a57c8064d8f8d351"
+      },
+      "reason_evidence": [
+        {
+          "evidence_id": "ci-1507560749-51164176191-1",
+          "kind": "ci",
+          "limitations": [
+            "see problems",
+            "job 'check' failed (failure)",
+            "job 'macos (cp315t-macosx_arm64, 11.0)' did not execute (cancelled)",
+            "job 'macos (cp315t-macosx_x86_64, 10.15, macos-15-intel)' did not execute (cancelled)"
+          ],
+          "summary": ".github/workflows/ci.yaml run 51164176191 attempt 1: failed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "cffi has only one runtime dependency (`pycparser`, pure Python) and 116 direct reverse dependents in the package graph, with zero riscv64 dependency blockers.\n\n- **Runtime dependencies:** Matches `pyproject.toml` (`pycparser; implementation_name != 'pypy'`). `pycparser` has no transitive dependencies and ships `py3-none-any` wheels on PyPI.\n- **Build and test dependencies (not modeled in the runtime graph):** `pyproject.toml` requires `setuptools >= 77.0.3` (`py3-none-any`); `.github/workflows/ci.yaml` builds `libffi` 3.4.6 from source and installs `pytest`, `setuptools`, `meson-python` (all `py3-none-any`), and `ninja` (which ships `manylinux_2_31_riscv64` and `musllinux_1_2_riscv64` wheels on public PyPI).\n- **Reverse impact:** 116 direct reverse dependents (including `cryptography`, `pyzmq`, `pynacl`, `argon2-cffi-bindings`, and `trio`) depend on `cffi`, making complete `cp310`-`cp315t` riscv64 wheels high-leverage across the Python ecosystem."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/ci.yaml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "`.github/workflows/ci.yaml` defines `make_linux_matrix` and the `linux` cibuildwheel job, including `CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39` and the `libffi` 3.4.6 build step. Only the `riscv64 manylinux` matrix rows need updating; `.github/actions/dynamatrix/` is architecture-agnostic.",
+                  "paths": [
+                    ".github/workflows/ci.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "`CIBW_TEST_COMMAND` and per-row `test_args: '{package}/src/c'` are configured in `.github/workflows/ci.yaml`. Adding `test_args: '{package}/src/c'` to `cp314`, `cp314t`, `cp315`, and `cp315t` riscv64 rows aligns them with `ppc64le` and `s390x`.",
+                  "paths": [
+                    ".github/workflows/ci.yaml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "`.github/workflows/ci.yaml` uploads each wheel via `upload-artifact@v7` and merges all wheel artifacts into `dist-cffi-<version>` in `merge_artifacts`, gated by `check`. Dropping `cp39` and adding `cp315`/`cp315t` directly fixes the release artifact set.",
+                  "paths": [
+                    ".github/workflows/ci.yaml"
+                  ]
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "`pyproject.toml` and `setup.py` already declare `requires-python = \">=3.10\"`, CPython 3.10-3.15 classifiers, and portable `pkg-config` / `libffi` detection with no architecture list to edit.",
+                  "paths": []
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "`doc/source/installation.rst` already documents CPython 3.10-3.15 support and has no Linux architecture table; `doc/source/whatsnew.rst` is not edited for CI matrix fixes (`dc62c93`, `a852067`, `aa7584b`).",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "Inspected `src/c/_cffi_backend.c:5112`, `src/c/call_python.c:189`, and `src/cffi/_embedding.h:44`: riscv64 uses the standard GCC bitfield layout, runtime endianness detection, and `__sync_synchronize()` barriers, already verified passing on `cp310`-`cp314t` in run `50895923883`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-python-cffi--cffi--645-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-python-cffi--cffi--645-r0.json",
+            "sha256": "974101870c8e38ff0a1fd8988f47cf3ab0b7dd04f506b2475f001db467a661ea"
+          },
+          "summary": "PR #227 merged riscv64 manylinux builds on 2026-09-09 after cffi 2.1.1 (2026-08-03), but left a stale cp39-manylinux_riscv64 row that fails on every weekly scheduled CI run (50895923883), omitted cp315-manylinux_riscv64 and cp315t-manylinux_riscv64, and omitted test_args on cp314/cp314t. Recommending develop (configuration_integration) scoped to .github/workflows/ci.yaml to align riscv64 manylinux with ppc64le and s390x under QEMU without adding musllinux."
+        }
+      ],
+      "requested_at": "2026-12-23T15:16:54.295950+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/python-cffi/cffi\n\n### Packages\n\ncffi\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 3 (cffi 2.1.1). The RISE index has riscv64 wheels for 2.1.1.\n\n- riscv64 manylinux is already merged: `#227` (by `@justeph`, merged by `@mattip` on 2026-09-09) added `cp3*-manylinux_riscv64` rows to `.github/workflows/ci.yaml` with `CIBW_MANYLINUX_RISCV64_IMAGE` defaulting to `manylinux_2_39`. cffi 2.1.1 was uploaded on 2026-08-03, before that merge, so the next release is the first that can carry riscv64 wheels. Check whether anything is left to do before choosing anything other than park.\n- Topology in `ci.yaml`: aarch64 builds natively on `ubuntu-26.04-arm`; ppc64le, s390x and riscv64 build through `docker/setup-qemu-action` on the x86_64 host, and are skipped on push and pull_request (`skip_slow_jobs`), so they only run on schedule or workflow_dispatch. Wheels come from the `upload-artifact` steps; there is no publish job in this workflow.\n- Maintainer positions: `@nitzmahone` (MEMBER) on `#186` was \"+0.5\", worried about stacking emulated builds that are not part of normal CI and can block releases; `@mattip` on `#234` accepted QEMU (\"if qemu is good enough for NumPy\") over the native RISE runner PR, which was closed. `#186` (`@ffgan`) and the duplicate issue `#233` are closed.\n- Open follow-up `#277` (`@threexc`, draft) adds riscv64 musllinux and stable ABI builds; `@mattip` asked for download evidence, pointed out 26 workflows already, and is inclined \"to leave riscv64-muslinux out of the mix for now\".\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-cffi.yml (patches only for 1.17.0 and 1.17.1: install test_zintegration snippets with no build isolation; none for 2.x).\n",
+        "description_digest": "d5e527c72f55f7d2059de872ddcb1b4602cecb971da1f11aa64ebd3f983742f0",
+        "id": 7192923370,
+        "number": 645,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/645"
+      }
+    },
+    "contribution_id": "python-cffi--cffi/645",
+    "dedupe_key": "python-cffi--cffi/645@g0.r2:development_repair",
+    "distributions": [
+      "cffi"
+    ],
+    "expected_head": "bf661cb1b22a8c1315df8b3d2352c1bc99ff8536",
+    "feedback_evidence_ids": [],
+    "fork": "riseproject-upstreaming/python-cffi--cffi",
+    "fork_name": "python-cffi--cffi",
+    "fork_repository_id": 1507560749,
+    "generation": 0,
+    "instructions": "Diagnose the failing fork CI identified by reason_ids on the expected head and propose a focused fix within scope. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "ci-1507560749-51164176191-1",
+      "plan-python-cffi--cffi--645-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": false,
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": 645,
+    "upstream": "python-cffi/cffi",
+    "upstream_facing": false,
+    "upstream_repository_id": 696427398
+  },
+  "digests": {
+    "task_id": "2b2812e46ba3e9c0e307c78a4c8932787037e125baf6c38734e1005aadf4d0d3"
+  },
+  "evidence_id": "task-2b2812e46ba3e9c0e307c78a4c893278",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task python-cffi--cffi/645@g0.r2:development_repair"
+}
