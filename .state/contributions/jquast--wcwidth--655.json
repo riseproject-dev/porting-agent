@@ -1,11 +1,11 @@
 {
   "active_task": null,
-  "activity": "waiting_ci",
+  "activity": "awaiting_submission",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
     "attempts_used": 4,
-    "failed_tasks": 2,
+    "failed_tasks": 0,
     "github_failures": {
       "at": null,
       "count": 0,
@@ -42,8 +42,12 @@
   },
   "generation": 0,
   "handoff_approval": null,
-  "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "handoff_request": {
+    "command_id": "observation-ci-1507559151-51384802618-1",
+    "head": "4268d874e4b834bec5a4d087b7b43ae3eb852a6e",
+    "revision": 4
+  },
+  "last_ci_evidence_id": "ci-1507559151-51384802618-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -57,8 +61,14 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": null,
-  "phase": "development",
+  "pending_human_action": {
+    "counter": null,
+    "escalated_at": null,
+    "kind": "submit_upstream",
+    "reminded_at": null,
+    "requested_at": "2026-12-23T18:53:54.525817+00:00"
+  },
+  "phase": "handoff",
   "plan_evidence_id": "plan-jquast--wcwidth--655-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -97,7 +107,7 @@
     "number": 655,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/655"
   },
-  "updated_at": "2026-12-23T16:45:24.566324+00:00",
+  "updated_at": "2026-12-23T18:53:54.525817+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "441aad3cf5164ed0d3453f4fb9c9bfc4db15662f",

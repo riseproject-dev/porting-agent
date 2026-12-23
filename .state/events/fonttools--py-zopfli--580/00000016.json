@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-23T18:53:54.525817+00:00",
+  "cause": {
+    "id": "ci-1507558332-51385418892-1",
+    "type": "observation"
+  },
+  "contribution_id": "fonttools--py-zopfli/580",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "auto64 on macos-15-intel"
+      },
+      {
+        "cause": "no_runner",
+        "name": "universal2 on macos-latest"
+      }
+    ],
+    "evidence_id": "ci-1507558332-51385418892-1",
+    "from_state": "development.waiting_ci",
+    "head": "08e4edd9c146d7d043e4cb5bd6c4a3dcebd09d5b",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51410431905
+  },
+  "schema_version": 1,
+  "sequence": 16,
+  "to": {
+    "activity": "fix_needed"
+  }
+}

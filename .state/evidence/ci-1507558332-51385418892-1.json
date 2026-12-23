@@ -1,0 +1,136 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "9ab72eeb472022ecebdade5a678c42d310743973",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "08e4edd9c146d7d043e4cb5bd6c4a3dcebd09d5b",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765829528,
+        "name": "PyPy 3.11 on aarch64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765829979,
+        "name": "auto64 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158765830085,
+        "name": "auto64 on macos-15-intel",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765830136,
+        "name": "Build Source Distribution",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158765830220,
+        "name": "universal2 on macos-latest",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765830232,
+        "name": "auto64 on windows-11-arm",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765830258,
+        "name": "CPython abi3 on aarch64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765830259,
+        "name": "auto32 on windows-latest",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158765830301,
+        "name": "CPython abi3 on riscv64",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158863690872,
+        "name": "Upload if release",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/fonttools--py-zopfli",
+    "repository_id": 1507558332,
+    "run_attempt": 1,
+    "run_id": 51385418892,
+    "test_merge_sha": null,
+    "workflow_id": 464333912,
+    "workflow_path": ".github/workflows/ci.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T18:53:54.525817+00:00",
+  "contribution_id": "fonttools--py-zopfli/580",
+  "debug_present": false,
+  "evidence_id": "ci-1507558332-51385418892-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'auto64 on macos-15-intel' did not execute (cancelled)",
+    "job 'universal2 on macos-latest' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yml run 51385418892 attempt 1: not_executed"
+}

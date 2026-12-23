@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-23T18:53:54.525817+00:00",
+  "cause": {
+    "id": "upstream-branch-66cfc9fd513c7509b3cacf53de3fc53f4e98837b",
+    "type": "tick"
+  },
+  "contribution_id": "shibatch--sleef/640",
+  "details": {
+    "ci_dispatch": "not_needed: the clean head has the tree of the candidate head without the workflow changes of its debug commits: .github/workflows/build-and-test-macos.yml, .github/workflows/build-and-test-msys2.yml, .github/workflows/build-and-test-riscv.yml, .github/workflows/build-as-subproject.yml",
+    "from_state": "handoff.preparing",
+    "head": "66cfc9fd513c7509b3cacf53de3fc53f4e98837b",
+    "series_head": "cd0575cd5a5ae8c07ca81c6c19515d1d4c2a2096",
+    "to_state": "handoff.preparing",
+    "verb": "confirm_clean_head",
+    "written": true
+  },
+  "from": {},
+  "kind": "confirm_clean_head",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51410431905
+  },
+  "schema_version": 1,
+  "sequence": 29,
+  "to": {}
+}
