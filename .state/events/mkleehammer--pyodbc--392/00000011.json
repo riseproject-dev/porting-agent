@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T05:25:40.413742+00:00",
+  "cause": {
+    "id": "51254309603",
+    "type": "result"
+  },
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "details": {
+    "branch_head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "previous_head": "11d55307772f8166a20ded54781d6e858d4b5882",
+    "report_evidence_id": "report-mkleehammer--pyodbc--392-r2-51254309603",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51255354454
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

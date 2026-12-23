@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T05:25:40.413742+00:00",
+  "cause": {
+    "id": "51254312837",
+    "type": "result"
+  },
+  "contribution_id": "scikit-image--scikit-image/697",
+  "details": {
+    "branch_head": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+    "previous_head": "75d0eb839d3f17736a04023459d92ad368572799",
+    "report_evidence_id": "report-scikit-image--scikit-image--697-r2-51254312837",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51255354454
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

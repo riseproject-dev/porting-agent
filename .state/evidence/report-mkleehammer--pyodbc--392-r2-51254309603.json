@@ -1,0 +1,105 @@
+{
+  "collected_at": "2026-12-23T05:25:40.413742+00:00",
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "data": {
+    "artifact": {
+      "artifact_id": 17630134239,
+      "run_id": "51254309603"
+    },
+    "changed_files": [
+      ".github/workflows/artifacts_build.yml"
+    ],
+    "head_after": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "head_before": "11d55307772f8166a20ded54781d6e858d4b5882",
+    "patch": {
+      "base": "11d55307772f8166a20ded54781d6e858d4b5882",
+      "head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mkleehammer--pyodbc"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 6b3f56dca27984427c78255edfc11795245e6cf0 ({debug} Disable macOS wheel jobs on fork) to .github/workflows/artifacts_build.yml adding if: false to build_macos_x86_wheels (macos-15-intel) and build_macos_arm64_wheels (macos-15), keeping the upstream riscv64 commit and prior {debug} PR trigger commit unchanged.",
+          "evidence": "Run 51161577123 had 0 failing jobs and 1 no_runner cancelled job (Build wheels on macOS ARM64); YAML check on linux/riscv64 exited 0 (log sha256 a7938244c3ecb7f83d8581e0723ad9935320a168dbeb611c0a5cc9c65c2d14ac); 3 parallel reviewers returned OK with 0 findings.",
+          "lesson": "Disabling both GitHub-hosted macOS jobs together in one {debug} commit prevents follow-up no_runner cancellations on the fork without affecting upstream commits.",
+          "outcome": "adopted",
+          "title": "Disable both GitHub-hosted macOS wheel jobs with if: false in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose cancelled job in fork CI run 51161577123 (ci-1507559564-51161577123-1)",
+          "why": "Identify why .github/workflows/artifacts_build.yml did not complete cleanly on expected_head 11d55307772f8166a20ded54781d6e858d4b5882."
+        },
+        {
+          "what": "Append {debug} commit 6b3f56dca27984427c78255edfc11795245e6cf0 disabling build_macos_x86_wheels and build_macos_arm64_wheels in .github/workflows/artifacts_build.yml",
+          "why": "Rule 3 directs disabling GitHub-hosted macOS runners on the fork in a {debug} commit when a macOS job is cancelled with no_runner."
+        },
+        {
+          "what": "Validate workflow YAML and job configuration in the linux/riscv64 reproduction container and run the independent review loop",
+          "why": "Verify syntax, riscv64 job preservation, and series compliance before publishing."
+        }
+      ],
+      "contribution_id": "mkleehammer--pyodbc/392",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "a17fca199d2ed23c0eee1bc59900419f7c4112cd3e174ba6ef60bfbda8c498d9",
+      "open_items": [
+        "Confirm fork PR CI completes green on head 6b3f56dca27984427c78255edfc11795245e6cf0 with Linux manylinux and musllinux riscv64 wheel jobs succeeding and macOS jobs skipped."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "1a3c651f587aa91b882258c13503d4b0c84bffb3a576d971fa35d7e2378055a0"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 launched 3 independent read-only reviewers in parallel (correctness/regressions, CI/validation/security, and simplicity/scope/conventions) against series.mbox (sha256 1a3c651f587aa91b882258c13503d4b0c84bffb3a576d971fa35d7e2378055a0). All 3 reviewers returned OK with zero findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the no_runner cancellation of Build wheels on macOS ARM64 (macos-15) in fork CI run 51161577123 (all Linux riscv64, Windows, sdist, and ubuntu_build jobs succeeded), appended a fork-only {debug} commit disabling both macOS wheel jobs in .github/workflows/artifacts_build.yml with if: false, validated the workflow on linux/riscv64, and passed a 1-round independent review loop with zero findings.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "YAML syntax and job-configuration validation of .github/workflows/artifacts_build.yml on linux/riscv64",
+          "evidence": "exit 0, uname -m=riscv64, log sha256 a7938244c3ecb7f83d8581e0723ad9935320a168dbeb611c0a5cc9c65c2d14ac",
+          "result": "passed"
+        },
+        {
+          "check": "Cross-workflow check for needs: dependencies and other macOS runners (.github/workflows/artifacts_build.yml, ubuntu_build.yml, codeql-analysis.yml)",
+          "evidence": "No needs: clauses reference macOS jobs and no other workflow uses macOS runners.",
+          "result": "passed"
+        },
+        {
+          "check": "Fork GitHub Actions run of .github/workflows/artifacts_build.yml with macOS jobs skipped",
+          "evidence": "Executes on fork PR CI after push.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mkleehammer--pyodbc/392@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T04:56:50.258958+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51254309603"
+    }
+  },
+  "digests": {
+    "report": "abc9c6326455b84962a11724636695b9817f5353358ac833c0fc8660add02a2a"
+  },
+  "evidence_id": "report-mkleehammer--pyodbc--392-r2-51254309603",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the no_runner cancellation of Build wheels on macOS ARM64 (macos-15) in fork CI run 51161577123 (all Linux riscv64, Windows, sdist, and ubuntu_build jobs succeeded), appended a fork-only {debug} commit disabling both macOS wheel jobs in .github/workflows/artifacts_build.yml with if: false, validated the workflow on linux/riscv64, and passed a 1-round independent review loop with zero findings."
+}

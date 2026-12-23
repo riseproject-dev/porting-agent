@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-23T05:25:40.413742+00:00",
+  "cause": {
+    "id": "branch:40de942fd652",
+    "type": "observation"
+  },
+  "contribution_id": "mkleehammer--pyodbc/392",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "40de942fd6529ca67c0f8c0a67d36a501a841cab",
+    "to_state": "development.waiting_ci",
+    "verb": "record_head_change"
+  },
+  "from": {
+    "revision": 2
+  },
+  "kind": "record_head_change",
+  "revision_bumped": true,
+  "run": {
+    "attempt": 1,
+    "id": 51255354454
+  },
+  "schema_version": 1,
+  "sequence": 12,
+  "to": {
+    "revision": 3
+  }
+}

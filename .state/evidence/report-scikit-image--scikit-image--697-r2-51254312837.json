@@ -1,0 +1,90 @@
+{
+  "collected_at": "2026-12-23T05:25:40.413742+00:00",
+  "contribution_id": "scikit-image--scikit-image/697",
+  "data": {
+    "artifact": {
+      "artifact_id": 17630772696,
+      "run_id": "51254312837"
+    },
+    "changed_files": [
+      ".github/workflows/wheels-recipe.yaml"
+    ],
+    "head_after": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+    "head_before": "75d0eb839d3f17736a04023459d92ad368572799",
+    "patch": {
+      "base": "75d0eb839d3f17736a04023459d92ad368572799",
+      "head": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/scikit-image--scikit-image"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Appended commit 9774c92c3a3ae3f99acbba64bab74929bc785a62 ('{debug} Disable macOS wheel builds on fork CI') removing build_macos_wheel from .github/workflows/wheels-recipe.yaml. All runners in build_macos_wheel are GitHub-hosted macos-* (macos-15-intel, macos-latest), no other job needs build_macos_wheel, and deleting the job avoids zizmor skipped-job warnings.",
+          "evidence": "Validated YAML/TOML and job structure in linux/riscv64 reproduction container (exit 0, log sha256 3a32d3ff68a91051cd504c6ba6966053987e5c6ae1262a494e3dfcb4420694e4); 3/3 fresh reviewers returned OK in Round 1.",
+          "lesson": "When every runner in a matrix job is macos-* and the repository uses zizmor, deleting the job in a {debug} commit cleanly disables all macOS entries without leaving an empty matrix or a skipped-job warning.",
+          "outcome": "adopted",
+          "title": "Delete build_macos_wheel in a fork-only {debug} commit"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose fork CI run 51178284167 and disable GitHub-hosted macOS runners in .github/workflows/wheels-recipe.yaml via a fork-only {debug} commit.",
+          "why": "Job 'Wheels recipe / Build cp312 on macos-latest' was cancelled with cause no_runner, leaving the workflow run not_executed despite all 12 executed jobs passing."
+        }
+      ],
+      "contribution_id": "scikit-image--scikit-image/697",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "248925e727fff738b889bb0c208135ba26a5e81d92a12dbdfcaa98e509bd0d3d",
+      "open_items": [],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "a2bd0b84110aeb49a72f7408738cd49bda6b0ea908cbe899a1c22dd732129122"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "1 review round with 3 fresh reviewers (correctness/regressions, tests/CI/security, simplicity/scope/conventions). All 3 returned OK with zero findings on series.mbox sha256 a2bd0b84110aeb49a72f7408738cd49bda6b0ea908cbe899a1c22dd732129122."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one {debug} commit removing build_macos_wheel (macos-15-intel and macos-latest) from .github/workflows/wheels-recipe.yaml on the fork after run 51178284167 cancelled 'Wheels recipe / Build cp312 on macos-latest' with no_runner while all 12 executed jobs (including both ubuntu-24.04-riscv cp312 and cp314t wheel builds) passed.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Fork CI run 51178284167 job and artifact inspection",
+          "evidence": "12/12 executed jobs succeeded including cp312 (63m20s) and cp314t (66m56s) on ubuntu-24.04-riscv with both wheel artifacts uploaded; only macos-latest cancelled (no_runner).",
+          "result": "passed"
+        },
+        {
+          "check": "YAML, TOML, and workflow-structure validation on linux/riscv64",
+          "evidence": "docker run --platform linux/riscv64 exit 0, uname -m=riscv64, build_macos_wheel removed and build_wheel_linux_riscv64 intact; log sha256 3a32d3ff68a91051cd504c6ba6966053987e5c6ae1262a494e3dfcb4420694e4.",
+          "result": "passed"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "scikit-image--scikit-image/697@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T04:56:50.258958+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51254312837"
+    }
+  },
+  "digests": {
+    "report": "26ad564f2a7b2ba121530c17ee0f1be88857685920672359cd79f89b33d243bc"
+  },
+  "evidence_id": "report-scikit-image--scikit-image--697-r2-51254312837",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one {debug} commit removing build_macos_wheel (macos-15-intel and macos-latest) from .github/workflows/wheels-recipe.yaml on the fork after run 51178284167 cancelled 'Wheels recipe / Build cp312 on macos-latest' with no_runner while all 12 executed jobs (including both ubuntu-24.04-riscv cp312 and cp314t wheel builds) passed."
+}
