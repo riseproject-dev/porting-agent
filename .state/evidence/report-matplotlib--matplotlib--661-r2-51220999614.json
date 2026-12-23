@@ -1,0 +1,107 @@
+{
+  "collected_at": "2026-12-23T01:54:19.140396+00:00",
+  "contribution_id": "matplotlib--matplotlib/661",
+  "data": {
+    "artifact": {
+      "artifact_id": 17615623951,
+      "run_id": "51220999614"
+    },
+    "changed_files": [],
+    "head_after": null,
+    "head_before": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+    "patch": {
+      "kind": "proposal",
+      "proposal": {
+        "diagnosis": "Checklist of CI constraints on head d6eadd2ba7e251d51abc20652f62363a9925e39e:\n\n- Constraint: Job 'Build wheels on ubuntu-24.04-riscv for riscv64' failed in .github/workflows/cibuildwheel.yml run https://github.com/riseproject-upstreaming/matplotlib--matplotlib/actions/runs/51173630312 (job https://github.com/riseproject-upstreaming/matplotlib--matplotlib/actions/runs/51173630312/job/158069466110, aggregated in evidence ci-1507559329-51173630555-1).\n  Diagnosis: Transient HTTP 504 Gateway Time-out from GitHub Releases while pip downloaded a prebuilt riscv64 dependency wheel during the CPython 3.13 musllinux wheel test phase, not caused by the patch. Specifically:\n  1. Step 'Install Python' (Python 3.14) passed in 1s.\n  2. Step 'Build wheels for CPython 3.15' (cp315-*, cp315t-* manylinux and musllinux) passed in 89 minutes.\n  3. Step 'Build wheels for CPython 3.14' (cp314-*, cp314t-* manylinux and musllinux) passed in 74 minutes.\n  4. Step 'Build wheels for CPython 3.13' completed cp313-manylinux_riscv64 and built and auditwheel-repaired matplotlib-3.12.0.dev1098+gbb9fdb2a1-cp313-cp313-musllinux_1_2_riscv64.whl cleanly (945.99s + 17.46s). During 'Testing wheel...', pip resolved indexes https://pypi.org/simple and https://pypi.riseproject.dev/simple, prepared contourpy-1.4.0.tar.gz, downloaded cycler, fonttools-4.69.1-cp313-cp313-musllinux_1_2_riscv64.whl, and kiwisolver-1.5.1-cp313-cp313-musllinux_1_2_riscv64.whl, and then failed with: 'ERROR: HTTP error 504 while getting https://github.com/riseproject-dev/python-wheels/releases/download/numpy-v2.5.5-20261215031022/numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl#sha256=00963f38c3801c2c1714b15cbfea983f6f7d7ec7b493ebbf1549de377b12e858 (from https://pypi.riseproject.dev/simple/numpy/) ... 504 Server Error: Gateway Time-out'.\n  5. Projected full job runtime is ~237 minutes (89m + 74m + ~37m + ~37m), well within GitHub's 360-minute limit.\n  6. All other executed jobs on d6eadd2ba7e251d51abc20652f62363a9925e39e succeeded: [truncated: 857 more characters]",
+        "expected_head": "d6eadd2ba7e251d51abc20652f62363a9925e39e",
+        "failure_cluster": "transient_registry_download_504",
+        "operation": "none",
+        "outcome": "no_change",
+        "progress": "new_causal_evidence",
+        "validation_not_performed": [
+          "Full cibuildwheel container run on fork CI (trusted code will rerun the failed jobs on unchanged head d6eadd2ba7e251d51abc20652f62363a9925e39e)."
+        ],
+        "validation_performed": [
+          "Inspected all workflow runs and jobs for d6eadd2ba7e251d51abc20652f62363a9925e39e on riseproject-upstreaming/matplotlib--matplotlib (including Build CI wheels run 51173630312, job 158069466110) and full failure log cilog-ci-1507559329-51173630555-1.",
+          "Verified pyproject.toml *-*_riscv64 cibuildwheel override inside the linux/riscv64 reproduction container (exit 0).",
+          "Verified inside the linux/riscv64 reproduction container that the failing numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl GitHub Release URL responds with HTTP/2 302 to release-assets.githubusercontent.com (exit 0)."
+        ]
+      }
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Inspected Build CI wheels run 51173630312 (job 158069466110) and confirmed CPython 3.15 (89m), CPython 3.14 (74m), cp313-manylinux_riscv64, and all other non-cancelled matrix jobs succeeded; only pip's download of numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl hit a transient GitHub Releases 504 Gateway Time-out, and macos-15 was cancelled solely by fail_fast.",
+          "evidence": "Run https://github.com/riseproject-upstreaming/matplotlib--matplotlib/actions/runs/51173630312 job 158069466110 log cilog-ci-1507559329-51173630555-1; curl -sI inside linux/riscv64 container returned HTTP/2 302 (exit 0, log sha256 ae288cbed89cb9d1ee0e60f6d0ecc368efea8ac3a6d4a5cc5b59c469a17f200d).",
+          "lesson": "A GitHub Releases HTTP 504 during pip wheel download on a live release asset is transient and should be retried via no_change without altering the working series.",
+          "outcome": "adopted",
+          "title": "Classify HTTP 504 wheel download failure as transient and return no_change for CI rerun"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Audited all workflow runs, job statuses, step timings, and failure logs for commit d6eadd2ba7e251d51abc20652f62363a9925e39e on riseproject-upstreaming/matplotlib--matplotlib",
+          "why": "Determine whether the failure in job 'Build wheels on ubuntu-24.04-riscv for riscv64' (ci-1507559329-51173630555-1) was caused by the patch or by a transient external download error."
+        },
+        {
+          "what": "Verified pyproject.toml override and live reachability of the failing numpy wheel URL inside the linux/riscv64 reproduction container",
+          "why": "Confirm the patch configuration is valid and the GitHub Releases asset is live (returning HTTP/2 302) rather than missing or permanently broken."
+        }
+      ],
+      "contribution_id": "matplotlib--matplotlib/661",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Job https://github.com/riseproject-upstreaming/matplotlib--matplotlib/actions/runs/51173630312/job/158069466110 failed at 2026-12-23T01:24:09Z with HTTP error 504 Server Error: Gateway Time-out for https://github.com/riseproject-dev/python-wheels/releases/download/numpy-v2.5.5-20261215031022/numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl.",
+          "what": "Transient HTTP 504 Gateway Time-out downloading numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl during cp313 musllinux wheel test"
+        }
+      ],
+      "history_digest": "5eeb0d4bae9454f1d842720f0267492b96761fcccd92a764032bf6372832ad1b",
+      "open_items": [
+        "Await trusted rerun of failed jobs in Build CI wheels on unchanged head d6eadd2ba7e251d51abc20652f62363a9925e39e to confirm cp313-musllinux_riscv64 and cp312-* wheels complete cleanly."
+      ],
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Diagnosed the ubuntu-24.04-riscv failure in Build CI wheels run 51173630312 (job 158069466110) as a transient HTTP 504 Gateway Time-out from GitHub Releases while downloading numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl; delivered outcome no_change so trusted code reruns the failed jobs.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Verify pyproject.toml *-*_riscv64 override in linux/riscv64 reproduction container",
+          "evidence": "exit 0, log sha256 7213b58aebeccee7b10274033d7810bc866a74dbad09239036a3e4001813c653",
+          "result": "passed"
+        },
+        {
+          "check": "Verify numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl GitHub Releases URL reachability in linux/riscv64 reproduction container",
+          "evidence": "exit 0, HTTP/2 302 to release-assets.githubusercontent.com, log sha256 ae288cbed89cb9d1ee0e60f6d0ecc368efea8ac3a6d4a5cc5b59c469a17f200d",
+          "result": "passed"
+        },
+        {
+          "check": "Rerun failed CI jobs on fork",
+          "evidence": "Worker never reruns CI directly; trusted code reruns failed jobs upon accepting outcome no_change.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "no_change",
+    "verb": "request_ci_rerun",
+    "work": {
+      "dedupe_key": "matplotlib--matplotlib/661@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T01:16:53.771525+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51220999614"
+    }
+  },
+  "digests": {
+    "report": "f5fcfdb9be7e0f36251701ad34de82bad908fd770e136c44f99d3ae1553b232e"
+  },
+  "evidence_id": "report-matplotlib--matplotlib--661-r2-51220999614",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Diagnosed the ubuntu-24.04-riscv failure in Build CI wheels run 51173630312 (job 158069466110) as a transient HTTP 504 Gateway Time-out from GitHub Releases while downloading numpy-2.5.5-cp313-cp313-musllinux_1_2_riscv64.whl; delivered outcome no_change so trusted code reruns the failed jobs."
+}
