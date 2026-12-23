@@ -1,0 +1,738 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "e9b90f3bbef658bfcd72ec06c4744d4a55638c12",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033176807,
+        "name": "build-wheels (ubuntu-latest, cp314t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177242,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp313)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177256,
+        "name": "build-wheels (macos-latest, cp310)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158033177261,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp315t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177267,
+        "name": "build-wheels (ubuntu-22.04-arm, cp39)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177272,
+        "name": "build-wheels (ubuntu-latest, cp310)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177276,
+        "name": "build-wheels (ubuntu-22.04-arm, cp314)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158033177298,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp314t)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177323,
+        "name": "build-wheels (ubuntu-latest, cp314)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177351,
+        "name": "build-wheels (ubuntu-latest, cp315t)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177361,
+        "name": "build-wheels (macos-15-intel, cp39)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177363,
+        "name": "build-wheels (ubuntu-latest, cp315)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177369,
+        "name": "build-wheels (ubuntu-22.04-arm, cp314t)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177370,
+        "name": "build-wheels (ubuntu-22.04-arm, cp315t)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177379,
+        "name": "build-wheels (ubuntu-latest, cp39)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177388,
+        "name": "build-wheels (macos-latest, cp315t)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177395,
+        "name": "build-wheels (ubuntu-22.04-arm, cp310)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177412,
+        "name": "test (3.11, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177448,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp311)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177458,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp315)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177474,
+        "name": "build-wheels (ubuntu-latest, cp311)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177476,
+        "name": "build-wheels (macos-latest, cp312)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177486,
+        "name": "build-wheels (macos-latest, cp315)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177507,
+        "name": "build-wheels (ubuntu-22.04-arm, cp315)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158033177513,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp314)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177548,
+        "name": "build-wheels (macos-15-intel, cp314t)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177551,
+        "name": "build-wheels (ubuntu-latest, cp312)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177559,
+        "name": "build-wheels (macos-15-intel, cp314)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177581,
+        "name": "build-wheels (ubuntu-24.04-riscv, cp312)",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177585,
+        "name": "build-wheels (macos-latest, cp313)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177587,
+        "name": "build-wheels (ubuntu-22.04-arm, cp312)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177620,
+        "name": "build-wheels (ubuntu-latest, cp313)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177649,
+        "name": "build-wheels (macos-15-intel, cp312)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177697,
+        "name": "build-wheels (macos-latest, cp311)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177700,
+        "name": "build-wheels (macos-15-intel, cp313)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177709,
+        "name": "build-wheels (macos-15-intel, cp311)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177727,
+        "name": "build-wheels (macos-15-intel, cp310)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177779,
+        "name": "build-wheels (ubuntu-22.04-arm, cp313)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177781,
+        "name": "build-wheels (macos-15-intel, cp315t)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177820,
+        "name": "build-wheels (macos-latest, cp39)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177831,
+        "name": "build-wheels (macos-latest, cp314t)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177854,
+        "name": "test (3.13, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177893,
+        "name": "test (3.9, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177901,
+        "name": "test (3.15t, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177953,
+        "name": "test (3.15, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177956,
+        "name": "test (3.12, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033177975,
+        "name": "build-wheels (macos-latest, cp314)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033177987,
+        "name": "test (3.10, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178039,
+        "name": "test (3.15t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178048,
+        "name": "test (3.14, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178083,
+        "name": "test (3.11, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158033178125,
+        "name": "test (3.9, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033178179,
+        "name": "test (3.14, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178180,
+        "name": "test (3.12, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033178228,
+        "name": "build-wheels (macos-15-intel, cp315)",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178251,
+        "name": "test (3.14t, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033178270,
+        "name": "test (3.10, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178300,
+        "name": "test (3.15, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158033178319,
+        "name": "test (3.14t, macos-latest)",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178327,
+        "name": "build-wheels (ubuntu-22.04-arm, cp311)",
+        "runner_labels": [
+          "ubuntu-22.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158033178356,
+        "name": "test (3.13, ubuntu-latest)",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158033179235,
+        "name": "validate-release-request",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158033180257,
+        "name": "build-sdist",
+        "runner_labels": [
+          "ubuntu-22.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158593696904,
+        "name": "Regression Tests",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158609658550,
+        "name": "publish",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/MagicStack--uvloop",
+    "repository_id": 1507559262,
+    "run_attempt": 1,
+    "run_id": 51168864094,
+    "test_merge_sha": null,
+    "workflow_id": 464336270,
+    "workflow_path": ".github/workflows/tests.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T13:08:05.797296+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "debug_present": false,
+  "evidence_id": "ci-1507559262-51168864094-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'test (3.9, ubuntu-latest)' failed (failure)",
+    "job 'build-wheels (ubuntu-24.04-riscv, cp315t)' failed (failure)",
+    "job 'build-wheels (ubuntu-24.04-riscv, cp314t)' failed (failure)",
+    "job 'build-wheels (ubuntu-24.04-riscv, cp314)' failed (failure)",
+    "job 'test (3.13, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.9, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.15t, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.15, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.12, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.14, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.10, macos-latest)' did not execute (cancelled)",
+    "job 'test (3.14t, macos-latest)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp310)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp315t)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp312)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp315)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp313)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp311)' did not execute (cancelled)",
+    "job 'build-wheels (macos-15-intel, cp313)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp314t)' did not execute (cancelled)",
+    "job 'build-wheels (macos-latest, cp314)' did not execute (cancelled)",
+    "job 'build-wheels (macos-15-intel, cp315)' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/tests.yml run 51168864094 attempt 1: failed"
+}

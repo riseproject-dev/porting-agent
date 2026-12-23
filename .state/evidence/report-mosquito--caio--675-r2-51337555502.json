@@ -1,0 +1,121 @@
+{
+  "collected_at": "2026-12-23T13:08:05.797296+00:00",
+  "contribution_id": "mosquito--caio/675",
+  "data": {
+    "artifact": {
+      "artifact_id": 17666775275,
+      "run_id": "51337555502"
+    },
+    "changed_files": [
+      ".github/workflows/wheels.yml"
+    ],
+    "head_after": "1522932e186fd45895eadec0dbd676c0f9aac2bf",
+    "head_before": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+    "patch": {
+      "base": "1ba8259dbd3d146f4dc1352067f1cda211e728f9",
+      "head": "1522932e186fd45895eadec0dbd676c0f9aac2bf",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/mosquito--caio"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Removed macos-latest from jobs.rust and jobs.tests in .github/workflows/ci.yml and from jobs.wheels-desktop in .github/workflows/wheels.yml in one appended {debug} commit on top of expected_head 1ba8259d. Kept all 16 riscv64 wheel cells unchanged because the 3 cancelled musllinux_1_2 jobs (cp310, cp315, cp315t) hit the 6-hour timeout while 5 sibling musllinux_1_2 cells and all 8 manylinux_2_39 cells passed in 7 to 8 minutes.",
+          "evidence": "linux/riscv64 container YAML/matrix validation and bash -n exited 0 (log sha256 04de231316372238b8a31e8394e9a97f41eb37db73b45fefb238cbdf6cda1f69); 3-reviewer review loop returned 1 OK and 2 OK with notes (0 P0, 0 P1).",
+          "lesson": "ci.yml computes tests.outputs.matrix-size dynamically via strategy.job-total, so removing macos-latest from tests keeps coverage's report count check consistent without touching coverage.",
+          "outcome": "adopted",
+          "title": "Disable macos-latest in one fork-only {debug} commit and keep all riscv64 cells"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Classified all 13 cancelled jobs and 1 skipped job in fork CI run 51161600501 against upstream master run 49272264839.",
+          "why": "Determine which cancellations require a fork-only {debug} runner disable (no_runner) versus transient reruns (unknown 6-hour timeouts)."
+        },
+        {
+          "what": "Appended commit b6543bd9 ({debug} Disable macos-latest runners on the fork) removing macos-latest from ci.yml (rust, tests) and wheels.yml (wheels-desktop).",
+          "why": "Eliminate the 10 deterministic no_runner macos-latest cancellations on the fork without altering any non-debug commit or upstream scope."
+        }
+      ],
+      "contribution_id": "mosquito--caio/675",
+      "expected_revision": 2,
+      "failures": [],
+      "history_digest": "e247e9cd6d300585b87a8ea47e159051a25c790146c3a7205760ab9fb2bfa483",
+      "open_items": [
+        "Re-verify the 3 riscv64 musllinux_1_2 cells (cp310-cp310, cp315-cp315, cp315-cp315t) that hit the 6-hour timeout in run 51161600501 on the next fork CI run.",
+        "Monitor the newly reachable coverage job (uv run --extra develop coveralls) on the fork once all 16 tests jobs pass; address in a {debug} commit only if Coveralls rejects the fork."
+      ],
+      "review_loop": {
+        "findings": [
+          {
+            "closed_in_round": null,
+            "detail": "Removing macos-latest from tests unblocks the coverage job (ci.yml:113-135), which runs uv run --extra develop coveralls with GITHUB_TOKEN and no repository guard. If Coveralls rejects fork submissions, coverage may fail on the next CI run.",
+            "resolution": "Deferred: do not disable coverage speculatively without CI failure evidence; monitor the next fork CI run.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Unguarded coveralls upload in coverage job becomes reachable on the fork"
+          },
+          {
+            "closed_in_round": null,
+            "detail": "wheels-linux (riscv64, musllinux_1_2, cp310-cp310 | cp315-cp315 | cp315-cp315t) timed out at 6 hours in run 51161600501 while sibling cells passed in 7 to 8 minutes. Leaving them enabled is correct; they remain to be re-verified on the next fork CI run.",
+            "resolution": "Documented in proposal diagnosis and open_items; will inspect step logs if any cell times out again.",
+            "round": 1,
+            "severity": "P2",
+            "status": "deferred",
+            "title": "Three riscv64 musllinux_1_2 6-hour-timeout cancellations left for rerun"
+          }
+        ],
+        "round_digests": [
+          "773f440954e637436bf612c2e279c424d0c6f70dc7c4765f2b1c7d884afd7f42"
+        ],
+        "rounds": 1,
+        "stopped_because": "optional_only",
+        "summary": "Round 1 ran 3 parallel read-only reviewers (correctness/regressions: OK with notes, 1 P2; tests/CI coverage: OK with notes, 2 P2; simplicity/scope/security/conventions: OK) on series digest 773f440954e637436bf612c2e279c424d0c6f70dc7c4765f2b1c7d884afd7f42. Zero P0 or P1 findings; stopped with optional_only."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Appended one fork-only {debug} commit removing macos-latest from the rust, tests, and wheels-desktop matrices in .github/workflows/ci.yml and .github/workflows/wheels.yml after 10 macos-latest jobs were cancelled with no_runner in CI run 51161600501; left all 16 riscv64 cells intact so the 3 transiently timed-out musllinux_1_2 cells rerun.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Workflow YAML and matrix assertions + scripts/make-wheels.sh syntax in linux/riscv64 reproduction container",
+          "evidence": "exit 0, uname -m = riscv64, log sha256 04de231316372238b8a31e8394e9a97f41eb37db73b45fefb238cbdf6cda1f69",
+          "result": "passed"
+        },
+        {
+          "check": "git bundle verify and net changed_files diff against expected_head 1ba8259d",
+          "evidence": "series.bundle verified; changed_files = [.github/workflows/ci.yml, .github/workflows/wheels.yml]",
+          "result": "passed"
+        },
+        {
+          "check": "Fork PR CI run on pushed head b6543bd9",
+          "evidence": "Runs after trusted code pushes series.bundle to riseproject-upstreaming/mosquito--caio riscv64-dev.",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "mosquito--caio/675@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T12:37:27.131060+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51337555502"
+    }
+  },
+  "digests": {
+    "report": "671f0d46baa3c6aec135df3d4f8f831737bd8c5d70c455b74919a565121a6e1b"
+  },
+  "evidence_id": "report-mosquito--caio--675-r2-51337555502",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Appended one fork-only {debug} commit removing macos-latest from the rust, tests, and wheels-desktop matrices in .github/workflows/ci.yml and .github/workflows/wheels.yml after 10 macos-latest jobs were cancelled with no_runner in CI run 51161600501; left all 16 riscv64 cells intact so the 3 transiently timed-out musllinux_1_2 cells rerun."
+}

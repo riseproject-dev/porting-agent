@@ -1,10 +1,31 @@
 {
-  "active_task": null,
-  "activity": "waiting_ci",
+  "active_task": {
+    "attempt": 1,
+    "deadline_at": "2026-12-24T07:08:05.797296+00:00",
+    "dedupe_key": "magicstack--uvloop/656@g0.r2:development_repair",
+    "feedback_evidence_ids": [],
+    "generation": 0,
+    "launched_at": null,
+    "reason_ids": [
+      "ci-1507559262-51168864094-1",
+      "plan-magicstack--uvloop--656-r0"
+    ],
+    "requested_at": "2026-12-23T13:08:05.797296+00:00",
+    "revision": 2,
+    "task": "development_repair",
+    "tracking_issue": {
+      "description": "### Upstream repository\n\nhttps://github.com/MagicStack/uvloop\n\n### Packages\n\nuvloop\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 14 (uvloop 0.24.0). The RISE index has riscv64 wheels for 0.24.0.\n\n- Topology in `.github/workflows/release.yml`: a native runner per arch, aarch64 on `ubuntu-22.04-arm` with `CIBW_ARCHS: aarch64`, one job per Python version (cp39 to cp315t). riscv64 would follow the aarch64 row on a native runner, with `manylinux_2_39`.\n- Open issue `#732` (`@gounthar`, 2026-03-12) has no maintainer reply. Its PR `#733` was closed by the author in favour of `#711`, which only raises the `test_issue39_regression` alarm time for Debian riscv64 buildds (`@AdrianBunk`, open, no maintainer reply).\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-uvloop.yml. Patches: `license-files` including libuv's licence (see open `#684`), `setuptools>=77`, the fork start method in the issue39 regression test, and a skip of failing DNS, sockets and TCP tests; the skip is a finding to diagnose.\n",
+      "description_digest": "dc2c6bbcee914cde1f2a6dfb20ff81b500e7d494fb68e774aaa0fec6dde8c504",
+      "id": 7192938631,
+      "number": 656,
+      "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
+    }
+  },
+  "activity": "agent_running",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
-    "attempts_used": 2,
+    "attempts_used": 3,
     "failed_tasks": 1,
     "github_failures": {
       "at": null,
@@ -43,7 +64,7 @@
   "generation": 0,
   "handoff_approval": null,
   "handoff_request": null,
-  "last_ci_evidence_id": null,
+  "last_ci_evidence_id": "ci-1507559262-51168864094-1",
   "merge": null,
   "owners": {
     "backup": null,
@@ -96,7 +117,7 @@
     "number": 656,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/656"
   },
-  "updated_at": "2026-12-22T21:08:08.460481+00:00",
+  "updated_at": "2026-12-23T13:08:05.797296+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "0147bd51dd6fc56bf5a389de6ad7d6e3aa080809",
