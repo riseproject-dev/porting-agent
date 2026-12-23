@@ -1,0 +1,398 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "eeefe7ca1bcf0dccbc701fd56353c51b955c3bc3",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "2837a5e1ab5fd9db8dbab14459cae06c28dd4e3a",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735544387,
+        "name": "make_linux_matrix",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735545092,
+        "name": "python_sdist",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735545149,
+        "name": "make_run_parallel_matrix",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735545180,
+        "name": "make_macos_matrix",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735545225,
+        "name": "clang_TSAN",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735545286,
+        "name": "make_windows_matrix",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158735545684,
+        "name": "make_ios_matrix",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867285,
+        "name": "windows (cp315t-win_amd64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867309,
+        "name": "windows (cp315-win_amd64)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867360,
+        "name": "windows (cp315-win_arm64, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867364,
+        "name": "windows (cp315t-win32)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867422,
+        "name": "windows (cp315t-win_arm64, windows-11-arm)",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867443,
+        "name": "windows (cp315-win32)",
+        "runner_labels": [
+          "windows-2022"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867635,
+        "name": "linux (cp315t-manylinux_aarch64, aarch64)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867681,
+        "name": "linux (cp311-musllinux_i686, i686)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867687,
+        "name": "linux (cp315t-musllinux_x86_64, x86_64)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867698,
+        "name": "linux (cp315-musllinux_x86_64, x86_64)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867713,
+        "name": "linux (cp315-musllinux_aarch64, aarch64)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867719,
+        "name": "linux (cp313-manylinux_i686, i686)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867795,
+        "name": "linux (cp315-manylinux_aarch64, aarch64)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867796,
+        "name": "linux (cp315-manylinux_x86_64, x86_64)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867799,
+        "name": "linux (cp315t-manylinux_x86_64, x86_64)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867853,
+        "name": "linux (cp314-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867888,
+        "name": "linux (cp315-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867938,
+        "name": "linux (cp313-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751867990,
+        "name": "linux (cp315t-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751868029,
+        "name": "linux (cp315t-musllinux_aarch64, aarch64)",
+        "runner_labels": [
+          "ubuntu-26.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751868032,
+        "name": "linux (cp310-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751868033,
+        "name": "linux (cp312-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751868036,
+        "name": "linux (cp311-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158751868277,
+        "name": "linux (cp314t-manylinux_riscv64, riscv64, {package}/src/c)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158751871093,
+        "name": "macos",
+        "runner_labels": [
+          "macos-26"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "skipped",
+        "executed": false,
+        "job_id": 158754646802,
+        "name": "ios",
+        "runner_labels": [
+          "macos-15"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158756615873,
+        "name": "pytest-run-parallel (ubuntu-26.04, 3.15t-dev)",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158756615914,
+        "name": "pytest-run-parallel (windows-2025, 3.15t-dev)",
+        "runner_labels": [
+          "windows-2025"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158776195199,
+        "name": "merge_artifacts",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158777315830,
+        "name": "check",
+        "runner_labels": [
+          "ubuntu-26.04"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/python-cffi--cffi",
+    "repository_id": 1507560749,
+    "run_attempt": 1,
+    "run_id": 51376721028,
+    "test_merge_sha": null,
+    "workflow_id": 464341062,
+    "workflow_path": ".github/workflows/ci.yaml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T18:11:23.123405+00:00",
+  "contribution_id": "python-cffi--cffi/645",
+  "debug_present": false,
+  "evidence_id": "ci-1507560749-51376721028-1",
+  "kind": "ci",
+  "limitations": [],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/ci.yaml run 51376721028 attempt 1: passed"
+}
