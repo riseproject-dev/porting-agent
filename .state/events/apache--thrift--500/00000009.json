@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-23T09:10:18.048437+00:00",
+  "cause": {
+    "id": "ci-1507557559-51158455299-1",
+    "type": "observation"
+  },
+  "contribution_id": "apache--thrift/500",
+  "details": {
+    "cancelled_jobs": [
+      {
+        "cause": "no_runner",
+        "name": "compiler-macos (macos-15)"
+      },
+      {
+        "cause": "no_runner",
+        "name": "Build Python wheels (macos-arm64)"
+      }
+    ],
+    "evidence_id": "ci-1507557559-51158455299-1",
+    "from_state": "development.waiting_ci",
+    "head": "917ac78a9cfc578baa18b8057a5bdb0a26189ecb",
+    "to_state": "development.fix_needed",
+    "verb": "record_ci_cancelled"
+  },
+  "from": {
+    "activity": "waiting_ci"
+  },
+  "kind": "record_ci_cancelled",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51293134224
+  },
+  "schema_version": 1,
+  "sequence": 9,
+  "to": {
+    "activity": "fix_needed"
+  }
+}
