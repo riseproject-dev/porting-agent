@@ -1,6 +1,6 @@
 {
   "active_task": null,
-  "activity": "waiting_upstream_pr",
+  "activity": "waiting_ci_or_review",
   "admission_class": "configuration_integration",
   "admission_override": null,
   "budget": {
@@ -90,14 +90,8 @@
   "paused_by": null,
   "paused_reason": null,
   "pending_feedback_evidence_ids": [],
-  "pending_human_action": {
-    "counter": null,
-    "escalated_at": null,
-    "kind": "open_upstream_pr",
-    "reminded_at": null,
-    "requested_at": "2026-12-22T20:56:53.110829+00:00"
-  },
-  "phase": "handoff",
+  "pending_human_action": null,
+  "phase": "upstream_review",
   "plan_evidence_id": "plan-cocotb--cocotb--127-r0",
   "prerequisite_ids": [],
   "previous_phase": null,
@@ -143,12 +137,24 @@
     "number": 127,
     "url": "https://github.com/riseproject-dev/porting-agent/issues/127"
   },
-  "updated_at": "2026-12-22T20:56:53.110829+00:00",
+  "updated_at": "2026-12-23T14:22:26.821749+00:00",
   "upstream": {
     "base_ref": "master",
     "base_sha": "7a25a1ace5826f730648d42be6310a7acee65e49",
     "full_name": "cocotb/cocotb",
     "repository_id": 10651005
   },
-  "upstream_pr": null
+  "upstream_pr": {
+    "base_ref": "master",
+    "head_ref": "riscv64",
+    "head_repository_id": 1506165952,
+    "head_sha": "9f6c28f34e81d3d4daf8866fef56799c392b053e",
+    "id": 6004275523,
+    "number": 6003,
+    "registered_by": {
+      "id": 660779,
+      "login": "luhenry"
+    },
+    "url": "https://github.com/cocotb/cocotb/pull/6003"
+  }
 }

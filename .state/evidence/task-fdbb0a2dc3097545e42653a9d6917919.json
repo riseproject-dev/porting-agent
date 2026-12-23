@@ -1,0 +1,184 @@
+{
+  "collected_at": "2026-12-23T14:22:26.821749+00:00",
+  "contribution_id": "scikit-image--scikit-image/697",
+  "data": {
+    "admission_class": "configuration_integration",
+    "allowed_operations": [
+      "append",
+      "rewrite"
+    ],
+    "allowed_paths": [
+      ".github/workflows/wheels-recipe.yaml",
+      "pyproject.toml"
+    ],
+    "base_ref": "main",
+    "base_sha": "3f61816d6b81e6ab642a4793c7b43c1f02b676e0",
+    "context": {
+      "commit_rules": {
+        "body_line_max_length": 72,
+        "body_required": false,
+        "max_commits": null,
+        "signed_off_by_required": false,
+        "title_capitalization": "upper",
+        "title_max_length": 72,
+        "title_prefix_required": false,
+        "title_prefixes": [
+          "CI:",
+          "DOC:",
+          "ci:",
+          "TST:"
+        ],
+        "title_trailing_period": "forbidden"
+      },
+      "history": {
+        "evidence_id": "history-fdbb0a2dc3097545e42653a9d6917919",
+        "path": ".state/evidence/history-fdbb0a2dc3097545e42653a9d6917919.json",
+        "sha256": "45b21b1012b50e420e7536dae18f3100c33b425dff5fdd4f3449ec676218d37e"
+      },
+      "reason_evidence": [
+        {
+          "data": {
+            "comment_ids": [
+              5033848849
+            ],
+            "comments": [
+              {
+                "author_association": "NONE",
+                "body": "Merge that into `build_wheel_linux`.",
+                "commit_id": "3224d0acfa8e3ae5547df349638f3272de97a8ca",
+                "id": 5033848849,
+                "line": 126,
+                "path": ".github/workflows/wheels-recipe.yaml",
+                "review_id": 6480994275,
+                "reviewer": "luhenry",
+                "reviewer_id": 660779,
+                "role": "owner of the porting work (command authority)",
+                "trust": "authority",
+                "url": "https://github.com/riseproject-upstreaming/scikit-image--scikit-image/pull/1#discussion_r5033848849"
+              }
+            ],
+            "conversation_comment_ids": [],
+            "conversation_comments": [],
+            "review_ids": [],
+            "reviews": []
+          },
+          "evidence_id": "review-1507561135-1-5033848849",
+          "kind": "human_relay",
+          "limitations": [],
+          "summary": "Merge that into `build_wheel_linux`."
+        },
+        {
+          "evidence_id": "ci-1507561135-51256574988-1",
+          "kind": "ci",
+          "limitations": [],
+          "summary": ".github/workflows/typing.yml run 51256574988 attempt 1: passed"
+        },
+        {
+          "data": {
+            "dependency_graph": {
+              "assessment": "scikit-image has 156 direct reverse dependents in the package graph (including `napari`, `fastai`, `torch-geometric`, `stardist`, and `nnunetv2`), and all 8 runtime plus 5 build dependencies have riscv64 wheels across public PyPI and the RISE index.\n\nComparing the package graph against `fork/pyproject.toml` (`main` at `3f61816`): the graph flattens core runtime dependencies (`numpy>=2.2`, `scipy>=1.15`, `networkx>=3.4`, `pillow>=10.1`, `imageio>=2.33,!=2.35.0`, `tifffile>=2025.1.10`, `packaging>=24`, `lazy-loader>=0.6`) together with optional extras (`build`, `test`, `docs`, `optional`, `optional_free_threaded`, `developer`, `asv`) and omits `[build-system].requires` separation. Note that `0.26.0` had `requires-python = >=3.11` while `main` now sets `requires-python = >=3.12` and `numpy>=2.2`, `scipy>=1.15`. Among build, runtime, and `test`-extra dependencies, only `numpy`, `scipy`, and `pillow` lack public PyPI riscv64 wheels; all three have `manylinux_2_39_riscv64` wheels on `https://pypi.riseproject.dev/simple/` for `cp312`-`cp314t` (`scipy` lacks `cp315t` and `musllinux`)."
+            },
+            "proposal": {
+              "admission_class": "configuration_integration",
+              "allowed_paths": [
+                ".github/workflows/wheels-recipe.yaml",
+                "pyproject.toml"
+              ],
+              "decision": "develop",
+              "path_coverage": [
+                {
+                  "area": "build",
+                  "assessment": "Add `build_wheel_linux_riscv64` on `ubuntu-24.04-riscv` using SHA-pinned `actions/checkout` `v7.0.1`, `pypa/cibuildwheel` `v4.3.5`, and `actions/upload-artifact` `v7.0.2`, building `cp312` (`cp312-abi3`) on PRs and `cp312` + `cp314t` on non-PR runs with `PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/` and `timeout-minutes: 120` (refined from measured CI duration). `meson.build` needs no changes.",
+                  "paths": [
+                    ".github/workflows/wheels-recipe.yaml"
+                  ]
+                },
+                {
+                  "area": "test",
+                  "assessment": "Add `[[tool.cibuildwheel.overrides]]` for `select = \"*-manylinux_riscv64\"` setting `test-extras = [\"test\"]` so cibuildwheel runs `pytest --doctest-plus` without optional dependencies missing riscv64 wheels on PyPI (matching `#8374`). `test-linux.yaml` is intentionally excluded because `#8374` targets wheel builds only.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "release",
+                  "assessment": "No changes required. Both `.github/workflows/wheels-test-and-release.yaml` (PyPI + GitHub Releases) and `.github/workflows/nightly-wheel-build.yaml` (Anaconda nightly) call `./.github/workflows/wheels-recipe.yaml` and download `pattern: wheels-*`, so `wheels-ubuntu-24.04-riscv-manylinux-${{ matrix.python }}` is published automatically.",
+                  "paths": []
+                },
+                {
+                  "area": "packaging",
+                  "assessment": "Only the `[[tool.cibuildwheel.overrides]]` entry in `pyproject.toml` is needed; `[project]` metadata, `[build-system]`, and `[tool.cibuildwheel.linux]` (`PIP_PREFER_BINARY=1`, `environment-pass` containing `PIP_EXTRA_INDEX_URL`) already support riscv64.",
+                  "paths": [
+                    "pyproject.toml"
+                  ]
+                },
+                {
+                  "area": "documentation",
+                  "assessment": "No changes required. `INSTALL.rst` lists supported platforms, and PR `#8374` intentionally left it untouched; per project convention, docs are not modified unless requested.",
+                  "paths": []
+                },
+                {
+                  "area": "native_sources",
+                  "assessment": "No changes required. Audited all 51 `.pyx`, 13 `.pxd`, 2 `.c`, 5 `.h` files under `src/` and `meson.build`: zero architecture-specific assembly, intrinsics, or CPU dispatch exist, and `scikit-image` already builds cleanly on riscv64 in `riseproject-dev/python-wheels`.",
+                  "paths": []
+                }
+              ]
+            }
+          },
+          "evidence_id": "plan-scikit-image--scikit-image--697-r0",
+          "kind": "plan",
+          "limitations": [],
+          "reference": {
+            "path": ".state/evidence/plan-scikit-image--scikit-image--697-r0.json",
+            "sha256": "f42b54c16c90432cbafa850a17fff597ccff1bd5398b02d28129d27d5794bc77"
+          },
+          "summary": "Planned develop (configuration_integration) for scikit-image/scikit-image across .github/workflows/wheels-recipe.yaml and pyproject.toml, updating maintainer @stefanv's open approved PR #8374 for main's cp312-abi3 build (#8411), SHA-pinned actions, and an adequate timeout on ubuntu-24.04-riscv."
+        }
+      ],
+      "requested_at": "2026-12-23T14:22:26.821749+00:00",
+      "tracking_issue": {
+        "description": "### Upstream repository\n\nhttps://github.com/scikit-image/scikit-image\n\n### Packages\n\nscikit-image\n\n### Upstream target branch\n\n_No response_\n\n### Additional notes\n\nRank 81 (scikit-image 0.26.0). The RISE index has riscv64 wheels for 0.26.0.\n\n- Open PR `#8374` \"Build manylinux RISC-V wheels\" by maintainer `@stefanv` (MEMBER, 2026-10-29), approved by `@matthew-brett` (2026-10-30), not merged. It adds a `build_wheel_linux_riscv64` job to `.github/workflows/wheels-recipe.yaml` on `ubuntu-24.04-riscv` (cp314 on PRs; cp313, cp314, cp314t on `main`), sets `PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/` because numpy, scipy and pillow have no riscv64 wheels on PyPI, and limits riscv64 tests to the `test` extra. Start from this PR, not a new one.\n- Topology: `wheels-recipe.yaml` builds Linux natively on `ubuntu-latest` and `ubuntu-22.04-arm` (manylinux and musllinux), called from `wheels-test-and-release.yaml` and `nightly-wheel-build.yaml`. The PR's riscv64 job is manylinux only.\n- Old open issue `#6468` (2022, Debian riscv64 build): a scipy LAPACK work-array error during test collection, not a scikit-image build problem.\n- Downstream recipe: https://github.com/riseproject-dev/python-wheels/blob/main/.github/workflows/build-scikit-image.yml (one patch, dropping the removed `cpython-freethreading` enable group; not riscv64-specific).\n",
+        "description_digest": "ac4d01201685ceaf6c4c0cbd816e73d45ca3d1f6b3c2d8f68e95b73ce4e4e7fa",
+        "id": 7192998153,
+        "number": 697,
+        "url": "https://github.com/riseproject-dev/porting-agent/issues/697"
+      }
+    },
+    "contribution_id": "scikit-image--scikit-image/697",
+    "dedupe_key": "scikit-image--scikit-image/697@g0.r4:development_repair",
+    "distributions": [
+      "scikit-image"
+    ],
+    "expected_head": "14d11bab43c2beb803d3ed937b9bd7ff823c5e91",
+    "feedback_evidence_ids": [
+      "review-1507561135-1-5033848849"
+    ],
+    "fork": "riseproject-upstreaming/scikit-image--scikit-image",
+    "fork_name": "scikit-image--scikit-image",
+    "fork_repository_id": 1507561135,
+    "generation": 0,
+    "instructions": "Address the review feedback identified by reason_ids (the human_relay evidence) on the expected head: answer every item, make the change it asks for within scope, and repair any failing fork CI that reason_ids also name. Read the conversation of the history first. Review the committed series with the review loop of the worker prompt before you return it. Return the proposal and patch series as the artifact.",
+    "legacy_scope_extension": false,
+    "reason_ids": [
+      "review-1507561135-1-5033848849",
+      "ci-1507561135-51256574988-1",
+      "plan-scikit-image--scikit-image--697-r0"
+    ],
+    "ref": "riscv64-dev",
+    "review_scope_extension": true,
+    "revision": 4,
+    "task": "development_repair",
+    "tracking_issue": 697,
+    "upstream": "scikit-image/scikit-image",
+    "upstream_facing": false,
+    "upstream_repository_id": 2014929
+  },
+  "digests": {
+    "task_id": "fdbb0a2dc3097545e42653a9d6917919bc5620896f55675b8e8f0277f7406d03"
+  },
+  "evidence_id": "task-fdbb0a2dc3097545e42653a9d6917919",
+  "kind": "task",
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Task file of the development_repair task scikit-image--scikit-image/697@g0.r4:development_repair"
+}

@@ -1,0 +1,685 @@
+{
+  "ci": {
+    "artifacts": [],
+    "base_sha": "86650cb4fd448b135661751f06fc36286d8a8f58",
+    "event": "pull_request",
+    "expected_wheels": [],
+    "head_sha": "17bc4c99f7d03b5e81cd9240c89439bd5fcb4cb2",
+    "jobs": [
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094220980,
+        "name": "ubuntu-latest, Python cp311, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221458,
+        "name": "ubuntu-latest, Python cp314, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221475,
+        "name": "ubuntu-latest, Python cp314t, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221486,
+        "name": "ubuntu-latest, Python cp310",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221508,
+        "name": "windows-latest, Python cp314",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221517,
+        "name": "ubuntu-latest, Python cp313, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221523,
+        "name": "ubuntu-24.04-arm, Python cp313",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221525,
+        "name": "ubuntu-latest, Python cp313",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094221536,
+        "name": "macos-latest, Python cp314t",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221573,
+        "name": "ubuntu-24.04-riscv, Python cp312",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221593,
+        "name": "ubuntu-24.04-arm, Python cp314t",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221596,
+        "name": "ubuntu-24.04-arm, Python cp312",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221607,
+        "name": "ubuntu-latest, Python cp312, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221609,
+        "name": "ubuntu-latest, Python cp315t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221618,
+        "name": "ubuntu-latest, Python cp314t",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221631,
+        "name": "ubuntu-24.04-riscv, Python cp311",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221637,
+        "name": "ubuntu-latest, Python cp311",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221656,
+        "name": "ubuntu-24.04-arm, Python cp310",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221663,
+        "name": "ubuntu-latest, Python cp310, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221671,
+        "name": "windows-latest, Python cp310",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221704,
+        "name": "ubuntu-24.04-arm, Python cp315t",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221705,
+        "name": "ubuntu-latest, Python cp315, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221715,
+        "name": "ubuntu-24.04-arm, Python cp311",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221721,
+        "name": "ubuntu-latest, Python cp315",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221736,
+        "name": "ubuntu-24.04-arm, Python cp314",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221739,
+        "name": "windows-latest, Python cp314t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221749,
+        "name": "ubuntu-latest, Python cp312",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221761,
+        "name": "macos-15-intel, Python cp310",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221787,
+        "name": "ubuntu-latest, Python cp315t, musllinux",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221801,
+        "name": "ubuntu-24.04-arm, Python cp315",
+        "runner_labels": [
+          "ubuntu-24.04-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094221813,
+        "name": "macos-latest, Python cp315t",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221814,
+        "name": "ubuntu-24.04-riscv, Python cp314",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221820,
+        "name": "windows-latest, Python cp312",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221883,
+        "name": "macos-latest, Python cp312",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221890,
+        "name": "ubuntu-24.04-riscv, Python cp313",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094221962,
+        "name": "ubuntu-latest, Python cp314",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "executed": true,
+        "job_id": 158094221969,
+        "name": "ubuntu-24.04-riscv, Python cp314t",
+        "runner_labels": [
+          "ubuntu-24.04-riscv"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222027,
+        "name": "macos-latest, Python cp314",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222028,
+        "name": "macos-latest, Python cp313",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222041,
+        "name": "macos-latest, Python cp310",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222044,
+        "name": "macos-latest, Python cp311",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222045,
+        "name": "macos-15-intel, Python cp315",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222046,
+        "name": "macos-15-intel, Python cp314",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222106,
+        "name": "windows-11-arm, Python cp314t",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222113,
+        "name": "windows-latest, Python cp311",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222143,
+        "name": "windows-latest, Python cp315",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222164,
+        "name": "macos-latest, Python cp315",
+        "runner_labels": [
+          "macos-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222180,
+        "name": "macos-15-intel, Python cp315t",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222223,
+        "name": "windows-11-arm, Python cp314",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222227,
+        "name": "windows-latest, Python cp315t",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222255,
+        "name": "macos-15-intel, Python cp312",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222304,
+        "name": "macos-15-intel, Python cp313",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222324,
+        "name": "windows-latest, Python cp313",
+        "runner_labels": [
+          "windows-latest"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222331,
+        "name": "windows-11-arm, Python cp315t",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222343,
+        "name": "macos-15-intel, Python cp311",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222423,
+        "name": "windows-11-arm, Python cp313",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "cancel_cause": "no_runner",
+        "conclusion": "cancelled",
+        "executed": false,
+        "interrupted": true,
+        "job_id": 158094222445,
+        "name": "macos-15-intel, Python cp314t",
+        "runner_labels": [
+          "macos-15-intel"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222460,
+        "name": "windows-11-arm, Python cp315",
+        "runner_labels": [
+          "windows-11-arm"
+        ],
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "executed": true,
+        "job_id": 158094222472,
+        "name": "ubuntu-latest, Pyodide cp313",
+        "runner_labels": [
+          "ubuntu-latest"
+        ],
+        "status": "completed"
+      }
+    ],
+    "repository": "riseproject-upstreaming/MacPython--statsmodels-wheels",
+    "repository_id": 1507700341,
+    "run_attempt": 1,
+    "run_id": 51186476528,
+    "test_merge_sha": null,
+    "workflow_id": 464471951,
+    "workflow_path": ".github/workflows/build-wheels.yml",
+    "workflow_sha": null
+  },
+  "collected_at": "2026-12-23T14:22:26.821749+00:00",
+  "contribution_id": "macpython--statsmodels-wheels/710",
+  "debug_present": false,
+  "evidence_id": "ci-1507700341-51186476528-1",
+  "kind": "ci",
+  "limitations": [
+    "see problems",
+    "job 'ubuntu-latest, Python cp311, musllinux' failed (failure)",
+    "job 'ubuntu-latest, Python cp314, musllinux' failed (failure)",
+    "job 'ubuntu-latest, Python cp314t, musllinux' failed (failure)",
+    "job 'ubuntu-latest, Python cp310' failed (failure)",
+    "job 'windows-latest, Python cp314' failed (failure)",
+    "job 'ubuntu-latest, Python cp313, musllinux' failed (failure)",
+    "job 'ubuntu-latest, Python cp313' failed (failure)",
+    "job 'ubuntu-latest, Python cp312, musllinux' failed (failure)",
+    "job 'ubuntu-latest, Python cp315t' failed (failure)",
+    "job 'ubuntu-latest, Python cp314t' failed (failure)",
+    "job 'ubuntu-latest, Python cp311' failed (failure)",
+    "job 'ubuntu-24.04-arm, Python cp310' failed (failure)",
+    "job 'ubuntu-latest, Python cp310, musllinux' failed (failure)",
+    "job 'windows-latest, Python cp310' failed (failure)",
+    "job 'ubuntu-latest, Python cp315, musllinux' failed (failure)",
+    "job 'ubuntu-latest, Python cp315' failed (failure)",
+    "job 'windows-latest, Python cp314t' failed (failure)",
+    "job 'ubuntu-latest, Python cp312' failed (failure)",
+    "job 'macos-15-intel, Python cp310' failed (failure)",
+    "job 'ubuntu-latest, Python cp315t, musllinux' failed (failure)",
+    "job 'windows-latest, Python cp312' failed (failure)",
+    "job 'macos-latest, Python cp312' failed (failure)",
+    "job 'ubuntu-latest, Python cp314' failed (failure)",
+    "job 'macos-15-intel, Python cp315' failed (failure)",
+    "job 'windows-11-arm, Python cp314t' failed (failure)",
+    "job 'windows-latest, Python cp311' failed (failure)",
+    "job 'windows-latest, Python cp315' failed (failure)",
+    "job 'macos-latest, Python cp315' failed (failure)",
+    "job 'macos-15-intel, Python cp315t' failed (failure)",
+    "job 'windows-11-arm, Python cp314' failed (failure)",
+    "job 'windows-latest, Python cp315t' failed (failure)",
+    "job 'macos-15-intel, Python cp312' failed (failure)",
+    "job 'macos-15-intel, Python cp313' failed (failure)",
+    "job 'windows-latest, Python cp313' failed (failure)",
+    "job 'windows-11-arm, Python cp315t' failed (failure)",
+    "job 'windows-11-arm, Python cp313' failed (failure)",
+    "job 'windows-11-arm, Python cp315' failed (failure)",
+    "job 'ubuntu-latest, Pyodide cp313' failed (failure)",
+    "job 'macos-latest, Python cp314t' did not execute (cancelled)",
+    "job 'macos-latest, Python cp315t' did not execute (cancelled)",
+    "job 'macos-latest, Python cp314' did not execute (cancelled)",
+    "job 'macos-latest, Python cp313' did not execute (cancelled)",
+    "job 'macos-latest, Python cp310' did not execute (cancelled)",
+    "job 'macos-latest, Python cp311' did not execute (cancelled)",
+    "job 'macos-15-intel, Python cp314' did not execute (cancelled)",
+    "job 'macos-15-intel, Python cp311' did not execute (cancelled)",
+    "job 'macos-15-intel, Python cp314t' did not execute (cancelled)"
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": ".github/workflows/build-wheels.yml run 51186476528 attempt 1: failed"
+}

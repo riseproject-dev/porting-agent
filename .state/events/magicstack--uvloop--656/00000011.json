@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-23T14:22:26.821749+00:00",
+  "cause": {
+    "id": "51344287404",
+    "type": "result"
+  },
+  "contribution_id": "magicstack--uvloop/656",
+  "details": {
+    "branch_head": "012b49e7b6290a23916eb31cd324e94a58c09191",
+    "charged": [
+      "failed_tasks"
+    ],
+    "from_state": "development.agent_running",
+    "head": "012b49e7b6290a23916eb31cd324e94a58c09191",
+    "previous_head": "e9b90f3bbef658bfcd72ec06c4744d4a55638c12",
+    "report_evidence_id": "report-magicstack--uvloop--656-r2-51344287404",
+    "result_status": "pushed",
+    "to_state": "development.waiting_ci",
+    "verb": "record_pushed_patch"
+  },
+  "from": {
+    "activity": "agent_running"
+  },
+  "kind": "record_pushed_patch",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51354622494
+  },
+  "schema_version": 1,
+  "sequence": 11,
+  "to": {
+    "activity": "waiting_ci"
+  }
+}

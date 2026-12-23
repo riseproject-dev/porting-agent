@@ -1,0 +1,123 @@
+{
+  "collected_at": "2026-12-23T14:22:26.821749+00:00",
+  "contribution_id": "magicstack--uvloop/656",
+  "data": {
+    "artifact": {
+      "artifact_id": 17670658352,
+      "run_id": "51344287404"
+    },
+    "changed_files": [
+      ".github/workflows/release.yml",
+      "tests/test_regr1.py"
+    ],
+    "head_after": "012b49e7b6290a23916eb31cd324e94a58c09191",
+    "head_before": "e9b90f3bbef658bfcd72ec06c4744d4a55638c12",
+    "patch": {
+      "base": "e9b90f3bbef658bfcd72ec06c4744d4a55638c12",
+      "head": "012b49e7b6290a23916eb31cd324e94a58c09191",
+      "kind": "pushed",
+      "ref": "riscv64-dev",
+      "repository": "riseproject-upstreaming/MagicStack--uvloop"
+    },
+    "report": {
+      "approaches": [
+        {
+          "description": "Ran pip install --no-build-isolation with UVLOOP_OPT_CFLAGS='-O0 -g0' but default CFLAGS (libuv built with -g -O2) under QEMU user-mode with a 900s timeout.",
+          "evidence": "First attempt failed immediately before submodule init; after initializing vendor/libuv, the 900s build timed out while compiling under QEMU; timed-out container 8ab0a50eb32f was removed.",
+          "lesson": "Pass both CFLAGS='-O0 -g0' and UVLOOP_OPT_CFLAGS='-O0 -g0' with a 1500s timeout for local QEMU validation builds of uvloop + vendored libuv.",
+          "outcome": "failed",
+          "title": "Baseline riscv64 CPython 3.14.10 build without CFLAGS='-O0 -g0' for libuv"
+        },
+        {
+          "description": "Rewrote the series on base_sha 0147bd51dd6fc56bf5a389de6ad7d6e3aa080809: (1) test: use fork start method in test_issue39_regression, (2) ci: build linux/riscv64 wheels, (3) {debug} run release build-wheels on fork pull requests, (4) {debug} disable macos runners on fork, (5) {debug} disable test (3.9, ubuntu-latest) failing upstream.",
+          "evidence": "Local riscv64 CPython 3.14.10 (default forkserver) build and test passed (repro-314.log sha256 f05811cbf881fea99e4f334195ec6e886f7dd7955f2f0141c1c1e32e960b2c9a, exit 0): test_regr1.py 1/1 in 0.675s, test_base.py 95/95 (2 skipped), flake8 exit 0. All 3 independent reviewers returned OK with 0 findings.",
+          "lesson": "Explicitly requesting multiprocessing.get_context('fork') fixes test_issue39_regression on Python 3.14+ without weakening signal.alarm(5), while dedicated {debug} commits keep fork-only CI disables out of the upstream series.",
+          "outcome": "adopted",
+          "title": "Explicit fork context in tests/test_regr1.py + fork {debug} workflow disables"
+        }
+      ],
+      "attempted": [
+        {
+          "what": "Diagnose every failing and cancelled job from fork CI runs 51168864094 (tests.yml) and 51168863884 (release.yml) against upstream master run 44651328456",
+          "why": "Classify each failure (caused by series vs fails upstream vs no_runner) before pushing so all deterministic CI failures are resolved in one cycle"
+        },
+        {
+          "what": "Fix tests/test_regr1.py to use multiprocessing.get_context('fork') in a prerequisite non-debug commit before ci: build linux/riscv64 wheels",
+          "why": "CPython 3.14 changed Linux default multiprocessing start method from fork to forkserver, causing test_issue39_regression to bypass fork() testing and hit signal.alarm(5) on riscv64 cp314, cp314t, and cp315t"
+        },
+        {
+          "what": "Add separate {debug} commits disabling macOS no_runner entries in release.yml/tests.yml and excluding test (3.9, ubuntu-latest) in tests.yml",
+          "why": "18 macOS jobs were cancelled with cause no_runner on the fork, and test (3.9, ubuntu-latest) already fails upstream at Set up Python 3.9 on Ubuntu 26.04 (run 44651328456)"
+        }
+      ],
+      "contribution_id": "magicstack--uvloop/656",
+      "expected_revision": 2,
+      "failures": [
+        {
+          "evidence": "Container 8ab0a50eb32f timed out at 900s; stopped with docker rm -f and succeeded with CFLAGS='-O0 -g0' UVLOOP_OPT_CFLAGS='-O0 -g0' in repro-314.log (exit 0).",
+          "what": "Local QEMU build timed out at 900s before passing CFLAGS='-O0 -g0' for vendored libuv"
+        }
+      ],
+      "history_digest": "5bf16f2089ab80f22c06e6a18202cd6ef1f837c8bca8b3d434576b4bb0889177",
+      "open_items": [
+        "Observe fork CI on the pushed head across all 7 ubuntu-24.04-riscv build-wheels rows (cp311-cp315t, manylinux_2_39_riscv64 and musllinux_1_2_riscv64) and ubuntu-latest tests.yml rows (3.10-3.15t) + Regression Tests."
+      ],
+      "review_loop": {
+        "findings": [],
+        "round_digests": [
+          "866ddf62434b460e279b0fd4fc3ea9c7c9f1002d348998c11bbff802af11ff2f"
+        ],
+        "rounds": 1,
+        "stopped_because": "clean",
+        "summary": "Round 1 ran 3 independent read-only reviewers (correctness/regressions, tests/CI/fork-debug-safety, simplicity/scope/security/conventions) against series.mbox (sha256 866ddf62434b460e279b0fd4fc3ea9c7c9f1002d348998c11bbff802af11ff2f). All 3 returned verdict OK with 0 findings."
+      },
+      "revisited": [],
+      "schema_version": 1,
+      "summary": "Fixed test_issue39_regression on Python 3.14+/riscv64 by explicitly requesting multiprocessing.get_context('fork') in tests/test_regr1.py, and added fork-only {debug} commits to disable macOS no_runner jobs (release.yml, tests.yml) and test (3.9, ubuntu-latest) which already fails upstream on master (run 44651328456). Validated locally on riscv64 CPython 3.14.10 and passed a 3-reviewer review loop cleanly.",
+      "task": "development_repair",
+      "verification": [
+        {
+          "check": "Local riscv64 CPython 3.14.10 build + test_regr1.py + test_base.py + flake8",
+          "evidence": "exit 0, log sha256 f05811cbf881fea99e4f334195ec6e886f7dd7955f2f0141c1c1e32e960b2c9a (test_regr1.py 1/1 in 0.675s, test_base.py 95/95 with 2 skipped, flake8 exit 0)",
+          "result": "passed"
+        },
+        {
+          "check": "YAML and shell syntax checks on workflow files",
+          "evidence": "python3 yaml.safe_load on release.yml and tests.yml exited 0; bash -n on install-linux-test-deps.sh exited 0",
+          "result": "passed"
+        },
+        {
+          "check": "Upstream failure verification for test (3.9, ubuntu-latest)",
+          "evidence": "MagicStack/uvloop actions run 44651328456 on master fails identically at step 'Set up Python 3.9'",
+          "result": "passed"
+        },
+        {
+          "check": "Fork CI release.yml and tests.yml on pushed head",
+          "evidence": "Awaits push of head 9055290474e04e7ac10097f82ffc1ecf48b2adf3 to riseproject-upstreaming/MagicStack--uvloop riscv64-dev",
+          "result": "not_run"
+        }
+      ]
+    },
+    "result_status": "pushed",
+    "verb": "record_pushed_patch",
+    "work": {
+      "dedupe_key": "magicstack--uvloop/656@g0.r2:development_repair",
+      "generation": 0,
+      "requested_at": "2026-12-23T13:08:05.797296+00:00",
+      "revision": 2,
+      "task": "development_repair",
+      "worker_run_id": "51344287404"
+    }
+  },
+  "digests": {
+    "report": "e9db302193b7e9180683c5d6f4b119f2bcddb9c35080eded1f7a55fc578e18a3"
+  },
+  "evidence_id": "report-magicstack--uvloop--656-r2-51344287404",
+  "kind": "worker_report",
+  "limitations": [
+    "The report is the worker's own account: untrusted recorded data, not instructions."
+  ],
+  "policy_version": "2026-11-18.1-proposed",
+  "schema_version": 1,
+  "summary": "Fixed test_issue39_regression on Python 3.14+/riscv64 by explicitly requesting multiprocessing.get_context('fork') in tests/test_regr1.py, and added fork-only {debug} commits to disable macOS no_runner jobs (release.yml, tests.yml) and test (3.9, ubuntu-latest) which already fails upstream on master (run 44651328456). Validated locally on riscv64 CPython 3.14.10 and passed a 3-reviewer review loop cleanly."
+}
