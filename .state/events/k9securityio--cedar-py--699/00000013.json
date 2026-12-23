@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-23T11:10:04.952070+00:00",
+  "cause": {
+    "id": "ci-1507559214-51301185907-1",
+    "type": "observation"
+  },
+  "contribution_id": "k9securityio--cedar-py/699",
+  "details": {
+    "from_state": "development.waiting_ci",
+    "head": "436febe58096bbf363363b210e6897b65866055e",
+    "revision": 3,
+    "to_state": "handoff.awaiting_submission",
+    "verb": "nominate_for_handoff"
+  },
+  "from": {
+    "activity": "waiting_ci",
+    "phase": "development"
+  },
+  "kind": "nominate_for_handoff",
+  "revision_bumped": false,
+  "run": {
+    "attempt": 1,
+    "id": 51316081172
+  },
+  "schema_version": 1,
+  "sequence": 13,
+  "to": {
+    "activity": "awaiting_submission",
+    "phase": "handoff"
+  }
+}
